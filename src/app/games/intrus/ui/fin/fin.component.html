@@ -1,0 +1,49 @@
+<header class="ecran__entete">
+  <h1 data-testid="titre-fin">{{ titre() }}</h1>
+</header>
+
+<section class="section" aria-labelledby="titre-mots">
+  <h2 id="titre-mots">Les mots</h2>
+  <div class="fin__mots">
+    <figure class="petit-papier fin__papier" data-testid="mot-civils">
+      <figcaption class="petit-papier__legende">Mot des civils</figcaption>
+      <span class="mot-secret" [style.--lettres]="lettres()">{{ resultat().motCivil }}</span>
+    </figure>
+    <figure class="petit-papier fin__papier" data-testid="mot-intrus">
+      <figcaption class="petit-papier__legende">{{ libelleMotIntrus() }}</figcaption>
+      <span class="mot-secret" [style.--lettres]="lettres()">{{ resultat().motIntrus }}</span>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="titre-roles">
+  <h2 id="titre-roles">Les rôles et les points</h2>
+  <ul class="liste" role="list">
+    @for (joueur of resultat().joueurs; track joueur.id) {
+      <li class="rangee" data-testid="resultat-joueur">
+        <app-papillote taille="mini" [teinte]="joueur.teinte" />
+        <span class="rangee__prenom">
+          {{ joueur.prenom }}
+          <span class="rangee__detail fin__role">{{ libelleRole(joueur.role) }}</span>
+        </span>
+        <span class="fin__points" [class.fin__points--gagnes]="joueur.points > 0">
+          {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+@if (classement().length > 0) {
+  <section class="section" aria-labelledby="titre-classement">
+    <h2 id="titre-classement">Le classement de la soirée</h2>
+    <app-classement [lignes]="classement()" />
+  </section>
+}
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">Rejouer</button>
+  <button type="button" class="bouton bouton--discret" (click)="accueil.emit()">
+    Retour à l’accueil
+  </button>
+</div>

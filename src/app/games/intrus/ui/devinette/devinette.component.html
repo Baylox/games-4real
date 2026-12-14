@@ -1,0 +1,29 @@
+<header class="ecran__entete">
+  <h1>La devinette de {{ devinette().prenom }}</h1>
+  <p class="chapeau">
+    {{ devinette().prenom }}, annonce à voix haute le mot que tu crois être celui des civils. Les
+    autres, vérifiez ensuite sur le téléphone.
+  </p>
+</header>
+
+@if (motRevele()) {
+  <figure class="petit-papier devinette__papier">
+    <figcaption class="petit-papier__legende">Mot des civils</figcaption>
+    <span class="mot-secret" [style.--lettres]="lettres()">{{ devinette().motCivil }}</span>
+  </figure>
+}
+
+<div class="zone-pouce">
+  @if (motRevele()) {
+    <button type="button" class="bouton bouton--principal" (click)="resultat.emit(true)">
+      {{ devinette().prenom }} a trouvé
+    </button>
+    <button type="button" class="bouton bouton--secondaire" (click)="resultat.emit(false)">
+      Raté
+    </button>
+  } @else {
+    <button type="button" class="bouton bouton--principal" (click)="motRevele.set(true)">
+      Révéler le mot des civils
+    </button>
+  }
+</div>

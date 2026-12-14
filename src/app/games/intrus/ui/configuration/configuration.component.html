@@ -1,0 +1,154 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Accueil
+</a>
+
+<header class="ecran__entete">
+  <h1>L’intrus</h1>
+  <p class="chapeau">
+    Tout le monde reçoit le même mot, sauf l’intrus qui en reçoit un proche. À chaque tour, chacun
+    donne un indice, puis vous votez pour éliminer un suspect.
+  </p>
+</header>
+
+@if (!assezDeJoueurs()) {
+  <div class="etat-vide">
+    <p>
+      Il faut au moins {{ joueursRequis() }} joueurs pour jouer à L’intrus. Ajoute ceux qui
+      manquent.
+    </p>
+    <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
+  </div>
+} @else {
+  @if (store.enCours()) {
+    <div class="etat-vide">
+      <p>Une partie est déjà en cours. En lancer une nouvelle la remplacera.</p>
+      <a class="bouton bouton--secondaire" routerLink="/intrus/partie">Reprendre la partie</a>
+    </div>
+  }
+
+  <section class="section" aria-labelledby="titre-joueurs">
+    <h2 id="titre-joueurs">{{ prenoms().length }} joueurs, dans l’ordre de la table</h2>
+    <ul class="configuration__joueurs" role="list">
+      @for (prenom of prenoms(); track prenom; let position = $index) {
+        <li class="configuration__joueur">
+          <app-papillote taille="mini" [teinte]="teinteDuJoueur(position)" />
+          {{ prenom }}
+        </li>
+      }
+    </ul>
+    <a class="bouton bouton--secondaire configuration__lien" routerLink="/joueurs">
+      Modifier les joueurs
+    </a>
+  </section>
+
+  <fieldset class="section">
+    <legend><h2>Nombre d’intrus</h2></legend>
+    @for (option of optionsIntrus(); track option.nombre) {
+      <label class="option">
+        <input
+          type="radio"
+          name="nombre-intrus"
+          [checked]="nombreIntrus() === option.nombre"
+          [disabled]="!option.possible"
+          (change)="nombreIntrusChoisi.set(option.nombre)"
+        />
+        <span class="option__texte">
+          <span>{{ libelleNombreIntrus(option.nombre) }}</span>
+          @if (!option.possible) {
+            <span class="option__aide">{{ explicationIndisponible(option.joueursRequis) }}</span>
+          }
+        </span>
+      </label>
+    }
+  </fieldset>
+
+  <fieldset class="section">
+    <legend><h2>Joueur sans mot</h2></legend>
+    <label class="option">
+      <input
+        type="checkbox"
+        [checked]="joueurSansMot()"
+        [disabled]="!optionSansMot().possible"
+        (change)="sansMotChoisi.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Ajouter un joueur sans mot</span>
+        @if (optionSansMot().possible) {
+          <span class="option__aide">
+            Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne en devinant le mot
+            des civils.
+          </span>
+        } @else {
+          <span class="option__aide">
+            {{ explicationIndisponible(optionSansMot().joueursRequis, nombreIntrus()) }}
+          </span>
+        }
+      </span>
+    </label>
+  </fieldset>
+
+  <fieldset class="section">
+    <legend><h2>Catégories</h2></legend>
+    <button
+      type="button"
+      class="bouton bouton--discret configuration__tout"
+      (click)="basculerToutes()"
+    >
+      {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
+    </button>
+    <div class="configuration__categories">
+      @for (categorie of categories; track categorie.id) {
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="estChoisie(categorie.id)"
+            (change)="basculerCategorie(categorie.id)"
+          />
+          <span class="option__texte">{{ categorie.nom }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <details class="configuration__regles">
+    <summary>Rappel des règles</summary>
+    <ol>
+      <li>Chacun regarde son mot en secret, puis passe le téléphone.</li>
+      <li>À tour de rôle, chacun dit un seul mot qui évoque le sien.</li>
+      <li>Vous votez à main levée pour éliminer un suspect, dont le rôle est révélé.</li>
+      <li>
+        Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste plus
+        qu’un civil.
+      </li>
+      <li>Le joueur sans mot, s’il est éliminé, gagne seul en devinant le mot des civils.</li>
+      <li>
+        Points : 2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne.
+      </li>
+    </ol>
+  </details>
+
+  <div class="zone-pouce">
+    @if (messageErreur(); as message) {
+      <p class="message-erreur" role="alert">{{ message }}</p>
+    }
+    <button
+      type="button"
+      class="bouton bouton--principal"
+      [disabled]="messageErreur() !== null"
+      (click)="lancer()"
+    >
+      Lancer la partie
+    </button>
+  </div>
+}

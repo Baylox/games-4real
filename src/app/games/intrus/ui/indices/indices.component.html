@@ -1,0 +1,26 @@
+<header class="ecran__entete">
+  <h1>Les indices du tour {{ tour() }}</h1>
+  <p class="chapeau">
+    Chacun à votre tour, dites un seul mot qui évoque le vôtre, sans le trahir. Dans cet ordre :
+  </p>
+</header>
+
+<ol class="liste" role="list" aria-label="Ordre de parole">
+  @for (joueur of ordre(); track joueur.id; let position = $index) {
+    <li class="rangee" data-testid="ordre-joueur">
+      <span class="rangee__numero">{{ position + 1 }}</span>
+      <app-papillote taille="mini" [teinte]="joueur.teinte" />
+      <span class="rangee__prenom">{{ joueur.prenom }}</span>
+    </li>
+  }
+</ol>
+
+<p class="etat-vide">
+  Un seul mot par personne. Pas le mot lui-même, ni un mot de la même famille.
+</p>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="voter.emit()">
+    Passer au vote
+  </button>
+</div>

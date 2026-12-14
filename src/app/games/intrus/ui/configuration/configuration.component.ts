@@ -1,0 +1,105 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { JoueursService } from '../../../../core/joueurs/joueurs.service';
+import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { teinteDuJoueur } from '../../../../shared/ui/teintes';
+import { validerConfiguration } from '../../domaine/configuration';
+import { ErreurJeu } from '../../domaine/erreurs';
+import type { CodeErreur, Configuration } from '../../domaine/types';
+import { DONNEES_INTRUS } from '../../session/donnees';
+import { optionsDeConfiguration } from '../../session/options';
+import { explicationIndisponible, libelleNombreIntrus, messageConfiguration } from '../libelles';
+import { SessionIntrusStore } from '../session-intrus.store';
+
+const TOUTES_LES_CATEGORIES = DONNEES_INTRUS.categories.map((categorie) => categorie.id);
+
+@Component({
+  selector: 'app-configuration',
+  imports: [PapilloteComponent, RouterLink],
+  templateUrl: './configuration.component.html',
+  styleUrl: './configuration.component.scss',
+  host: { class: 'ecran' },
+})
+export class ConfigurationComponent {
+  protected readonly store = inject(SessionIntrusStore);
+  private readonly router = inject(Router);
+
+  protected readonly prenoms = inject(JoueursService).prenoms;
+  protected readonly categories = DONNEES_INTRUS.categories;
+  protected readonly nombreIntrusChoisi = signal(1);
+  protected readonly sansMotChoisi = signal(false);
+  protected readonly categoriesChoisies = signal<readonly string[]>(TOUTES_LES_CATEGORIES);
+
+  protected readonly optionsIntrus = computed(
+    () => optionsDeConfiguration(this.prenoms(), 1, DONNEES_INTRUS).intrus,
+  );
+  protected readonly joueursRequis = computed(() => this.optionsIntrus()[0]?.joueursRequis ?? 3);
+  protected readonly assezDeJoueurs = computed(() => this.optionsIntrus().some((o) => o.possible));
+  protected readonly nombreIntrus = computed(() => {
+    const choisi = this.optionsIntrus().find((o) => o.nombre === this.nombreIntrusChoisi());
+    return choisi?.possible ? choisi.nombre : 1;
+  });
+  protected readonly optionSansMot = computed(
+    () => optionsDeConfiguration(this.prenoms(), this.nombreIntrus(), DONNEES_INTRUS).sansMot,
+  );
+  protected readonly joueurSansMot = computed(
+    () => this.sansMotChoisi() && this.optionSansMot().possible,
+  );
+  protected readonly toutesCochees = computed(
+    () => this.categoriesChoisies().length === TOUTES_LES_CATEGORIES.length,
+  );
+
+  private readonly configuration = computed<Configuration>(() => ({
+    prenoms: this.prenoms(),
+    nombreIntrus: this.nombreIntrus(),
+    joueurSansMot: this.joueurSansMot(),
+    categories: this.categoriesChoisies(),
+  }));
+  private readonly erreur = computed<CodeErreur | null>(() => {
+    try {
+      validerConfiguration(this.configuration(), DONNEES_INTRUS);
+      return null;
+    } catch (erreur) {
+      if (erreur instanceof ErreurJeu) {
+        return erreur.code;
+      }
+      throw erreur;
+    }
+  });
+  protected readonly messageErreur = computed(() => {
+    const code = this.erreur();
+    return code === null ? null : messageConfiguration(code);
+  });
+
+  protected readonly teinteDuJoueur = teinteDuJoueur;
+  protected readonly libelleNombreIntrus = libelleNombreIntrus;
+  protected readonly explicationIndisponible = explicationIndisponible;
+
+  protected estCochee(evenement: Event): boolean {
+    return (evenement.target as HTMLInputElement).checked;
+  }
+
+  protected estChoisie(idCategorie: string): boolean {
+    return this.categoriesChoisies().includes(idCategorie);
+  }
+
+  protected basculerCategorie(idCategorie: string): void {
+    this.categoriesChoisies.update((choisies) =>
+      choisies.includes(idCategorie)
+        ? choisies.filter((id) => id !== idCategorie)
+        : TOUTES_LES_CATEGORIES.filter((id) => id === idCategorie || choisies.includes(id)),
+    );
+  }
+
+  protected basculerToutes(): void {
+    this.categoriesChoisies.set(this.toutesCochees() ? [] : TOUTES_LES_CATEGORIES);
+  }
+
+  protected lancer(): void {
+    if (this.erreur() !== null) {
+      return;
+    }
+    this.store.demarrer(this.configuration());
+    void this.router.navigate(['/intrus/partie']);
+  }
+}

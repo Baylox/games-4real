@@ -1,0 +1,104 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { ALEA } from '../../../core/alea.token';
+import { ScoresService } from '../../../core/scores/scores.service';
+import { StockageService } from '../../../core/stockage/stockage.service';
+import type { Configuration } from '../domaine/types';
+import { CLE_HISTORIQUE_INTRUS, CLE_SESSION_INTRUS } from '../session/cles';
+import { DONNEES_INTRUS } from '../session/donnees';
+import { resultatDeLaPartie } from '../session/lecture';
+import {
+  continuerApresRevelation,
+  demarrerSession,
+  eliminer,
+  passerAuJoueurSuivant,
+  passerAuVote,
+  rejouer,
+  validerDevinette,
+  voirMot,
+} from '../session/session';
+import type { SessionIntrus } from '../session/types';
+import { estSessionIntrus } from '../session/validation';
+
+const estSessionOuRien = (valeur: unknown): valeur is SessionIntrus | null =>
+  valeur === null || estSessionIntrus(valeur);
+
+const estListeDeTextes = (valeur: unknown): valeur is string[] =>
+  Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
+
+/** Fourni au niveau de la route du jeu : persiste la session à chaque transition. */
+@Injectable()
+export class SessionIntrusStore {
+  private readonly stockage = inject(StockageService);
+  private readonly scores = inject(ScoresService);
+  private readonly alea = inject(ALEA);
+  private readonly etat = signal<SessionIntrus | null>(
+    this.stockage.lire<SessionIntrus | null>(CLE_SESSION_INTRUS, null, estSessionOuRien),
+  );
+
+  readonly session = this.etat.asReadonly();
+  readonly enCours = computed(() => this.etat() !== null);
+
+  demarrer(configuration: Configuration): void {
+    const historique = this.stockage.lire<readonly string[]>(
+      CLE_HISTORIQUE_INTRUS,
+      [],
+      estListeDeTextes,
+    );
+    this.enregistrer(demarrerSession(configuration, DONNEES_INTRUS, historique, this.alea));
+  }
+
+  voirMot(): void {
+    this.appliquer(voirMot);
+  }
+
+  joueurSuivant(): void {
+    this.appliquer((session) => passerAuJoueurSuivant(session, this.alea));
+  }
+
+  passerAuVote(): void {
+    this.appliquer(passerAuVote);
+  }
+
+  eliminer(idJoueur: number): void {
+    this.appliquer((session) => eliminer(session, idJoueur));
+  }
+
+  continuer(): void {
+    this.appliquer((session) => continuerApresRevelation(session, this.alea));
+  }
+
+  validerDevinette(motTrouve: boolean): void {
+    this.appliquer((session) => validerDevinette(session, motTrouve, this.alea));
+  }
+
+  rejouer(): void {
+    this.appliquer((session) => rejouer(session, DONNEES_INTRUS, this.alea));
+  }
+
+  quitter(): void {
+    this.etat.set(null);
+    this.stockage.supprimer(CLE_SESSION_INTRUS);
+  }
+
+  private appliquer(transition: (session: SessionIntrus) => SessionIntrus): void {
+    const actuelle = this.etat();
+    if (actuelle === null) {
+      return;
+    }
+    const suivante = transition(actuelle);
+    if (suivante === actuelle) {
+      return;
+    }
+    if (suivante.etape.phase === 'fin' && actuelle.etape.phase !== 'fin') {
+      const { joueurs } = resultatDeLaPartie(suivante);
+      this.scores.ajouter(joueurs.map(({ prenom, points }) => ({ prenom, points })));
+    }
+    this.enregistrer(suivante);
+  }
+
+  private enregistrer(session: SessionIntrus): void {
+    this.etat.set(session);
+    this.stockage.ecrire(CLE_SESSION_INTRUS, session);
+    this.stockage.ecrire(CLE_HISTORIQUE_INTRUS, session.pairesJouees);
+  }
+}

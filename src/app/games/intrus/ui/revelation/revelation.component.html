@@ -1,0 +1,12 @@
+<header class="ecran__entete">
+  <app-papillote class="revelation__papillote" taille="moyenne" [teinte]="joueur().teinte" />
+  <h1 data-testid="titre-revelation">{{ titre() }}</h1>
+  <p class="revelation__role">Rôle : {{ role() }}</p>
+  <p class="chapeau">{{ texte() }}</p>
+</header>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="continuer.emit()">
+    {{ libelleSuite() }}
+  </button>
+</div>

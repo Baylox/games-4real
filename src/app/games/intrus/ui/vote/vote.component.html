@@ -1,0 +1,34 @@
+<header class="ecran__entete">
+  <h1>Le vote du tour {{ tour() }}</h1>
+  <p class="chapeau">
+    Votez à main levée pour le joueur que vous soupçonnez. Touchez ensuite celui qui a reçu le plus
+    de voix.
+  </p>
+</header>
+
+<ul class="liste" role="list" aria-label="Joueurs encore en jeu">
+  @for (joueur of joueurs(); track joueur.id) {
+    <li>
+      <button
+        type="button"
+        class="rangee vote__choix"
+        data-testid="choix-vote"
+        (click)="selection.set(joueur)"
+      >
+        <app-papillote taille="mini" [teinte]="joueur.teinte" />
+        <span class="rangee__prenom">{{ joueur.prenom }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+<app-confirmation
+  [ouverte]="selection() !== null"
+  [titre]="titreConfirmation()"
+  [libelleConfirmer]="libelleElimination()"
+  [danger]="true"
+  (confirme)="confirmer()"
+  (annule)="selection.set(null)"
+>
+  <p>Son rôle sera révélé à tout le monde.</p>
+</app-confirmation>

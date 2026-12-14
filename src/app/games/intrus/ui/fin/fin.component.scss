@@ -1,0 +1,31 @@
+.fin__mots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-4);
+}
+
+.fin__papier {
+  min-height: 6.5rem;
+  transform: rotate(-1.5deg);
+
+  & + & {
+    transform: rotate(1deg);
+  }
+}
+
+.fin__role {
+  display: block;
+  font-weight: 400;
+}
+
+.fin__points {
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fin__points--gagnes {
+  color: var(--action);
+  font-weight: 650;
+}

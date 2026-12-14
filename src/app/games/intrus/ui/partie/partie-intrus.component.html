@@ -1,0 +1,47 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner la partie
+      </button>
+    </div>
+  }
+
+  @if (vue.phase === 'distribution') {
+    <app-distribution
+      [prenom]="vue.joueur.prenom"
+      [mot]="vue.joueur.mot"
+      [motVu]="vue.joueur.motVu"
+      [dernier]="vue.joueur.dernier"
+      (vu)="store.voirMot()"
+      (suivant)="store.joueurSuivant()"
+    />
+  } @else if (vue.phase === 'indices') {
+    <app-indices [tour]="vue.tour" [ordre]="vue.ordre" (voter)="store.passerAuVote()" />
+  } @else if (vue.phase === 'vote') {
+    <app-vote [tour]="vue.tour" [joueurs]="vue.joueurs" (eliminer)="store.eliminer($event)" />
+  } @else if (vue.phase === 'revelation') {
+    <app-revelation [joueur]="vue.joueur" (continuer)="store.continuer()" />
+  } @else if (vue.phase === 'devinette') {
+    <app-devinette [devinette]="vue.devinette" (resultat)="store.validerDevinette($event)" />
+  } @else if (vue.phase === 'fin') {
+    <app-fin
+      [resultat]="vue.resultat"
+      [classement]="classement()"
+      (rejouer)="store.rejouer()"
+      (accueil)="quitter()"
+    />
+  }
+}
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie en cours s’arrête et personne ne marque de points.</p>
+</app-confirmation>

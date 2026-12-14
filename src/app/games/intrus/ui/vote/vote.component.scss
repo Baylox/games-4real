@@ -1,0 +1,12 @@
+.vote__choix {
+  width: 100%;
+  min-height: 3.5rem;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duree-retour) ease-out;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}

@@ -1,0 +1,59 @@
+<header class="ecran__entete">
+  <h1>Passe le téléphone à {{ prenom() }}</h1>
+  <p class="chapeau">{{ prenom() }}, garde l’écran pour toi. Les autres, regardez ailleurs.</p>
+</header>
+
+<button
+  type="button"
+  class="distribution__zone"
+  data-testid="zone-mot"
+  [attr.aria-pressed]="ouverte()"
+  (pointerdown)="ouvrir()"
+  (pointerup)="fermer()"
+  (pointercancel)="fermer()"
+  (pointerleave)="fermer()"
+  (keydown)="surToucheEnfoncee($event)"
+  (keyup)="surToucheRelachee($event)"
+  (blur)="fermer()"
+  (contextmenu)="$event.preventDefault()"
+>
+  <app-papillote [ouverte]="ouverte()">
+    @if (ouverte()) {
+      @if (mot(); as motSecret) {
+        <span class="mot-secret" data-testid="mot" [style.--lettres]="lettres()">{{
+          motSecret
+        }}</span>
+      } @else {
+        <span class="distribution__sans-mot" data-testid="mot">
+          <span class="distribution__sans-mot-titre">Tu n’as pas de mot.</span>
+          <span>Écoute les autres et bluffe.</span>
+        </span>
+      }
+    }
+  </app-papillote>
+  <span class="distribution__aide">
+    @if (ouverte()) {
+      Relâche pour cacher ton mot
+    } @else {
+      Maintiens le doigt appuyé pour voir ton mot
+    }
+  </span>
+</button>
+
+<div class="zone-pouce">
+  @if (!motVu()) {
+    <p class="zone-pouce__aide">Regarde ton mot avant de passer le téléphone.</p>
+  }
+  <button
+    type="button"
+    class="bouton bouton--principal"
+    [disabled]="!motVu()"
+    (click)="suivant.emit()"
+  >
+    @if (dernier()) {
+      Passer aux indices
+    } @else {
+      Joueur suivant
+    }
+  </button>
+</div>
