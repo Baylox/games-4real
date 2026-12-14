@@ -56,7 +56,7 @@ jobs:
         run: bash scripts/ci-etape.sh "Build de production" npm run build -- --base-href /games-4real/
 
   deploiement:
-    name: Publication du build sur la branche gh-pages
+    name: Déploiement sur GitHub Pages
     needs: verification
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -87,42 +87,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist/games-4real/browser
           publish_branch: gh-pages
-
-  pages:
-    name: Mise en ligne du site
-    needs: verification
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.mise-en-ligne.outputs.page_url }}
-    steps:
-      - name: Récupération du code
-        uses: actions/checkout@v5
-
-      - name: Installation de Node
-        uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Installation des dépendances
-        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ci
-
-      - name: Build de production
-        run: bash scripts/ci-etape.sh "Build de production" npm run build -- --base-href /games-4real/
-
-      - name: Préparation du site
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist/games-4real/browser
-
-      - name: Mise en ligne
-        id: mise-en-ligne
-        uses: actions/deploy-pages@v4
 
   e2e:
     name: Scénarios de bout en bout

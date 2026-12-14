@@ -130,10 +130,10 @@ dans l'écran de configuration.
 ## Déploiement
 
 Chaque push sur `main` lance la CI (`.github/workflows/ci.yml`). Si toutes les vérifications
-passent, le job de mise en ligne construit l'application avec `--base-href /games-4real/` et la
-déploie sur GitHub Pages. Une seule fois, dans les réglages du dépôt sur GitHub :
-**Settings > Pages > Build and deployment**, source « GitHub Actions ». Le site est alors servi sur
-https://baylox.github.io/games-4real/. Le même build est aussi publié sur la branche `gh-pages`.
+passent, le job de déploiement construit l'application avec `--base-href /games-4real/` et la
+publie sur la branche `gh-pages`. Une seule fois, dans les réglages du dépôt sur GitHub :
+**Settings > Pages > Build and deployment**, source « Deploy from a branch », branche `gh-pages`,
+dossier `/ (root)`. Le site est alors servi sur https://baylox.github.io/games-4real/.
 
 Le routage utilise le fragment d'URL (`#/joueurs`), si bien qu'aucune configuration serveur n'est
 nécessaire. Les polices sont embarquées : une fois la page chargée, le jeu fonctionne sans réseau.
