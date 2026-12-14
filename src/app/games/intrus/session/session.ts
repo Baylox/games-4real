@@ -1,0 +1,114 @@
+import { resoudreDevinette } from '../domaine/devinette';
+import { eliminerJoueur } from '../domaine/elimination';
+import { ordreDeParole } from '../domaine/ordre-de-parole';
+import { creerPartie } from '../domaine/partie';
+import type {
+  Alea,
+  Configuration,
+  DonneesPaires,
+  IdentifiantPaire,
+  Partie,
+} from '../domaine/types';
+import { ErreurSession } from './erreurs';
+import { exigerPhase } from './phase';
+import { VERSION_SESSION, type SessionIntrus } from './types';
+
+export type SuiteRevelation = 'devinette' | 'fin' | 'tour-suivant';
+
+export function demarrerSession(
+  configuration: Configuration,
+  donnees: DonneesPaires,
+  pairesJouees: readonly IdentifiantPaire[],
+  alea: Alea,
+): SessionIntrus {
+  const partie = creerPartie(configuration, donnees, pairesJouees, alea);
+  const identifiant = partie.paire.identifiant;
+  return {
+    version: VERSION_SESSION,
+    configuration: {
+      ...configuration,
+      prenoms: [...configuration.prenoms],
+      categories: [...configuration.categories],
+    },
+    partie,
+    pairesJouees: [...pairesJouees.filter((id) => id !== identifiant), identifiant],
+    tour: 1,
+    etape: { phase: 'distribution', joueur: 0, motVu: false },
+  };
+}
+
+export function voirMot(session: SessionIntrus): SessionIntrus {
+  const etape = exigerPhase(session, 'distribution');
+  return etape.motVu ? session : { ...session, etape: { ...etape, motVu: true } };
+}
+
+export function passerAuJoueurSuivant(session: SessionIntrus, alea: Alea): SessionIntrus {
+  const etape = exigerPhase(session, 'distribution');
+  if (!etape.motVu) {
+    throw new ErreurSession('MOT_NON_VU');
+  }
+  const suivant = etape.joueur + 1;
+  if (suivant < session.partie.joueurs.length) {
+    return { ...session, etape: { phase: 'distribution', joueur: suivant, motVu: false } };
+  }
+  return commencerTour(session, session.tour, alea);
+}
+
+export function passerAuVote(session: SessionIntrus): SessionIntrus {
+  exigerPhase(session, 'indices');
+  return { ...session, etape: { phase: 'vote' } };
+}
+
+export function eliminer(session: SessionIntrus, idJoueur: number): SessionIntrus {
+  exigerPhase(session, 'vote');
+  const partie = eliminerJoueur(session.partie, idJoueur);
+  return { ...session, partie, etape: { phase: 'revelation', joueur: idJoueur } };
+}
+
+export function suiteApresRevelation(partie: Partie): SuiteRevelation {
+  switch (partie.statut) {
+    case 'attente-devinette':
+      return 'devinette';
+    case 'terminee':
+      return 'fin';
+    case 'en-cours':
+      return 'tour-suivant';
+  }
+}
+
+export function continuerApresRevelation(session: SessionIntrus, alea: Alea): SessionIntrus {
+  const etape = exigerPhase(session, 'revelation');
+  switch (suiteApresRevelation(session.partie)) {
+    case 'devinette':
+      return { ...session, etape: { phase: 'devinette', joueur: etape.joueur } };
+    case 'fin':
+      return { ...session, etape: { phase: 'fin' } };
+    case 'tour-suivant':
+      return commencerTour(session, session.tour + 1, alea);
+  }
+}
+
+export function validerDevinette(
+  session: SessionIntrus,
+  motTrouve: boolean,
+  alea: Alea,
+): SessionIntrus {
+  exigerPhase(session, 'devinette');
+  const partie = resoudreDevinette(session.partie, motTrouve);
+  return partie.statut === 'terminee'
+    ? { ...session, partie, etape: { phase: 'fin' } }
+    : commencerTour({ ...session, partie }, session.tour + 1, alea);
+}
+
+export function rejouer(session: SessionIntrus, donnees: DonneesPaires, alea: Alea): SessionIntrus {
+  exigerPhase(session, 'fin');
+  return demarrerSession(session.configuration, donnees, session.pairesJouees, alea);
+}
+
+function commencerTour(session: SessionIntrus, tour: number, alea: Alea): SessionIntrus {
+  return {
+    ...session,
+    tour,
+    etape: { phase: 'indices', ordre: ordreDeParole(session.partie, alea) },
+  };
+}

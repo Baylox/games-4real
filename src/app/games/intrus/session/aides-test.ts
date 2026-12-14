@@ -1,0 +1,39 @@
+import { configuration, DONNEES, figer, mulberry32 } from '../domaine/aides-test';
+import type { Alea, Configuration, Role } from '../domaine/types';
+import { demarrerSession, eliminer, passerAuJoueurSuivant, passerAuVote, voirMot } from './session';
+import type { SessionIntrus } from './types';
+
+export function demarrer(
+  surcharge: Partial<Configuration> = {},
+  alea: Alea = mulberry32(1),
+  pairesJouees: readonly string[] = [],
+): SessionIntrus {
+  return figer(demarrerSession(configuration(surcharge), DONNEES, pairesJouees, alea));
+}
+
+export function distribuerTout(session: SessionIntrus, alea: Alea = mulberry32(2)): SessionIntrus {
+  let courante = session;
+  while (courante.etape.phase === 'distribution') {
+    courante = passerAuJoueurSuivant(voirMot(courante), alea);
+  }
+  return figer(courante);
+}
+
+export function enVote(
+  surcharge: Partial<Configuration> = {},
+  alea: Alea = mulberry32(3),
+): SessionIntrus {
+  return figer(passerAuVote(distribuerTout(demarrer(surcharge, alea), alea)));
+}
+
+export function idsDeRole(session: SessionIntrus, role: Role): number[] {
+  return session.partie.joueurs.filter((joueur) => joueur.role === role).map((joueur) => joueur.id);
+}
+
+export function eliminerRole(session: SessionIntrus, role: Role): SessionIntrus {
+  const cible = session.partie.joueurs.find((joueur) => joueur.role === role && !joueur.elimine);
+  if (cible === undefined) {
+    throw new Error(`Aucun joueur en jeu avec le rôle ${role}`);
+  }
+  return figer(eliminer(session, cible.id));
+}

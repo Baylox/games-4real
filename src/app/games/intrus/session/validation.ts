@@ -1,0 +1,149 @@
+import type {
+  Configuration,
+  Elimination,
+  Joueur,
+  PaireTiree,
+  Partie,
+  Role,
+  StatutPartie,
+  Vainqueur,
+} from '../domaine/types';
+import { VERSION_SESSION, type SessionIntrus } from './types';
+
+const ROLES: readonly Role[] = ['civil', 'intrus', 'sans-mot'];
+const STATUTS: readonly StatutPartie[] = ['en-cours', 'attente-devinette', 'terminee'];
+const VAINQUEURS: readonly Vainqueur[] = ['civils', 'intrus', 'sans-mot'];
+
+type Objet = Record<string, unknown>;
+
+export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
+  if (!estObjet(valeur)) {
+    return false;
+  }
+  const { version, configuration, partie, pairesJouees, tour, etape } = valeur;
+  return (
+    version === VERSION_SESSION &&
+    estConfiguration(configuration) &&
+    estPartie(partie) &&
+    configuration.prenoms.length === partie.joueurs.length &&
+    estListeDeTextes(pairesJouees) &&
+    estEntier(tour) &&
+    tour >= 1 &&
+    estEtapeCoherente(etape, partie)
+  );
+}
+
+function estConfiguration(valeur: unknown): valeur is Configuration {
+  return (
+    estObjet(valeur) &&
+    estListeDeTextes(valeur['prenoms']) &&
+    estEntier(valeur['nombreIntrus']) &&
+    typeof valeur['joueurSansMot'] === 'boolean' &&
+    estListeDeTextes(valeur['categories'])
+  );
+}
+
+function estPartie(valeur: unknown): valeur is Partie {
+  if (!estObjet(valeur)) {
+    return false;
+  }
+  const { joueurs, paire, statut, vainqueur, eliminations } = valeur;
+  if (!Array.isArray(joueurs) || !joueurs.every((joueur, index) => estJoueur(joueur, index))) {
+    return false;
+  }
+  const nombreJoueurs = joueurs.length;
+  return (
+    estPaireTiree(paire) &&
+    STATUTS.includes(statut as StatutPartie) &&
+    (vainqueur === null || VAINQUEURS.includes(vainqueur as Vainqueur)) &&
+    (statut === 'terminee') === (vainqueur !== null) &&
+    Array.isArray(eliminations) &&
+    eliminations.every((elimination) => estElimination(elimination, nombreJoueurs))
+  );
+}
+
+function estJoueur(valeur: unknown, position: number): valeur is Joueur {
+  return (
+    estObjet(valeur) &&
+    valeur['id'] === position &&
+    typeof valeur['prenom'] === 'string' &&
+    ROLES.includes(valeur['role'] as Role) &&
+    (valeur['mot'] === null || typeof valeur['mot'] === 'string') &&
+    typeof valeur['elimine'] === 'boolean'
+  );
+}
+
+function estPaireTiree(valeur: unknown): valeur is PaireTiree {
+  return (
+    estObjet(valeur) &&
+    ['identifiant', 'idCategorie', 'motCivil', 'motIntrus'].every(
+      (cle) => typeof valeur[cle] === 'string',
+    )
+  );
+}
+
+function estElimination(valeur: unknown, nombreJoueurs: number): valeur is Elimination {
+  return (
+    estObjet(valeur) &&
+    estPosition(valeur['joueur'], nombreJoueurs) &&
+    ROLES.includes(valeur['role'] as Role)
+  );
+}
+
+function estEtapeCoherente(valeur: unknown, partie: Partie): boolean {
+  if (!estObjet(valeur)) {
+    return false;
+  }
+  const nombreJoueurs = partie.joueurs.length;
+  const derniereElimination = partie.eliminations.at(-1);
+  switch (valeur['phase']) {
+    case 'distribution':
+      return (
+        partie.statut === 'en-cours' &&
+        estPosition(valeur['joueur'], nombreJoueurs) &&
+        typeof valeur['motVu'] === 'boolean'
+      );
+    case 'indices':
+      return partie.statut === 'en-cours' && estOrdreDuTour(valeur['ordre'], partie);
+    case 'vote':
+      return partie.statut === 'en-cours';
+    case 'revelation':
+      return derniereElimination !== undefined && valeur['joueur'] === derniereElimination.joueur;
+    case 'devinette':
+      return (
+        partie.statut === 'attente-devinette' &&
+        derniereElimination?.role === 'sans-mot' &&
+        valeur['joueur'] === derniereElimination.joueur
+      );
+    case 'fin':
+      return partie.statut === 'terminee';
+    default:
+      return false;
+  }
+}
+
+function estOrdreDuTour(valeur: unknown, partie: Partie): boolean {
+  const enJeu = partie.joueurs.filter((joueur) => !joueur.elimine).map((joueur) => joueur.id);
+  return (
+    Array.isArray(valeur) &&
+    valeur.length === enJeu.length &&
+    new Set(valeur).size === valeur.length &&
+    valeur.every((id) => enJeu.includes(id as number))
+  );
+}
+
+function estObjet(valeur: unknown): valeur is Objet {
+  return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+}
+
+function estListeDeTextes(valeur: unknown): valeur is string[] {
+  return Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
+}
+
+function estEntier(valeur: unknown): valeur is number {
+  return Number.isInteger(valeur);
+}
+
+function estPosition(valeur: unknown, nombre: number): valeur is number {
+  return estEntier(valeur) && valeur >= 0 && valeur < nombre;
+}

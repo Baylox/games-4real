@@ -1,0 +1,101 @@
+import { calculerPoints } from '../domaine/points';
+import type { Joueur, Role, Vainqueur } from '../domaine/types';
+import { ErreurSession } from './erreurs';
+import { exigerPhase } from './phase';
+import { suiteApresRevelation, type SuiteRevelation } from './session';
+import type { SessionIntrus } from './types';
+
+export interface JoueurVisible {
+  readonly id: number;
+  readonly prenom: string;
+}
+
+export interface JoueurADistribuer extends JoueurVisible {
+  readonly mot: string | null;
+  readonly motVu: boolean;
+  readonly dernier: boolean;
+}
+
+export interface JoueurRevele extends JoueurVisible {
+  readonly role: Role;
+  readonly suite: SuiteRevelation;
+}
+
+export interface DevinetteEnCours extends JoueurVisible {
+  readonly motCivil: string;
+}
+
+export interface ResultatJoueur extends JoueurVisible {
+  readonly role: Role;
+  readonly elimine: boolean;
+  readonly points: number;
+}
+
+export interface ResultatPartie {
+  readonly vainqueur: Vainqueur;
+  readonly motCivil: string;
+  readonly motIntrus: string;
+  readonly nombreIntrus: number;
+  readonly joueurs: readonly ResultatJoueur[];
+}
+
+/** Seul accès à un mot pendant la partie : celui du joueur qui tient le téléphone. */
+export function joueurADistribuer(session: SessionIntrus): JoueurADistribuer {
+  const etape = exigerPhase(session, 'distribution');
+  const joueur = session.partie.joueurs[etape.joueur];
+  return {
+    id: joueur.id,
+    prenom: joueur.prenom,
+    mot: joueur.mot,
+    motVu: etape.motVu,
+    dernier: etape.joueur === session.partie.joueurs.length - 1,
+  };
+}
+
+export function ordreDuTour(session: SessionIntrus): JoueurVisible[] {
+  const etape = exigerPhase(session, 'indices');
+  return etape.ordre.map((id) => visible(session.partie.joueurs[id]));
+}
+
+export function joueursEnJeu(session: SessionIntrus): JoueurVisible[] {
+  return session.partie.joueurs.filter((joueur) => !joueur.elimine).map(visible);
+}
+
+export function joueurRevele(session: SessionIntrus): JoueurRevele {
+  const etape = exigerPhase(session, 'revelation');
+  const joueur = session.partie.joueurs[etape.joueur];
+  return { ...visible(joueur), role: joueur.role, suite: suiteApresRevelation(session.partie) };
+}
+
+export function devinetteEnCours(session: SessionIntrus): DevinetteEnCours {
+  const etape = exigerPhase(session, 'devinette');
+  return {
+    ...visible(session.partie.joueurs[etape.joueur]),
+    motCivil: session.partie.paire.motCivil,
+  };
+}
+
+export function resultatDeLaPartie(session: SessionIntrus): ResultatPartie {
+  exigerPhase(session, 'fin');
+  const { partie } = session;
+  if (partie.vainqueur === null) {
+    throw new ErreurSession('SESSION_INVALIDE', 'partie finie sans vainqueur');
+  }
+  const points = calculerPoints(partie);
+  return {
+    vainqueur: partie.vainqueur,
+    motCivil: partie.paire.motCivil,
+    motIntrus: partie.paire.motIntrus,
+    nombreIntrus: session.configuration.nombreIntrus,
+    joueurs: partie.joueurs.map((joueur) => ({
+      ...visible(joueur),
+      role: joueur.role,
+      elimine: joueur.elimine,
+      points: points.find((ligne) => ligne.joueur === joueur.id)?.points ?? 0,
+    })),
+  };
+}
+
+function visible(joueur: Joueur): JoueurVisible {
+  return { id: joueur.id, prenom: joueur.prenom };
+}

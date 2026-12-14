@@ -1,0 +1,433 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  configuration,
+  DONNEES,
+  erreurDeCode,
+  figer,
+  mulberry32,
+  pourChaqueGraine,
+  prenoms,
+} from '../domaine/aides-test';
+import { calculerPoints } from '../domaine/points';
+import { ErreurSession, type CodeErreurSession } from './erreurs';
+import {
+  devinetteEnCours,
+  joueurADistribuer,
+  joueurRevele,
+  joueursEnJeu,
+  ordreDuTour,
+  resultatDeLaPartie,
+} from './lecture';
+import {
+  continuerApresRevelation,
+  demarrerSession,
+  eliminer,
+  passerAuJoueurSuivant,
+  passerAuVote,
+  rejouer,
+  validerDevinette,
+  voirMot,
+} from './session';
+import { demarrer, distribuerTout, eliminerRole, enVote, idsDeRole } from './aides-test';
+import type { SessionIntrus } from './types';
+
+const erreurSession =
+  (code: CodeErreurSession) =>
+  (erreur: unknown): boolean =>
+    erreur instanceof ErreurSession && erreur.code === code;
+
+const IDS_NOEL = ['noel:Sapin/Guirlande', 'noel:Bûche/Gâteau', 'noel:Renne/Traîneau'];
+
+function finCivils(): SessionIntrus {
+  const alea = mulberry32(4);
+  return figer(continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea));
+}
+
+describe('session de L’intrus', () => {
+  describe('demarrerSession', () => {
+    it('commence par la distribution au premier joueur, mot non vu, au tour 1', () => {
+      const session = demarrer();
+      assert.deepEqual(session.etape, { phase: 'distribution', joueur: 0, motVu: false });
+      assert.equal(session.tour, 1);
+      assert.equal(session.version, 1);
+      assert.deepEqual(session.configuration, configuration());
+    });
+
+    it('crée la partie avec le domaine : un joueur par prénom et les rôles demandés', () => {
+      const session = demarrer({ prenoms: prenoms(7), nombreIntrus: 2, joueurSansMot: true });
+      assert.equal(session.partie.joueurs.length, 7);
+      assert.equal(idsDeRole(session, 'intrus').length, 2);
+      assert.equal(idsDeRole(session, 'sans-mot').length, 1);
+      assert.equal(session.partie.statut, 'en-cours');
+    });
+
+    it('ajoute la paire tirée à la fin de l’historique des paires jouées', () => {
+      const session = demarrer({}, mulberry32(5), ['cuisine:Poêle/Casserole']);
+      assert.deepEqual(session.pairesJouees, [
+        'cuisine:Poêle/Casserole',
+        session.partie.paire.identifiant,
+      ]);
+    });
+
+    it('ne tire pas une paire déjà jouée tant qu’il en reste', () => {
+      pourChaqueGraine((alea) => {
+        const session = demarrer({}, alea, IDS_NOEL.slice(0, 2));
+        assert.equal(session.partie.paire.identifiant, IDS_NOEL[2]);
+      });
+    });
+
+    it('n’ajoute pas de doublon à l’historique quand toutes les paires ont déjà été jouées', () => {
+      const session = demarrer({}, mulberry32(6), IDS_NOEL);
+      assert.deepEqual([...session.pairesJouees].sort(), [...IDS_NOEL].sort());
+    });
+
+    it('refuse une configuration invalide avec l’erreur du domaine', () => {
+      assert.throws(
+        () => demarrer({ prenoms: prenoms(2) }),
+        erreurDeCode('NOMBRE_JOUEURS_INVALIDE'),
+      );
+      assert.throws(() => demarrer({ categories: [] }), erreurDeCode('AUCUNE_CATEGORIE'));
+    });
+
+    it('ne dépend que de l’alea injecté', () => {
+      assert.deepEqual(demarrer({}, mulberry32(9)), demarrer({}, mulberry32(9)));
+    });
+  });
+
+  describe('distribution', () => {
+    it('donne au joueur courant son prénom et son propre mot', () => {
+      const session = demarrer();
+      assert.deepEqual(joueurADistribuer(session), {
+        id: 0,
+        prenom: 'Alice',
+        mot: session.partie.joueurs[0].mot,
+        motVu: false,
+        dernier: false,
+      });
+    });
+
+    it('refuse de passer au joueur suivant tant que le mot n’a pas été vu', () => {
+      assert.throws(
+        () => passerAuJoueurSuivant(demarrer(), mulberry32(1)),
+        erreurSession('MOT_NON_VU'),
+      );
+    });
+
+    it('marque le mot comme vu, puis passe au joueur suivant dont le mot n’est pas encore vu', () => {
+      const vu = figer(voirMot(demarrer()));
+      assert.equal(joueurADistribuer(vu).motVu, true);
+      const suivante = passerAuJoueurSuivant(vu, mulberry32(1));
+      assert.deepEqual(suivante.etape, { phase: 'distribution', joueur: 1, motVu: false });
+      assert.equal(joueurADistribuer(suivante).prenom, 'Bruno');
+    });
+
+    it('accepte de revoir son mot autant de fois que nécessaire', () => {
+      const vu = voirMot(demarrer());
+      assert.deepEqual(voirMot(vu), vu);
+    });
+
+    it('n’expose que le mot du joueur courant, jamais celui d’un autre', () => {
+      pourChaqueGraine((alea) => {
+        let session = demarrer({ joueurSansMot: true }, alea);
+        while (session.etape.phase === 'distribution') {
+          const visible = joueurADistribuer(session);
+          const joueur = session.partie.joueurs[visible.id];
+          const autresMots = [session.partie.paire.motCivil, session.partie.paire.motIntrus].filter(
+            (mot) => mot !== joueur.mot,
+          );
+          assert.equal(visible.mot, joueur.mot);
+          assert.deepEqual(Object.keys(visible).sort(), [
+            'dernier',
+            'id',
+            'mot',
+            'motVu',
+            'prenom',
+          ]);
+          for (const mot of autresMots) {
+            assert.ok(
+              !JSON.stringify(visible).includes(mot),
+              `${mot} visible par ${joueur.prenom}`,
+            );
+          }
+          session = passerAuJoueurSuivant(voirMot(session), alea);
+        }
+      });
+    });
+
+    it('signale le dernier joueur de la distribution', () => {
+      let session = demarrer();
+      for (let i = 0; i < 4; i++) {
+        assert.equal(joueurADistribuer(session).dernier, false);
+        session = passerAuJoueurSuivant(voirMot(session), mulberry32(1));
+      }
+      assert.equal(joueurADistribuer(session).dernier, true);
+    });
+
+    it('passe aux indices après le dernier joueur, avec tous les joueurs dans l’ordre de parole', () => {
+      const session = distribuerTout(demarrer());
+      assert.equal(session.etape.phase, 'indices');
+      assert.equal(session.tour, 1);
+      assert.deepEqual(
+        ordreDuTour(session)
+          .map((joueur) => joueur.id)
+          .sort(),
+        [0, 1, 2, 3, 4],
+      );
+    });
+
+    it('ne rend plus aucun mot accessible une fois la distribution terminée', () => {
+      const alea = mulberry32(7);
+      const indices = distribuerTout(demarrer({}, alea), alea);
+      const vote = passerAuVote(indices);
+      const revelation = eliminerRole(vote, 'civil');
+      for (const session of [indices, vote, revelation, finCivils()]) {
+        assert.throws(() => joueurADistribuer(session), erreurSession('PHASE_INCORRECTE'));
+      }
+    });
+
+    it('refuse de voir un mot ou de passer au joueur suivant hors de la distribution', () => {
+      const indices = distribuerTout(demarrer());
+      assert.throws(() => voirMot(indices), erreurSession('PHASE_INCORRECTE'));
+      assert.throws(
+        () => passerAuJoueurSuivant(indices, mulberry32(1)),
+        erreurSession('PHASE_INCORRECTE'),
+      );
+    });
+  });
+
+  describe('indices et vote', () => {
+    it('présente l’ordre de parole du tour avec les prénoms', () => {
+      const session = distribuerTout(demarrer());
+      assert.equal(session.etape.phase, 'indices');
+      const ordre = session.etape.phase === 'indices' ? session.etape.ordre : [];
+      assert.deepEqual(
+        ordreDuTour(session),
+        ordre.map((id) => ({ id, prenom: session.partie.joueurs[id].prenom })),
+      );
+    });
+
+    it('ne fait jamais parler le joueur sans mot en premier', () => {
+      pourChaqueGraine((alea) => {
+        const session = distribuerTout(demarrer({ joueurSansMot: true }, alea), alea);
+        assert.notEqual(ordreDuTour(session)[0].id, idsDeRole(session, 'sans-mot')[0]);
+      });
+    });
+
+    it('passe des indices au vote', () => {
+      assert.deepEqual(enVote().etape, { phase: 'vote' });
+    });
+
+    it('refuse de passer au vote ou d’éliminer en dehors du bon moment', () => {
+      const indices = distribuerTout(demarrer());
+      assert.throws(() => eliminer(indices, 0), erreurSession('PHASE_INCORRECTE'));
+      assert.throws(() => passerAuVote(enVote()), erreurSession('PHASE_INCORRECTE'));
+      assert.throws(() => ordreDuTour(enVote()), erreurSession('PHASE_INCORRECTE'));
+    });
+
+    it('révèle le joueur éliminé et son rôle', () => {
+      const vote = enVote();
+      const idIntrus = idsDeRole(vote, 'intrus')[0];
+      const revelation = eliminer(vote, idIntrus);
+      assert.deepEqual(revelation.etape, { phase: 'revelation', joueur: idIntrus });
+      assert.deepEqual(joueurRevele(revelation), {
+        id: idIntrus,
+        prenom: vote.partie.joueurs[idIntrus].prenom,
+        role: 'intrus',
+        suite: 'fin',
+      });
+    });
+
+    it('refuse d’éliminer un joueur inconnu ou déjà éliminé avec l’erreur du domaine', () => {
+      const alea = mulberry32(8);
+      const revelation = eliminerRole(enVote({}, alea), 'civil');
+      const idElimine = revelation.etape.phase === 'revelation' ? revelation.etape.joueur : -1;
+      const nouveauVote = passerAuVote(continuerApresRevelation(revelation, alea));
+      assert.throws(() => eliminer(nouveauVote, idElimine), erreurDeCode('JOUEUR_DEJA_ELIMINE'));
+      assert.throws(() => eliminer(nouveauVote, 42), erreurDeCode('JOUEUR_INCONNU'));
+    });
+
+    it('ne propose au vote que les joueurs encore en jeu', () => {
+      const alea = mulberry32(10);
+      const revelation = eliminerRole(enVote({}, alea), 'civil');
+      const idElimine = revelation.etape.phase === 'revelation' ? revelation.etape.joueur : -1;
+      const nouveauVote = passerAuVote(continuerApresRevelation(revelation, alea));
+      const proposes = joueursEnJeu(nouveauVote).map((joueur) => joueur.id);
+      assert.equal(proposes.length, 4);
+      assert.ok(!proposes.includes(idElimine));
+    });
+  });
+
+  describe('après la révélation', () => {
+    it('lance un nouveau tour sans le joueur éliminé quand la partie continue', () => {
+      const alea = mulberry32(11);
+      const revelation = eliminerRole(enVote({}, alea), 'civil');
+      assert.equal(joueurRevele(revelation).suite, 'tour-suivant');
+      const idElimine = joueurRevele(revelation).id;
+      const tour2 = continuerApresRevelation(revelation, alea);
+      assert.equal(tour2.etape.phase, 'indices');
+      assert.equal(tour2.tour, 2);
+      const ordre = ordreDuTour(tour2).map((joueur) => joueur.id);
+      assert.equal(ordre.length, 4);
+      assert.ok(!ordre.includes(idElimine));
+    });
+
+    it('termine la partie quand le dernier intrus est éliminé', () => {
+      const fin = finCivils();
+      assert.deepEqual(fin.etape, { phase: 'fin' });
+      assert.equal(fin.partie.vainqueur, 'civils');
+    });
+
+    it('termine la partie quand les intrus deviennent aussi nombreux que les civils', () => {
+      const alea = mulberry32(12);
+      let session = eliminerRole(enVote({ prenoms: prenoms(3) }, alea), 'civil');
+      assert.equal(joueurRevele(session).suite, 'fin');
+      session = continuerApresRevelation(session, alea);
+      assert.equal(session.etape.phase, 'fin');
+      assert.equal(session.partie.vainqueur, 'intrus');
+    });
+
+    it('passe à la devinette quand le joueur sans mot est éliminé', () => {
+      const alea = mulberry32(13);
+      const revelation = eliminerRole(enVote({ joueurSansMot: true }, alea), 'sans-mot');
+      assert.equal(joueurRevele(revelation).suite, 'devinette');
+      const devinette = continuerApresRevelation(revelation, alea);
+      const idSansMot = idsDeRole(revelation, 'sans-mot')[0];
+      assert.deepEqual(devinette.etape, { phase: 'devinette', joueur: idSansMot });
+      assert.deepEqual(devinetteEnCours(devinette), {
+        id: idSansMot,
+        prenom: revelation.partie.joueurs[idSansMot].prenom,
+        motCivil: revelation.partie.paire.motCivil,
+      });
+    });
+
+    it('refuse de continuer ou de lire la révélation hors de cette phase', () => {
+      const vote = enVote();
+      assert.throws(
+        () => continuerApresRevelation(vote, mulberry32(1)),
+        erreurSession('PHASE_INCORRECTE'),
+      );
+      assert.throws(() => joueurRevele(vote), erreurSession('PHASE_INCORRECTE'));
+    });
+  });
+
+  describe('devinette', () => {
+    function enDevinette(alea = mulberry32(14)): SessionIntrus {
+      const revelation = eliminerRole(enVote({ joueurSansMot: true }, alea), 'sans-mot');
+      return figer(continuerApresRevelation(revelation, alea));
+    }
+
+    it('fait gagner le joueur sans mot s’il a trouvé le mot des civils', () => {
+      const fin = validerDevinette(enDevinette(), true, mulberry32(1));
+      assert.deepEqual(fin.etape, { phase: 'fin' });
+      assert.equal(fin.partie.vainqueur, 'sans-mot');
+    });
+
+    it('lance un nouveau tour en cas d’échec s’il reste un intrus', () => {
+      const session = enDevinette();
+      const suivante = validerDevinette(session, false, mulberry32(1));
+      assert.equal(suivante.etape.phase, 'indices');
+      assert.equal(suivante.tour, session.tour + 1);
+    });
+
+    it('refuse de valider une devinette hors de cette phase', () => {
+      assert.throws(
+        () => validerDevinette(enVote(), true, mulberry32(1)),
+        erreurSession('PHASE_INCORRECTE'),
+      );
+      assert.throws(() => devinetteEnCours(enVote()), erreurSession('PHASE_INCORRECTE'));
+    });
+  });
+
+  describe('fin', () => {
+    it('donne le vainqueur, les deux mots, le rôle et les points de chaque joueur', () => {
+      const fin = finCivils();
+      const resultat = resultatDeLaPartie(fin);
+      const points = calculerPoints(fin.partie);
+      assert.equal(resultat.vainqueur, 'civils');
+      assert.equal(resultat.motCivil, fin.partie.paire.motCivil);
+      assert.equal(resultat.motIntrus, fin.partie.paire.motIntrus);
+      assert.equal(resultat.nombreIntrus, 1);
+      assert.deepEqual(
+        resultat.joueurs,
+        fin.partie.joueurs.map((joueur) => ({
+          id: joueur.id,
+          prenom: joueur.prenom,
+          role: joueur.role,
+          elimine: joueur.elimine,
+          points: points[joueur.id].points,
+        })),
+      );
+    });
+
+    it('refuse de donner le résultat avant la fin', () => {
+      assert.throws(() => resultatDeLaPartie(enVote()), erreurSession('PHASE_INCORRECTE'));
+    });
+  });
+
+  describe('rejouer', () => {
+    it('relance une distribution avec la même configuration et une nouvelle paire', () => {
+      const fin = finCivils();
+      const nouvelle = rejouer(fin, DONNEES, mulberry32(15));
+      assert.deepEqual(nouvelle.configuration, fin.configuration);
+      assert.deepEqual(nouvelle.etape, { phase: 'distribution', joueur: 0, motVu: false });
+      assert.equal(nouvelle.tour, 1);
+      assert.ok(!fin.pairesJouees.includes(nouvelle.partie.paire.identifiant));
+      assert.deepEqual(nouvelle.pairesJouees, [
+        ...fin.pairesJouees,
+        nouvelle.partie.paire.identifiant,
+      ]);
+    });
+
+    it('enrichit l’historique à chaque partie jusqu’à épuiser les paires', () => {
+      let session = finCivils();
+      const alea = mulberry32(16);
+      for (let partie = 2; partie <= 3; partie++) {
+        session = rejouer(session, DONNEES, alea);
+        assert.equal(session.pairesJouees.length, partie);
+        session = continuerApresRevelation(
+          eliminerRole(passerAuVote(distribuerTout(session, alea)), 'intrus'),
+          alea,
+        );
+      }
+      assert.deepEqual([...session.pairesJouees].sort(), [...IDS_NOEL].sort());
+    });
+
+    it('refuse de rejouer avant la fin de la partie', () => {
+      assert.throws(
+        () => rejouer(enVote(), DONNEES, mulberry32(1)),
+        erreurSession('PHASE_INCORRECTE'),
+      );
+    });
+  });
+
+  it('ne modifie jamais la session reçue (sessions figées à chaque étape)', () => {
+    pourChaqueGraine((alea) => {
+      let session = figer(
+        demarrerSession(configuration({ joueurSansMot: true }), DONNEES, [], alea),
+      );
+      let garde = 0;
+      while (session.etape.phase !== 'fin' && garde++ < 100) {
+        switch (session.etape.phase) {
+          case 'distribution':
+            session = figer(passerAuJoueurSuivant(figer(voirMot(session)), alea));
+            break;
+          case 'indices':
+            session = figer(passerAuVote(session));
+            break;
+          case 'vote':
+            session = figer(eliminer(session, joueursEnJeu(session)[0].id));
+            break;
+          case 'revelation':
+            session = figer(continuerApresRevelation(session, alea));
+            break;
+          case 'devinette':
+            session = figer(validerDevinette(session, false, alea));
+            break;
+        }
+      }
+      assert.equal(session.etape.phase, 'fin');
+      assert.doesNotThrow(() => rejouer(session, DONNEES, alea));
+    });
+  });
+});
