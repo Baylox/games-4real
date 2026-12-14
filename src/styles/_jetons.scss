@@ -1,0 +1,57 @@
+:root {
+  // Palette, nommée par rôle
+  --couleur-nuit: #16233f;
+  --couleur-nuit-profonde: #0f1a30;
+  --couleur-nuit-claire: #1d2d4f;
+  --couleur-papier: #fbf6ea;
+  --couleur-encre: #1b1b2f;
+  --couleur-or: #e2b04a;
+  --couleur-griotte: #c8324b;
+  --couleur-sapin: #1f6f54;
+  --couleur-givre: #9cc4e4;
+  --couleur-brume: #b9c2d6;
+  --couleur-alerte: #f08a9b;
+
+  --fond: var(--couleur-nuit);
+  --surface: var(--couleur-nuit-claire);
+  --surface-creuse: var(--couleur-nuit-profonde);
+  --texte: var(--couleur-papier);
+  --texte-doux: var(--couleur-brume);
+  --action: var(--couleur-or);
+  --texte-sur-action: var(--couleur-encre);
+  --danger: var(--couleur-griotte);
+  --texte-erreur: var(--couleur-alerte);
+  --focus: var(--couleur-givre);
+  --ombre: 0 0.75rem 2rem rgb(5 10 25 / 55%);
+
+  // Typographie (1rem = 18px, voir _base.scss)
+  --police-titre: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --police-texte: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --taille-detail: 0.889rem;
+  --taille-texte: 1rem;
+  --taille-intertitre: 1.333rem;
+  --taille-titre: clamp(1.778rem, 1.2rem + 3vw, 2.222rem);
+  --interligne: 1.5;
+
+  // Espacements
+  --espace-1: 0.25rem;
+  --espace-2: 0.5rem;
+  --espace-3: 0.75rem;
+  --espace-4: 1rem;
+  --espace-5: 1.5rem;
+  --espace-6: 2rem;
+  --espace-7: 3rem;
+
+  // Formes
+  --rayon-petit: 0.5rem;
+  --rayon: 0.875rem;
+  --rayon-grand: 1.5rem;
+  --rayon-pilule: 999px;
+  --cible-tactile: 3rem;
+  --largeur-max: 480px;
+
+  // Mouvement
+  --duree-retour: 90ms;
+  --duree-papillote: 340ms;
+  --courbe-papillote: cubic-bezier(0.2, 0.9, 0.25, 1.1);
+}

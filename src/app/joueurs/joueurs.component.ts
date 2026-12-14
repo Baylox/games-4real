@@ -1,0 +1,111 @@
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  memePrenom,
+  nettoyerPrenom,
+  verifierPrenom,
+  type CodeErreurJoueurs,
+} from '../core/joueurs/joueurs';
+import { JoueursService } from '../core/joueurs/joueurs.service';
+import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
+import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
+import { teinteDuJoueur } from '../shared/ui/teintes';
+import { messageErreurJoueurs } from './messages';
+
+const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInputElement).value;
+
+@Component({
+  selector: 'app-joueurs',
+  imports: [ConfirmationComponent, PapilloteComponent, RouterLink],
+  templateUrl: './joueurs.component.html',
+  styleUrl: './joueurs.component.scss',
+  host: { class: 'ecran' },
+})
+export class JoueursComponent {
+  private readonly joueurs = inject(JoueursService);
+  private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
+
+  protected readonly prenoms = this.joueurs.prenoms;
+  protected readonly complet = this.joueurs.complet;
+  protected readonly messageComplet = messageErreurJoueurs('TROP_DE_JOUEURS', '');
+
+  protected readonly saisie = signal('');
+  private readonly ajoutTente = signal(false);
+  protected readonly erreurAjout = computed(() => {
+    const code = verifierPrenom(this.prenoms(), this.saisie());
+    // Un champ encore vide n'est une erreur qu'après une tentative d'ajout.
+    if (code === null || (code === 'PRENOM_VIDE' && !this.ajoutTente())) {
+      return null;
+    }
+    return this.message(code, this.saisie());
+  });
+
+  protected readonly enEdition = signal<number | null>(null);
+  protected readonly brouillon = signal('');
+  protected readonly erreurEdition = computed(() => {
+    const index = this.enEdition();
+    const code = index === null ? null : verifierPrenom(this.prenoms(), this.brouillon(), index);
+    return code === null ? null : this.message(code, this.brouillon(), index ?? undefined);
+  });
+
+  protected readonly retraitDemande = signal<number | null>(null);
+  protected readonly prenomARetirer = computed(() => {
+    const index = this.retraitDemande();
+    return index === null ? '' : (this.prenoms()[index] ?? '');
+  });
+  protected readonly titreRetrait = computed(() => `Retirer ${this.prenomARetirer()} ?`);
+
+  protected readonly teinteDuJoueur = teinteDuJoueur;
+
+  protected surSaisie(evenement: Event): void {
+    this.saisie.set(valeurSaisie(evenement));
+  }
+
+  protected ajouter(evenement: Event): void {
+    evenement.preventDefault();
+    if (this.joueurs.ajouter(this.saisie()) === null) {
+      this.saisie.set('');
+      this.ajoutTente.set(false);
+    } else {
+      this.ajoutTente.set(true);
+    }
+    this.champ()?.nativeElement.focus();
+  }
+
+  protected editer(index: number): void {
+    this.brouillon.set(this.prenoms()[index] ?? '');
+    this.enEdition.set(index);
+  }
+
+  protected surBrouillon(evenement: Event): void {
+    this.brouillon.set(valeurSaisie(evenement));
+  }
+
+  protected enregistrer(evenement: Event, index: number): void {
+    evenement.preventDefault();
+    if (this.joueurs.renommer(index, this.brouillon()) === null) {
+      this.enEdition.set(null);
+    }
+  }
+
+  protected deplacer(index: number, decalage: number): void {
+    this.joueurs.deplacer(index, index + decalage);
+    this.enEdition.set(index + decalage);
+  }
+
+  protected confirmerRetrait(): void {
+    const index = this.retraitDemande();
+    this.retraitDemande.set(null);
+    this.enEdition.set(null);
+    if (index !== null) {
+      this.joueurs.retirer(index);
+    }
+  }
+
+  private message(code: CodeErreurJoueurs, saisie: string, indexIgnore?: number): string {
+    const existant = this.prenoms().find(
+      (prenom, index) => index !== indexIgnore && memePrenom(prenom, saisie),
+    );
+    return messageErreurJoueurs(code, existant ?? nettoyerPrenom(saisie));
+  }
+}

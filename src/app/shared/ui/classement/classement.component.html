@@ -1,0 +1,10 @@
+<ol class="liste" role="list">
+  @for (ligne of lignes(); track ligne.prenom) {
+    <li class="rangee" [class.rangee--tete]="ligne.rang === 1" data-testid="ligne-classement">
+      <span class="rangee__numero">{{ ligne.rang }}</span>
+      <app-papillote taille="mini" [teinte]="ligne.teinte" />
+      <span class="rangee__prenom">{{ ligne.prenom }}</span>
+      <span class="classement__points">{{ formaterPoints(ligne.points) }}</span>
+    </li>
+  }
+</ol>

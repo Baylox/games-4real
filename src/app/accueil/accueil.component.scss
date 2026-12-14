@@ -1,0 +1,102 @@
+:host {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--espace-6));
+}
+
+.accueil__entete {
+  padding-top: var(--espace-4);
+}
+
+.accueil__papillotes {
+  display: flex;
+  margin-bottom: var(--espace-2);
+
+  app-papillote:nth-child(1) {
+    transform: rotate(-14deg) translateY(0.4rem);
+  }
+
+  app-papillote:nth-child(2) {
+    margin-inline: -0.6rem;
+    z-index: 1;
+  }
+
+  app-papillote:nth-child(3) {
+    transform: rotate(12deg) translateY(0.5rem);
+  }
+}
+
+.jeu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  padding: var(--espace-4) var(--espace-5);
+  border-radius: var(--rayon-grand);
+  text-decoration: none;
+}
+
+.jeu--disponible {
+  gap: var(--espace-2);
+  padding-block: var(--espace-5);
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgb(255 255 255 / 22%), transparent 55%), var(--action);
+  color: var(--texte-sur-action);
+  transition: transform var(--duree-retour) ease-out;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .jeu__titre {
+    font-size: var(--taille-titre);
+  }
+}
+
+.jeu--bientot {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  background: var(--surface-creuse);
+  color: var(--texte-doux);
+}
+
+.jeu__titre {
+  font-family: var(--police-titre);
+  font-size: var(--taille-intertitre);
+  line-height: 1.15;
+}
+
+.jeu__joueurs {
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+.jeu__etiquette {
+  flex: none;
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  font-size: var(--taille-detail);
+}
+
+.accueil__joueurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accueil__joueur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-1) var(--espace-3) var(--espace-1) var(--espace-2);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.accueil__lien {
+  align-self: flex-start;
+}

@@ -1,0 +1,187 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Accueil
+</a>
+
+<header class="ecran__entete">
+  <h1>Les joueurs</h1>
+  <p class="chapeau">
+    Inscris-les dans l’ordre où vous êtes assis : le téléphone passera de main en main dans cet
+    ordre.
+  </p>
+</header>
+
+@if (complet()) {
+  <p class="etat-vide">{{ messageComplet }}</p>
+} @else {
+  <form class="champ" novalidate (submit)="ajouter($event)">
+    <label class="champ__libelle" for="nouveau-prenom">Prénom</label>
+    <div class="champ__ligne">
+      <input
+        #champ
+        id="nouveau-prenom"
+        class="saisie"
+        type="text"
+        autocomplete="off"
+        autocapitalize="words"
+        enterkeyhint="done"
+        spellcheck="false"
+        aria-describedby="erreur-ajout"
+        [attr.aria-invalid]="erreurAjout() !== null"
+        [value]="saisie()"
+        (input)="surSaisie($event)"
+      />
+      <button type="submit" class="bouton bouton--principal joueurs__ajouter">Ajouter</button>
+    </div>
+    <p id="erreur-ajout" class="message-erreur" data-testid="erreur-ajout" aria-live="polite">
+      {{ erreurAjout() }}
+    </p>
+  </form>
+}
+
+@if (prenoms().length === 0) {
+  <div class="etat-vide joueurs__vide">
+    <app-papillote taille="moyenne" teinte="or" />
+    <p>
+      Personne pour l’instant. Écris le premier prénom, puis les suivants en faisant le tour de la
+      table.
+    </p>
+  </div>
+} @else {
+  <ol class="liste" role="list" aria-label="Joueurs inscrits">
+    @for (
+      prenom of prenoms();
+      track prenom;
+      let index = $index, premier = $first, dernier = $last
+    ) {
+      <li data-testid="joueur">
+        @if (enEdition() === index) {
+          <form class="rangee joueurs__edition" novalidate (submit)="enregistrer($event, index)">
+            <div class="joueurs__ligne">
+              <app-papillote taille="mini" [teinte]="teinteDuJoueur(index)" />
+              <input
+                class="saisie"
+                type="text"
+                autocomplete="off"
+                autocapitalize="words"
+                enterkeyhint="done"
+                spellcheck="false"
+                aria-describedby="erreur-edition"
+                [attr.aria-label]="'Nouveau prénom pour ' + prenom"
+                [attr.aria-invalid]="erreurEdition() !== null"
+                [value]="brouillon()"
+                (input)="surBrouillon($event)"
+              />
+            </div>
+            <p id="erreur-edition" class="message-erreur" aria-live="polite">
+              {{ erreurEdition() }}
+            </p>
+            <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+            <div class="joueurs__deplacement">
+              <button
+                type="button"
+                class="bouton bouton--secondaire"
+                [disabled]="premier"
+                (click)="deplacer(index, -1)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 15l7-7 7 7" />
+                </svg>
+                Monter
+              </button>
+              <button
+                type="button"
+                class="bouton bouton--secondaire"
+                [disabled]="dernier"
+                (click)="deplacer(index, 1)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 9l7 7 7-7" />
+                </svg>
+                Descendre
+              </button>
+            </div>
+            <div class="joueurs__deplacement">
+              <button
+                type="button"
+                class="bouton bouton--discret"
+                (click)="retraitDemande.set(index)"
+              >
+                Retirer {{ prenom }}
+              </button>
+              <button type="button" class="bouton bouton--discret" (click)="enEdition.set(null)">
+                Annuler
+              </button>
+            </div>
+          </form>
+        } @else {
+          <button
+            type="button"
+            class="rangee joueurs__rangee"
+            [attr.aria-label]="'Modifier ' + prenom"
+            (click)="editer(index)"
+          >
+            <app-papillote taille="mini" [teinte]="teinteDuJoueur(index)" />
+            <span class="rangee__prenom">{{ prenom }}</span>
+            <svg
+              class="joueurs__crayon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+              <path d="M13.5 6.5l4 4" />
+            </svg>
+          </button>
+        }
+      </li>
+    }
+  </ol>
+}
+
+@if (prenoms().length > 0) {
+  <div class="zone-pouce">
+    <a class="bouton bouton--principal" routerLink="/">Choisir un jeu</a>
+  </div>
+}
+
+<app-confirmation
+  [ouverte]="retraitDemande() !== null"
+  [titre]="titreRetrait()"
+  [libelleConfirmer]="'Retirer ' + prenomARetirer()"
+  [danger]="true"
+  (confirme)="confirmerRetrait()"
+  (annule)="retraitDemande.set(null)"
+>
+  <p>Ses points seront aussi retirés du classement.</p>
+</app-confirmation>

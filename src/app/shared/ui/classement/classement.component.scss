@@ -1,0 +1,9 @@
+.classement__points {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rangee--tete {
+  background: var(--surface-creuse);
+  box-shadow: inset 0 0 0 2px var(--action);
+}

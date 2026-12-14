@@ -1,0 +1,83 @@
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-3) var(--espace-5);
+  border: 0;
+  border-radius: var(--rayon-pilule);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform var(--duree-retour) ease-out;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.bouton--principal {
+  width: 100%;
+  background: var(--action);
+  color: var(--texte-sur-action);
+}
+
+.bouton--secondaire {
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.bouton--danger {
+  background: var(--danger);
+  color: var(--couleur-papier);
+}
+
+.bouton--discret {
+  min-height: var(--cible-tactile);
+  padding-inline: var(--espace-2);
+  background: transparent;
+  color: var(--texte-doux);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bouton-icone {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon-pilule);
+  background: var(--surface-creuse);
+  color: var(--texte);
+  cursor: pointer;
+  transition: transform var(--duree-retour) ease-out;
+
+  &:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}

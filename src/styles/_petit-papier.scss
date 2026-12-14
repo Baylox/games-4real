@@ -1,0 +1,46 @@
+// Le petit papier imprimé glissé dans la papillote, qui porte le mot secret.
+.petit-papier {
+  --largeur-papier: min(78vw, 300px);
+  --marge-papier: 1.5rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  width: var(--largeur-papier);
+  min-height: 9rem;
+  margin: 0;
+  padding: var(--marge-papier);
+  border-radius: 0.3rem;
+  background:
+    radial-gradient(140% 90% at 50% 0%, rgb(255 255 255 / 65%), transparent 70%),
+    var(--couleur-papier);
+  box-shadow:
+    inset 0 0 0 0.45rem var(--couleur-papier),
+    inset 0 0 0 0.52rem rgb(27 27 47 / 30%),
+    var(--ombre);
+  color: var(--couleur-encre);
+  text-align: center;
+}
+
+.petit-papier__legende {
+  font-size: var(--taille-detail);
+  font-weight: 600;
+  color: rgb(27 27 47 / 75%);
+}
+
+// Taille calculée sur le plus long segment insécable (--lettres) pour ne jamais déborder.
+.mot-secret {
+  display: block;
+  max-width: 100%;
+  font-family: var(--police-titre);
+  font-size: clamp(
+    1.25rem,
+    calc((var(--largeur-papier) - 2 * var(--marge-papier)) / (var(--lettres, 6) * 0.7)),
+    3.25rem
+  );
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}

@@ -1,0 +1,43 @@
+// Couleur de papillote de chaque joueur, attribuée selon sa position (voir shared/ui/teintes.ts).
+
+[data-teinte='or'] {
+  --teinte: #e2b04a;
+  --teinte-claire: #f7e09e;
+  --teinte-sombre: #8f6418;
+}
+
+[data-teinte='griotte'] {
+  --teinte: #c8324b;
+  --teinte-claire: #ee8494;
+  --teinte-sombre: #7a1426;
+}
+
+[data-teinte='sapin'] {
+  --teinte: #1f6f54;
+  --teinte-claire: #5fb08f;
+  --teinte-sombre: #0d3b2b;
+}
+
+[data-teinte='givre'] {
+  --teinte: #9cc4e4;
+  --teinte-claire: #e3f0fa;
+  --teinte-sombre: #4f7ea6;
+}
+
+[data-teinte='cuivre'] {
+  --teinte: #d9813f;
+  --teinte-claire: #f5be8c;
+  --teinte-sombre: #8a4415;
+}
+
+[data-teinte='prune'] {
+  --teinte: #9a5ba0;
+  --teinte-claire: #d3a4d8;
+  --teinte-sombre: #57275c;
+}
+
+[data-teinte='pistache'] {
+  --teinte: #a3c25e;
+  --teinte-claire: #ddedb0;
+  --teinte-sombre: #5e7a25;
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7e09e"/>
+      <stop offset=".3" stop-color="#e2b04a"/>
+      <stop offset=".62" stop-color="#8f6418"/>
+      <stop offset=".86" stop-color="#e2b04a"/>
+      <stop offset="1" stop-color="#f7e09e"/>
+    </linearGradient>
+    <linearGradient id="frange" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#8f6418"/>
+      <stop offset=".5" stop-color="#e2b04a"/>
+      <stop offset="1" stop-color="#f7e09e"/>
+    </linearGradient>
+    <g id="cote">
+      <path d="M20 29.5 5 16.5l2.6 4.2-3.6 3.4 3.6 3.6-3.6 3.8 3.6 3.6-3.6 3.6 3.6 3.4L5 47.5l15-13z" fill="url(#frange)"/>
+      <path d="M17.5 31.5 7 22.5M17.5 32 5 32M17.5 32.5 7 41.5" stroke="#8f6418" stroke-width=".8" opacity=".55"/>
+      <path d="M18 29.2h4.5v5.6H18z" fill="#8f6418"/>
+      <path d="M19.4 29.2h1.4v5.6h-1.4z" fill="#f7e09e"/>
+    </g>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#16233f"/>
+  <use href="#cote"/>
+  <use href="#cote" transform="matrix(-1 0 0 1 64 0)"/>
+  <ellipse cx="32" cy="32" rx="11.5" ry="9.5" fill="url(#corps)"/>
+  <ellipse cx="29" cy="26.8" rx="6" ry="2.2" fill="#fff" opacity=".6"/>
+</svg>

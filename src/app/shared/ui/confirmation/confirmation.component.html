@@ -1,0 +1,20 @@
+<dialog #dialogue class="confirmation" [attr.aria-labelledby]="idTitre" (close)="surFermeture()">
+  <h2 class="confirmation__titre" [id]="idTitre">{{ titre() }}</h2>
+  <div class="confirmation__contenu">
+    <ng-content />
+  </div>
+  <div class="confirmation__actions">
+    <button
+      type="button"
+      class="bouton"
+      [class.bouton--danger]="danger()"
+      [class.bouton--principal]="!danger()"
+      (click)="confirme.emit()"
+    >
+      {{ libelleConfirmer() }}
+    </button>
+    <button type="button" class="bouton bouton--secondaire" (click)="annule.emit()">
+      {{ libelleAnnuler() }}
+    </button>
+  </div>
+</dialog>

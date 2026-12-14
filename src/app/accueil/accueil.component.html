@@ -1,0 +1,87 @@
+<header class="ecran__entete accueil__entete">
+  <div class="accueil__papillotes" aria-hidden="true">
+    <app-papillote taille="moyenne" teinte="griotte" />
+    <app-papillote taille="moyenne" teinte="or" />
+    <app-papillote taille="moyenne" teinte="sapin" />
+  </div>
+  <h1>Jeux de Noël</h1>
+  <p class="chapeau">Des petits jeux à faire en famille, sur un seul téléphone qu’on se passe.</p>
+</header>
+
+@if (partieEnCours; as jeu) {
+  <div class="etat-vide accueil__reprise">
+    <p>Une partie de {{ jeu.titre }} est en cours.</p>
+    <a class="bouton bouton--principal" [routerLink]="['/', jeu.id, 'partie']"
+      >Reprendre la partie</a
+    >
+  </div>
+}
+
+<section class="section" aria-labelledby="titre-jeux">
+  <h2 id="titre-jeux">Les jeux</h2>
+  <ul class="liste accueil__jeux" role="list">
+    @for (jeu of jeux; track jeu.id) {
+      <li>
+        @if (jeu.disponible) {
+          <a class="jeu jeu--disponible" [routerLink]="['/', jeu.id]">
+            <span class="jeu__titre">{{ jeu.titre }}</span>
+            <span class="jeu__accroche">{{ jeu.accroche }}</span>
+            <span class="jeu__joueurs">De {{ jeu.joueursMin }} à {{ jeu.joueursMax }} joueurs</span>
+          </a>
+        } @else {
+          <div class="jeu jeu--bientot">
+            <span class="jeu__titre">{{ jeu.titre }}</span>
+            <span class="jeu__etiquette">Bientôt</span>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="titre-joueurs">
+  <h2 id="titre-joueurs">Les joueurs</h2>
+  @if (prenoms().length === 0) {
+    <div class="etat-vide">
+      <p>Personne pour l’instant. Commence par inscrire les joueurs autour de la table.</p>
+      <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
+    </div>
+  } @else {
+    <ul class="accueil__joueurs" role="list">
+      @for (prenom of prenoms(); track prenom; let position = $index) {
+        <li class="accueil__joueur">
+          <app-papillote taille="mini" [teinte]="teinteDuJoueur(position)" />
+          {{ prenom }}
+        </li>
+      }
+    </ul>
+    <a class="bouton bouton--secondaire accueil__lien" routerLink="/joueurs"
+      >Modifier les joueurs</a
+    >
+  }
+</section>
+
+@if (classement().length > 0) {
+  <section class="section" aria-labelledby="titre-classement">
+    <h2 id="titre-classement">Le classement de la soirée</h2>
+    <app-classement [lignes]="classement()" />
+    <button
+      type="button"
+      class="bouton bouton--discret accueil__lien"
+      (click)="remiseAZeroDemandee.set(true)"
+    >
+      Remettre les scores à zéro
+    </button>
+  </section>
+}
+
+<app-confirmation
+  [ouverte]="remiseAZeroDemandee()"
+  titre="Remettre les scores à zéro&#8239;?"
+  libelleConfirmer="Remettre les scores à zéro"
+  [danger]="true"
+  (confirme)="remettreAZero()"
+  (annule)="remiseAZeroDemandee.set(false)"
+>
+  <p>Tous les points de la soirée seront effacés. Les joueurs restent inscrits.</p>
+</app-confirmation>

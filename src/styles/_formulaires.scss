@@ -1,0 +1,91 @@
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.champ__libelle {
+  font-weight: 600;
+}
+
+.champ__ligne {
+  display: flex;
+  gap: var(--espace-2);
+}
+
+.saisie {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-4);
+  border: 2px solid transparent;
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+  color: var(--texte);
+
+  &::placeholder {
+    color: var(--texte-doux);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--focus);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--texte-erreur);
+  }
+}
+
+.message-erreur {
+  min-height: 1lh;
+  color: var(--texte-erreur);
+  font-size: var(--taille-detail);
+}
+
+// Case à cocher ou bouton radio dans une rangée entièrement cliquable.
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-4);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--action);
+    cursor: inherit;
+  }
+
+  &:has(input:disabled) {
+    cursor: not-allowed;
+    color: var(--texte-doux);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+}
+
+.option__texte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.option__aide {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}

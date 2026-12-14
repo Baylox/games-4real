@@ -1,0 +1,116 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: var(--largeur-max);
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + var(--espace-5)) var(--espace-5) 0;
+}
+
+// Écran routé ou phase de jeu : une colonne, l'action principale en bas.
+.ecran {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espace-6);
+}
+
+.ecran__entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.chapeau {
+  color: var(--texte-doux);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+}
+
+// Zone du pouce : l'action principale reste à portée, au-dessus de la barre système.
+.zone-pouce {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  margin-top: auto;
+  margin-inline: calc(-1 * var(--espace-5));
+  padding: var(--espace-5) var(--espace-5) calc(env(safe-area-inset-bottom) + var(--espace-4));
+  background: linear-gradient(to top, var(--fond) 75%, rgb(22 35 63 / 0%));
+}
+
+.zone-pouce__aide {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  text-align: center;
+}
+
+.retour {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--espace-2);
+  min-height: var(--cible-tactile);
+  margin-block: calc(-1 * var(--espace-3));
+  color: var(--texte-doux);
+  text-decoration: none;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Rangée de joueur : papillote miniature, prénom, puis actions ou détails.
+.rangee {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-3) var(--espace-2) var(--espace-4);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.rangee__prenom {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.rangee__detail {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.rangee__numero {
+  min-width: 1.5rem;
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.etat-vide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
