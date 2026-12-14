@@ -1,0 +1,80 @@
+export type Paire = readonly [string, string];
+
+export interface Categorie {
+  readonly id: string;
+  readonly nom: string;
+  readonly paires: readonly Paire[];
+}
+
+export interface DonneesPaires {
+  readonly categories: readonly Categorie[];
+}
+
+/** Format : `${idCategorie}:${premierMot}/${secondMot}`, mots dans l'ordre du fichier (ex. "noel:Sapin/Guirlande"). */
+export type IdentifiantPaire = string;
+
+export interface Configuration {
+  readonly prenoms: readonly string[];
+  readonly nombreIntrus: number;
+  readonly joueurSansMot: boolean;
+  readonly categories: readonly string[];
+}
+
+export interface PaireTiree {
+  readonly identifiant: IdentifiantPaire;
+  readonly idCategorie: string;
+  readonly motCivil: string;
+  readonly motIntrus: string;
+}
+
+export type Role = 'civil' | 'intrus' | 'sans-mot';
+
+/** `id` = position du joueur dans `Configuration.prenoms` (0, 1, 2…). */
+export interface Joueur {
+  readonly id: number;
+  readonly prenom: string;
+  readonly role: Role;
+  readonly mot: string | null;
+  readonly elimine: boolean;
+}
+
+export interface Elimination {
+  readonly joueur: number;
+  readonly role: Role;
+}
+
+export type StatutPartie = 'en-cours' | 'attente-devinette' | 'terminee';
+
+export type Vainqueur = 'civils' | 'intrus' | 'sans-mot';
+
+export interface Partie {
+  readonly joueurs: readonly Joueur[];
+  readonly paire: PaireTiree;
+  readonly statut: StatutPartie;
+  readonly vainqueur: Vainqueur | null;
+  readonly eliminations: readonly Elimination[];
+}
+
+export interface PointsJoueur {
+  readonly joueur: number;
+  readonly points: number;
+}
+
+export type Alea = () => number;
+
+export type CodeErreur =
+  | 'NOMBRE_JOUEURS_INVALIDE'
+  | 'PRENOM_VIDE'
+  | 'PRENOM_EN_DOUBLE'
+  | 'NOMBRE_INTRUS_INVALIDE'
+  | 'SANS_MOT_INTERDIT'
+  | 'CIVILS_INSUFFISANTS'
+  | 'AUCUNE_CATEGORIE'
+  | 'CATEGORIE_INCONNUE'
+  | 'CATEGORIE_VIDE'
+  | 'JOUEUR_INCONNU'
+  | 'JOUEUR_DEJA_ELIMINE'
+  | 'PARTIE_TERMINEE'
+  | 'DEVINETTE_EN_ATTENTE'
+  | 'AUCUNE_DEVINETTE_EN_ATTENTE'
+  | 'PARTIE_NON_TERMINEE';

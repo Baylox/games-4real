@@ -1,0 +1,11 @@
+{
+  "name": "jeux-noel",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "test:domaine": "tsx --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "tsx": "^4"
+  }
+}
