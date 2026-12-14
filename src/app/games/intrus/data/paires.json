@@ -247,6 +247,88 @@
         ["Ascenseur", "Escalator"],
         ["Bus", "Taxi"]
       ]
+    },
+    {
+      "id": "star-wars",
+      "nom": "Star Wars",
+      "paires": [
+        ["Luke Skywalker", "Han Solo"],
+        ["Yoda", "Obi-Wan Kenobi"],
+        ["R2-D2", "C-3PO"],
+        ["Chewbacca", "Ewok"],
+        ["Sabre laser", "Blaster"],
+        ["Faucon Millenium", "X-Wing"],
+        ["Étoile de la mort", "Destroyer stellaire"],
+        ["Jedi", "Sith"],
+        ["Princesse Leia", "Padmé Amidala"],
+        ["Stormtrooper", "Clone"],
+        ["Boba Fett", "Mandalorien"],
+        ["Jabba le Hutt", "Empereur Palpatine"],
+        ["Tatooine", "Endor"],
+        ["Grogu", "BB-8"],
+        ["La Force", "Le côté obscur"],
+        ["Dark Maul", "Kylo Ren"],
+        ["Rey", "Anakin Skywalker"],
+        ["L’Empire", "La République"]
+      ]
+    },
+    {
+      "id": "comics-et-super-heros",
+      "nom": "Comics et super-héros",
+      "paires": [
+        ["Batman", "Iron Man"],
+        ["Spider-Man", "Venom"],
+        ["Captain America", "Wonder Woman"],
+        ["Thor", "Loki"],
+        ["Catwoman", "Harley Quinn"],
+        ["Joker", "Le Pingouin"],
+        ["Wolverine", "Deadpool"],
+        ["Thanos", "Ultron"],
+        ["Gotham", "Metropolis"],
+        ["Avengers", "X-Men"],
+        ["Robin", "Alfred"],
+        ["Flash", "Aquaman"],
+        ["Black Panther", "Black Widow"],
+        ["Docteur Strange", "Professeur Xavier"],
+        ["Kryptonite", "Vibranium"],
+        ["Groot", "Rocket Raccoon"],
+        ["Super-héros", "Super-vilain"],
+        ["Batmobile", "Bat-Signal"],
+        ["Cape", "Masque"],
+        ["Lex Luthor", "Bouffon vert"]
+      ]
+    },
+    {
+      "id": "heroic-fantasy",
+      "nom": "Heroic fantasy",
+      "paires": [
+        ["Frodon", "Bilbo"],
+        ["Hobbit", "Nain"],
+        ["Elfe", "Fée"],
+        ["Dragon", "Griffon"],
+        ["Gollum", "Dobby"],
+        ["Aragorn", "Legolas"],
+        ["Sauron", "Saroumane"],
+        ["Anneau", "Baguette magique"],
+        ["Harry Potter", "Ron Weasley"],
+        ["Hagrid", "Troll"],
+        ["Sorcier", "Druide"],
+        ["Épée", "Hache"],
+        ["Chevalier", "Écuyer"],
+        ["Orque", "Gobelin"],
+        ["Licorne", "Pégase"],
+        ["Jon Snow", "Daenerys"],
+        ["Trône de fer", "Table ronde"],
+        ["Roi Arthur", "Merlin"],
+        ["Potion", "Sortilège"],
+        ["Grimoire", "Parchemin"],
+        ["Quidditch", "Joute"],
+        ["Balai volant", "Tapis volant"],
+        ["Loup-garou", "Vampire"],
+        ["Narnia", "Terre du Milieu"],
+        ["Géant", "Ogre"],
+        ["Poudlard", "Winterfell"]
+      ]
     }
   ]
 }
