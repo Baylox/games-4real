@@ -1,3 +1,19 @@
+# Dépendances et constructions
 node_modules/
 dist/
+out-tsc/
 .angular/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Éditeurs et système
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.log

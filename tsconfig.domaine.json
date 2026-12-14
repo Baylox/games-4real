@@ -1,0 +1,16 @@
+/* TypeScript pur testé avec node:test : domaine, session, modules purs de core, tests et aides. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.test.ts",
+    "src/**/aides-test.ts",
+    "src/app/games/*/domaine/**/*.ts",
+    "src/app/games/*/session/**/*.ts",
+    "src/app/core/**/*.ts"
+  ],
+  "exclude": ["src/app/core/**/*.service.ts", "src/app/core/**/*.token.ts"]
+}

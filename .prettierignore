@@ -1,0 +1,11 @@
+dist/
+out-tsc/
+.angular/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+
+# Logique et données de L'intrus, écrites avant l'outillage et à ne pas reformater.
+src/app/games/intrus/domaine/
+src/app/games/intrus/data/

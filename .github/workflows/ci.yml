@@ -1,0 +1,112 @@
+name: CI
+
+# Sans package-lock.json (avant le premier commit de celui-ci), on installe avec npm install et sans cache.
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verification:
+    name: Vérification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Installation des dépendances
+        id: installation
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ${{ hashFiles('package-lock.json') != '' && 'ci' || 'install' }}
+
+      - name: Format
+        if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
+        run: bash scripts/ci-etape.sh "Format" npm run format:check
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
+        run: bash scripts/ci-etape.sh "Lint" npm run lint
+
+      - name: Contrôle de types
+        if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
+        run: bash scripts/ci-etape.sh "Contrôle de types" npm run typecheck
+
+      - name: Tests du domaine
+        if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
+        run: bash scripts/ci-etape.sh "Tests du domaine" npm run test:domaine
+
+      - name: Tests de composants
+        if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
+        run: bash scripts/ci-etape.sh "Tests de composants" npm run test:composants
+
+      - name: Build de production
+        if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
+        run: bash scripts/ci-etape.sh "Build de production" npm run build -- --base-href /games-4real/
+
+  deploiement:
+    name: Déploiement sur GitHub Pages
+    needs: verification
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Installation des dépendances
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ${{ hashFiles('package-lock.json') != '' && 'ci' || 'install' }}
+
+      - name: Build de production
+        run: bash scripts/ci-etape.sh "Build de production" npm run build -- --base-href /games-4real/
+
+      - name: Désactivation de Jekyll
+        run: touch dist/games-4real/browser/.nojekyll
+
+      # TEMPORAIRE : récupération du premier package-lock.json, à retirer une fois celui-ci commité.
+      - name: Copie du package-lock.json généré
+        run: cp package-lock.json dist/games-4real/browser/package-lock.json
+
+      - name: Publication sur la branche gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/games-4real/browser
+          publish_branch: gh-pages
+
+  e2e:
+    name: Scénarios de bout en bout
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Installation des dépendances
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ${{ hashFiles('package-lock.json') != '' && 'ci' || 'install' }}
+
+      - name: Installation de Chromium
+        run: bash scripts/ci-etape.sh "Installation de Chromium" npx playwright install --with-deps chromium
+
+      - name: Scénarios Playwright
+        run: bash scripts/ci-etape.sh "Scénarios Playwright" npm run e2e

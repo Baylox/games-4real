@@ -1,0 +1,60 @@
+// @ts-check
+const eslint = require('@eslint/js');
+const { defineConfig } = require('eslint/config');
+const tseslint = require('typescript-eslint');
+const angular = require('angular-eslint');
+
+// Code TypeScript pur : il ne doit jamais dépendre d'Angular (règle de dépendance de l'architecture).
+const CODE_PUR = [
+  'src/app/**/domaine/**/*.ts',
+  'src/app/**/session/**/*.ts',
+  'src/app/core/**/*.ts',
+];
+const ENVELOPPES_ANGULAR = ['src/app/core/**/*.service.ts', 'src/app/core/**/*.token.ts'];
+
+module.exports = defineConfig([
+  {
+    ignores: ['dist/', 'out-tsc/', '.angular/', 'coverage/', 'playwright-report/', 'test-results/'],
+  },
+  {
+    files: ['**/*.ts'],
+    extends: [
+      eslint.configs.recommended,
+      tseslint.configs.recommended,
+      angular.configs.tsRecommended,
+    ],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'app', style: 'kebab-case' },
+      ],
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'app', style: 'camelCase' },
+      ],
+    },
+  },
+  {
+    files: ['**/*.html'],
+    extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+  },
+  {
+    files: CODE_PUR,
+    ignores: ENVELOPPES_ANGULAR,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@angular/*'],
+              message:
+                'Le domaine, la session et les modules purs de core restent en TypeScript pur : passe par une enveloppe *.service.ts.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+]);

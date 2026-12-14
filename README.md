@@ -1,14 +1,140 @@
 # games-4real
 
-Mini-jeux de Noël à jouer en famille sur un seul téléphone qu'on se passe.
+Mini-jeux de Noël à jouer en famille, autour de la table, sur un seul téléphone qu'on se passe de
+main en main. Le site est entièrement statique (pas de serveur, pas de base de données) : les joueurs,
+les scores et la partie en cours sont gardés dans le `localStorage` du téléphone.
 
-## Jeux
+Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qui en reçoit un proche.
+À chaque tour, chacun donne un indice d'un seul mot, puis la table vote pour éliminer un suspect.
 
-- **L'intrus** : tout le monde reçoit le même mot, sauf un intrus qui en reçoit un proche. Logique écrite et testée, interface à venir.
+## Prérequis
 
-## Tests
+- Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
+- npm
+
+## Démarrage
 
 ```bash
 npm install
-npm run test:domaine
+npm start
+# puis ouvrir http://localhost:4200
 ```
+
+Au premier `npm install`, committez le `package-lock.json` généré : la CI passera alors à `npm ci`,
+plus rapide et reproductible, avec le cache npm.
+
+## Scripts
+
+| Script                       | Rôle                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `npm start`                  | Serveur de développement sur http://localhost:4200                           |
+| `npm run build`              | Build de production dans `dist/games-4real/browser`                          |
+| `npm test`                   | Tous les tests unitaires : domaine puis composants                           |
+| `npm run test:domaine`       | Tests du TypeScript pur avec `node:test` (rapides, sans navigateur)          |
+| `npm run test:domaine:watch` | Les mêmes, relancés à chaque modification                                    |
+| `npm run test:composants`    | Tests des composants Angular avec Vitest et jsdom                            |
+| `npm run e2e`                | Scénarios Playwright sur un téléphone simulé (lance le serveur de dev)       |
+| `npm run lint`               | ESLint : TypeScript, templates (accessibilité) et règles d'architecture      |
+| `npm run lint:fix`           | ESLint avec corrections automatiques                                         |
+| `npm run format`             | Formate tout le code avec Prettier                                           |
+| `npm run format:check`       | Vérifie le formatage sans rien modifier                                      |
+| `npm run typecheck`          | Contrôle de types de l'application, des tests, du code pur et des e2e        |
+| `npm run verifier`           | Tout ce que fait la CI, dans l'ordre : la commande à lancer avant de pousser |
+
+Les scénarios de bout en bout acceptent deux variables d'environnement :
+
+- `E2E_BASE_URL` pour viser un site déjà en ligne, sans lancer de serveur local :
+  `E2E_BASE_URL=https://baylox.github.io/games-4real/ npm run e2e`
+- `E2E_CHANNEL` pour utiliser un navigateur installé sur la machine plutôt que celui de Playwright :
+  `E2E_CHANNEL=chrome npm run e2e`
+
+## Architecture
+
+```
+src/app/
+  core/                 état transverse
+    stockage/           lecture et écriture JSON tolérantes (localStorage ou mémoire)
+    joueurs/            liste des prénoms : règles pures + JoueursService
+    scores/             cumul et classement : règles pures + ScoresService
+    veille/             empêche la mise en veille pendant une partie
+  shared/ui/            composants de présentation : papillote, modale, classement
+  accueil/              liste des jeux, joueurs, classement, reprise de partie
+  joueurs/              ajout, renommage, ordre et retrait des joueurs
+  games/
+    registre.ts         les jeux proposés à l'accueil et leurs routes
+    intrus/
+      domaine/          règles du jeu, TypeScript pur
+      data/             paires de mots (paires.json)
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionIntrusStore
+```
+
+Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
+dépend de `session`. Le domaine, la session et les modules purs de `core` n'importent jamais
+Angular : ESLint le refuse (`no-restricted-imports`). Dans `core`, seuls les fichiers
+`*.service.ts` et `*.token.ts` sont des enveloppes Angular : de fines couches de signaux autour
+des fonctions pures.
+
+La session de L'intrus est une suite d'états sérialisables (`distribution`, `indices`, `vote`,
+`revelation`, `devinette`, `fin`). Chaque action est une fonction pure `(session, …) => session`
+qui lève une `ErreurSession` (ou une `ErreurJeu` du domaine) si elle est interdite à ce moment.
+Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, enregistre la
+session après chacune d'elles et ajoute les points au classement en fin de partie : une partie
+reprend telle quelle après un rechargement de la page.
+
+## Démarche de test
+
+Les tests sont écrits avant le code. Ce qui peut être du TypeScript pur l'est, pour être testé vite
+et sans navigateur :
+
+- **`*.test.ts` avec `node:test`** (`npm run test:domaine`) : règles du jeu, déroulé de la session
+  (transitions autorisées et interdites, mot visible seulement par son propriétaire, historique des
+  paires, sérialisation), stockage tolérant, joueurs, scores, libellés. Le hasard est toujours
+  injecté (`alea`) : les tests rejouent des centaines de graines.
+- **`*.spec.ts` avec Vitest** (`npm run test:composants`) : peu de tests, centrés sur ce qui
+  gâcherait une partie. Le mot n'existe dans le DOM que pendant l'appui, « Joueur suivant » reste
+  désactivé tant qu'on n'a pas vu son mot, un civil et un intrus voient le même écran hormis le mot,
+  le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne vainqueur,
+  mots et points, un doublon de prénom est refusé avec le bon message.
+- **`e2e/` avec Playwright** (`npm run e2e`) : une partie complète à 5 joueurs dans un téléphone
+  simulé, en lisant les mots affichés pour savoir qui est l'intrus, puis la reprise d'une partie
+  après rechargement.
+
+Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeScript
+(`tsconfig.domaine.json`) et sont exclus du build et de Vitest.
+
+## Ajouter un jeu
+
+1. Créer `src/app/games/<jeu>/` avec `domaine/` (règles pures et leurs tests), puis `session/`
+   (déroulé de la partie, pur et sérialisable) et `ui/` (écrans).
+2. Écrire `<jeu>.routes.ts` qui exporte les routes du jeu. Si le jeu garde une partie en cours,
+   y fournir son store (`providers`) comme le fait `intrus.routes.ts`.
+3. Déclarer le jeu dans `src/app/games/registre.ts` avec `disponible: true`, sa fonction `routes`
+   (import paresseux) et la clé de stockage de sa session : l'accueil l'affiche et propose
+   « Reprendre la partie » tout seul.
+4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
+   à tous les jeux.
+
+## Ajouter ou modifier des mots
+
+Les paires de L'intrus sont dans `src/app/games/intrus/data/paires.json`, rangées par catégorie :
+
+```json
+{ "id": "noel-et-fetes", "nom": "Noël et fêtes", "paires": [["Sapin", "Guirlande"]] }
+```
+
+Chaque paire réunit deux mots proches mais distincts (trois mots au plus pour chacun). Le test `paires.test.ts`
+vérifie le fichier (forme, doublons même inversés, au moins 15 paires par catégorie) : lancez
+`npm run test:domaine` après chaque modification. Une nouvelle catégorie apparaît d'elle-même
+dans l'écran de configuration.
+
+## Déploiement
+
+Chaque push sur `main` lance la CI (`.github/workflows/ci.yml`). Si toutes les vérifications
+passent, le job de déploiement construit l'application avec `--base-href /games-4real/` et la
+publie sur la branche `gh-pages`. Une seule fois, dans les réglages du dépôt sur GitHub :
+**Settings > Pages > Build and deployment**, source « Deploy from a branch », branche `gh-pages`,
+dossier `/ (root)`. Le site est alors servi sur https://baylox.github.io/games-4real/.
+
+Le routage utilise le fragment d'URL (`#/joueurs`), si bien qu'aucune configuration serveur n'est
+nécessaire. Les polices sont embarquées : une fois la page chargée, le jeu fonctionne sans réseau.
