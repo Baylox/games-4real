@@ -5,6 +5,11 @@ on:
   push:
   pull_request:
 
+# Le dépôt utilise des identifiants de commit SHA-256 : sans cette variable, actions/checkout
+# initialise un dépôt SHA-1 et échoue avec « couldn't find remote ref ».
+env:
+  GIT_DEFAULT_HASH: sha256
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
