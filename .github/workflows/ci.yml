@@ -1,6 +1,5 @@
 name: CI
 
-# Sans package-lock.json (avant le premier commit de celui-ci), on installe avec npm install et sans cache.
 on:
   push:
   pull_request:
@@ -26,11 +25,11 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+          cache: npm
 
       - name: Installation des dépendances
         id: installation
-        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ${{ hashFiles('package-lock.json') != '' && 'ci' || 'install' }}
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ci
 
       - name: Format
         if: ${{ !cancelled() && steps.installation.outcome == 'success' }}
@@ -71,20 +70,16 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+          cache: npm
 
       - name: Installation des dépendances
-        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ${{ hashFiles('package-lock.json') != '' && 'ci' || 'install' }}
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ci
 
       - name: Build de production
         run: bash scripts/ci-etape.sh "Build de production" npm run build -- --base-href /games-4real/
 
       - name: Désactivation de Jekyll
         run: touch dist/games-4real/browser/.nojekyll
-
-      # TEMPORAIRE : récupération du premier package-lock.json, à retirer une fois celui-ci commité.
-      - name: Copie du package-lock.json généré
-        run: cp package-lock.json dist/games-4real/browser/package-lock.json
 
       - name: Publication sur la branche gh-pages
         uses: peaceiris/actions-gh-pages@v4
@@ -105,10 +100,10 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+          cache: npm
 
       - name: Installation des dépendances
-        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ${{ hashFiles('package-lock.json') != '' && 'ci' || 'install' }}
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ci
 
       - name: Installation de Chromium
         run: bash scripts/ci-etape.sh "Installation de Chromium" npx playwright install --with-deps chromium

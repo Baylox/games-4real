@@ -20,9 +20,6 @@ npm start
 # puis ouvrir http://localhost:4200
 ```
 
-Au premier `npm install`, committez le `package-lock.json` généré : la CI passera alors à `npm ci`,
-plus rapide et reproductible, avec le cache npm.
-
 ## Scripts
 
 | Script                       | Rôle                                                                         |

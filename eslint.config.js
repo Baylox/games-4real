@@ -25,6 +25,8 @@ module.exports = defineConfig([
     ],
     processor: angular.processInlineTemplates,
     rules: {
+      // Les espaces fines insécables de la typographie française sont voulues dans les textes.
+      'no-irregular-whitespace': ['error', { skipStrings: true, skipTemplates: true }],
       '@angular-eslint/component-selector': [
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
