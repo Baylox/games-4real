@@ -6,6 +6,7 @@ import type { JoueurAffiche } from '../vue-partie';
   selector: 'app-indices',
   imports: [PapilloteComponent],
   templateUrl: './indices.component.html',
+  styleUrl: './indices.component.scss',
   host: { class: 'ecran' },
 })
 export class IndicesComponent {

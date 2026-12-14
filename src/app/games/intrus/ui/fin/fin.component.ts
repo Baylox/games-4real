@@ -6,7 +6,7 @@ import {
 import { formaterPoints } from '../../../../shared/ui/format';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
-import { libelleMotIntrus, libelleRole, titreVictoire } from '../libelles';
+import { annoncesDeFin, libelleRole, titreVictoire } from '../libelles';
 import type { ResultatAffiche } from '../vue-partie';
 
 @Component({
@@ -24,9 +24,7 @@ export class FinComponent {
   readonly accueil = output<void>();
 
   protected readonly titre = computed(() => titreVictoire(this.resultat()));
-  protected readonly libelleMotIntrus = computed(() =>
-    libelleMotIntrus(this.resultat().nombreIntrus),
-  );
+  protected readonly annonces = computed(() => annoncesDeFin(this.resultat()));
   protected readonly lettres = computed(() =>
     Math.max(
       longueurDuPlusLongSegment(this.resultat().motCivil),

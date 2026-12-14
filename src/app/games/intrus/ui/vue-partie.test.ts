@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32, prenoms } from '../domaine/aides-test';
 import { demarrer, eliminerRole, enVote } from '../session/aides-test';
-import { continuerApresRevelation } from '../session/session';
+import { teinteDuJoueur } from '../../../shared/ui/teintes';
+import { continuerApresRevelation, validerDevinette } from '../session/session';
 import type { SessionIntrus } from '../session/types';
 import { vueDeLaPartie } from './vue-partie';
 
@@ -35,10 +36,19 @@ describe('vueDeLaPartie', () => {
       const joueur = session.partie.joueurs[id];
       return JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
         .replace(`"id":${id}`, '"id":0')
+        .replace(`"teinte":"${teinteDuJoueur(id)}"`, '"teinte":"TEINTE"')
         .replace(joueur.prenom, 'PRENOM')
         .replace(joueur.mot ?? '', 'MOT');
     };
     assert.equal(neutraliser(session, civil.id), neutraliser(session, intrus.id));
+  });
+
+  it('en distribution, donne la teinte du joueur qui tient le téléphone', () => {
+    const session = demarrer();
+    for (const joueur of session.partie.joueurs) {
+      const vue = vueDeLaPartie(sessionAuTourDe(session, joueur.id));
+      assert.equal(vue.phase === 'distribution' && vue.joueur.teinte, teinteDuJoueur(joueur.id));
+    }
   });
 
   it('attribue à chaque joueur la teinte de sa position, quelle que soit la phase', () => {
@@ -67,17 +77,59 @@ describe('vueDeLaPartie', () => {
     assert.equal(vue.phase === 'vote' && vue.joueurs.length, 4);
   });
 
-  it('en fin de partie, donne le résultat de chaque joueur avec sa teinte', () => {
+  it('en fin de partie, donne le résultat de chaque joueur avec sa teinte, intrus en tête', () => {
     const alea = mulberry32(32);
     const fin = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
     const vue = vueDeLaPartie(fin);
     assert.equal(vue.phase, 'fin');
     if (vue.phase === 'fin') {
       assert.equal(vue.resultat.vainqueur, 'civils');
+      assert.equal(vue.resultat.joueurs.length, 5);
+      for (const joueur of vue.resultat.joueurs) {
+        assert.equal(joueur.teinte, teinteDuJoueur(joueur.id));
+      }
+      const intrus = fin.partie.joueurs.filter((joueur) => joueur.role === 'intrus');
       assert.deepEqual(
-        vue.resultat.joueurs.map((joueur) => joueur.teinte),
-        ['or', 'griotte', 'sapin', 'givre', 'cuivre'],
+        vue.resultat.intrus.map((joueur) => joueur.prenom),
+        intrus.map((joueur) => joueur.prenom),
       );
+      assert.equal(vue.resultat.sansMot, null);
+      assert.deepEqual(
+        vue.resultat.joueurs.map((joueur) => joueur.role),
+        ['intrus', 'civil', 'civil', 'civil', 'civil'],
+      );
+      const civils = vue.resultat.joueurs.slice(1).map((joueur) => joueur.id);
+      assert.deepEqual(
+        civils,
+        [...civils].sort((a, b) => a - b),
+      );
+    }
+  });
+
+  it('en fin de partie, place le joueur sans mot juste après les intrus', () => {
+    const alea = mulberry32(33);
+    const revelation = eliminerRole(
+      enVote({ prenoms: prenoms(7), nombreIntrus: 1, joueurSansMot: true }, alea),
+      'sans-mot',
+    );
+    const devinette = continuerApresRevelation(revelation, alea);
+    const vueDevinette = vueDeLaPartie(devinette);
+    assert.equal(vueDevinette.phase, 'devinette');
+    if (vueDevinette.phase === 'devinette') {
+      assert.equal(vueDevinette.devinette.teinte, teinteDuJoueur(vueDevinette.devinette.id));
+    }
+
+    const vue = vueDeLaPartie(validerDevinette(devinette, true, alea));
+    assert.equal(vue.phase, 'fin');
+    if (vue.phase === 'fin') {
+      assert.equal(vue.resultat.vainqueur, 'sans-mot');
+      assert.deepEqual(
+        vue.resultat.joueurs.map((joueur) => joueur.role),
+        ['intrus', 'sans-mot', 'civil', 'civil', 'civil', 'civil', 'civil'],
+      );
+      assert.equal(vue.resultat.sansMot?.role, 'sans-mot');
+      assert.equal(vue.resultat.sansMot?.elimine, true);
+      assert.equal(vue.resultat.intrus.length, 1);
     }
   });
 });

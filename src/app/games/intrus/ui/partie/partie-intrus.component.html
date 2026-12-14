@@ -10,9 +10,11 @@
   @if (vue.phase === 'distribution') {
     <app-distribution
       [prenom]="vue.joueur.prenom"
+      [teinte]="vue.joueur.teinte"
       [mot]="vue.joueur.mot"
       [motVu]="vue.joueur.motVu"
       [dernier]="vue.joueur.dernier"
+      [mode]="modeAffichageMot()"
       (vu)="store.voirMot()"
       (suivant)="store.joueurSuivant()"
     />

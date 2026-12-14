@@ -15,10 +15,26 @@
 
 <header class="ecran__entete">
   <h1>L’intrus</h1>
-  <p class="chapeau">
-    Tout le monde reçoit le même mot, sauf l’intrus qui en reçoit un proche. À chaque tour, chacun
-    donne un indice, puis vous votez pour éliminer un suspect.
-  </p>
+  <details class="configuration__regles">
+    <summary>Les règles du jeu</summary>
+    <ol>
+      <li>
+        Tout le monde reçoit le même mot, sauf l’intrus qui en reçoit un proche. Chacun lit le sien
+        en secret dans sa papillote, puis passe le téléphone.
+      </li>
+      <li>À tour de rôle, chacun dit un seul mot qui évoque le sien.</li>
+      <li>Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé.</li>
+      <li>
+        Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste plus
+        qu’un civil.
+      </li>
+      <li>Le joueur sans mot, s’il est éliminé, gagne seul en devinant le mot des civils.</li>
+      <li>
+        Points&nbsp;: 2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il
+        gagne.
+      </li>
+    </ol>
+  </details>
 </header>
 
 @if (!assezDeJoueurs()) {
@@ -37,43 +53,40 @@
     </div>
   }
 
-  <section class="section" aria-labelledby="titre-joueurs">
-    <h2 id="titre-joueurs">{{ prenoms().length }} joueurs, dans l’ordre de la table</h2>
-    <ul class="configuration__joueurs" role="list">
-      @for (prenom of prenoms(); track prenom; let position = $index) {
-        <li class="configuration__joueur">
-          <app-papillote taille="mini" [teinte]="teinteDuJoueur(position)" />
-          {{ prenom }}
-        </li>
-      }
-    </ul>
-    <a class="bouton bouton--secondaire configuration__lien" routerLink="/joueurs">
+  <section class="section configuration__section" aria-labelledby="titre-joueurs">
+    <h2 id="titre-joueurs">Les joueurs</h2>
+    <app-tablee [prenoms]="prenoms()" />
+    <a class="bouton bouton--discret configuration__lien" routerLink="/joueurs">
       Modifier les joueurs
     </a>
   </section>
 
-  <fieldset class="section">
+  <fieldset class="section configuration__section">
     <legend><h2>Nombre d’intrus</h2></legend>
+    <div class="segments">
+      @for (option of optionsIntrus(); track option.nombre) {
+        <label class="segment">
+          <input
+            type="radio"
+            name="nombre-intrus"
+            [checked]="nombreIntrus() === option.nombre"
+            [disabled]="!option.possible"
+            (change)="nombreIntrusChoisi.set(option.nombre)"
+          />
+          {{ libelleNombreIntrus(option.nombre) }}
+        </label>
+      }
+    </div>
     @for (option of optionsIntrus(); track option.nombre) {
-      <label class="option">
-        <input
-          type="radio"
-          name="nombre-intrus"
-          [checked]="nombreIntrus() === option.nombre"
-          [disabled]="!option.possible"
-          (change)="nombreIntrusChoisi.set(option.nombre)"
-        />
-        <span class="option__texte">
-          <span>{{ libelleNombreIntrus(option.nombre) }}</span>
-          @if (!option.possible) {
-            <span class="option__aide">{{ explicationIndisponible(option.joueursRequis) }}</span>
-          }
-        </span>
-      </label>
+      @if (!option.possible) {
+        <p class="option__aide">
+          {{ explicationIndisponible(option.joueursRequis, option.nombre) }}
+        </p>
+      }
     }
   </fieldset>
 
-  <fieldset class="section">
+  <fieldset class="section configuration__section">
     <legend><h2>Joueur sans mot</h2></legend>
     <label class="option">
       <input
@@ -98,8 +111,32 @@
     </label>
   </fieldset>
 
-  <fieldset class="section">
+  <fieldset class="section configuration__section">
     <legend><h2>Catégories</h2></legend>
+    <div class="pastilles">
+      @for (categorie of categories; track categorie.id) {
+        <label class="pastille">
+          <input
+            type="checkbox"
+            [checked]="estChoisie(categorie.id)"
+            (change)="basculerCategorie(categorie.id)"
+          />
+          <svg
+            class="pastille__coche"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          {{ categorie.nom }}
+        </label>
+      }
+    </div>
     <button
       type="button"
       class="bouton bouton--discret configuration__tout"
@@ -107,37 +144,27 @@
     >
       {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
     </button>
-    <div class="configuration__categories">
-      @for (categorie of categories; track categorie.id) {
-        <label class="option">
-          <input
-            type="checkbox"
-            [checked]="estChoisie(categorie.id)"
-            (change)="basculerCategorie(categorie.id)"
-          />
-          <span class="option__texte">{{ categorie.nom }}</span>
-        </label>
-      }
-    </div>
   </fieldset>
 
-  <details class="configuration__regles">
-    <summary>Rappel des règles</summary>
-    <ol>
-      <li>Chacun regarde son mot en secret, puis passe le téléphone.</li>
-      <li>À tour de rôle, chacun dit un seul mot qui évoque le sien.</li>
-      <li>Vous votez à main levée pour éliminer un suspect, dont le rôle est révélé.</li>
-      <li>
-        Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste plus
-        qu’un civil.
-      </li>
-      <li>Le joueur sans mot, s’il est éliminé, gagne seul en devinant le mot des civils.</li>
-      <li>
-        Points&nbsp;: 2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il
-        gagne.
-      </li>
-    </ol>
-  </details>
+  <fieldset class="section configuration__section">
+    <legend><h2>Affichage du mot</h2></legend>
+    @for (mode of modesAffichage; track mode) {
+      <label class="option">
+        <input
+          type="radio"
+          name="affichage-mot"
+          [checked]="modeAffichageMot() === mode"
+          (change)="preferences.choisirModeAffichageMot(mode)"
+        />
+        <span class="option__texte">
+          <span>{{ libelleModeAffichage(mode) }}</span>
+          @if (mode === 'toucher') {
+            <span class="option__aide"> Le mot se cache tout seul après 10 secondes. </span>
+          }
+        </span>
+      </label>
+    }
+  </fieldset>
 
   <div class="zone-pouce">
     @if (messageErreur(); as message) {

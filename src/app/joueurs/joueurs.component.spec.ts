@@ -56,4 +56,24 @@ describe('JoueursComponent', () => {
     expect(erreur).toContain('Alice joue déjà');
     expect(racine.querySelector('#nouveau-prenom')?.getAttribute('aria-invalid')).toBe('true');
   });
+
+  it('ne demande un prénom qu’après une tentative d’ajout à vide, jamais sur un champ qu’on vient de vider', async () => {
+    const erreur = (): string =>
+      racine.querySelector('[data-testid="erreur-ajout"]')?.textContent?.trim() ?? '';
+    expect(erreur()).toBe('');
+
+    await saisirPuisAjouter('');
+    expect(erreur()).toBe('Écris un prénom.');
+
+    const champ = racine.querySelector<HTMLInputElement>('#nouveau-prenom');
+    if (!champ) {
+      throw new Error('Champ introuvable');
+    }
+    for (const valeur of ['A', '']) {
+      champ.value = valeur;
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      expect(erreur()).toBe('');
+    }
+  });
 });

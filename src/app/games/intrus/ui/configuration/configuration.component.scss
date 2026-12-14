@@ -1,46 +1,26 @@
-.configuration__joueurs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espace-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+:host {
+  gap: var(--espace-5);
 }
 
-.configuration__joueur {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espace-2);
-  padding: var(--espace-1) var(--espace-3) var(--espace-1) var(--espace-2);
-  border-radius: var(--rayon-pilule);
-  background: var(--surface);
-  font-weight: 600;
+.configuration__section {
+  gap: var(--espace-3);
 }
 
-.configuration__lien {
-  align-self: flex-start;
-}
-
+.configuration__lien,
 .configuration__tout {
   align-self: flex-start;
-  margin-block: calc(-1 * var(--espace-3));
-}
-
-.configuration__categories {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espace-2);
+  margin-block: calc(-1 * var(--espace-2));
 }
 
 .configuration__regles {
-  padding: var(--espace-4) var(--espace-5);
-  border-radius: var(--rayon-grand);
+  padding: 0 var(--espace-4);
+  border-radius: var(--rayon);
   background: var(--surface-creuse);
 
   summary {
-    min-height: var(--cible-tactile);
     display: flex;
     align-items: center;
+    min-height: var(--cible-tactile);
     font-weight: 650;
     cursor: pointer;
   }
@@ -49,7 +29,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--espace-2);
-    margin: var(--espace-3) 0 var(--espace-2);
+    margin: 0 0 var(--espace-4);
     padding-left: var(--espace-5);
     color: var(--texte-doux);
   }

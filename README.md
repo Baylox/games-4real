@@ -53,8 +53,9 @@ src/app/
     stockage/           lecture et écriture JSON tolérantes (localStorage ou mémoire)
     joueurs/            liste des prénoms : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
+    preferences/        réglages mémorisés (affichage du mot) : règles pures + PreferencesService
     veille/             empêche la mise en veille pendant une partie
-  shared/ui/            composants de présentation : papillote, modale, classement
+  shared/ui/            composants de présentation : papillote, modale, classement, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
   joueurs/              ajout, renommage, ordre et retrait des joueurs
   games/
@@ -89,7 +90,8 @@ et sans navigateur :
   paires, sérialisation), stockage tolérant, joueurs, scores, libellés. Le hasard est toujours
   injecté (`alea`) : les tests rejouent des centaines de graines.
 - **`*.spec.ts` avec Vitest** (`npm run test:composants`) : peu de tests, centrés sur ce qui
-  gâcherait une partie. Le mot n'existe dans le DOM que pendant l'appui, « Joueur suivant » reste
+  gâcherait une partie. Le mot n'existe dans le DOM que pendant l'appui (ou, en mode toucher, entre
+  deux touchers, et disparaît au passage du téléphone), « Joueur suivant » reste
   désactivé tant qu'on n'a pas vu son mot, un civil et un intrus voient le même écran hormis le mot,
   le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne vainqueur,
   mots et points, un doublon de prénom est refusé avec le bon message.

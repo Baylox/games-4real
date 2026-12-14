@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.tablee__papillotes {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--espace-1);
+  padding-left: 1rem;
+
+  app-papillote {
+    margin-left: -1rem;
+  }
+}
+
+.tablee__texte {
+  color: var(--texte-doux);
+}
+
+.tablee__nombre {
+  color: var(--texte);
+  font-weight: 650;
+}

@@ -1,4 +1,14 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { JoueurRevele } from '../../session/lecture';
 import { libelleRole, libelleSuite, texteRevelation, titreRevelation } from '../libelles';
@@ -8,7 +18,6 @@ import type { AvecTeinte } from '../vue-partie';
   selector: 'app-revelation',
   imports: [PapilloteComponent],
   templateUrl: './revelation.component.html',
-  styleUrl: './revelation.component.scss',
   host: { class: 'ecran' },
 })
 export class RevelationComponent {
@@ -23,5 +32,16 @@ export class RevelationComponent {
     texteRevelation(this.joueur().prenom, this.joueur().role, this.joueur().suite),
   );
   protected readonly role = computed(() => libelleRole(this.joueur().role));
+  protected readonly lettres = computed(() => longueurDuPlusLongSegment(this.role()));
   protected readonly libelleSuite = computed(() => libelleSuite(this.joueur().suite));
+  protected readonly ouverte = signal(false);
+
+  constructor() {
+    const hote = inject<ElementRef<HTMLElement>>(ElementRef);
+    afterNextRender(() => {
+      // Mesurer fige l'état fermé à l'écran : l'ouverture qui suit est donc animée, une seule fois.
+      hote.nativeElement.getBoundingClientRect();
+      this.ouverte.set(true);
+    });
+  }
 }

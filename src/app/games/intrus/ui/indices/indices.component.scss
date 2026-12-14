@@ -1,0 +1,24 @@
+.indices__premier {
+  min-height: 3.75rem;
+  background: var(--surface-creuse);
+  box-shadow: inset 0 0 0 2px var(--action);
+
+  .rangee__prenom {
+    font-family: var(--police-titre);
+    font-size: var(--taille-intertitre);
+    font-weight: 400;
+  }
+
+  .rangee__numero {
+    color: var(--action);
+    font-weight: 700;
+  }
+}
+
+.indices__commence {
+  display: block;
+  font-family: var(--police-texte);
+  font-size: var(--taille-detail);
+  line-height: 1.3;
+  color: var(--texte-doux);
+}

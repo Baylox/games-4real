@@ -13,9 +13,13 @@ async function inscrireLesJoueurs(page: Page): Promise<void> {
   await expect(page.getByTestId('joueur')).toHaveCount(PRENOMS.length);
 }
 
-async function lancerUnePartie(page: Page): Promise<void> {
+async function ouvrirLIntrus(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'Choisir un jeu' }).click();
   await page.getByRole('link', { name: /^L’intrus/ }).click();
+}
+
+async function lancerUnePartie(page: Page): Promise<void> {
+  await ouvrirLIntrus(page);
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await expect(page).toHaveTitle('Partie de L’intrus – Jeux de Noël');
 }
@@ -92,12 +96,15 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
   await expect(page.getByTestId('ordre-joueur')).toHaveCount(5);
+  await expect(page.getByTestId('ordre-joueur').first()).toContainText('commence');
   await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await expect(page.getByText('En cas d’égalité, revotez entre les ex æquo.')).toBeVisible();
 
   await eliminer(page, civils[0]);
   await expect(
     page.getByRole('heading', { name: `${civils[0]} avait le mot des civils` }),
   ).toBeVisible();
+  await expect(page.getByTestId('role-revele')).toHaveText('Civil');
   await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
@@ -112,6 +119,8 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await page.getByRole('button', { name: 'Voir les résultats' }).click();
 
   await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+  await expect(page.getByTestId('annonce-intrus')).toHaveText(`L’intrus était ${intrus}`);
+  await expect(page.getByTestId('resultat-joueur').first()).toContainText(intrus);
   await expect(page.getByTestId('mot-civils')).toContainText(mots.get(civils[0]) ?? '');
   await expect(page.getByTestId('mot-intrus')).toContainText(mots.get(intrus) ?? '');
 
@@ -157,4 +166,29 @@ test('reprend la partie en cours après un rechargement de la page', async ({ pa
   await page.goto('./');
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
   await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
+});
+
+test('en mode toucher, un toucher montre le mot et le suivant le cache', async ({ page }) => {
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await page.getByLabel('Toucher pour afficher, toucher pour cacher').check();
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+
+  const mot = page.getByTestId('mot');
+  const zone = page.getByTestId('zone-mot');
+  await expect(zone).toContainText('Touche ta papillote pour lire ton mot');
+  await expect(mot).toHaveCount(0);
+  await zone.click();
+  await expect(mot).toHaveCount(1);
+  await zone.click();
+  await expect(mot).toHaveCount(0);
+
+  await zone.click();
+  await expect(mot).toHaveCount(1);
+  await passerLeTelephone(page, false);
+  await expect(mot).toHaveCount(0);
+
+  await page.goto('./');
+  await page.getByRole('link', { name: /^L’intrus/ }).click();
+  await expect(page.getByLabel('Toucher pour afficher, toucher pour cacher')).toBeChecked();
 });

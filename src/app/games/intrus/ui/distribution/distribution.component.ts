@@ -1,6 +1,22 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
+import {
+  affichageApres,
+  DELAI_MASQUAGE_MS,
+  type EvenementAffichage,
+  type ModeAffichageMot,
+} from '../../../../core/preferences/affichage-mot';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import type { Teinte } from '../../../../shared/ui/teintes';
+import { consigneAffichage } from '../libelles';
 
 const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
   evenement.key === ' ' || evenement.key === 'Enter';
@@ -10,13 +26,18 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
   imports: [PapilloteComponent],
   templateUrl: './distribution.component.html',
   styleUrl: './distribution.component.scss',
-  host: { class: 'ecran' },
+  host: {
+    class: 'ecran',
+    '(document:visibilitychange)': 'appliquer("arriere-plan")',
+  },
 })
 export class DistributionComponent {
   readonly prenom = input.required<string>();
+  readonly teinte = input.required<Teinte>();
   readonly mot = input.required<string | null>();
   readonly motVu = input.required<boolean>();
   readonly dernier = input.required<boolean>();
+  readonly mode = input.required<ModeAffichageMot>();
 
   readonly vu = output<void>();
   readonly suivant = output<void>();
@@ -24,32 +45,49 @@ export class DistributionComponent {
   /** Se referme d'office quand le téléphone passe au joueur suivant. */
   protected readonly ouverte = linkedSignal({ source: this.prenom, computation: () => false });
   protected readonly lettres = computed(() => longueurDuPlusLongSegment(this.mot() ?? ''));
+  protected readonly consigne = computed(() => consigneAffichage(this.mode(), this.ouverte()));
 
-  protected ouvrir(): void {
-    if (this.ouverte()) {
+  private minuterie: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.minuterie));
+  }
+
+  protected appliquer(evenement: EvenementAffichage): void {
+    const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
+    if (ouverte === this.ouverte()) {
       return;
     }
-    this.ouverte.set(true);
+    clearTimeout(this.minuterie);
+    this.ouverte.set(ouverte);
+    if (!ouverte) {
+      return;
+    }
     if (!this.motVu()) {
       this.vu.emit();
     }
+    if (this.mode() === 'toucher') {
+      this.minuterie = setTimeout(() => this.appliquer('delai'), DELAI_MASQUAGE_MS);
+    }
   }
 
-  protected fermer(): void {
-    this.ouverte.set(false);
+  protected passer(): void {
+    this.appliquer('suivant');
+    this.suivant.emit();
   }
 
+  // Au clavier, le mode toucher passe par le clic natif du bouton (Entrée ou Espace).
   protected surToucheEnfoncee(evenement: KeyboardEvent): void {
-    if (estToucheDAppui(evenement)) {
+    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
       evenement.preventDefault();
-      this.ouvrir();
+      this.appliquer('touche-enfoncee');
     }
   }
 
   protected surToucheRelachee(evenement: KeyboardEvent): void {
-    if (estToucheDAppui(evenement)) {
+    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
       evenement.preventDefault();
-      this.fermer();
+      this.appliquer('touche-relachee');
     }
   }
 }

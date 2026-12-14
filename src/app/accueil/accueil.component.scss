@@ -3,65 +3,72 @@
 }
 
 .accueil__entete {
-  padding-top: var(--espace-4);
+  padding-top: var(--espace-2);
 }
 
+// Trois papillotes qui tiennent toujours dans la largeur de l'écran, frange comprise.
 .accueil__papillotes {
   display: flex;
-  margin-bottom: var(--espace-2);
+  justify-content: center;
+  padding-block: var(--espace-2) var(--espace-3);
+
+  app-papillote {
+    --u: min(0.34rem, calc((100vw - 2 * var(--espace-5)) / 50));
+  }
 
   app-papillote:nth-child(1) {
-    transform: rotate(-14deg) translateY(0.4rem);
+    transform: rotate(-12deg) translateY(0.3rem);
   }
 
   app-papillote:nth-child(2) {
-    margin-inline: -0.6rem;
     z-index: 1;
+    margin-inline: calc(-1.6 * var(--u));
   }
 
   app-papillote:nth-child(3) {
-    transform: rotate(12deg) translateY(0.5rem);
+    transform: rotate(10deg) translateY(0.4rem);
   }
+}
+
+.accueil__joueurs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  padding: var(--espace-4) var(--espace-5);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
 }
 
 .jeu {
   display: flex;
   flex-direction: column;
-  gap: var(--espace-1);
-  padding: var(--espace-4) var(--espace-5);
-  border-radius: var(--rayon-grand);
-  text-decoration: none;
-}
-
-.jeu--disponible {
   gap: var(--espace-2);
-  padding-block: var(--espace-5);
+  padding: var(--espace-5);
+  border-radius: var(--rayon-grand);
   background:
     radial-gradient(120% 100% at 100% 0%, rgb(255 255 255 / 22%), transparent 55%), var(--action);
   color: var(--texte-sur-action);
+  text-decoration: none;
   transition: transform var(--duree-retour) ease-out;
 
   &:active {
     transform: scale(0.98);
   }
-
-  .jeu__titre {
-    font-size: var(--taille-titre);
-  }
 }
 
-.jeu--bientot {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espace-3);
-  background: var(--surface-creuse);
-  color: var(--texte-doux);
+// Sans joueurs, c'est l'ajout des joueurs qui doit attirer l'œil.
+.jeu--en-attente {
+  background: var(--surface);
+  color: var(--texte);
+
+  .jeu__accroche {
+    color: var(--texte-doux);
+  }
 }
 
 .jeu__titre {
   font-family: var(--police-titre);
-  font-size: var(--taille-intertitre);
+  font-size: var(--taille-titre);
   line-height: 1.15;
 }
 
@@ -70,33 +77,28 @@
   font-weight: 650;
 }
 
-.jeu__etiquette {
-  flex: none;
-  padding: var(--espace-1) var(--espace-3);
-  border-radius: var(--rayon-pilule);
-  background: var(--surface);
-  font-size: var(--taille-detail);
-}
-
-.accueil__joueurs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espace-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.accueil__joueur {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espace-2);
-  padding: var(--espace-1) var(--espace-3) var(--espace-1) var(--espace-2);
-  border-radius: var(--rayon-pilule);
-  background: var(--surface);
-  font-weight: 600;
-}
-
 .accueil__lien {
   align-self: flex-start;
+  margin-block: calc(-1 * var(--espace-2));
+}
+
+.accueil__bientot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  padding: var(--espace-4) var(--espace-5);
+  border-radius: var(--rayon-grand);
+  border: 2px dashed var(--surface);
+  color: var(--texte-doux);
+}
+
+.accueil__bientot-titre {
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+}
+
+.accueil__bientot-liste {
+  margin: 0;
+  padding-left: var(--espace-5);
 }

@@ -2,6 +2,10 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
+import {
+  CLE_MODE_AFFICHAGE_MOT,
+  type ModeAffichageMot,
+} from '../../../../core/preferences/affichage-mot';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import type { Alea, Configuration } from '../../domaine/types';
@@ -64,9 +68,13 @@ interface Montage {
   readonly store: SessionIntrusStore;
 }
 
-async function monter(session: SessionIntrus): Promise<Montage> {
+async function monter(
+  session: SessionIntrus,
+  mode: ModeAffichageMot = 'maintenir',
+): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_SESSION_INTRUS, session);
+  stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -180,12 +188,75 @@ describe('PartieIntrusComponent', () => {
           ecran
             .replaceAll(joueur?.prenom ?? '', 'PRENOM')
             .replaceAll(joueur?.mot ?? '', 'MOT')
-            .replace(/--lettres:\s*\d+/, '--lettres: N'),
+            .replace(/--lettres:\s*\d+/, '--lettres: N')
+            .replace(/data-teinte="[a-z]+"/, 'data-teinte="TEINTE"'),
         );
         TestBed.resetTestingModule();
       }
       expect(rendus[0]).toContain('MOT');
       expect(rendus[0]).toBe(rendus[1]);
+    });
+  });
+
+  describe('distribution, mode toucher', () => {
+    it('affiche le mot au premier toucher et le retire du DOM au second', async () => {
+      const session = nouvelleSession();
+      const mot = session.partie.joueurs[0].mot ?? '';
+      const montage = await monter(session, 'toucher');
+      const zone = element(montage.racine, 'zone-mot');
+      expect(zone.textContent).toContain('Touche ta papillote pour lire ton mot');
+
+      await declencher(montage, zone, 'pointerdown');
+      await declencher(montage, zone, 'pointerup');
+      expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(element(montage.racine, 'mot').textContent?.trim()).toBe(mot);
+      await declencher(montage, zone, 'pointerleave');
+      expect(element(montage.racine, 'mot').textContent?.trim()).toBe(mot);
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
+      expect(montage.racine.textContent).not.toContain(mot);
+    });
+
+    it('cache le mot quand on passe au joueur suivant ou que la page passe en arrière-plan', async () => {
+      const montage = await monter(nouvelleSession(), 'toucher');
+      const zone = element(montage.racine, 'zone-mot');
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="mot"]')).not.toBeNull();
+      document.dispatchEvent(new Event('visibilitychange'));
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="mot"]')).not.toBeNull();
+      bouton(montage.racine, 'Joueur suivant').click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('h1')?.textContent).toContain('Bruno');
+      expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+    });
+  });
+
+  describe('révélation', () => {
+    it('ouvre la papillote du joueur éliminé, dont le petit papier porte son rôle', async () => {
+      const vote = enVote(nouvelleSession());
+      const idCivil = idDeRole(vote, 'civil');
+      const montage = await monter(eliminer(vote, idCivil));
+
+      expect(element(montage.racine, 'titre-revelation').textContent).toContain(
+        `${vote.partie.joueurs[idCivil].prenom} avait le mot des civils`,
+      );
+      expect(element(montage.racine, 'role-revele').textContent?.trim()).toBe('Civil');
+      expect(montage.racine.querySelector('app-papillote')?.classList).toContain(
+        'papillote--ouverte',
+      );
     });
   });
 
@@ -217,21 +288,28 @@ describe('PartieIntrusComponent', () => {
   });
 
   describe('fin', () => {
-    it('affiche le camp gagnant, les deux mots et les points de chaque joueur', async () => {
+    it('annonce le camp gagnant et l’intrus, puis donne les deux mots et les points de chacun', async () => {
       const vote = enVote(nouvelleSession());
-      const fin = continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5));
+      const idIntrus = idDeRole(vote, 'intrus');
+      const fin = continuerApresRevelation(eliminer(vote, idIntrus), alea(5));
       const montage = await monter(fin);
       const { racine } = montage;
 
       expect(element(racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+      expect(element(racine, 'annonce-intrus').textContent?.trim()).toBe(
+        `L’intrus était ${fin.partie.joueurs[idIntrus].prenom}`,
+      );
       expect(element(racine, 'mot-civils').textContent).toContain(fin.partie.paire.motCivil);
       expect(element(racine, 'mot-intrus').textContent).toContain(fin.partie.paire.motIntrus);
 
       const lignes = Array.from(racine.querySelectorAll('[data-testid="resultat-joueur"]'));
       expect(lignes).toHaveLength(5);
+      expect(lignes[0].textContent).toContain(fin.partie.joueurs[idIntrus].prenom);
+      expect(lignes[0].textContent).toContain('Intrus');
       for (const joueur of fin.partie.joueurs) {
         const ligne = lignes.find((candidat) => candidat.textContent?.includes(joueur.prenom));
         expect(ligne?.textContent).toContain(joueur.role === 'civil' ? '+2 points' : '0 point');
+        expect(ligne?.textContent?.includes('hors jeu')).toBe(joueur.elimine);
       }
     });
   });

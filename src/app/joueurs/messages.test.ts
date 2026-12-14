@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CodeErreurJoueurs } from '../core/joueurs/joueurs';
-import { messageErreurJoueurs } from './messages';
+import { erreurVisible, messageErreurJoueurs } from './messages';
 
 const CODES: readonly CodeErreurJoueurs[] = [
   'PRENOM_VIDE',
@@ -22,5 +22,18 @@ describe('messageErreurJoueurs', () => {
     const message = messageErreurJoueurs('PRENOM_EN_DOUBLE', 'Alice');
     assert.match(message, /Alice/);
     assert.match(message, /initiale/);
+  });
+});
+
+describe('erreurVisible', () => {
+  it('ne signale un prénom vide qu’après une tentative d’ajout', () => {
+    assert.equal(erreurVisible('PRENOM_VIDE', false), null);
+    assert.equal(erreurVisible('PRENOM_VIDE', true), 'PRENOM_VIDE');
+  });
+
+  it('signale les autres erreurs dès la saisie', () => {
+    assert.equal(erreurVisible('PRENOM_EN_DOUBLE', false), 'PRENOM_EN_DOUBLE');
+    assert.equal(erreurVisible('PRENOM_TROP_LONG', false), 'PRENOM_TROP_LONG');
+    assert.equal(erreurVisible(null, true), null);
   });
 });

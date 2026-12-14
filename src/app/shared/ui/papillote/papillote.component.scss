@@ -1,7 +1,9 @@
-// Papillote dessinée en CSS : deux moitiés (frange, torsade, demi-corps) qui s'écartent
-// pour laisser se déplier le petit papier. Toutes les mesures dérivent de --u.
+// Papillote lyonnaise dessinée en CSS : un chocolat rectangulaire en papier métallisé, un col
+// torsadé à chaque bout, puis une longue frange de lanières découpées qui s'évasent.
+// Les deux moitiés s'écartent pour laisser se déplier le petit papier. Tout dérive de --u.
 :host {
   --u: min(3.9vw, 17px);
+  --lanieres: 5deg;
 
   display: inline-grid;
   flex: none;
@@ -10,10 +12,12 @@
 
 :host(.papillote--mini) {
   --u: 0.12rem;
+  --lanieres: 16deg;
 }
 
 :host(.papillote--moyenne) {
   --u: 0.36rem;
+  --lanieres: 7deg;
 }
 
 .emballage,
@@ -27,7 +31,7 @@
 }
 
 :host(.papillote--mini) .emballage {
-  filter: none;
+  filter: drop-shadow(0 1px 0 rgb(5 10 25 / 60%));
 }
 
 .moitie {
@@ -61,64 +65,99 @@
   flex: none;
 }
 
+// Lanières en éventail depuis le col : les bandes transparentes les séparent de plus en plus.
 .frange {
   width: calc(4 * var(--u));
-  height: calc(7.6 * var(--u));
+  height: calc(8 * var(--u));
+  margin-right: calc(-0.2 * var(--u));
   clip-path: polygon(
-    100% 40%,
-    9% 0%,
-    0% 8%,
-    8% 16%,
-    0% 25%,
-    8% 33%,
-    0% 42%,
-    8% 50%,
-    0% 58%,
-    8% 67%,
-    0% 75%,
-    8% 84%,
-    0% 92%,
-    9% 100%,
-    100% 60%
+    100% 43%,
+    7% 0%,
+    15% 9%,
+    1% 12%,
+    13% 21%,
+    3% 26%,
+    16% 33%,
+    0% 39%,
+    12% 46%,
+    2% 52%,
+    15% 58%,
+    1% 64%,
+    13% 71%,
+    4% 77%,
+    15% 84%,
+    0% 89%,
+    12% 93%,
+    6% 100%,
+    100% 57%
   );
   background:
-    linear-gradient(90deg, rgb(0 0 0 / 0%) 35%, rgb(0 0 0 / 30%)),
+    radial-gradient(
+      circle at 100% 50%,
+      var(--teinte) calc(0.5 * var(--u)),
+      rgb(0 0 0 / 0%) calc(1.6 * var(--u))
+    ),
+    linear-gradient(90deg, rgb(255 255 255 / 20%), transparent 40%, rgb(0 0 0 / 28%) 90%),
     repeating-conic-gradient(
-      from 200deg at 100% 50%,
-      var(--teinte-claire) 0deg 3deg,
-      var(--teinte) 3deg 7deg,
-      var(--teinte-sombre) 7deg 10deg,
-      var(--teinte) 10deg 13deg
+      from 180deg at 100% 50%,
+      var(--teinte-claire) 0deg calc(0.34 * var(--lanieres)),
+      var(--teinte) calc(0.34 * var(--lanieres)) calc(0.72 * var(--lanieres)),
+      var(--teinte-sombre) calc(0.72 * var(--lanieres)) calc(0.86 * var(--lanieres)),
+      transparent calc(0.86 * var(--lanieres)) var(--lanieres)
     );
 }
 
+:host(.papillote--mini) .frange {
+  clip-path: polygon(100% 42%, 2% 2%, 20% 26%, 0% 50%, 20% 74%, 2% 98%, 100% 58%);
+}
+
+// Col torsadé, étroit et pincé entre la frange et le chocolat.
 .torsade {
   position: relative;
   z-index: 1;
   width: calc(1.3 * var(--u));
-  height: calc(2.4 * var(--u));
-  margin-inline: calc(-0.2 * var(--u));
-  clip-path: polygon(0 24%, 100% 0, 100% 100%, 0 76%);
+  height: calc(1.9 * var(--u));
+  margin-right: calc(-0.2 * var(--u));
+  clip-path: polygon(0 18%, 45% 30%, 100% 0, 100% 100%, 45% 70%, 0 82%);
   background: repeating-linear-gradient(
-    65deg,
-    var(--teinte-sombre) 0 calc(0.22 * var(--u)),
-    var(--teinte-claire) calc(0.22 * var(--u)) calc(0.4 * var(--u)),
-    var(--teinte) calc(0.4 * var(--u)) calc(0.62 * var(--u))
+    62deg,
+    var(--teinte-sombre) 0 calc(0.2 * var(--u)),
+    var(--teinte-claire) calc(0.2 * var(--u)) calc(0.38 * var(--u)),
+    var(--teinte) calc(0.38 * var(--u)) calc(0.56 * var(--u))
   );
 }
 
+// Demi-chocolat : coins arrondis côté col, papier métallisé froissé et reflet.
 .corps {
-  // 4 + 1,3 − 0,4 + 4,1 = 9 : les deux moitiés se rejoignent sans fente.
-  width: calc(4.1 * var(--u));
-  height: calc(5.8 * var(--u));
-  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  // 4 − 0,2 + 1,3 − 0,2 + 4,15 − 0,05 = 9 : les deux moitiés se chevauchent sans fente.
+  width: calc(4.15 * var(--u));
+  margin-right: calc(-0.05 * var(--u));
+  height: calc(5.4 * var(--u));
+  border-radius: calc(1.5 * var(--u)) 0 0 calc(1.5 * var(--u)) / calc(1.3 * var(--u)) 0 0
+    calc(1.3 * var(--u));
   background:
-    radial-gradient(70% 32% at 78% 26%, rgb(255 255 255 / 75%), rgb(255 255 255 / 0%) 70%),
+    radial-gradient(95% 20% at 100% 25%, rgb(255 255 255 / 80%), rgb(255 255 255 / 0%) 80%),
+    radial-gradient(130% 60% at 0% 50%, rgb(0 0 0 / 30%), transparent 45%),
     repeating-linear-gradient(
-      118deg,
-      rgb(255 255 255 / 10%) 0 calc(0.35 * var(--u)),
-      rgb(0 0 0 / 8%) calc(0.35 * var(--u)) calc(0.7 * var(--u))
+      104deg,
+      rgb(255 255 255 / 7%) 0 calc(0.3 * var(--u)),
+      rgb(0 0 0 / 6%) calc(0.3 * var(--u)) calc(0.55 * var(--u)),
+      transparent calc(0.55 * var(--u)) calc(0.9 * var(--u))
     ),
+    linear-gradient(
+      180deg,
+      var(--teinte-claire),
+      var(--teinte) 22%,
+      var(--teinte-sombre) 50%,
+      var(--teinte) 68%,
+      var(--teinte-claire) 84%,
+      var(--teinte-sombre)
+    );
+}
+
+:host(.papillote--mini) .corps {
+  background:
+    radial-gradient(95% 22% at 100% 26%, rgb(255 255 255 / 80%), rgb(255 255 255 / 0%) 85%),
     linear-gradient(
       180deg,
       var(--teinte-claire),

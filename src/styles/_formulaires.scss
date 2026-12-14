@@ -89,3 +89,110 @@
   color: var(--texte-doux);
   font-size: var(--taille-detail);
 }
+
+// Contrôle segmenté : boutons radio côte à côte.
+.segments {
+  display: flex;
+  gap: var(--espace-1);
+  padding: var(--espace-1);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface-creuse);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-4);
+  border-radius: var(--rayon-pilule);
+  color: var(--texte);
+  font-weight: 650;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &:has(input:checked) {
+    background: var(--action);
+    color: var(--texte-sur-action);
+  }
+
+  &:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+// Case à cocher présentée en pastille : coche pleine quand elle est cochée, rond vide sinon.
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2) 0.4rem;
+}
+
+.pastille {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: var(--espace-1) var(--espace-3) var(--espace-1) var(--espace-2);
+  font-size: var(--taille-detail);
+  border: 2px solid var(--surface);
+  border-radius: var(--rayon-pilule);
+  color: var(--texte);
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &:has(input:checked) {
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--texte-sur-action);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.pastille__coche {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0.15rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--texte-doux);
+  color: transparent;
+
+  .pastille:has(input:checked) & {
+    background: var(--texte-sur-action);
+    box-shadow: none;
+    color: var(--action);
+  }
+}

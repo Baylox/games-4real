@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
+import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { ScoresService } from '../../../../core/scores/scores.service';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
@@ -45,6 +46,7 @@ export class PartieIntrusComponent {
       teinte: teinteDuPrenom(this.joueurs.prenoms(), ligne.prenom),
     })),
   );
+  protected readonly modeAffichageMot = inject(PreferencesService).modeAffichageMot;
   protected readonly abandonDemande = signal(false);
 
   constructor() {

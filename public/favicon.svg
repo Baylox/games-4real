@@ -2,26 +2,26 @@
   <defs>
     <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f7e09e"/>
-      <stop offset=".3" stop-color="#e2b04a"/>
-      <stop offset=".62" stop-color="#8f6418"/>
-      <stop offset=".86" stop-color="#e2b04a"/>
-      <stop offset="1" stop-color="#f7e09e"/>
+      <stop offset=".22" stop-color="#e2b04a"/>
+      <stop offset=".5" stop-color="#8f6418"/>
+      <stop offset=".68" stop-color="#e2b04a"/>
+      <stop offset=".84" stop-color="#f7e09e"/>
+      <stop offset="1" stop-color="#8f6418"/>
     </linearGradient>
-    <linearGradient id="frange" x1="1" y1="0" x2="0" y2="0">
-      <stop offset="0" stop-color="#8f6418"/>
-      <stop offset=".5" stop-color="#e2b04a"/>
-      <stop offset="1" stop-color="#f7e09e"/>
-    </linearGradient>
+    <radialGradient id="reflet" cx=".5" cy=".26" r=".5" gradientTransform="matrix(1 0 0 .3 0 .18)">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
     <g id="cote">
-      <path d="M20 29.5 5 16.5l2.6 4.2-3.6 3.4 3.6 3.6-3.6 3.8 3.6 3.6-3.6 3.6 3.6 3.4L5 47.5l15-13z" fill="url(#frange)"/>
-      <path d="M17.5 31.5 7 22.5M17.5 32 5 32M17.5 32.5 7 41.5" stroke="#8f6418" stroke-width=".8" opacity=".55"/>
-      <path d="M18 29.2h4.5v5.6H18z" fill="#8f6418"/>
-      <path d="M19.4 29.2h1.4v5.6h-1.4z" fill="#f7e09e"/>
+      <path d="M18.6 31.1L7.45 21.23L6.24 22.65L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L8.65 24.77L7.85 26.01L18.6 32.9z" fill="#e2b04a"/><path d="M18.6 31.1L4.91 24.72L4.14 26.42L18.6 32.9z" fill="#c9963a"/><path d="M18.6 31.1L6.10 27.45L5.65 28.98L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L4.42 28.99L4.16 30.71L18.6 32.9z" fill="#e2b04a"/><path d="M18.6 31.1L5.33 31.07L5.32 32.67L18.6 32.9z" fill="#c9963a"/><path d="M18.6 31.1L3.14 33.08L3.38 34.93L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L6.57 34.56L6.96 35.98L18.6 32.9z" fill="#e2b04a"/><path d="M18.6 31.1L4.03 37.30L4.77 39.01L18.6 32.9z" fill="#c9963a"/><path d="M18.6 31.1L6.86 38.24L7.69 39.61L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L6.87 40.52L7.97 41.87L18.6 32.9z" fill="#e2b04a"/>
+      <circle cx="18.6" cy="32" r="1.6" fill="#8f6418"/>
+      <path d="M18.2 30.9l3.6-1.6v5.4l-3.6-1.6z" fill="#c9963a"/>
+      <path d="M19.4 30.4l1.2-.5v4.2l-1.2-.5z" fill="#f7e09e"/>
     </g>
   </defs>
   <rect width="64" height="64" rx="14" fill="#16233f"/>
   <use href="#cote"/>
   <use href="#cote" transform="matrix(-1 0 0 1 64 0)"/>
-  <ellipse cx="32" cy="32" rx="11.5" ry="9.5" fill="url(#corps)"/>
-  <ellipse cx="29" cy="26.8" rx="6" ry="2.2" fill="#fff" opacity=".6"/>
+  <rect x="21" y="23.5" width="22" height="17" rx="4.6" fill="url(#corps)"/>
+  <rect x="21" y="23.5" width="22" height="17" rx="4.6" fill="url(#reflet)"/>
 </svg>

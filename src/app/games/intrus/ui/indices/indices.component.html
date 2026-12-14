@@ -1,17 +1,19 @@
 <header class="ecran__entete">
   <h1>Les indices du tour {{ tour() }}</h1>
-  <p class="chapeau">
-    Chacun à votre tour, dites un seul mot qui évoque le vôtre, sans le trahir. Dans cet
-    ordre&nbsp;:
-  </p>
+  <p class="chapeau">Chacun à votre tour, dites un seul mot qui évoque le vôtre, sans le trahir.</p>
 </header>
 
 <ol class="liste" role="list" aria-label="Ordre de parole">
-  @for (joueur of ordre(); track joueur.id; let position = $index) {
-    <li class="rangee" data-testid="ordre-joueur">
+  @for (joueur of ordre(); track joueur.id; let position = $index, premier = $first) {
+    <li class="rangee" [class.indices__premier]="premier" data-testid="ordre-joueur">
       <span class="rangee__numero">{{ position + 1 }}</span>
       <app-papillote taille="mini" [teinte]="joueur.teinte" />
-      <span class="rangee__prenom">{{ joueur.prenom }}</span>
+      <span class="rangee__prenom">
+        {{ joueur.prenom }}
+        @if (premier) {
+          <span class="indices__commence">commence</span>
+        }
+      </span>
     </li>
   }
 </ol>

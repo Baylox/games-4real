@@ -1,0 +1,9 @@
+<span class="tablee__papillotes" aria-hidden="true">
+  @for (prenom of prenoms(); track prenom; let position = $index) {
+    <app-papillote taille="mini" [teinte]="teinteDuJoueur(position)" />
+  }
+</span>
+<p class="tablee__texte">
+  <span class="tablee__nombre">{{ nombre() }}</span
+  >&nbsp;: {{ liste() }}
+</p>

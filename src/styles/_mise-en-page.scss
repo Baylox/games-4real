@@ -114,3 +114,14 @@
   border-radius: var(--rayon-grand);
   background: var(--surface-creuse);
 }
+
+// Écrin de la grande papillote : révélation, devinette.
+.scene-papillote {
+  display: flex;
+  justify-content: center;
+  padding: var(--espace-6) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(90% 70% at 50% 45%, rgb(226 176 74 / 12%), transparent 70%),
+    var(--surface-creuse);
+}

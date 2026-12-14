@@ -18,3 +18,11 @@ export function messageErreurJoueurs(code: CodeErreurJoueurs, prenomExistant: st
       return 'Ce joueur n’existe plus. Recharge la page.';
   }
 }
+
+/** Un prénom vide n'est signalé qu'après une tentative d'ajout ou d'enregistrement. */
+export function erreurVisible(
+  code: CodeErreurJoueurs | null,
+  tentative: boolean,
+): CodeErreurJoueurs | null {
+  return code === 'PRENOM_VIDE' && !tentative ? null : code;
+}

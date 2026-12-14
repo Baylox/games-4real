@@ -1,27 +1,34 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
-import { teinteDuJoueur } from '../../../../shared/ui/teintes';
+import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
+import { PreferencesService } from '../../../../core/preferences/preferences.service';
+import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration } from '../../domaine/types';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import { optionsDeConfiguration } from '../../session/options';
-import { explicationIndisponible, libelleNombreIntrus, messageConfiguration } from '../libelles';
+import {
+  explicationIndisponible,
+  libelleModeAffichage,
+  libelleNombreIntrus,
+  messageConfiguration,
+} from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 
 const TOUTES_LES_CATEGORIES = DONNEES_INTRUS.categories.map((categorie) => categorie.id);
 
 @Component({
   selector: 'app-configuration',
-  imports: [PapilloteComponent, RouterLink],
+  imports: [RouterLink, TableeComponent],
   templateUrl: './configuration.component.html',
   styleUrl: './configuration.component.scss',
   host: { class: 'ecran' },
 })
 export class ConfigurationComponent {
   protected readonly store = inject(SessionIntrusStore);
+  protected readonly preferences = inject(PreferencesService);
   private readonly router = inject(Router);
 
   protected readonly prenoms = inject(JoueursService).prenoms;
@@ -29,6 +36,8 @@ export class ConfigurationComponent {
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
   protected readonly categoriesChoisies = signal<readonly string[]>(TOUTES_LES_CATEGORIES);
+  protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
+  protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
 
   protected readonly optionsIntrus = computed(
     () => optionsDeConfiguration(this.prenoms(), 1, DONNEES_INTRUS).intrus,
@@ -71,8 +80,8 @@ export class ConfigurationComponent {
     return code === null ? null : messageConfiguration(code);
   });
 
-  protected readonly teinteDuJoueur = teinteDuJoueur;
   protected readonly libelleNombreIntrus = libelleNombreIntrus;
+  protected readonly libelleModeAffichage = libelleModeAffichage;
   protected readonly explicationIndisponible = explicationIndisponible;
 
   protected estCochee(evenement: Event): boolean {

@@ -1,20 +1,29 @@
-<header class="ecran__entete">
+<header class="ecran__entete fin__entete">
   <h1 data-testid="titre-fin">{{ titre() }}</h1>
+  <ul class="fin__annonces" role="list">
+    @for (annonce of annonces(); track annonce.role) {
+      <li class="fin__annonce" [attr.data-testid]="'annonce-' + annonce.role">
+        <span class="fin__papillotes">
+          @for (joueur of annonce.joueurs; track joueur.id) {
+            <app-papillote taille="mini" [teinte]="joueur.teinte" />
+          }
+        </span>
+        {{ annonce.texte }}
+      </li>
+    }
+  </ul>
 </header>
 
-<section class="section" aria-labelledby="titre-mots">
-  <h2 id="titre-mots">Les mots</h2>
-  <div class="fin__mots">
-    <figure class="petit-papier fin__papier" data-testid="mot-civils">
-      <figcaption class="petit-papier__legende">Mot des civils</figcaption>
-      <span class="mot-secret" [style.--lettres]="lettres()">{{ resultat().motCivil }}</span>
-    </figure>
-    <figure class="petit-papier fin__papier" data-testid="mot-intrus">
-      <figcaption class="petit-papier__legende">{{ libelleMotIntrus() }}</figcaption>
-      <span class="mot-secret" [style.--lettres]="lettres()">{{ resultat().motIntrus }}</span>
-    </figure>
-  </div>
-</section>
+<div class="fin__mots" [style.--lettres]="lettres()">
+  <figure class="petit-papier fin__papier" data-testid="mot-civils">
+    <figcaption class="petit-papier__legende">Civils</figcaption>
+    <span class="mot-secret">{{ resultat().motCivil }}</span>
+  </figure>
+  <figure class="petit-papier fin__papier" data-testid="mot-intrus">
+    <figcaption class="petit-papier__legende">Intrus</figcaption>
+    <span class="mot-secret">{{ resultat().motIntrus }}</span>
+  </figure>
+</div>
 
 <section class="section" aria-labelledby="titre-roles">
   <h2 id="titre-roles">Les rôles et les points</h2>
@@ -24,7 +33,14 @@
         <app-papillote taille="mini" [teinte]="joueur.teinte" />
         <span class="rangee__prenom">
           {{ joueur.prenom }}
-          <span class="rangee__detail fin__role">{{ libelleRole(joueur.role) }}</span>
+          <span class="fin__details">
+            <span class="fin__role" [attr.data-role]="joueur.role">{{
+              libelleRole(joueur.role)
+            }}</span>
+            @if (joueur.elimine) {
+              <span class="fin__elimine">hors jeu</span>
+            }
+          </span>
         </span>
         <span class="fin__points" [class.fin__points--gagnes]="joueur.points > 0">
           {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}

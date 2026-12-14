@@ -10,7 +10,7 @@ import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
 import { teinteDuJoueur } from '../shared/ui/teintes';
-import { messageErreurJoueurs } from './messages';
+import { erreurVisible, messageErreurJoueurs } from './messages';
 
 const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInputElement).value;
 
@@ -32,19 +32,22 @@ export class JoueursComponent {
   protected readonly saisie = signal('');
   private readonly ajoutTente = signal(false);
   protected readonly erreurAjout = computed(() => {
-    const code = verifierPrenom(this.prenoms(), this.saisie());
-    // Un champ encore vide n'est une erreur qu'après une tentative d'ajout.
-    if (code === null || (code === 'PRENOM_VIDE' && !this.ajoutTente())) {
-      return null;
-    }
-    return this.message(code, this.saisie());
+    const code = erreurVisible(verifierPrenom(this.prenoms(), this.saisie()), this.ajoutTente());
+    return code === null ? null : this.message(code, this.saisie());
   });
 
   protected readonly enEdition = signal<number | null>(null);
   protected readonly brouillon = signal('');
+  private readonly enregistrementTente = signal(false);
   protected readonly erreurEdition = computed(() => {
     const index = this.enEdition();
-    const code = index === null ? null : verifierPrenom(this.prenoms(), this.brouillon(), index);
+    const code =
+      index === null
+        ? null
+        : erreurVisible(
+            verifierPrenom(this.prenoms(), this.brouillon(), index),
+            this.enregistrementTente(),
+          );
     return code === null ? null : this.message(code, this.brouillon(), index ?? undefined);
   });
 
@@ -59,6 +62,7 @@ export class JoueursComponent {
 
   protected surSaisie(evenement: Event): void {
     this.saisie.set(valeurSaisie(evenement));
+    this.ajoutTente.set(false);
   }
 
   protected ajouter(evenement: Event): void {
@@ -74,15 +78,18 @@ export class JoueursComponent {
 
   protected editer(index: number): void {
     this.brouillon.set(this.prenoms()[index] ?? '');
+    this.enregistrementTente.set(false);
     this.enEdition.set(index);
   }
 
   protected surBrouillon(evenement: Event): void {
     this.brouillon.set(valeurSaisie(evenement));
+    this.enregistrementTente.set(false);
   }
 
   protected enregistrer(evenement: Event, index: number): void {
     evenement.preventDefault();
+    this.enregistrementTente.set(true);
     if (this.joueurs.renommer(index, this.brouillon()) === null) {
       this.enEdition.set(null);
     }

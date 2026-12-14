@@ -1,22 +1,104 @@
-.fin__mots {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.fin__entete {
   gap: var(--espace-4);
 }
 
-.fin__papier {
-  min-height: 6.5rem;
-  transform: rotate(-1.5deg);
+.fin__annonces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  & + & {
-    transform: rotate(1deg);
+.fin__annonce {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  font-family: var(--police-titre);
+  font-size: 1.222rem;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.fin__papillotes {
+  display: flex;
+  flex: none;
+  width: 3.5rem;
+
+  app-papillote + app-papillote {
+    margin-left: -1.2rem;
   }
 }
 
-.fin__role {
-  display: block;
+// Deux petits papiers côte à côte : la taille du mot suit le plus long des deux.
+.fin__mots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espace-3);
+}
+
+.fin__papier {
+  --largeur-papier: calc(
+    (min(100vw, var(--largeur-max)) - 2 * var(--espace-5) - var(--espace-3)) / 2
+  );
+  --marge-papier: 0.85rem;
+
+  width: 100%;
+  min-height: 6rem;
+  gap: var(--espace-1);
+  box-shadow:
+    inset 0 0 0 0.3rem var(--couleur-papier),
+    inset 0 0 0 0.36rem rgb(27 27 47 / 30%),
+    var(--ombre);
+  transform: rotate(-1.5deg);
+
+  & + & {
+    transform: rotate(1.2deg);
+  }
+
+  .mot-secret {
+    font-size: clamp(
+      1rem,
+      calc((var(--largeur-papier) - 2 * var(--marge-papier)) / (var(--lettres, 6) * 0.68)),
+      1.9rem
+    );
+  }
+}
+
+.fin__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+  margin-top: 0.125rem;
+  font-size: var(--taille-detail);
   font-weight: 400;
+}
+
+.fin__role {
+  color: var(--texte-doux);
+
+  &[data-role='intrus'],
+  &[data-role='sans-mot'] {
+    padding: 0 var(--espace-2);
+    border-radius: var(--rayon-pilule);
+    font-weight: 650;
+  }
+
+  &[data-role='intrus'] {
+    background: var(--couleur-griotte);
+    color: var(--couleur-papier);
+  }
+
+  &[data-role='sans-mot'] {
+    background: var(--couleur-givre);
+    color: var(--couleur-encre);
+  }
+}
+
+.fin__elimine {
+  color: var(--texte-doux);
 }
 
 .fin__points {

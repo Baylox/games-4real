@@ -1,4 +1,6 @@
-import type { CodeErreur, Role } from '../domaine/types';
+import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
+import { listerPrenoms } from '../../../shared/ui/format';
+import type { CodeErreur, Role, Vainqueur } from '../domaine/types';
 import type { ResultatPartie } from '../session/lecture';
 import type { SuiteRevelation } from '../session/session';
 
@@ -30,8 +32,42 @@ export function libelleRole(role: Role): string {
   }
 }
 
-export function libelleMotIntrus(nombreIntrus: number): string {
-  return nombreIntrus > 1 ? 'Mot des intrus' : 'Mot de l’intrus';
+export function annonceIntrus(prenoms: readonly string[]): string {
+  return prenoms.length > 1
+    ? `Les intrus étaient ${listerPrenoms(prenoms)}`
+    : `L’intrus était ${listerPrenoms(prenoms)}`;
+}
+
+export interface AnnonceDeFin<J> {
+  readonly role: 'intrus' | 'sans-mot';
+  readonly joueurs: readonly J[];
+  readonly texte: string;
+}
+
+/** Qui était qui, en tête de l'écran de fin : le joueur sans mot passe devant s'il a gagné. */
+export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
+  readonly vainqueur: Vainqueur;
+  readonly intrus: readonly J[];
+  readonly sansMot: J | null;
+}): AnnonceDeFin<J>[] {
+  const { vainqueur, intrus, sansMot } = resultat;
+  const annonces: AnnonceDeFin<J>[] = [
+    { role: 'intrus', joueurs: intrus, texte: annonceIntrus(intrus.map((j) => j.prenom)) },
+  ];
+  if (sansMot === null) {
+    return annonces;
+  }
+  const annonce: AnnonceDeFin<J> = {
+    role: 'sans-mot',
+    joueurs: [sansMot],
+    texte: annonceSansMot(sansMot.prenom, vainqueur === 'sans-mot'),
+  };
+  return vainqueur === 'sans-mot' ? [annonce, ...annonces] : [...annonces, annonce];
+}
+
+export function annonceSansMot(prenom: string, aDevine: boolean): string {
+  const annonce = `Le joueur sans mot était ${prenom}`;
+  return aDevine ? `${annonce}, qui a deviné le mot des civils` : annonce;
 }
 
 export function titreRevelation(prenom: string, role: Role): string {
@@ -71,14 +107,7 @@ export function libelleSuite(suite: SuiteRevelation): string {
 }
 
 export function libelleNombreIntrus(nombre: number): string {
-  switch (nombre) {
-    case 1:
-      return 'un intrus';
-    case 2:
-      return 'deux intrus';
-    default:
-      return `${nombre} intrus`;
-  }
+  return `${nombre} intrus`;
 }
 
 export function explicationIndisponible(
@@ -102,4 +131,19 @@ export function messageConfiguration(code: CodeErreur): string {
     default:
       return 'Ce réglage n’est pas possible avec ce nombre de joueurs. Change le nombre d’intrus.';
   }
+}
+
+export function consigneAffichage(mode: ModeAffichageMot, visible: boolean): string {
+  if (mode === 'toucher') {
+    return visible
+      ? 'Touche-la encore pour cacher ton mot'
+      : 'Touche ta papillote pour lire ton mot';
+  }
+  return visible
+    ? 'Relâche pour cacher ton mot'
+    : 'Maintiens le doigt sur ta papillote pour lire ton mot';
+}
+
+export function libelleModeAffichage(mode: ModeAffichageMot): string {
+  return mode === 'toucher' ? 'Toucher pour afficher, toucher pour cacher' : 'Maintenir appuyé';
 }

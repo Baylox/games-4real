@@ -5,7 +5,7 @@
     <app-papillote taille="moyenne" teinte="sapin" />
   </div>
   <h1>Jeux de Noël</h1>
-  <p class="chapeau">Des petits jeux à faire en famille, sur un seul téléphone qu’on se passe.</p>
+  <p class="chapeau">Chacun sa papillote, un seul téléphone qu’on se passe.</p>
 </header>
 
 @if (partieEnCours; as jeu) {
@@ -17,48 +17,34 @@
   </div>
 }
 
+<section class="accueil__joueurs" aria-labelledby="titre-joueurs">
+  <h2 id="titre-joueurs" class="visuellement-cache">Les joueurs</h2>
+  @if (prenoms().length === 0) {
+    <p>Personne pour l’instant. Inscris d’abord les joueurs autour de la table.</p>
+    <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
+  } @else {
+    <app-tablee [prenoms]="prenoms()" />
+    <a class="bouton bouton--discret accueil__lien" routerLink="/joueurs">Modifier les joueurs</a>
+  }
+</section>
+
 <section class="section" aria-labelledby="titre-jeux">
   <h2 id="titre-jeux">Les jeux</h2>
-  <ul class="liste accueil__jeux" role="list">
-    @for (jeu of jeux; track jeu.id) {
+  <ul class="liste" role="list">
+    @for (jeu of jeuxDisponibles; track jeu.id) {
       <li>
-        @if (jeu.disponible) {
-          <a class="jeu jeu--disponible" [routerLink]="['/', jeu.id]">
-            <span class="jeu__titre">{{ jeu.titre }}</span>
-            <span class="jeu__accroche">{{ jeu.accroche }}</span>
-            <span class="jeu__joueurs">De {{ jeu.joueursMin }} à {{ jeu.joueursMax }} joueurs</span>
-          </a>
-        } @else {
-          <div class="jeu jeu--bientot">
-            <span class="jeu__titre">{{ jeu.titre }}</span>
-            <span class="jeu__etiquette">Bientôt</span>
-          </div>
-        }
+        <a
+          class="jeu"
+          [class.jeu--en-attente]="prenoms().length === 0"
+          [routerLink]="['/', jeu.id]"
+        >
+          <span class="jeu__titre">{{ jeu.titre }}</span>
+          <span class="jeu__accroche">{{ jeu.accroche }}</span>
+          <span class="jeu__joueurs">De {{ jeu.joueursMin }} à {{ jeu.joueursMax }} joueurs</span>
+        </a>
       </li>
     }
   </ul>
-</section>
-
-<section class="section" aria-labelledby="titre-joueurs">
-  <h2 id="titre-joueurs">Les joueurs</h2>
-  @if (prenoms().length === 0) {
-    <div class="etat-vide">
-      <p>Personne pour l’instant. Commence par inscrire les joueurs autour de la table.</p>
-      <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
-    </div>
-  } @else {
-    <ul class="accueil__joueurs" role="list">
-      @for (prenom of prenoms(); track prenom; let position = $index) {
-        <li class="accueil__joueur">
-          <app-papillote taille="mini" [teinte]="teinteDuJoueur(position)" />
-          {{ prenom }}
-        </li>
-      }
-    </ul>
-    <a class="bouton bouton--secondaire accueil__lien" routerLink="/joueurs"
-      >Modifier les joueurs</a
-    >
-  }
 </section>
 
 @if (classement().length > 0) {
@@ -72,6 +58,17 @@
     >
       Remettre les scores à zéro
     </button>
+  </section>
+}
+
+@if (jeuxAVenir.length > 0) {
+  <section class="accueil__bientot" aria-labelledby="titre-bientot">
+    <h2 id="titre-bientot" class="accueil__bientot-titre">Bientôt</h2>
+    <ul class="accueil__bientot-liste" role="list">
+      @for (jeu of jeuxAVenir; track jeu.id) {
+        <li>{{ jeu.titre }}</li>
+      }
+    </ul>
   </section>
 }
 

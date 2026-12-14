@@ -13,28 +13,36 @@ import {
   type ResultatJoueur,
   type ResultatPartie,
 } from '../session/lecture';
+import type { Role } from '../domaine/types';
 import type { SessionIntrus } from '../session/types';
 
 export type AvecTeinte<T> = T & { readonly teinte: Teinte };
 
 export type JoueurAffiche = AvecTeinte<JoueurVisible>;
 
+export type ResultatJoueurAffiche = AvecTeinte<ResultatJoueur>;
+
 export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
-  readonly joueurs: readonly AvecTeinte<ResultatJoueur>[];
+  /** Intrus d'abord, puis le joueur sans mot, puis les civils, chacun dans l'ordre de la table. */
+  readonly joueurs: readonly ResultatJoueurAffiche[];
+  readonly intrus: readonly ResultatJoueurAffiche[];
+  readonly sansMot: ResultatJoueurAffiche | null;
 }
 
+const ORDRE_DES_ROLES: Readonly<Record<Role, number>> = { intrus: 0, 'sans-mot': 1, civil: 2 };
+
 export type VuePartie =
-  | { readonly phase: 'distribution'; readonly joueur: JoueurADistribuer }
+  | { readonly phase: 'distribution'; readonly joueur: AvecTeinte<JoueurADistribuer> }
   | { readonly phase: 'indices'; readonly tour: number; readonly ordre: readonly JoueurAffiche[] }
   | { readonly phase: 'vote'; readonly tour: number; readonly joueurs: readonly JoueurAffiche[] }
   | { readonly phase: 'revelation'; readonly joueur: AvecTeinte<JoueurRevele> }
-  | { readonly phase: 'devinette'; readonly devinette: DevinetteEnCours }
+  | { readonly phase: 'devinette'; readonly devinette: AvecTeinte<DevinetteEnCours> }
   | { readonly phase: 'fin'; readonly resultat: ResultatAffiche };
 
 export function vueDeLaPartie(session: SessionIntrus): VuePartie {
   switch (session.etape.phase) {
     case 'distribution':
-      return { phase: 'distribution', joueur: joueurADistribuer(session) };
+      return { phase: 'distribution', joueur: avecTeinte(joueurADistribuer(session)) };
     case 'indices':
       return { phase: 'indices', tour: session.tour, ordre: ordreDuTour(session).map(avecTeinte) };
     case 'vote':
@@ -42,12 +50,22 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
     case 'revelation':
       return { phase: 'revelation', joueur: avecTeinte(joueurRevele(session)) };
     case 'devinette':
-      return { phase: 'devinette', devinette: devinetteEnCours(session) };
-    case 'fin': {
-      const resultat = resultatDeLaPartie(session);
-      return { phase: 'fin', resultat: { ...resultat, joueurs: resultat.joueurs.map(avecTeinte) } };
-    }
+      return { phase: 'devinette', devinette: avecTeinte(devinetteEnCours(session)) };
+    case 'fin':
+      return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session)) };
   }
+}
+
+function resultatAffiche(resultat: ResultatPartie): ResultatAffiche {
+  const joueurs = resultat.joueurs
+    .map(avecTeinte)
+    .sort((a, b) => ORDRE_DES_ROLES[a.role] - ORDRE_DES_ROLES[b.role] || a.id - b.id);
+  return {
+    ...resultat,
+    joueurs,
+    intrus: joueurs.filter((joueur) => joueur.role === 'intrus'),
+    sansMot: joueurs.find((joueur) => joueur.role === 'sans-mot') ?? null,
+  };
 }
 
 function avecTeinte<T extends JoueurVisible>(joueur: T): AvecTeinte<T> {
