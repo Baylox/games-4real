@@ -1,3 +1,5 @@
+import { resoudreDevinette } from './devinette';
+import { eliminerJoueur } from './elimination';
 import type {
   Alea,
   CodeErreur,
@@ -111,7 +113,7 @@ export function construirePartie(description: DescriptionPartie): Partie {
     id,
     prenom: PRENOMS[id],
     role,
-    mot: role === 'civil' ? PAIRE_TEST.motCivil : role === 'intrus' ? PAIRE_TEST.motIntrus : null,
+    mot: role === 'civil' || role === 'dindon' ? PAIRE_TEST.motCivil : role === 'intrus' ? PAIRE_TEST.motIntrus : null,
     elimine: elimines.includes(id),
   }));
   const eliminations: Elimination[] = elimines.map((id) => ({ joueur: id, role: description.roles[id] }));
@@ -130,4 +132,20 @@ export function idsEnJeu(partie: Partie): number[] {
 
 export function idsDeRole(partie: Partie, role: Role): number[] {
   return partie.joueurs.filter((j) => j.role === role).map((j) => j.id);
+}
+
+/** Élimine des joueurs au hasard jusqu'à la fin, en tranchant chaque devinette au hasard. */
+export function jouerAuHasard(partie: Partie, alea: Alea): Partie[] {
+  const etapes = [partie];
+  let courante = partie;
+  while (courante.statut !== 'terminee') {
+    if (courante.statut === 'attente-devinette') {
+      courante = resoudreDevinette(courante, alea() < 0.5);
+    } else {
+      const enJeu = idsEnJeu(courante);
+      courante = eliminerJoueur(courante, enJeu[Math.floor(alea() * enJeu.length)]);
+    }
+    etapes.push(courante);
+  }
+  return etapes;
 }

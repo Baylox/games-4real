@@ -24,6 +24,11 @@
         <span class="mot-secret" data-testid="mot" [style.--lettres]="lettres()">{{
           motSecret
         }}</span>
+        @if (dindon()) {
+          <span class="distribution__dindon" data-testid="dindon">
+            Tu es le dindon&nbsp;: fais-toi éliminer pour gagner.
+          </span>
+        }
       } @else {
         <span class="distribution__sans-mot" data-testid="mot">
           <span class="distribution__sans-mot-titre">Tu n’as pas de mot.</span>

@@ -35,6 +35,7 @@ export class ConfigurationComponent {
   protected readonly categories = DONNEES_INTRUS.categories;
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
+  protected readonly dindonChoisi = signal(false);
   protected readonly categoriesChoisies = signal<readonly string[]>(TOUTES_LES_CATEGORIES);
   protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
@@ -54,6 +55,16 @@ export class ConfigurationComponent {
   protected readonly joueurSansMot = computed(
     () => this.sansMotChoisi() && this.optionSansMot().possible,
   );
+  protected readonly optionDindon = computed(
+    () =>
+      optionsDeConfiguration(
+        this.prenoms(),
+        this.nombreIntrus(),
+        DONNEES_INTRUS,
+        this.joueurSansMot(),
+      ).dindon,
+  );
+  protected readonly dindon = computed(() => this.dindonChoisi() && this.optionDindon().possible);
   protected readonly toutesCochees = computed(
     () => this.categoriesChoisies().length === TOUTES_LES_CATEGORIES.length,
   );
@@ -62,6 +73,7 @@ export class ConfigurationComponent {
     prenoms: this.prenoms(),
     nombreIntrus: this.nombreIntrus(),
     joueurSansMot: this.joueurSansMot(),
+    dindon: this.dindon(),
     categories: this.categoriesChoisies(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {

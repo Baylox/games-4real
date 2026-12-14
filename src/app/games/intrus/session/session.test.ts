@@ -102,6 +102,7 @@ describe('session de L’intrus', () => {
         id: 0,
         prenom: 'Alice',
         mot: session.partie.joueurs[0].mot,
+        dindon: false,
         motVu: false,
         dernier: false,
       });
@@ -139,6 +140,7 @@ describe('session de L’intrus', () => {
           assert.equal(visible.mot, joueur.mot);
           assert.deepEqual(Object.keys(visible).sort(), [
             'dernier',
+            'dindon',
             'id',
             'mot',
             'motVu',
@@ -401,6 +403,108 @@ describe('session de L’intrus', () => {
     });
   });
 
+  describe('dindon', () => {
+    const AVEC_DINDON = { prenoms: prenoms(6), dindon: true } as const;
+
+    it('garde l’option dans la configuration de la session et attribue un dindon', () => {
+      const session = demarrer(AVEC_DINDON);
+      assert.equal(session.configuration.dindon, true);
+      assert.equal(idsDeRole(session, 'dindon').length, 1);
+    });
+
+    it('signale au seul dindon qu’il est le dindon, avec le mot des civils', () => {
+      pourChaqueGraine((alea) => {
+        let session = demarrer(
+          { prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, dindon: true },
+          alea,
+        );
+        while (session.etape.phase === 'distribution') {
+          const visible = joueurADistribuer(session);
+          const joueur = session.partie.joueurs[visible.id];
+          assert.equal(visible.dindon, joueur.role === 'dindon');
+          if (visible.dindon) {
+            assert.equal(visible.mot, session.partie.paire.motCivil);
+          }
+          session = passerAuJoueurSuivant(voirMot(session), alea);
+        }
+      });
+    });
+
+    it('donne au dindon la même forme de vue qu’aux autres joueurs', () => {
+      const session = demarrer(AVEC_DINDON);
+      const idDindon = idsDeRole(session, 'dindon')[0];
+      const auTourDe = (joueur: number): SessionIntrus => ({
+        ...session,
+        etape: { phase: 'distribution', joueur, motVu: false },
+      });
+      const cles = Object.keys(joueurADistribuer(auTourDe(idDindon))).sort();
+      for (const joueur of session.partie.joueurs) {
+        assert.deepEqual(Object.keys(joueurADistribuer(auTourDe(joueur.id))).sort(), cles);
+      }
+    });
+
+    it('révèle le dindon éliminé puis lance le tour suivant', () => {
+      const alea = mulberry32(17);
+      const vote = enVote(AVEC_DINDON, alea);
+      const idDindon = idsDeRole(vote, 'dindon')[0];
+      const revelation = eliminerRole(vote, 'dindon');
+      assert.deepEqual(joueurRevele(revelation), {
+        id: idDindon,
+        prenom: vote.partie.joueurs[idDindon].prenom,
+        role: 'dindon',
+        suite: 'tour-suivant',
+      });
+      const tour2 = continuerApresRevelation(revelation, alea);
+      assert.equal(tour2.etape.phase, 'indices');
+      assert.equal(tour2.tour, 2);
+      assert.ok(!ordreDuTour(tour2).some((joueur) => joueur.id === idDindon));
+    });
+
+    it('termine la partie si l’élimination du dindon laisse un seul joueur du camp des civils', () => {
+      const alea = mulberry32(18);
+      let session = enVote({ prenoms: prenoms(5), dindon: true }, alea);
+      session = passerAuVote(continuerApresRevelation(eliminerRole(session, 'civil'), alea));
+      session = passerAuVote(continuerApresRevelation(eliminerRole(session, 'civil'), alea));
+      session = eliminerRole(session, 'dindon');
+      assert.equal(joueurRevele(session).suite, 'fin');
+      const fin = continuerApresRevelation(session, alea);
+      assert.equal(fin.partie.vainqueur, 'intrus');
+      const dindon = resultatDeLaPartie(fin).joueurs.find((joueur) => joueur.role === 'dindon');
+      assert.equal(dindon?.points, 6);
+    });
+
+    it('donne en fin de partie 6 points au dindon éliminé, 0 à celui resté en jeu', () => {
+      const alea = mulberry32(19);
+      const vote = enVote(AVEC_DINDON, alea);
+      const apresDindon = passerAuVote(
+        continuerApresRevelation(eliminerRole(vote, 'dindon'), alea),
+      );
+      const finElimine = continuerApresRevelation(eliminerRole(apresDindon, 'intrus'), alea);
+      const finEnJeu = continuerApresRevelation(eliminerRole(vote, 'intrus'), alea);
+      for (const [fin, attendu] of [
+        [finElimine, 6],
+        [finEnJeu, 0],
+      ] as const) {
+        const resultat = resultatDeLaPartie(fin);
+        assert.equal(resultat.vainqueur, 'civils');
+        for (const joueur of resultat.joueurs) {
+          assert.equal(
+            joueur.points,
+            joueur.role === 'dindon' ? attendu : joueur.role === 'civil' ? 2 : 0,
+          );
+        }
+      }
+    });
+
+    it('rejoue avec un dindon', () => {
+      const alea = mulberry32(20);
+      const fin = continuerApresRevelation(eliminerRole(enVote(AVEC_DINDON, alea), 'intrus'), alea);
+      const nouvelle = rejouer(fin, DONNEES, alea);
+      assert.equal(nouvelle.configuration.dindon, true);
+      assert.equal(idsDeRole(nouvelle, 'dindon').length, 1);
+    });
+  });
+
   it('ne modifie jamais la session reçue (sessions figées à chaque étape)', () => {
     pourChaqueGraine((alea) => {
       let session = figer(
@@ -429,5 +533,49 @@ describe('session de L’intrus', () => {
       assert.equal(session.etape.phase, 'fin');
       assert.doesNotThrow(() => rejouer(session, DONNEES, alea));
     });
+  });
+
+  it('joue des parties avec dindon jusqu’au bout sans modifier la session reçue', () => {
+    let dindonsElimines = 0;
+    pourChaqueGraine((alea) => {
+      let session = figer(
+        demarrerSession(
+          configuration({ prenoms: prenoms(7), joueurSansMot: true, dindon: true }),
+          DONNEES,
+          [],
+          alea,
+        ),
+      );
+      let garde = 0;
+      while (session.etape.phase !== 'fin' && garde++ < 100) {
+        switch (session.etape.phase) {
+          case 'distribution':
+            session = figer(passerAuJoueurSuivant(figer(voirMot(session)), alea));
+            break;
+          case 'indices':
+            session = figer(passerAuVote(session));
+            break;
+          case 'vote': {
+            const enJeu = joueursEnJeu(session);
+            session = figer(eliminer(session, enJeu[Math.floor(alea() * enJeu.length)].id));
+            break;
+          }
+          case 'revelation':
+            if (joueurRevele(session).role === 'dindon') {
+              dindonsElimines++;
+              assert.notEqual(joueurRevele(session).suite, 'devinette');
+            }
+            session = figer(continuerApresRevelation(session, alea));
+            break;
+          case 'devinette':
+            session = figer(validerDevinette(session, alea() < 0.5, alea));
+            break;
+        }
+      }
+      assert.equal(session.etape.phase, 'fin');
+      const dindon = resultatDeLaPartie(session).joueurs.find((joueur) => joueur.role === 'dindon');
+      assert.equal(dindon?.points, dindon?.elimine ? 6 : 0);
+    });
+    assert.ok(dindonsElimines > 50, `seulement ${dindonsElimines} dindons éliminés`);
   });
 });

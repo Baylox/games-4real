@@ -35,6 +35,7 @@ export class DistributionComponent {
   readonly prenom = input.required<string>();
   readonly teinte = input.required<Teinte>();
   readonly mot = input.required<string | null>();
+  readonly dindon = input.required<boolean>();
   readonly motVu = input.required<boolean>();
   readonly dernier = input.required<boolean>();
   readonly mode = input.required<ModeAffichageMot>();

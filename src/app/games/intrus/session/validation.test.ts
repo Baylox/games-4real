@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleStockee, creerStockage, creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { mulberry32 } from '../domaine/aides-test';
+import { mulberry32, prenoms } from '../domaine/aides-test';
 import { CLE_SESSION_INTRUS } from './cles';
 import { continuerApresRevelation, voirMot } from './session';
 import { estSessionIntrus } from './validation';
@@ -109,6 +109,9 @@ describe('persistance de la session', () => {
       [vote, ['etape'], { phase: 'devinette', joueur: 0 }],
       [vote, ['etape'], { phase: 'fin' }],
       [fin, ['etape'], { phase: 'vote' }],
+      [distribution, ['configuration', 'dindon'], 'oui'],
+      [distribution, ['configuration', 'dindon'], null],
+      [distribution, ['configuration', 'dindon'], 1],
     ];
     for (const [session, chemin, valeur] of alterations) {
       assert.equal(
@@ -117,5 +120,57 @@ describe('persistance de la session', () => {
         `${chemin.join('.')} = ${JSON.stringify(valeur)}`,
       );
     }
+  });
+
+  describe('avec un dindon', () => {
+    function sessionsAvecDindon(): SessionIntrus[] {
+      const alea = mulberry32(22);
+      const surcharge = { prenoms: prenoms(6), joueurSansMot: true, dindon: true };
+      const distribution = demarrer(surcharge, alea);
+      const vote = enVote(surcharge, alea);
+      const revelation = eliminerRole(vote, 'dindon');
+      const tour2 = continuerApresRevelation(revelation, alea);
+      const fin = continuerApresRevelation(
+        eliminerRole(enVote({ prenoms: prenoms(5), dindon: true }, alea), 'intrus'),
+        alea,
+      );
+      return [distribution, voirMot(distribution), vote, revelation, tour2, fin];
+    }
+
+    it('se sérialise en JSON et se restaure à l’identique, dindon éliminé ou non', () => {
+      for (const session of sessionsAvecDindon()) {
+        const relue: unknown = JSON.parse(JSON.stringify(session));
+        assert.equal(estSessionIntrus(relue), true, session.etape.phase);
+        assert.deepEqual(relue, session);
+      }
+    });
+
+    it('accepte le rôle dindon chez les joueurs et dans les éliminations', () => {
+      const revelation = sessionsAvecDindon()[3];
+      assert.equal(revelation.partie.eliminations.at(-1)?.role, 'dindon');
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(revelation))), true);
+    });
+
+    it('rejette une élimination au rôle inconnu', () => {
+      const revelation = sessionsAvecDindon()[3];
+      assert.equal(
+        estSessionIntrus(alterer(revelation, ['partie', 'eliminations', 0, 'role'], 'dinde')),
+        false,
+      );
+    });
+  });
+
+  it('relit une session enregistrée avant l’arrivée du dindon, sans le champ dans sa configuration', () => {
+    const stockage = creerStockageEnMemoire();
+    const ancienne = JSON.parse(JSON.stringify(enVote({ joueurSansMot: true }))) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    delete ancienne['configuration']['dindon'];
+    assert.ok(!('dindon' in ancienne['configuration']));
+    stockage.ecrire(CLE_SESSION_INTRUS, ancienne);
+    const relue = stockage.lire(CLE_SESSION_INTRUS, null, estSessionOuRien);
+    assert.notEqual(relue, null);
+    assert.equal(relue?.configuration.dindon, undefined);
   });
 });

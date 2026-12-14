@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mulberry32, prenoms } from '../domaine/aides-test';
 import { demarrer, eliminerRole, enVote } from '../session/aides-test';
 import { teinteDuJoueur } from '../../../shared/ui/teintes';
-import { continuerApresRevelation, validerDevinette } from '../session/session';
+import { continuerApresRevelation, passerAuVote, validerDevinette } from '../session/session';
 import type { SessionIntrus } from '../session/types';
 import { vueDeLaPartie } from './vue-partie';
 
@@ -131,5 +131,63 @@ describe('vueDeLaPartie', () => {
       assert.equal(vue.resultat.sansMot?.elimine, true);
       assert.equal(vue.resultat.intrus.length, 1);
     }
+  });
+
+  describe('avec un dindon', () => {
+    it('en distribution, signale le dindon au seul dindon', () => {
+      const session = demarrer({ prenoms: prenoms(7), joueurSansMot: true, dindon: true });
+      for (const joueur of session.partie.joueurs) {
+        const vue = vueDeLaPartie(sessionAuTourDe(session, joueur.id));
+        assert.equal(vue.phase === 'distribution' && vue.joueur.dindon, joueur.role === 'dindon');
+      }
+    });
+
+    it('en distribution, le dindon a la même vue qu’un civil, hormis le prénom et la ligne du dindon', () => {
+      const session = demarrer({ prenoms: prenoms(6), dindon: true });
+      const civil = session.partie.joueurs.find((j) => j.role === 'civil' && j.id < 5);
+      const dindon = session.partie.joueurs.find((j) => j.role === 'dindon' && j.id < 5);
+      assert.ok(
+        civil && dindon,
+        'graine à changer : il faut un civil et le dindon avant le dernier',
+      );
+      const neutraliser = (id: number): string =>
+        JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
+          .replace(`"id":${id}`, '"id":0')
+          .replace(`"teinte":"${teinteDuJoueur(id)}"`, '"teinte":"TEINTE"')
+          .replace(session.partie.joueurs[id].prenom, 'PRENOM')
+          .replace('"dindon":true', '"dindon":false');
+      assert.equal(neutraliser(dindon.id), neutraliser(civil.id));
+    });
+
+    it('en fin de partie, place le dindon après les intrus et le joueur sans mot, avant les civils', () => {
+      const alea = mulberry32(34);
+      const vote = enVote({ prenoms: prenoms(7), joueurSansMot: true, dindon: true }, alea);
+      const tour2 = continuerApresRevelation(eliminerRole(vote, 'dindon'), alea);
+      const tour3 = continuerApresRevelation(eliminerRole(passerAuVote(tour2), 'intrus'), alea);
+      const devinette = continuerApresRevelation(
+        eliminerRole(passerAuVote(tour3), 'sans-mot'),
+        alea,
+      );
+      const fin = vueDeLaPartie(validerDevinette(devinette, false, alea));
+      assert.equal(fin.phase, 'fin');
+      if (fin.phase === 'fin') {
+        assert.equal(fin.resultat.vainqueur, 'civils');
+        assert.deepEqual(
+          fin.resultat.joueurs.map((joueur) => joueur.role),
+          ['intrus', 'sans-mot', 'dindon', 'civil', 'civil', 'civil', 'civil'],
+        );
+        assert.equal(fin.resultat.dindon?.role, 'dindon');
+        assert.equal(fin.resultat.dindon?.elimine, true);
+        assert.equal(fin.resultat.dindon?.points, 6);
+      }
+    });
+
+    it('en fin de partie sans dindon, ne désigne aucun dindon', () => {
+      const alea = mulberry32(32);
+      const fin = vueDeLaPartie(
+        continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea),
+      );
+      assert.equal(fin.phase === 'fin' && fin.resultat.dindon, null);
+    });
   });
 });

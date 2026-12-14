@@ -12,6 +12,8 @@ export interface JoueurVisible {
 
 export interface JoueurADistribuer extends JoueurVisible {
   readonly mot: string | null;
+  /** Seul rôle connu de son propriétaire : faux pour tous les autres joueurs. */
+  readonly dindon: boolean;
   readonly motVu: boolean;
   readonly dernier: boolean;
 }
@@ -47,6 +49,7 @@ export function joueurADistribuer(session: SessionIntrus): JoueurADistribuer {
     id: joueur.id,
     prenom: joueur.prenom,
     mot: joueur.mot,
+    dindon: joueur.role === 'dindon',
     motVu: etape.motVu,
     dernier: etape.joueur === session.partie.joueurs.length - 1,
   };

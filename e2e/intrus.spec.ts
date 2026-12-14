@@ -29,16 +29,32 @@ async function prenomQuiTientLeTelephone(page: Page): Promise<string> {
   return (titre ?? '').replace('Passe le téléphone à', '').trim();
 }
 
-/** Appui maintenu sur la papillote : le mot n'existe que pendant l'appui. */
-async function lireSonMot(page: Page): Promise<string> {
+interface Papier {
+  readonly mot: string;
+  readonly dindon: boolean;
+}
+
+/** Appui maintenu sur la papillote : le mot et la ligne du dindon n'existent que pendant l'appui. */
+async function lireSonPapier(page: Page): Promise<Papier> {
   const mot = page.getByTestId('mot');
+  const dindon = page.getByTestId('dindon');
   await expect(mot).toHaveCount(0);
+  await expect(dindon).toHaveCount(0);
   await page.getByTestId('zone-mot').hover();
   await page.mouse.down();
   const texte = (await mot.textContent())?.trim() ?? '';
+  const estDindon = (await dindon.count()) > 0;
+  if (estDindon) {
+    await expect(dindon).toHaveText('Tu es le dindon\u00a0: fais-toi éliminer pour gagner.');
+  }
   await page.mouse.up();
   await expect(mot).toHaveCount(0);
-  return texte;
+  await expect(dindon).toHaveCount(0);
+  return { mot: texte, dindon: estDindon };
+}
+
+async function lireSonMot(page: Page): Promise<string> {
+  return (await lireSonPapier(page)).mot;
 }
 
 /** Passe le téléphone et attend que l'écran ait changé avant de continuer. */
@@ -51,18 +67,23 @@ async function passerLeTelephone(page: Page, dernier: boolean): Promise<void> {
   await expect(titre).not.toHaveText(avant);
 }
 
-async function distribuerLesMots(page: Page): Promise<Map<string, string>> {
-  const mots = new Map<string, string>();
+async function distribuerLesPapiers(page: Page): Promise<Map<string, Papier>> {
+  const papiers = new Map<string, Papier>();
   for (let rang = 1; rang <= PRENOMS.length; rang++) {
     const dernier = rang === PRENOMS.length;
     const prenom = await prenomQuiTientLeTelephone(page);
     await expect(
       page.getByRole('button', { name: dernier ? 'Passer aux indices' : 'Joueur suivant' }),
     ).toBeDisabled();
-    mots.set(prenom, await lireSonMot(page));
+    papiers.set(prenom, await lireSonPapier(page));
     await passerLeTelephone(page, dernier);
   }
-  return mots;
+  return papiers;
+}
+
+async function distribuerLesMots(page: Page): Promise<Map<string, string>> {
+  const papiers = await distribuerLesPapiers(page);
+  return new Map([...papiers].map(([prenom, papier]) => [prenom, papier.mot]));
 }
 
 function trouverLIntrus(mots: Map<string, string>): { intrus: string; civils: string[] } {
@@ -135,6 +156,63 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
   await expect(page.getByRole('heading', { name: 'Le classement de la soirée' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
+});
+
+test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await page.getByLabel('Ajouter un dindon').check();
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Jeux de Noël');
+
+  const papiers = await distribuerLesPapiers(page);
+  const dindons = [...papiers].filter(([, papier]) => papier.dindon).map(([prenom]) => prenom);
+  expect(dindons).toHaveLength(1);
+  const [dindon] = dindons;
+  const { intrus, civils } = trouverLIntrus(
+    new Map([...papiers].map(([prenom, papier]) => [prenom, papier.mot])),
+  );
+  expect(civils).toContain(dindon);
+  const vraisCivils = civils.filter((prenom) => prenom !== dindon);
+
+  await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await eliminer(page, dindon);
+  await expect(page.getByRole('heading', { name: `${dindon} était le dindon` })).toBeVisible();
+  await expect(page.getByTestId('role-revele')).toHaveText('Dindon');
+  await expect(
+    page.getByText('Le dindon a réussi son coup\u00a0: 6 points. La partie continue.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+  await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await expect(page.getByTestId('choix-vote')).toHaveCount(4);
+  await expect(page.getByTestId('choix-vote').filter({ hasText: dindon })).toHaveCount(0);
+
+  await eliminer(page, intrus);
+  await expect(
+    page.getByRole('heading', { name: `${intrus} avait le mot de l’intrus` }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Voir les résultats' }).click();
+
+  await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+  await expect(page.getByTestId('annonce-dindon')).toHaveText(
+    `Le dindon était ${dindon}, qui s’est fait éliminer`,
+  );
+  const ligneDindon = page.getByTestId('resultat-joueur').filter({ hasText: dindon });
+  await expect(ligneDindon).toContainText('Dindon');
+  await expect(ligneDindon).toContainText('+6 points');
+
+  const classement = page.getByTestId('ligne-classement');
+  await expect(classement).toHaveCount(5);
+  await expect(classement.first()).toContainText(dindon);
+  await expect(classement.filter({ hasText: dindon })).toContainText('6 points');
+  for (const civil of vraisCivils) {
+    await expect(classement.filter({ hasText: civil })).toContainText('2 points');
+  }
+  await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
 });
 
 test('reprend la partie en cours après un rechargement de la page', async ({ page }) => {

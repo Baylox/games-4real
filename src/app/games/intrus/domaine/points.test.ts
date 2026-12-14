@@ -73,6 +73,49 @@ describe('calculerPoints', () => {
     });
   });
 
+  describe('dindon', () => {
+    const AVEC_DINDON: readonly Role[] = ['civil', 'intrus', 'civil', 'sans-mot', 'dindon', 'civil', 'civil'];
+
+    it('donne 6 points au dindon éliminé quand les civils gagnent, sans les 2 points des civils', () => {
+      assert.deepEqual(
+        points({ roles: AVEC_DINDON, elimines: [4, 1, 3], statut: 'terminee', vainqueur: 'civils' }),
+        [2, 0, 2, 0, 6, 2, 2],
+      );
+    });
+
+    it('donne 0 au dindon resté en jeu quand les civils gagnent', () => {
+      assert.deepEqual(
+        points({ roles: AVEC_DINDON, elimines: [1, 3], statut: 'terminee', vainqueur: 'civils' }),
+        [2, 0, 2, 0, 0, 2, 2],
+      );
+    });
+
+    it('donne 6 points au dindon éliminé quand les intrus gagnent, même si son élimination les fait gagner', () => {
+      assert.deepEqual(
+        points({ roles: AVEC_DINDON, elimines: [0, 2, 5, 4], statut: 'terminee', vainqueur: 'intrus' }),
+        [0, 6, 0, 8, 6, 0, 0],
+      );
+    });
+
+    it('donne 0 au dindon resté en jeu quand les intrus gagnent', () => {
+      assert.deepEqual(
+        points({ roles: AVEC_DINDON, elimines: [0, 2, 5, 6], statut: 'terminee', vainqueur: 'intrus' }),
+        [0, 6, 0, 8, 0, 0, 0],
+      );
+    });
+
+    it('donne 6 points au dindon éliminé quand le joueur sans mot gagne, et 0 s’il est resté en jeu', () => {
+      assert.deepEqual(
+        points({ roles: AVEC_DINDON, elimines: [4, 3], statut: 'terminee', vainqueur: 'sans-mot' }),
+        [0, 0, 0, 8, 6, 0, 0],
+      );
+      assert.deepEqual(
+        points({ roles: AVEC_DINDON, elimines: [3], statut: 'terminee', vainqueur: 'sans-mot' }),
+        [0, 0, 0, 8, 0, 0, 0],
+      );
+    });
+  });
+
   it('refuse de compter les points d’une partie non terminée', () => {
     for (const statut of ['en-cours', 'attente-devinette'] as const) {
       assert.throws(

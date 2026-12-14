@@ -8,7 +8,7 @@ import {
 } from '../../../../core/preferences/affichage-mot';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
-import type { Alea, Configuration } from '../../domaine/types';
+import type { Alea, Configuration, Role } from '../../domaine/types';
 import { CLE_SESSION_INTRUS } from '../../session/cles';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import {
@@ -38,9 +38,11 @@ const CONFIGURATION: Configuration = {
   categories: DONNEES_INTRUS.categories.map((categorie) => categorie.id),
 };
 
-function nouvelleSession(graine = 1): SessionIntrus {
-  return demarrerSession(CONFIGURATION, DONNEES_INTRUS, [], alea(graine));
+function nouvelleSession(graine = 1, configuration = CONFIGURATION): SessionIntrus {
+  return demarrerSession(configuration, DONNEES_INTRUS, [], alea(graine));
 }
+
+const AVEC_DINDON: Configuration = { ...CONFIGURATION, dindon: true };
 
 function auTourDe(session: SessionIntrus, joueur: number): SessionIntrus {
   return { ...session, etape: { phase: 'distribution', joueur, motVu: false } };
@@ -54,7 +56,7 @@ function enVote(session: SessionIntrus): SessionIntrus {
   return passerAuVote(courante);
 }
 
-function idDeRole(session: SessionIntrus, role: 'civil' | 'intrus'): number {
+function idDeRole(session: SessionIntrus, role: Role): number {
   const joueur = session.partie.joueurs.find((j) => j.role === role && !j.elimine);
   if (joueur === undefined) {
     throw new Error(`Aucun ${role} en jeu`);
@@ -198,6 +200,87 @@ describe('PartieIntrusComponent', () => {
     });
   });
 
+  describe('distribution avec un dindon', () => {
+    it('n’affiche la ligne du dindon qu’au dindon, et seulement pendant que son mot est affiché', async () => {
+      const session = nouvelleSession(1, AVEC_DINDON);
+      const idDindon = idDeRole(session, 'dindon');
+      const montage = await monter(auTourDe(session, idDindon));
+      const { racine } = montage;
+      const zone = element(racine, 'zone-mot');
+
+      for (const relachement of ['pointerup', 'pointercancel', 'pointerleave']) {
+        expect(racine.querySelector('[data-testid="dindon"]')).toBeNull();
+        expect(racine.textContent).not.toContain('dindon');
+
+        await declencher(montage, zone, 'pointerdown');
+        expect(element(racine, 'mot').textContent?.trim()).toBe(session.partie.paire.motCivil);
+        expect(element(racine, 'dindon').textContent?.trim()).toBe(
+          'Tu es le dindon\u00a0: fais-toi éliminer pour gagner.',
+        );
+
+        await declencher(montage, zone, relachement);
+        expect(racine.querySelector('[data-testid="dindon"]')).toBeNull();
+        expect(racine.textContent).not.toContain('dindon');
+      }
+    });
+
+    it('retire aussi la ligne du dindon du DOM en mode toucher, au second toucher', async () => {
+      const session = nouvelleSession(1, AVEC_DINDON);
+      const montage = await monter(auTourDe(session, idDeRole(session, 'dindon')), 'toucher');
+      const zone = element(montage.racine, 'zone-mot');
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="dindon"]')).not.toBeNull();
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="dindon"]')).toBeNull();
+    });
+
+    it('n’affiche pas la ligne du dindon aux autres joueurs', async () => {
+      const session = nouvelleSession(1, AVEC_DINDON);
+      for (const joueur of session.partie.joueurs.filter((j) => j.role !== 'dindon')) {
+        const montage = await monter(auTourDe(session, joueur.id));
+        await declencher(montage, element(montage.racine, 'zone-mot'), 'pointerdown');
+        expect(montage.racine.querySelector('[data-testid="mot"]')).not.toBeNull();
+        expect(montage.racine.querySelector('[data-testid="dindon"]')).toBeNull();
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('affiche toujours le même écran à un civil et à un intrus, hormis le mot', async () => {
+      let session = nouvelleSession(1, AVEC_DINDON);
+      const avantLeDernier = (s: SessionIntrus, role: Role): boolean =>
+        s.partie.joueurs.some((j) => j.role === role && j.id < 4);
+      for (
+        let graine = 2;
+        !avantLeDernier(session, 'civil') || !avantLeDernier(session, 'intrus');
+        graine++
+      ) {
+        session = nouvelleSession(graine, AVEC_DINDON);
+      }
+      const civil = session.partie.joueurs.find((j) => j.role === 'civil' && j.id < 4);
+      const intrus = session.partie.joueurs.find((j) => j.role === 'intrus' && j.id < 4);
+      const rendus: string[] = [];
+      for (const joueur of [civil, intrus]) {
+        const montage = await monter(auTourDe(session, joueur?.id ?? -1));
+        await declencher(montage, element(montage.racine, 'zone-mot'), 'pointerdown');
+        const ecran = montage.racine.querySelector('app-distribution')?.innerHTML ?? '';
+        rendus.push(
+          ecran
+            .replaceAll(joueur?.prenom ?? '', 'PRENOM')
+            .replaceAll(joueur?.mot ?? '', 'MOT')
+            .replace(/--lettres:\s*\d+/, '--lettres: N')
+            .replace(/data-teinte="[a-z]+"/, 'data-teinte="TEINTE"'),
+        );
+        TestBed.resetTestingModule();
+      }
+      expect(rendus[0]).toContain('MOT');
+      expect(rendus[0]).not.toContain('dindon');
+      expect(rendus[0]).toBe(rendus[1]);
+    });
+  });
+
   describe('distribution, mode toucher', () => {
     it('affiche le mot au premier toucher et le retire du DOM au second', async () => {
       const session = nouvelleSession();
@@ -260,6 +343,25 @@ describe('PartieIntrusComponent', () => {
     });
   });
 
+  describe('révélation du dindon', () => {
+    it('révèle le dindon, annonce ses points et laisse la partie continuer', async () => {
+      const vote = enVote(nouvelleSession(1, AVEC_DINDON));
+      const idDindon = idDeRole(vote, 'dindon');
+      const montage = await monter(eliminer(vote, idDindon));
+      const { racine } = montage;
+
+      expect(element(racine, 'titre-revelation').textContent?.trim()).toBe(
+        `${vote.partie.joueurs[idDindon].prenom} était le dindon`,
+      );
+      expect(element(racine, 'role-revele').textContent?.trim()).toBe('Dindon');
+      expect(racine.textContent).toContain('Le dindon a réussi son coup');
+      expect(racine.textContent).toContain('La partie continue.');
+      bouton(racine, 'Commencer le tour suivant').click();
+      await montage.fixture.whenStable();
+      expect(montage.store.session()?.etape.phase).toBe('indices');
+    });
+  });
+
   describe('vote', () => {
     it('ne propose que les joueurs encore en jeu et demande une confirmation', async () => {
       const premierVote = enVote(nouvelleSession());
@@ -310,6 +412,33 @@ describe('PartieIntrusComponent', () => {
         const ligne = lignes.find((candidat) => candidat.textContent?.includes(joueur.prenom));
         expect(ligne?.textContent).toContain(joueur.role === 'civil' ? '+2 points' : '0 point');
         expect(ligne?.textContent?.includes('hors jeu')).toBe(joueur.elimine);
+      }
+    });
+
+    it('annonce le dindon et lui donne 6 points s’il s’est fait éliminer', async () => {
+      const vote = enVote(nouvelleSession(1, AVEC_DINDON));
+      const idDindon = idDeRole(vote, 'dindon');
+      const tour2 = continuerApresRevelation(eliminer(vote, idDindon), alea(6));
+      const secondVote = passerAuVote(tour2);
+      const idIntrus = idDeRole(secondVote, 'intrus');
+      const fin = continuerApresRevelation(eliminer(secondVote, idIntrus), alea(7));
+      const montage = await monter(fin);
+      const { racine } = montage;
+      const prenomDindon = fin.partie.joueurs[idDindon].prenom;
+
+      expect(element(racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+      expect(element(racine, 'annonce-dindon').textContent?.trim()).toBe(
+        `Le dindon était ${prenomDindon}, qui s’est fait éliminer`,
+      );
+      const lignes = Array.from(racine.querySelectorAll('[data-testid="resultat-joueur"]'));
+      expect(lignes).toHaveLength(5);
+      expect(lignes[0].textContent).toContain(fin.partie.joueurs[idIntrus].prenom);
+      expect(lignes[1].textContent).toContain(prenomDindon);
+      expect(lignes[1].textContent).toContain('Dindon');
+      expect(lignes[1].textContent).toContain('+6 points');
+      expect(lignes[1].querySelector('[data-role="dindon"]')).not.toBeNull();
+      for (const ligne of lignes.slice(2)) {
+        expect(ligne.textContent).toContain('+2 points');
       }
     });
   });

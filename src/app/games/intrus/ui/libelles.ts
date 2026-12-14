@@ -29,6 +29,8 @@ export function libelleRole(role: Role): string {
       return 'Intrus';
     case 'sans-mot':
       return 'Sans mot';
+    case 'dindon':
+      return 'Dindon';
   }
 }
 
@@ -39,7 +41,7 @@ export function annonceIntrus(prenoms: readonly string[]): string {
 }
 
 export interface AnnonceDeFin<J> {
-  readonly role: 'intrus' | 'sans-mot';
+  readonly role: 'intrus' | 'sans-mot' | 'dindon';
   readonly joueurs: readonly J[];
   readonly texte: string;
 }
@@ -49,25 +51,39 @@ export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
   readonly vainqueur: Vainqueur;
   readonly intrus: readonly J[];
   readonly sansMot: J | null;
+  readonly dindon?: (J & { readonly elimine: boolean }) | null;
 }): AnnonceDeFin<J>[] {
-  const { vainqueur, intrus, sansMot } = resultat;
+  const { vainqueur, intrus, sansMot, dindon = null } = resultat;
   const annonces: AnnonceDeFin<J>[] = [
     { role: 'intrus', joueurs: intrus, texte: annonceIntrus(intrus.map((j) => j.prenom)) },
   ];
-  if (sansMot === null) {
-    return annonces;
+  if (sansMot !== null) {
+    const annonce: AnnonceDeFin<J> = {
+      role: 'sans-mot',
+      joueurs: [sansMot],
+      texte: annonceSansMot(sansMot.prenom, vainqueur === 'sans-mot'),
+    };
+    annonces.splice(vainqueur === 'sans-mot' ? 0 : 1, 0, annonce);
   }
-  const annonce: AnnonceDeFin<J> = {
-    role: 'sans-mot',
-    joueurs: [sansMot],
-    texte: annonceSansMot(sansMot.prenom, vainqueur === 'sans-mot'),
-  };
-  return vainqueur === 'sans-mot' ? [annonce, ...annonces] : [...annonces, annonce];
+  if (dindon !== null) {
+    annonces.push({
+      role: 'dindon',
+      joueurs: [dindon],
+      texte: annonceDindon(dindon.prenom, dindon.elimine),
+    });
+  }
+  return annonces;
 }
 
 export function annonceSansMot(prenom: string, aDevine: boolean): string {
   const annonce = `Le joueur sans mot était ${prenom}`;
   return aDevine ? `${annonce}, qui a deviné le mot des civils` : annonce;
+}
+
+export function annonceDindon(prenom: string, elimine: boolean): string {
+  return elimine
+    ? `Le dindon était ${prenom}, qui s’est fait éliminer`
+    : `Le dindon était ${prenom}, qui ne s’est pas fait éliminer`;
 }
 
 export function titreRevelation(prenom: string, role: Role): string {
@@ -78,12 +94,19 @@ export function titreRevelation(prenom: string, role: Role): string {
       return `${prenom} avait le mot de l’intrus`;
     case 'sans-mot':
       return `${prenom} n’avait pas de mot`;
+    case 'dindon':
+      return `${prenom} était le dindon`;
   }
 }
 
 export function texteRevelation(prenom: string, role: Role, suite: SuiteRevelation): string {
   if (suite === 'devinette') {
     return `Dernière chance pour ${prenom} : deviner le mot des civils.`;
+  }
+  if (role === 'dindon') {
+    return suite === 'fin'
+      ? 'Le dindon a réussi son coup : 6 points. Mais il ne reste plus assez de civils : la partie est finie.'
+      : 'Le dindon a réussi son coup : 6 points. La partie continue.';
   }
   if (role === 'intrus') {
     return suite === 'fin'
@@ -113,8 +136,12 @@ export function libelleNombreIntrus(nombre: number): string {
 export function explicationIndisponible(
   joueursRequis: number | null,
   nombreIntrus?: number,
+  avecSansMot = false,
 ): string {
-  const avec = nombreIntrus === undefined ? '' : ` avec ${libelleNombreIntrus(nombreIntrus)}`;
+  const avec =
+    nombreIntrus === undefined
+      ? ''
+      : ` avec ${libelleNombreIntrus(nombreIntrus)}${avecSansMot ? ' et un joueur sans mot' : ''}`;
   return joueursRequis === null
     ? `Impossible${avec}.`
     : `Possible à partir de ${joueursRequis} joueurs${avec}.`;

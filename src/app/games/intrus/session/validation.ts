@@ -10,7 +10,7 @@ import type {
 } from '../domaine/types';
 import { VERSION_SESSION, type SessionIntrus } from './types';
 
-const ROLES: readonly Role[] = ['civil', 'intrus', 'sans-mot'];
+const ROLES: readonly Role[] = ['civil', 'intrus', 'sans-mot', 'dindon'];
 const STATUTS: readonly StatutPartie[] = ['en-cours', 'attente-devinette', 'terminee'];
 const VAINQUEURS: readonly Vainqueur[] = ['civils', 'intrus', 'sans-mot'];
 
@@ -39,6 +39,7 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     estListeDeTextes(valeur['prenoms']) &&
     estEntier(valeur['nombreIntrus']) &&
     typeof valeur['joueurSansMot'] === 'boolean' &&
+    (valeur['dindon'] === undefined || typeof valeur['dindon'] === 'boolean') &&
     estListeDeTextes(valeur['categories'])
   );
 }

@@ -23,13 +23,19 @@ export type JoueurAffiche = AvecTeinte<JoueurVisible>;
 export type ResultatJoueurAffiche = AvecTeinte<ResultatJoueur>;
 
 export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
-  /** Intrus d'abord, puis le joueur sans mot, puis les civils, chacun dans l'ordre de la table. */
+  /** Intrus d'abord, puis le joueur sans mot, le dindon et les civils, chacun dans l'ordre de la table. */
   readonly joueurs: readonly ResultatJoueurAffiche[];
   readonly intrus: readonly ResultatJoueurAffiche[];
   readonly sansMot: ResultatJoueurAffiche | null;
+  readonly dindon: ResultatJoueurAffiche | null;
 }
 
-const ORDRE_DES_ROLES: Readonly<Record<Role, number>> = { intrus: 0, 'sans-mot': 1, civil: 2 };
+const ORDRE_DES_ROLES: Readonly<Record<Role, number>> = {
+  intrus: 0,
+  'sans-mot': 1,
+  dindon: 2,
+  civil: 3,
+};
 
 export type VuePartie =
   | { readonly phase: 'distribution'; readonly joueur: AvecTeinte<JoueurADistribuer> }
@@ -65,6 +71,7 @@ function resultatAffiche(resultat: ResultatPartie): ResultatAffiche {
     joueurs,
     intrus: joueurs.filter((joueur) => joueur.role === 'intrus'),
     sansMot: joueurs.find((joueur) => joueur.role === 'sans-mot') ?? null,
+    dindon: joueurs.find((joueur) => joueur.role === 'dindon') ?? null,
   };
 }
 

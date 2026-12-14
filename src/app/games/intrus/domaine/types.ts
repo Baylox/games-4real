@@ -17,6 +17,8 @@ export interface Configuration {
   readonly prenoms: readonly string[];
   readonly nombreIntrus: number;
   readonly joueurSansMot: boolean;
+  /** Absent dans les sessions enregistrées avant l'arrivée du dindon : vaut alors `false`. */
+  readonly dindon?: boolean;
   readonly categories: readonly string[];
 }
 
@@ -27,7 +29,7 @@ export interface PaireTiree {
   readonly motIntrus: string;
 }
 
-export type Role = 'civil' | 'intrus' | 'sans-mot';
+export type Role = 'civil' | 'intrus' | 'sans-mot' | 'dindon';
 
 /** `id` = position du joueur dans `Configuration.prenoms` (0, 1, 2…). */
 export interface Joueur {
@@ -68,6 +70,7 @@ export type CodeErreur =
   | 'PRENOM_EN_DOUBLE'
   | 'NOMBRE_INTRUS_INVALIDE'
   | 'SANS_MOT_INTERDIT'
+  | 'DINDON_INTERDIT'
   | 'CIVILS_INSUFFISANTS'
   | 'AUCUNE_CATEGORIE'
   | 'CATEGORIE_INCONNUE'

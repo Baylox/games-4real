@@ -80,7 +80,8 @@
   color: var(--texte-doux);
 
   &[data-role='intrus'],
-  &[data-role='sans-mot'] {
+  &[data-role='sans-mot'],
+  &[data-role='dindon'] {
     padding: 0 var(--espace-2);
     border-radius: var(--rayon-pilule);
     font-weight: 650;
@@ -93,6 +94,11 @@
 
   &[data-role='sans-mot'] {
     background: var(--couleur-givre);
+    color: var(--couleur-encre);
+  }
+
+  &[data-role='dindon'] {
+    background: var(--couleur-or);
     color: var(--couleur-encre);
   }
 }

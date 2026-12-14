@@ -1,7 +1,7 @@
 import { validerConfiguration } from './configuration';
 import { melanger } from './hasard';
 import { tirerPaire } from './tirage';
-import type { Alea, Configuration, DonneesPaires, IdentifiantPaire, Joueur, Partie, Role } from './types';
+import type { Alea, Configuration, DonneesPaires, IdentifiantPaire, Joueur, PaireTiree, Partie, Role } from './types';
 
 export function creerPartie(
   configuration: Configuration,
@@ -18,17 +18,30 @@ export function creerPartie(
       id,
       prenom: prenom.trim(),
       role,
-      mot: role === 'civil' ? paire.motCivil : role === 'intrus' ? paire.motIntrus : null,
+      mot: motDuRole(role, paire),
       elimine: false,
     };
   });
   return { joueurs, paire, statut: 'en-cours', vainqueur: null, eliminations: [] };
 }
 
-function distribuerRoles({ prenoms, nombreIntrus, joueurSansMot }: Configuration, alea: Alea): Role[] {
+function motDuRole(role: Role, paire: PaireTiree): string | null {
+  switch (role) {
+    case 'civil':
+    case 'dindon':
+      return paire.motCivil;
+    case 'intrus':
+      return paire.motIntrus;
+    case 'sans-mot':
+      return null;
+  }
+}
+
+function distribuerRoles({ prenoms, nombreIntrus, joueurSansMot, dindon = false }: Configuration, alea: Alea): Role[] {
   const rolesSpeciaux: Role[] = [
     ...Array.from({ length: nombreIntrus }, (): Role => 'intrus'),
     ...(joueurSansMot ? ['sans-mot' as const] : []),
+    ...(dindon ? ['dindon' as const] : []),
   ];
   const roles: Role[] = prenoms.map((_, index) => rolesSpeciaux[index] ?? 'civil');
   return melanger(roles, alea);

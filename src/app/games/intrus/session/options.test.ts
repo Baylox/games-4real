@@ -11,6 +11,7 @@ describe('optionsDeConfiguration', () => {
         { nombre: 2, possible: false, joueursRequis: 6 },
       ],
       sansMot: { possible: false, joueursRequis: 5 },
+      dindon: { possible: false, joueursRequis: 5 },
     });
   });
 
@@ -33,5 +34,48 @@ describe('optionsDeConfiguration', () => {
       optionsDeConfiguration(prenoms(12), 1, DONNEES).intrus.map((option) => option.nombre),
       [1, 2],
     );
+  });
+
+  describe('dindon', () => {
+    it('devient possible à 5 joueurs avec un intrus', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(4), 1, DONNEES).dindon, {
+        possible: false,
+        joueursRequis: 5,
+      });
+      assert.deepEqual(optionsDeConfiguration(prenoms(5), 1, DONNEES).dindon, {
+        possible: true,
+        joueursRequis: 5,
+      });
+    });
+
+    it('tient compte du joueur sans mot choisi : 6 joueurs avec un intrus, 8 avec deux', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(5), 1, DONNEES, true).dindon, {
+        possible: false,
+        joueursRequis: 6,
+      });
+      assert.equal(optionsDeConfiguration(prenoms(6), 1, DONNEES, true).dindon.possible, true);
+      assert.deepEqual(optionsDeConfiguration(prenoms(7), 2, DONNEES, true).dindon, {
+        possible: false,
+        joueursRequis: 8,
+      });
+    });
+
+    it('à 6 joueurs avec deux intrus, reste possible sans joueur sans mot', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(6), 2, DONNEES, false).dindon, {
+        possible: true,
+        joueursRequis: 6,
+      });
+    });
+
+    it('ne change pas les options d’intrus et de joueur sans mot', () => {
+      for (let nombre = 3; nombre <= 12; nombre++) {
+        for (const nombreIntrus of [1, 2]) {
+          const sansDindon = optionsDeConfiguration(prenoms(nombre), nombreIntrus, DONNEES);
+          const avecSansMot = optionsDeConfiguration(prenoms(nombre), nombreIntrus, DONNEES, true);
+          assert.deepEqual(avecSansMot.intrus, sansDindon.intrus);
+          assert.deepEqual(avecSansMot.sansMot, sansDindon.sansMot);
+        }
+      }
+    });
   });
 });

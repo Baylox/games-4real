@@ -30,6 +30,10 @@
       </li>
       <li>Le joueur sans mot, s’il est éliminé, gagne seul en devinant le mot des civils.</li>
       <li>
+        Le dindon a le mot des civils et sait qu’il est le dindon&nbsp;: s’il se fait éliminer, il
+        marque 6 points et la partie continue. Sinon, il ne marque rien.
+      </li>
+      <li>
         Points&nbsp;: 2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il
         gagne.
       </li>
@@ -105,6 +109,33 @@
         } @else {
           <span class="option__aide">
             {{ explicationIndisponible(optionSansMot().joueursRequis, nombreIntrus()) }}
+          </span>
+        }
+      </span>
+    </label>
+  </fieldset>
+
+  <fieldset class="section configuration__section">
+    <legend><h2>Dindon</h2></legend>
+    <label class="option">
+      <input
+        type="checkbox"
+        [checked]="dindon()"
+        [disabled]="!optionDindon().possible"
+        (change)="dindonChoisi.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Ajouter un dindon</span>
+        @if (optionDindon().possible) {
+          <span class="option__aide">
+            Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il
+            marque 6 points et la partie continue.
+          </span>
+        } @else {
+          <span class="option__aide">
+            {{
+              explicationIndisponible(optionDindon().joueursRequis, nombreIntrus(), joueurSansMot())
+            }}
           </span>
         }
       </span>

@@ -6,6 +6,7 @@ import type { Role } from './types';
 
 const CINQ: readonly Role[] = ['civil', 'civil', 'intrus', 'civil', 'civil'];
 const AVEC_SANS_MOT: readonly Role[] = ['civil', 'civil', 'intrus', 'civil', 'sans-mot'];
+const AVEC_DINDON: readonly Role[] = ['civil', 'dindon', 'intrus', 'civil', 'civil'];
 
 describe('eliminerJoueur', () => {
   describe('effets sur la partie', () => {
@@ -138,6 +139,44 @@ describe('eliminerJoueur', () => {
       const suivante = eliminerJoueur(construirePartie({ roles: AVEC_SANS_MOT, elimines: [2] }), 4);
       assert.equal(suivante.statut, 'attente-devinette');
       assert.equal(suivante.vainqueur, null);
+    });
+  });
+
+  describe('élimination du dindon', () => {
+    it('révèle le rôle du dindon et laisse la partie continuer', () => {
+      const suivante = eliminerJoueur(construirePartie({ roles: AVEC_DINDON }), 1);
+      assert.equal(suivante.statut, 'en-cours');
+      assert.equal(suivante.vainqueur, null);
+      assert.equal(suivante.joueurs[1].elimine, true);
+      assert.deepEqual(suivante.eliminations, [{ joueur: 1, role: 'dindon' }]);
+    });
+
+    it('ne met jamais la partie en attente de devinette', () => {
+      const partie = construirePartie({ roles: ['civil', 'dindon', 'intrus', 'civil', 'sans-mot', 'civil'] });
+      assert.equal(eliminerJoueur(partie, 1).statut, 'en-cours');
+    });
+
+    it('fait gagner les intrus si le dindon était l’avant-dernier du camp des civils en jeu', () => {
+      const partie = construirePartie({ roles: AVEC_DINDON, elimines: [0, 3] });
+      const suivante = eliminerJoueur(partie, 1);
+      assert.equal(suivante.statut, 'terminee');
+      assert.equal(suivante.vainqueur, 'intrus');
+    });
+
+    it('compte le dindon comme un civil : éliminer un civil face à un intrus, un civil et le dindon ne termine pas la partie', () => {
+      const suivante = eliminerJoueur(construirePartie({ roles: AVEC_DINDON, elimines: [0] }), 3);
+      assert.equal(suivante.statut, 'en-cours');
+      const finale = eliminerJoueur(suivante, 4);
+      assert.equal(finale.statut, 'terminee');
+      assert.equal(finale.vainqueur, 'intrus');
+    });
+
+    it('fait gagner les civils quand le seul intrus est éliminé, dindon en jeu ou non', () => {
+      for (const elimines of [[], [1]]) {
+        const suivante = eliminerJoueur(construirePartie({ roles: AVEC_DINDON, elimines }), 2);
+        assert.equal(suivante.statut, 'terminee');
+        assert.equal(suivante.vainqueur, 'civils');
+      }
     });
   });
 });

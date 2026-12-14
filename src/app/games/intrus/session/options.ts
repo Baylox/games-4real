@@ -15,6 +15,7 @@ export interface OptionIntrus extends OptionRole {
 export interface OptionsConfiguration {
   readonly intrus: readonly OptionIntrus[];
   readonly sansMot: OptionRole;
+  readonly dindon: OptionRole;
 }
 
 const LIMITE_DE_RECHERCHE = 100;
@@ -24,36 +25,44 @@ export function optionsDeConfiguration(
   prenoms: readonly string[],
   nombreIntrus: number,
   donnees: DonneesPaires,
+  joueurSansMot = false,
 ): OptionsConfiguration {
   const nombreJoueurs = prenoms.length;
   const intrus: OptionIntrus[] = [];
   for (let nombre = 1; nombre <= LIMITE_DE_RECHERCHE; nombre++) {
-    const joueursRequis = minimumDeJoueurs(nombre, false, donnees);
+    const joueursRequis = minimumDeJoueurs({ nombreIntrus: nombre }, donnees);
     if (joueursRequis === null) {
       break;
     }
     intrus.push({
       nombre,
-      possible: estAcceptee(nombreJoueurs, nombre, false, donnees),
+      possible: estAcceptee(nombreJoueurs, { nombreIntrus: nombre }, donnees),
       joueursRequis,
     });
   }
   return {
     intrus,
-    sansMot: {
-      possible: estAcceptee(nombreJoueurs, nombreIntrus, true, donnees),
-      joueursRequis: minimumDeJoueurs(nombreIntrus, true, donnees),
-    },
+    sansMot: option(nombreJoueurs, { nombreIntrus, joueurSansMot: true }, donnees),
+    dindon: option(nombreJoueurs, { nombreIntrus, joueurSansMot, dindon: true }, donnees),
   };
 }
 
-function minimumDeJoueurs(
-  nombreIntrus: number,
-  joueurSansMot: boolean,
-  donnees: DonneesPaires,
-): number | null {
+interface Roles {
+  readonly nombreIntrus: number;
+  readonly joueurSansMot?: boolean;
+  readonly dindon?: boolean;
+}
+
+function option(nombreJoueurs: number, roles: Roles, donnees: DonneesPaires): OptionRole {
+  return {
+    possible: estAcceptee(nombreJoueurs, roles, donnees),
+    joueursRequis: minimumDeJoueurs(roles, donnees),
+  };
+}
+
+function minimumDeJoueurs(roles: Roles, donnees: DonneesPaires): number | null {
   for (let nombreJoueurs = 1; nombreJoueurs <= LIMITE_DE_RECHERCHE; nombreJoueurs++) {
-    if (estAcceptee(nombreJoueurs, nombreIntrus, joueurSansMot, donnees)) {
+    if (estAcceptee(nombreJoueurs, roles, donnees)) {
       return nombreJoueurs;
     }
   }
@@ -62,8 +71,7 @@ function minimumDeJoueurs(
 
 function estAcceptee(
   nombreJoueurs: number,
-  nombreIntrus: number,
-  joueurSansMot: boolean,
+  { nombreIntrus, joueurSansMot = false, dindon = false }: Roles,
   donnees: DonneesPaires,
 ): boolean {
   try {
@@ -72,6 +80,7 @@ function estAcceptee(
         prenoms: Array.from({ length: nombreJoueurs }, (_, i) => `Joueur ${i + 1}`),
         nombreIntrus,
         joueurSansMot,
+        dindon,
         categories: donnees.categories.filter((c) => c.paires.length > 0).map((c) => c.id),
       },
       donnees,

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ResultatJoueur } from '../session/lecture';
 import {
+  annonceDindon,
   annonceIntrus,
   annoncesDeFin,
   annonceSansMot,
@@ -131,5 +132,70 @@ describe('libellés de L’intrus', () => {
   it('dit quoi faire quand la configuration est refusée', () => {
     assert.equal(messageConfiguration('AUCUNE_CATEGORIE'), 'Coche au moins une catégorie.');
     assert.ok(messageConfiguration('CIVILS_INSUFFISANTS').length > 0);
+  });
+
+  describe('dindon', () => {
+    it('nomme le rôle du dindon', () => {
+      assert.equal(libelleRole('dindon'), 'Dindon');
+    });
+
+    it('révèle le dindon éliminé et annonce ses points', () => {
+      assert.equal(titreRevelation('Alice', 'dindon'), 'Alice était le dindon');
+      assert.equal(
+        texteRevelation('Alice', 'dindon', 'tour-suivant'),
+        'Le dindon a réussi son coup : 6 points. La partie continue.',
+      );
+      assert.equal(
+        texteRevelation('Alice', 'dindon', 'fin'),
+        'Le dindon a réussi son coup : 6 points. Mais il ne reste plus assez de civils : la partie est finie.',
+      );
+    });
+
+    it('dit en fin de partie qui était le dindon et s’il a réussi, sans genrer le joueur', () => {
+      assert.equal(annonceDindon('Joris', true), 'Le dindon était Joris, qui s’est fait éliminer');
+      assert.equal(
+        annonceDindon('Joris', false),
+        'Le dindon était Joris, qui ne s’est pas fait éliminer',
+      );
+    });
+
+    it('annonce le dindon après les intrus et le joueur sans mot', () => {
+      const camille = { prenom: 'Camille' };
+      const joris = { prenom: 'Joris' };
+      const lea = { prenom: 'Léa', elimine: true };
+      assert.deepEqual(
+        annoncesDeFin({ vainqueur: 'civils', intrus: [camille], sansMot: null, dindon: lea }),
+        [
+          { role: 'intrus', joueurs: [camille], texte: 'L’intrus était Camille' },
+          { role: 'dindon', joueurs: [lea], texte: 'Le dindon était Léa, qui s’est fait éliminer' },
+        ],
+      );
+      assert.deepEqual(
+        annoncesDeFin({
+          vainqueur: 'sans-mot',
+          intrus: [camille],
+          sansMot: joris,
+          dindon: { ...lea, elimine: false },
+        }).map((annonce) => annonce.role),
+        ['sans-mot', 'intrus', 'dindon'],
+      );
+      assert.deepEqual(
+        annoncesDeFin({ vainqueur: 'intrus', intrus: [camille], sansMot: joris, dindon: null }).map(
+          (annonce) => annonce.role,
+        ),
+        ['intrus', 'sans-mot'],
+      );
+    });
+
+    it('explique pourquoi le dindon est indisponible, joueur sans mot compris', () => {
+      assert.equal(
+        explicationIndisponible(5, 1, false),
+        'Possible à partir de 5 joueurs avec 1 intrus.',
+      );
+      assert.equal(
+        explicationIndisponible(6, 1, true),
+        'Possible à partir de 6 joueurs avec 1 intrus et un joueur sans mot.',
+      );
+    });
   });
 });

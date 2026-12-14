@@ -13,6 +13,16 @@ function attendreAcceptation(config: Configuration): void {
   assert.doesNotThrow(() => validerConfiguration(config, DONNEES));
 }
 
+function validerSansErreur(config: Configuration): boolean {
+  try {
+    validerConfiguration(config, DONNEES);
+    return true;
+  } catch (erreur) {
+    assert.ok(erreur instanceof ErreurJeu);
+    return false;
+  }
+}
+
 describe('validerConfiguration', () => {
   it('accepte une configuration valide sans rien renvoyer', () => {
     assert.equal(validerConfiguration(configuration(), DONNEES), undefined);
@@ -135,6 +145,76 @@ describe('validerConfiguration', () => {
 
     it('accepte 3 joueurs avec 1 intrus (2 civils contre 1)', () => {
       attendreAcceptation(configuration({ prenoms: prenoms(3) }));
+    });
+  });
+
+  describe('dindon', () => {
+    it('accepte le dindon à partir de 5 joueurs avec 1 intrus', () => {
+      attendreAcceptation(configuration({ prenoms: prenoms(5), dindon: true }));
+      attendreAcceptation(configuration({ prenoms: prenoms(12), nombreIntrus: 2, joueurSansMot: true, dindon: true }));
+    });
+
+    it('refuse le dindon à 4 joueurs, même si les civils restent assez nombreux', () => {
+      attendreRefus(configuration({ prenoms: prenoms(4), dindon: true }), 'DINDON_INTERDIT');
+    });
+
+    it('refuse le dindon à 3 joueurs (ce code prime sur CIVILS_INSUFFISANTS)', () => {
+      attendreRefus(configuration({ prenoms: prenoms(3), dindon: true }), 'DINDON_INTERDIT');
+    });
+
+    it('vérifie le nombre d’intrus et le joueur sans mot avant le dindon', () => {
+      attendreRefus(configuration({ prenoms: prenoms(4), nombreIntrus: 2, dindon: true }), 'NOMBRE_INTRUS_INVALIDE');
+      attendreRefus(configuration({ prenoms: prenoms(3), joueurSansMot: true, dindon: true }), 'SANS_MOT_INTERDIT');
+    });
+
+    it('vérifie les joueurs avant le dindon', () => {
+      attendreRefus(configuration({ prenoms: prenoms(2), dindon: true }), 'NOMBRE_JOUEURS_INVALIDE');
+      attendreRefus(configuration({ prenoms: ['Alice', 'Bruno', 'Alice', 'David'], dindon: true }), 'PRENOM_EN_DOUBLE');
+    });
+
+    it('vérifie le dindon avant les catégories', () => {
+      attendreRefus(configuration({ prenoms: prenoms(4), dindon: true, categories: [] }), 'DINDON_INTERDIT');
+    });
+
+    it('ne compte pas le dindon parmi les civils : 5 joueurs avec un intrus, un joueur sans mot et un dindon sont refusés (2 civils contre 2)', () => {
+      attendreRefus(configuration({ prenoms: prenoms(5), joueurSansMot: true, dindon: true }), 'CIVILS_INSUFFISANTS');
+      attendreAcceptation(configuration({ prenoms: prenoms(6), joueurSansMot: true, dindon: true }));
+    });
+
+    it('ne compte pas le dindon parmi les civils avec 2 intrus et un joueur sans mot (3 civils contre 3 à 7 joueurs)', () => {
+      attendreRefus(
+        configuration({ prenoms: prenoms(7), nombreIntrus: 2, joueurSansMot: true, dindon: true }),
+        'CIVILS_INSUFFISANTS',
+      );
+      attendreAcceptation(configuration({ prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, dindon: true }));
+      attendreAcceptation(configuration({ prenoms: prenoms(6), nombreIntrus: 2, dindon: true }));
+    });
+
+    it('ne modifie pas une configuration avec dindon', () => {
+      const config = figer(configuration({ prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, dindon: true }));
+      const avant = copieProfonde(config);
+      validerConfiguration(config, DONNEES);
+      assert.deepEqual(config, avant);
+    });
+
+    it('traite un dindon absent comme un dindon à false', () => {
+      attendreAcceptation(configuration({ prenoms: prenoms(3), dindon: false }));
+      attendreAcceptation(configuration({ prenoms: prenoms(4), joueurSansMot: false, dindon: undefined }));
+    });
+
+    it('suit exactement la règle pour chaque combinaison de réglages', () => {
+      for (let nombre = 3; nombre <= 12; nombre++) {
+        for (const nombreIntrus of [1, 2]) {
+          for (const joueurSansMot of [false, true]) {
+            const adversaires = nombreIntrus + (joueurSansMot ? 1 : 0);
+            const sansDindon = validerSansErreur(configuration({ prenoms: prenoms(nombre), nombreIntrus, joueurSansMot }));
+            const avecDindon = validerSansErreur(
+              configuration({ prenoms: prenoms(nombre), nombreIntrus, joueurSansMot, dindon: true }),
+            );
+            assert.equal(avecDindon, sansDindon && nombre >= 5 && nombre - adversaires - 1 > adversaires, `${nombre} joueurs, ${nombreIntrus} intrus, sans mot ${joueurSansMot}`);
+          }
+        }
+      }
     });
   });
 

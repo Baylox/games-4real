@@ -5,6 +5,7 @@ const MINIMUM_JOUEURS = 3;
 const MAXIMUM_JOUEURS = 12;
 const MINIMUM_JOUEURS_POUR_DEUX_INTRUS = 6;
 const MINIMUM_JOUEURS_POUR_SANS_MOT = 4;
+const MINIMUM_JOUEURS_POUR_DINDON = 5;
 
 export function validerConfiguration(configuration: Configuration, donnees: DonneesPaires): void {
   validerJoueurs(configuration.prenoms);
@@ -26,7 +27,7 @@ function validerJoueurs(prenoms: readonly string[]): void {
   }
 }
 
-function validerRoles({ prenoms, nombreIntrus, joueurSansMot }: Configuration): void {
+function validerRoles({ prenoms, nombreIntrus, joueurSansMot, dindon = false }: Configuration): void {
   const nombreJoueurs = prenoms.length;
   const intrusAutorises = nombreJoueurs >= MINIMUM_JOUEURS_POUR_DEUX_INTRUS ? [1, 2] : [1];
   if (!intrusAutorises.includes(nombreIntrus)) {
@@ -35,8 +36,12 @@ function validerRoles({ prenoms, nombreIntrus, joueurSansMot }: Configuration): 
   if (joueurSansMot && nombreJoueurs < MINIMUM_JOUEURS_POUR_SANS_MOT) {
     throw new ErreurJeu('SANS_MOT_INTERDIT');
   }
+  if (dindon && nombreJoueurs < MINIMUM_JOUEURS_POUR_DINDON) {
+    throw new ErreurJeu('DINDON_INTERDIT');
+  }
   const adversaires = nombreIntrus + (joueurSansMot ? 1 : 0);
-  if (nombreJoueurs - adversaires <= adversaires) {
+  const civils = nombreJoueurs - adversaires - (dindon ? 1 : 0);
+  if (civils <= adversaires) {
     throw new ErreurJeu('CIVILS_INSUFFISANTS');
   }
 }

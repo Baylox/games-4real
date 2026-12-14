@@ -50,6 +50,17 @@ describe('ordreDeParole', () => {
     assert.deepEqual([...premiers].sort(), [0, 1, 2, 3, 4]);
   });
 
+  it('fait parler le dindon comme un civil, à n’importe quelle position, première comprise', () => {
+    const partie = construirePartie({ roles: ['civil', 'sans-mot', 'intrus', 'dindon', 'civil', 'civil'] });
+    const positions = new Set<number>();
+    pourChaqueGraine((alea) => {
+      const ordre = ordreDeParole(partie, alea);
+      verifierPermutation(partie, ordre);
+      positions.add(ordre.indexOf(3));
+    });
+    assert.deepEqual([...positions].sort(), [0, 1, 2, 3, 4, 5]);
+  });
+
   it('ne modifie pas la partie', () => {
     const partie = construirePartie({ roles: ['sans-mot', 'civil', 'intrus', 'civil', 'civil'], elimines: [3] });
     const avant = copieProfonde(partie);

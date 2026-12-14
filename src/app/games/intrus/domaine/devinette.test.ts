@@ -62,4 +62,12 @@ describe('resoudreDevinette', () => {
       }
     }
   });
+
+  it('compte le dindon comme un civil quand la devinette échoue', () => {
+    const roles: readonly Role[] = ['civil', 'dindon', 'intrus', 'civil', 'sans-mot', 'civil'];
+    const civils = resoudreDevinette(construirePartie({ roles, elimines: [2, 4], statut: 'attente-devinette' }), false);
+    assert.equal(civils.vainqueur, 'civils');
+    const enCours = resoudreDevinette(construirePartie({ roles, elimines: [0, 3, 4], statut: 'attente-devinette' }), false);
+    assert.equal(enCours.statut, 'en-cours');
+  });
 });

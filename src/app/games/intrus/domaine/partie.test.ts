@@ -96,6 +96,69 @@ describe('creerPartie', () => {
     assert.deepEqual([...sansMot].sort(), [0, 1, 2, 3, 4]);
   });
 
+  describe('avec un dindon', () => {
+    it('attribue un seul dindon en plus des autres rôles, aux dépens d’un civil', () => {
+      const cas: Array<[number, number, boolean]> = [
+        [5, 1, false], [6, 1, true], [6, 2, false], [8, 2, true], [12, 2, true], [12, 1, false],
+      ];
+      for (const [nombre, nombreIntrus, joueurSansMot] of cas) {
+        pourChaqueGraine((alea) => {
+          const partie = creer(configuration({ prenoms: prenoms(nombre), nombreIntrus, joueurSansMot, dindon: true }), alea);
+          assert.equal(partie.joueurs.length, nombre);
+          assert.equal(idsDeRole(partie, 'dindon').length, 1);
+          assert.equal(idsDeRole(partie, 'intrus').length, nombreIntrus);
+          assert.equal(idsDeRole(partie, 'sans-mot').length, joueurSansMot ? 1 : 0);
+          assert.equal(idsDeRole(partie, 'civil').length, nombre - nombreIntrus - (joueurSansMot ? 1 : 0) - 1);
+        });
+      }
+    });
+
+    it('n’attribue aucun dindon quand l’option est absente ou décochée', () => {
+      pourChaqueGraine((alea) => {
+        assert.deepEqual(idsDeRole(creer(configuration({ prenoms: prenoms(8), joueurSansMot: true }), alea), 'dindon'), []);
+        assert.deepEqual(idsDeRole(creer(configuration({ prenoms: prenoms(8), dindon: false }), alea), 'dindon'), []);
+      });
+    });
+
+    it('donne le mot des civils au dindon', () => {
+      pourChaqueGraine((alea) => {
+        const partie = creer(configuration({ prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, dindon: true }), alea);
+        const dindon = partie.joueurs.find((joueur) => joueur.role === 'dindon');
+        assert.equal(dindon?.mot, partie.paire.motCivil);
+        for (const joueur of partie.joueurs.filter((j) => j.role === 'civil')) {
+          assert.equal(joueur.mot, partie.paire.motCivil);
+        }
+        for (const joueur of partie.joueurs.filter((j) => j.role === 'intrus')) {
+          assert.equal(joueur.mot, partie.paire.motIntrus);
+        }
+      });
+    });
+
+    it('ne désigne pas toujours le même joueur comme dindon', () => {
+      const dindons = new Set<number>();
+      pourChaqueGraine((alea) => {
+        dindons.add(idsDeRole(creer(configuration({ dindon: true }), alea), 'dindon')[0]);
+      });
+      assert.deepEqual([...dindons].sort(), [0, 1, 2, 3, 4]);
+    });
+
+    it('tire la même partie que l’option soit absente ou décochée', () => {
+      pourChaqueGraine((_, graine) => {
+        const sansOption = creer(configuration({ prenoms: prenoms(7), joueurSansMot: true }), mulberry32(graine));
+        const decochee = creer(configuration({ prenoms: prenoms(7), joueurSansMot: true, dindon: false }), mulberry32(graine));
+        assert.deepEqual(decochee, sansOption);
+      });
+    });
+
+    it('lève DINDON_INTERDIT si le nombre de joueurs ne le permet pas', () => {
+      assert.throws(() => creer(configuration({ prenoms: prenoms(4), dindon: true })), erreurDeCode('DINDON_INTERDIT'));
+      assert.throws(
+        () => creer(configuration({ prenoms: prenoms(5), joueurSansMot: true, dindon: true })),
+        erreurDeCode('CIVILS_INSUFFISANTS'),
+      );
+    });
+  });
+
   it('ne modifie ni la configuration, ni les données, ni les paires déjà jouées', () => {
     const config = figer(configuration({ prenoms: [' Alice ', 'Bruno', 'Chloé', 'David', 'Emma', 'Fanny'], nombreIntrus: 2 }));
     const dejaJouees = figer(['noel:Sapin/Guirlande']);

@@ -96,8 +96,8 @@ et sans navigateur :
   le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne vainqueur,
   mots et points, un doublon de prénom est refusé avec le bon message.
 - **`e2e/` avec Playwright** (`npm run e2e`) : une partie complète à 5 joueurs dans un téléphone
-  simulé, en lisant les mots affichés pour savoir qui est l'intrus, puis la reprise d'une partie
-  après rechargement.
+  simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
+  éliminer, puis la reprise d'une partie après rechargement.
 
 Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeScript
 (`tsconfig.domaine.json`) et sont exclus du build et de Vitest.
