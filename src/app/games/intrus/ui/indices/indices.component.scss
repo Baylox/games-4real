@@ -22,3 +22,26 @@
   line-height: 1.3;
   color: var(--texte-doux);
 }
+
+// Rappel du principe, au premier tour : le téléphone est au milieu de la table.
+.indices__rappel {
+  gap: var(--espace-2);
+  padding: var(--espace-4) var(--espace-5);
+  color: var(--texte-doux);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-1);
+    margin: 0;
+    padding-left: var(--espace-5);
+  }
+}
+
+.indices__rappel-titre {
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+  line-height: var(--interligne);
+}

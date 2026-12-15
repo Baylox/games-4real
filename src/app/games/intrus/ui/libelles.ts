@@ -203,3 +203,24 @@ export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon'): string {
     ? 'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.'
     : 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.';
 }
+
+export interface RolesEnJeu {
+  readonly nombreIntrus: number;
+  readonly joueurSansMot: boolean;
+  readonly dindon: boolean;
+}
+
+/** Rappel affiché à toute la table au premier tour : le principe, puis une ligne par rôle en option. */
+export function rappelDeLaPartie({ nombreIntrus, joueurSansMot, dindon }: RolesEnJeu): string[] {
+  const exception =
+    nombreIntrus > 1
+      ? `sauf les ${nombreIntrus} intrus, qui ne savent pas qu’ils le sont.`
+      : 'sauf l’intrus, qui ne sait pas qu’il l’est.';
+  return [
+    `Tout le monde a le même mot, ${exception}`,
+    ...(joueurSansMot ? ['Un joueur n’a aucun mot et doit bluffer.'] : []),
+    ...(dindon
+      ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
+      : []),
+  ];
+}
