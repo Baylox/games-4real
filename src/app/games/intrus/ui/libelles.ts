@@ -196,3 +196,10 @@ export function resumeCategories(nomsChoisis: readonly string[], total: number):
 export function resumeModeAffichage(mode: ModeAffichageMot): string {
   return mode === 'toucher' ? 'Toucher pour afficher' : 'Maintenir appuyé';
 }
+
+/** Ce que fait un rôle en option : le même texte sous l'option et dans les règles du jeu. */
+export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon'): string {
+  return role === 'sans-mot'
+    ? 'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.'
+    : 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.';
+}
