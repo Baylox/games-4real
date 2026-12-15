@@ -14,6 +14,7 @@ export class IndicesComponent {
   readonly tour = input.required<number>();
   readonly ordre = input.required<readonly JoueurAffiche[]>();
   readonly rappel = input.required<RolesEnJeu | null>();
+  readonly contrainte = input.required<string | null>();
 
   readonly voter = output<void>();
 

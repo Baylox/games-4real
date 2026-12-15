@@ -188,3 +188,40 @@ describe('persistance de la session', () => {
     assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(fausse))), false);
   });
 });
+
+describe('persistance de la contrainte du tour', () => {
+  const indices = (): SessionIntrus =>
+    distribuerTout(demarrer({ contrainteDuTour: true }, mulberry32(22)), mulberry32(23));
+
+  it('se restaure avec la contrainte tirée', () => {
+    const session = indices();
+    const relue: unknown = JSON.parse(JSON.stringify(session));
+
+    assert.equal(estSessionIntrus(relue), true);
+    assert.deepEqual(relue, session);
+  });
+
+  it('accepte une session enregistrée avant l’arrivée de la variante', () => {
+    const ancienne = distribuerTout(demarrer());
+
+    assert.equal('contrainteDuTour' in ancienne.configuration, false);
+    assert.equal('contraintes' in ancienne, false);
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(ancienne))), true);
+  });
+
+  it('refuse un réglage de variante qui n’est pas un booléen', () => {
+    assert.equal(
+      estSessionIntrus(alterer(indices(), ['configuration', 'contrainteDuTour'], 'oui')),
+      false,
+    );
+  });
+
+  it('refuse une contrainte inconnue', () => {
+    assert.equal(estSessionIntrus(alterer(indices(), ['contraintes'], ['inconnue'])), false);
+    assert.equal(estSessionIntrus(alterer(indices(), ['contraintes'], 'verbe')), false);
+  });
+
+  it('refuse des indices sans contrainte quand la variante est choisie', () => {
+    assert.equal(estSessionIntrus(alterer(indices(), ['contraintes'], [])), false);
+  });
+});

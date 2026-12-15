@@ -10,7 +10,9 @@ import {
 } from '../session/aides-test';
 import { teinteDuJoueur } from '../../../shared/ui/teintes';
 import { continuerApresRevelation, passerAuVote, validerDevinette } from '../session/session';
+import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
+import { texteContrainte } from './libelles';
 import { vueDeLaPartie } from './vue-partie';
 
 function sessionAuTourDe(session: SessionIntrus, joueur: number): SessionIntrus {
@@ -227,5 +229,23 @@ describe('vueDeLaPartie', () => {
       const fin = vueDeLaPartie(raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea));
       assert.equal(fin.phase === 'fin' && fin.resultat.dindon, null);
     });
+  });
+});
+
+describe('vueDeLaPartie et la contrainte du tour', () => {
+  it('n’affiche aucune contrainte quand la variante n’est pas choisie', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer()));
+
+    assert.equal(vue.phase === 'indices' && vue.contrainte, null);
+  });
+
+  it('donne la consigne de la contrainte tirée pour le tour', () => {
+    const session = distribuerTout(demarrer({ contrainteDuTour: true }));
+    const tiree = contrainteDuTour(session);
+    assert.ok(tiree !== null);
+
+    const vue = vueDeLaPartie(session);
+
+    assert.equal(vue.phase === 'indices' && vue.contrainte, texteContrainte(tiree));
   });
 });

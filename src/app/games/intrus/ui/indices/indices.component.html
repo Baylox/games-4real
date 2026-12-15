@@ -3,6 +3,17 @@
   <p class="chapeau">Chacun à votre tour, dites un seul mot qui évoque le vôtre, sans le trahir.</p>
 </header>
 
+@if (contrainte(); as consigne) {
+  <section
+    class="indices__contrainte"
+    data-testid="contrainte-du-tour"
+    aria-labelledby="titre-contrainte"
+  >
+    <h2 id="titre-contrainte" class="indices__contrainte-titre">La contrainte du tour</h2>
+    <p>{{ consigne }}</p>
+  </section>
+}
+
 @if (lignesDuRappel().length > 0) {
   <aside
     class="etat-vide indices__rappel"

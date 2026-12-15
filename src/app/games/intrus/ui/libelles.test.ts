@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { CONTRAINTES } from '../domaine/contraintes';
 import type { ResultatJoueur } from '../session/lecture';
 import {
   annonceDindon,
@@ -7,6 +8,7 @@ import {
   annoncesDeFin,
   annonceSansMot,
   consigneAffichage,
+  descriptionContrainteDuTour,
   descriptionRoleEnOption,
   enjeuDevinette,
   explicationIndisponible,
@@ -17,6 +19,8 @@ import {
   resumeCategories,
   resumeModeAffichage,
   resumeRoles,
+  resumeVariantes,
+  texteContrainte,
   libelleRole,
   libelleSuite,
   texteRevelation,
@@ -285,5 +289,34 @@ describe('libellés de L’intrus', () => {
       enjeuDevinette('Alice', 'intrus'),
       'Si c’est le bon mot, le camp des intrus gagne la partie.',
     );
+  });
+});
+
+describe('contrainte du tour', () => {
+  it('décrit la variante en une phrase, pour l’option et pour les règles', () => {
+    assert.equal(
+      descriptionContrainteDuTour(),
+      'À chaque tour, le téléphone tire une contrainte que tous les indices doivent respecter : un verbe, une couleur, cinq lettres au plus…',
+    );
+  });
+
+  it('résume le volet des variantes', () => {
+    assert.equal(resumeVariantes(false), 'Aucune');
+    assert.equal(resumeVariantes(true), 'Contrainte du tour');
+  });
+
+  it('donne à chaque contrainte une consigne différente, adressée à toute la table', () => {
+    const consignes = CONTRAINTES.map(texteContrainte);
+
+    assert.equal(new Set(consignes).size, CONTRAINTES.length);
+    for (const consigne of consignes) {
+      assert.match(consigne, /^Votre indice .+\.$/);
+    }
+  });
+
+  it('formule les contraintes en clair', () => {
+    assert.equal(texteContrainte('verbe'), 'Votre indice doit être un verbe.');
+    assert.equal(texteContrainte('court'), 'Votre indice fait cinq lettres au plus.');
+    assert.equal(texteContrainte('sans-e'), 'Votre indice ne contient pas la lettre E.');
   });
 });
