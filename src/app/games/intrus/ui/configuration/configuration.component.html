@@ -65,137 +65,213 @@
     </a>
   </section>
 
-  <fieldset class="section configuration__section">
-    <legend><h2>Nombre d’intrus</h2></legend>
-    <div class="segments">
-      @for (option of optionsIntrus(); track option.nombre) {
-        <label class="segment">
-          <input
-            type="radio"
-            name="nombre-intrus"
-            [checked]="nombreIntrus() === option.nombre"
-            [disabled]="!option.possible"
-            (change)="nombreIntrusChoisi.set(option.nombre)"
-          />
-          {{ libelleNombreIntrus(option.nombre) }}
-        </label>
-      }
-    </div>
-    @for (option of optionsIntrus(); track option.nombre) {
-      @if (!option.possible) {
-        <p class="option__aide">
-          {{ explicationIndisponible(option.joueursRequis, option.nombre) }}
-        </p>
-      }
-    }
-  </fieldset>
-
-  <fieldset class="section configuration__section">
-    <legend><h2>Joueur sans mot</h2></legend>
-    <label class="option">
-      <input
-        type="checkbox"
-        [checked]="joueurSansMot()"
-        [disabled]="!optionSansMot().possible"
-        (change)="sansMotChoisi.set(estCochee($event))"
-      />
-      <span class="option__texte">
-        <span>Ajouter un joueur sans mot</span>
-        @if (optionSansMot().possible) {
-          <span class="option__aide">
-            Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne en devinant le mot
-            des civils.
-          </span>
-        } @else {
-          <span class="option__aide">
-            {{ explicationIndisponible(optionSansMot().joueursRequis, nombreIntrus()) }}
-          </span>
-        }
-      </span>
-    </label>
-  </fieldset>
-
-  <fieldset class="section configuration__section">
-    <legend><h2>Dindon</h2></legend>
-    <label class="option">
-      <input
-        type="checkbox"
-        [checked]="dindon()"
-        [disabled]="!optionDindon().possible"
-        (change)="dindonChoisi.set(estCochee($event))"
-      />
-      <span class="option__texte">
-        <span>Ajouter un dindon</span>
-        @if (optionDindon().possible) {
-          <span class="option__aide">
-            Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il
-            marque 6 points et la partie continue.
-          </span>
-        } @else {
-          <span class="option__aide">
-            {{
-              explicationIndisponible(optionDindon().joueursRequis, nombreIntrus(), joueurSansMot())
-            }}
-          </span>
-        }
-      </span>
-    </label>
-  </fieldset>
-
-  <fieldset class="section configuration__section">
-    <legend><h2>Catégories</h2></legend>
-    <div class="pastilles">
-      @for (categorie of categories; track categorie.id) {
-        <label class="pastille">
-          <input
-            type="checkbox"
-            [checked]="estChoisie(categorie.id)"
-            (change)="basculerCategorie(categorie.id)"
-          />
-          <svg
-            class="pastille__coche"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-          {{ categorie.nom }}
-        </label>
-      }
-    </div>
-    <button
-      type="button"
-      class="bouton bouton--discret configuration__tout"
-      (click)="basculerToutes()"
-    >
-      {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
-    </button>
-  </fieldset>
-
-  <fieldset class="section configuration__section">
-    <legend><h2>Affichage du mot</h2></legend>
-    @for (mode of modesAffichage; track mode) {
-      <label class="option">
-        <input
-          type="radio"
-          name="affichage-mot"
-          [checked]="modeAffichageMot() === mode"
-          (change)="preferences.choisirModeAffichageMot(mode)"
-        />
-        <span class="option__texte">
-          <span>{{ libelleModeAffichage(mode) }}</span>
-          @if (mode === 'toucher') {
-            <span class="option__aide"> Le mot se cache tout seul après 10 secondes. </span>
-          }
+  <div class="volets">
+    <details class="volet" data-testid="volet-roles">
+      <summary class="volet__entete">
+        <span class="volet__textes">
+          <h2 class="volet__titre">Les rôles</h2>
+          <span class="volet__resume" data-testid="resume-roles">{{ resumeRoles() }}</span>
         </span>
-      </label>
-    }
-  </fieldset>
+        <svg
+          class="volet__chevron"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div class="volet__contenu">
+        <fieldset class="section configuration__section">
+          <legend><h3 class="volet__sous-titre">Nombre d’intrus</h3></legend>
+          <div class="segments">
+            @for (option of optionsIntrus(); track option.nombre) {
+              <label class="segment">
+                <input
+                  type="radio"
+                  name="nombre-intrus"
+                  [checked]="nombreIntrus() === option.nombre"
+                  [disabled]="!option.possible"
+                  (change)="nombreIntrusChoisi.set(option.nombre)"
+                />
+                {{ libelleNombreIntrus(option.nombre) }}
+              </label>
+            }
+          </div>
+          @for (option of optionsIntrus(); track option.nombre) {
+            @if (!option.possible) {
+              <p class="option__aide">
+                {{ explicationIndisponible(option.joueursRequis, option.nombre) }}
+              </p>
+            }
+          }
+        </fieldset>
+
+        <fieldset class="section configuration__section">
+          <legend><h3 class="volet__sous-titre">Rôles en plus</h3></legend>
+          <label class="option">
+            <input
+              type="checkbox"
+              [checked]="joueurSansMot()"
+              [disabled]="!optionSansMot().possible"
+              (change)="sansMotChoisi.set(estCochee($event))"
+            />
+            <span class="option__texte">
+              <span>Ajouter un joueur sans mot</span>
+              @if (optionSansMot().possible) {
+                <span class="option__aide">
+                  Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne en devinant le
+                  mot des civils.
+                </span>
+              } @else {
+                <span class="option__aide">
+                  {{ explicationIndisponible(optionSansMot().joueursRequis, nombreIntrus()) }}
+                </span>
+              }
+            </span>
+          </label>
+          <label class="option">
+            <input
+              type="checkbox"
+              [checked]="dindon()"
+              [disabled]="!optionDindon().possible"
+              (change)="dindonChoisi.set(estCochee($event))"
+            />
+            <span class="option__texte">
+              <span>Ajouter un dindon</span>
+              @if (optionDindon().possible) {
+                <span class="option__aide">
+                  Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il
+                  marque 6 points et la partie continue.
+                </span>
+              } @else {
+                <span class="option__aide">
+                  {{
+                    explicationIndisponible(
+                      optionDindon().joueursRequis,
+                      nombreIntrus(),
+                      joueurSansMot()
+                    )
+                  }}
+                </span>
+              }
+            </span>
+          </label>
+        </fieldset>
+      </div>
+    </details>
+
+    <details class="volet" data-testid="volet-mots">
+      <summary class="volet__entete">
+        <span class="volet__textes">
+          <h2 class="volet__titre">Les mots</h2>
+          <span
+            class="volet__resume"
+            data-testid="resume-mots"
+            [attr.data-etat]="aucuneCategorie() ? 'erreur' : null"
+          >
+            {{ resumeCategories() }}
+          </span>
+        </span>
+        <svg
+          class="volet__chevron"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div class="volet__contenu">
+        @for (famille of familles; track famille.titre) {
+          <fieldset class="section configuration__section">
+            <legend>
+              <h3 class="volet__sous-titre">{{ famille.titre }}</h3>
+            </legend>
+            <div class="pastilles">
+              @for (categorie of famille.categories; track categorie.id) {
+                <label class="pastille">
+                  <input
+                    type="checkbox"
+                    [checked]="estChoisie(categorie.id)"
+                    (change)="basculerCategorie(categorie.id)"
+                  />
+                  <svg
+                    class="pastille__coche"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  {{ categorie.nom }}
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+        <button
+          type="button"
+          class="bouton bouton--discret configuration__tout"
+          (click)="basculerToutes()"
+        >
+          {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
+        </button>
+      </div>
+    </details>
+
+    <details class="volet" data-testid="volet-affichage">
+      <summary class="volet__entete">
+        <span class="volet__textes">
+          <h2 class="volet__titre">Affichage du mot</h2>
+          <span class="volet__resume" data-testid="resume-affichage">{{ resumeAffichage() }}</span>
+        </span>
+        <svg
+          class="volet__chevron"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <fieldset class="volet__contenu">
+        <legend class="visuellement-cache">Affichage du mot</legend>
+        @for (mode of modesAffichage; track mode) {
+          <label class="option">
+            <input
+              type="radio"
+              name="affichage-mot"
+              [checked]="modeAffichageMot() === mode"
+              (change)="preferences.choisirModeAffichageMot(mode)"
+            />
+            <span class="option__texte">
+              <span>{{ libelleModeAffichage(mode) }}</span>
+              @if (mode === 'toucher') {
+                <span class="option__aide"> Le mot se cache tout seul après 10 secondes. </span>
+              }
+            </span>
+          </label>
+        }
+      </fieldset>
+    </details>
+  </div>
 
   <div class="zone-pouce">
     @if (messageErreur(); as message) {
