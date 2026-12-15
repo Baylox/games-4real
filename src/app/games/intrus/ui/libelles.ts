@@ -162,13 +162,9 @@ export function messageConfiguration(code: CodeErreur): string {
 
 export function consigneAffichage(mode: ModeAffichageMot, visible: boolean): string {
   if (mode === 'toucher') {
-    return visible
-      ? 'Touche-la encore pour cacher ton mot'
-      : 'Touche ta papillote pour lire ton mot';
+    return visible ? 'Touche encore pour cacher ton mot' : 'Touche ici pour lire ton mot';
   }
-  return visible
-    ? 'Relâche pour cacher ton mot'
-    : 'Maintiens le doigt sur ta papillote pour lire ton mot';
+  return visible ? 'Relâche pour cacher ton mot' : 'Maintiens ici pour lire ton mot';
 }
 
 export function libelleModeAffichage(mode: ModeAffichageMot): string {

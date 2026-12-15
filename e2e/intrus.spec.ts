@@ -39,13 +39,13 @@ interface Papier {
   readonly dindon: boolean;
 }
 
-/** Appui maintenu sur la papillote : le mot et la ligne du dindon n'existent que pendant l'appui. */
+/** Appui maintenu sur le bouton sous la papillote : le mot et la ligne du dindon n'existent que pendant l'appui. */
 async function lireSonPapier(page: Page): Promise<Papier> {
   const mot = page.getByTestId('mot');
   const dindon = page.getByTestId('dindon');
   await expect(mot).toHaveCount(0);
   await expect(dindon).toHaveCount(0);
-  await page.getByTestId('zone-mot').hover();
+  await page.getByTestId('bouton-mot').hover();
   await page.mouse.down();
   const texte = (await mot.textContent())?.trim() ?? '';
   const estDindon = (await dindon.count()) > 0;
@@ -260,8 +260,8 @@ test('en mode toucher, un toucher montre le mot et le suivant le cache', async (
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
 
   const mot = page.getByTestId('mot');
-  const zone = page.getByTestId('zone-mot');
-  await expect(zone).toContainText('Touche ta papillote pour lire ton mot');
+  const zone = page.getByTestId('bouton-mot');
+  await expect(zone).toContainText('Touche ici pour lire ton mot');
   await expect(mot).toHaveCount(0);
   await zone.click();
   await expect(mot).toHaveCount(1);
