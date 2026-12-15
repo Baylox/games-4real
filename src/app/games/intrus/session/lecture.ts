@@ -25,6 +25,8 @@ export interface JoueurRevele extends JoueurVisible {
 
 export interface DevinetteEnCours extends JoueurVisible {
   readonly motCivil: string;
+  /** Rôle de celui qui devine : il décide de qui gagne si le mot est trouvé. */
+  readonly role: 'intrus' | 'sans-mot';
 }
 
 export interface ResultatJoueur extends JoueurVisible {
@@ -72,9 +74,11 @@ export function joueurRevele(session: SessionIntrus): JoueurRevele {
 
 export function devinetteEnCours(session: SessionIntrus): DevinetteEnCours {
   const etape = exigerPhase(session, 'devinette');
+  const joueur = session.partie.joueurs[etape.joueur];
   return {
-    ...visible(session.partie.joueurs[etape.joueur]),
+    ...visible(joueur),
     motCivil: session.partie.paire.motCivil,
+    role: joueur.role === 'intrus' ? 'intrus' : 'sans-mot',
   };
 }
 

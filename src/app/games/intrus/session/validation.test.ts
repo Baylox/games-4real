@@ -5,7 +5,7 @@ import { mulberry32, prenoms } from '../domaine/aides-test';
 import { CLE_SESSION_INTRUS } from './cles';
 import { continuerApresRevelation, voirMot } from './session';
 import { estSessionIntrus } from './validation';
-import { demarrer, distribuerTout, eliminerRole, enVote } from './aides-test';
+import { demarrer, distribuerTout, eliminerRole, enVote, raterLaDevinette } from './aides-test';
 import type { SessionIntrus } from './types';
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionIntrus | null =>
@@ -17,7 +17,7 @@ function sessionsDeChaquePhase(): SessionIntrus[] {
   const vote = enVote({ joueurSansMot: true }, alea);
   const revelation = eliminerRole(vote, 'sans-mot');
   const devinette = continuerApresRevelation(revelation, alea);
-  const fin = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+  const fin = raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea);
   return [
     distribution,
     voirMot(distribution),
@@ -86,7 +86,7 @@ describe('persistance de la session', () => {
   it('rejette une session altérée ou incohérente', () => {
     const distribution = demarrer();
     const vote = enVote();
-    const fin = continuerApresRevelation(eliminerRole(enVote(), 'intrus'), mulberry32(1));
+    const fin = raterLaDevinette(eliminerRole(enVote(), 'intrus'), mulberry32(1));
     const alterations: [SessionIntrus, Chemin, unknown][] = [
       [distribution, ['version'], 2],
       [distribution, ['configuration'], undefined],
@@ -130,7 +130,7 @@ describe('persistance de la session', () => {
       const vote = enVote(surcharge, alea);
       const revelation = eliminerRole(vote, 'dindon');
       const tour2 = continuerApresRevelation(revelation, alea);
-      const fin = continuerApresRevelation(
+      const fin = raterLaDevinette(
         eliminerRole(enVote({ prenoms: prenoms(5), dindon: true }, alea), 'intrus'),
         alea,
       );
@@ -172,5 +172,19 @@ describe('persistance de la session', () => {
     const relue = stockage.lire(CLE_SESSION_INTRUS, null, estSessionOuRien);
     assert.notEqual(relue, null);
     assert.equal(relue?.configuration.dindon, undefined);
+  });
+
+  it('accepte la devinette d’un intrus éliminé, et la refuse pour un civil', () => {
+    const alea = mulberry32(23);
+    const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+    assert.equal(devinette.etape.phase, 'devinette');
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(devinette))), true);
+
+    const civil = eliminerRole(enVote({}, alea), 'civil');
+    const fausse = {
+      ...civil,
+      etape: { phase: 'devinette', joueur: civil.partie.eliminations[0].joueur },
+    };
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(fausse))), false);
   });
 });

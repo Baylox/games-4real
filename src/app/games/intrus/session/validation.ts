@@ -113,7 +113,7 @@ function estEtapeCoherente(valeur: unknown, partie: Partie): boolean {
     case 'devinette':
       return (
         partie.statut === 'attente-devinette' &&
-        derniereElimination?.role === 'sans-mot' &&
+        (derniereElimination?.role === 'sans-mot' || derniereElimination?.role === 'intrus') &&
         valeur['joueur'] === derniereElimination.joueur
       );
     case 'fin':

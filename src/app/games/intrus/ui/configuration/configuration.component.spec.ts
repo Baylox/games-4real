@@ -242,15 +242,18 @@ describe('ConfigurationComponent', () => {
       expect(contenu.indexOf('Les civils gagnent')).toBeGreaterThan(definition);
     });
 
-    it('déroule la partie en quatre étapes, dans l’ordre du jeu', async () => {
+    it('déroule la partie en cinq étapes, dans l’ordre du jeu', async () => {
       const { racine } = await monter();
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
-      expect(etapes).toHaveLength(4);
+      expect(etapes).toHaveLength(5);
       expect(etapes[0]).toContain('lit son mot en secret');
       expect(etapes[1]).toContain('un seul mot qui évoque le sien');
       expect(etapes[2]).toContain('Vous votez');
-      expect(etapes[3]).toContain('Les civils gagnent');
+      expect(etapes[3]).toBe(
+        'Un intrus éliminé a une dernière chance : s’il écrit le mot des civils sans faute, son camp gagne.',
+      );
+      expect(etapes[4]).toContain('Les civils gagnent');
     });
 
     it('présente à part les rôles en option, avec les mêmes mots que sous les options', async () => {

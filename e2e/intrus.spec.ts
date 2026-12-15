@@ -112,6 +112,22 @@ async function eliminer(page: Page, prenom: string): Promise<void> {
     .click();
 }
 
+/** Dernière chance de l'intrus éliminé : il écrit un mot qui n'est pas celui des civils. */
+async function raterLaDevinette(page: Page, prenom: string): Promise<void> {
+  await expect(
+    page.getByText(`Dernière chance pour ${prenom}\u00a0: deviner le mot des civils.`),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Passer à la devinette' }).click();
+  await expect(page.getByRole('heading', { name: `La devinette de ${prenom}` })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Valider ma réponse' })).toBeDisabled();
+  await page.getByTestId('saisie-devinette').fill('Mot inventé');
+  await page.getByRole('button', { name: 'Valider ma réponse' }).click();
+  await expect(page.getByTestId('verdict-devinette')).toContainText(
+    'Ce n’est pas le mot des civils',
+  );
+  await page.getByRole('button', { name: 'Continuer' }).click();
+}
+
 test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await lancerUnePartie(page);
@@ -142,7 +158,7 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await expect(
     page.getByRole('heading', { name: `${intrus} avait le mot de l’intrus` }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Voir les résultats' }).click();
+  await raterLaDevinette(page, intrus);
 
   await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
   await expect(page.getByTestId('annonce-intrus')).toHaveText(`L’intrus était ${intrus}`);
@@ -201,7 +217,7 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: `${intrus} avait le mot de l’intrus` }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Voir les résultats' }).click();
+  await raterLaDevinette(page, intrus);
 
   await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
   await expect(page.getByTestId('annonce-dindon')).toHaveText(

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { resoudreDevinette } from './devinette';
+import { reponseJuste, resoudreDevinette } from './devinette';
 import { construirePartie, copieProfonde, erreurDeCode } from './aides-test';
 import type { Role } from './types';
 
@@ -69,5 +69,81 @@ describe('resoudreDevinette', () => {
     assert.equal(civils.vainqueur, 'civils');
     const enCours = resoudreDevinette(construirePartie({ roles, elimines: [0, 3, 4], statut: 'attente-devinette' }), false);
     assert.equal(enCours.statut, 'en-cours');
+  });
+});
+
+describe('resoudreDevinette, dernière chance d’un intrus éliminé', () => {
+  const UN_INTRUS: readonly Role[] = ['civil', 'civil', 'intrus', 'civil', 'civil'];
+  const DEUX_INTRUS: readonly Role[] = ['intrus', 'civil', 'civil', 'intrus', 'civil', 'civil'];
+
+  it('fait gagner le camp des intrus si l’intrus éliminé a deviné le mot des civils', () => {
+    const partie = construirePartie({ roles: UN_INTRUS, elimines: [2], statut: 'attente-devinette' });
+    const suivante = resoudreDevinette(partie, true);
+    assert.equal(suivante.statut, 'terminee');
+    assert.equal(suivante.vainqueur, 'intrus');
+  });
+
+  it('fait gagner les civils si le dernier intrus n’a pas deviné', () => {
+    const partie = construirePartie({ roles: UN_INTRUS, elimines: [2], statut: 'attente-devinette' });
+    const suivante = resoudreDevinette(partie, false);
+    assert.equal(suivante.statut, 'terminee');
+    assert.equal(suivante.vainqueur, 'civils');
+  });
+
+  it('reprend la partie en cas d’échec s’il reste un autre intrus', () => {
+    const partie = construirePartie({ roles: DEUX_INTRUS, elimines: [0], statut: 'attente-devinette' });
+    const suivante = resoudreDevinette(partie, false);
+    assert.equal(suivante.statut, 'en-cours');
+    assert.equal(suivante.vainqueur, null);
+  });
+
+  it('reprend la partie en cas d’échec tant que le joueur sans mot est en jeu', () => {
+    const partie = construirePartie({ roles: ROLES, elimines: [2], statut: 'attente-devinette' });
+    const suivante = resoudreDevinette(partie, false);
+    assert.equal(suivante.statut, 'en-cours');
+    assert.equal(suivante.vainqueur, null);
+  });
+
+  it('attribue la devinette au dernier éliminé : l’intrus, même après le joueur sans mot', () => {
+    const partie = construirePartie({ roles: ROLES, elimines: [4, 2], statut: 'attente-devinette' });
+    assert.equal(resoudreDevinette(partie, true).vainqueur, 'intrus');
+  });
+
+  it('attribue la devinette au dernier éliminé : le joueur sans mot, même après un intrus', () => {
+    const partie = construirePartie({ roles: ROLES, elimines: [2, 4], statut: 'attente-devinette' });
+    assert.equal(resoudreDevinette(partie, true).vainqueur, 'sans-mot');
+  });
+});
+
+describe('reponseJuste, comparaison du mot écrit avec le mot des civils', () => {
+  it('accepte le mot exact', () => {
+    assert.equal(reponseJuste('Sapin', 'Sapin'), true);
+  });
+
+  it('ne tient pas compte des majuscules', () => {
+    assert.equal(reponseJuste('sapin', 'Sapin'), true);
+    assert.equal(reponseJuste('SAPIN', 'Sapin'), true);
+    assert.equal(reponseJuste('bûche', 'Bûche'), true);
+    assert.equal(reponseJuste('ÉTOILE', 'Étoile'), true);
+  });
+
+  it('ne tient pas compte des espaces, autour du mot comme à l’intérieur', () => {
+    assert.equal(reponseJuste('  sapin ', 'Sapin'), true);
+    assert.equal(reponseJuste('pèrenoël', 'Père Noël'), true);
+    assert.equal(reponseJuste('père  noël', 'Père Noël'), true);
+    assert.equal(reponseJuste('sa pin', 'Sapin'), true);
+    assert.equal(reponseJuste('père\u00a0noël', 'Père Noël'), true);
+  });
+
+  it('refuse un mot mal écrit : faute, pluriel, accent oublié', () => {
+    assert.equal(reponseJuste('sapain', 'Sapin'), false);
+    assert.equal(reponseJuste('sapins', 'Sapin'), false);
+    assert.equal(reponseJuste('buche', 'Bûche'), false);
+  });
+
+  it('refuse un autre mot et une réponse vide', () => {
+    assert.equal(reponseJuste('Guirlande', 'Sapin'), false);
+    assert.equal(reponseJuste('', 'Sapin'), false);
+    assert.equal(reponseJuste('   ', 'Sapin'), false);
   });
 });

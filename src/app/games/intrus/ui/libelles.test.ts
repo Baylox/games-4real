@@ -8,6 +8,7 @@ import {
   annonceSansMot,
   consigneAffichage,
   descriptionRoleEnOption,
+  enjeuDevinette,
   explicationIndisponible,
   libelleModeAffichage,
   libelleNombreIntrus,
@@ -101,8 +102,10 @@ describe('libellés de L’intrus', () => {
   it('explique la suite de la révélation et nomme l’action suivante', () => {
     assert.match(texteRevelation('Alice', 'sans-mot', 'devinette'), /Alice/);
     assert.match(texteRevelation('Alice', 'civil', 'tour-suivant'), /continue/);
-    // Avec un joueur sans mot encore en jeu, l'élimination du seul intrus ne termine pas la partie.
-    assert.doesNotMatch(texteRevelation('Alice', 'intrus', 'tour-suivant'), /intrus/);
+    assert.equal(
+      texteRevelation('Alice', 'intrus', 'devinette'),
+      'Dernière chance pour Alice : deviner le mot des civils.',
+    );
     assert.equal(libelleSuite('devinette'), 'Passer à la devinette');
     assert.equal(libelleSuite('fin'), 'Voir les résultats');
     assert.equal(libelleSuite('tour-suivant'), 'Commencer le tour suivant');
@@ -271,5 +274,16 @@ describe('libellés de L’intrus', () => {
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
       'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
+  });
+
+  it('dit ce que la devinette fait gagner, selon le rôle de celui qui devine', () => {
+    assert.equal(
+      enjeuDevinette('Alice', 'sans-mot'),
+      'Si c’est le bon mot, Alice gagne la partie.',
+    );
+    assert.equal(
+      enjeuDevinette('Alice', 'intrus'),
+      'Si c’est le bon mot, le camp des intrus gagne la partie.',
+    );
   });
 });

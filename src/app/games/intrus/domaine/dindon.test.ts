@@ -66,8 +66,10 @@ describe('dindon, sur des parties jouées au hasard', () => {
           assert.equal(adversaires, 0);
           break;
         case 'intrus':
-          assert.equal(campCivil, 1);
-          assert.ok(adversaires > 0);
+          // Soit il ne reste qu'un civil, soit un intrus éliminé a deviné le mot des civils.
+          assert.ok(
+            (campCivil === 1 && adversaires > 0) || fin.eliminations.at(-1)?.role === 'intrus',
+          );
           break;
         case 'sans-mot':
           assert.equal(fin.eliminations.at(-1)?.role, 'sans-mot');

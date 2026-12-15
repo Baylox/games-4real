@@ -1,40 +1,64 @@
 <header class="ecran__entete">
   <h1>La devinette de {{ devinette().prenom }}</h1>
-  @if (motRevele()) {
+  @if (verdict() === null) {
     <p class="chapeau">
-      Est-ce le mot annoncé par {{ devinette().prenom }}&nbsp;? Si oui,
-      {{ devinette().prenom }} gagne la partie.
-    </p>
-  } @else {
-    <p class="chapeau">
-      {{ devinette().prenom }}, annonce à voix haute le mot que tu crois être celui des civils. Les
-      autres, vérifiez ensuite sur le téléphone.
+      {{ devinette().prenom }}, écris le mot que tu crois être celui des civils.
+      <span data-testid="enjeu-devinette">{{ enjeu() }}</span>
     </p>
   }
 </header>
 
-<div class="scene-papillote">
-  <app-papillote [teinte]="devinette().teinte" [ouverte]="motRevele()">
-    @if (motRevele()) {
-      <span class="petit-papier__legende">Mot des civils</span>
-      <span class="mot-secret" data-testid="mot-civils" [style.--lettres]="lettres()">{{
-        devinette().motCivil
-      }}</span>
-    }
-  </app-papillote>
-</div>
+@if (verdict(); as rendu) {
+  <div class="scene-papillote">
+    <app-papillote [teinte]="devinette().teinte" [ouverte]="rendu.juste">
+      @if (rendu.juste) {
+        <span class="petit-papier__legende">Mot des civils</span>
+        <span class="mot-secret" data-testid="mot-civils" [style.--lettres]="lettres()">{{
+          devinette().motCivil
+        }}</span>
+      }
+    </app-papillote>
+  </div>
 
-<div class="zone-pouce">
-  @if (motRevele()) {
-    <button type="button" class="bouton bouton--principal" (click)="resultat.emit(true)">
-      Valider la réponse
+  <p class="etat-vide" data-testid="verdict-devinette" role="status">
+    @if (rendu.juste) {
+      C’est le bon mot&nbsp;! {{ devinette().prenom }} a renversé la partie.
+    } @else {
+      {{ devinette().prenom }} a écrit «&nbsp;{{ rendu.reponse }}&nbsp;». Ce n’est pas le mot des
+      civils.
+    }
+  </p>
+
+  <div class="zone-pouce">
+    <button type="button" class="bouton bouton--principal" (click)="resultat.emit(rendu.juste)">
+      {{ rendu.juste ? 'Voir les résultats' : 'Continuer' }}
     </button>
-    <button type="button" class="bouton bouton--secondaire" (click)="resultat.emit(false)">
-      Refuser la réponse
-    </button>
-  } @else {
-    <button type="button" class="bouton bouton--principal" (click)="motRevele.set(true)">
-      Révéler le mot des civils
-    </button>
-  }
-</div>
+  </div>
+} @else {
+  <form class="champ" (submit)="valider($event)">
+    <label class="champ__libelle" for="saisie-devinette">Le mot des civils</label>
+    <input
+      id="saisie-devinette"
+      class="saisie"
+      type="text"
+      data-testid="saisie-devinette"
+      autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      enterkeyhint="done"
+      aria-describedby="consigne-devinette"
+      [value]="reponse()"
+      (input)="saisir($event)"
+    />
+    <p id="consigne-devinette" class="devinette__consigne" data-testid="consigne-devinette">
+      Écris le mot en entier et sans faute. Les majuscules et les espaces ne comptent pas.
+    </p>
+
+    <div class="zone-pouce">
+      <button type="submit" class="bouton bouton--principal" [disabled]="reponseVide()">
+        Valider ma réponse
+      </button>
+    </div>
+  </form>
+}
