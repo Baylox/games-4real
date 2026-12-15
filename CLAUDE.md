@@ -1,0 +1,47 @@
+# Papillotes (dépôt games-4real)
+
+Mini-jeux de Noël à jouer en famille sur un seul téléphone qu'on se passe. Application Angular statique, sans serveur ni compte : tout reste dans le `localStorage` de l'appareil. Publiée sur https://baylox.github.io/games-4real/.
+
+Le [README](README.md) décrit l'architecture, les scripts, l'ajout d'un jeu ou de mots, et le déploiement. Ce fichier ne garde que les règles de travail.
+
+## Langue
+
+Tout est en français : interface (tutoiement, ton chaleureux et court), identifiants du code, commentaires, tests, messages de commit, PR. Accents et typographie française compris (apostrophe « ’ », espaces insécables avant « : » et « ? »).
+
+## Tests d'abord (TDD)
+
+Pour tout changement de comportement, dans cet ordre :
+
+1. écrire les tests qui décrivent le comportement voulu ;
+2. les lancer et constater qu'ils échouent ;
+3. écrire le code jusqu'à ce qu'ils passent ;
+4. nettoyer.
+
+Ne pas présenter de code qui n'est pas passé par cette boucle.
+
+| Niveau                                 | Fichiers                     | Commande                  |
+| -------------------------------------- | ---------------------------- | ------------------------- |
+| Domaine et modules purs (`node:test`)  | `src/**/*.test.ts`           | `npm run test:domaine`    |
+| Composants (Vitest, jsdom)             | `src/**/*.component.spec.ts` | `npm run test:composants` |
+| Scénarios de bout en bout (Playwright) | `e2e/*.spec.ts`              | `npm run e2e`             |
+
+- Sortir la logique des composants vers des modules purs (`libelles.ts`, `familles.ts`, `vue-partie.ts`…) pour la tester sans Angular.
+- Dans les tests de composants, cibler les éléments par `data-testid` ou par leur libellé, pas par leurs classes CSS.
+- `npm run verifier` enchaîne format, lint, typage, tests et build : c'est ce que fait la CI.
+
+## Branches, PR et fusion
+
+- Jamais de commit direct ni de fusion locale dans `main` : une branche partie de `origin/main` à jour, puis une pull request.
+- Messages de commit et titres de PR au format `type(portée): résumé` en français (`feat(intrus): …`, `fix(ui): …`, `test(e2e): …`, `chore(deps): …`).
+- Aucune mention de l'assistant dans git ni sur GitHub : ni dans les messages de commit, ni en co-auteur, ni dans les PR, les issues ou les commentaires. Un garde-fou bloque les commandes qui en contiennent.
+- Chaque PR reçoit ses labels dès l'ouverture : `fonctionnalité`, `interface`, `correctif`, `tests`, `dépendances`, `sécurité`, `documentation`.
+- Fusionner sans demander dès que la CI est verte sur le dernier commit de la PR (`gh pr merge --rebase --delete-branch`). Ne jamais fusionner CI en cours ou rouge.
+- Après une fusion dans `main`, la CI publie le site. Pour vérifier la mise en ligne, utiliser le skill `site-a-jour`.
+
+## Pièges connus
+
+- **Scénarios e2e en local** : ils demandent le navigateur de Playwright (`npx playwright install chromium`). Sans lui, ils ne tournent que dans la CI : le dire au lieu de les supposer verts.
+- **`prettier --check` sous Windows** : avec `core.autocrlf`, les fichiers ont des fins de ligne CRLF en local et le contrôle signale presque tout le dépôt. Contrôler ses fichiers avec `npx prettier --check --end-of-line auto <fichiers>` ; la CI, sous Linux, fait foi.
+- **Identifiants de commit SHA-256** : le dépôt n'utilise pas SHA-1, les identifiants complets font 64 caractères. La CI définit `GIT_DEFAULT_HASH=sha256` pour cette raison.
+- **Écran de configuration** : les réglages sont dans des volets `<details>` repliés. Un test qui agit sur une option doit d'abord ouvrir son volet.
+- **Lecture du mot** : l'appui se fait sur le bouton sous la papillote (`data-testid="bouton-mot"`), jamais sur la papillote, pour que le doigt ne couvre pas le mot.
