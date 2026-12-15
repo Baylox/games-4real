@@ -11,6 +11,9 @@ import {
   libelleModeAffichage,
   libelleNombreIntrus,
   messageConfiguration,
+  resumeCategories,
+  resumeModeAffichage,
+  resumeRoles,
   libelleRole,
   libelleSuite,
   texteRevelation,
@@ -197,5 +200,33 @@ describe('libellés de L’intrus', () => {
         'Possible à partir de 6 joueurs avec 1 intrus et un joueur sans mot.',
       );
     });
+  });
+
+  it('résume les rôles en jeu, le nombre d’intrus d’abord', () => {
+    assert.equal(resumeRoles(1, false, false), '1 intrus');
+    assert.equal(resumeRoles(2, true, false), '2 intrus · joueur sans mot');
+    assert.equal(resumeRoles(1, false, true), '1 intrus · dindon');
+    assert.equal(resumeRoles(2, true, true), '2 intrus · joueur sans mot · dindon');
+  });
+
+  it('résume les catégories cochées sans obliger à les compter', () => {
+    assert.equal(resumeCategories(['Noël et fêtes', 'À table'], 2), 'Toutes les catégories');
+    assert.equal(
+      resumeCategories(['Noël et fêtes', 'À table', 'Star Wars'], 11),
+      '3 catégories sur 11',
+    );
+  });
+
+  it('nomme la catégorie quand il n’en reste qu’une de cochée', () => {
+    assert.equal(resumeCategories(['Noël et fêtes'], 11), 'Noël et fêtes');
+  });
+
+  it('signale qu’aucune catégorie n’est cochée', () => {
+    assert.equal(resumeCategories([], 11), 'Aucune catégorie');
+  });
+
+  it('résume le mode d’affichage du mot en deux ou trois mots', () => {
+    assert.equal(resumeModeAffichage('maintenir'), 'Maintenir appuyé');
+    assert.equal(resumeModeAffichage('toucher'), 'Toucher pour afficher');
   });
 });

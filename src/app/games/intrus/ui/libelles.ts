@@ -174,3 +174,29 @@ export function consigneAffichage(mode: ModeAffichageMot, visible: boolean): str
 export function libelleModeAffichage(mode: ModeAffichageMot): string {
   return mode === 'toucher' ? 'Toucher pour afficher, toucher pour cacher' : 'Maintenir appuyé';
 }
+
+/** Résumé du volet « Les rôles » replié, ex. « 2 intrus · joueur sans mot · dindon ». */
+export function resumeRoles(nombreIntrus: number, joueurSansMot: boolean, dindon: boolean): string {
+  return [
+    libelleNombreIntrus(nombreIntrus),
+    ...(joueurSansMot ? ['joueur sans mot'] : []),
+    ...(dindon ? ['dindon'] : []),
+  ].join(' · ');
+}
+
+/** Résumé du volet « Les mots » replié, à partir des noms des catégories cochées. */
+export function resumeCategories(nomsChoisis: readonly string[], total: number): string {
+  const [premiere] = nomsChoisis;
+  if (premiere === undefined) {
+    return 'Aucune catégorie';
+  }
+  if (nomsChoisis.length === total) {
+    return 'Toutes les catégories';
+  }
+  return nomsChoisis.length === 1 ? premiere : `${nomsChoisis.length} catégories sur ${total}`;
+}
+
+/** Résumé du volet « Affichage du mot » replié. */
+export function resumeModeAffichage(mode: ModeAffichageMot): string {
+  return mode === 'toucher' ? 'Toucher pour afficher' : 'Maintenir appuyé';
+}
