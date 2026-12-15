@@ -261,7 +261,7 @@ describe('ConfigurationComponent', () => {
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes[1]).toBe(
-        'À tour de rôle, chacun dit un seul mot qui évoque le sien : jamais le mot lui-même, ni un mot de la même famille.',
+        'À tour de rôle, chacun dit un seul mot qui évoque le sien : jamais le mot lui-même, ni un mot de la même famille.',
       );
     });
 
