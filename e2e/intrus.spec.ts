@@ -161,6 +161,7 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
 test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
+  await page.getByText('Les rôles', { exact: true }).click();
   await page.getByLabel('Ajouter un dindon').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
@@ -249,6 +250,7 @@ test('reprend la partie en cours après un rechargement de la page', async ({ pa
 test('en mode toucher, un toucher montre le mot et le suivant le cache', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
+  await page.getByText('Affichage du mot', { exact: true }).click();
   await page.getByLabel('Toucher pour afficher, toucher pour cacher').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
 
@@ -268,5 +270,7 @@ test('en mode toucher, un toucher montre le mot et le suivant le cache', async (
 
   await page.goto('./');
   await page.getByRole('link', { name: /^L’intrus/ }).click();
+  await expect(page.getByText('Toucher pour afficher', { exact: true })).toBeVisible();
+  await page.getByText('Affichage du mot', { exact: true }).click();
   await expect(page.getByLabel('Toucher pour afficher, toucher pour cacher')).toBeChecked();
 });

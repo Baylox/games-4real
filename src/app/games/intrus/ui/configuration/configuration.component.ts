@@ -9,11 +9,15 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration } from '../../domaine/types';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import { optionsDeConfiguration } from '../../session/options';
+import { rangerParFamilles } from '../familles';
 import {
   explicationIndisponible,
   libelleModeAffichage,
   libelleNombreIntrus,
   messageConfiguration,
+  resumeCategories,
+  resumeModeAffichage,
+  resumeRoles,
 } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 
@@ -32,7 +36,7 @@ export class ConfigurationComponent {
   private readonly router = inject(Router);
 
   protected readonly prenoms = inject(JoueursService).prenoms;
-  protected readonly categories = DONNEES_INTRUS.categories;
+  protected readonly familles = rangerParFamilles(DONNEES_INTRUS.categories);
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
   protected readonly dindonChoisi = signal(false);
@@ -68,6 +72,19 @@ export class ConfigurationComponent {
   protected readonly toutesCochees = computed(
     () => this.categoriesChoisies().length === TOUTES_LES_CATEGORIES.length,
   );
+
+  protected readonly aucuneCategorie = computed(() => this.categoriesChoisies().length === 0);
+  protected readonly resumeRoles = computed(() =>
+    resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon()),
+  );
+  protected readonly resumeCategories = computed(() => {
+    const choisies = this.categoriesChoisies();
+    return resumeCategories(
+      DONNEES_INTRUS.categories.filter((c) => choisies.includes(c.id)).map((c) => c.nom),
+      TOUTES_LES_CATEGORIES.length,
+    );
+  });
+  protected readonly resumeAffichage = computed(() => resumeModeAffichage(this.modeAffichageMot()));
 
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.prenoms(),
