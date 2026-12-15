@@ -113,6 +113,11 @@ function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
   return trouve;
 }
 
+/** Vrai si `second` vient après `premier` dans la page, donc plus bas à l'écran. */
+function suit(premier: Element, second: Element): boolean {
+  return (premier.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
 async function declencher(montage: Montage, cible: HTMLElement, type: string): Promise<void> {
   cible.dispatchEvent(new Event(type, { bubbles: true }));
   await montage.fixture.whenStable();
@@ -129,7 +134,7 @@ describe('PartieIntrusComponent', () => {
       const mot = session.partie.joueurs[0].mot ?? '';
       const montage = await monter(session);
       const { racine } = montage;
-      const zone = element(racine, 'zone-mot');
+      const zone = element(racine, 'bouton-mot');
 
       for (const relachement of ['pointerup', 'pointercancel', 'pointerleave']) {
         expect(racine.querySelector('[data-testid="mot"]')).toBeNull();
@@ -144,10 +149,49 @@ describe('PartieIntrusComponent', () => {
       }
     });
 
+    it('affiche le mot dans la papillote, au-dessus du bouton d’appui et jamais sous le doigt', async () => {
+      const montage = await monter(nouvelleSession());
+      const { racine } = montage;
+      const boutonMot = element(racine, 'bouton-mot');
+      const papillote = element(racine, 'papillote-mot');
+
+      await declencher(montage, boutonMot, 'pointerdown');
+
+      const mot = element(racine, 'mot');
+      expect(papillote.contains(mot)).toBe(true);
+      expect(boutonMot.contains(mot)).toBe(false);
+      expect(boutonMot.contains(papillote)).toBe(false);
+      expect(suit(papillote, boutonMot)).toBe(true);
+      expect(suit(boutonMot, bouton(racine, 'Joueur suivant'))).toBe(true);
+    });
+
+    it('ne montre pas le mot quand on appuie sur la papillote elle-même', async () => {
+      const montage = await monter(nouvelleSession());
+      const papillote = element(montage.racine, 'papillote-mot');
+
+      await declencher(montage, papillote, 'pointerdown');
+
+      expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+    });
+
+    it('dit sur le bouton d’appui quoi faire, puis comment cacher le mot', async () => {
+      const montage = await monter(nouvelleSession());
+      const boutonMot = element<HTMLButtonElement>(montage.racine, 'bouton-mot');
+      expect(boutonMot.tagName).toBe('BUTTON');
+      expect(boutonMot.textContent?.trim()).toBe('Maintiens ici pour lire ton mot');
+      expect(boutonMot.getAttribute('aria-pressed')).toBe('false');
+
+      await declencher(montage, boutonMot, 'pointerdown');
+
+      expect(boutonMot.textContent?.trim()).toBe('Relâche pour cacher ton mot');
+      expect(boutonMot.getAttribute('aria-pressed')).toBe('true');
+    });
+
     it('montre aussi le mot tant qu’Espace est maintenu au clavier', async () => {
       const session = nouvelleSession();
       const montage = await monter(session);
-      const zone = element(montage.racine, 'zone-mot');
+      const zone = element(montage.racine, 'bouton-mot');
 
       zone.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
       await montage.fixture.whenStable();
@@ -164,7 +208,7 @@ describe('PartieIntrusComponent', () => {
       const montage = await monter(nouvelleSession());
       expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
 
-      const zone = element(montage.racine, 'zone-mot');
+      const zone = element(montage.racine, 'bouton-mot');
       await declencher(montage, zone, 'pointerdown');
       await declencher(montage, zone, 'pointerup');
 
@@ -184,7 +228,7 @@ describe('PartieIntrusComponent', () => {
       const rendus: string[] = [];
       for (const joueur of [civil, intrus]) {
         const montage = await monter(auTourDe(session, joueur?.id ?? -1));
-        await declencher(montage, element(montage.racine, 'zone-mot'), 'pointerdown');
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
         const ecran = montage.racine.querySelector('app-distribution')?.innerHTML ?? '';
         rendus.push(
           ecran
@@ -206,7 +250,7 @@ describe('PartieIntrusComponent', () => {
       const idDindon = idDeRole(session, 'dindon');
       const montage = await monter(auTourDe(session, idDindon));
       const { racine } = montage;
-      const zone = element(racine, 'zone-mot');
+      const zone = element(racine, 'bouton-mot');
 
       for (const relachement of ['pointerup', 'pointercancel', 'pointerleave']) {
         expect(racine.querySelector('[data-testid="dindon"]')).toBeNull();
@@ -227,7 +271,7 @@ describe('PartieIntrusComponent', () => {
     it('retire aussi la ligne du dindon du DOM en mode toucher, au second toucher', async () => {
       const session = nouvelleSession(1, AVEC_DINDON);
       const montage = await monter(auTourDe(session, idDeRole(session, 'dindon')), 'toucher');
-      const zone = element(montage.racine, 'zone-mot');
+      const zone = element(montage.racine, 'bouton-mot');
 
       zone.click();
       await montage.fixture.whenStable();
@@ -241,7 +285,7 @@ describe('PartieIntrusComponent', () => {
       const session = nouvelleSession(1, AVEC_DINDON);
       for (const joueur of session.partie.joueurs.filter((j) => j.role !== 'dindon')) {
         const montage = await monter(auTourDe(session, joueur.id));
-        await declencher(montage, element(montage.racine, 'zone-mot'), 'pointerdown');
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
         expect(montage.racine.querySelector('[data-testid="mot"]')).not.toBeNull();
         expect(montage.racine.querySelector('[data-testid="dindon"]')).toBeNull();
         TestBed.resetTestingModule();
@@ -264,7 +308,7 @@ describe('PartieIntrusComponent', () => {
       const rendus: string[] = [];
       for (const joueur of [civil, intrus]) {
         const montage = await monter(auTourDe(session, joueur?.id ?? -1));
-        await declencher(montage, element(montage.racine, 'zone-mot'), 'pointerdown');
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
         const ecran = montage.racine.querySelector('app-distribution')?.innerHTML ?? '';
         rendus.push(
           ecran
@@ -286,8 +330,8 @@ describe('PartieIntrusComponent', () => {
       const session = nouvelleSession();
       const mot = session.partie.joueurs[0].mot ?? '';
       const montage = await monter(session, 'toucher');
-      const zone = element(montage.racine, 'zone-mot');
-      expect(zone.textContent).toContain('Touche ta papillote pour lire ton mot');
+      const zone = element(montage.racine, 'bouton-mot');
+      expect(zone.textContent).toContain('Touche ici pour lire ton mot');
 
       await declencher(montage, zone, 'pointerdown');
       await declencher(montage, zone, 'pointerup');
@@ -305,9 +349,18 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.textContent).not.toContain(mot);
     });
 
+    it('ne montre pas le mot quand on touche la papillote elle-même', async () => {
+      const montage = await monter(nouvelleSession(), 'toucher');
+
+      element(montage.racine, 'papillote-mot').click();
+      await montage.fixture.whenStable();
+
+      expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
+    });
+
     it('cache le mot quand on passe au joueur suivant ou que la page passe en arrière-plan', async () => {
       const montage = await monter(nouvelleSession(), 'toucher');
-      const zone = element(montage.racine, 'zone-mot');
+      const zone = element(montage.racine, 'bouton-mot');
 
       zone.click();
       await montage.fixture.whenStable();

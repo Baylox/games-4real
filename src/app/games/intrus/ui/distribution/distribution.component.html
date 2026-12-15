@@ -3,21 +3,7 @@
   <p class="chapeau">{{ prenom() }}, garde l’écran pour toi. Les autres, regardez ailleurs.</p>
 </header>
 
-<button
-  type="button"
-  class="distribution__zone"
-  data-testid="zone-mot"
-  [attr.aria-pressed]="ouverte()"
-  (pointerdown)="appliquer('appui')"
-  (pointerup)="appliquer('relachement')"
-  (pointercancel)="appliquer('relachement')"
-  (pointerleave)="appliquer('relachement')"
-  (click)="appliquer('toucher')"
-  (keydown)="surToucheEnfoncee($event)"
-  (keyup)="surToucheRelachee($event)"
-  (blur)="appliquer('perte-de-focus')"
-  (contextmenu)="$event.preventDefault()"
->
+<div class="distribution__zone" data-testid="papillote-mot">
   <app-papillote [teinte]="teinte()" [ouverte]="ouverte()">
     @if (ouverte()) {
       @if (mot(); as motSecret) {
@@ -38,13 +24,26 @@
       }
     }
   </app-papillote>
-  <span class="distribution__aide">{{ consigne() }}</span>
-</button>
+</div>
 
 <div class="zone-pouce">
-  @if (!motVu()) {
-    <p class="zone-pouce__aide">Regarde ton mot avant de passer le téléphone.</p>
-  }
+  <button
+    type="button"
+    class="distribution__appui"
+    data-testid="bouton-mot"
+    [attr.aria-pressed]="ouverte()"
+    (pointerdown)="appliquer('appui')"
+    (pointerup)="appliquer('relachement')"
+    (pointercancel)="appliquer('relachement')"
+    (pointerleave)="appliquer('relachement')"
+    (click)="appliquer('toucher')"
+    (keydown)="surToucheEnfoncee($event)"
+    (keyup)="surToucheRelachee($event)"
+    (blur)="appliquer('perte-de-focus')"
+    (contextmenu)="$event.preventDefault()"
+  >
+    {{ consigne() }}
+  </button>
   <button type="button" class="bouton bouton--principal" [disabled]="!motVu()" (click)="passer()">
     @if (dernier()) {
       Passer aux indices

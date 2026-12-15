@@ -117,14 +117,14 @@ describe('libellés de L’intrus', () => {
     assert.equal(explicationIndisponible(null, 2), 'Impossible avec 2 intrus.');
   });
 
-  it('adapte la consigne de la papillote au mode d’affichage du mot', () => {
-    assert.equal(
-      consigneAffichage('maintenir', false),
-      'Maintiens le doigt sur ta papillote pour lire ton mot',
-    );
+  it('donne sur le bouton d’appui la consigne du mode maintenir', () => {
+    assert.equal(consigneAffichage('maintenir', false), 'Maintiens ici pour lire ton mot');
     assert.equal(consigneAffichage('maintenir', true), 'Relâche pour cacher ton mot');
-    assert.equal(consigneAffichage('toucher', false), 'Touche ta papillote pour lire ton mot');
-    assert.equal(consigneAffichage('toucher', true), 'Touche-la encore pour cacher ton mot');
+  });
+
+  it('donne sur le bouton d’appui la consigne du mode toucher', () => {
+    assert.equal(consigneAffichage('toucher', false), 'Touche ici pour lire ton mot');
+    assert.equal(consigneAffichage('toucher', true), 'Touche encore pour cacher ton mot');
   });
 
   it('nomme les deux modes d’affichage du mot', () => {
