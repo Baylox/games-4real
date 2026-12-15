@@ -163,7 +163,7 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await ouvrirLIntrus(page);
   await page.getByLabel('Ajouter un dindon').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Jeux de Noël');
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
 
   const papiers = await distribuerLesPapiers(page);
   const dindons = [...papiers].filter(([, papier]) => papier.dindon).map(([prenom]) => prenom);
