@@ -48,12 +48,16 @@ function auTourDe(session: SessionIntrus, joueur: number): SessionIntrus {
   return { ...session, etape: { phase: 'distribution', joueur, motVu: false } };
 }
 
-function enVote(session: SessionIntrus): SessionIntrus {
+function enIndices(session: SessionIntrus): SessionIntrus {
   let courante = session;
   while (courante.etape.phase === 'distribution') {
     courante = passerAuJoueurSuivant(voirMot(courante), alea(2));
   }
-  return passerAuVote(courante);
+  return courante;
+}
+
+function enVote(session: SessionIntrus): SessionIntrus {
+  return passerAuVote(enIndices(session));
 }
 
 function idDeRole(session: SessionIntrus, role: Role): number {
@@ -377,6 +381,50 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.querySelector('h1')?.textContent).toContain('Bruno');
       expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
       expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+    });
+  });
+
+  describe('indices', () => {
+    const rappel = (racine: HTMLElement): string[] =>
+      Array.from(element(racine, 'rappel-regles').querySelectorAll('li')).map(
+        (ligne) => ligne.textContent?.trim() ?? '',
+      );
+
+    it('rappelle le principe du jeu au premier tour, quand toute la table regarde l’écran', async () => {
+      const { racine } = await monter(enIndices(nouvelleSession()));
+
+      expect(racine.querySelector('h1')?.textContent).toContain('tour 1');
+      expect(rappel(racine)).toEqual([
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+      ]);
+    });
+
+    it('rappelle aussi le dindon quand la partie en compte un', async () => {
+      const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_DINDON)));
+
+      expect(rappel(racine)).toEqual([
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+      ]);
+    });
+
+    it('ne désigne aucun joueur dans le rappel', async () => {
+      const session = enIndices(nouvelleSession(1, AVEC_DINDON));
+      const { racine } = await monter(session);
+
+      const contenu = element(racine, 'rappel-regles').textContent ?? '';
+      for (const joueur of session.partie.joueurs) {
+        expect(contenu).not.toContain(joueur.prenom);
+      }
+    });
+
+    it('ne rappelle plus rien à partir du deuxième tour', async () => {
+      const vote = enVote(nouvelleSession());
+      const tour2 = continuerApresRevelation(eliminer(vote, idDeRole(vote, 'civil')), alea(4));
+      const { racine } = await monter(tour2);
+
+      expect(racine.querySelector('h1')?.textContent).toContain('tour 2');
+      expect(racine.querySelector('[data-testid="rappel-regles"]')).toBeNull();
     });
   });
 

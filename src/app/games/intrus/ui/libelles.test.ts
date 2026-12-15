@@ -12,6 +12,7 @@ import {
   libelleModeAffichage,
   libelleNombreIntrus,
   messageConfiguration,
+  rappelDeLaPartie,
   resumeCategories,
   resumeModeAffichage,
   resumeRoles,
@@ -243,5 +244,32 @@ describe('libellés de L’intrus', () => {
       descriptionRoleEnOption('dindon'),
       'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.',
     );
+  });
+
+  it('rappelle le principe du jeu quand il n’y a qu’un intrus', () => {
+    assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: false }), [
+      'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+    ]);
+  });
+
+  it('accorde le rappel quand il y a plusieurs intrus', () => {
+    assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: false, dindon: false }), [
+      'Tout le monde a le même mot, sauf les 2 intrus, qui ne savent pas qu’ils le sont.',
+    ]);
+  });
+
+  it('ajoute au rappel une ligne par rôle en option, le joueur sans mot d’abord', () => {
+    assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: true, dindon: true }), [
+      'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+      'Un joueur n’a aucun mot et doit bluffer.',
+      'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+    ]);
+  });
+
+  it('ne rappelle pas un rôle absent de la partie', () => {
+    assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: true }), [
+      'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+      'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+    ]);
   });
 });

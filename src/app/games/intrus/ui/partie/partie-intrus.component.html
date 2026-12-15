@@ -20,7 +20,12 @@
       (suivant)="store.joueurSuivant()"
     />
   } @else if (vue.phase === 'indices') {
-    <app-indices [tour]="vue.tour" [ordre]="vue.ordre" (voter)="store.passerAuVote()" />
+    <app-indices
+      [tour]="vue.tour"
+      [ordre]="vue.ordre"
+      [rappel]="vue.rappel"
+      (voter)="store.passerAuVote()"
+    />
   } @else if (vue.phase === 'vote') {
     <app-vote [tour]="vue.tour" [joueurs]="vue.joueurs" (eliminer)="store.eliminer($event)" />
   } @else if (vue.phase === 'revelation') {

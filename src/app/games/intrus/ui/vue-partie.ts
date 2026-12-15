@@ -14,6 +14,7 @@ import {
   type ResultatPartie,
 } from '../session/lecture';
 import type { Role } from '../domaine/types';
+import type { RolesEnJeu } from './libelles';
 import type { SessionIntrus } from '../session/types';
 
 export type AvecTeinte<T> = T & { readonly teinte: Teinte };
@@ -39,7 +40,13 @@ const ORDRE_DES_ROLES: Readonly<Record<Role, number>> = {
 
 export type VuePartie =
   | { readonly phase: 'distribution'; readonly joueur: AvecTeinte<JoueurADistribuer> }
-  | { readonly phase: 'indices'; readonly tour: number; readonly ordre: readonly JoueurAffiche[] }
+  | {
+      readonly phase: 'indices';
+      readonly tour: number;
+      readonly ordre: readonly JoueurAffiche[];
+      /** Rôles à rappeler à la table, au premier tour seulement. */
+      readonly rappel: RolesEnJeu | null;
+    }
   | { readonly phase: 'vote'; readonly tour: number; readonly joueurs: readonly JoueurAffiche[] }
   | { readonly phase: 'revelation'; readonly joueur: AvecTeinte<JoueurRevele> }
   | { readonly phase: 'devinette'; readonly devinette: AvecTeinte<DevinetteEnCours> }
@@ -50,7 +57,12 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
     case 'distribution':
       return { phase: 'distribution', joueur: avecTeinte(joueurADistribuer(session)) };
     case 'indices':
-      return { phase: 'indices', tour: session.tour, ordre: ordreDuTour(session).map(avecTeinte) };
+      return {
+        phase: 'indices',
+        tour: session.tour,
+        ordre: ordreDuTour(session).map(avecTeinte),
+        rappel: session.tour === 1 ? rolesEnJeu(session) : null,
+      };
     case 'vote':
       return { phase: 'vote', tour: session.tour, joueurs: joueursEnJeu(session).map(avecTeinte) };
     case 'revelation':
@@ -60,6 +72,14 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
     case 'fin':
       return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session)) };
   }
+}
+
+function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
+  return {
+    nombreIntrus: configuration.nombreIntrus,
+    joueurSansMot: configuration.joueurSansMot === true,
+    dindon: configuration.dindon === true,
+  };
 }
 
 function resultatAffiche(resultat: ResultatPartie): ResultatAffiche {
