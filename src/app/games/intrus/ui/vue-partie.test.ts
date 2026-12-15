@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32, prenoms } from '../domaine/aides-test';
-import { demarrer, eliminerRole, enVote } from '../session/aides-test';
+import { demarrer, distribuerTout, eliminerRole, enVote } from '../session/aides-test';
 import { teinteDuJoueur } from '../../../shared/ui/teintes';
 import { continuerApresRevelation, passerAuVote, validerDevinette } from '../session/session';
 import type { SessionIntrus } from '../session/types';
@@ -66,6 +66,40 @@ describe('vueDeLaPartie', () => {
         ],
       );
     }
+  });
+
+  it('aux indices du premier tour, rappelle les rôles en jeu dans la partie', () => {
+    const session = distribuerTout(
+      demarrer({ prenoms: prenoms(7), nombreIntrus: 1, joueurSansMot: true, dindon: true }),
+    );
+    const vue = vueDeLaPartie(session);
+
+    assert.equal(vue.phase, 'indices');
+    assert.deepEqual(vue.phase === 'indices' && vue.rappel, {
+      nombreIntrus: 1,
+      joueurSansMot: true,
+      dindon: true,
+    });
+  });
+
+  it('aux indices du premier tour, ne compte aucun rôle en option quand la partie n’en a pas', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer()));
+
+    assert.deepEqual(vue.phase === 'indices' && vue.rappel, {
+      nombreIntrus: 1,
+      joueurSansMot: false,
+      dindon: false,
+    });
+  });
+
+  it('aux indices des tours suivants, ne rappelle plus les règles', () => {
+    const alea = mulberry32(31);
+    const tour2 = continuerApresRevelation(eliminerRole(enVote({}, alea), 'civil'), alea);
+    const vue = vueDeLaPartie(tour2);
+
+    assert.equal(vue.phase, 'indices');
+    assert.equal(vue.phase === 'indices' && vue.tour, 2);
+    assert.equal(vue.phase === 'indices' && vue.rappel, null);
   });
 
   it('ne présente au vote que les joueurs encore en jeu, avec le numéro du tour', () => {

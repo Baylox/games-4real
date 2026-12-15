@@ -29,6 +29,18 @@ Ne pas présenter de code qui n'est pas passé par cette boucle.
 - Dans les tests de composants, cibler les éléments par `data-testid` ou par leur libellé, pas par leurs classes CSS.
 - `npm run verifier` enchaîne format, lint, typage, tests et build : c'est ce que fait la CI.
 
+## Règles du jeu toujours à jour
+
+Toute nouvelle fonctionnalité et tout changement de comportement d'un jeu mettent à jour les règles affichées aux joueurs, dans le même changement : nouveau rôle, nouveaux points, nouveau geste, nouveau jeu.
+
+Pour L'intrus, les règles vivent à trois endroits, tous couverts par des tests :
+
+- le bloc « Les règles du jeu » de l'écran de configuration (`configuration.component.html`) ;
+- la description des rôles en option, `descriptionRoleEnOption` dans `libelles.ts`, reprise sous chaque option et dans les règles ;
+- le rappel affiché à l'écran des indices du premier tour, `rappelDeLaPartie` dans `libelles.ts`.
+
+Commencer par les tests des règles, et dire dans la PR ce qui a changé dans les règles, ou pourquoi rien n'avait à changer.
+
 ## Branches, PR et fusion
 
 - Jamais de commit direct ni de fusion locale dans `main` : une branche partie de `origin/main` à jour, puis une pull request.

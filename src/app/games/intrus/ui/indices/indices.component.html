@@ -3,6 +3,21 @@
   <p class="chapeau">Chacun à votre tour, dites un seul mot qui évoque le vôtre, sans le trahir.</p>
 </header>
 
+@if (lignesDuRappel().length > 0) {
+  <aside
+    class="etat-vide indices__rappel"
+    data-testid="rappel-regles"
+    aria-labelledby="titre-rappel"
+  >
+    <h2 id="titre-rappel" class="indices__rappel-titre">Pour rappel</h2>
+    <ul>
+      @for (ligne of lignesDuRappel(); track ligne) {
+        <li>{{ ligne }}</li>
+      }
+    </ul>
+  </aside>
+}
+
 <ol class="liste" role="list" aria-label="Ordre de parole">
   @for (joueur of ordre(); track joueur.id; let position = $index, premier = $first) {
     <li class="rangee" [class.indices__premier]="premier" data-testid="ordre-joueur">
