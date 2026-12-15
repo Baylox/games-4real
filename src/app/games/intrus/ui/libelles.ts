@@ -1,5 +1,6 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { listerPrenoms } from '../../../shared/ui/format';
+import type { IdContrainte } from '../domaine/contraintes';
 import type { CodeErreur, Role, Vainqueur } from '../domaine/types';
 import type { ResultatPartie } from '../session/lecture';
 import type { SuiteRevelation } from '../session/session';
@@ -197,6 +198,33 @@ export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon'): string {
   return role === 'sans-mot'
     ? 'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.'
     : 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.';
+}
+
+export function descriptionContrainteDuTour(): string {
+  return 'À chaque tour, le téléphone tire une contrainte que tous les indices doivent respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
+}
+
+/** Résumé du volet « Les variantes » replié. */
+export function resumeVariantes(contrainteDuTour: boolean): string {
+  return contrainteDuTour ? 'Contrainte du tour' : 'Aucune';
+}
+
+const CONSIGNES_DES_CONTRAINTES: Readonly<Record<IdContrainte, string>> = {
+  verbe: 'Votre indice doit être un verbe.',
+  adjectif: 'Votre indice doit être un adjectif.',
+  court: 'Votre indice fait cinq lettres au plus.',
+  long: 'Votre indice fait au moins huit lettres.',
+  voyelle: 'Votre indice commence par une voyelle.',
+  'sans-e': 'Votre indice ne contient pas la lettre E.',
+  lieu: 'Votre indice doit être un lieu.',
+  couleur: 'Votre indice doit être une couleur.',
+  aliment: 'Votre indice doit se manger ou se boire.',
+  prenom: 'Votre indice doit être un prénom.',
+};
+
+/** Consigne lue à toute la table sur l'écran des indices. */
+export function texteContrainte(contrainte: IdContrainte): string {
+  return CONSIGNES_DES_CONTRAINTES[contrainte];
 }
 
 export interface RolesEnJeu {

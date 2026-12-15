@@ -1,3 +1,4 @@
+import { estContrainte } from '../domaine/contraintes';
 import type {
   Configuration,
   Elimination,
@@ -20,7 +21,7 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { version, configuration, partie, pairesJouees, tour, etape } = valeur;
+  const { version, configuration, partie, pairesJouees, tour, etape, contraintes } = valeur;
   return (
     version === VERSION_SESSION &&
     estConfiguration(configuration) &&
@@ -29,7 +30,8 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
     estListeDeTextes(pairesJouees) &&
     estEntier(tour) &&
     tour >= 1 &&
-    estEtapeCoherente(etape, partie)
+    estEtapeCoherente(etape, partie) &&
+    sontContraintesCoherentes(contraintes, configuration, etape)
   );
 }
 
@@ -40,6 +42,7 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     estEntier(valeur['nombreIntrus']) &&
     typeof valeur['joueurSansMot'] === 'boolean' &&
     (valeur['dindon'] === undefined || typeof valeur['dindon'] === 'boolean') &&
+    (valeur['contrainteDuTour'] === undefined || typeof valeur['contrainteDuTour'] === 'boolean') &&
     estListeDeTextes(valeur['categories'])
   );
 }
@@ -121,6 +124,25 @@ function estEtapeCoherente(valeur: unknown, partie: Partie): boolean {
     default:
       return false;
   }
+}
+
+/** Avec la variante, un tour d'indices a forcément sa contrainte. */
+function sontContraintesCoherentes(
+  valeur: unknown,
+  configuration: Configuration,
+  etape: unknown,
+): boolean {
+  if (valeur === undefined) {
+    return !(
+      configuration.contrainteDuTour === true &&
+      estObjet(etape) &&
+      etape['phase'] === 'indices'
+    );
+  }
+  if (!Array.isArray(valeur) || !valeur.every(estContrainte)) {
+    return false;
+  }
+  return !(estObjet(etape) && etape['phase'] === 'indices') || valeur.length > 0;
 }
 
 function estOrdreDuTour(valeur: unknown, partie: Partie): boolean {

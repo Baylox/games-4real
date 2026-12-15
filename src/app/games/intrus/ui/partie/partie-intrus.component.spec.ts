@@ -11,6 +11,7 @@ import { StockageService } from '../../../../core/stockage/stockage.service';
 import type { Alea, Configuration, Role } from '../../domaine/types';
 import { CLE_SESSION_INTRUS } from '../../session/cles';
 import { DONNEES_INTRUS } from '../../session/donnees';
+import { contrainteDuTour } from '../../session/lecture';
 import {
   continuerApresRevelation,
   demarrerSession,
@@ -21,6 +22,7 @@ import {
   voirMot,
 } from '../../session/session';
 import type { SessionIntrus } from '../../session/types';
+import { texteContrainte } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { PartieIntrusComponent } from './partie-intrus.component';
 
@@ -44,6 +46,8 @@ function nouvelleSession(graine = 1, configuration = CONFIGURATION): SessionIntr
 }
 
 const AVEC_DINDON: Configuration = { ...CONFIGURATION, dindon: true };
+
+const AVEC_CONTRAINTE: Configuration = { ...CONFIGURATION, contrainteDuTour: true };
 
 function auTourDe(session: SessionIntrus, joueur: number): SessionIntrus {
   return { ...session, etape: { phase: 'distribution', joueur, motVu: false } };
@@ -417,6 +421,36 @@ describe('PartieIntrusComponent', () => {
       for (const joueur of session.partie.joueurs) {
         expect(contenu).not.toContain(joueur.prenom);
       }
+    });
+
+    it('n’affiche aucune contrainte quand la variante n’est pas choisie', async () => {
+      const { racine } = await monter(enIndices(nouvelleSession()));
+
+      expect(racine.querySelector('[data-testid="contrainte-du-tour"]')).toBeNull();
+    });
+
+    it('affiche la contrainte du tour à toute la table quand la variante est choisie', async () => {
+      const session = enIndices(nouvelleSession(1, AVEC_CONTRAINTE));
+      const tiree = contrainteDuTour(session);
+      const { racine } = await monter(session);
+
+      const bloc = element(racine, 'contrainte-du-tour');
+      expect(bloc.querySelector('h2')?.textContent?.trim()).toBe('La contrainte du tour');
+      expect(bloc.querySelector('p')?.textContent?.trim()).toBe(
+        tiree === null ? '' : texteContrainte(tiree),
+      );
+    });
+
+    it('affiche une autre contrainte au tour suivant', async () => {
+      const vote = enVote(nouvelleSession(1, AVEC_CONTRAINTE));
+      const tour2 = continuerApresRevelation(eliminer(vote, idDeRole(vote, 'civil')), alea(4));
+      const { racine } = await monter(tour2);
+
+      const premiere = vote.contraintes?.[0];
+      expect(premiere).toBeDefined();
+      expect(
+        element(racine, 'contrainte-du-tour').querySelector('p')?.textContent?.trim(),
+      ).not.toBe(premiere === undefined ? '' : texteContrainte(premiere));
     });
 
     it('ne rappelle plus rien à partir du deuxième tour', async () => {

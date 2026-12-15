@@ -7,14 +7,14 @@ import {
 } from '../../../../core/preferences/affichage-mot';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
-import { descriptionRoleEnOption } from '../libelles';
+import { descriptionContrainteDuTour, descriptionRoleEnOption } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
 
 const HUIT_JOUEURS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gaëlle', 'Hugo'];
 const TROIS_JOUEURS = HUIT_JOUEURS.slice(0, 3);
 
-type Volet = 'roles' | 'mots' | 'affichage';
+type Volet = 'roles' | 'variantes' | 'mots' | 'affichage';
 
 interface Montage {
   readonly fixture: ComponentFixture<ConfigurationComponent>;
@@ -30,7 +30,7 @@ async function monter(
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: 'intrus/partie', children: [] }]),
       { provide: StockageService, useValue: stockage },
       SessionIntrusStore,
     ],
@@ -101,17 +101,23 @@ describe('ConfigurationComponent', () => {
   });
 
   describe('à l’arrivée sur l’écran', () => {
-    it('range les réglages dans trois volets : les rôles, les mots, l’affichage du mot', async () => {
+    it('range les réglages dans quatre volets : les rôles, les variantes, les mots, l’affichage du mot', async () => {
       const { racine } = await monter();
 
       const titres = Array.from(racine.querySelectorAll('[data-testid^="volet-"] summary h2'));
-      expect(titres.map(texte)).toEqual(['Les rôles', 'Les mots', 'Affichage du mot']);
+      expect(titres.map(texte)).toEqual([
+        'Les rôles',
+        'Les variantes',
+        'Les mots',
+        'Affichage du mot',
+      ]);
     });
 
     it('présente les trois volets repliés', async () => {
       const { racine } = await monter();
 
       expect(volet(racine, 'roles').open).toBe(false);
+      expect(volet(racine, 'variantes').open).toBe(false);
       expect(volet(racine, 'mots').open).toBe(false);
       expect(volet(racine, 'affichage').open).toBe(false);
     });
@@ -282,11 +288,63 @@ describe('ConfigurationComponent', () => {
       expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
     });
 
+    it('présente la contrainte du tour parmi les variantes, avec les mêmes mots que sous l’option', async () => {
+      const { racine } = await monter();
+
+      expect(texte(element(racine, 'regles-variantes'))).toBe(
+        `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
+      );
+    });
+
     it('donne les points sur une ligne à part, dindon compris', async () => {
       const { racine } = await monter();
 
       expect(texte(element(racine, 'regles-points'))).toBe(
         '2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne, 6 pour le dindon s’il se fait éliminer.',
+      );
+    });
+  });
+
+  describe('volet des variantes', () => {
+    const OPTION = 'Jouer avec la contrainte du tour';
+
+    it('propose la contrainte du tour, décochée et expliquée', async () => {
+      const { racine } = await monter();
+
+      expect(volet(racine, 'variantes').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).checked).toBe(false);
+      expect(rangee(racine, OPTION)).toContain(
+        descriptionContrainteDuTour().replace('\u00a0', ' '),
+      );
+      expect(texte(resume(racine, 'variantes'))).toBe('Aucune');
+    });
+
+    it('résume la variante choisie', async () => {
+      const montage = await monter();
+
+      await basculer(montage, OPTION);
+
+      expect(texte(resume(montage.racine, 'variantes'))).toBe('Contrainte du tour');
+    });
+
+    it('lance la partie sans la variante par défaut', async () => {
+      const montage = await monter();
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(TestBed.inject(SessionIntrusStore).session()?.configuration.contrainteDuTour).toBe(
+        false,
+      );
+    });
+
+    it('lance la partie avec la variante quand elle est cochée', async () => {
+      const montage = await monter();
+      await basculer(montage, OPTION);
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(TestBed.inject(SessionIntrusStore).session()?.configuration.contrainteDuTour).toBe(
+        true,
       );
     });
   });

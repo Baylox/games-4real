@@ -9,9 +9,11 @@ import {
   pourChaqueGraine,
   prenoms,
 } from '../domaine/aides-test';
+import { CONTRAINTES } from '../domaine/contraintes';
 import { calculerPoints } from '../domaine/points';
 import { ErreurSession, type CodeErreurSession } from './erreurs';
 import {
+  contrainteDuTour,
   devinetteEnCours,
   joueurADistribuer,
   joueurRevele,
@@ -625,5 +627,89 @@ describe('session de L’intrus', () => {
       assert.equal(dindon?.points, dindon?.elimine ? 6 : 0);
     });
     assert.ok(dindonsElimines > 50, `seulement ${dindonsElimines} dindons éliminés`);
+  });
+});
+
+describe('contrainte du tour', () => {
+  const AVEC_CONTRAINTE = { contrainteDuTour: true } as const;
+
+  it('n’en tire aucune quand la variante n’est pas choisie', () => {
+    const indices = distribuerTout(demarrer());
+
+    assert.equal(indices.etape.phase, 'indices');
+    assert.equal(indices.contraintes, undefined);
+    assert.equal(contrainteDuTour(indices), null);
+  });
+
+  it('n’en tire aucune avant le premier tour d’indices', () => {
+    assert.equal(demarrer(AVEC_CONTRAINTE).contraintes, undefined);
+  });
+
+  it('en tire une en arrivant aux indices du premier tour', () => {
+    pourChaqueGraine((alea) => {
+      const indices = distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea);
+
+      assert.equal(indices.contraintes?.length, 1);
+      const contrainte = contrainteDuTour(indices);
+      assert.ok(contrainte !== null && CONTRAINTES.includes(contrainte));
+      assert.equal(contrainte, indices.contraintes?.[0]);
+    });
+  });
+
+  it('garde le même ordre de parole qu’une partie sans la variante', () => {
+    const sans = distribuerTout(demarrer({}, mulberry32(5)), mulberry32(6));
+    const avec = distribuerTout(demarrer(AVEC_CONTRAINTE, mulberry32(5)), mulberry32(6));
+
+    assert.deepEqual(ordreDuTour(avec), ordreDuTour(sans));
+  });
+
+  it('en change au tour suivant, après une révélation', () => {
+    pourChaqueGraine((alea, graine) => {
+      const vote = passerAuVote(distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea));
+      const civil = vote.partie.joueurs.find((joueur) => joueur.role === 'civil');
+      assert.ok(civil);
+      const tour2 = continuerApresRevelation(eliminer(vote, civil.id), alea);
+
+      assert.equal(tour2.tour, 2);
+      assert.equal(tour2.contraintes?.length, 2);
+      assert.equal(contrainteDuTour(tour2), tour2.contraintes?.[1]);
+      assert.notEqual(tour2.contraintes?.[1], tour2.contraintes?.[0], `graine ${graine}`);
+    });
+  });
+
+  it('en change aussi après une devinette ratée', () => {
+    const alea = mulberry32(8);
+    const vote = passerAuVote(
+      distribuerTout(
+        demarrer({ ...AVEC_CONTRAINTE, prenoms: prenoms(6), nombreIntrus: 2 }, alea),
+        alea,
+      ),
+    );
+    const intrus = vote.partie.joueurs.find((joueur) => joueur.role === 'intrus');
+    assert.ok(intrus);
+    const devinette = continuerApresRevelation(eliminer(vote, intrus.id), alea);
+    const tour2 = validerDevinette(devinette, false, alea);
+
+    assert.equal(tour2.etape.phase, 'indices');
+    assert.equal(tour2.contraintes?.length, 2);
+    assert.notEqual(tour2.contraintes?.[1], tour2.contraintes?.[0]);
+  });
+
+  it('repart de zéro quand on rejoue, la variante restant choisie', () => {
+    const alea = mulberry32(9);
+    const vote = passerAuVote(distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea));
+    const intrus = vote.partie.joueurs.find((joueur) => joueur.role === 'intrus');
+    assert.ok(intrus);
+    const fin = validerDevinette(
+      continuerApresRevelation(eliminer(vote, intrus.id), alea),
+      false,
+      alea,
+    );
+    assert.equal(fin.etape.phase, 'fin');
+
+    const nouvelle = rejouer(fin, DONNEES, alea);
+
+    assert.equal(nouvelle.configuration.contrainteDuTour, true);
+    assert.equal(nouvelle.contraintes, undefined);
   });
 });

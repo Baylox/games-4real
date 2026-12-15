@@ -1,5 +1,6 @@
 import { teinteDuJoueur, type Teinte } from '../../../shared/ui/teintes';
 import {
+  contrainteDuTour,
   devinetteEnCours,
   joueurADistribuer,
   joueurRevele,
@@ -14,7 +15,7 @@ import {
   type ResultatPartie,
 } from '../session/lecture';
 import type { Role } from '../domaine/types';
-import type { RolesEnJeu } from './libelles';
+import { texteContrainte, type RolesEnJeu } from './libelles';
 import type { SessionIntrus } from '../session/types';
 
 export type AvecTeinte<T> = T & { readonly teinte: Teinte };
@@ -46,6 +47,8 @@ export type VuePartie =
       readonly ordre: readonly JoueurAffiche[];
       /** Rôles à rappeler à la table, au premier tour seulement. */
       readonly rappel: RolesEnJeu | null;
+      /** Consigne de la contrainte du tour, `null` sans la variante. */
+      readonly contrainte: string | null;
     }
   | { readonly phase: 'vote'; readonly tour: number; readonly joueurs: readonly JoueurAffiche[] }
   | { readonly phase: 'revelation'; readonly joueur: AvecTeinte<JoueurRevele> }
@@ -62,6 +65,7 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
         tour: session.tour,
         ordre: ordreDuTour(session).map(avecTeinte),
         rappel: session.tour === 1 ? rolesEnJeu(session) : null,
+        contrainte: consigneDuTour(session),
       };
     case 'vote':
       return { phase: 'vote', tour: session.tour, joueurs: joueursEnJeu(session).map(avecTeinte) };
@@ -72,6 +76,11 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
     case 'fin':
       return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session)) };
   }
+}
+
+function consigneDuTour(session: SessionIntrus): string | null {
+  const contrainte = contrainteDuTour(session);
+  return contrainte === null ? null : texteContrainte(contrainte);
 }
 
 function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {

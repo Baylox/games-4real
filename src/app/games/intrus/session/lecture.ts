@@ -1,3 +1,4 @@
+import type { IdContrainte } from '../domaine/contraintes';
 import { calculerPoints } from '../domaine/points';
 import type { Joueur, Role, Vainqueur } from '../domaine/types';
 import { ErreurSession } from './erreurs';
@@ -60,6 +61,12 @@ export function joueurADistribuer(session: SessionIntrus): JoueurADistribuer {
 export function ordreDuTour(session: SessionIntrus): JoueurVisible[] {
   const etape = exigerPhase(session, 'indices');
   return etape.ordre.map((id) => visible(session.partie.joueurs[id]));
+}
+
+/** Contrainte que les indices du tour doivent respecter, `null` sans la variante. */
+export function contrainteDuTour(session: SessionIntrus): IdContrainte | null {
+  exigerPhase(session, 'indices');
+  return session.contraintes?.at(-1) ?? null;
 }
 
 export function joueursEnJeu(session: SessionIntrus): JoueurVisible[] {

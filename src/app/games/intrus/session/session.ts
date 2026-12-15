@@ -1,3 +1,4 @@
+import { tirerContrainte } from '../domaine/contraintes';
 import { resoudreDevinette } from '../domaine/devinette';
 import { eliminerJoueur } from '../domaine/elimination';
 import { ordreDeParole } from '../domaine/ordre-de-parole';
@@ -106,9 +107,15 @@ export function rejouer(session: SessionIntrus, donnees: DonneesPaires, alea: Al
 }
 
 function commencerTour(session: SessionIntrus, tour: number, alea: Alea): SessionIntrus {
+  const etape = { phase: 'indices', ordre: ordreDeParole(session.partie, alea) } as const;
+  if (session.configuration.contrainteDuTour !== true) {
+    return { ...session, tour, etape };
+  }
+  const dejaTirees = session.contraintes ?? [];
   return {
     ...session,
     tour,
-    etape: { phase: 'indices', ordre: ordreDeParole(session.partie, alea) },
+    etape,
+    contraintes: [...dejaTirees, tirerContrainte(dejaTirees, alea)],
   };
 }

@@ -1,3 +1,4 @@
+import type { IdContrainte } from '../domaine/contraintes';
 import type { Configuration, IdentifiantPaire, Partie } from '../domaine/types';
 
 export type Etape =
@@ -21,5 +22,7 @@ export interface SessionIntrus {
   /** Historique de toutes les paires jouées, partie en cours comprise. */
   readonly pairesJouees: readonly IdentifiantPaire[];
   readonly tour: number;
+  /** Contraintes tirées depuis le début de la partie, celle du tour en cours en dernier. Absent sans la variante. */
+  readonly contraintes?: readonly IdContrainte[];
   readonly etape: Etape;
 }
