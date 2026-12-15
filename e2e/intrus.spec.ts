@@ -237,6 +237,34 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
 });
 
+test('partie avec la contrainte du tour, qui change à chaque tour', async ({ page }) => {
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await ouvrirVolet(page, 'Les variantes');
+  await page.getByLabel('Jouer avec la contrainte du tour').check();
+  await expect(page.getByTestId('resume-variantes')).toHaveText('Contrainte du tour');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+  const { civils } = trouverLIntrus(await distribuerLesMots(page));
+
+  const consigne = page.getByTestId('contrainte-du-tour').locator('p');
+  await expect(page.getByRole('heading', { name: 'La contrainte du tour' })).toBeVisible();
+  await expect(consigne).toHaveText(/^Votre indice .+\.$/);
+  const premiere = (await consigne.textContent()) ?? '';
+
+  await page.reload();
+  await expect(consigne).toHaveText(premiere);
+
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await eliminer(page, civils[0]);
+  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+  await expect(consigne).toHaveText(/^Votre indice .+\.$/);
+  await expect(consigne).not.toHaveText(premiere);
+});
+
 test('reprend la partie en cours après un rechargement de la page', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await lancerUnePartie(page);

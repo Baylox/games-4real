@@ -11,6 +11,7 @@ import { DONNEES_INTRUS } from '../../session/donnees';
 import { optionsDeConfiguration } from '../../session/options';
 import { rangerParFamilles } from '../familles';
 import {
+  descriptionContrainteDuTour,
   descriptionRoleEnOption,
   explicationIndisponible,
   libelleModeAffichage,
@@ -19,6 +20,7 @@ import {
   resumeCategories,
   resumeModeAffichage,
   resumeRoles,
+  resumeVariantes,
 } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 
@@ -41,6 +43,7 @@ export class ConfigurationComponent {
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
   protected readonly dindonChoisi = signal(false);
+  protected readonly contrainteDuTour = signal(false);
   protected readonly categoriesChoisies = signal<readonly string[]>(TOUTES_LES_CATEGORIES);
   protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
@@ -78,6 +81,7 @@ export class ConfigurationComponent {
   protected readonly resumeRoles = computed(() =>
     resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon()),
   );
+  protected readonly resumeVariantes = computed(() => resumeVariantes(this.contrainteDuTour()));
   protected readonly resumeCategories = computed(() => {
     const choisies = this.categoriesChoisies();
     return resumeCategories(
@@ -92,6 +96,7 @@ export class ConfigurationComponent {
     nombreIntrus: this.nombreIntrus(),
     joueurSansMot: this.joueurSansMot(),
     dindon: this.dindon(),
+    contrainteDuTour: this.contrainteDuTour(),
     categories: this.categoriesChoisies(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
@@ -114,6 +119,7 @@ export class ConfigurationComponent {
   protected readonly libelleModeAffichage = libelleModeAffichage;
   protected readonly explicationIndisponible = explicationIndisponible;
   protected readonly descriptionRoleEnOption = descriptionRoleEnOption;
+  protected readonly descriptionContrainteDuTour = descriptionContrainteDuTour;
 
   protected estCochee(evenement: Event): boolean {
     return (evenement.target as HTMLInputElement).checked;

@@ -19,6 +19,8 @@ export interface Configuration {
   readonly joueurSansMot: boolean;
   /** Absent dans les sessions enregistrées avant l'arrivée du dindon : vaut alors `false`. */
   readonly dindon?: boolean;
+  /** Variante : une contrainte tirée à chaque tour d'indices. Absent des anciennes sessions : vaut `false`. */
+  readonly contrainteDuTour?: boolean;
   readonly categories: readonly string[];
 }
 

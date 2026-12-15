@@ -46,6 +46,10 @@
       <li><strong>Le joueur sans mot</strong>&nbsp;: {{ descriptionRoleEnOption('sans-mot') }}</li>
       <li><strong>Le dindon</strong>&nbsp;: {{ descriptionRoleEnOption('dindon') }}</li>
     </ul>
+    <h2 class="configuration__regles-titre">Les variantes</h2>
+    <ul data-testid="regles-variantes">
+      <li><strong>La contrainte du tour</strong>&nbsp;: {{ descriptionContrainteDuTour() }}</li>
+    </ul>
     <h2 class="configuration__regles-titre">Les points</h2>
     <p data-testid="regles-points">
       2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne, 6 pour le
@@ -167,6 +171,40 @@
             </span>
           </label>
         </fieldset>
+      </div>
+    </details>
+
+    <details class="volet" data-testid="volet-variantes">
+      <summary class="volet__entete">
+        <span class="volet__textes">
+          <h2 class="volet__titre">Les variantes</h2>
+          <span class="volet__resume" data-testid="resume-variantes">{{ resumeVariantes() }}</span>
+        </span>
+        <svg
+          class="volet__chevron"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div class="volet__contenu">
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="contrainteDuTour()"
+            (change)="contrainteDuTour.set(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Jouer avec la contrainte du tour</span>
+            <span class="option__aide">{{ descriptionContrainteDuTour() }}</span>
+          </span>
+        </label>
       </div>
     </details>
 
