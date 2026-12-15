@@ -256,6 +256,24 @@ describe('ConfigurationComponent', () => {
       expect(etapes[4]).toContain('Les civils gagnent');
     });
 
+    it('interdit de donner son mot ou un mot de la même famille en indice', async () => {
+      const { racine } = await monter();
+
+      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
+      expect(etapes[1]).toBe(
+        'À tour de rôle, chacun dit un seul mot qui évoque le sien : jamais le mot lui-même, ni un mot de la même famille.',
+      );
+    });
+
+    it('dit quoi faire en cas d’égalité au vote', async () => {
+      const { racine } = await monter();
+
+      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
+      expect(etapes[2]).toBe(
+        'Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé. En cas d’égalité, vous revotez entre les ex æquo.',
+      );
+    });
+
     it('présente à part les rôles en option, avec les mêmes mots que sous les options', async () => {
       const { racine } = await monter();
 
