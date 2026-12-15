@@ -1,6 +1,14 @@
 import { configuration, DONNEES, figer, mulberry32 } from '../domaine/aides-test';
 import type { Alea, Configuration, Role } from '../domaine/types';
-import { demarrerSession, eliminer, passerAuJoueurSuivant, passerAuVote, voirMot } from './session';
+import {
+  continuerApresRevelation,
+  demarrerSession,
+  eliminer,
+  passerAuJoueurSuivant,
+  passerAuVote,
+  validerDevinette,
+  voirMot,
+} from './session';
 import type { SessionIntrus } from './types';
 
 export function demarrer(
@@ -36,4 +44,12 @@ export function eliminerRole(session: SessionIntrus, role: Role): SessionIntrus 
     throw new Error(`Aucun joueur en jeu avec le rôle ${role}`);
   }
   return figer(eliminer(session, cible.id));
+}
+
+/** Depuis la révélation d'un joueur qui a droit à une devinette : il se trompe, la partie suit son cours. */
+export function raterLaDevinette(
+  revelation: SessionIntrus,
+  alea: Alea = mulberry32(4),
+): SessionIntrus {
+  return figer(validerDevinette(continuerApresRevelation(revelation, alea), false, alea));
 }

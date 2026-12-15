@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32, prenoms } from '../domaine/aides-test';
-import { demarrer, distribuerTout, eliminerRole, enVote } from '../session/aides-test';
+import {
+  demarrer,
+  distribuerTout,
+  eliminerRole,
+  enVote,
+  raterLaDevinette,
+} from '../session/aides-test';
 import { teinteDuJoueur } from '../../../shared/ui/teintes';
 import { continuerApresRevelation, passerAuVote, validerDevinette } from '../session/session';
 import type { SessionIntrus } from '../session/types';
@@ -113,7 +119,7 @@ describe('vueDeLaPartie', () => {
 
   it('en fin de partie, donne le résultat de chaque joueur avec sa teinte, intrus en tête', () => {
     const alea = mulberry32(32);
-    const fin = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+    const fin = raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea);
     const vue = vueDeLaPartie(fin);
     assert.equal(vue.phase, 'fin');
     if (vue.phase === 'fin') {
@@ -197,7 +203,7 @@ describe('vueDeLaPartie', () => {
       const alea = mulberry32(34);
       const vote = enVote({ prenoms: prenoms(7), joueurSansMot: true, dindon: true }, alea);
       const tour2 = continuerApresRevelation(eliminerRole(vote, 'dindon'), alea);
-      const tour3 = continuerApresRevelation(eliminerRole(passerAuVote(tour2), 'intrus'), alea);
+      const tour3 = raterLaDevinette(eliminerRole(passerAuVote(tour2), 'intrus'), alea);
       const devinette = continuerApresRevelation(
         eliminerRole(passerAuVote(tour3), 'sans-mot'),
         alea,
@@ -218,9 +224,7 @@ describe('vueDeLaPartie', () => {
 
     it('en fin de partie sans dindon, ne désigne aucun dindon', () => {
       const alea = mulberry32(32);
-      const fin = vueDeLaPartie(
-        continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea),
-      );
+      const fin = vueDeLaPartie(raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea));
       assert.equal(fin.phase === 'fin' && fin.resultat.dindon, null);
     });
   });
