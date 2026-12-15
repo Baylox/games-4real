@@ -11,6 +11,7 @@ import { DONNEES_INTRUS } from '../../session/donnees';
 import { optionsDeConfiguration } from '../../session/options';
 import { rangerParFamilles } from '../familles';
 import {
+  descriptionRoleEnOption,
   explicationIndisponible,
   libelleModeAffichage,
   libelleNombreIntrus,
@@ -112,6 +113,7 @@ export class ConfigurationComponent {
   protected readonly libelleNombreIntrus = libelleNombreIntrus;
   protected readonly libelleModeAffichage = libelleModeAffichage;
   protected readonly explicationIndisponible = explicationIndisponible;
+  protected readonly descriptionRoleEnOption = descriptionRoleEnOption;
 
   protected estCochee(evenement: Event): boolean {
     return (evenement.target as HTMLInputElement).checked;

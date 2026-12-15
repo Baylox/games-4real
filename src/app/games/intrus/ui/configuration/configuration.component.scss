@@ -16,23 +16,50 @@
   padding: 0 var(--espace-4);
   border-radius: var(--rayon);
   background: var(--surface-creuse);
+  color: var(--texte-doux);
 
   summary {
     display: flex;
     align-items: center;
     min-height: var(--cible-tactile);
+    color: var(--texte);
     font-weight: 650;
     cursor: pointer;
   }
 
-  ol {
+  ol,
+  ul {
     display: flex;
     flex-direction: column;
     gap: var(--espace-2);
-    margin: 0 0 var(--espace-4);
+    margin: var(--espace-3) 0;
     padding-left: var(--espace-5);
-    color: var(--texte-doux);
   }
+
+  strong {
+    color: var(--texte);
+    font-weight: 650;
+  }
+
+  > :last-child {
+    margin-bottom: var(--espace-4);
+  }
+}
+
+.configuration__regles-titre {
+  margin-top: var(--espace-4);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+  line-height: var(--interligne);
+}
+
+// Sous une option grisée : ce qu'il faut pour la débloquer, distinct de la description du rôle.
+.option__aide--condition {
+  margin-top: var(--espace-1);
+  color: var(--texte);
+  font-weight: 600;
 }
 
 // Réglages rangés par thème : chaque volet replié affiche son réglage actuel.
