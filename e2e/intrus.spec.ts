@@ -2,6 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 
+/** Ouvre un volet de l'écran de configuration en touchant son titre. */
+async function ouvrirVolet(page: Page, titre: string): Promise<void> {
+  await page.getByRole('heading', { name: titre, exact: true }).click();
+}
+
 async function inscrireLesJoueurs(page: Page): Promise<void> {
   await page.goto('./');
   await page.getByRole('link', { name: 'Ajouter des joueurs' }).click();
@@ -161,7 +166,7 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
 test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
-  await page.getByText('Les rôles', { exact: true }).click();
+  await ouvrirVolet(page, 'Les rôles');
   await page.getByLabel('Ajouter un dindon').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
@@ -250,7 +255,7 @@ test('reprend la partie en cours après un rechargement de la page', async ({ pa
 test('en mode toucher, un toucher montre le mot et le suivant le cache', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
-  await page.getByText('Affichage du mot', { exact: true }).click();
+  await ouvrirVolet(page, 'Affichage du mot');
   await page.getByLabel('Toucher pour afficher, toucher pour cacher').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
 
@@ -271,6 +276,6 @@ test('en mode toucher, un toucher montre le mot et le suivant le cache', async (
   await page.goto('./');
   await page.getByRole('link', { name: /^L’intrus/ }).click();
   await expect(page.getByText('Toucher pour afficher', { exact: true })).toBeVisible();
-  await page.getByText('Affichage du mot', { exact: true }).click();
+  await ouvrirVolet(page, 'Affichage du mot');
   await expect(page.getByLabel('Toucher pour afficher, toucher pour cacher')).toBeChecked();
 });
