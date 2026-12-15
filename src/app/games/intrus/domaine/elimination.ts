@@ -22,7 +22,8 @@ export function eliminerJoueur(partie: Partie, idJoueur: number): Partie {
     joueurs: partie.joueurs.map((joueur) => (joueur.id === idJoueur ? { ...joueur, elimine: true } : joueur)),
     eliminations: [...partie.eliminations, { joueur: idJoueur, role: elimine.role }],
   };
-  if (elimine.role === 'sans-mot') {
+  // Dernière chance : l'intrus comme le joueur sans mot peuvent encore deviner le mot des civils.
+  if (elimine.role === 'sans-mot' || elimine.role === 'intrus') {
     return { ...suivante, statut: 'attente-devinette' };
   }
   const vainqueur = determinerVainqueur(suivante);

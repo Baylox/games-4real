@@ -101,17 +101,12 @@ export function titreRevelation(prenom: string, role: Role): string {
 
 export function texteRevelation(prenom: string, role: Role, suite: SuiteRevelation): string {
   if (suite === 'devinette') {
-    return `Dernière chance pour ${prenom} : deviner le mot des civils.`;
+    return `Dernière chance pour ${prenom} : deviner le mot des civils.`;
   }
   if (role === 'dindon') {
     return suite === 'fin'
       ? 'Le dindon a réussi son coup : 6 points. Mais il ne reste plus assez de civils : la partie est finie.'
       : 'Le dindon a réussi son coup : 6 points. La partie continue.';
-  }
-  if (role === 'intrus') {
-    return suite === 'fin'
-      ? 'Bien vu, c’était le dernier intrus.'
-      : 'Bien vu. Mais quelqu’un d’autre bluffe encore : la partie continue.';
   }
   return suite === 'fin'
     ? 'Il ne reste plus assez de civils : la partie est finie.'
@@ -223,4 +218,9 @@ export function rappelDeLaPartie({ nombreIntrus, joueurSansMot, dindon }: RolesE
       ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
       : []),
   ];
+}
+
+export function enjeuDevinette(prenom: string, role: 'intrus' | 'sans-mot'): string {
+  const gagnant = role === 'intrus' ? 'le camp des intrus' : prenom;
+  return `Si c’est le bon mot, ${gagnant} gagne la partie.`;
 }

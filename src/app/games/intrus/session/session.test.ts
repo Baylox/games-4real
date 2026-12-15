@@ -29,7 +29,14 @@ import {
   validerDevinette,
   voirMot,
 } from './session';
-import { demarrer, distribuerTout, eliminerRole, enVote, idsDeRole } from './aides-test';
+import {
+  demarrer,
+  distribuerTout,
+  eliminerRole,
+  enVote,
+  idsDeRole,
+  raterLaDevinette,
+} from './aides-test';
 import type { SessionIntrus } from './types';
 
 const erreurSession =
@@ -41,7 +48,7 @@ const IDS_NOEL = ['noel:Sapin/Guirlande', 'noel:Bûche/Gâteau', 'noel:Renne/Tra
 
 function finCivils(): SessionIntrus {
   const alea = mulberry32(4);
-  return figer(continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea));
+  return figer(raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea));
 }
 
 describe('session de L’intrus', () => {
@@ -236,7 +243,7 @@ describe('session de L’intrus', () => {
         id: idIntrus,
         prenom: vote.partie.joueurs[idIntrus].prenom,
         role: 'intrus',
-        suite: 'fin',
+        suite: 'devinette',
       });
     });
 
@@ -274,7 +281,7 @@ describe('session de L’intrus', () => {
       assert.ok(!ordre.includes(idElimine));
     });
 
-    it('termine la partie quand le dernier intrus est éliminé', () => {
+    it('termine la partie quand le dernier intrus est éliminé et rate sa devinette', () => {
       const fin = finCivils();
       assert.deepEqual(fin.etape, { phase: 'fin' });
       assert.equal(fin.partie.vainqueur, 'civils');
@@ -300,6 +307,22 @@ describe('session de L’intrus', () => {
         id: idSansMot,
         prenom: revelation.partie.joueurs[idSansMot].prenom,
         motCivil: revelation.partie.paire.motCivil,
+        role: 'sans-mot',
+      });
+    });
+
+    it('passe aussi à la devinette quand un intrus est éliminé, même le dernier', () => {
+      const alea = mulberry32(13);
+      const revelation = eliminerRole(enVote({}, alea), 'intrus');
+      assert.equal(joueurRevele(revelation).suite, 'devinette');
+      const devinette = continuerApresRevelation(revelation, alea);
+      const idIntrus = idsDeRole(revelation, 'intrus')[0];
+      assert.deepEqual(devinette.etape, { phase: 'devinette', joueur: idIntrus });
+      assert.deepEqual(devinetteEnCours(devinette), {
+        id: idIntrus,
+        prenom: revelation.partie.joueurs[idIntrus].prenom,
+        motCivil: revelation.partie.paire.motCivil,
+        role: 'intrus',
       });
     });
 
@@ -330,6 +353,31 @@ describe('session de L’intrus', () => {
       const suivante = validerDevinette(session, false, mulberry32(1));
       assert.equal(suivante.etape.phase, 'indices');
       assert.equal(suivante.tour, session.tour + 1);
+    });
+
+    it('fait gagner les intrus si l’intrus éliminé a trouvé le mot des civils', () => {
+      const alea = mulberry32(15);
+      const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+      const fin = validerDevinette(devinette, true, mulberry32(1));
+      assert.deepEqual(fin.etape, { phase: 'fin' });
+      assert.equal(fin.partie.vainqueur, 'intrus');
+    });
+
+    it('fait gagner les civils si le dernier intrus éliminé s’est trompé', () => {
+      const alea = mulberry32(15);
+      const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+      const fin = validerDevinette(devinette, false, mulberry32(1));
+      assert.deepEqual(fin.etape, { phase: 'fin' });
+      assert.equal(fin.partie.vainqueur, 'civils');
+    });
+
+    it('lance un nouveau tour si l’intrus éliminé s’est trompé et qu’il en reste un autre', () => {
+      const alea = mulberry32(16);
+      const vote = enVote({ prenoms: prenoms(7), nombreIntrus: 2 }, alea);
+      const devinette = continuerApresRevelation(eliminerRole(vote, 'intrus'), alea);
+      const suivante = validerDevinette(devinette, false, mulberry32(1));
+      assert.equal(suivante.etape.phase, 'indices');
+      assert.equal(suivante.tour, devinette.tour + 1);
     });
 
     it('refuse de valider une devinette hors de cette phase', () => {
@@ -387,7 +435,7 @@ describe('session de L’intrus', () => {
       for (let partie = 2; partie <= 3; partie++) {
         session = rejouer(session, DONNEES, alea);
         assert.equal(session.pairesJouees.length, partie);
-        session = continuerApresRevelation(
+        session = raterLaDevinette(
           eliminerRole(passerAuVote(distribuerTout(session, alea)), 'intrus'),
           alea,
         );
@@ -479,8 +527,8 @@ describe('session de L’intrus', () => {
       const apresDindon = passerAuVote(
         continuerApresRevelation(eliminerRole(vote, 'dindon'), alea),
       );
-      const finElimine = continuerApresRevelation(eliminerRole(apresDindon, 'intrus'), alea);
-      const finEnJeu = continuerApresRevelation(eliminerRole(vote, 'intrus'), alea);
+      const finElimine = raterLaDevinette(eliminerRole(apresDindon, 'intrus'), alea);
+      const finEnJeu = raterLaDevinette(eliminerRole(vote, 'intrus'), alea);
       for (const [fin, attendu] of [
         [finElimine, 6],
         [finEnJeu, 0],
@@ -498,7 +546,7 @@ describe('session de L’intrus', () => {
 
     it('rejoue avec un dindon', () => {
       const alea = mulberry32(20);
-      const fin = continuerApresRevelation(eliminerRole(enVote(AVEC_DINDON, alea), 'intrus'), alea);
+      const fin = raterLaDevinette(eliminerRole(enVote(AVEC_DINDON, alea), 'intrus'), alea);
       const nouvelle = rejouer(fin, DONNEES, alea);
       assert.equal(nouvelle.configuration.dindon, true);
       assert.equal(idsDeRole(nouvelle, 'dindon').length, 1);

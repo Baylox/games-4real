@@ -17,6 +17,7 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  validerDevinette,
   voirMot,
 } from '../../session/session';
 import type { SessionIntrus } from '../../session/types';
@@ -463,6 +464,95 @@ describe('PartieIntrusComponent', () => {
     });
   });
 
+  describe('dernière chance de l’intrus', () => {
+    async function intrusElimine(): Promise<{ montage: Montage; prenom: string }> {
+      const vote = enVote(nouvelleSession());
+      const idIntrus = idDeRole(vote, 'intrus');
+      const montage = await monter(eliminer(vote, idIntrus));
+      return { montage, prenom: vote.partie.joueurs[idIntrus].prenom };
+    }
+
+    async function appuyer(montage: Montage, libelle: string): Promise<void> {
+      bouton(montage.racine, libelle).click();
+      await montage.fixture.whenStable();
+    }
+
+    it('annonce à l’intrus éliminé sa dernière chance au lieu de finir la partie', async () => {
+      const { montage, prenom } = await intrusElimine();
+
+      expect(element(montage.racine, 'titre-revelation').textContent?.trim()).toBe(
+        `${prenom} avait le mot de l’intrus`,
+      );
+      expect(montage.racine.textContent).toContain(
+        `Dernière chance pour ${prenom} : deviner le mot des civils.`,
+      );
+      await appuyer(montage, 'Passer à la devinette');
+      expect(montage.racine.querySelector('h1')?.textContent).toContain(
+        `La devinette de ${prenom}`,
+      );
+      expect(montage.racine.querySelector('[data-testid="mot-civils"]')).toBeNull();
+    });
+
+    async function ecrire(montage: Montage, reponse: string): Promise<void> {
+      const champ = element<HTMLInputElement>(montage.racine, 'saisie-devinette');
+      champ.value = reponse;
+      await declencher(montage, champ, 'input');
+    }
+
+    async function enDevinette(): Promise<{ montage: Montage; motCivil: string }> {
+      const { montage } = await intrusElimine();
+      await appuyer(montage, 'Passer à la devinette');
+      return { montage, motCivil: montage.store.session()?.partie.paire.motCivil ?? '' };
+    }
+
+    it('fait écrire le mot, en disant qu’il faut l’écrire sans faute et ce qui ne compte pas', async () => {
+      const { montage } = await enDevinette();
+
+      expect(element(montage.racine, 'enjeu-devinette').textContent?.trim()).toBe(
+        'Si c’est le bon mot, le camp des intrus gagne la partie.',
+      );
+      expect(element(montage.racine, 'consigne-devinette').textContent?.trim()).toBe(
+        'Écris le mot en entier et sans faute. Les majuscules et les espaces ne comptent pas.',
+      );
+      expect(bouton(montage.racine, 'Valider ma réponse').disabled).toBe(true);
+      await ecrire(montage, 'x');
+      expect(bouton(montage.racine, 'Valider ma réponse').disabled).toBe(false);
+    });
+
+    it('fait gagner les intrus quand le mot est bien écrit, majuscules et espaces mis à part', async () => {
+      const { montage, motCivil } = await enDevinette();
+      await ecrire(montage, `  ${motCivil.toUpperCase().split('').join(' ')} `);
+      await appuyer(montage, 'Valider ma réponse');
+
+      expect(element(montage.racine, 'verdict-devinette').textContent).toContain(
+        'C’est le bon mot',
+      );
+      expect(montage.store.session()?.etape.phase).toBe('devinette');
+      await appuyer(montage, 'Voir les résultats');
+      expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
+    });
+
+    it('fait gagner les civils quand le dernier intrus se trompe, sans montrer le mot des civils', async () => {
+      const { montage, motCivil } = await enDevinette();
+      await ecrire(montage, `${motCivil}s`);
+      await appuyer(montage, 'Valider ma réponse');
+
+      const verdict = element(montage.racine, 'verdict-devinette').textContent ?? '';
+      expect(verdict).toContain('Ce n’est pas le mot des civils');
+      expect(verdict).toContain(`${motCivil}s`);
+      expect(montage.racine.querySelector('[data-testid="saisie-devinette"]')).toBeNull();
+      await appuyer(montage, 'Continuer');
+      expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+    });
+
+    it('ne valide pas une réponse vide', async () => {
+      const { montage } = await enDevinette();
+      await ecrire(montage, '   ');
+
+      expect(bouton(montage.racine, 'Valider ma réponse').disabled).toBe(true);
+    });
+  });
+
   describe('vote', () => {
     it('ne propose que les joueurs encore en jeu et demande une confirmation', async () => {
       const premierVote = enVote(nouvelleSession());
@@ -494,7 +584,11 @@ describe('PartieIntrusComponent', () => {
     it('annonce le camp gagnant et l’intrus, puis donne les deux mots et les points de chacun', async () => {
       const vote = enVote(nouvelleSession());
       const idIntrus = idDeRole(vote, 'intrus');
-      const fin = continuerApresRevelation(eliminer(vote, idIntrus), alea(5));
+      const fin = validerDevinette(
+        continuerApresRevelation(eliminer(vote, idIntrus), alea(5)),
+        false,
+        alea(5),
+      );
       const montage = await monter(fin);
       const { racine } = montage;
 
@@ -522,7 +616,11 @@ describe('PartieIntrusComponent', () => {
       const tour2 = continuerApresRevelation(eliminer(vote, idDindon), alea(6));
       const secondVote = passerAuVote(tour2);
       const idIntrus = idDeRole(secondVote, 'intrus');
-      const fin = continuerApresRevelation(eliminer(secondVote, idIntrus), alea(7));
+      const fin = validerDevinette(
+        continuerApresRevelation(eliminer(secondVote, idIntrus), alea(7)),
+        false,
+        alea(7),
+      );
       const montage = await monter(fin);
       const { racine } = montage;
       const prenomDindon = fin.partie.joueurs[idDindon].prenom;

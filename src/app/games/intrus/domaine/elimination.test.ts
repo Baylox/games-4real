@@ -70,19 +70,21 @@ describe('eliminerJoueur', () => {
       assert.equal(suivante.vainqueur, null);
     });
 
-    it('fait gagner les civils quand le seul intrus est éliminé', () => {
+    it('met la partie en attente de devinette quand un intrus est éliminé, sans désigner de vainqueur', () => {
       const suivante = eliminerJoueur(construirePartie({ roles: CINQ }), 2);
-      assert.equal(suivante.statut, 'terminee');
-      assert.equal(suivante.vainqueur, 'civils');
+      assert.equal(suivante.statut, 'attente-devinette');
+      assert.equal(suivante.vainqueur, null);
+      assert.equal(suivante.joueurs[2].elimine, true);
+      assert.deepEqual(suivante.eliminations, [{ joueur: 2, role: 'intrus' }]);
     });
 
-    it('continue la partie tant qu’il reste un des deux intrus', () => {
+    it('donne sa dernière chance à chaque intrus éliminé, qu’il en reste un autre ou non', () => {
       const partie = construirePartie({ roles: ['intrus', 'civil', 'civil', 'intrus', 'civil', 'civil'] });
-      const suivante = eliminerJoueur(partie, 0);
-      assert.equal(suivante.statut, 'en-cours');
-      const finale = eliminerJoueur(suivante, 3);
-      assert.equal(finale.statut, 'terminee');
-      assert.equal(finale.vainqueur, 'civils');
+      const premiere = eliminerJoueur(partie, 0);
+      assert.equal(premiere.statut, 'attente-devinette');
+      const seconde = eliminerJoueur({ ...premiere, statut: 'en-cours' }, 3);
+      assert.equal(seconde.statut, 'attente-devinette');
+      assert.equal(seconde.vainqueur, null);
     });
 
     it('fait gagner les intrus quand il ne reste plus qu’un civil en jeu', () => {
@@ -110,12 +112,6 @@ describe('eliminerJoueur', () => {
       partie = eliminerJoueur(partie, 4);
       assert.equal(partie.statut, 'terminee');
       assert.equal(partie.vainqueur, 'intrus');
-    });
-
-    it('ne fait pas gagner les civils tant que le joueur sans mot est en jeu, même sans intrus restant', () => {
-      const suivante = eliminerJoueur(construirePartie({ roles: AVEC_SANS_MOT }), 2);
-      assert.equal(suivante.statut, 'en-cours');
-      assert.equal(suivante.vainqueur, null);
     });
 
     it('fait gagner le camp des intrus au dernier civil si le joueur sans mot est encore en jeu, même sans intrus restant', () => {
@@ -171,11 +167,11 @@ describe('eliminerJoueur', () => {
       assert.equal(finale.vainqueur, 'intrus');
     });
 
-    it('fait gagner les civils quand le seul intrus est éliminé, dindon en jeu ou non', () => {
+    it('donne aussi sa dernière chance à l’intrus éliminé, dindon en jeu ou non', () => {
       for (const elimines of [[], [1]]) {
         const suivante = eliminerJoueur(construirePartie({ roles: AVEC_DINDON, elimines }), 2);
-        assert.equal(suivante.statut, 'terminee');
-        assert.equal(suivante.vainqueur, 'civils');
+        assert.equal(suivante.statut, 'attente-devinette');
+        assert.equal(suivante.vainqueur, null);
       }
     });
   });
