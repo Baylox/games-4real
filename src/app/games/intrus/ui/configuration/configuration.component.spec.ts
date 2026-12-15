@@ -7,6 +7,7 @@ import {
 } from '../../../../core/preferences/affichage-mot';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { descriptionRoleEnOption } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
 
@@ -65,6 +66,11 @@ function champ(racine: HTMLElement, libelle: string): HTMLInputElement {
     throw new Error(`Champ « ${libelle} » introuvable`);
   }
   return trouve;
+}
+
+/** Rangée entière d'une option : son libellé et les explications affichées dessous. */
+function rangee(racine: HTMLElement, libelle: string): string {
+  return texte(champ(racine, libelle).closest('label') ?? racine);
 }
 
 function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
@@ -172,6 +178,94 @@ describe('ConfigurationComponent', () => {
       expect(champ(racine, '2 intrus').disabled).toBe(true);
       expect(texte(volet(racine, 'roles'))).toMatch(
         /Possible à partir de \d+ joueurs avec 2 intrus\./,
+      );
+    });
+  });
+
+  describe('explication des rôles en option', () => {
+    const ROLES = [
+      ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot')],
+      ['Ajouter un dindon', descriptionRoleEnOption('dindon')],
+    ] as const;
+
+    for (const [libelle, description] of ROLES) {
+      it(`décrit le rôle sous « ${libelle} » quand l’option est disponible`, async () => {
+        const { racine } = await monter();
+
+        expect(champ(racine, libelle).disabled).toBe(false);
+        expect(rangee(racine, libelle)).toContain(description);
+        expect(rangee(racine, libelle)).not.toContain('Possible à partir de');
+      });
+
+      it(`garde la description du rôle sous « ${libelle} » quand l’option est grisée`, async () => {
+        const { racine } = await monter(TROIS_JOUEURS);
+
+        expect(champ(racine, libelle).disabled).toBe(true);
+        expect(rangee(racine, libelle)).toContain(description);
+      });
+
+      it(`ajoute sous « ${libelle} » grisée, après la description, le nombre de joueurs qu’il faut`, async () => {
+        const { racine } = await monter(TROIS_JOUEURS);
+
+        const contenu = rangee(racine, libelle);
+        expect(contenu).toContain(description);
+        const condition = contenu.search(/Possible à partir de \d+ joueurs/);
+        expect(condition).toBeGreaterThan(contenu.indexOf(description));
+      });
+    }
+  });
+
+  describe('règles du jeu', () => {
+    const regles = (racine: HTMLElement): HTMLElement => element(racine, 'regles');
+
+    it('reste repliées à l’arrivée, sous le titre « Les règles du jeu »', async () => {
+      const { racine } = await monter();
+
+      expect(element<HTMLDetailsElement>(racine, 'regles').open).toBe(false);
+      expect(texte(regles(racine).querySelector('summary') ?? racine)).toBe('Les règles du jeu');
+    });
+
+    it('dit d’emblée que l’intrus ne sait pas qu’il est l’intrus', async () => {
+      const { racine } = await monter();
+
+      const principe = texte(element(racine, 'regles-principe'));
+      expect(principe).toContain('sauf l’intrus');
+      expect(principe).toContain('ne sait pas qu’il est l’intrus');
+    });
+
+    it('explique qui sont les civils avant de parler de leur victoire', async () => {
+      const { racine } = await monter();
+
+      const contenu = texte(regles(racine));
+      const definition = contenu.indexOf('sont les civils');
+      expect(definition).toBeGreaterThan(-1);
+      expect(contenu.indexOf('Les civils gagnent')).toBeGreaterThan(definition);
+    });
+
+    it('déroule la partie en quatre étapes, dans l’ordre du jeu', async () => {
+      const { racine } = await monter();
+
+      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
+      expect(etapes).toHaveLength(4);
+      expect(etapes[0]).toContain('lit son mot en secret');
+      expect(etapes[1]).toContain('un seul mot qui évoque le sien');
+      expect(etapes[2]).toContain('Vous votez');
+      expect(etapes[3]).toContain('Les civils gagnent');
+    });
+
+    it('présente à part les rôles en option, avec les mêmes mots que sous les options', async () => {
+      const { racine } = await monter();
+
+      const options = texte(element(racine, 'regles-options'));
+      expect(options).toContain(`Le joueur sans mot : ${descriptionRoleEnOption('sans-mot')}`);
+      expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
+    });
+
+    it('donne les points sur une ligne à part, dindon compris', async () => {
+      const { racine } = await monter();
+
+      expect(texte(element(racine, 'regles-points'))).toBe(
+        '2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne, 6 pour le dindon s’il se fait éliminer.',
       );
     });
   });

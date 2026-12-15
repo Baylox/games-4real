@@ -7,6 +7,7 @@ import {
   annoncesDeFin,
   annonceSansMot,
   consigneAffichage,
+  descriptionRoleEnOption,
   explicationIndisponible,
   libelleModeAffichage,
   libelleNombreIntrus,
@@ -228,5 +229,19 @@ describe('libellés de L’intrus', () => {
   it('résume le mode d’affichage du mot en deux ou trois mots', () => {
     assert.equal(resumeModeAffichage('maintenir'), 'Maintenir appuyé');
     assert.equal(resumeModeAffichage('toucher'), 'Toucher pour afficher');
+  });
+
+  it('décrit le joueur sans mot : ce qu’il reçoit et comment il gagne', () => {
+    assert.equal(
+      descriptionRoleEnOption('sans-mot'),
+      'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.',
+    );
+  });
+
+  it('décrit le dindon : ce qu’il sait et comment il marque', () => {
+    assert.equal(
+      descriptionRoleEnOption('dindon'),
+      'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.',
+    );
   });
 });
