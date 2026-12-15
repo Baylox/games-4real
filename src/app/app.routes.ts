@@ -5,12 +5,12 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Jeux de Noël',
+    title: 'Papillotes',
     loadComponent: () => import('./accueil/accueil.component').then((m) => m.AccueilComponent),
   },
   {
     path: 'joueurs',
-    title: 'Joueurs – Jeux de Noël',
+    title: 'Joueurs – Papillotes',
     loadComponent: () => import('./joueurs/joueurs.component').then((m) => m.JoueursComponent),
   },
   ...JEUX_DISPONIBLES.map((jeu) => ({ path: jeu.id, loadChildren: jeu.routes })),

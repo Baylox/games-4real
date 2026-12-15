@@ -21,7 +21,7 @@ async function ouvrirLIntrus(page: Page): Promise<void> {
 async function lancerUnePartie(page: Page): Promise<void> {
   await ouvrirLIntrus(page);
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Jeux de Noël');
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
 }
 
 async function prenomQuiTientLeTelephone(page: Page): Promise<string> {

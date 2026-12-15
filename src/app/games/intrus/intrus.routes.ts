@@ -9,10 +9,10 @@ export const ROUTES_INTRUS: Routes = [
     path: '',
     providers: [SessionIntrusStore],
     children: [
-      { path: '', title: 'L’intrus – Jeux de Noël', component: ConfigurationComponent },
+      { path: '', title: 'L’intrus – Papillotes', component: ConfigurationComponent },
       {
         path: 'partie',
-        title: 'Partie de L’intrus – Jeux de Noël',
+        title: 'Partie de L’intrus – Papillotes',
         canActivate: [partieEnCoursGuard],
         component: PartieIntrusComponent,
       },
