@@ -8,7 +8,8 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_COMPLICE } from '../../session/cles';
-import { QUESTIONS_COMPLICE } from '../../session/donnees';
+import { FAMILLES_COMPLICE, QUESTIONS_COMPLICE } from '../../session/donnees';
+import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { demarrerSession } from '../../session/session';
 import type { SessionComplice } from '../../session/types';
 import { estSessionComplice } from '../../session/validation';
@@ -29,17 +30,22 @@ interface Appareil {
   readonly session?: SessionComplice;
   readonly saitSonner?: boolean;
   readonly saitVibrer?: boolean;
+  /** Familles de questions déjà cochées sur l'appareil ; toutes si absent. */
+  readonly familles?: readonly string[];
 }
 
 async function monter(
   prenoms: readonly string[] = QUATRE_JOUEURS,
-  { enPause = [], session, saitSonner = true, saitVibrer = true }: Appareil = {},
+  { enPause = [], session, saitSonner = true, saitVibrer = true, familles }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
   if (session !== undefined) {
     stockage.ecrire(CLE_SESSION_COMPLICE, session);
+  }
+  if (familles !== undefined) {
+    enregistrerFamillesCochees(stockage, familles);
   }
   TestBed.configureTestingModule({
     providers: [
@@ -192,7 +198,11 @@ describe('ConfigurationCompliceComponent', () => {
       await montage.fixture.whenStable();
 
       const session = sessionEnregistree(montage.stockage);
-      expect(session?.configuration).toEqual({ prenoms: QUATRE_JOUEURS, manches: 3 });
+      expect(session?.configuration).toEqual({
+        prenoms: QUATRE_JOUEURS,
+        manches: 3,
+        familles: FAMILLES_COMPLICE.map((famille) => famille.id),
+      });
       expect(session?.etape).toEqual({ phase: 'roles', joueur: 0, vu: false });
       expect(naviguer).toHaveBeenCalledWith(['/le-complice/partie']);
     });
@@ -215,6 +225,131 @@ describe('ConfigurationCompliceComponent', () => {
       const { racine } = await monter();
 
       expect(absent(racine, 'partie-en-cours')).toBe(true);
+    });
+  });
+
+  describe('familles de questions', () => {
+    const TOUTES = FAMILLES_COMPLICE.map((famille) => famille.id);
+    const PETITES = (
+      FAMILLES_COMPLICE.find((famille) => famille.id === 'pour-les-petits')?.questions ?? []
+    ).map((question) => question.question);
+
+    async function ouvrirLeVolet(montage: Montage): Promise<HTMLDetailsElement> {
+      const volet = element<HTMLDetailsElement>(montage.racine, 'volet-questions');
+      volet.open = true;
+      await montage.fixture.whenStable();
+      return volet;
+    }
+
+    async function basculer(montage: Montage, nom: string): Promise<void> {
+      champ(montage.racine, nom).click();
+      await montage.fixture.whenStable();
+    }
+
+    function boutonTout(racine: HTMLElement): HTMLButtonElement {
+      const trouve = element(racine, 'volet-questions').querySelector<HTMLButtonElement>(
+        '[data-testid="tout-cocher"]',
+      );
+      if (trouve === null) {
+        throw new Error('Bouton « Tout cocher » introuvable');
+      }
+      return trouve;
+    }
+
+    it('range les familles dans un volet replié qui résume le choix', async () => {
+      const { racine } = await monter();
+      const volet = element<HTMLDetailsElement>(racine, 'volet-questions');
+
+      expect(volet.open).toBe(false);
+      expect(propre(volet.querySelector('summary')?.textContent)).toBe(
+        'Les questions Toutes les familles',
+      );
+    });
+
+    it('propose « Pour tout le monde » et « Pour les petits », cochées par défaut', async () => {
+      const montage = await monter();
+      await ouvrirLeVolet(montage);
+
+      expect(FAMILLES_COMPLICE.map((famille) => famille.nom)).toEqual([
+        'Pour tout le monde',
+        'Pour les petits',
+      ]);
+      for (const famille of FAMILLES_COMPLICE) {
+        expect(champ(montage.racine, famille.nom).checked, famille.nom).toBe(true);
+      }
+      expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout décocher');
+    });
+
+    it('résume et mémorise le choix quand on décoche une famille', async () => {
+      const montage = await monter();
+      await ouvrirLeVolet(montage);
+
+      await basculer(montage, 'Pour tout le monde');
+
+      expect(propre(element(montage.racine, 'resume-questions').textContent)).toBe(
+        'Pour les petits',
+      );
+      expect(lireFamillesCochees(montage.stockage)).toEqual(['pour-les-petits']);
+      expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout cocher');
+    });
+
+    it('relit le choix mémorisé sur l’appareil', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { familles: ['pour-les-petits'] });
+      await ouvrirLeVolet(montage);
+
+      expect(propre(element(montage.racine, 'resume-questions').textContent)).toBe(
+        'Pour les petits',
+      );
+      expect(champ(montage.racine, 'Pour les petits').checked).toBe(true);
+      expect(champ(montage.racine, 'Pour tout le monde').checked).toBe(false);
+    });
+
+    it('décoche tout puis recoche tout', async () => {
+      const montage = await monter();
+      await ouvrirLeVolet(montage);
+
+      boutonTout(montage.racine).click();
+      await montage.fixture.whenStable();
+      expect(FAMILLES_COMPLICE.every((f) => !champ(montage.racine, f.nom).checked)).toBe(true);
+      expect(lireFamillesCochees(montage.stockage)).toEqual([]);
+
+      boutonTout(montage.racine).click();
+      await montage.fixture.whenStable();
+      expect(FAMILLES_COMPLICE.every((f) => champ(montage.racine, f.nom).checked)).toBe(true);
+      expect(lireFamillesCochees(montage.stockage)).toEqual(TOUTES);
+    });
+
+    it('ne lance pas la partie sans aucune famille cochée, et dit pourquoi', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { familles: [] });
+
+      const resume = element(montage.racine, 'resume-questions');
+      expect(propre(resume.textContent)).toBe('Aucune famille');
+      expect(resume.getAttribute('data-etat')).toBe('erreur');
+      expect(propre(montage.racine.querySelector('[role="alert"]')?.textContent)).toBe(
+        'Coche au moins une famille de questions pour lancer la partie.',
+      );
+      expect(boutonLancer(montage.racine)?.disabled).toBe(true);
+
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+      expect(sessionEnregistree(montage.stockage)).toBeNull();
+    });
+
+    it('lance la partie avec la seule famille « Pour les petits » et tire ses questions', async () => {
+      const montage = await monter();
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await ouvrirLeVolet(montage);
+      await basculer(montage, 'Pour tout le monde');
+
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session?.configuration.familles).toEqual(['pour-les-petits']);
+      expect(session?.questions).toHaveLength(5);
+      for (const posee of session?.questions ?? []) {
+        expect(PETITES).toContain(posee.question);
+      }
     });
   });
 

@@ -35,6 +35,7 @@ export function reglesDuJeu(): readonly string[] {
     `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), en ${enumerer(MANCHES_POSSIBLES)} manches. Un seul complice par manche, tiré au hasard à chaque manche.`,
     'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
     `Les ${QUESTIONS_PAR_MANCHE} questions sont les mêmes pour toute la table dans une manche. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.`,
+    'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
     'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
     `Points : ${bareme('le')}`,
     'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
@@ -87,7 +88,21 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Cette réponse n’est pas l’un des trois choix.';
     case 'SUSPECT_INVALIDE':
       return 'Désigne un autre joueur que toi.';
+    case 'AUCUNE_FAMILLE':
+      return 'Coche au moins une famille de questions pour lancer la partie.';
   }
+}
+
+/** Le résumé du volet des familles : le nom de la seule cochée, ou leur nombre. */
+export function resumeFamilles(nomsCoches: readonly string[], total: number): string {
+  const [premiere] = nomsCoches;
+  if (premiere === undefined) {
+    return 'Aucune famille';
+  }
+  if (nomsCoches.length >= total) {
+    return 'Toutes les familles';
+  }
+  return nomsCoches.length === 1 ? premiere : `${nomsCoches.length} familles`;
 }
 
 export function descriptionSons(): string {

@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
+import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
@@ -13,6 +14,8 @@ import {
 } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
+import { FAMILLES_COMPLICE } from '../../session/donnees';
+import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import {
   descriptionSons,
   descriptionVibrations,
@@ -20,6 +23,7 @@ import {
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
+  resumeFamilles,
 } from '../libelles';
 import { SessionCompliceStore } from '../session-complice.store';
 
@@ -56,9 +60,28 @@ export class ConfigurationCompliceComponent {
 
   protected readonly assezDeJoueurs = computed(() => this.presents().length >= JOUEURS_MINIMUM);
 
+  private readonly stockage = inject(StockageService);
+  protected readonly familles = FAMILLES_COMPLICE;
+  /** Cochées dans l'ordre des familles, et mémorisées sur l'appareil à chaque changement. */
+  protected readonly famillesCochees = signal<readonly string[]>(
+    lireFamillesCochees(this.stockage),
+  );
+  protected readonly toutesCochees = computed(
+    () => this.famillesCochees().length === FAMILLES_COMPLICE.length,
+  );
+  protected readonly aucuneFamille = computed(() => this.famillesCochees().length === 0);
+  protected readonly resumeFamilles = computed(() => {
+    const cochees = this.famillesCochees();
+    return resumeFamilles(
+      FAMILLES_COMPLICE.filter((famille) => cochees.includes(famille.id)).map((f) => f.nom),
+      FAMILLES_COMPLICE.length,
+    );
+  });
+
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
     manches: this.manches(),
+    familles: this.famillesCochees(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {
@@ -78,6 +101,30 @@ export class ConfigurationCompliceComponent {
 
   protected estCochee(evenement: Event): boolean {
     return (evenement.target as HTMLInputElement).checked;
+  }
+
+  protected estFamilleCochee(idFamille: string): boolean {
+    return this.famillesCochees().includes(idFamille);
+  }
+
+  protected basculerFamille(idFamille: string): void {
+    const cochees = this.famillesCochees();
+    this.choisirFamilles(
+      FAMILLES_COMPLICE.map((famille) => famille.id).filter((id) =>
+        id === idFamille ? !cochees.includes(id) : cochees.includes(id),
+      ),
+    );
+  }
+
+  protected basculerToutes(): void {
+    this.choisirFamilles(
+      this.toutesCochees() ? [] : FAMILLES_COMPLICE.map((famille) => famille.id),
+    );
+  }
+
+  private choisirFamilles(cochees: readonly string[]): void {
+    this.famillesCochees.set(cochees);
+    enregistrerFamillesCochees(this.stockage, cochees);
   }
 
   protected lancer(): void {

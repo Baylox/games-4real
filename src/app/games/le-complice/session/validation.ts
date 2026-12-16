@@ -110,6 +110,10 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   if (!estObjet(valeur) || !estListeDeTextes(valeur['prenoms'])) {
     return false;
   }
+  // Les sessions enregistrées avant les familles de questions n'ont pas ce champ.
+  if (valeur['familles'] !== undefined && !estListeDeTextes(valeur['familles'])) {
+    return false;
+  }
   try {
     validerConfiguration(valeur as unknown as Configuration);
     return true;

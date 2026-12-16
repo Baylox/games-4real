@@ -7,7 +7,10 @@ interface Question {
   readonly reponse: string;
 }
 
-const QUESTIONS: readonly Question[] = donnees.questions;
+const QUESTIONS: readonly Question[] = donnees.familles.flatMap((famille) => famille.questions);
+
+const QUESTIONS_POUR_LES_PETITS: readonly Question[] =
+  donnees.familles.find((famille) => famille.id === 'pour-les-petits')?.questions ?? [];
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David'];
 
@@ -101,6 +104,7 @@ async function repondreAuQuiz(
   complice: string,
   justes: (prenom: string) => number,
   verifier: Verification = rienAVerifier,
+  parmi: readonly Question[] = QUESTIONS,
 ): Promise<Map<string, number>> {
   const scores = new Map<string, number>();
   let serie: string[] | null = null;
@@ -115,7 +119,7 @@ async function repondreAuQuiz(
       await expect(page.getByTestId('numero-question')).toHaveText(`Question ${rang + 1} sur 5`);
       await expect(page.getByTestId('joueur-quiz')).toHaveText(prenom);
       const enonce = (await page.getByTestId('question').textContent())?.trim() ?? '';
-      const question = QUESTIONS.find((candidate) => candidate.question === enonce);
+      const question = parmi.find((candidate) => candidate.question === enonce);
       expect(question, enonce).toBeDefined();
       if (question === undefined) {
         return scores;
@@ -213,11 +217,12 @@ async function jouerUneManche(
   prenoms: readonly string[],
   demasque: boolean,
   verifier: Verification = rienAVerifier,
+  parmi: readonly Question[] = QUESTIONS,
 ): Promise<Manche> {
   const complice = await faireLireLesRoles(page, prenoms, verifier);
   const justes = (prenom: string): number =>
     prenom === complice ? 5 : [3, 2, 4, 5][prenoms.indexOf(prenom)];
-  const scores = await repondreAuQuiz(page, prenoms, complice, justes, verifier);
+  const scores = await repondreAuQuiz(page, prenoms, complice, justes, verifier, parmi);
   await verifierLesScores(page, scores);
   await verifier('scores');
   await toucher(page, 'Passer au vote');
@@ -308,6 +313,36 @@ test('partie complète de 3 manches à 4 joueurs : complice démasqué, puis pas
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
   await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
   expect(await lignesDuClassement(page)).toEqual(classement);
+});
+
+test('avec la seule famille « Pour les petits », la manche ne pose que ses questions', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLeComplice(page);
+  await expect(page.getByTestId('regles')).toContainText(
+    'Les questions sont tirées au sort dans les familles cochées',
+  );
+
+  const volet = page.getByTestId('volet-questions');
+  await expect(page.getByTestId('resume-questions')).toHaveText('Toutes les familles');
+  await volet.locator('summary').click();
+  await volet.getByRole('button', { name: 'Tout décocher' }).click();
+  await expect(page.getByTestId('resume-questions')).toHaveText('Aucune famille');
+  await expect(page.getByRole('alert')).toHaveText(
+    'Coche au moins une famille de questions pour lancer la partie.',
+  );
+  await expect(page.getByRole('button', { name: 'Lancer la partie' })).toBeDisabled();
+  await volet.getByLabel('Pour les petits').check();
+  await expect(page.getByTestId('resume-questions')).toHaveText('Pour les petits');
+
+  // Le choix est gardé sur l'appareil.
+  await page.reload();
+  await expect(page.getByTestId('resume-questions')).toHaveText('Pour les petits');
+
+  await lancerUnePartie(page, 3);
+  await jouerUneManche(page, PRENOMS, true, rienAVerifier, QUESTIONS_POUR_LES_PETITS);
 });
 
 test('la partie reprend à la même question après un rechargement, et depuis l’accueil', async ({

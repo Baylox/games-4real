@@ -35,6 +35,7 @@ import {
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
+  resumeFamilles,
   texteRevelation,
   texteRole,
   titreConfirmationVote,
@@ -53,6 +54,7 @@ describe('règles du Complice', () => {
       'De 4 à 10 joueurs présents (les joueurs en pause ne jouent pas), en 3 ou 5 manches. Un seul complice par manche, tiré au hasard à chaque manche.',
       'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
       'Les 5 questions sont les mêmes pour toute la table dans une manche. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.',
+      'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
       'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
       'Points : 1 point par bonne réponse ; 2 points de plus pour chaque joueur qui a désigné le complice ; 3 points de plus pour le complice si moins de la moitié des autres l’ont désigné.',
       'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
@@ -76,6 +78,14 @@ describe('règles du Complice', () => {
     assert.ok(texte.includes('1 point par bonne réponse'));
     assert.ok(texte.includes('2 points de plus pour chaque joueur qui a désigné le complice'));
     assert.ok(texte.includes('3 points de plus pour le complice si moins de la moitié'));
+  });
+
+  it('dit que les questions viennent des familles cochées, et parle de la famille pour les petits', () => {
+    const regle = regles.find((candidate) => candidate.includes('familles cochées'));
+    assert.ok(regle !== undefined);
+    assert.ok(regle.includes('ne reviennent pas tant qu’il en reste d’autres'));
+    assert.ok(regle.includes('«\u00a0Pour les petits\u00a0»'));
+    assert.ok(regle.includes('dès 6 ans'));
   });
 
   it('respecte la typographie française', () => {
@@ -118,6 +128,7 @@ describe('configuration', () => {
       PAS_ASSEZ_DE_QUESTIONS: 'Il n’y a pas assez de questions pour jouer.',
       CHOIX_INVALIDE: 'Cette réponse n’est pas l’un des trois choix.',
       SUSPECT_INVALIDE: 'Désigne un autre joueur que toi.',
+      AUCUNE_FAMILLE: 'Coche au moins une famille de questions pour lancer la partie.',
     };
     for (const [code, message] of Object.entries(attendus)) {
       assert.equal(messageConfiguration(code as CodeErreur), message, code);
@@ -126,6 +137,17 @@ describe('configuration', () => {
       messageJoueursManquants(),
       'Il faut au moins 4 joueurs pour jouer au Complice. Ajoute ceux qui manquent.',
     );
+  });
+
+  it('résume les familles de questions cochées', () => {
+    assert.equal(
+      resumeFamilles(['Pour tout le monde', 'Pour les petits'], 2),
+      'Toutes les familles',
+    );
+    assert.equal(resumeFamilles(['Pour les petits'], 2), 'Pour les petits');
+    assert.equal(resumeFamilles(['Pour tout le monde'], 2), 'Pour tout le monde');
+    assert.equal(resumeFamilles(['Pour tout le monde', 'Histoire'], 3), '2 familles');
+    assert.equal(resumeFamilles([], 2), 'Aucune famille');
   });
 
   it('propose 3 manches par défaut', () => {

@@ -67,6 +67,23 @@ describe('configuration du Complice', () => {
     );
   });
 
+  it('accepte une configuration sans familles, comme celles enregistrées avant leur arrivée', () => {
+    assert.doesNotThrow(() => validerConfiguration(configuration()));
+  });
+
+  it('accepte une ou plusieurs familles de questions cochées', () => {
+    for (const familles of [['pour-les-petits'], ['pour-tout-le-monde', 'pour-les-petits']]) {
+      assert.doesNotThrow(() => validerConfiguration(configuration({ familles })));
+    }
+  });
+
+  it('refuse de lancer la partie sans aucune famille de questions cochée', () => {
+    assert.throws(
+      () => validerConfiguration(configuration({ familles: [] })),
+      erreurDeCode('AUCUNE_FAMILLE'),
+    );
+  });
+
   it('refuse un nombre de manches qui n’est pas proposé', () => {
     assert.throws(
       () => validerConfiguration(configuration({ manches: 4 as never })),

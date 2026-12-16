@@ -6,6 +6,8 @@ export interface Configuration {
   /** Les joueurs présents, dans l'ordre de la tablée : le téléphone fait le tour dans cet ordre. */
   readonly prenoms: readonly string[];
   readonly manches: NombreDeManches;
+  /** Les familles de questions cochées. Absent des sessions enregistrées avant les familles : toutes. */
+  readonly familles?: readonly string[];
 }
 
 /** Une question du fichier de données : trois choix, dont la bonne réponse. */
@@ -40,4 +42,5 @@ export type CodeErreur =
   | 'NOMBRE_DE_MANCHES_INVALIDE'
   | 'PAS_ASSEZ_DE_QUESTIONS'
   | 'CHOIX_INVALIDE'
-  | 'SUSPECT_INVALIDE';
+  | 'SUSPECT_INVALIDE'
+  | 'AUCUNE_FAMILLE';

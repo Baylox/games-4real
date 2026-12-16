@@ -169,4 +169,28 @@ describe('estSessionComplice', () => {
   it('refuse une fin de partie avant la dernière manche', () => {
     assert.equal(estSessionComplice({ ...copie(REVELATION), etape: { phase: 'fin' } }), false);
   });
+
+  it('reprend une session enregistrée avant les familles de questions', () => {
+    const ancienne = copie(PASSAGE);
+    assert.equal('familles' in (ancienne['configuration'] as object), false);
+    assert.equal(estSessionComplice(ancienne), true);
+  });
+
+  it('accepte une session qui retient ses familles de questions', () => {
+    const session = demarrer({ prenoms: prenoms(4), manches: 3, familles: ['pour-les-petits'] });
+    assert.equal(estSessionComplice(copie(session)), true);
+  });
+
+  it('refuse des familles abîmées ou vides', () => {
+    for (const familles of [null, 'pour-les-petits', [3], []]) {
+      assert.equal(
+        estSessionComplice({
+          ...copie(PASSAGE),
+          configuration: { prenoms: prenoms(4), manches: 3, familles },
+        }),
+        false,
+        JSON.stringify(familles),
+      );
+    }
+  });
 });

@@ -7,7 +7,7 @@ import { StockageService } from '../../../core/stockage/stockage.service';
 import { toucherTropRapproche } from '../domaine/toucher';
 import type { Configuration } from '../domaine/types';
 import { CLE_QUESTIONS_POSEES_COMPLICE, CLE_SESSION_COMPLICE } from '../session/cles';
-import { QUESTIONS_COMPLICE } from '../session/donnees';
+import { questionsAJouer } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
 import { partieAReprendre } from '../session/reprise';
 import {
@@ -65,7 +65,7 @@ export class SessionCompliceStore {
       estListeDeTextes,
     );
     this.enregistrer(
-      demarrerSession(configuration, QUESTIONS_COMPLICE, questionsPosees, this.alea),
+      demarrerSession(configuration, questionsAJouer(configuration), questionsPosees, this.alea),
     );
   }
 
@@ -94,11 +94,15 @@ export class SessionCompliceStore {
   }
 
   mancheSuivante(): void {
-    this.appliquerDuPouce((session) => mancheSuivante(session, QUESTIONS_COMPLICE, this.alea));
+    this.appliquerDuPouce((session) =>
+      mancheSuivante(session, questionsAJouer(session.configuration), this.alea),
+    );
   }
 
   rejouer(): void {
-    this.appliquerDuPouce((session) => rejouer(session, QUESTIONS_COMPLICE, this.alea));
+    this.appliquerDuPouce((session) =>
+      rejouer(session, questionsAJouer(session.configuration), this.alea),
+    );
   }
 
   quitter(): void {

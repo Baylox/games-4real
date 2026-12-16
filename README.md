@@ -111,7 +111,7 @@ src/app/
       ui/               écrans Angular et SessionBombeStore
     le-complice/
       domaine/          tirage du complice et des questions, points, anti double toucher : TypeScript pur
-      data/             questions à trois choix (questions.json)
+      data/             questions à trois choix, rangées par famille (questions.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionCompliceStore
     la-guirlande/
@@ -210,8 +210,9 @@ et sans navigateur :
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
   texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Le complice (`e2e/le-complice.spec.ts`) : une partie complète de
   3 manches à 4 joueurs, où le complice est démasqué puis passe inaperçu, en lisant les rôles et en
-  retrouvant les bonnes réponses dans `questions.json` ; la reprise à la même question après un
-  rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
+  retrouvant les bonnes réponses dans `questions.json` ; une manche avec la seule famille « Pour les
+  petits » (choix gardé après rechargement, lancement bloqué sans famille) ; la reprise à la même
+  question après un rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
   affichages, chaque écran ouvert en haut de page, sans mot coupé ni débordement, le bouton de
   lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
   en grandes cibles espacées. Pour La guirlande (`e2e/la-guirlande.spec.ts`) : une partie complète de 3
@@ -271,19 +272,34 @@ familles se reprend avec tous les thèmes.
 
 ## Ajouter ou modifier des questions du Complice
 
-Les questions sont dans `src/app/games/le-complice/data/questions.json`, en une seule liste :
+Les questions sont dans `src/app/games/le-complice/data/questions.json`, rangées par famille :
 
 ```json
-{ "question": "Combien de pattes a une araignée ?", "choix": ["6", "8", "10"], "reponse": "8" }
+{
+  "id": "pour-tout-le-monde",
+  "nom": "Pour tout le monde",
+  "questions": [
+    { "question": "Combien de pattes a une araignée ?", "choix": ["6", "8", "10"], "reponse": "8" }
+  ]
+}
 ```
 
-Une question convient à tous les âges et porte sur un fait indiscutable et intemporel : pas
-d'actualité, de chiffre approximatif, de record qui change, ni de « le plus » discutable. Dans le
-doute, on l'écarte. Le test `questions.test.ts` vérifie le fichier (au moins 150 questions, trois
-choix différents dont la bonne réponse, aucun doublon, 90 caractères au plus par question et 28 par
-choix, aucun mot de plus de 14 lettres, typographie française avec une espace insécable avant « ? ») : lancez `npm run test:domaine` après
-chaque modification. Une question n'est pas reposée tant qu'il en reste de nouvelles, et l'ordre des
-choix est tiré à chaque manche.
+Deux familles : « Pour tout le monde » et « Pour les petits », des questions faciles dès 6 ans
+(animaux, couleurs, formes, contes, Noël, corps, nombres jusqu'à 20). Une question porte sur un
+fait indiscutable et intemporel : pas d'actualité, de chiffre approximatif, de record qui change,
+ni de « le plus » discutable. Dans le doute, on l'écarte. Le test `questions.test.ts` vérifie le
+fichier (familles connues, dans l'ordre de l'écran, au moins 150 questions pour tout le monde et 60
+pour les petits, trois choix différents dont la bonne réponse, aucun doublon même d'une famille à
+l'autre, 90 caractères au plus par question et 28 par choix, aucun mot de plus de 14 lettres,
+typographie française avec une espace insécable avant « ? ») : lancez `npm run test:domaine` après
+chaque modification. Une nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
+
+Dans la configuration du Complice, le volet « Les questions » propose les familles à cocher, toutes
+cochées par défaut. Le choix est gardé sur l'appareil (clé `le-complice:familles-ecartees`, qui
+retient les familles décochées : une famille ajoutée plus tard arrive cochée). Sans famille cochée,
+la partie ne se lance pas. Les questions d'une manche sont tirées dans les familles cochées ; une
+question n'est pas reposée tant qu'il en reste de nouvelles, et l'ordre des choix est tiré à chaque
+manche. Une partie enregistrée avant les familles se reprend avec toutes les questions.
 
 ## Ajouter ou modifier des mots
 
