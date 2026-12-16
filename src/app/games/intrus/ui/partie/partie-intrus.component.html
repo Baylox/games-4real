@@ -28,7 +28,12 @@
       (voter)="store.passerAuVote()"
     />
   } @else if (vue.phase === 'vote') {
-    <app-vote [tour]="vue.tour" [joueurs]="vue.joueurs" (eliminer)="store.eliminer($event)" />
+    <app-vote
+      [tour]="vue.tour"
+      [joueurs]="vue.joueurs"
+      [finDiscussion]="vue.finDiscussion"
+      (eliminer)="store.eliminer($event)"
+    />
   } @else if (vue.phase === 'revelation') {
     <app-revelation [joueur]="vue.joueur" (continuer)="store.continuer()" />
   } @else if (vue.phase === 'devinette') {

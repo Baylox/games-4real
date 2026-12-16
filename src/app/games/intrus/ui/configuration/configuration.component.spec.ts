@@ -7,7 +7,11 @@ import {
 } from '../../../../core/preferences/affichage-mot';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
-import { descriptionContrainteDuTour, descriptionRoleEnOption } from '../libelles';
+import {
+  descriptionContrainteDuTour,
+  descriptionMinuteurDeDiscussion,
+  descriptionRoleEnOption,
+} from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
 
@@ -288,12 +292,24 @@ describe('ConfigurationComponent', () => {
       expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
     });
 
+    const variantes = (racine: HTMLElement): string[] =>
+      Array.from(element(racine, 'regles-variantes').querySelectorAll('li')).map(texte);
+
     it('présente la contrainte du tour parmi les variantes, avec les mêmes mots que sous l’option', async () => {
       const { racine } = await monter();
 
-      expect(texte(element(racine, 'regles-variantes'))).toBe(
+      expect(variantes(racine)).toContain(
         `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
       );
+    });
+
+    it('présente le minuteur de discussion parmi les variantes, avec les mêmes mots que sous l’option', async () => {
+      const { racine } = await monter();
+
+      expect(variantes(racine)).toEqual([
+        `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
+        `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replace('\u00a0', ' ')}`,
+      ]);
     });
 
     it('donne les points sur une ligne à part, dindon compris', async () => {
@@ -346,6 +362,90 @@ describe('ConfigurationComponent', () => {
       expect(TestBed.inject(SessionIntrusStore).session()?.configuration.contrainteDuTour).toBe(
         true,
       );
+    });
+  });
+
+  describe('minuteur de discussion', () => {
+    const reglage = (racine: HTMLElement): HTMLFieldSetElement =>
+      element<HTMLFieldSetElement>(racine, 'reglage-minuteur');
+
+    const minuteurLance = (): unknown =>
+      TestBed.inject(SessionIntrusStore).session()?.configuration.minuteurDiscussion;
+
+    it('se règle dans le volet des variantes, sous son nom et avec son explication', async () => {
+      const { racine } = await monter();
+
+      expect(volet(racine, 'variantes').contains(reglage(racine))).toBe(true);
+      expect(texte(reglage(racine).querySelector('legend') ?? racine)).toBe(
+        'Minuteur de discussion',
+      );
+      expect(texte(reglage(racine))).toContain(
+        descriptionMinuteurDeDiscussion().replace('\u00a0', ' '),
+      );
+    });
+
+    it('propose de jouer sans minuteur, ou avec 1, 2 ou 3 minutes', async () => {
+      const { racine } = await monter();
+
+      expect(Array.from(reglage(racine).querySelectorAll('label')).map(texte)).toEqual([
+        'Aucun',
+        '1 min',
+        '2 min',
+        '3 min',
+      ]);
+    });
+
+    it('est désactivé par défaut', async () => {
+      const { racine } = await monter();
+
+      expect(champ(racine, 'Aucun').checked).toBe(true);
+      expect(champ(racine, '2 min').checked).toBe(false);
+      expect(texte(resume(racine, 'variantes'))).toBe('Aucune');
+    });
+
+    it('résume la durée choisie, à côté de la contrainte du tour', async () => {
+      const montage = await monter();
+      volet(montage.racine, 'variantes').open = true;
+
+      await basculer(montage, '2 min');
+      expect(champ(montage.racine, '2 min').checked).toBe(true);
+      expect(champ(montage.racine, 'Aucun').checked).toBe(false);
+      expect(texte(resume(montage.racine, 'variantes'))).toBe('Minuteur de 2 min');
+
+      await basculer(montage, 'Jouer avec la contrainte du tour');
+      expect(texte(resume(montage.racine, 'variantes'))).toBe(
+        'Contrainte du tour · minuteur de 2 min',
+      );
+    });
+
+    it('lance la partie sans minuteur par défaut', async () => {
+      const montage = await monter();
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(TestBed.inject(SessionIntrusStore).session()).not.toBeNull();
+      expect(minuteurLance()).toBeUndefined();
+    });
+
+    it('lance la partie avec la durée choisie', async () => {
+      const montage = await monter();
+      volet(montage.racine, 'variantes').open = true;
+      await basculer(montage, '3 min');
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(minuteurLance()).toBe(3);
+    });
+
+    it('revient à une partie sans minuteur quand on le désactive', async () => {
+      const montage = await monter();
+      volet(montage.racine, 'variantes').open = true;
+      await basculer(montage, '1 min');
+      await basculer(montage, 'Aucun');
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(minuteurLance()).toBeUndefined();
     });
   });
 

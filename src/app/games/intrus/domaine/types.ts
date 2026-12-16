@@ -1,3 +1,5 @@
+import type { DureeMinuteur } from './minuteur';
+
 export type Paire = readonly [string, string];
 
 export interface Categorie {
@@ -21,6 +23,8 @@ export interface Configuration {
   readonly dindon?: boolean;
   /** Variante : une contrainte tirée à chaque tour d'indices. Absent des anciennes sessions : vaut `false`. */
   readonly contrainteDuTour?: boolean;
+  /** Variante : minutes de discussion avant chaque vote. Absent : pas de minuteur, comme dans les anciennes sessions. */
+  readonly minuteurDiscussion?: DureeMinuteur;
   readonly categories: readonly string[];
 }
 
@@ -65,6 +69,9 @@ export interface PointsJoueur {
 }
 
 export type Alea = () => number;
+
+/** Heure courante en millisecondes depuis l'époque, injectée comme le hasard. */
+export type Horloge = () => number;
 
 export type CodeErreur =
   | 'NOMBRE_JOUEURS_INVALIDE'

@@ -265,6 +265,50 @@ test('partie avec la contrainte du tour, qui change à chaque tour', async ({ pa
   await expect(consigne).not.toHaveText(premiere);
 });
 
+test('partie avec le minuteur de discussion, qui reprend après un rechargement', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await ouvrirVolet(page, 'Les variantes');
+  await page.getByLabel('2 min').check();
+  await expect(page.getByTestId('resume-variantes')).toHaveText('Minuteur de 2 min');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+  const { civils } = trouverLIntrus(await distribuerLesMots(page));
+  await expect(page.getByTestId('rappel-regles')).toContainText(
+    'Avant chaque vote, vous avez 2 minutes pour discuter.',
+  );
+
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  const temps = page.getByTestId('temps-restant');
+  await expect(temps).toHaveText(/^(2:00|1:5\d)$/);
+
+  await page.clock.fastForward('01:00');
+  await expect(temps).toHaveText(/^0:[45]\d$/);
+
+  await page.reload();
+  await expect(temps).toHaveText(/^0:[45]\d$/);
+
+  await page.clock.fastForward('01:00');
+  await expect(page.getByTestId('fin-discussion')).toHaveText(
+    'Fin de la discussion, on vote\u00a0!',
+  );
+  await expect(temps).toHaveCount(0);
+
+  await eliminer(page, civils[0]);
+  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await expect(temps).toHaveText(/^(2:00|1:5\d)$/);
+
+  await eliminer(page, civils[1]);
+  await expect(
+    page.getByRole('heading', { name: `${civils[1]} avait le mot des civils` }),
+  ).toBeVisible();
+});
+
 test('reprend la partie en cours après un rechargement de la page', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await lancerUnePartie(page);

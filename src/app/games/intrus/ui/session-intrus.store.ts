@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ALEA } from '../../../core/alea.token';
+import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
 import { StockageService } from '../../../core/stockage/stockage.service';
 import type { Configuration } from '../domaine/types';
@@ -31,6 +32,7 @@ export class SessionIntrusStore {
   private readonly stockage = inject(StockageService);
   private readonly scores = inject(ScoresService);
   private readonly alea = inject(ALEA);
+  private readonly horloge = inject(HORLOGE);
   private readonly etat = signal<SessionIntrus | null>(
     this.stockage.lire<SessionIntrus | null>(CLE_SESSION_INTRUS, null, estSessionOuRien),
   );
@@ -56,7 +58,7 @@ export class SessionIntrusStore {
   }
 
   passerAuVote(): void {
-    this.appliquer(passerAuVote);
+    this.appliquer((session) => passerAuVote(session, this.horloge));
   }
 
   eliminer(idJoueur: number): void {
