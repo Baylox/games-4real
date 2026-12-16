@@ -9,6 +9,7 @@ import { CLE_HISTORIQUE_INTRUS, CLE_SESSION_INTRUS } from '../session/cles';
 import { DONNEES_INTRUS } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
 import { rejouerAvecFamille } from '../session/mots-famille';
+import { partieAReprendre } from '../session/reprise';
 import {
   continuerApresRevelation,
   demarrerSession,
@@ -44,6 +45,8 @@ export class SessionIntrusStore {
 
   readonly session = this.etat.asReadonly();
   readonly enCours = computed(() => this.etat() !== null);
+  /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
+  readonly aReprendre = computed(() => partieAReprendre(this.etat()));
 
   /** Les paires de la famille rejoignent les mots du jeu au moment de tirer la paire. */
   demarrer(configuration: Configuration): void {
