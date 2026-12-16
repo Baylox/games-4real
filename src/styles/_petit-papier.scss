@@ -27,7 +27,7 @@
 .petit-papier__legende {
   font-size: var(--taille-detail);
   font-weight: 600;
-  color: rgb(27 27 47 / 75%);
+  color: var(--encre-douce);
 }
 
 // Taille calculée sur le plus long segment insécable (--lettres) pour ne jamais déborder.
@@ -36,9 +36,9 @@
   max-width: 100%;
   font-family: var(--police-titre);
   font-size: clamp(
-    1.25rem,
+    var(--mot-secret-min),
     calc((var(--largeur-papier) - 2 * var(--marge-papier)) / (var(--lettres, 6) * 0.7)),
-    3.25rem
+    var(--mot-secret-max)
   );
   line-height: 1.1;
   overflow-wrap: break-word;

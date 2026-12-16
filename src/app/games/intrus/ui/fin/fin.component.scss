@@ -16,7 +16,7 @@
   align-items: center;
   gap: var(--espace-3);
   font-family: var(--police-titre);
-  font-size: 1.222rem;
+  font-size: calc(1.222rem * var(--echelle-texte));
   line-height: 1.25;
   text-wrap: pretty;
 }
@@ -59,10 +59,21 @@
 
   .mot-secret {
     font-size: clamp(
-      1rem,
+      calc(1rem * var(--echelle-texte)),
       calc((var(--largeur-papier) - 2 * var(--marge-papier)) / (var(--lettres, 6) * 0.68)),
-      1.9rem
+      calc(1.9rem * var(--echelle-texte))
     );
+  }
+}
+
+// En grand texte, les deux papiers s'empilent : chaque mot dispose de toute la largeur.
+:host-context([data-grand-texte]) {
+  .fin__mots {
+    grid-template-columns: 1fr;
+  }
+
+  .fin__papier {
+    --largeur-papier: calc(min(100vw, var(--largeur-max)) - 2 * var(--espace-5));
   }
 }
 
@@ -88,8 +99,8 @@
   }
 
   &[data-role='intrus'] {
-    background: var(--couleur-griotte);
-    color: var(--couleur-papier);
+    background: var(--danger);
+    color: var(--texte-sur-danger);
   }
 
   &[data-role='sans-mot'] {
