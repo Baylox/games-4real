@@ -60,6 +60,7 @@ S'il manque un critère, retravailler l'idée ou l'écarter au lieu de la coder.
 - Aucune mention de l'assistant dans git ni sur GitHub : ni dans les messages de commit, ni en co-auteur, ni dans les PR, les issues ou les commentaires. Un garde-fou bloque les commandes qui en contiennent.
 - Chaque PR reçoit ses labels dès l'ouverture : `fonctionnalité`, `interface`, `correctif`, `tests`, `dépendances`, `sécurité`, `documentation`.
 - Fusionner sans demander dès que la CI est verte sur le dernier commit de la PR, en squash : un seul commit par PR sur `main` (`gh pr merge --squash --delete-branch`). Ne jamais fusionner CI en cours ou rouge.
+- Avant de fusionner, la branche doit contenir le dernier `origin/main` (`git merge-base --is-ancestor origin/main HEAD`) ; sinon, rebaser, repousser et réattendre la CI. Deux PR vertes chacune peuvent casser `main` une fois réunies : c'est arrivé avec #93 et #94.
 - Après une fusion dans `main`, la CI publie le site. Pour vérifier la mise en ligne, utiliser le skill `site-a-jour`.
 
 ## Pièges connus
