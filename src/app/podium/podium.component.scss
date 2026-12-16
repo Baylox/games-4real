@@ -114,6 +114,49 @@
   gap: var(--espace-4);
 }
 
+// Le gage du dernier, écrit gros à l'encre sur un petit papier : lisible d'un bout à l'autre de
+// la table. Encre sur papier dépasse 7:1, et passe en noir sur blanc en fort contraste.
+.gage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.gage__carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  padding: var(--espace-5);
+  border-radius: var(--rayon-grand);
+  background: var(--couleur-papier);
+  color: var(--couleur-encre);
+  text-align: center;
+}
+
+.gage__titre {
+  font-size: var(--taille-detail);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.gage__texte {
+  font-family: var(--police-titre);
+  font-size: var(--taille-intertitre);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.gage__fin {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  text-align: center;
+}
+
 // En grand texte, trois colonnes seraient trop étroites pour un prénom : les marches
 // s'empilent de la 1re à la 3e, le socle à gauche, toujours de hauteurs différentes.
 :host-context([data-grand-texte]) {
@@ -163,6 +206,10 @@
 
 // Les marches montent l'une après l'autre, de la 3e à la 1re, puis les joueurs s'y posent.
 @media (prefers-reduced-motion: no-preference) {
+  .gage__carte {
+    animation: joueur-se-pose 320ms ease-out both;
+  }
+
   .marche {
     --delai: 0ms;
   }

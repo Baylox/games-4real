@@ -184,6 +184,127 @@ for (const [nom, confort] of MODES) {
   });
 }
 
+/** Les deux derniers à égalité, avec de longs prénoms. */
+const SOIREE_AUX_DERNIERS_EX_AEQUO: Points = [
+  ['Marie-Christine', 14],
+  ['Maximilien', 5],
+  ['Emmanuelle', 5],
+];
+
+/** La carte du gage telle qu'elle est posée : ses bords, la taille de son texte, son contraste. */
+function mesurerLaCarteDuGage(page: Page): Promise<{
+  gauche: number;
+  droite: number;
+  largeurUtile: number;
+  largeurDuContenu: number;
+  tailleDuTexte: number;
+  contraste: number;
+}> {
+  return page.getByTestId('carte-gage').evaluate((carte) => {
+    const texte = carte.querySelector<HTMLElement>('[data-testid="texte-gage"]');
+    if (texte === null) {
+      throw new Error('Texte du gage introuvable');
+    }
+    const luminance = (couleur: string): number => {
+      const [rouge, vert, bleu] = (couleur.match(/[\d.]+/g) ?? []).slice(0, 3).map((valeur) => {
+        const canal = Number(valeur) / 255;
+        return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * rouge + 0.7152 * vert + 0.0722 * bleu;
+    };
+    const encre = luminance(getComputedStyle(texte).color);
+    const papier = luminance(getComputedStyle(carte).backgroundColor);
+    const cadre = carte.getBoundingClientRect();
+    return {
+      gauche: cadre.left,
+      droite: cadre.right,
+      largeurUtile: texte.clientWidth,
+      largeurDuContenu: texte.scrollWidth,
+      tailleDuTexte: Number.parseFloat(getComputedStyle(texte).fontSize),
+      contraste: (Math.max(encre, papier) + 0.05) / (Math.min(encre, papier) + 0.05),
+    };
+  });
+}
+
+/** La carte reste dans l'écran, son texte ne déborde pas, il est gros et bien contrasté. */
+async function attendreUneCarteLisible(page: Page, gage: string): Promise<void> {
+  const carte = await mesurerLaCarteDuGage(page);
+  expect(carte.gauche, `« ${gage} » dépasse à gauche`).toBeGreaterThanOrEqual(0);
+  expect(carte.droite, `« ${gage} » dépasse à droite`).toBeLessThanOrEqual(LARGEUR_ECRAN);
+  expect(carte.largeurDuContenu, `« ${gage} » déborde de sa carte`).toBeLessThanOrEqual(
+    carte.largeurUtile,
+  );
+  expect(carte.tailleDuTexte).toBeGreaterThanOrEqual(21);
+  expect(carte.contraste).toBeGreaterThanOrEqual(7);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+    `« ${gage} » élargit la page`,
+  ).toBeLessThanOrEqual(0);
+}
+
+for (const [nom, confort] of MODES) {
+  test(`à 360 px ${nom}, chaque gage du dernier tient dans sa carte`, async ({ page }) => {
+    await ouvrirAccueilApresLaSoiree(page, SOIREE, confort);
+    await terminerLaSoiree(page);
+    await expect(page.getByTestId('carte-gage')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Tirer un gage pour Chloé' }).click();
+
+    await expect(page.getByTestId('titre-gage')).toHaveText('Le gage de Chloé');
+    const autreGage = page.getByRole('button', { name: 'Un autre gage' });
+    const sortis: string[] = [];
+    for (;;) {
+      const gage = (await page.getByTestId('texte-gage').textContent())?.trim() ?? '';
+      expect(gage).not.toBe('');
+      expect(sortis, `« ${gage} » sort deux fois`).not.toContain(gage);
+      sortis.push(gage);
+      await attendreUneCarteLisible(page, gage);
+      if ((await autreGage.count()) === 0) {
+        break;
+      }
+      await autreGage.click();
+      await expect(page.getByTestId('texte-gage')).not.toHaveText(gage);
+    }
+
+    expect(sortis.length).toBeGreaterThanOrEqual(40);
+    await expect(page.getByTestId('gages-epuises')).toBeVisible();
+    await attendreAucunDebordement(page);
+  });
+}
+
+test('à 360 px en grand texte, le gage des derniers ex æquo porte leurs longs prénoms', async ({
+  page,
+}) => {
+  await ouvrirAccueilApresLaSoiree(page, SOIREE_AUX_DERNIERS_EX_AEQUO, { grandTexte: true });
+  await terminerLaSoiree(page);
+
+  const tirage = page.getByRole('button', {
+    name: 'Tirer un gage pour les derniers : Emmanuelle et Maximilien',
+  });
+  await expect(tirage).toBeVisible();
+  await attendreAucunDebordement(page);
+  await tirage.click();
+
+  await expect(page.getByTestId('titre-gage')).toHaveText('Le gage d’Emmanuelle et Maximilien');
+  await attendreUneCarteLisible(page, 'premier gage');
+  await attendreAucunDebordement(page);
+});
+
+test('aucun gage n’est proposé quand tout le monde est à égalité', async ({ page }) => {
+  await ouvrirAccueilApresLaSoiree(page, [
+    ['Marie-Christine', 6],
+    ['Maximilien', 6],
+    ['Emmanuelle', 6],
+  ]);
+  await terminerLaSoiree(page);
+
+  await expect(page.getByTestId('marche')).toHaveCount(1);
+  await expect(page.getByTestId('gage')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /gage/i })).toHaveCount(0);
+});
+
 test('la première marche est au centre de l’écran, et lue en premier', async ({ page }) => {
   await ouvrirAccueilApresLaSoiree(page, SOIREE);
   await terminerLaSoiree(page);
