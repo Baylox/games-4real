@@ -68,12 +68,15 @@ src/app/
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
     son/                sons décrits note par note (pur) et joués par Web Audio, sans fichier audio
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
+    transfert/          texte des réglages à emporter sur un autre téléphone : encodage, décodage et
+                        validation purs + TransfertService
   shared/ui/            composants de présentation : papillote, modale, classement et son partage,
                         titres de la soirée, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
   podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
                         et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json
-  joueurs/              ajout, renommage, ordre, pause et retrait des joueurs
+  joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; volet
+                        « Changer de téléphone »
   games/
     registre.ts         les jeux proposés à l'accueil et leurs routes
     intrus/
@@ -144,7 +147,9 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil
-  (`e2e/accueil.spec.ts`). Dans L'intrus et
+  (`e2e/accueil.spec.ts`). « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
+  copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
+  texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
@@ -213,6 +218,31 @@ gardées sur l'appareil (clé `intrus:mots-famille`), suivent les mêmes règles
 trois mots et 30 caractères au plus chacun, pas de doublon même inversé, 100 paires au plus) et
 forment la catégorie « Mots de la famille », décochée par défaut, fusionnée aux mots du jeu au
 moment de tirer la paire (`session/mots-famille.ts`).
+
+## Changer de téléphone
+
+Tout reste sur l'appareil, mais on peut emporter ses réglages sur un autre téléphone sans serveur.
+Sur l'écran des joueurs, le volet « Changer de téléphone » propose « Copier mes réglages » (feuille de
+partage du téléphone s'il en a une, presse-papiers sinon, texte à copier à la main en dernier recours)
+et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 paires de mots ») avant « Reprendre
+ces réglages ».
+
+- **Ce qui voyage** : les joueurs, les joueurs en pause, les mots de la famille et les préférences
+  (affichage du mot, sons, vibrations, grand texte, fort contraste s'il a été choisi). Jamais les
+  scores, l'historique ni une partie en cours.
+- **Le texte** : `PAPILLOTES:<version>:<données>:<contrôle>`, les données étant le JSON des réglages en
+  base64url et le contrôle une somme FNV-1a de 32 bits qui repère un texte abîmé ou tronqué. Les
+  espaces et retours à la ligne ajoutés par une messagerie, ou du texte autour, sont tolérés.
+- **La validation** (`core/transfert/transfert.ts`) se fait en entier avant tout changement, avec les
+  règles de chaque donnée (`estListeDePrenoms`, `lirePauses`, `lirePairesFamille`, gardes des
+  préférences) : un texte vide, étranger, d'une autre version ou abîmé est refusé avec un message
+  clair et rien n'est modifié.
+- **La reprise** remplace les joueurs (avec confirmation s'il y en a déjà ; ceux qui ne sont plus dans
+  la liste quittent le classement, comme un joueur retiré) et ajoute les mots de la famille sans
+  doublon, dans la limite de 100 paires.
+
+Une évolution du format passe par un nouveau numéro de `VERSION_TRANSFERT` : un texte d'une autre
+version est refusé plutôt que mal lu.
 
 ## Déploiement
 
