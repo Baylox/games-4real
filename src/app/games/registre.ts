@@ -3,6 +3,12 @@ import { CLE_SESSION_INTRUS } from './intrus/session/cles';
 import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
+  JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
+} from './la-guirlande/domaine/configuration';
+import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
+import { partieAReprendre as partieDeGuirlandeAReprendre } from './la-guirlande/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
@@ -63,6 +69,19 @@ export const JEUX: readonly Jeu[] = [
       import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
     cleSession: CLE_SESSION_COMPLICE,
     partieAReprendre: partieDuCompliceAReprendre,
+  },
+  {
+    id: 'la-guirlande',
+    titre: 'La guirlande',
+    accroche:
+      'Rejoue de mémoire la guirlande de papillotes, puis ajoutes-en une. Gare à l’erreur\u00a0!',
+    joueursMin: MINIMUM_GUIRLANDE,
+    joueursMax: MAXIMUM_GUIRLANDE,
+    disponible: true,
+    routes: () =>
+      import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
+    cleSession: CLE_SESSION_GUIRLANDE,
+    partieAReprendre: partieDeGuirlandeAReprendre,
   },
 ];
 

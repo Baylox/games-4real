@@ -1,0 +1,44 @@
+// Styles partagés par les écrans de La guirlande.
+
+// « Manche 2 sur 3 » : petite étiquette au-dessus du titre.
+@mixin manche {
+  align-self: flex-start;
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+// Un prénom ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+@mixin mots-entiers {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+// Bouton de la zone du pouce : large et haut, pour être touché sans regarder.
+@mixin bouton-geant {
+  min-height: 5rem;
+  border-radius: var(--rayon-grand);
+  font-family: var(--police-titre);
+  font-size: calc(1.6rem * var(--echelle-titre));
+  font-weight: 400;
+}
+
+// Une papillote de la guirlande : un cadre de sa teinte, son symbole et son nom écrit, pour la
+// reconnaître sans voir sa couleur. La teinte vient de l'attribut data-teinte.
+@mixin pastille-de-papillote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--teinte);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+}

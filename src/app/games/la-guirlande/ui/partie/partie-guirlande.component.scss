@@ -1,0 +1,10 @@
+// Moins d'écart que sur les autres écrans : la grille des papillotes doit tenir sans défilement.
+:host {
+  gap: var(--espace-4);
+}
+
+.partie__barre {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: calc(-1 * var(--espace-4)) calc(-1 * var(--espace-3));
+}

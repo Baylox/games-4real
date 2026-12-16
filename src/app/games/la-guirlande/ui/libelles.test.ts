@@ -1,0 +1,188 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  JOUEURS_MAXIMUM,
+  JOUEURS_MINIMUM,
+  MANCHES_PAR_DEFAUT,
+  MANCHES_POSSIBLES,
+} from '../domaine/configuration';
+import { papilloteDe } from '../domaine/couleurs';
+import { POINTS_DU_DERNIER_EN_LICE, POINTS_PAR_PAPILLOTE_JUSTE } from '../domaine/points';
+import type { CodeErreur } from '../domaine/types';
+import {
+  bilanFin,
+  consigneApresErreur,
+  consigneBilan,
+  consigneJeu,
+  consignePassage,
+  descriptionSons,
+  descriptionVibrations,
+  exempleDeManche,
+  libelleDerniersEnLice,
+  libelleJustes,
+  libelleManche,
+  libelleSuiteBilan,
+  libelleSuiteErreur,
+  messageConfiguration,
+  messageJoueursManquants,
+  reglesDuJeu,
+  texteBilan,
+  texteErreur,
+  titreBilan,
+  titreErreur,
+  titreFin,
+  titrePassage,
+  tourDe,
+} from './libelles';
+
+const NBSP = ' ';
+
+describe('règles de La guirlande', () => {
+  const regles = reglesDuJeu();
+  const texte = regles.join(' ');
+
+  it('affiche exactement ces règles, celles de l’issue', () => {
+    assert.deepEqual(regles, [
+      `Chacun rejoue de mémoire la guirlande de papillotes, puis en ajoute une${NBSP}; qui se trompe est éliminé.`,
+      'De 2 à 12 joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. 3 ou 5 manches (3 par défaut).',
+      `Chaque manche commence par une guirlande vide${NBSP}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée.`,
+      `À son tour, le joueur rejoue toute la guirlande dans l’ordre, puis ajoute une papillote au bout. L’écran ne montre jamais la guirlande à rejouer${NBSP}: chaque papillote touchée s’illumine en grand, c’est ainsi que la table la mémorise.`,
+      `Une papillote fausse élimine le joueur pour la manche${NBSP}; le téléphone montre alors la bonne guirlande. Les autres continuent avec la même guirlande.`,
+      `Quand il ne reste qu’un joueur, la manche s’arrête${NBSP}: il marque 3 points de plus. 1 point par papillote rejouée juste, pour tout le monde.`,
+      `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
+      `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${NBSP}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
+    ]);
+  });
+
+  it('annonce le nombre de joueurs, de manches et les points que le jeu donne vraiment', () => {
+    assert.equal(JOUEURS_MINIMUM, 2);
+    assert.equal(JOUEURS_MAXIMUM, 12);
+    assert.deepEqual(MANCHES_POSSIBLES, [3, 5]);
+    assert.equal(MANCHES_PAR_DEFAUT, 3);
+    assert.equal(POINTS_PAR_PAPILLOTE_JUSTE, 1);
+    assert.equal(POINTS_DU_DERNIER_EN_LICE, 3);
+    assert.ok(texte.includes('De 2 à 12 joueurs'));
+    assert.ok(texte.includes('3 ou 5 manches (3 par défaut)'));
+    assert.ok(texte.includes('il marque 3 points de plus'));
+    assert.ok(texte.includes('1 point par papillote rejouée juste'));
+  });
+
+  it('respecte la typographie française : apostrophe courbe, espace insécable avant « : » et « ; »', () => {
+    for (const regle of [...regles, ...exempleDeManche().etapes]) {
+      assert.ok(!regle.includes("'"), regle);
+      assert.ok(!/ [:;!?]/.test(regle), regle);
+    }
+  });
+});
+
+describe('exemple de manche', () => {
+  it('raconte la manche de l’issue, pas à pas', () => {
+    assert.deepEqual(exempleDeManche(), {
+      intro: 'Alice, Bruno et Chloé jouent.',
+      etapes: [
+        `Alice touche une papillote parmi les six couleurs${NBSP}: rouge. La guirlande, c’est «${NBSP}rouge${NBSP}».`,
+        `Bruno reçoit le téléphone, l’écran ne montre rien de la guirlande. Il touche «${NBSP}rouge${NBSP}»${NBSP}: juste. Il ajoute «${NBSP}vert${NBSP}».`,
+        `Chloé touche «${NBSP}rouge, vert${NBSP}»${NBSP}: juste. Elle ajoute «${NBSP}or${NBSP}».`,
+        `Alice touche «${NBSP}rouge, or${NBSP}»${NBSP}: erreur. Le téléphone le dit tout de suite et Alice est éliminée de la manche.`,
+        `On continue jusqu’à ce qu’il ne reste qu’un joueur. Chaque papillote rejouée juste rapporte 1 point${NBSP}; le dernier en lice marque 3 points de plus.`,
+      ],
+    });
+  });
+});
+
+describe('configuration', () => {
+  it('dit combien de joueurs il faut', () => {
+    assert.equal(
+      messageJoueursManquants(),
+      'Il faut au moins 2 joueurs pour jouer à La guirlande. Ajoute ceux qui manquent.',
+    );
+  });
+
+  it('a un message pour chaque refus de la configuration', () => {
+    const codes: CodeErreur[] = [
+      'PAS_ASSEZ_DE_JOUEURS',
+      'TROP_DE_JOUEURS',
+      'PRENOM_VIDE',
+      'PRENOM_EN_DOUBLE',
+      'NOMBRE_DE_MANCHES_INVALIDE',
+    ];
+    for (const code of codes) {
+      assert.ok(messageConfiguration(code).length > 0, code);
+    }
+    assert.equal(messageConfiguration('NOMBRE_DE_MANCHES_INVALIDE'), 'Choisis 3 ou 5 manches.');
+  });
+
+  it('décrit les sons et les vibrations du jeu', () => {
+    assert.equal(
+      descriptionSons(),
+      'Chaque papillote a sa note, et une papillote fausse sonne autrement.',
+    );
+    assert.equal(descriptionVibrations(), 'Le téléphone vibre quand une papillote est fausse.');
+  });
+});
+
+describe('écrans de la partie', () => {
+  it('fait passer le téléphone, et dit ce qui attend le joueur', () => {
+    assert.equal(titrePassage('Bruno'), 'Passe le téléphone à Bruno');
+    assert.equal(libelleManche(2, 3), 'Manche 2 sur 3');
+    assert.equal(
+      consignePassage('Alice', 0),
+      `Alice, tu ouvres la manche${NBSP}: touche «${NBSP}C’est moi${NBSP}», puis accroche la première papillote.`,
+    );
+    assert.equal(
+      consignePassage('Bruno', 1),
+      `Bruno, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: rejoue la papillote de la guirlande, puis ajoutes-en une.`,
+    );
+    assert.equal(
+      consignePassage('Chloé', 4),
+      `Chloé, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: rejoue les 4 papillotes de la guirlande, puis ajoutes-en une.`,
+    );
+  });
+
+  it('guide le joueur pendant son tour sans jamais montrer la guirlande', () => {
+    assert.equal(tourDe('Alice'), `À toi, Alice${NBSP}!`);
+    assert.equal(consigneJeu(0, 0), 'Touche une papillote pour commencer la guirlande.');
+    assert.equal(consigneJeu(0, 3), 'Rejoue la guirlande de mémoire, papillote 1 sur 3.');
+    assert.equal(consigneJeu(2, 3), 'Rejoue la guirlande de mémoire, papillote 3 sur 3.');
+    assert.equal(consigneJeu(3, 3), `Bravo${NBSP}! Ajoute une papillote au bout de la guirlande.`);
+  });
+
+  it('annonce l’erreur, la bonne papillote et la suite', () => {
+    assert.equal(titreErreur('Alice'), `Raté, Alice${NBSP}!`);
+    assert.equal(
+      texteErreur('Alice', papilloteDe('or'), papilloteDe('vert'), 1),
+      'La 2e papillote était verte, pas or. Alice quitte la manche.',
+    );
+    assert.equal(
+      texteErreur('Bruno', papilloteDe('bleu'), papilloteDe('rouge'), 0),
+      'La 1re papillote était rouge, pas bleue. Bruno quitte la manche.',
+    );
+    assert.equal(consigneApresErreur('Bruno'), 'Bruno reprend la même guirlande.');
+    assert.equal(consigneApresErreur(null), 'Il ne reste qu’un joueur en lice.');
+    assert.equal(libelleSuiteErreur(false), 'Joueur suivant');
+    assert.equal(libelleSuiteErreur(true), 'Fin de la manche');
+  });
+
+  it('fait le bilan de la manche', () => {
+    assert.equal(titreBilan('Bruno'), `Dernier en lice${NBSP}: Bruno`);
+    assert.equal(texteBilan(1), 'La guirlande comptait 1 papillote.');
+    assert.equal(texteBilan(4), 'La guirlande comptait 4 papillotes.');
+    assert.equal(libelleJustes(0), 'aucune papillote juste');
+    assert.equal(libelleJustes(1), '1 papillote juste');
+    assert.equal(libelleJustes(4), '4 papillotes justes');
+    assert.equal(consigneBilan('Bruno', false), 'Bruno ouvre la manche suivante.');
+    assert.equal(consigneBilan('Bruno', true), 'C’était la dernière manche.');
+    assert.equal(libelleSuiteBilan(false), 'Manche suivante');
+    assert.equal(libelleSuiteBilan(true), 'Voir les résultats');
+  });
+
+  it('donne le gagnant et le bilan de la partie', () => {
+    assert.equal(titreFin(['Bruno'], 3), 'Bruno gagne la partie');
+    assert.equal(titreFin(['Alice', 'Bruno'], 3), 'Alice et Bruno gagnent la partie');
+    assert.equal(titreFin(['Alice', 'Bruno'], 2), 'Égalité parfaite');
+    assert.equal(bilanFin(3), '3 manches jouées.');
+    assert.equal(libelleDerniersEnLice(0), 'jamais dernier en lice');
+    assert.equal(libelleDerniersEnLice(1), '1 fois dernier en lice');
+    assert.equal(libelleDerniersEnLice(2), '2 fois dernier en lice');
+  });
+});

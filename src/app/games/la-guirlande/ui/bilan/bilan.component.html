@@ -1,0 +1,35 @@
+<header class="ecran__entete">
+  <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
+  <h1 class="bilan__titre" data-testid="titre-bilan">{{ titre() }}</h1>
+  <p class="chapeau" data-testid="texte-bilan">{{ texte() }}</p>
+</header>
+
+<section class="section" aria-labelledby="titre-points-manche">
+  <h2 id="titre-points-manche">Les points de la manche</h2>
+  <ul class="liste" role="list">
+    @for (joueur of joueurs(); track joueur.id) {
+      <li class="rangee" data-testid="points-joueur">
+        <app-papillote taille="mini" [teinte]="joueur.teinte" />
+        <span class="bilan__joueur">
+          <span class="bilan__prenom">{{ joueur.prenom }}</span>
+          <span class="bilan__details">
+            <span class="bilan__justes"
+              >{{ libelleJustes(joueur.justes)
+              }}{{ joueur.bonus > 0 ? ', +' + joueur.bonus + ' en dernier en lice' : '' }}</span
+            >
+            <span class="bilan__points" [class.bilan__points--gagnes]="joueur.points > 0">
+              {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
+            </span>
+          </span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<div class="zone-pouce">
+  <p class="zone-pouce__aide" data-testid="suite-bilan">{{ consigne() }}</p>
+  <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
+    {{ libelleSuite() }}
+  </button>
+</div>
