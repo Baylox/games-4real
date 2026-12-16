@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  aJeu,
   deJeu,
   dePrenom,
   detaillerTablee,
@@ -100,5 +101,15 @@ describe('deJeu', () => {
     assert.equal(deJeu('Le complice'), 'du Complice');
     assert.equal(deJeu('Les devinettes'), 'des Devinettes');
     assert.equal(deJeu('Longueur d’onde'), 'de Longueur d’onde');
+  });
+});
+
+describe('aJeu', () => {
+  it('fait précéder le titre du jeu de « à », contracté devant « Le » et « Les »', () => {
+    assert.equal(aJeu('L’intrus'), 'à L’intrus');
+    assert.equal(aJeu('La bombe'), 'à La bombe');
+    assert.equal(aJeu('Le complice'), 'au Complice');
+    assert.equal(aJeu('Les devinettes'), 'aux Devinettes');
+    assert.equal(aJeu('La guirlande'), 'à La guirlande');
   });
 });

@@ -1,0 +1,184 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
+import { validerConfiguration } from '../domaine/configuration';
+import type { Configuration } from '../domaine/types';
+import { CLE_MOTS_FAMILLE_INTRUS, CLE_REGLAGES_INTRUS } from './cles';
+import { DONNEES_INTRUS } from './donnees';
+import { donneesAvecFamille, ID_CATEGORIE_FAMILLE } from './mots-famille';
+import {
+  categoriesRetenues,
+  configurationRetenue,
+  enregistrerReglages,
+  lireReglages,
+  REGLAGES_PAR_DEFAUT,
+} from './reglages';
+
+const CATEGORIES_DU_JEU = DONNEES_INTRUS.categories.map((categorie) => categorie.id);
+const [PREMIERE, DEUXIEME] = CATEGORIES_DU_JEU;
+const SIX = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'];
+const CINQ = SIX.slice(0, 5);
+const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
+
+/** Deux intrus, tous les rôles et toutes les variantes : il faut au moins neuf joueurs. */
+const TOUT_EN_OPTION: Configuration = {
+  prenoms: ['Zoé', 'Yann', 'Xavier', 'Willy', 'Victor', 'Ursule', 'Tom', 'Sam'],
+  nombreIntrus: 2,
+  joueurSansMot: true,
+  dindon: true,
+  inseparables: true,
+  contrainteDuTour: true,
+  minuteurDiscussion: 2,
+  categories: [DEUXIEME],
+};
+
+describe('réglages de L’intrus retenus sur l’appareil', () => {
+  it('propose les réglages habituels sur un appareil neuf : 1 intrus, ni rôle ni variante, les mots du jeu', () => {
+    assert.deepEqual(lireReglages(creerStockageEnMemoire()), {
+      nombreIntrus: 1,
+      joueurSansMot: false,
+      dindon: false,
+      inseparables: false,
+      contrainteDuTour: false,
+      minuteurDiscussion: null,
+      categories: CATEGORIES_DU_JEU,
+    });
+    assert.deepEqual(lireReglages(creerStockageEnMemoire()), REGLAGES_PAR_DEFAUT);
+  });
+
+  it('retient les rôles, les variantes et les catégories de la partie lancée, sans les joueurs', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, TOUT_EN_OPTION);
+
+    const attendus = {
+      nombreIntrus: 2,
+      joueurSansMot: true,
+      dindon: true,
+      inseparables: true,
+      contrainteDuTour: true,
+      minuteurDiscussion: 2,
+      categories: [DEUXIEME],
+    };
+    assert.deepEqual(lireReglages(stockage), attendus);
+    assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_INTRUS, null, quelconque), attendus);
+  });
+
+  it('retient l’absence de minuteur', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { ...TOUT_EN_OPTION, minuteurDiscussion: undefined });
+
+    assert.equal(lireReglages(stockage).minuteurDiscussion, null);
+  });
+
+  it('ne remplace par défaut que les valeurs abîmées, une à une', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_INTRUS, {
+      nombreIntrus: 2,
+      joueurSansMot: 'oui',
+      dindon: true,
+      inseparables: 1,
+      contrainteDuTour: true,
+      minuteurDiscussion: 7,
+      categories: [PREMIERE, 3],
+    });
+
+    assert.deepEqual(lireReglages(stockage), {
+      ...REGLAGES_PAR_DEFAUT,
+      nombreIntrus: 2,
+      dindon: true,
+      contrainteDuTour: true,
+    });
+  });
+
+  it('ignore une valeur illisible', () => {
+    for (const valeur of [null, 'deux', [2], { nombreIntrus: 0 }, { nombreIntrus: 1.5 }]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_INTRUS, valeur);
+
+      assert.deepEqual(lireReglages(stockage), REGLAGES_PAR_DEFAUT, JSON.stringify(valeur));
+    }
+  });
+
+  describe('catégories retenues', () => {
+    it('écarte les catégories qui n’existent plus, dans l’ordre des données', () => {
+      assert.deepEqual(categoriesRetenues([DEUXIEME, 'disparue', PREMIERE], DONNEES_INTRUS), [
+        PREMIERE,
+        DEUXIEME,
+      ]);
+    });
+
+    it('retombe sur les mots du jeu quand il n’en reste aucune', () => {
+      assert.deepEqual(categoriesRetenues(['disparue'], DONNEES_INTRUS), CATEGORIES_DU_JEU);
+      assert.deepEqual(categoriesRetenues([], DONNEES_INTRUS), CATEGORIES_DU_JEU);
+    });
+
+    it('garde les mots de la famille tant qu’il en reste', () => {
+      const donnees = donneesAvecFamille(DONNEES_INTRUS, [['Pépé', 'Mémé']]);
+
+      assert.deepEqual(categoriesRetenues([ID_CATEGORIE_FAMILLE], donnees), [ID_CATEGORIE_FAMILLE]);
+      assert.deepEqual(
+        categoriesRetenues([ID_CATEGORIE_FAMILLE], DONNEES_INTRUS),
+        CATEGORIES_DU_JEU,
+      );
+    });
+  });
+
+  describe('configuration d’une nouvelle partie', () => {
+    it('reprend tous les réglages retenus quand les joueurs présents les permettent', () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerReglages(stockage, TOUT_EN_OPTION);
+      const joueurs = [...SIX, 'Gaston', 'Hugo', 'Inès'];
+
+      const configuration = configurationRetenue(stockage, joueurs);
+
+      assert.deepEqual(configuration, { ...TOUT_EN_OPTION, prenoms: joueurs });
+      assert.doesNotThrow(() => validerConfiguration(configuration!, DONNEES_INTRUS));
+    });
+
+    it('retombe sur la valeur par défaut de chaque réglage devenu impossible, sans erreur', () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerReglages(stockage, TOUT_EN_OPTION);
+
+      const configuration = configurationRetenue(stockage, CINQ);
+
+      assert.deepEqual(configuration, {
+        prenoms: CINQ,
+        nombreIntrus: 1,
+        joueurSansMot: true,
+        dindon: false,
+        inseparables: false,
+        contrainteDuTour: true,
+        minuteurDiscussion: 2,
+        categories: [DEUXIEME],
+      });
+      assert.doesNotThrow(() => validerConfiguration(configuration!, DONNEES_INTRUS));
+    });
+
+    it('part des réglages habituels sur un appareil neuf, sans champ de minuteur', () => {
+      assert.deepEqual(configurationRetenue(creerStockageEnMemoire(), CINQ), {
+        prenoms: CINQ,
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        inseparables: false,
+        contrainteDuTour: false,
+        categories: CATEGORIES_DU_JEU,
+      });
+    });
+
+    it('reprend les mots de la famille enregistrés sur l’appareil', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_MOTS_FAMILLE_INTRUS, [['Pépé', 'Mémé']]);
+      enregistrerReglages(stockage, { ...TOUT_EN_OPTION, categories: [ID_CATEGORIE_FAMILLE] });
+
+      assert.deepEqual(configurationRetenue(stockage, CINQ)?.categories, [ID_CATEGORIE_FAMILLE]);
+    });
+
+    it('ne monte aucune partie quand les joueurs présents ne permettent pas le jeu', () => {
+      const stockage = creerStockageEnMemoire();
+
+      assert.equal(configurationRetenue(stockage, ['Alice', 'Bruno']), null);
+      assert.equal(configurationRetenue(stockage, ['Alice', 'alice', 'Bruno']), null);
+    });
+  });
+});
