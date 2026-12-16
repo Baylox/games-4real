@@ -10,7 +10,8 @@ import { CLE_VIBRATIONS, lireVibrations } from '../../../../core/preferences/vib
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
-import { CLE_MOTS_FAMILLE_INTRUS } from '../../session/cles';
+import { demarrer } from '../../session/aides-test';
+import { CLE_MOTS_FAMILLE_INTRUS, CLE_SESSION_INTRUS } from '../../session/cles';
 import { ID_CATEGORIE_FAMILLE } from '../../session/mots-famille';
 import {
   descriptionContrainteDuTour,
@@ -40,13 +41,15 @@ interface Appareil {
   readonly saitVibrer?: boolean;
   /** Ce que l'appareil garde sous la clé des mots de la famille ; rien si absent. */
   readonly motsFamille?: unknown;
+  /** Partie déjà enregistrée sur l'appareil ; aucune si absente. */
+  readonly session?: unknown;
 }
 
 async function monter(
   prenoms: readonly string[] = HUIT_JOUEURS,
   mode: ModeAffichageMot = 'maintenir',
   enPause: readonly string[] = [],
-  { vibrations, saitVibrer = true, motsFamille }: Appareil = {},
+  { vibrations, saitVibrer = true, motsFamille, session }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
@@ -57,6 +60,9 @@ async function monter(
   }
   if (motsFamille !== undefined) {
     stockage.ecrire(CLE_MOTS_FAMILLE_INTRUS, motsFamille);
+  }
+  if (session !== undefined) {
+    stockage.ecrire(CLE_SESSION_INTRUS, session);
   }
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: saitVibrer,
@@ -180,6 +186,38 @@ describe('ConfigurationComponent', () => {
 
       expect(bouton(racine, 'Lancer la partie').disabled).toBe(false);
       expect(racine.querySelector('[role="alert"]')).toBeNull();
+    });
+  });
+
+  describe('partie déjà enregistrée', () => {
+    const lienDeReprise = (racine: HTMLElement): HTMLAnchorElement | undefined =>
+      Array.from(racine.querySelectorAll('a')).find(
+        (candidat) => texte(candidat) === 'Reprendre la partie',
+      );
+
+    it('prévient qu’une partie est en cours et propose de la reprendre', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { session: demarrer() });
+
+      expect(texte(element(racine, 'partie-en-cours'))).toContain(
+        'Une partie est déjà en cours. En lancer une nouvelle la remplacera.',
+      );
+      expect(lienDeReprise(racine)?.getAttribute('href')).toBe('/intrus/partie');
+    });
+
+    it('ne parle plus de partie en cours quand elle est terminée', async () => {
+      const session = demarrer();
+      const partie = { ...session.partie, statut: 'terminee', vainqueur: 'civils' };
+      const terminee = { ...session, partie, etape: { phase: 'fin' } };
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { session: terminee });
+
+      expect(racine.querySelector('[data-testid="partie-en-cours"]')).toBeNull();
+      expect(lienDeReprise(racine)).toBeUndefined();
+    });
+
+    it('ne parle pas de partie en cours quand il n’y en a pas', async () => {
+      const { racine } = await monter();
+
+      expect(racine.querySelector('[data-testid="partie-en-cours"]')).toBeNull();
     });
   });
 
