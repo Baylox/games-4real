@@ -81,13 +81,15 @@ src/app/
                         seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
     son/                sons décrits note par note (pur) et joués par Web Audio, sans fichier audio
+    installation/       faut-il proposer d'installer l'appli, et comment : règle pure + InstallationService,
+                        branché dans AppComponent, qui écoute `beforeinstallprompt` et `appinstalled`
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
     transfert/          texte des réglages à emporter sur un autre téléphone : encodage, décodage et
                         validation purs + TransfertService ; les mots de la famille passent par le
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : papillote, modale, classement et son partage,
                         titres de la soirée, tablée
-  accueil/              liste des jeux, joueurs, classement, reprise de partie
+  accueil/              liste des jeux, joueurs, classement, reprise de partie, carte d'installation
   podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
                         et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json ;
                         « Nouvelle soirée » archive la soirée au palmarès avant la remise à zéro
@@ -202,7 +204,9 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil
-  (`e2e/accueil.spec.ts`). « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
+  (`e2e/accueil.spec.ts`). La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
+  simulé, « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone
+  et ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les trois affichages. « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
   texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Le complice (`e2e/le-complice.spec.ts`) : une partie complète de
   3 manches à 4 joueurs, où le complice est démasqué puis passe inaperçu, en lisant les rôles et en
@@ -358,6 +362,27 @@ Après une première visite avec du réseau, le site se recharge et se joue enti
   `npx tsx hors-ligne/serveur-statique.ts`, et ouvrir http://localhost:4300/games-4real/.
 - **Les données** : joueurs, scores, palmarès et partie en cours restent dans le `localStorage`, auquel le
   service worker ne touche pas.
+
+### Installer sur l'écran d'accueil
+
+L'accueil propose d'installer Papillotes avec une carte discrète, « Installer Papillotes sur ton
+téléphone ». La décision est une règle pure (`core/installation/installation.ts`,
+`carteAMontrer`) :
+
+- **Android, Chrome, Edge** : quand le navigateur envoie `beforeinstallprompt`, `InstallationService`
+  le retient (sa propre bannière ne s'affiche pas) et la carte propose « Installer », qui ouvre
+  l'invite du navigateur. L'invite ne sert qu'une fois ; un refus vaut « Plus tard ».
+- **Safari sur iPhone et iPad** (iPad qui se présente comme un Mac compris) : pas d'invite, la carte
+  explique en deux étapes le bouton Partager puis « Sur l'écran d'accueil ». Les autres navigateurs
+  de l'iPhone (Chrome, Firefox…) n'ont pas la carte : leur menu diffère.
+- **« Plus tard »** range la carte pour 30 jours (`DUREE_PLUS_TARD_EN_MS`), heure lue par `HORLOGE`
+  et gardée sur l'appareil (clé `installation:plus-tard`).
+- **Rien** quand l'appli est déjà ouverte depuis l'écran d'accueil (`display-mode: standalone`, ou
+  `navigator.standalone` sur iPhone), ni sur un ordinateur sans invite.
+
+Le service est branché dans `AppComponent` : Chrome peut envoyer l'événement avant l'arrivée sur
+l'accueil. Le scénario `e2e/installation.spec.ts` simule l'événement et Safari d'iPhone ; un vrai
+téléphone reste le seul moyen de voir l'invite du navigateur.
 
 ### Mises à jour
 

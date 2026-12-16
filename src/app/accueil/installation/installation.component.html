@@ -1,0 +1,46 @@
+@if (installation.carte(); as carte) {
+  <section
+    class="installation"
+    data-testid="carte-installation"
+    aria-labelledby="titre-installation"
+  >
+    <h2 id="titre-installation" class="installation__titre">
+      Installer Papillotes sur ton téléphone
+    </h2>
+    @if (carte === 'invite') {
+      <p class="installation__texte">
+        Papillotes s’ouvrira d’un toucher, comme une appli, même sans réseau.
+      </p>
+    } @else {
+      <ol class="installation__etapes">
+        <li>
+          Touche le bouton Partager
+          <svg
+            class="installation__icone"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3v12M8 7l4-4 4 4" />
+            <path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" />
+          </svg>
+        </li>
+        <li>Puis choisis «&#8239;Sur l’écran d’accueil&#8239;».</li>
+      </ol>
+    }
+    <div class="installation__actions">
+      @if (carte === 'invite') {
+        <button type="button" class="bouton bouton--secondaire" (click)="installation.installer()">
+          Installer
+        </button>
+      }
+      <button type="button" class="bouton bouton--discret" (click)="installation.plusTard()">
+        Plus tard
+      </button>
+    </div>
+  </section>
+}

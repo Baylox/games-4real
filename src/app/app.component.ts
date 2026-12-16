@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { InstallationService } from './core/installation/installation.service';
 import { ConfortLectureService } from './core/preferences/confort-lecture.service';
 import { EcranAllumeService } from './core/veille/ecran-allume.service';
 
@@ -18,5 +19,7 @@ export class AppComponent {
     inject(ConfortLectureService);
     // L'écran reste allumé sur les écrans de partie de chaque jeu, et s'éteint ailleurs.
     inject(EcranAllumeService);
+    // Le navigateur peut annoncer que l'appli s'installe avant même l'arrivée sur l'accueil.
+    inject(InstallationService);
   }
 }
