@@ -1,0 +1,51 @@
+// Styles partagés par les écrans du Chrono à l'aveugle.
+
+// « Manche 2 sur 3 » : petite étiquette au-dessus du titre.
+@mixin manche {
+  align-self: flex-start;
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+// Un prénom ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+@mixin mots-entiers {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+// Bouton de la zone du pouce : large et haut, pour être touché sans regarder.
+@mixin bouton-geant {
+  min-height: 5rem;
+  border-radius: var(--rayon-grand);
+  font-family: var(--police-titre);
+  font-size: calc(1.6rem * var(--echelle-titre));
+  font-weight: 400;
+}
+
+// La cible de la manche, bien en vue.
+@mixin cible {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: calc(1.5rem * var(--echelle-titre));
+  line-height: 1.2;
+}
+
+// Le cadre central de l'essai : le bouton « Partir », puis le chrono à sa place. Sa hauteur ne
+// dépend pas de ce qu'il contient, pour que rien ne bouge quand le chrono se cache.
+@mixin cadran {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 11rem;
+  padding: var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+  text-align: center;
+}

@@ -1,0 +1,150 @@
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { Router } from '@angular/router';
+import { JoueursService } from '../../../../core/joueurs/joueurs.service';
+import { PreferencesService } from '../../../../core/preferences/preferences.service';
+import { motifDeVibration, type MomentDeVibration } from '../../../../core/preferences/vibrations';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
+import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
+import { teinteDuPrenom } from '../../../../shared/ui/teintes';
+import { DUREE_VISIBLE_EN_MS, mesurer } from '../../domaine/temps';
+import { ChronoChronoComponent } from '../chrono/chrono.component';
+import { cleDeLEcran } from '../ecran';
+import { EssaiChronoComponent } from '../essai/essai.component';
+import { FinChronoComponent } from '../fin/fin-chrono.component';
+import { PassageChronoComponent } from '../passage/passage.component';
+import { RevelationChronoComponent } from '../revelation/revelation.component';
+import { SessionChronoStore } from '../session-chrono.store';
+import { vueDeLaPartie } from '../vue-partie';
+
+/** Rythme auquel le chrono visible se met à jour. Il s'arrête dès que le chrono se cache. */
+export const RAFRAICHISSEMENT_EN_MS = 50;
+
+@Component({
+  selector: 'app-partie-chrono',
+  imports: [
+    ChronoChronoComponent,
+    ConfirmationComponent,
+    EssaiChronoComponent,
+    FinChronoComponent,
+    PassageChronoComponent,
+    RevelationChronoComponent,
+  ],
+  templateUrl: './partie-chrono.component.html',
+  styleUrl: './partie-chrono.component.scss',
+  host: { class: 'ecran' },
+})
+export class PartieChronoComponent {
+  protected readonly store = inject(SessionChronoStore);
+  private readonly scores = inject(ScoresService);
+  private readonly joueurs = inject(JoueursService);
+  private readonly router = inject(Router);
+  private readonly preferences = inject(PreferencesService);
+  private readonly vibration = inject(VibrationService);
+  private readonly son = inject(SonService);
+
+  /** Les écrans ne reçoivent que cette vue : aucun temps avant la révélation. */
+  protected readonly vue = computed(() => {
+    const session = this.store.session();
+    return session === null
+      ? null
+      : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
+  });
+
+  /** Temps écoulé, en centièmes, pendant les secondes où le chrono s'affiche ; `null` ensuite. */
+  protected readonly ecoule = signal<number | null>(null);
+
+  protected readonly classement = computed(() =>
+    this.scores.classement().map((ligne) => ({
+      ...ligne,
+      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
+    })),
+  );
+  private readonly partieFinie = computed(() => this.vue()?.phase === 'fin');
+  protected readonly abandonDemande = signal(false);
+
+  private readonly ecran = computed(() => {
+    const vue = this.vue();
+    return vue === null ? null : cleDeLEcran(vue);
+  });
+
+  constructor() {
+    revenirEnHautAChaqueEcran(this.ecran);
+    const veille = inject(VeilleService);
+    veille.activer();
+    inject(DestroyRef).onDestroy(() => veille.desactiver());
+
+    // Le chrono s'affiche quelques secondes après « Partir », puis se cache : la minuterie
+    // s'arrête alors, et plus rien à l'écran ne dépend du temps qui passe.
+    effect((nettoyer) => {
+      const depart = this.store.depart();
+      if (depart === null) {
+        untracked(() => this.ecoule.set(null));
+        return;
+      }
+      const rafraichir = (): boolean => {
+        const ecart = this.store.maintenant() - depart;
+        const visible = ecart < DUREE_VISIBLE_EN_MS;
+        this.ecoule.set(visible ? mesurer(depart, depart + ecart) : null);
+        return visible;
+      };
+      if (!untracked(rafraichir)) {
+        return;
+      }
+      const minuterie = setInterval(() => {
+        if (!rafraichir()) {
+          clearInterval(minuterie);
+        }
+      }, RAFRAICHISSEMENT_EN_MS);
+      nettoyer(() => clearInterval(minuterie));
+    });
+
+    // La fanfare salue l'arrivée de l'écran de fin.
+    effect(() => {
+      if (this.partieFinie()) {
+        untracked(() => this.jouer('fanfare'));
+      }
+    });
+  }
+
+  /** « Stop » : claquement et secousse ; après le dernier essai, la révélation a sa fanfare. */
+  protected arreter(): void {
+    if (!this.store.arreter()) {
+      return;
+    }
+    this.jouer('stop');
+    this.vibrer('stop');
+    if (this.vue()?.phase === 'revelation') {
+      this.jouer('fanfare');
+      this.vibrer('revelation');
+    }
+  }
+
+  private jouer(moment: MomentDeSon): void {
+    const son = sonDuMoment(moment, untracked(this.preferences.sons));
+    if (son !== null) {
+      this.son.jouer(son);
+    }
+  }
+
+  private vibrer(moment: MomentDeVibration): void {
+    const motif = motifDeVibration(moment, untracked(this.preferences.vibrations));
+    if (motif !== null) {
+      this.vibration.vibrer(motif);
+    }
+  }
+
+  protected abandonner(): void {
+    this.abandonDemande.set(false);
+    this.quitter();
+  }
+
+  protected quitter(): void {
+    this.store.quitter();
+    void this.router.navigate(['/']);
+  }
+}
