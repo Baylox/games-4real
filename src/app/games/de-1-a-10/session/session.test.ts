@@ -279,13 +279,15 @@ describe('révélation', () => {
     assert.ok(resultat.places.every((place) => !place.bienPlace && place.points === 0));
   });
 
-  it('dit si c’était la dernière manche', () => {
+  it('dit si c’était la dernière manche, sinon qui sera le prochain capitaine', () => {
     let session = reveler(auRangement(demarrer({ manches: 3 })));
     assert.equal(resultatDeLaManche(session).derniere, false);
+    assert.deepEqual(resultatDeLaManche(session).capitaineSuivant, { id: 1, prenom: 'Bruno' });
     session = reveler(auRangement(suivante(session)));
     assert.equal(resultatDeLaManche(session).derniere, false);
     session = reveler(auRangement(suivante(session)));
     assert.equal(resultatDeLaManche(session).derniere, true);
+    assert.equal(resultatDeLaManche(session).capitaineSuivant, null);
   });
 
   it('ne se lit qu’à la révélation', () => {
