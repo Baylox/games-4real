@@ -1,0 +1,120 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { figer, horlogeFigee, prenoms } from '../domaine/aides-test';
+import {
+  allumer,
+  demarrer,
+  exploser,
+  heureExplosion,
+  jouerJusquALaFin,
+  suivante,
+} from '../session/aides-test';
+import { passerLeTelephone } from '../session/session';
+import type { SessionBombe } from '../session/types';
+import { vueDeLaPartie } from './vue-partie';
+
+function passer(session: SessionBombe): SessionBombe {
+  return figer(passerLeTelephone(session, horlogeFigee(session.dernierGeste + 600)));
+}
+
+/** La même manche, avec une autre heure d'explosion et un autre dernier geste. */
+function avecAutreHeure(session: SessionBombe, heure: number, dernierGeste: number): SessionBombe {
+  return { ...session, dernierGeste, etape: { phase: 'meche', heureExplosion: heure } };
+}
+
+describe('vueDeLaPartie', () => {
+  it('au passage, nomme le joueur qui commence sans dévoiler le thème', () => {
+    const session = demarrer({ prenoms: prenoms(4), manches: 5 });
+    const vue = vueDeLaPartie(session);
+
+    assert.deepEqual(vue, {
+      phase: 'passage',
+      manche: 1,
+      manches: 5,
+      joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
+    });
+    assert.ok(!JSON.stringify(vue).includes(session.theme));
+  });
+
+  it('mèche allumée, donne le thème, le joueur en cours et le suivant', () => {
+    const session = passer(allumer(demarrer({ prenoms: prenoms(4), manches: 5 })));
+
+    assert.deepEqual(vueDeLaPartie(session), {
+      phase: 'meche',
+      manche: 1,
+      manches: 5,
+      theme: session.theme,
+      joueur: { id: 1, prenom: 'Bruno', teinte: 'griotte' },
+      suivant: { id: 2, prenom: 'Chloé', teinte: 'sapin' },
+    });
+  });
+
+  it('annonce le premier joueur comme suivant du dernier de la tablée', () => {
+    const session = passer(passer(passer(allumer(demarrer({ prenoms: prenoms(4) })))));
+    const vue = vueDeLaPartie(session);
+
+    assert.equal(vue.phase, 'meche');
+    assert.equal(vue.phase === 'meche' && vue.joueur.prenom, 'David');
+    assert.equal(vue.phase === 'meche' && vue.suivant.prenom, 'Alice');
+  });
+
+  it('ne laisse rien passer du temps restant : même vue à 1 seconde et à 50 secondes de l’explosion', () => {
+    const meche = allumer(demarrer());
+    const maintenant = meche.dernierGeste;
+    const presque = avecAutreHeure(meche, maintenant + 1_000, maintenant - 40_000);
+    const loin = avecAutreHeure(meche, maintenant + 50_000, maintenant);
+
+    assert.deepEqual(vueDeLaPartie(presque), vueDeLaPartie(loin));
+  });
+
+  it('ne contient ni l’heure de l’explosion ni celle du dernier geste', () => {
+    const meche = allumer(demarrer());
+    const vue = JSON.stringify(vueDeLaPartie(meche));
+
+    assert.ok(!vue.includes(String(heureExplosion(meche))));
+    assert.ok(!vue.includes(String(meche.dernierGeste)));
+    assert.doesNotMatch(vue, /\d{6,}/);
+  });
+
+  it('à l’explosion, désigne le perdant, ceux qui marquent et la suite', () => {
+    const session = exploser(passer(allumer(demarrer({ prenoms: prenoms(3), manches: 3 }))));
+
+    assert.deepEqual(vueDeLaPartie(session), {
+      phase: 'explosion',
+      manche: 1,
+      manches: 3,
+      perdant: { id: 1, prenom: 'Bruno', teinte: 'griotte' },
+      gagnants: [
+        { id: 0, prenom: 'Alice', teinte: 'or' },
+        { id: 2, prenom: 'Chloé', teinte: 'sapin' },
+      ],
+      points: 1,
+      derniere: false,
+    });
+  });
+
+  it('signale la dernière manche à l’explosion', () => {
+    let session = demarrer({ manches: 3 });
+    session = suivante(exploser(allumer(session)));
+    session = suivante(exploser(allumer(session)));
+    const vue = vueDeLaPartie(exploser(allumer(session)));
+
+    assert.equal(vue.phase === 'explosion' && vue.derniere, true);
+  });
+
+  it('à la fin, classe les joueurs par points, puis dans l’ordre de la tablée', () => {
+    // Alice garde la bombe à chaque manche : Bruno et Chloé gagnent ensemble.
+    const vue = vueDeLaPartie(jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 })));
+
+    assert.deepEqual(vue, {
+      phase: 'fin',
+      manches: 3,
+      joueurs: [
+        { id: 1, prenom: 'Bruno', teinte: 'griotte', explosions: 0, points: 3, gagnant: true },
+        { id: 2, prenom: 'Chloé', teinte: 'sapin', explosions: 0, points: 3, gagnant: true },
+        { id: 0, prenom: 'Alice', teinte: 'or', explosions: 3, points: 0, gagnant: false },
+      ],
+      gagnants: ['Bruno', 'Chloé'],
+    });
+  });
+});
