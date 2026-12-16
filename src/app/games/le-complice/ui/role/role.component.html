@@ -1,0 +1,41 @@
+<header class="ecran__entete">
+  <h1 class="role__titre" data-testid="titre-role">{{ titre() }}</h1>
+  <p class="chapeau">{{ chapeau() }}</p>
+</header>
+
+<div class="role__zone" data-testid="papillote-role">
+  <app-papillote [teinte]="teinte()" [ouverte]="ouverte()">
+    @if (ouverte()) {
+      <span class="role__secret" data-testid="role">
+        <span class="mot-secret" [style.--lettres]="lettres()">{{ role().titre }}</span>
+        <span class="role__detail">{{ role().detail }}</span>
+      </span>
+    }
+  </app-papillote>
+</div>
+
+<div class="zone-pouce role__pouce">
+  <button
+    type="button"
+    class="role__appui"
+    data-testid="bouton-mot"
+    [attr.aria-pressed]="ouverte()"
+    (pointerdown)="appliquer('appui')"
+    (pointerup)="appliquer('relachement')"
+    (pointercancel)="appliquer('relachement')"
+    (pointerleave)="appliquer('relachement')"
+    (click)="appliquer('toucher')"
+    (keydown)="surToucheEnfoncee($event)"
+    (keyup)="surToucheRelachee($event)"
+    (blur)="appliquer('perte-de-focus')"
+    (contextmenu)="$event.preventDefault()"
+  >
+    {{ consigne() }}
+  </button>
+  <button type="button" class="bouton bouton--principal" [disabled]="!vu()" (click)="passer()">
+    {{ libelleSuite() }}
+  </button>
+</div>
+
+<!-- La manche passe sous les boutons : le bouton de lecture reste sous la main dès l'arrivée. -->
+<p class="manche" data-testid="manche">{{ libelleManche() }}</p>

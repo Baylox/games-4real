@@ -3,6 +3,8 @@ import { CLE_SESSION_INTRUS } from './intrus/session/cles';
 import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
+import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
+import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
 interface DescriptionJeu {
   readonly id: string;
@@ -51,17 +53,21 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDeBombeAReprendre,
   },
   {
+    id: 'le-complice',
+    titre: 'Le complice',
+    accroche: 'Un quiz en secret, mais un complice voit les bonnes réponses. Démasquez-le !',
+    joueursMin: 4,
+    joueursMax: 10,
+    disponible: true,
+    routes: () =>
+      import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
+    cleSession: CLE_SESSION_COMPLICE,
+    partieAReprendre: partieDuCompliceAReprendre,
+  },
+  {
     id: 'longueur-d-onde',
     titre: 'Longueur d’onde',
     accroche: 'Place l’aiguille au bon endroit entre deux idées opposées.',
-    joueursMin: 4,
-    joueursMax: 12,
-    disponible: false,
-  },
-  {
-    id: 'le-complice',
-    titre: 'Le complice',
-    accroche: 'Un joueur aide le meneur en secret. Saurez-vous le repérer ?',
     joueursMin: 4,
     joueursMax: 12,
     disponible: false,
