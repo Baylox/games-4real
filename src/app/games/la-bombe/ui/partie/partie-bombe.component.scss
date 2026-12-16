@@ -1,0 +1,5 @@
+.partie__barre {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: calc(-1 * var(--espace-4)) calc(-1 * var(--espace-5));
+}

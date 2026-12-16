@@ -1,0 +1,42 @@
+// Styles partagés par les écrans de La bombe.
+
+// « Manche 2 sur 5 » : petite étiquette au-dessus du titre.
+@mixin manche {
+  align-self: flex-start;
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+// Bouton de la zone du pouce : large et haut, pour être touché sans regarder.
+@mixin bouton-geant {
+  min-height: 5.5rem;
+  border-radius: var(--rayon-grand);
+  font-family: var(--police-titre);
+  font-size: calc(1.778rem * var(--echelle-titre));
+  font-weight: 400;
+}
+
+// Écrin de la bombe, comme celui de la grande papillote.
+@mixin scene {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 8rem;
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(90% 70% at 50% 45%, rgb(226 176 74 / 12%), transparent 70%),
+    var(--surface-creuse);
+}
+
+// Un prénom ou un thème ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+@mixin mots-entiers {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
