@@ -1,0 +1,224 @@
+import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
+import { formaterPoints, listerPrenoms } from '../../../shared/ui/format';
+import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
+import {
+  POINTS_DU_COMPLICE_INAPERCU,
+  POINTS_PAR_BONNE_REPONSE,
+  POINTS_POUR_LE_COMPLICE_DESIGNE,
+  type DetailDesPoints,
+} from '../domaine/points';
+import { QUESTIONS_PAR_MANCHE } from '../domaine/questions';
+import type { CodeErreur } from '../domaine/types';
+
+/** « 3 ou 5 », « 3, 5 ou 10 » */
+function enumerer(nombres: readonly number[]): string {
+  return `${nombres.slice(0, -1).join(', ')} ou ${nombres[nombres.length - 1]}`;
+}
+
+/** Le barème, tel que le donnent les règles et l'exemple. `e` accorde au féminin (« la complice »). */
+function bareme(article: 'le' | 'la'): string {
+  const e = article === 'la' ? 'e' : '';
+  return (
+    `${formaterPoints(POINTS_PAR_BONNE_REPONSE)} par bonne réponse ; ` +
+    `${formaterPoints(POINTS_POUR_LE_COMPLICE_DESIGNE)} de plus pour chaque joueur qui a désigné ${article} complice ; ` +
+    `${formaterPoints(POINTS_DU_COMPLICE_INAPERCU)} de plus pour ${article} complice si moins de la moitié des autres l’ont désigné${e}.`
+  );
+}
+
+/**
+ * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
+ * qui change dans le jeu change ici aussi.
+ */
+export function reglesDuJeu(): readonly string[] {
+  return [
+    'Chacun répond en secret à un petit quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
+    `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), en ${enumerer(MANCHES_POSSIBLES)} manches. Un seul complice par manche, tiré au hasard à chaque manche.`,
+    'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
+    `Les ${QUESTIONS_PAR_MANCHE} questions sont les mêmes pour toute la table dans une manche. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.`,
+    'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
+    `Points : ${bareme('le')}`,
+    'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
+  ];
+}
+
+export interface Exemple {
+  readonly intro: string;
+  readonly etapes: readonly string[];
+}
+
+/** Une manche racontée pas à pas, affichée sous les règles. */
+export function exempleDeManche(): Exemple {
+  return {
+    intro: 'Alice, Bruno, Chloé et David jouent.',
+    etapes: [
+      'Le téléphone fait le tour : chacun lit en secret son rôle. Chloé est la complice.',
+      `Le téléphone refait le tour : chacun répond seul aux ${QUESTIONS_PAR_MANCHE} mêmes questions à trois choix (« Combien de pattes a une araignée ? 6, 8 ou 10 »). Chloé voit la bonne réponse surlignée.`,
+      'Le téléphone affiche les scores : Alice 3/5, Bruno 2/5, Chloé 4/5, David 5/5.',
+      'La table discute : « David, 5 sur 5, c’est louche… »',
+      'Le téléphone refait le tour : chacun désigne en secret son suspect (pas soi-même).',
+      `Révélation : ${bareme('la')}`,
+    ],
+  };
+}
+
+export function libelleNombreDeManches(manches: number): string {
+  return `${manches} ${manches >= 2 ? 'manches' : 'manche'}`;
+}
+
+export function messageJoueursManquants(): string {
+  return `${messageConfiguration('PAS_ASSEZ_DE_JOUEURS')} Ajoute ceux qui manquent.`;
+}
+
+export function messageConfiguration(code: CodeErreur): string {
+  switch (code) {
+    case 'PAS_ASSEZ_DE_JOUEURS':
+      return `Il faut au moins ${JOUEURS_MINIMUM} joueurs pour jouer au Complice.`;
+    case 'TROP_DE_JOUEURS':
+      return `Le complice se joue à ${JOUEURS_MAXIMUM} joueurs au plus.`;
+    case 'PRENOM_VIDE':
+      return 'Un joueur n’a pas de prénom.';
+    case 'PRENOM_EN_DOUBLE':
+      return 'Deux joueurs portent le même prénom.';
+    case 'NOMBRE_DE_MANCHES_INVALIDE':
+      return `Choisis ${enumerer(MANCHES_POSSIBLES)} manches.`;
+    case 'PAS_ASSEZ_DE_QUESTIONS':
+      return 'Il n’y a pas assez de questions pour jouer.';
+    case 'CHOIX_INVALIDE':
+      return 'Cette réponse n’est pas l’un des trois choix.';
+    case 'SUSPECT_INVALIDE':
+      return 'Désigne un autre joueur que toi.';
+  }
+}
+
+export function descriptionSons(): string {
+  return 'Deux notes quand le complice est dévoilé, et une fanfare à la fin de la partie.';
+}
+
+export function descriptionVibrations(): string {
+  return 'Le téléphone vibre quand le complice est dévoilé.';
+}
+
+export function libelleManche(manche: number, manches: number): string {
+  return `Manche ${manche} sur ${manches}`;
+}
+
+export function titrePassage(prenom: string): string {
+  return `Passe le téléphone à ${prenom}`;
+}
+
+export function chapeauRole(prenom: string): string {
+  return `${prenom}, garde l’écran pour toi. Les autres, regardez ailleurs.`;
+}
+
+export function consigneLecture(mode: ModeAffichageMot, visible: boolean): string {
+  if (mode === 'toucher') {
+    return visible ? 'Touche encore pour cacher ton rôle' : 'Touche ici pour lire ton rôle';
+  }
+  return visible ? 'Relâche pour cacher ton rôle' : 'Maintiens ici pour lire ton rôle';
+}
+
+export function texteRole(complice: boolean): { readonly titre: string; readonly detail: string } {
+  return complice
+    ? {
+        titre: 'Tu es complice',
+        detail: 'Au quiz, tu verras chaque bonne réponse surlignée. Ne te fais pas démasquer !',
+      }
+    : {
+        titre: 'Tu n’es pas complice',
+        detail: 'Réponds de ton mieux, puis trouve qui voyait les réponses.',
+      };
+}
+
+export function libelleSuiteRole(dernier: boolean): string {
+  return dernier ? 'Passer au quiz' : 'Joueur suivant';
+}
+
+export function chapeauPassageQuiz(prenom: string): string {
+  return `${prenom}, réponds seul aux ${QUESTIONS_PAR_MANCHE} questions, sans montrer l’écran.`;
+}
+
+export function libelleCommencerLeQuiz(prenom: string): string {
+  return `Je suis ${prenom}, je commence`;
+}
+
+/** `rang` : à partir de 0. */
+export function libelleQuestion(rang: number, total: number): string {
+  return `Question ${rang + 1} sur ${total}`;
+}
+
+export function aideComplice(): string {
+  return 'Toi seul vois la bonne réponse, surlignée.';
+}
+
+export function titreScores(): string {
+  return 'Les scores de la manche';
+}
+
+export function chapeauScores(): string {
+  return 'Discutez : qui a l’air de connaître les réponses ? Puis passez au vote.';
+}
+
+export function libelleScore(bonnes: number, total: number): string {
+  return `${bonnes}/${total}`;
+}
+
+export function chapeauVote(prenom: string): string {
+  return `${prenom}, désigne en secret ton suspect.`;
+}
+
+export function titreConfirmationVote(prenom: string): string {
+  return `Désigner ${prenom} ?`;
+}
+
+export function libelleConfirmationVote(prenom: string): string {
+  return `Désigner ${prenom}`;
+}
+
+export function titreRevelation(prenom: string): string {
+  return `${prenom} était complice`;
+}
+
+export function texteRevelation(voix: number, autres: number, demasque: boolean): string {
+  const debut = demasque ? 'Démasqué' : 'Passé inaperçu';
+  if (voix === 0) {
+    return `${debut} : aucun des ${autres} autres ne l’a désigné.`;
+  }
+  const joueurs = voix >= 2 ? 'joueurs' : 'joueur';
+  const verbe = voix >= 2 ? 'l’ont désigné' : 'l’a désigné';
+  return `${debut} : ${voix} ${joueurs} sur ${autres} ${verbe}.`;
+}
+
+/** Sous le prénom, à la révélation : d'où viennent ses points. */
+export function detailDesPoints(detail: DetailDesPoints, suspect: string, total: number): string {
+  const morceaux = [
+    `${libelleScore(detail.bonnesReponses, total)} au quiz`,
+    `a désigné ${suspect}`,
+  ];
+  if (detail.aDesigneLeComplice) {
+    return `${morceaux.join(', ')} : +${POINTS_POUR_LE_COMPLICE_DESIGNE}`;
+  }
+  if (detail.compliceInapercu) {
+    return `${[...morceaux, 'complice inaperçu'].join(', ')} : +${POINTS_DU_COMPLICE_INAPERCU}`;
+  }
+  return morceaux.join(', ');
+}
+
+export function libelleSuiteRevelation(derniere: boolean): string {
+  return derniere ? 'Voir les résultats' : 'Manche suivante';
+}
+
+/** `gagnants` : ceux qui ont le plus de points. S'ils sont tous là, personne ne gagne. */
+export function titreFin(gagnants: readonly string[], nombreJoueurs: number): string {
+  if (gagnants.length >= nombreJoueurs) {
+    return 'Égalité parfaite';
+  }
+  return `${listerPrenoms(gagnants)} ${gagnants.length >= 2 ? 'gagnent' : 'gagne'} la partie`;
+}
+
+export function bilanFin(manches: number): string {
+  return `${libelleNombreDeManches(manches)} jouées, ${manches} ${manches >= 2 ? 'complices dévoilés' : 'complice dévoilé'}.`;
+}
+
+export function libelleFoisComplice(fois: number): string {
+  return fois === 0 ? 'jamais complice' : `complice ${fois} fois`;
+}
