@@ -1,7 +1,6 @@
 import { memePrenom } from '../../core/joueurs/joueurs';
 import type { IssueDuPartage } from '../../core/partage/partage';
 import type { CodeErreurTransfert, FusionDesMots, Reglages } from '../../core/transfert/transfert';
-import { MAXIMUM_PAIRES_FAMILLE } from '../../games/intrus/session/mots-famille';
 import { formaterJoueurs, listerPrenoms } from '../../shared/ui/format';
 
 const RIEN_N_A_CHANGE = 'Rien n’a changé sur ce téléphone.';
@@ -68,7 +67,7 @@ export function texteDeConfirmation(
 /** Le message une fois les réglages repris. */
 export function bilanDeLaReprise(
   joueurs: number,
-  fusion: Pick<FusionDesMots, 'ajoutees' | 'deja' | 'enTrop'>,
+  fusion: Pick<FusionDesMots, 'ajoutees' | 'deja' | 'enTrop' | 'maximum'>,
 ): string {
   const deja = fusion.deja > 0 ? ` (${fusion.deja} déjà là)` : '';
   const bilan = `C’est repris : ${nombreDeJoueurs(joueurs)}, ${nombreDePaires(fusion.ajoutees, 'nouvelle ')}${deja}.`;
@@ -76,5 +75,5 @@ export function bilanDeLaReprise(
     return bilan;
   }
   const pluriel = fusion.enTrop > 1;
-  return `${bilan} ${fusion.enTrop} paire${pluriel ? 's' : ''} n’${pluriel ? 'ont' : 'a'} pas trouvé de place : ${MAXIMUM_PAIRES_FAMILLE} paires au plus.`;
+  return `${bilan} ${fusion.enTrop} paire${pluriel ? 's' : ''} n’${pluriel ? 'ont' : 'a'} pas trouvé de place : ${fusion.maximum} paires au plus.`;
 }

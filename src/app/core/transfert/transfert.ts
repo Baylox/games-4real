@@ -29,6 +29,8 @@ export interface FusionDesMots {
   readonly deja: number;
   /** Les paires apportées qui dépassent le maximum permis. */
   readonly enTrop: number;
+  /** Le nombre de paires que le jeu garde au plus. */
+  readonly maximum: number;
 }
 
 /**

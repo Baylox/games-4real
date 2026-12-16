@@ -388,6 +388,7 @@ describe('fusionnerMotsFamille', () => {
       ajoutees: 2,
       deja: 0,
       enTrop: 0,
+      maximum: MAXIMUM_PAIRES_FAMILLE,
     });
   });
 
@@ -397,7 +398,13 @@ describe('fusionnerMotsFamille', () => {
       [['guirlande', 'SAPIN'], ['Mamie Jeanne', 'Tata Odile'], PLAGE],
     );
 
-    assert.deepEqual(resultat, { paires: [SAPIN, MAMIE, PLAGE], ajoutees: 1, deja: 2, enTrop: 0 });
+    assert.deepEqual(resultat, {
+      paires: [SAPIN, MAMIE, PLAGE],
+      ajoutees: 1,
+      deja: 2,
+      enTrop: 0,
+      maximum: MAXIMUM_PAIRES_FAMILLE,
+    });
   });
 
   it('s’arrête au maximum de paires et compte celles qui ne tiennent plus', () => {
