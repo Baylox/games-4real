@@ -1,6 +1,8 @@
 import type { LoadChildrenCallback } from '@angular/router';
 import { CLE_SESSION_INTRUS } from './intrus/session/cles';
 import { partieAReprendre } from './intrus/session/reprise';
+import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
+import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
 
 interface DescriptionJeu {
   readonly id: string;
@@ -43,7 +45,10 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Trouve un mot sur le thème avant que la bombe n’explose, puis passe-la vite.',
     joueursMin: 3,
     joueursMax: 12,
-    disponible: false,
+    disponible: true,
+    routes: () => import('./la-bombe/la-bombe.routes').then((module) => module.ROUTES_BOMBE),
+    cleSession: CLE_SESSION_BOMBE,
+    partieAReprendre: partieDeBombeAReprendre,
   },
   {
     id: 'de-1-a-10',
