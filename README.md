@@ -70,6 +70,7 @@ src/app/
                         titres de la soirée, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
   podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
+                        et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json
   joueurs/              ajout, renommage, ordre, pause et retrait des joueurs
   games/
     registre.ts         les jeux proposés à l'accueil et leurs routes
@@ -126,7 +127,8 @@ et sans navigateur :
   simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
   rechargement. Sur un téléphone de 360 px de large : les prénoms, le confort de lecture et les
-  mots de la famille (écrire une paire, la cocher, la jouer). Pour La bombe
+  mots de la famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du
+  dernier doit tenir dans sa carte, en gros et bien contrasté. Pour La bombe
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
   complète de 3 manches à 3 joueurs jusqu'au classement, la reprise après rechargement (et
   l'explosion si l'heure est passée), un écran de mèche qui ne change pas d'un caractère tant que
