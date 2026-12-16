@@ -14,10 +14,12 @@
       <app-papillote taille="mini" [teinte]="joueur.teinte" />
       <span class="revelation__joueur">
         <span class="revelation__prenom">{{ joueur.prenom }}</span>
-        <span class="revelation__detail">{{ detail(joueur) }}</span>
-      </span>
-      <span class="revelation__points" [class.revelation__points--gagnes]="joueur.points > 0">
-        {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
+        <span class="revelation__details">
+          <span class="revelation__detail">{{ detail(joueur) }}</span>
+          <span class="revelation__points" [class.revelation__points--gagnes]="joueur.points > 0">
+            {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
+          </span>
+        </span>
       </span>
     </li>
   }

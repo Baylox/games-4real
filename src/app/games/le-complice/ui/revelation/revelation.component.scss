@@ -30,13 +30,21 @@
   font-weight: 600;
 }
 
-.revelation__detail {
-  color: var(--texte-doux);
+// Le détail des points et le total passent sous le prénom, qui garde toute la largeur.
+.revelation__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
   font-size: var(--taille-detail);
 }
 
+.revelation__detail {
+  color: var(--texte-doux);
+}
+
 .revelation__points {
-  flex: none;
   color: var(--texte-doux);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

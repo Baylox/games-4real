@@ -117,16 +117,16 @@ export function consigneLecture(mode: ModeAffichageMot, visible: boolean): strin
   return visible ? 'Relâche pour cacher ton rôle' : 'Maintiens ici pour lire ton rôle';
 }
 
-export function texteRole(complice: boolean): { readonly titre: string; readonly detail: string } {
-  return complice
-    ? {
-        titre: 'Tu es complice',
-        detail: 'Au quiz, tu verras chaque bonne réponse surlignée. Ne te fais pas démasquer !',
-      }
-    : {
-        titre: 'Tu n’es pas complice',
-        detail: 'Réponds de ton mieux, puis trouve qui voyait les réponses.',
-      };
+/**
+ * Le rôle lu sur le petit papier : quelques mots, pour que le papier ne grandisse pas à l'ouverture
+ * et ne pousse pas le bouton de lecture hors du doigt.
+ */
+export function texteRole(complice: boolean): string {
+  return complice ? 'Tu es complice' : 'Tu n’es pas complice';
+}
+
+export function legendeRole(): string {
+  return 'Ton rôle';
 }
 
 export function libelleSuiteRole(dernier: boolean): string {
