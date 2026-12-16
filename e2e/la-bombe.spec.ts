@@ -248,6 +248,124 @@ test('rien à l’écran ne trahit le temps restant pendant que la mèche brûle
   await attendreLExplosion(page, 'Alice');
 });
 
+/** Ce que la page a demandé au navigateur en matière de son, compté sans rien changer au son. */
+interface CompteurAudio {
+  contextes: number;
+  notes: number;
+  souffles: number;
+}
+
+/** À poser avant le chargement de la page : compte les contextes audio ouverts et les sons lancés. */
+async function compterLesSons(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const compteur = { contextes: 0, notes: 0, souffles: 0 };
+    Object.defineProperty(window, '__compteurAudio', { value: compteur });
+    const Origine = window.AudioContext;
+    window.AudioContext = class extends Origine {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        compteur.contextes += 1;
+      }
+      override createOscillator(): OscillatorNode {
+        compteur.notes += 1;
+        return super.createOscillator();
+      }
+      override createBufferSource(): AudioBufferSourceNode {
+        compteur.souffles += 1;
+        return super.createBufferSource();
+      }
+    };
+  });
+}
+
+async function sonsDemandes(page: Page): Promise<CompteurAudio> {
+  return page.evaluate(
+    () => (window as unknown as { __compteurAudio: CompteurAudio }).__compteurAudio,
+  );
+}
+
+test('la mèche fait tic-tac une fois par seconde et l’explosion claque, sans fichier audio', async ({
+  page,
+}) => {
+  await compterLesSons(page);
+  await page.clock.install();
+  const fichiersAudio: string[] = [];
+  page.on('request', (requete) => {
+    if (requete.resourceType() === 'media' || /\.(mp3|ogg|wav|m4a)(\?|$)/.test(requete.url())) {
+      fichiersAudio.push(requete.url());
+    }
+  });
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await expect(page.getByTestId('regles')).toContainText(
+    'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche : lui non plus ne dit rien du temps qui reste.',
+  );
+  await expect(page.getByTestId('reglage-sons').getByRole('switch')).toBeChecked();
+  await lancerUnePartie(page, 3);
+  expect((await sonsDemandes(page)).notes).toBe(0);
+
+  // Un tic à l'allumage, puis un battement par seconde : dix secondes, dix battements de plus.
+  await allumerLaMeche(page);
+  expect((await sonsDemandes(page)).notes).toBe(1);
+  await page.clock.runFor(10_000);
+  expect(await sonsDemandes(page)).toEqual({ contextes: 1, notes: 11, souffles: 0 });
+
+  // L'explosion ajoute un souffle et une note grave, puis le tic-tac se tait.
+  await page.clock.runFor(MECHE_ENTIERE);
+  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum !');
+  const aLExplosion = await sonsDemandes(page);
+  expect(aLExplosion.souffles).toBe(1);
+  await page.clock.runFor(10_000);
+  expect(await sonsDemandes(page)).toEqual(aLExplosion);
+  expect(fichiersAudio).toEqual([]);
+});
+
+test('réglage « Sons » coupé : il est mémorisé et la partie se joue en silence', async ({
+  page,
+}) => {
+  await compterLesSons(page);
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  const reglage = page.getByTestId('reglage-sons').getByRole('switch');
+  await expect(page.getByTestId('reglage-sons')).toContainText(
+    'Un tic-tac pendant que la mèche brûle, et un « boum » quand la bombe explose.',
+  );
+  await reglage.uncheck();
+
+  await page.reload();
+  await expect(reglage).not.toBeChecked();
+
+  await lancerUnePartie(page, 3);
+  await allumerLaMeche(page);
+  await page.clock.runFor(MECHE_ENTIERE);
+  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum !');
+  const demandes = await sonsDemandes(page);
+  expect(demandes.notes).toBe(0);
+  expect(demandes.souffles).toBe(0);
+});
+
+test('après un rechargement, aucun son ne part avant un geste du joueur', async ({ page }) => {
+  await compterLesSons(page);
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 3);
+  await allumerLaMeche(page);
+
+  await page.reload();
+  await expect(page.getByTestId('theme')).toBeVisible();
+  await page.clock.runFor(5_000);
+  expect(await sonsDemandes(page)).toEqual({ contextes: 0, notes: 0, souffles: 0 });
+
+  // Le premier toucher rouvre le son : le tic-tac reprend au battement suivant.
+  await passer(page, 'Bruno');
+  await page.clock.runFor(2_000);
+  const demandes = await sonsDemandes(page);
+  expect(demandes.contextes).toBe(1);
+  expect(demandes.notes).toBeGreaterThanOrEqual(2);
+});
+
 test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus longs thèmes', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
