@@ -21,15 +21,17 @@
   color: var(--texte);
 }
 
-.cadran {
-  @include commun.cadran;
+// Le disque reste en haut de l'écran : la zone du pouce, en bas, est celle de « Stop ».
+.essai__depart {
+  display: flex;
+  justify-content: center;
 }
 
-// Un grand disque au milieu de l'écran, loin de la zone du pouce où viendra « Stop ».
+// Un grand disque, loin de la zone du pouce où viendra « Stop ».
 .essai__partir {
-  width: 9rem;
+  width: 8.5rem;
   max-width: 100%;
-  height: 9rem;
+  height: 8.5rem;
   border-radius: 50%;
   font-family: var(--police-titre);
   font-size: calc(1.6rem * var(--echelle-titre));

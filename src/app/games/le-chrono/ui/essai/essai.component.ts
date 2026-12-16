@@ -2,8 +2,8 @@ import { Component, computed, input, output } from '@angular/core';
 import { consigneEssai, libelleCible, libelleManche, messageInterrompu, tourDe } from '../libelles';
 
 /**
- * Le joueur tient le téléphone et voit la cible. « Partir » est au milieu de l'écran, là où le
- * chrono va s'afficher : loin de « Stop », en bas, pour qu'un double toucher n'arrête rien.
+ * Le joueur tient le téléphone et voit la cible. « Partir » est en haut de l'écran, juste sous la
+ * cible : loin de « Stop », tout en bas, pour qu'un double toucher n'arrête rien.
  */
 @Component({
   selector: 'app-essai-chrono',
@@ -17,10 +17,9 @@ import { consigneEssai, libelleCible, libelleManche, messageInterrompu, tourDe }
           {{ messageInterrompu }}
         </p>
       }
-      <p class="chapeau" data-testid="consigne-essai">{{ consigne() }}</p>
     </header>
 
-    <div class="cadran">
+    <div class="essai__depart">
       <button
         type="button"
         class="bouton bouton--principal essai__partir"
@@ -30,6 +29,8 @@ import { consigneEssai, libelleCible, libelleManche, messageInterrompu, tourDe }
         Partir
       </button>
     </div>
+
+    <p class="chapeau" data-testid="consigne-essai">{{ consigne() }}</p>
   `,
   styleUrl: './essai.component.scss',
   host: { class: 'ecran' },
