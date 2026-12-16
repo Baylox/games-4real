@@ -24,8 +24,10 @@
     @for (ligne of victoires(); track ligne.prenom) {
       <li class="rangee" [class.rangee--tete]="ligne.rang === 1" data-testid="ligne-victoires">
         <span class="rangee__numero">{{ ligne.rang }}</span>
-        <span class="rangee__prenom">{{ ligne.prenom }}</span>
-        <span class="palmares__compte">{{ ligne.libelle }}</span>
+        <span class="palmares__vainqueur">
+          <span class="rangee__prenom" data-testid="prenom-vainqueur">{{ ligne.prenom }}</span>
+          <span class="palmares__compte">{{ ligne.libelle }}</span>
+        </span>
       </li>
     }
   </ol>

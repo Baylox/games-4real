@@ -63,9 +63,13 @@ describe('PalmaresComponent', () => {
     Array.from(dans.querySelectorAll(selecteur)).map(texte);
 
   /** Chaque ligne case par case : rang, prénom, puis le nombre qui l'accompagne. */
+  /** Le texte de chaque case d'une ligne, une case par élément sans enfant, séparées d'une espace. */
   const lignes = (selecteur: string, dans: ParentNode = racine): string[] =>
     Array.from(dans.querySelectorAll(selecteur)).map((ligne) =>
-      Array.from(ligne.children).map(texte).join(' '),
+      Array.from(ligne.querySelectorAll('*'))
+        .filter((element) => element.children.length === 0)
+        .map(texte)
+        .join(' '),
     );
 
   function bouton(libelle: string, dans: ParentNode = racine): HTMLButtonElement {

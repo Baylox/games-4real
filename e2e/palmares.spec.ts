@@ -102,6 +102,18 @@ async function attendreAucunDebordement(page: Page): Promise<void> {
   }
 }
 
+/** Nombre de lignes occupées par chaque prénom du tableau des victoires. */
+async function lignesDesPrenomsVainqueurs(page: Page): Promise<number[]> {
+  return page.getByTestId('prenom-vainqueur').evaluateAll((prenoms) =>
+    prenoms.map((prenom) => {
+      const plage = document.createRange();
+      plage.selectNodeContents(prenom);
+      const hauts = new Set(Array.from(plage.getClientRects()).map((r) => Math.round(r.top)));
+      return hauts.size;
+    }),
+  );
+}
+
 const MODES: readonly (readonly [nom: string, confort: Confort])[] = [
   ['en affichage habituel', {}],
   ['en grand texte', { grandTexte: true }],
@@ -157,6 +169,7 @@ for (const [nom, confort] of MODES) {
       /^1Maximilien1 soirée gagnée$/,
     ]);
     await attendreAucunDebordement(page);
+    expect(await lignesDesPrenomsVainqueurs(page), 'un prénom passe à la ligne').toEqual([1, 1, 1]);
   });
 }
 

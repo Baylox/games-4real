@@ -8,6 +8,14 @@
   font-weight: 700;
 }
 
+// Le compte passe sous le prénom : le prénom garde toute la largeur de la rangée.
+.palmares__vainqueur {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .palmares__compte {
   color: var(--texte-doux);
   font-size: var(--taille-detail);
