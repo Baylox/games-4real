@@ -1,9 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { estHistorique } from '../../../core/historique/historique';
-import { figer } from '../domaine/aides-test';
+import { figer, horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import type { Partie, Role, Vainqueur } from '../domaine/types';
 import { eliminerRole, enVote, raterLaDevinette } from '../session/aides-test';
+import { continuerApresRevelation, eliminer, passerAuVote } from '../session/session';
 import type { SessionIntrus } from '../session/types';
 import { partiePourHistorique } from './historique-partie';
 
@@ -77,6 +78,38 @@ describe('partiePourHistorique', () => {
         },
       ],
     );
+  });
+
+  it('donne aux deux inséparables sortis ensemble le même numéro de vote, sans décaler les votes suivants', () => {
+    const alea = mulberry32(51);
+    const tour = (session: SessionIntrus): SessionIntrus =>
+      passerAuVote(continuerApresRevelation(session, alea), horlogeFigee());
+    const depart = enVote({ prenoms: prenoms(6), inseparables: true }, alea);
+    const seul = depart.partie.joueurs.find(
+      (joueur) => joueur.role === 'civil' && joueur.inseparable === undefined,
+    );
+    const lies = depart.partie.joueurs.filter((joueur) => joueur.inseparable !== undefined);
+    const intrus = depart.partie.joueurs.find((joueur) => joueur.role === 'intrus');
+    assert.ok(seul && intrus && lies.length === 2);
+
+    const apresSeul = tour(eliminer(depart, seul.id));
+    const apresPaire = tour(eliminer(apresSeul, lies[1].id));
+    const fin = raterLaDevinette(eliminer(apresPaire, intrus.id), alea);
+    assert.equal(fin.etape.phase, 'fin');
+    const entree = partiePourHistorique(fin);
+
+    const ligne = (prenom: string) => entree.joueurs.find((joueur) => joueur.prenom === prenom);
+    assert.equal(ligne(seul.prenom)?.tourElimination, 1);
+    for (const inseparable of lies) {
+      assert.deepEqual(ligne(inseparable.prenom), {
+        prenom: inseparable.prenom,
+        role: 'civil',
+        tourElimination: 2,
+      });
+    }
+    assert.equal(ligne(intrus.prenom)?.tourElimination, 3);
+    assert.equal(entree.joueurs.filter((joueur) => joueur.tourElimination === null).length, 2);
+    assert.equal(estHistorique(JSON.parse(JSON.stringify([entree]))), true);
   });
 
   it('refuse une partie qui n’est pas finie', () => {
