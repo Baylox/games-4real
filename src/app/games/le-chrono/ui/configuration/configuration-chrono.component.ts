@@ -3,16 +3,17 @@ import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
+import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   JOUEURS_MINIMUM,
-  MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
   validerConfiguration,
 } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
+import { lireReglages } from '../../session/reglages';
 import {
   descriptionSons,
   descriptionVibrations,
@@ -45,7 +46,9 @@ export class ConfigurationChronoComponent {
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDeManche();
   protected readonly choixManches = MANCHES_POSSIBLES;
-  protected readonly manches = signal<NombreDeManches>(MANCHES_PAR_DEFAUT);
+  protected readonly manches = signal<NombreDeManches>(
+    lireReglages(inject(StockageService)).manches,
+  );
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
