@@ -160,10 +160,11 @@ dans les téléphones.
 Après une première visite avec du réseau, le site se recharge et se joue entièrement sans réseau.
 
 - **Comment** : le build de production embarque le service worker d'Angular
-  (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, une fois
-  l'application affichée, il télécharge tout le site (page, scripts, styles, polices, icônes,
-  manifeste, moins de 1 Mo) et le garde dans le cache du navigateur. Ensuite il répond lui-même,
-  avec ou sans réseau.
+  (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, quelques
+  secondes après l'affichage de l'application, il télécharge tout le site (page, scripts, styles,
+  polices, icônes, manifeste, moins de 1 Mo) et le garde dans le cache du navigateur. Ensuite il
+  répond lui-même, avec ou sans réseau. Avant de partir sans réseau, laisser donc le site ouvert
+  une dizaine de secondes.
 - **Où** : il est enregistré dans `src/app/app.config.ts` par un chemin relatif
   (`ngsw-worker.js`), résolu depuis `<base href>` : en ligne, sa portée est `/games-4real/`,
   comme le `start_url` et le `scope` du manifeste. Le site reste installable sur l'écran
