@@ -499,6 +499,27 @@ describe('JoueursComponent', () => {
 
       expect(teintes()).toEqual({ Bruno: 'griotte', Chloé: 'sapin', Zoé: 'or' });
     });
+
+    it('après « Changer de téléphone » : les déjà inscrits gardent leur couleur, un nouveau venu prend celle libérée', async () => {
+      const stockage = await monterAvec(TROIS);
+      expect(teintes()).toEqual({ Alice: 'or', Bruno: 'griotte', Chloé: 'sapin' });
+
+      // Les joueurs collés depuis un autre téléphone : Bruno part, David arrive, l'ordre change.
+      TestBed.inject(JoueursService).remplacer(['Chloé', 'David', 'Alice'], []);
+      await fixture.whenStable();
+
+      expect(joueursInscrits()).toEqual(['Chloé', 'David', 'Alice']);
+      expect(teintes()).toEqual({ Chloé: 'sapin', David: 'griotte', Alice: 'or' });
+      expect(stockage.lire<unknown>(CLE_COULEURS_DES_JOUEURS, null, estQuelconque)).toEqual([
+        { prenom: 'Chloé', couleur: 2 },
+        { prenom: 'David', couleur: 1 },
+        { prenom: 'Alice', couleur: 0 },
+      ]);
+
+      // Après un rechargement, rien ne bouge.
+      await monter(stockage);
+      expect(teintes()).toEqual({ Chloé: 'sapin', David: 'griotte', Alice: 'or' });
+    });
   });
 
   describe('historique de la soirée', () => {
