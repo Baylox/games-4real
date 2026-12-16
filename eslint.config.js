@@ -17,6 +17,19 @@ const ENVELOPPES_ANGULAR = [
   'src/app/core/**/*.token.ts',
 ];
 
+const INTERDIT_ANGULAR = {
+  group: ['@angular/*'],
+  message:
+    'Le domaine, la session et les modules purs de core restent en TypeScript pur : passe par une enveloppe *.service.ts.',
+};
+// Le cœur de l'application ne connaît aucun jeu : un jeu lui fournit ce dont il a besoin
+// par une abstraction (interface, jeton) que core définit.
+const INTERDIT_JEUX = {
+  group: ['**/games/**'],
+  message:
+    'core ne connaît aucun jeu : définis une abstraction dans core (interface, jeton) et fais-la fournir par le jeu.',
+};
+
 module.exports = defineConfig([
   {
     ignores: ['dist/', 'out-tsc/', '.angular/', 'coverage/', 'playwright-report/', 'test-results/'],
@@ -46,22 +59,26 @@ module.exports = defineConfig([
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
+  // Pour une même règle, le dernier bloc qui s'applique à un fichier l'emporte : les modules purs
+  // de core reprennent donc les deux interdictions.
   {
     files: CODE_PUR,
     ignores: ENVELOPPES_ANGULAR,
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@angular/*'],
-              message:
-                'Le domaine, la session et les modules purs de core restent en TypeScript pur : passe par une enveloppe *.service.ts.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [INTERDIT_ANGULAR] }],
+    },
+  },
+  {
+    files: ['src/app/core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [INTERDIT_JEUX] }],
+    },
+  },
+  {
+    files: ['src/app/core/**/*.ts'],
+    ignores: ENVELOPPES_ANGULAR,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [INTERDIT_ANGULAR, INTERDIT_JEUX] }],
     },
   },
 ]);

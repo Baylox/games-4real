@@ -78,7 +78,8 @@ src/app/
     son/                sons décrits note par note (pur) et joués par Web Audio, sans fichier audio
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
     transfert/          texte des réglages à emporter sur un autre téléphone : encodage, décodage et
-                        validation purs + TransfertService
+                        validation purs + TransfertService ; les mots de la famille passent par le
+                        jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : papillote, modale, classement et son partage,
                         titres de la soirée, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
@@ -113,6 +114,13 @@ dépend de `session`. Le domaine, la session et les modules purs de `core` n'imp
 Angular : ESLint le refuse (`no-restricted-imports`). Dans `core`, seuls les fichiers
 `*.service.ts` et `*.token.ts` sont des enveloppes Angular : de fines couches de signaux autour
 des fonctions pures.
+
+`core` ne connaît aucun jeu : il n'importe jamais `src/app/games/`, et ESLint le refuse aussi
+(`no-restricted-imports`). Quand le cœur de l'application a besoin d'un jeu, il définit
+l'abstraction (une interface et son jeton) et le jeu la fournit dans `app.config.ts`. Ainsi, le
+volet « Changer de téléphone » emporte les mots de la famille par l'interface `MotsAEmporter` et
+le jeton `MOTS_A_EMPORTER` (`core/transfert/`), fournis par le `MotsFamilleService` de L'intrus
+(`fournirMotsFamilleAuTransfert()`).
 
 La session de L'intrus est une suite d'états sérialisables (`distribution`, `indices`, `vote`,
 `revelation`, `devinette`, `fin`). Chaque action est une fonction pure `(session, …) => session`
@@ -283,12 +291,13 @@ ces réglages ».
   base64url et le contrôle une somme FNV-1a de 32 bits qui repère un texte abîmé ou tronqué. Les
   espaces et retours à la ligne ajoutés par une messagerie, ou du texte autour, sont tolérés.
 - **La validation** (`core/transfert/transfert.ts`) se fait en entier avant tout changement, avec les
-  règles de chaque donnée (`estListeDePrenoms`, `lirePauses`, `lirePairesFamille`, gardes des
-  préférences) : un texte vide, étranger, d'une autre version ou abîmé est refusé avec un message
-  clair et rien n'est modifié.
+  règles de chaque donnée (`estListeDePrenoms`, `lirePauses`, gardes des préférences, et pour les
+  mots de la famille les règles de L'intrus, `lirePairesFamille`, reçues par `MOTS_A_EMPORTER`) : un
+  texte vide, étranger, d'une autre version ou abîmé est refusé avec un message clair et rien n'est
+  modifié.
 - **La reprise** remplace les joueurs (avec confirmation s'il y en a déjà ; ceux qui ne sont plus dans
   la liste quittent le classement, comme un joueur retiré) et ajoute les mots de la famille sans
-  doublon, dans la limite de 100 paires.
+  doublon, dans la limite de 100 paires (`fusionnerMotsFamille`, côté L'intrus).
 
 Une évolution du format passe par un nouveau numéro de `VERSION_TRANSFERT` : un texte d'une autre
 version est refusé plutôt que mal lu.

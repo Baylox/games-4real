@@ -1,3 +1,4 @@
+import type { FusionDesMots } from '../../../core/transfert/transfert';
 import type { Alea, Categorie, DonneesPaires, Paire } from '../domaine/types';
 import { rejouer } from './session';
 import type { SessionIntrus } from './types';
@@ -100,6 +101,26 @@ export function ajouterPaireFamille(
     throw new ErreurMotsFamille(code);
   }
   return [...paires, [nettoyerMot(premier), nettoyerMot(second)]];
+}
+
+/** Ajoute les paires apportées à celles du téléphone, sans doublon et dans la limite permise. */
+export function fusionnerMotsFamille(
+  existantes: readonly Paire[],
+  apportees: readonly Paire[],
+): FusionDesMots {
+  const paires = [...existantes];
+  let deja = 0;
+  let enTrop = 0;
+  for (const [premier, second] of apportees) {
+    if (paireEnDouble(paires, premier, second) !== null) {
+      deja++;
+    } else if (paires.length >= MAXIMUM_PAIRES_FAMILLE) {
+      enTrop++;
+    } else {
+      paires.push([premier, second]);
+    }
+  }
+  return { paires, ajoutees: paires.length - existantes.length, deja, enTrop };
 }
 
 export function retirerPaireFamille(paires: readonly Paire[], position: number): Paire[] {

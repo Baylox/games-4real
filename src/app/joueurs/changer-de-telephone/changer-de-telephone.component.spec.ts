@@ -11,7 +11,11 @@ import { creerStockageEnMemoire, type Stockage } from '../../core/stockage/stock
 import { StockageService } from '../../core/stockage/stockage.service';
 import { decoderReglages, encoderReglages, type Reglages } from '../../core/transfert/transfert';
 import { CLE_MOTS_FAMILLE_INTRUS } from '../../games/intrus/session/cles';
-import { MotsFamilleService } from '../../games/intrus/ui/mots-famille.service';
+import { lirePairesFamille } from '../../games/intrus/session/mots-famille';
+import {
+  fournirMotsFamilleAuTransfert,
+  MotsFamilleService,
+} from '../../games/intrus/ui/mots-famille.service';
 import { ChangerDeTelephoneComponent } from './changer-de-telephone.component';
 
 const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
@@ -51,7 +55,10 @@ describe('ChangerDeTelephoneComponent', () => {
 
   async function monter(stockage: Stockage = creerStockageEnMemoire()): Promise<Stockage> {
     TestBed.configureTestingModule({
-      providers: [{ provide: StockageService, useValue: stockage }],
+      providers: [
+        { provide: StockageService, useValue: stockage },
+        fournirMotsFamilleAuTransfert(),
+      ],
     });
     fixture = TestBed.createComponent(ChangerDeTelephoneComponent);
     fixture.autoDetectChanges();
@@ -133,7 +140,7 @@ describe('ChangerDeTelephoneComponent', () => {
       expect(writeText).toHaveBeenCalledOnce();
       const copie = String(writeText.mock.calls[0][0]);
       expect(copie).toMatch(/^PAPILLOTES:1:/);
-      expect(decoderReglages(copie)).toEqual({
+      expect(decoderReglages(copie, lirePairesFamille)).toEqual({
         ok: true,
         reglages: {
           joueurs: ['Alice', 'Bruno', 'Chloé'],
@@ -162,7 +169,7 @@ describe('ChangerDeTelephoneComponent', () => {
       await toucher('Copier mes réglages');
 
       const copie = String(writeText.mock.calls[0][0]);
-      const resultat = decoderReglages(copie);
+      const resultat = decoderReglages(copie, lirePairesFamille);
       expect(resultat.ok && Object.keys(resultat.reglages)).toEqual([
         'joueurs',
         'enPause',

@@ -1,9 +1,3 @@
-import type { Paire } from '../../games/intrus/domaine/types';
-import {
-  lirePairesFamille,
-  MAXIMUM_PAIRES_FAMILLE,
-  paireEnDouble,
-} from '../../games/intrus/session/mots-famille';
 import {
   estListeDePauses,
   estListeDePrenoms,
@@ -24,6 +18,34 @@ import { estModeAffichageMot, type ModeAffichageMot } from '../preferences/affic
 export const PREFIXE_TRANSFERT = 'PAPILLOTES';
 export const VERSION_TRANSFERT = 1;
 
+/** Une paire de mots de la famille, telle qu'elle voyage d'un téléphone à l'autre. */
+export type PaireDeMots = readonly [string, string];
+
+export interface FusionDesMots {
+  readonly paires: PaireDeMots[];
+  /** Les paires apportées qui ont trouvé leur place. */
+  readonly ajoutees: number;
+  /** Les paires apportées que le téléphone avait déjà, même écrites autrement. */
+  readonly deja: number;
+  /** Les paires apportées qui dépassent le maximum permis. */
+  readonly enTrop: number;
+}
+
+/**
+ * Les mots de la famille vus du transfert. Leurs règles appartiennent au jeu qui les gère : le
+ * cœur de l'application ne connaît aucun jeu, c'est le jeu qui fournit cette abstraction.
+ */
+export interface MotsAEmporter {
+  /** Les paires de ce téléphone. */
+  paires(): readonly PaireDeMots[];
+  /** Relit des paires venues d'ailleurs : celles qui ne respectent pas les règles sont écartées. */
+  lire(valeur: unknown): readonly PaireDeMots[];
+  /** Ajoute les paires apportées à celles du téléphone, sans doublon, et les enregistre. */
+  fusionner(apportees: readonly PaireDeMots[]): FusionDesMots;
+}
+
+export type LireMots = MotsAEmporter['lire'];
+
 export interface PreferencesTransferees {
   readonly affichageMot: ModeAffichageMot;
   readonly sons: boolean;
@@ -36,7 +58,7 @@ export interface PreferencesTransferees {
 export interface Reglages {
   readonly joueurs: readonly string[];
   readonly enPause: readonly string[];
-  readonly motsFamille: readonly Paire[];
+  readonly motsFamille: readonly PaireDeMots[];
   readonly preferences: PreferencesTransferees;
 }
 
@@ -54,7 +76,7 @@ export type Decodage =
 interface ContenuTransfere {
   readonly j: readonly string[];
   readonly p: readonly string[];
-  readonly m: readonly Paire[];
+  readonly m: readonly PaireDeMots[];
   readonly r: {
     readonly a: ModeAffichageMot;
     readonly s: boolean;
@@ -78,9 +100,10 @@ export function encoderReglages(reglages: Reglages): string {
 
 /**
  * Lit un texte collé et vérifie tout avant de rendre quoi que ce soit : un texte refusé ne
- * donne aucun réglage, rien ne peut donc être modifié à moitié.
+ * donne aucun réglage, rien ne peut donc être modifié à moitié. Les mots de la famille sont
+ * relus par `lireMots`, selon les règles du jeu qui les gère.
  */
-export function decoderReglages(texte: string): Decodage {
+export function decoderReglages(texte: string, lireMots: LireMots): Decodage {
   // Une messagerie peut couper le texte en plusieurs lignes ou l'entourer d'un message.
   const compact = texte.replace(/\s+/g, '');
   if (compact === '') {
@@ -102,38 +125,8 @@ export function decoderReglages(texte: string): Decodage {
   if (morceaux === null || sommeDeControle(morceaux[1]) !== morceaux[2]) {
     return refus('TEXTE_ABIME');
   }
-  const reglages = valider(lireJson(depuisBase64Url(morceaux[1])));
+  const reglages = valider(lireJson(depuisBase64Url(morceaux[1])), lireMots);
   return reglages === null ? refus('TEXTE_ABIME') : { ok: true, reglages };
-}
-
-export interface FusionDesMots {
-  readonly paires: Paire[];
-  /** Les paires apportées qui ont trouvé leur place. */
-  readonly ajoutees: number;
-  /** Les paires apportées que le téléphone avait déjà, même écrites autrement. */
-  readonly deja: number;
-  /** Les paires apportées qui dépassent le maximum de paires de la famille. */
-  readonly enTrop: number;
-}
-
-/** Ajoute les paires apportées à celles du téléphone, sans doublon et dans la limite permise. */
-export function fusionnerMotsFamille(
-  existantes: readonly Paire[],
-  apportees: readonly Paire[],
-): FusionDesMots {
-  const paires = [...existantes];
-  let deja = 0;
-  let enTrop = 0;
-  for (const [premier, second] of apportees) {
-    if (paireEnDouble(paires, premier, second) !== null) {
-      deja++;
-    } else if (paires.length >= MAXIMUM_PAIRES_FAMILLE) {
-      enTrop++;
-    } else {
-      paires.push([premier, second]);
-    }
-  }
-  return { paires, ajoutees: paires.length - existantes.length, deja, enTrop };
 }
 
 function refus(erreur: CodeErreurTransfert): Decodage {
@@ -141,7 +134,7 @@ function refus(erreur: CodeErreurTransfert): Decodage {
 }
 
 /** Chaque donnée passe par la validation de l'écran qui la gère d'habitude. */
-function valider(valeur: unknown): Reglages | null {
+function valider(valeur: unknown, lireMots: LireMots): Reglages | null {
   if (!estObjet(valeur) || !estObjet(valeur['r'])) {
     return null;
   }
@@ -151,7 +144,7 @@ function valider(valeur: unknown): Reglages | null {
   }
   const joueurs = j.map(nettoyerPrenom);
   const enPause = lirePauses(joueurs, p);
-  const motsFamille = lirePairesFamille(m);
+  const motsFamille = lireMots(m);
   if (enPause.length !== p.length || motsFamille.length !== m.length) {
     return null;
   }
