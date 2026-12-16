@@ -126,4 +126,28 @@ describe('estSessionBombe', () => {
   it('refuse une fin de partie avant la dernière manche', () => {
     assert.equal(estSessionBombe({ ...copie(EXPLOSION), etape: { phase: 'fin' } }), false);
   });
+
+  it('reprend une session enregistrée avant les familles de thèmes', () => {
+    const ancienne = copie(PASSAGE);
+    assert.equal('familles' in (ancienne['configuration'] as object), false);
+    assert.equal(estSessionBombe(ancienne), true);
+  });
+
+  it('accepte une session qui retient ses familles de thèmes', () => {
+    const session = demarrer({ prenoms: prenoms(4), manches: 3, familles: ['pour-les-petits'] });
+    assert.equal(estSessionBombe(copie(session)), true);
+  });
+
+  it('refuse des familles abîmées ou vides', () => {
+    for (const familles of [null, 'pour-les-petits', [3], []]) {
+      assert.equal(
+        estSessionBombe({
+          ...copie(PASSAGE),
+          configuration: { prenoms: prenoms(4), manches: 3, familles },
+        }),
+        false,
+        JSON.stringify(familles),
+      );
+    }
+  });
 });
