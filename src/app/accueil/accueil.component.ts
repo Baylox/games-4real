@@ -11,6 +11,7 @@ import { StockageService } from '../core/stockage/stockage.service';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
+import { deJeu } from '../shared/ui/format';
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
 import { PartageClassementComponent } from '../shared/ui/partage-classement/partage-classement.component';
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
@@ -41,6 +42,7 @@ export class AccueilComponent {
   private readonly stockage = inject(StockageService);
 
   protected readonly jeuxDisponibles = JEUX_DISPONIBLES;
+  protected readonly deJeu = deJeu;
   protected readonly jeuxAVenir = JEUX.filter((jeu): jeu is JeuAVenir => !jeu.disponible);
   private readonly joueurs = inject(JoueursService);
   protected readonly prenoms = this.joueurs.prenoms;
