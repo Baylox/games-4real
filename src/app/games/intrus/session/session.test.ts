@@ -5,16 +5,19 @@ import {
   DONNEES,
   erreurDeCode,
   figer,
+  horlogeFigee,
   mulberry32,
   pourChaqueGraine,
   prenoms,
 } from '../domaine/aides-test';
 import { CONTRAINTES } from '../domaine/contraintes';
+import { DUREES_MINUTEUR } from '../domaine/minuteur';
 import { calculerPoints } from '../domaine/points';
 import { ErreurSession, type CodeErreurSession } from './erreurs';
 import {
   contrainteDuTour,
   devinetteEnCours,
+  finDeLaDiscussion,
   joueurADistribuer,
   joueurRevele,
   joueursEnJeu,
@@ -190,7 +193,7 @@ describe('session de L’intrus', () => {
     it('ne rend plus aucun mot accessible une fois la distribution terminée', () => {
       const alea = mulberry32(7);
       const indices = distribuerTout(demarrer({}, alea), alea);
-      const vote = passerAuVote(indices);
+      const vote = passerAuVote(indices, horlogeFigee());
       const revelation = eliminerRole(vote, 'civil');
       for (const session of [indices, vote, revelation, finCivils()]) {
         assert.throws(() => joueurADistribuer(session), erreurSession('PHASE_INCORRECTE'));
@@ -232,7 +235,10 @@ describe('session de L’intrus', () => {
     it('refuse de passer au vote ou d’éliminer en dehors du bon moment', () => {
       const indices = distribuerTout(demarrer());
       assert.throws(() => eliminer(indices, 0), erreurSession('PHASE_INCORRECTE'));
-      assert.throws(() => passerAuVote(enVote()), erreurSession('PHASE_INCORRECTE'));
+      assert.throws(
+        () => passerAuVote(enVote(), horlogeFigee()),
+        erreurSession('PHASE_INCORRECTE'),
+      );
       assert.throws(() => ordreDuTour(enVote()), erreurSession('PHASE_INCORRECTE'));
     });
 
@@ -253,7 +259,7 @@ describe('session de L’intrus', () => {
       const alea = mulberry32(8);
       const revelation = eliminerRole(enVote({}, alea), 'civil');
       const idElimine = revelation.etape.phase === 'revelation' ? revelation.etape.joueur : -1;
-      const nouveauVote = passerAuVote(continuerApresRevelation(revelation, alea));
+      const nouveauVote = passerAuVote(continuerApresRevelation(revelation, alea), horlogeFigee());
       assert.throws(() => eliminer(nouveauVote, idElimine), erreurDeCode('JOUEUR_DEJA_ELIMINE'));
       assert.throws(() => eliminer(nouveauVote, 42), erreurDeCode('JOUEUR_INCONNU'));
     });
@@ -262,7 +268,7 @@ describe('session de L’intrus', () => {
       const alea = mulberry32(10);
       const revelation = eliminerRole(enVote({}, alea), 'civil');
       const idElimine = revelation.etape.phase === 'revelation' ? revelation.etape.joueur : -1;
-      const nouveauVote = passerAuVote(continuerApresRevelation(revelation, alea));
+      const nouveauVote = passerAuVote(continuerApresRevelation(revelation, alea), horlogeFigee());
       const proposes = joueursEnJeu(nouveauVote).map((joueur) => joueur.id);
       assert.equal(proposes.length, 4);
       assert.ok(!proposes.includes(idElimine));
@@ -438,7 +444,7 @@ describe('session de L’intrus', () => {
         session = rejouer(session, DONNEES, alea);
         assert.equal(session.pairesJouees.length, partie);
         session = raterLaDevinette(
-          eliminerRole(passerAuVote(distribuerTout(session, alea)), 'intrus'),
+          eliminerRole(passerAuVote(distribuerTout(session, alea), horlogeFigee()), 'intrus'),
           alea,
         );
       }
@@ -513,8 +519,14 @@ describe('session de L’intrus', () => {
     it('termine la partie si l’élimination du dindon laisse un seul joueur du camp des civils', () => {
       const alea = mulberry32(18);
       let session = enVote({ prenoms: prenoms(5), dindon: true }, alea);
-      session = passerAuVote(continuerApresRevelation(eliminerRole(session, 'civil'), alea));
-      session = passerAuVote(continuerApresRevelation(eliminerRole(session, 'civil'), alea));
+      session = passerAuVote(
+        continuerApresRevelation(eliminerRole(session, 'civil'), alea),
+        horlogeFigee(),
+      );
+      session = passerAuVote(
+        continuerApresRevelation(eliminerRole(session, 'civil'), alea),
+        horlogeFigee(),
+      );
       session = eliminerRole(session, 'dindon');
       assert.equal(joueurRevele(session).suite, 'fin');
       const fin = continuerApresRevelation(session, alea);
@@ -528,6 +540,7 @@ describe('session de L’intrus', () => {
       const vote = enVote(AVEC_DINDON, alea);
       const apresDindon = passerAuVote(
         continuerApresRevelation(eliminerRole(vote, 'dindon'), alea),
+        horlogeFigee(),
       );
       const finElimine = raterLaDevinette(eliminerRole(apresDindon, 'intrus'), alea);
       const finEnJeu = raterLaDevinette(eliminerRole(vote, 'intrus'), alea);
@@ -567,7 +580,7 @@ describe('session de L’intrus', () => {
             session = figer(passerAuJoueurSuivant(figer(voirMot(session)), alea));
             break;
           case 'indices':
-            session = figer(passerAuVote(session));
+            session = figer(passerAuVote(session, horlogeFigee()));
             break;
           case 'vote':
             session = figer(eliminer(session, joueursEnJeu(session)[0].id));
@@ -603,7 +616,7 @@ describe('session de L’intrus', () => {
             session = figer(passerAuJoueurSuivant(figer(voirMot(session)), alea));
             break;
           case 'indices':
-            session = figer(passerAuVote(session));
+            session = figer(passerAuVote(session, horlogeFigee()));
             break;
           case 'vote': {
             const enJeu = joueursEnJeu(session);
@@ -665,7 +678,10 @@ describe('contrainte du tour', () => {
 
   it('en change au tour suivant, après une révélation', () => {
     pourChaqueGraine((alea, graine) => {
-      const vote = passerAuVote(distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea));
+      const vote = passerAuVote(
+        distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea),
+        horlogeFigee(),
+      );
       const civil = vote.partie.joueurs.find((joueur) => joueur.role === 'civil');
       assert.ok(civil);
       const tour2 = continuerApresRevelation(eliminer(vote, civil.id), alea);
@@ -684,6 +700,7 @@ describe('contrainte du tour', () => {
         demarrer({ ...AVEC_CONTRAINTE, prenoms: prenoms(6), nombreIntrus: 2 }, alea),
         alea,
       ),
+      horlogeFigee(),
     );
     const intrus = vote.partie.joueurs.find((joueur) => joueur.role === 'intrus');
     assert.ok(intrus);
@@ -697,7 +714,10 @@ describe('contrainte du tour', () => {
 
   it('repart de zéro quand on rejoue, la variante restant choisie', () => {
     const alea = mulberry32(9);
-    const vote = passerAuVote(distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea));
+    const vote = passerAuVote(
+      distribuerTout(demarrer(AVEC_CONTRAINTE, alea), alea),
+      horlogeFigee(),
+    );
     const intrus = vote.partie.joueurs.find((joueur) => joueur.role === 'intrus');
     assert.ok(intrus);
     const fin = validerDevinette(
@@ -711,5 +731,57 @@ describe('contrainte du tour', () => {
 
     assert.equal(nouvelle.configuration.contrainteDuTour, true);
     assert.equal(nouvelle.contraintes, undefined);
+  });
+});
+
+describe('minuteur de discussion', () => {
+  const DEBUT = 1_700_000_000_000;
+
+  it('ne garde aucune heure de fin quand la variante n’est pas choisie', () => {
+    const vote = enVote({}, mulberry32(3), horlogeFigee(DEBUT));
+
+    assert.deepEqual(vote.etape, { phase: 'vote' });
+    assert.equal(finDeLaDiscussion(vote), null);
+  });
+
+  it('garde l’heure de fin de la discussion en passant au vote', () => {
+    for (const duree of DUREES_MINUTEUR) {
+      const vote = enVote({ minuteurDiscussion: duree }, mulberry32(3), horlogeFigee(DEBUT));
+
+      assert.deepEqual(vote.etape, { phase: 'vote', finDiscussion: DEBUT + duree * 60_000 });
+      assert.equal(finDeLaDiscussion(vote), DEBUT + duree * 60_000);
+    }
+  });
+
+  it('ne lit l’heure de fin que pendant le vote', () => {
+    const indices = distribuerTout(demarrer({ minuteurDiscussion: 2 }));
+
+    assert.throws(() => finDeLaDiscussion(indices), erreurSession('PHASE_INCORRECTE'));
+  });
+
+  it('ne bloque pas le vote, avant comme après la fin de la discussion', () => {
+    const vote = enVote({ minuteurDiscussion: 1 }, mulberry32(3), horlogeFigee(DEBUT));
+
+    assert.equal(eliminerRole(vote, 'civil').etape.phase, 'revelation');
+  });
+
+  it('relance le minuteur au vote du tour suivant, à partir de la nouvelle heure', () => {
+    const alea = mulberry32(12);
+    const vote = enVote({ minuteurDiscussion: 2 }, alea, horlogeFigee(DEBUT));
+    const tour2 = continuerApresRevelation(eliminerRole(vote, 'civil'), alea);
+    const plusTard = DEBUT + 600_000;
+
+    const nouveauVote = passerAuVote(tour2, horlogeFigee(plusTard));
+
+    assert.equal(finDeLaDiscussion(nouveauVote), plusTard + 120_000);
+  });
+
+  it('garde le réglage quand on rejoue', () => {
+    const alea = mulberry32(9);
+    const vote = enVote({ minuteurDiscussion: 3 }, alea, horlogeFigee(DEBUT));
+    const fin = raterLaDevinette(eliminerRole(vote, 'intrus'), alea);
+    assert.equal(fin.etape.phase, 'fin');
+
+    assert.equal(rejouer(fin, DONNEES, alea).configuration.minuteurDiscussion, 3);
   });
 });

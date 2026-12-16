@@ -5,6 +5,7 @@ import type {
   CodeErreur,
   Configuration,
   DonneesPaires,
+  Horloge,
   Elimination,
   Joueur,
   Partie,
@@ -22,6 +23,11 @@ export function mulberry32(graine: number): Alea {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** Horloge arrêtée à l'instant donné, en millisecondes. */
+export function horlogeFigee(instant = 0): Horloge {
+  return () => instant;
 }
 
 export const GRAINES: readonly number[] = Array.from({ length: 300 }, (_, i) => i * 7919 + 1);

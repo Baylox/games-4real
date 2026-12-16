@@ -49,6 +49,9 @@
     <h2 class="configuration__regles-titre">Les variantes</h2>
     <ul data-testid="regles-variantes">
       <li><strong>La contrainte du tour</strong>&nbsp;: {{ descriptionContrainteDuTour() }}</li>
+      <li>
+        <strong>Le minuteur de discussion</strong>&nbsp;: {{ descriptionMinuteurDeDiscussion() }}
+      </li>
     </ul>
     <h2 class="configuration__regles-titre">Les points</h2>
     <p data-testid="regles-points">
@@ -205,6 +208,24 @@
             <span class="option__aide">{{ descriptionContrainteDuTour() }}</span>
           </span>
         </label>
+
+        <fieldset class="section configuration__section" data-testid="reglage-minuteur">
+          <legend><h3 class="volet__sous-titre">Minuteur de discussion</h3></legend>
+          <div class="segments configuration__durees">
+            @for (duree of choixMinuteur; track duree) {
+              <label class="segment">
+                <input
+                  type="radio"
+                  name="minuteur-discussion"
+                  [checked]="minuteurDiscussion() === duree"
+                  (change)="minuteurDiscussion.set(duree)"
+                />
+                {{ libelleDureeMinuteur(duree) }}
+              </label>
+            }
+          </div>
+          <p class="option__aide">{{ descriptionMinuteurDeDiscussion() }}</p>
+        </fieldset>
       </div>
     </details>
 

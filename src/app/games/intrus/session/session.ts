@@ -1,12 +1,14 @@
 import { tirerContrainte } from '../domaine/contraintes';
 import { resoudreDevinette } from '../domaine/devinette';
 import { eliminerJoueur } from '../domaine/elimination';
+import { finDeDiscussion } from '../domaine/minuteur';
 import { ordreDeParole } from '../domaine/ordre-de-parole';
 import { creerPartie } from '../domaine/partie';
 import type {
   Alea,
   Configuration,
   DonneesPaires,
+  Horloge,
   IdentifiantPaire,
   Partie,
 } from '../domaine/types';
@@ -55,9 +57,13 @@ export function passerAuJoueurSuivant(session: SessionIntrus, alea: Alea): Sessi
   return commencerTour(session, session.tour, alea);
 }
 
-export function passerAuVote(session: SessionIntrus): SessionIntrus {
+/** Avec le minuteur de discussion, l'heure de fin part de l'heure donnée par l'horloge. */
+export function passerAuVote(session: SessionIntrus, horloge: Horloge): SessionIntrus {
   exigerPhase(session, 'indices');
-  return { ...session, etape: { phase: 'vote' } };
+  const duree = session.configuration.minuteurDiscussion;
+  return duree === undefined
+    ? { ...session, etape: { phase: 'vote' } }
+    : { ...session, etape: { phase: 'vote', finDiscussion: finDeDiscussion(duree, horloge) } };
 }
 
 export function eliminer(session: SessionIntrus, idJoueur: number): SessionIntrus {

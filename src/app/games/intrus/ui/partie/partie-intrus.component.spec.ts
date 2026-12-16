@@ -1,14 +1,15 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
+import { HORLOGE } from '../../../../core/horloge.token';
 import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
-import type { Alea, Configuration, Role } from '../../domaine/types';
+import type { Alea, Configuration, Horloge, Role } from '../../domaine/types';
 import { CLE_SESSION_INTRUS } from '../../session/cles';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import { contrainteDuTour } from '../../session/lecture';
@@ -49,6 +50,14 @@ const AVEC_DINDON: Configuration = { ...CONFIGURATION, dindon: true };
 
 const AVEC_CONTRAINTE: Configuration = { ...CONFIGURATION, contrainteDuTour: true };
 
+const AVEC_MINUTEUR: Configuration = { ...CONFIGURATION, minuteurDiscussion: 2 };
+
+const DEBUT_DU_VOTE = 1_700_000_000_000;
+
+function horlogeFigee(instant = 0): Horloge {
+  return () => instant;
+}
+
 function auTourDe(session: SessionIntrus, joueur: number): SessionIntrus {
   return { ...session, etape: { phase: 'distribution', joueur, motVu: false } };
 }
@@ -62,7 +71,7 @@ function enIndices(session: SessionIntrus): SessionIntrus {
 }
 
 function enVote(session: SessionIntrus): SessionIntrus {
-  return passerAuVote(enIndices(session));
+  return passerAuVote(enIndices(session), horlogeFigee());
 }
 
 function idDeRole(session: SessionIntrus, role: Role): number {
@@ -82,6 +91,7 @@ interface Montage {
 async function monter(
   session: SessionIntrus,
   mode: ModeAffichageMot = 'maintenir',
+  horloge: Horloge = horlogeFigee(),
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_SESSION_INTRUS, session);
@@ -91,6 +101,7 @@ async function monter(
       provideRouter([]),
       { provide: StockageService, useValue: stockage },
       { provide: ALEA, useValue: alea(3) },
+      { provide: HORLOGE, useValue: horloge },
       SessionIntrusStore,
     ],
   });
@@ -413,6 +424,15 @@ describe('PartieIntrusComponent', () => {
       ]);
     });
 
+    it('rappelle la durée de la discussion quand le minuteur est choisi', async () => {
+      const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_MINUTEUR)));
+
+      expect(rappel(racine)).toEqual([
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Avant chaque vote, vous avez 2 minutes pour discuter.',
+      ]);
+    });
+
     it('ne désigne aucun joueur dans le rappel', async () => {
       const session = enIndices(nouvelleSession(1, AVEC_DINDON));
       const { racine } = await monter(session);
@@ -594,6 +614,7 @@ describe('PartieIntrusComponent', () => {
       const elimine = premierVote.partie.joueurs[idCivil].prenom;
       const secondVote = passerAuVote(
         continuerApresRevelation(eliminer(premierVote, idCivil), alea(4)),
+        horlogeFigee(),
       );
       const montage = await monter(secondVote);
 
@@ -610,6 +631,118 @@ describe('PartieIntrusComponent', () => {
 
       bouton(montage.racine, `Éliminer ${prenomCible}`).click();
       await montage.fixture.whenStable();
+      expect(montage.store.session()?.etape.phase).toBe('revelation');
+    });
+  });
+
+  describe('minuteur de discussion', () => {
+    const voteAvecMinuteur = (): SessionIntrus =>
+      passerAuVote(enIndices(nouvelleSession(1, AVEC_MINUTEUR)), horlogeFigee(DEBUT_DU_VOTE));
+
+    const absent = (racine: HTMLElement, testId: string): boolean =>
+      racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('n’affiche aucun minuteur au vote quand la variante n’est pas choisie', async () => {
+      const { racine } = await monter(enVote(nouvelleSession()));
+
+      expect(absent(racine, 'minuteur')).toBe(true);
+    });
+
+    it('garde l’heure de fin dans la session en passant au vote, et lance le compte à rebours', async () => {
+      const montage = await monter(
+        enIndices(nouvelleSession(1, AVEC_MINUTEUR)),
+        'maintenir',
+        horlogeFigee(DEBUT_DU_VOTE),
+      );
+
+      bouton(montage.racine, 'Passer au vote').click();
+      await montage.fixture.whenStable();
+
+      expect(montage.store.session()?.etape).toEqual({
+        phase: 'vote',
+        finDiscussion: DEBUT_DU_VOTE + 120_000,
+      });
+      expect(element(montage.racine, 'temps-restant').textContent?.trim()).toBe('2:00');
+    });
+
+    it('reprend le compte à rebours où il en était après un rechargement de la page', async () => {
+      const { racine } = await monter(
+        voteAvecMinuteur(),
+        'maintenir',
+        horlogeFigee(DEBUT_DU_VOTE + 30_000),
+      );
+
+      expect(element(racine, 'temps-restant').textContent?.trim()).toBe('1:30');
+      expect(absent(racine, 'fin-discussion')).toBe(true);
+    });
+
+    it('décompte les secondes tant que l’écran du vote est affiché', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = DEBUT_DU_VOTE;
+      const montage = await monter(voteAvecMinuteur(), 'maintenir', () => maintenant);
+      expect(element(montage.racine, 'temps-restant').textContent?.trim()).toBe('2:00');
+
+      maintenant += 1_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(element(montage.racine, 'temps-restant').textContent?.trim()).toBe('1:59');
+
+      maintenant += 59_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(element(montage.racine, 'temps-restant').textContent?.trim()).toBe('1:00');
+    });
+
+    it('invite à voter quand le temps est écoulé', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = DEBUT_DU_VOTE + 119_000;
+      const montage = await monter(voteAvecMinuteur(), 'maintenir', () => maintenant);
+      expect(element(montage.racine, 'temps-restant').textContent?.trim()).toBe('0:01');
+
+      maintenant += 1_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+
+      expect(element(montage.racine, 'fin-discussion').textContent?.trim()).toBe(
+        'Fin de la discussion, on vote\u00a0!',
+      );
+      expect(absent(montage.racine, 'temps-restant')).toBe(true);
+    });
+
+    it('affiche la fin de la discussion dès l’arrivée si le temps est déjà écoulé', async () => {
+      const { racine } = await monter(
+        voteAvecMinuteur(),
+        'maintenir',
+        horlogeFigee(DEBUT_DU_VOTE + 3_600_000),
+      );
+
+      expect(element(racine, 'fin-discussion').textContent?.trim()).toBe(
+        'Fin de la discussion, on vote\u00a0!',
+      );
+    });
+
+    it.each([
+      ['avant la fin de la discussion', DEBUT_DU_VOTE + 10_000],
+      ['après la fin de la discussion', DEBUT_DU_VOTE + 500_000],
+    ])('laisse la table voter %s', async (_moment, maintenant) => {
+      const montage = await monter(voteAvecMinuteur(), 'maintenir', horlogeFigee(maintenant));
+
+      const choix = Array.from(
+        montage.racine.querySelectorAll<HTMLButtonElement>('[data-testid="choix-vote"]'),
+      );
+      expect(choix).toHaveLength(5);
+      expect(choix.every((candidat) => !candidat.disabled)).toBe(true);
+
+      const prenom = choix[0].textContent?.trim() ?? '';
+      choix[0].click();
+      await montage.fixture.whenStable();
+      bouton(montage.racine, `Éliminer ${prenom}`).click();
+      await montage.fixture.whenStable();
+
       expect(montage.store.session()?.etape.phase).toBe('revelation');
     });
   });
@@ -648,7 +781,7 @@ describe('PartieIntrusComponent', () => {
       const vote = enVote(nouvelleSession(1, AVEC_DINDON));
       const idDindon = idDeRole(vote, 'dindon');
       const tour2 = continuerApresRevelation(eliminer(vote, idDindon), alea(6));
-      const secondVote = passerAuVote(tour2);
+      const secondVote = passerAuVote(tour2, horlogeFigee());
       const idIntrus = idDeRole(secondVote, 'intrus');
       const fin = validerDevinette(
         continuerApresRevelation(eliminer(secondVote, idIntrus), alea(7)),

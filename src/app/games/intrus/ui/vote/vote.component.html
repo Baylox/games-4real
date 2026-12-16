@@ -7,6 +7,17 @@
   <p class="chapeau">En cas d’égalité, revotez entre les ex æquo.</p>
 </header>
 
+@if (tempsRestant(); as temps) {
+  <p class="vote__minuteur" data-testid="minuteur">
+    <span class="vote__minuteur-titre">Temps de discussion</span>
+    <span class="vote__minuteur-temps" role="timer" data-testid="temps-restant">{{ temps }}</span>
+  </p>
+} @else if (discussionFinie()) {
+  <p class="vote__minuteur vote__minuteur--fini" data-testid="minuteur">
+    <span role="alert" data-testid="fin-discussion">{{ messageFinDeDiscussion() }}</span>
+  </p>
+}
+
 <ul class="liste" role="list" aria-label="Joueurs encore en jeu">
   @for (joueur of joueurs(); track joueur.id) {
     <li>

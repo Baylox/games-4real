@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleStockee, creerStockage, creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { mulberry32, prenoms } from '../domaine/aides-test';
+import { horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import { CLE_SESSION_INTRUS } from './cles';
 import { continuerApresRevelation, voirMot } from './session';
 import { estSessionIntrus } from './validation';
@@ -223,5 +223,70 @@ describe('persistance de la contrainte du tour', () => {
 
   it('refuse des indices sans contrainte quand la variante est choisie', () => {
     assert.equal(estSessionIntrus(alterer(indices(), ['contraintes'], [])), false);
+  });
+});
+
+describe('persistance du minuteur de discussion', () => {
+  const DEBUT = 1_700_000_000_000;
+  const vote = (): SessionIntrus =>
+    enVote({ minuteurDiscussion: 2 }, mulberry32(24), horlogeFigee(DEBUT));
+
+  it('se restaure avec l’heure de fin de la discussion', () => {
+    const session = vote();
+    const relue: unknown = JSON.parse(JSON.stringify(session));
+
+    assert.equal(estSessionIntrus(relue), true);
+    assert.deepEqual(relue, session);
+  });
+
+  it('accepte une session enregistrée avant l’arrivée du minuteur', () => {
+    const ancienne = enVote();
+
+    assert.equal('minuteurDiscussion' in ancienne.configuration, false);
+    assert.equal('finDiscussion' in ancienne.etape, false);
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(ancienne))), true);
+  });
+
+  it('accepte le réglage à toutes les phases de la partie', () => {
+    const alea = mulberry32(25);
+    const distribution = demarrer({ minuteurDiscussion: 1 }, alea);
+    const indices = distribuerTout(distribution, alea);
+    const revelation = eliminerRole(vote(), 'civil');
+
+    for (const session of [distribution, indices, revelation]) {
+      assert.equal(
+        estSessionIntrus(JSON.parse(JSON.stringify(session))),
+        true,
+        session.etape.phase,
+      );
+    }
+  });
+
+  it('refuse une durée qui n’est pas proposée', () => {
+    for (const duree of [0, 4, 1.5, '2', true]) {
+      assert.equal(
+        estSessionIntrus(alterer(vote(), ['configuration', 'minuteurDiscussion'], duree)),
+        false,
+        String(duree),
+      );
+    }
+  });
+
+  it('refuse une heure de fin qui n’est pas un nombre entier', () => {
+    for (const fin of ['demain', 12.5, null, true]) {
+      assert.equal(
+        estSessionIntrus(alterer(vote(), ['etape', 'finDiscussion'], fin)),
+        false,
+        String(fin),
+      );
+    }
+  });
+
+  it('refuse un vote sans heure de fin quand le minuteur est choisi', () => {
+    assert.equal(estSessionIntrus(alterer(vote(), ['etape'], { phase: 'vote' })), false);
+  });
+
+  it('refuse une heure de fin quand le minuteur n’est pas choisi', () => {
+    assert.equal(estSessionIntrus(alterer(enVote(), ['etape', 'finDiscussion'], DEBUT)), false);
   });
 });

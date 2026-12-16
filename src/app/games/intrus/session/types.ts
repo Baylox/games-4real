@@ -4,7 +4,8 @@ import type { Configuration, IdentifiantPaire, Partie } from '../domaine/types';
 export type Etape =
   | { readonly phase: 'distribution'; readonly joueur: number; readonly motVu: boolean }
   | { readonly phase: 'indices'; readonly ordre: readonly number[] }
-  | { readonly phase: 'vote' }
+  /** `finDiscussion` : heure de fin du minuteur de discussion, en millisecondes. Absent sans la variante. */
+  | { readonly phase: 'vote'; readonly finDiscussion?: number }
   | { readonly phase: 'revelation'; readonly joueur: number }
   | { readonly phase: 'devinette'; readonly joueur: number }
   | { readonly phase: 'fin' };

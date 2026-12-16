@@ -2,6 +2,7 @@ import { teinteDuJoueur, type Teinte } from '../../../shared/ui/teintes';
 import {
   contrainteDuTour,
   devinetteEnCours,
+  finDeLaDiscussion,
   joueurADistribuer,
   joueurRevele,
   joueursEnJeu,
@@ -50,7 +51,13 @@ export type VuePartie =
       /** Consigne de la contrainte du tour, `null` sans la variante. */
       readonly contrainte: string | null;
     }
-  | { readonly phase: 'vote'; readonly tour: number; readonly joueurs: readonly JoueurAffiche[] }
+  | {
+      readonly phase: 'vote';
+      readonly tour: number;
+      readonly joueurs: readonly JoueurAffiche[];
+      /** Heure de fin du minuteur de discussion, en millisecondes, `null` sans la variante. */
+      readonly finDiscussion: number | null;
+    }
   | { readonly phase: 'revelation'; readonly joueur: AvecTeinte<JoueurRevele> }
   | { readonly phase: 'devinette'; readonly devinette: AvecTeinte<DevinetteEnCours> }
   | { readonly phase: 'fin'; readonly resultat: ResultatAffiche };
@@ -68,7 +75,12 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
         contrainte: consigneDuTour(session),
       };
     case 'vote':
-      return { phase: 'vote', tour: session.tour, joueurs: joueursEnJeu(session).map(avecTeinte) };
+      return {
+        phase: 'vote',
+        tour: session.tour,
+        joueurs: joueursEnJeu(session).map(avecTeinte),
+        finDiscussion: finDeLaDiscussion(session),
+      };
     case 'revelation':
       return { phase: 'revelation', joueur: avecTeinte(joueurRevele(session)) };
     case 'devinette':
@@ -88,6 +100,7 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
     nombreIntrus: configuration.nombreIntrus,
     joueurSansMot: configuration.joueurSansMot === true,
     dindon: configuration.dindon === true,
+    minuteurDiscussion: configuration.minuteurDiscussion ?? null,
   };
 }
 
