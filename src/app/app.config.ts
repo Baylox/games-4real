@@ -1,5 +1,10 @@
-import { provideBrowserGlobalErrorListeners, type ApplicationConfig } from '@angular/core';
+import {
+  isDevMode,
+  provideBrowserGlobalErrorListeners,
+  type ApplicationConfig,
+} from '@angular/core';
 import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -11,5 +16,14 @@ export const appConfig: ApplicationConfig = {
       withHashLocation(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
+    // Mode hors ligne : le service worker met tout le site en cache à la première visite.
+    // Chemin relatif, résolu depuis `<base href>` : sa portée est donc `/games-4real/` en ligne.
+    // Une nouvelle version est téléchargée en arrière-plan et servie à l'ouverture suivante :
+    // rien ici ne recharge la page, pour ne jamais couper une partie.
+    // Absent en développement (`npm start`), où il gênerait le rechargement à chaud.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };
