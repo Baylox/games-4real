@@ -1,0 +1,129 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { prenoms } from '../domaine/aides-test';
+import { allumer, demarrer, exploser, jouerJusquALaFin, suivante } from './aides-test';
+import type { SessionBombe } from './types';
+import { estSessionBombe } from './validation';
+
+const copie = (session: SessionBombe): Record<string, unknown> =>
+  JSON.parse(JSON.stringify(session)) as Record<string, unknown>;
+
+const PASSAGE = demarrer({ prenoms: prenoms(4), manches: 3 });
+const MECHE = allumer(PASSAGE);
+const EXPLOSION = exploser(MECHE);
+const DEUXIEME_MANCHE = suivante(EXPLOSION);
+const FIN = jouerJusquALaFin(PASSAGE);
+
+describe('estSessionBombe', () => {
+  it('accepte une session relue à chaque phase', () => {
+    for (const session of [PASSAGE, MECHE, EXPLOSION, DEUXIEME_MANCHE, FIN]) {
+      assert.equal(estSessionBombe(copie(session)), true, session.etape.phase);
+    }
+  });
+
+  it('refuse ce qui n’est pas une session', () => {
+    for (const valeur of [null, undefined, 3, 'session', [], {}]) {
+      assert.equal(estSessionBombe(valeur), false, JSON.stringify(valeur));
+    }
+  });
+
+  it('refuse une autre version', () => {
+    assert.equal(estSessionBombe({ ...copie(PASSAGE), version: 2 }), false);
+  });
+
+  it('refuse une configuration abîmée', () => {
+    for (const configuration of [
+      null,
+      { prenoms: ['Alice', 'Bruno'], manches: 3 },
+      { prenoms: ['Alice', 'Bruno', 4], manches: 3 },
+      { prenoms: ['Alice', 'Bruno', ' '], manches: 3 },
+      { prenoms: ['Alice', 'Bruno', 'alice'], manches: 3 },
+      { prenoms: prenoms(13), manches: 3 },
+      { prenoms: prenoms(4), manches: 4 },
+      { prenoms: prenoms(4) },
+    ]) {
+      assert.equal(
+        estSessionBombe({ ...copie(PASSAGE), configuration }),
+        false,
+        JSON.stringify(configuration),
+      );
+    }
+  });
+
+  it('refuse une manche hors de la partie', () => {
+    for (const manche of [0, 4, 1.5, '1', null]) {
+      assert.equal(estSessionBombe({ ...copie(PASSAGE), manche }), false, String(manche));
+    }
+  });
+
+  it('refuse un joueur en cours qui n’est pas à la table', () => {
+    for (const joueur of [-1, 4, 0.5, '0', null]) {
+      assert.equal(estSessionBombe({ ...copie(PASSAGE), joueur }), false, String(joueur));
+    }
+  });
+
+  it('refuse un thème absent ou vide, ou un historique abîmé', () => {
+    for (const theme of ['', '  ', 3, null]) {
+      assert.equal(estSessionBombe({ ...copie(PASSAGE), theme }), false, String(theme));
+    }
+    for (const themesJoues of [null, 'Un fruit', [3]]) {
+      assert.equal(
+        estSessionBombe({ ...copie(PASSAGE), themesJoues }),
+        false,
+        JSON.stringify(themesJoues),
+      );
+    }
+  });
+
+  it('refuse une heure du dernier geste qui n’est pas un nombre', () => {
+    for (const dernierGeste of [null, '0', Number.NaN, undefined]) {
+      assert.equal(
+        estSessionBombe({ ...copie(PASSAGE), dernierGeste }),
+        false,
+        String(dernierGeste),
+      );
+    }
+  });
+
+  it('refuse une phase inconnue ou une étape abîmée', () => {
+    for (const etape of [null, {}, { phase: 'vote' }, 'passage']) {
+      assert.equal(estSessionBombe({ ...copie(PASSAGE), etape }), false, JSON.stringify(etape));
+    }
+  });
+
+  it('refuse une mèche sans heure d’explosion', () => {
+    for (const heureExplosion of [undefined, null, '12', Number.NaN]) {
+      assert.equal(
+        estSessionBombe({ ...copie(MECHE), etape: { phase: 'meche', heureExplosion } }),
+        false,
+        String(heureExplosion),
+      );
+    }
+  });
+
+  it('refuse des explosions qui ne désignent pas un joueur de la table', () => {
+    for (const explosions of [null, [4], [-1], ['0'], [0.5]]) {
+      assert.equal(
+        estSessionBombe({ ...copie(EXPLOSION), explosions }),
+        false,
+        JSON.stringify(explosions),
+      );
+    }
+  });
+
+  it('refuse un nombre d’explosions qui ne correspond pas à la manche en cours', () => {
+    assert.equal(estSessionBombe({ ...copie(PASSAGE), explosions: [0] }), false);
+    assert.equal(estSessionBombe({ ...copie(MECHE), explosions: [0] }), false);
+    assert.equal(estSessionBombe({ ...copie(DEUXIEME_MANCHE), explosions: [] }), false);
+    assert.equal(estSessionBombe({ ...copie(EXPLOSION), explosions: [] }), false);
+    assert.equal(estSessionBombe({ ...copie(FIN), explosions: [0, 0] }), false);
+  });
+
+  it('refuse une explosion qui n’est pas dans les mains du joueur en cours', () => {
+    assert.equal(estSessionBombe({ ...copie(EXPLOSION), explosions: [1] }), false);
+  });
+
+  it('refuse une fin de partie avant la dernière manche', () => {
+    assert.equal(estSessionBombe({ ...copie(EXPLOSION), etape: { phase: 'fin' } }), false);
+  });
+});

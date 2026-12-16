@@ -1,0 +1,86 @@
+import { validerConfiguration } from '../domaine/configuration';
+import type { Configuration } from '../domaine/types';
+import { VERSION_SESSION, type SessionBombe } from './types';
+
+type Objet = Record<string, unknown>;
+
+export function estSessionBombe(valeur: unknown): valeur is SessionBombe {
+  if (!estObjet(valeur)) {
+    return false;
+  }
+  const { version, configuration, manche, joueur, theme, themesJoues, explosions, dernierGeste } =
+    valeur;
+  if (version !== VERSION_SESSION || !estConfiguration(configuration)) {
+    return false;
+  }
+  const nombreJoueurs = configuration.prenoms.length;
+  return (
+    estEntier(manche) &&
+    manche >= 1 &&
+    manche <= configuration.manches &&
+    estPosition(joueur, nombreJoueurs) &&
+    typeof theme === 'string' &&
+    theme.trim() !== '' &&
+    estListeDeTextes(themesJoues) &&
+    Array.isArray(explosions) &&
+    explosions.every((perdant) => estPosition(perdant, nombreJoueurs)) &&
+    Number.isFinite(dernierGeste) &&
+    estEtapeCoherente(valeur['etape'], manche, joueur, explosions, configuration)
+  );
+}
+
+function estConfiguration(valeur: unknown): valeur is Configuration {
+  if (!estObjet(valeur) || !estListeDeTextes(valeur['prenoms'])) {
+    return false;
+  }
+  try {
+    validerConfiguration(valeur as unknown as Configuration);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tant que la manche se joue, il y a une explosion par manche déjà finie. Sur l'écran de
+ * l'explosion, la dernière est celle du joueur en cours. La partie ne finit qu'à la dernière manche.
+ */
+function estEtapeCoherente(
+  valeur: unknown,
+  manche: number,
+  joueur: number,
+  explosions: readonly number[],
+  configuration: Configuration,
+): boolean {
+  if (!estObjet(valeur)) {
+    return false;
+  }
+  switch (valeur['phase']) {
+    case 'passage':
+      return explosions.length === manche - 1;
+    case 'meche':
+      return explosions.length === manche - 1 && Number.isFinite(valeur['heureExplosion']);
+    case 'explosion':
+      return explosions.length === manche && explosions[manche - 1] === joueur;
+    case 'fin':
+      return manche === configuration.manches && explosions.length === manche;
+    default:
+      return false;
+  }
+}
+
+function estObjet(valeur: unknown): valeur is Objet {
+  return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+}
+
+function estListeDeTextes(valeur: unknown): valeur is string[] {
+  return Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
+}
+
+function estEntier(valeur: unknown): valeur is number {
+  return Number.isInteger(valeur);
+}
+
+function estPosition(valeur: unknown, nombre: number): valeur is number {
+  return estEntier(valeur) && valeur >= 0 && valeur < nombre;
+}
