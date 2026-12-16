@@ -109,18 +109,24 @@ export const PAIRE_TEST = {
 export interface DescriptionPartie {
   readonly roles: readonly Role[];
   readonly elimines?: readonly number[];
+  /** Les deux joueurs liés : si l'un est éliminé, l'autre sort avec lui. */
+  readonly inseparables?: readonly [number, number];
   readonly statut?: StatutPartie;
   readonly vainqueur?: Vainqueur | null;
 }
 
 export function construirePartie(description: DescriptionPartie): Partie {
   const elimines = description.elimines ?? [];
+  const lies: readonly number[] = description.inseparables ?? [];
+  const inseparableDe = (id: number): { inseparable?: number } =>
+    lies.includes(id) ? { inseparable: lies.find((autre) => autre !== id) } : {};
   const joueurs: Joueur[] = description.roles.map((role, id) => ({
     id,
     prenom: PRENOMS[id],
     role,
     mot: role === 'civil' || role === 'dindon' ? PAIRE_TEST.motCivil : role === 'intrus' ? PAIRE_TEST.motIntrus : null,
     elimine: elimines.includes(id),
+    ...inseparableDe(id),
   }));
   const eliminations: Elimination[] = elimines.map((id) => ({ joueur: id, role: description.roles[id] }));
   return figer({

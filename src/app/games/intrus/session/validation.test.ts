@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cleStockee, creerStockage, creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import { CLE_SESSION_INTRUS } from './cles';
-import { continuerApresRevelation, voirMot } from './session';
+import { continuerApresRevelation, eliminer, voirMot } from './session';
 import { estSessionIntrus } from './validation';
 import { demarrer, distribuerTout, eliminerRole, enVote, raterLaDevinette } from './aides-test';
 import type { SessionIntrus } from './types';
@@ -288,5 +288,167 @@ describe('persistance du minuteur de discussion', () => {
 
   it('refuse une heure de fin quand le minuteur n’est pas choisi', () => {
     assert.equal(estSessionIntrus(alterer(enVote(), ['etape', 'finDiscussion'], DEBUT)), false);
+  });
+});
+
+describe('persistance des inséparables', () => {
+  const CONFIGURATION = { prenoms: prenoms(6), inseparables: true } as const;
+
+  const lies = (session: SessionIntrus): number[] =>
+    session.partie.joueurs
+      .filter((joueur) => joueur.inseparable !== undefined)
+      .map((joueur) => joueur.id);
+
+  const seuls = (session: SessionIntrus): number[] =>
+    session.partie.joueurs
+      .filter((joueur) => joueur.role === 'civil' && joueur.inseparable === undefined)
+      .map((joueur) => joueur.id);
+
+  function sessions(): SessionIntrus[] {
+    const alea = mulberry32(26);
+    const distribution = demarrer(CONFIGURATION, alea);
+    const indices = distribuerTout(distribution, alea);
+    const vote = enVote(CONFIGURATION, alea);
+    const revelation = eliminer(vote, lies(vote)[0]);
+    const tour2 = continuerApresRevelation(revelation, alea);
+    const fin = raterLaDevinette(eliminerRole(enVote(CONFIGURATION, alea), 'intrus'), alea);
+    return [distribution, indices, vote, revelation, tour2, fin];
+  }
+
+  it('se sérialise en JSON et se restaure à l’identique, à chaque phase', () => {
+    for (const session of sessions()) {
+      const relue: unknown = JSON.parse(JSON.stringify(session));
+      assert.equal(estSessionIntrus(relue), true, session.etape.phase);
+      assert.deepEqual(relue, session);
+    }
+  });
+
+  it('accepte une session enregistrée avant l’arrivée des inséparables', () => {
+    const alea = mulberry32(27);
+    const vote = enVote({ prenoms: prenoms(6) }, alea);
+    const anciennes = [vote, eliminerRole(vote, 'civil')];
+
+    for (const ancienne of anciennes) {
+      assert.equal('inseparables' in ancienne.configuration, false);
+      assert.equal(
+        ancienne.partie.joueurs.some((joueur) => 'inseparable' in joueur),
+        false,
+      );
+      assert.equal(
+        ancienne.partie.eliminations.some((elimination) => 'emporte' in elimination),
+        false,
+      );
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(ancienne))), true);
+    }
+  });
+
+  it('refuse un réglage qui n’est pas un booléen', () => {
+    const [session] = sessions();
+    assert.equal(
+      estSessionIntrus(alterer(session, ['configuration', 'inseparables'], 'oui')),
+      false,
+    );
+  });
+
+  it('refuse un lien qui n’est pas réciproque', () => {
+    const [session] = sessions();
+    const [premier] = lies(session);
+    const [tiers] = seuls(session);
+    assert.equal(
+      estSessionIntrus(alterer(session, ['partie', 'joueurs', premier, 'inseparable'], tiers)),
+      false,
+    );
+    assert.equal(
+      estSessionIntrus(alterer(session, ['partie', 'joueurs', premier, 'inseparable'], undefined)),
+      false,
+    );
+  });
+
+  it('refuse un lien vers un joueur absent, vers soi-même ou qui n’est pas un numéro de joueur', () => {
+    const [session] = sessions();
+    const [premier] = lies(session);
+    for (const valeur of [6, -1, 1.5, '1', null, premier]) {
+      assert.equal(
+        estSessionIntrus(alterer(session, ['partie', 'joueurs', premier, 'inseparable'], valeur)),
+        false,
+        String(valeur),
+      );
+    }
+  });
+
+  it('refuse un lien avec un joueur qui n’est pas un civil', () => {
+    const [session] = sessions();
+    const [premier, second] = lies(session);
+    for (const role of ['intrus', 'dindon', 'sans-mot']) {
+      assert.equal(
+        estSessionIntrus(alterer(session, ['partie', 'joueurs', second, 'role'], role)),
+        false,
+        role,
+      );
+    }
+    const intrus = session.partie.joueurs.findIndex((joueur) => joueur.role === 'intrus');
+    const versIntrus = alterer(session, ['partie', 'joueurs', premier, 'inseparable'], intrus);
+    assert.equal(
+      estSessionIntrus(
+        alterer(versIntrus as SessionIntrus, ['partie', 'joueurs', intrus, 'inseparable'], premier),
+      ),
+      false,
+    );
+  });
+
+  it('refuse plus d’une paire, et un lien quand l’option n’est pas choisie', () => {
+    const [session] = sessions();
+    const [tiers, quart] = seuls(session);
+    const deuxPaires = alterer(
+      alterer(session, ['partie', 'joueurs', tiers, 'inseparable'], quart) as SessionIntrus,
+      ['partie', 'joueurs', quart, 'inseparable'],
+      tiers,
+    );
+    assert.equal(estSessionIntrus(deuxPaires), false);
+    assert.equal(
+      estSessionIntrus(alterer(session, ['configuration', 'inseparables'], false)),
+      false,
+    );
+    assert.equal(
+      estSessionIntrus(alterer(session, ['configuration', 'inseparables'], undefined)),
+      false,
+    );
+  });
+
+  it('refuse l’option choisie sans aucune paire', () => {
+    const ancienne = demarrer({ prenoms: prenoms(6) });
+    assert.equal(
+      estSessionIntrus(alterer(ancienne, ['configuration', 'inseparables'], true)),
+      false,
+    );
+  });
+
+  it('refuse des inséparables dont un seul est hors jeu', () => {
+    const revelation = sessions()[3];
+    const [premier] = lies(revelation);
+    assert.equal(
+      estSessionIntrus(alterer(revelation, ['partie', 'joueurs', premier, 'elimine'], false)),
+      false,
+    );
+  });
+
+  it('refuse une élimination qui n’emporte pas l’inséparable du joueur éliminé', () => {
+    const revelation = sessions()[3];
+    const [tiers] = seuls(revelation);
+    assert.equal(
+      estSessionIntrus(alterer(revelation, ['partie', 'eliminations', 0, 'emporte'], tiers)),
+      false,
+    );
+    assert.equal(
+      estSessionIntrus(alterer(revelation, ['partie', 'eliminations', 0, 'emporte'], undefined)),
+      false,
+    );
+    const vote = enVote(CONFIGURATION, mulberry32(28));
+    const sansLien = eliminer(vote, seuls(vote)[0]);
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(sansLien))), true);
+    assert.equal(
+      estSessionIntrus(alterer(sansLien, ['partie', 'eliminations', 0, 'emporte'], lies(vote)[0])),
+      false,
+    );
   });
 });

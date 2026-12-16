@@ -54,6 +54,7 @@ export class ConfigurationComponent {
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
   protected readonly dindonChoisi = signal(false);
+  protected readonly inseparablesChoisis = signal(false);
   protected readonly contrainteDuTour = signal(false);
   protected readonly choixMinuteur = CHOIX_MINUTEUR;
   protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(null);
@@ -88,13 +89,26 @@ export class ConfigurationComponent {
       ).dindon,
   );
   protected readonly dindon = computed(() => this.dindonChoisi() && this.optionDindon().possible);
+  protected readonly optionInseparables = computed(
+    () =>
+      optionsDeConfiguration(
+        this.prenoms(),
+        this.nombreIntrus(),
+        DONNEES_INTRUS,
+        this.joueurSansMot(),
+        this.dindon(),
+      ).inseparables,
+  );
+  protected readonly inseparables = computed(
+    () => this.inseparablesChoisis() && this.optionInseparables().possible,
+  );
   protected readonly toutesCochees = computed(
     () => this.categoriesChoisies().length === TOUTES_LES_CATEGORIES.length,
   );
 
   protected readonly aucuneCategorie = computed(() => this.categoriesChoisies().length === 0);
   protected readonly resumeRoles = computed(() =>
-    resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon()),
+    resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon(), this.inseparables()),
   );
   protected readonly resumeVariantes = computed(() =>
     resumeVariantes(this.contrainteDuTour(), this.minuteurDiscussion()),
@@ -115,6 +129,7 @@ export class ConfigurationComponent {
       nombreIntrus: this.nombreIntrus(),
       joueurSansMot: this.joueurSansMot(),
       dindon: this.dindon(),
+      inseparables: this.inseparables(),
       contrainteDuTour: this.contrainteDuTour(),
       // Sans minuteur, le champ reste absent : c'est aussi la forme des anciennes sessions.
       ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),

@@ -2,20 +2,23 @@ import { expect, test, type Page } from '@playwright/test';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 
+/** Les inséparables ne se jouent qu'à partir de 6 joueurs. */
+const SIX_PRENOMS = [...PRENOMS, 'Fanny'];
+
 /** Ouvre un volet de l'écran de configuration en touchant son titre. */
 async function ouvrirVolet(page: Page, titre: string): Promise<void> {
   await page.getByRole('heading', { name: titre, exact: true }).click();
 }
 
-async function inscrireLesJoueurs(page: Page): Promise<void> {
+async function inscrireLesJoueurs(page: Page, prenoms: readonly string[] = PRENOMS): Promise<void> {
   await page.goto('./');
   await page.getByRole('link', { name: 'Ajouter des joueurs' }).click();
   const champ = page.getByLabel('Prénom', { exact: true });
-  for (const prenom of PRENOMS) {
+  for (const prenom of prenoms) {
     await champ.fill(prenom);
     await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
   }
-  await expect(page.getByTestId('joueur')).toHaveCount(PRENOMS.length);
+  await expect(page.getByTestId('joueur')).toHaveCount(prenoms.length);
 }
 
 async function ouvrirLIntrus(page: Page): Promise<void> {
@@ -37,14 +40,21 @@ async function prenomQuiTientLeTelephone(page: Page): Promise<string> {
 interface Papier {
   readonly mot: string;
   readonly dindon: boolean;
+  /** Prénom de son inséparable, lu sous le mot, `null` pour les autres joueurs. */
+  readonly inseparable: string | null;
 }
 
-/** Appui maintenu sur le bouton sous la papillote : le mot et la ligne du dindon n'existent que pendant l'appui. */
+const MENTION_INSEPARABLE =
+  /^Ton inséparable\u00a0: (.+)\. Si l’un de vous est éliminé, l’autre sort aussi\.$/;
+
+/** Appui maintenu sur le bouton sous la papillote : le mot et les lignes du dindon et de l'inséparable n'existent que pendant l'appui. */
 async function lireSonPapier(page: Page): Promise<Papier> {
   const mot = page.getByTestId('mot');
   const dindon = page.getByTestId('dindon');
+  const mention = page.getByTestId('inseparable');
   await expect(mot).toHaveCount(0);
   await expect(dindon).toHaveCount(0);
+  await expect(mention).toHaveCount(0);
   await page.getByTestId('bouton-mot').hover();
   await page.mouse.down();
   const texte = (await mot.textContent())?.trim() ?? '';
@@ -52,10 +62,17 @@ async function lireSonPapier(page: Page): Promise<Papier> {
   if (estDindon) {
     await expect(dindon).toHaveText('Tu es le dindon\u00a0: fais-toi éliminer pour gagner.');
   }
+  let inseparable: string | null = null;
+  if ((await mention.count()) > 0) {
+    await expect(mention).toHaveText(MENTION_INSEPARABLE);
+    inseparable =
+      MENTION_INSEPARABLE.exec((await mention.textContent())?.trim() ?? '')?.[1] ?? null;
+  }
   await page.mouse.up();
   await expect(mot).toHaveCount(0);
   await expect(dindon).toHaveCount(0);
-  return { mot: texte, dindon: estDindon };
+  await expect(mention).toHaveCount(0);
+  return { mot: texte, dindon: estDindon, inseparable };
 }
 
 async function lireSonMot(page: Page): Promise<string> {
@@ -72,10 +89,13 @@ async function passerLeTelephone(page: Page, dernier: boolean): Promise<void> {
   await expect(titre).not.toHaveText(avant);
 }
 
-async function distribuerLesPapiers(page: Page): Promise<Map<string, Papier>> {
+async function distribuerLesPapiers(
+  page: Page,
+  nombreJoueurs = PRENOMS.length,
+): Promise<Map<string, Papier>> {
   const papiers = new Map<string, Papier>();
-  for (let rang = 1; rang <= PRENOMS.length; rang++) {
-    const dernier = rang === PRENOMS.length;
+  for (let rang = 1; rang <= nombreJoueurs; rang++) {
+    const dernier = rang === nombreJoueurs;
     const prenom = await prenomQuiTientLeTelephone(page);
     await expect(
       page.getByRole('button', { name: dernier ? 'Passer aux indices' : 'Joueur suivant' }),
@@ -232,6 +252,73 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await expect(classement.first()).toContainText(dindon);
   await expect(classement.filter({ hasText: dindon })).toContainText('6 points');
   for (const civil of vraisCivils) {
+    await expect(classement.filter({ hasText: civil })).toContainText('2 points');
+  }
+  await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
+});
+
+test('partie avec des inséparables, qui sortent ensemble au premier vote', async ({ page }) => {
+  await inscrireLesJoueurs(page, SIX_PRENOMS);
+  await ouvrirLIntrus(page);
+  await ouvrirVolet(page, 'Les rôles');
+  await page.getByLabel('Ajouter des inséparables').check();
+  await expect(page.getByTestId('resume-roles')).toHaveText('1 intrus · inséparables');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+  const papiers = await distribuerLesPapiers(page, SIX_PRENOMS.length);
+  const lies = [...papiers].filter(([, papier]) => papier.inseparable !== null);
+  expect(lies).toHaveLength(2);
+  const [[premier, papierDuPremier], [second, papierDuSecond]] = lies;
+  expect(papierDuPremier.inseparable).toBe(second);
+  expect(papierDuSecond.inseparable).toBe(premier);
+  const { intrus, civils } = trouverLIntrus(
+    new Map([...papiers].map(([prenom, papier]) => [prenom, papier.mot])),
+  );
+  expect(civils).toContain(premier);
+  expect(civils).toContain(second);
+
+  await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
+  await expect(page.getByTestId('rappel-regles')).toContainText(
+    'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
+  );
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await expect(page.getByTestId('choix-vote')).toHaveCount(6);
+
+  await eliminer(page, premier);
+  const titre = page.getByRole('heading', {
+    name: `${premier} et ${second} avaient le mot des civils`,
+  });
+  await expect(titre).toBeVisible();
+  await expect(page.getByTestId('role-revele')).toHaveText('Civils');
+  await expect(
+    page.getByText(
+      `${premier} et ${second} étaient inséparables\u00a0: ${second} sort aussi. La partie continue.`,
+    ),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(titre).toBeVisible();
+  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+  await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await expect(page.getByTestId('choix-vote')).toHaveCount(4);
+  for (const sorti of [premier, second]) {
+    await expect(page.getByTestId('choix-vote').filter({ hasText: sorti })).toHaveCount(0);
+  }
+
+  await eliminer(page, intrus);
+  await raterLaDevinette(page, intrus);
+
+  await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+  await expect(page.getByTestId('annonce-inseparables')).toHaveText(
+    `Les inséparables étaient ${premier} et ${second}`,
+  );
+  const classement = page.getByTestId('ligne-classement');
+  await expect(classement).toHaveCount(6);
+  for (const civil of civils) {
     await expect(classement.filter({ hasText: civil })).toContainText('2 points');
   }
   await expect(classement.filter({ hasText: intrus })).toContainText('0 point');

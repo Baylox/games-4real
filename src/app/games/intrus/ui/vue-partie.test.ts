@@ -9,7 +9,12 @@ import {
   raterLaDevinette,
 } from '../session/aides-test';
 import { teinteDuJoueur } from '../../../shared/ui/teintes';
-import { continuerApresRevelation, passerAuVote, validerDevinette } from '../session/session';
+import {
+  continuerApresRevelation,
+  eliminer,
+  passerAuVote,
+  validerDevinette,
+} from '../session/session';
 import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
 import { texteContrainte } from './libelles';
@@ -87,6 +92,7 @@ describe('vueDeLaPartie', () => {
       nombreIntrus: 1,
       joueurSansMot: true,
       dindon: true,
+      inseparables: false,
       minuteurDiscussion: null,
     });
   });
@@ -98,6 +104,7 @@ describe('vueDeLaPartie', () => {
       nombreIntrus: 1,
       joueurSansMot: false,
       dindon: false,
+      inseparables: false,
       minuteurDiscussion: null,
     });
   });
@@ -279,7 +286,105 @@ describe('vueDeLaPartie et le minuteur de discussion', () => {
       nombreIntrus: 1,
       joueurSansMot: false,
       dindon: false,
+      inseparables: false,
       minuteurDiscussion: 3,
     });
+  });
+});
+
+describe('vueDeLaPartie et les inséparables', () => {
+  const AVEC_INSEPARABLES = { prenoms: prenoms(6), inseparables: true } as const;
+
+  const lies = (session: SessionIntrus): number[] =>
+    session.partie.joueurs
+      .filter((joueur) => joueur.inseparable !== undefined)
+      .map((joueur) => joueur.id);
+
+  it('en distribution, ne donne le prénom de l’inséparable qu’aux deux inséparables', () => {
+    const session = demarrer(AVEC_INSEPARABLES);
+    for (const joueur of session.partie.joueurs) {
+      const vue = vueDeLaPartie(sessionAuTourDe(session, joueur.id));
+      const texte = JSON.stringify(vue);
+      assert.equal(
+        vue.phase === 'distribution' && vue.joueur.inseparable,
+        joueur.inseparable === undefined ? null : session.partie.joueurs[joueur.inseparable].prenom,
+      );
+      for (const autre of session.partie.joueurs.filter((j) => j.id !== joueur.id)) {
+        assert.equal(
+          texte.includes(autre.prenom),
+          autre.id === joueur.inseparable,
+          `${autre.prenom} chez ${joueur.prenom}`,
+        );
+      }
+    }
+  });
+
+  it('en distribution, un civil ordinaire et un intrus gardent la même vue hormis le prénom et le mot', () => {
+    let session = demarrer(AVEC_INSEPARABLES);
+    const avant = (role: 'civil' | 'intrus'): number | undefined =>
+      session.partie.joueurs.find((j) => j.role === role && j.inseparable === undefined && j.id < 5)
+        ?.id;
+    for (let graine = 2; avant('civil') === undefined || avant('intrus') === undefined; graine++) {
+      session = demarrer(AVEC_INSEPARABLES, mulberry32(graine));
+    }
+    const neutraliser = (id: number): string => {
+      const joueur = session.partie.joueurs[id];
+      return JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
+        .replace(`"id":${id}`, '"id":0')
+        .replace(`"teinte":"${teinteDuJoueur(id)}"`, '"teinte":"TEINTE"')
+        .replace(joueur.prenom, 'PRENOM')
+        .replace(joueur.mot ?? '', 'MOT');
+    };
+    assert.equal(neutraliser(avant('civil') ?? -1), neutraliser(avant('intrus') ?? -1));
+  });
+
+  it('aux indices du premier tour, rappelle que la partie compte des inséparables', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer(AVEC_INSEPARABLES)));
+
+    assert.deepEqual(vue.phase === 'indices' && vue.rappel, {
+      nombreIntrus: 1,
+      joueurSansMot: false,
+      dindon: false,
+      inseparables: true,
+      minuteurDiscussion: null,
+    });
+  });
+
+  it('à la révélation, donne l’inséparable qui sort avec le joueur éliminé', () => {
+    const vote = enVote(AVEC_INSEPARABLES);
+    const [elimine, emporte] = lies(vote);
+    const vue = vueDeLaPartie(eliminer(vote, elimine));
+
+    assert.equal(vue.phase, 'revelation');
+    if (vue.phase === 'revelation') {
+      assert.equal(vue.joueur.id, elimine);
+      assert.deepEqual(vue.joueur.inseparable, {
+        id: emporte,
+        prenom: vote.partie.joueurs[emporte].prenom,
+        role: 'civil',
+      });
+    }
+    const sans = vueDeLaPartie(eliminerRole(vote, 'intrus'));
+    assert.equal(sans.phase === 'revelation' && sans.joueur.inseparable, null);
+  });
+
+  it('en fin de partie, désigne les deux inséparables avec leur teinte, dans l’ordre de la table', () => {
+    const alea = mulberry32(35);
+    const vote = enVote(AVEC_INSEPARABLES, alea);
+    const fin = vueDeLaPartie(raterLaDevinette(eliminerRole(vote, 'intrus'), alea));
+
+    assert.equal(fin.phase, 'fin');
+    if (fin.phase === 'fin') {
+      assert.deepEqual(
+        fin.resultat.inseparables.map((joueur) => [joueur.id, joueur.teinte]),
+        lies(vote).map((id) => [id, teinteDuJoueur(id)]),
+      );
+    }
+  });
+
+  it('en fin de partie sans l’option, ne désigne aucun inséparable', () => {
+    const alea = mulberry32(32);
+    const fin = vueDeLaPartie(raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea));
+    assert.deepEqual(fin.phase === 'fin' && fin.resultat.inseparables, []);
   });
 });

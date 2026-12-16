@@ -53,6 +53,16 @@ const AVEC_DINDON: Configuration = { ...CONFIGURATION, dindon: true };
 
 const AVEC_SANS_MOT: Configuration = { ...CONFIGURATION, joueurSansMot: true };
 
+const AVEC_INSEPARABLES: Configuration = {
+  ...CONFIGURATION,
+  prenoms: [...CONFIGURATION.prenoms, 'Farid'],
+  inseparables: true,
+};
+
+function idsDesInseparables(session: SessionIntrus): number[] {
+  return session.partie.joueurs.filter((j) => j.inseparable !== undefined).map((j) => j.id);
+}
+
 const AVEC_CONTRAINTE: Configuration = { ...CONFIGURATION, contrainteDuTour: true };
 
 const AVEC_MINUTEUR: Configuration = { ...CONFIGURATION, minuteurDiscussion: 2 };
@@ -367,6 +377,97 @@ describe('PartieIntrusComponent', () => {
     });
   });
 
+  describe('distribution avec des inséparables', () => {
+    it('n’affiche le prénom de l’inséparable qu’aux deux inséparables, et seulement pendant que le mot est affiché', async () => {
+      const session = nouvelleSession(1, AVEC_INSEPARABLES);
+      const [premier, second] = idsDesInseparables(session);
+      for (const [id, autre] of [
+        [premier, second],
+        [second, premier],
+      ]) {
+        const montage = await monter(auTourDe(session, id));
+        const { racine } = montage;
+        const zone = element(racine, 'bouton-mot');
+        const prenomAutre = session.partie.joueurs[autre].prenom;
+
+        for (const relachement of ['pointerup', 'pointercancel', 'pointerleave']) {
+          expect(racine.querySelector('[data-testid="inseparable"]')).toBeNull();
+          expect(racine.textContent).not.toContain('inséparable');
+          expect(racine.textContent).not.toContain(prenomAutre);
+
+          await declencher(montage, zone, 'pointerdown');
+          expect(element(racine, 'mot').textContent?.trim()).toBe(session.partie.paire.motCivil);
+          expect(element(racine, 'inseparable').textContent?.trim()).toBe(
+            `Ton inséparable\u00a0: ${prenomAutre}. Si l’un de vous est éliminé, l’autre sort aussi.`,
+          );
+          expect(suit(element(racine, 'mot'), element(racine, 'inseparable'))).toBe(true);
+
+          await declencher(montage, zone, relachement);
+          expect(racine.querySelector('[data-testid="inseparable"]')).toBeNull();
+          expect(racine.textContent).not.toContain(prenomAutre);
+        }
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('retire aussi le prénom de l’inséparable du DOM en mode toucher, au second toucher', async () => {
+      const session = nouvelleSession(1, AVEC_INSEPARABLES);
+      const montage = await monter(auTourDe(session, idsDesInseparables(session)[0]), 'toucher');
+      const zone = element(montage.racine, 'bouton-mot');
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="inseparable"]')).not.toBeNull();
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('[data-testid="inseparable"]')).toBeNull();
+    });
+
+    it('n’affiche aucun inséparable aux autres joueurs', async () => {
+      const session = nouvelleSession(1, AVEC_INSEPARABLES);
+      for (const joueur of session.partie.joueurs.filter((j) => j.inseparable === undefined)) {
+        const montage = await monter(auTourDe(session, joueur.id));
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+        expect(montage.racine.querySelector('[data-testid="mot"]')).not.toBeNull();
+        expect(montage.racine.querySelector('[data-testid="inseparable"]')).toBeNull();
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('affiche toujours le même écran à un civil ordinaire et à un intrus, hormis le mot', async () => {
+      let session = nouvelleSession(1, AVEC_INSEPARABLES);
+      const avantLeDernier = (s: SessionIntrus, role: Role): number | undefined =>
+        s.partie.joueurs.find((j) => j.role === role && j.inseparable === undefined && j.id < 5)
+          ?.id;
+      for (
+        let graine = 2;
+        avantLeDernier(session, 'civil') === undefined ||
+        avantLeDernier(session, 'intrus') === undefined;
+        graine++
+      ) {
+        session = nouvelleSession(graine, AVEC_INSEPARABLES);
+      }
+      const rendus: string[] = [];
+      for (const role of ['civil', 'intrus'] as const) {
+        const joueur = session.partie.joueurs[avantLeDernier(session, role) ?? -1];
+        const montage = await monter(auTourDe(session, joueur.id));
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+        const ecran = montage.racine.querySelector('app-distribution')?.innerHTML ?? '';
+        rendus.push(
+          ecran
+            .replaceAll(joueur.prenom, 'PRENOM')
+            .replaceAll(joueur.mot ?? '', 'MOT')
+            .replace(/--lettres:\s*\d+/, '--lettres: N')
+            .replace(/data-teinte="[a-z]+"/, 'data-teinte="TEINTE"'),
+        );
+        TestBed.resetTestingModule();
+      }
+      expect(rendus[0]).toContain('MOT');
+      expect(rendus[0]).not.toContain('inséparable');
+      expect(rendus[0]).toBe(rendus[1]);
+    });
+  });
+
   describe('distribution, mode toucher', () => {
     it('affiche le mot au premier toucher et le retire du DOM au second', async () => {
       const session = nouvelleSession();
@@ -531,6 +632,15 @@ describe('PartieIntrusComponent', () => {
       ]);
     });
 
+    it('rappelle aussi les inséparables quand la partie en compte', async () => {
+      const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_INSEPARABLES)));
+
+      expect(rappel(racine)).toEqual([
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
+      ]);
+    });
+
     it('rappelle la durée de la discussion quand le minuteur est choisi', async () => {
       const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_MINUTEUR)));
 
@@ -622,6 +732,51 @@ describe('PartieIntrusComponent', () => {
       bouton(racine, 'Commencer le tour suivant').click();
       await montage.fixture.whenStable();
       expect(montage.store.session()?.etape.phase).toBe('indices');
+    });
+  });
+
+  describe('révélation des inséparables', () => {
+    it('annonce les deux sorties, les deux prénoms et leur rôle, puis laisse la partie continuer sans eux', async () => {
+      const vote = enVote(nouvelleSession(1, AVEC_INSEPARABLES));
+      const [idElimine, idEmporte] = idsDesInseparables(vote);
+      const elimine = vote.partie.joueurs[idElimine].prenom;
+      const emporte = vote.partie.joueurs[idEmporte].prenom;
+      const montage = await monter(eliminer(vote, idElimine));
+      const { racine } = montage;
+
+      expect(element(racine, 'titre-revelation').textContent?.trim()).toBe(
+        `${elimine} et ${emporte} avaient le mot des civils`,
+      );
+      expect(element(racine, 'role-revele').textContent?.trim()).toBe('Civils');
+      expect(racine.textContent).toContain(
+        `${elimine} et ${emporte} étaient inséparables\u00a0: ${emporte} sort aussi. La partie continue.`,
+      );
+
+      bouton(racine, 'Commencer le tour suivant').click();
+      await montage.fixture.whenStable();
+      const session = montage.store.session();
+      expect(session?.etape.phase).toBe('indices');
+      const ordre = Array.from(racine.querySelectorAll('app-indices li')).map(
+        (ligne) => ligne.textContent ?? '',
+      );
+      expect(ordre.some((ligne) => ligne.includes(elimine) || ligne.includes(emporte))).toBe(false);
+      expect(session?.partie.joueurs.filter((j) => j.elimine).map((j) => j.id)).toEqual(
+        [idElimine, idEmporte].sort((a, b) => a - b),
+      );
+    });
+
+    it('ne change rien à la révélation d’un civil sans inséparable', async () => {
+      const vote = enVote(nouvelleSession(1, AVEC_INSEPARABLES));
+      const seul = vote.partie.joueurs.find(
+        (j) => j.role === 'civil' && j.inseparable === undefined,
+      );
+      const montage = await monter(eliminer(vote, seul?.id ?? -1));
+
+      expect(element(montage.racine, 'titre-revelation').textContent?.trim()).toBe(
+        `${seul?.prenom} avait le mot des civils`,
+      );
+      expect(element(montage.racine, 'role-revele').textContent?.trim()).toBe('Civil');
+      expect(montage.racine.textContent).not.toContain('inséparables');
     });
   });
 
@@ -913,6 +1068,42 @@ describe('PartieIntrusComponent', () => {
       for (const ligne of lignes.slice(2)) {
         expect(ligne.textContent).toContain('+2 points');
       }
+    });
+    it('dit qui étaient les inséparables, qui marquent comme les civils', async () => {
+      const vote = enVote(nouvelleSession(1, AVEC_INSEPARABLES));
+      const fin = validerDevinette(
+        continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
+        false,
+        alea(5),
+      );
+      const { racine } = await monter(fin);
+      const prenoms = idsDesInseparables(fin).map((id) => fin.partie.joueurs[id].prenom);
+
+      expect(element(racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+      expect(element(racine, 'annonce-inseparables').textContent?.trim()).toBe(
+        `Les inséparables étaient ${prenoms[0]} et ${prenoms[1]}`,
+      );
+      expect(
+        element(racine, 'annonce-inseparables').querySelectorAll('app-papillote'),
+      ).toHaveLength(2);
+      const lignes = Array.from(racine.querySelectorAll('[data-testid="resultat-joueur"]'));
+      for (const prenom of prenoms) {
+        const ligne = lignes.find((candidat) => candidat.textContent?.includes(prenom));
+        expect(ligne?.textContent).toContain('Civil');
+        expect(ligne?.textContent).toContain('+2 points');
+      }
+    });
+
+    it('n’annonce aucun inséparable quand la partie n’en avait pas', async () => {
+      const vote = enVote(nouvelleSession());
+      const fin = validerDevinette(
+        continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
+        false,
+        alea(5),
+      );
+      const { racine } = await monter(fin);
+
+      expect(racine.querySelector('[data-testid="annonce-inseparables"]')).toBeNull();
     });
   });
 
