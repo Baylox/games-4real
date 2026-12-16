@@ -138,7 +138,9 @@ async function raterLaDevinette(page: Page, prenom: string): Promise<void> {
     page.getByText(`Dernière chance pour ${prenom}\u00a0: deviner le mot des civils.`),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Passer à la devinette' }).click();
-  await expect(page.getByRole('heading', { name: `La devinette de ${prenom}` })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: new RegExp(`^La devinette (de |d’)${prenom}$`) }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Valider ma réponse' })).toBeDisabled();
   await page.getByTestId('saisie-devinette').fill('Mot inventé');
   await page.getByRole('button', { name: 'Valider ma réponse' }).click();

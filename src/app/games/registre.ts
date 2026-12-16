@@ -1,5 +1,6 @@
 import type { LoadChildrenCallback } from '@angular/router';
 import { CLE_SESSION_INTRUS } from './intrus/session/cles';
+import { partieAReprendre } from './intrus/session/reprise';
 
 interface DescriptionJeu {
   readonly id: string;
@@ -14,6 +15,8 @@ export interface JeuDisponible extends DescriptionJeu {
   readonly routes: LoadChildrenCallback;
   /** Clé de stockage de la partie en cours, pour proposer de la reprendre depuis l'accueil. */
   readonly cleSession: string;
+  /** Dit si la valeur lue sous `cleSession` est une partie arrêtée en chemin, à reprendre. */
+  readonly partieAReprendre: (session: unknown) => boolean;
 }
 
 export interface JeuAVenir extends DescriptionJeu {
@@ -32,6 +35,7 @@ export const JEUX: readonly Jeu[] = [
     disponible: true,
     routes: () => import('./intrus/intrus.routes').then((module) => module.ROUTES_INTRUS),
     cleSession: CLE_SESSION_INTRUS,
+    partieAReprendre,
   },
   {
     id: 'la-bombe',

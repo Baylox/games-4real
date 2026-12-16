@@ -44,8 +44,8 @@ export class AccueilComponent {
   private readonly joueurs = inject(JoueursService);
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
-  protected readonly partieEnCours = JEUX_DISPONIBLES.find(
-    (jeu) => this.stockage.lire<object | null>(jeu.cleSession, null, estPresent) !== null,
+  protected readonly partieEnCours = JEUX_DISPONIBLES.find((jeu) =>
+    jeu.partieAReprendre(this.stockage.lire<object | null>(jeu.cleSession, null, estPresent)),
   );
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({

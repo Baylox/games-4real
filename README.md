@@ -114,8 +114,9 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 2. Écrire `<jeu>.routes.ts` qui exporte les routes du jeu. Si le jeu garde une partie en cours,
    y fournir son store (`providers`) comme le fait `intrus.routes.ts`.
 3. Déclarer le jeu dans `src/app/games/registre.ts` avec `disponible: true`, sa fonction `routes`
-   (import paresseux) et la clé de stockage de sa session : l'accueil l'affiche et propose
-   « Reprendre la partie » tout seul.
+   (import paresseux), la clé de stockage de sa session et `partieAReprendre`, qui dit si la
+   session lue est une partie arrêtée en chemin : l'accueil l'affiche et propose
+   « Reprendre la partie » tout seul, sauf pour une partie terminée.
 4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
    à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
    joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)

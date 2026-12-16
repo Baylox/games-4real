@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { dePrenom } from '../../../../shared/ui/format';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import { reponseJuste } from '../../domaine/devinette';
@@ -24,6 +25,7 @@ export class DevinetteComponent {
   /** Vrai si le mot des civils a été écrit correctement. */
   readonly resultat = output<boolean>();
 
+  protected readonly dePrenom = dePrenom;
   protected readonly reponse = signal('');
   protected readonly verdict = signal<Verdict | null>(null);
   protected readonly reponseVide = computed(() => this.reponse().trim() === '');

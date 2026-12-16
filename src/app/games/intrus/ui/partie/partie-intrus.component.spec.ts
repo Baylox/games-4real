@@ -12,6 +12,7 @@ import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/v
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { dePrenom } from '../../../../shared/ui/format';
 import type { Alea, Configuration, Horloge, Role } from '../../domaine/types';
 import { CLE_SESSION_INTRUS } from '../../session/cles';
 import { DONNEES_INTRUS } from '../../session/donnees';
@@ -804,7 +805,7 @@ describe('PartieIntrusComponent', () => {
       );
       await appuyer(montage, 'Passer à la devinette');
       expect(montage.racine.querySelector('h1')?.textContent).toContain(
-        `La devinette de ${prenom}`,
+        `La devinette ${dePrenom(prenom)}`,
       );
       expect(montage.racine.querySelector('[data-testid="mot-civils"]')).toBeNull();
     });
