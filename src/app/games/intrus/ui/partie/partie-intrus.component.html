@@ -17,6 +17,7 @@
       [dernier]="vue.joueur.dernier"
       [mode]="modeAffichageMot()"
       (vu)="store.voirMot()"
+      (apparition)="vibrer('mot')"
       (suivant)="store.joueurSuivant()"
     />
   } @else if (vue.phase === 'indices') {
@@ -35,7 +36,11 @@
       (eliminer)="store.eliminer($event)"
     />
   } @else if (vue.phase === 'revelation') {
-    <app-revelation [joueur]="vue.joueur" (continuer)="store.continuer()" />
+    <app-revelation
+      [joueur]="vue.joueur"
+      (revele)="vibrer('revelation')"
+      (continuer)="store.continuer()"
+    />
   } @else if (vue.phase === 'devinette') {
     <app-devinette [devinette]="vue.devinette" (resultat)="store.validerDevinette($event)" />
   } @else if (vue.phase === 'fin') {
