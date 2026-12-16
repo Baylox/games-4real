@@ -96,6 +96,32 @@
   font-weight: 650;
 }
 
+// Un titre : son nom en petit, le ou les lauréats en grand, puis ce qui l'a valu.
+.titre-soiree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+}
+
+.titre-soiree__nom {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+.titre-soiree__laureats {
+  font-family: var(--police-titre);
+  font-size: var(--taille-titre);
+  line-height: 1.15;
+}
+
+.titre-soiree__precision {
+  color: var(--texte-doux);
+}
+
 .accueil__bientot {
   display: flex;
   flex-direction: column;

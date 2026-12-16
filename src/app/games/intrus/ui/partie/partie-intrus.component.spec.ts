@@ -2,13 +2,14 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
 import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
-import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import type { Alea, Configuration, Horloge, Role } from '../../domaine/types';
@@ -92,6 +93,7 @@ interface Montage {
   readonly store: SessionIntrusStore;
   /** Les motifs envoyés au téléphone, dans l'ordre. */
   readonly vibrations: readonly (readonly number[])[];
+  readonly stockage: Stockage;
 }
 
 async function monter(
@@ -99,8 +101,8 @@ async function monter(
   mode: ModeAffichageMot = 'maintenir',
   horloge: Horloge = horlogeFigee(),
   vibrationsActives?: boolean,
+  stockage: Stockage = creerStockageEnMemoire(),
 ): Promise<Montage> {
-  const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_SESSION_INTRUS, session);
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
   if (vibrationsActives !== undefined) {
@@ -131,6 +133,7 @@ async function monter(
     racine: fixture.nativeElement as HTMLElement,
     store: TestBed.inject(SessionIntrusStore),
     vibrations,
+    stockage,
   };
 }
 
@@ -910,6 +913,68 @@ describe('PartieIntrusComponent', () => {
       for (const ligne of lignes.slice(2)) {
         expect(ligne.textContent).toContain('+2 points');
       }
+    });
+  });
+
+  describe('historique de la soirée', () => {
+    const partiesEnregistrees = (stockage: Stockage) =>
+      stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+
+    /** Le seul intrus sort au premier vote : la partie se joue sur sa devinette. */
+    async function devinetteDeLIntrus(): Promise<{ montage: Montage; session: SessionIntrus }> {
+      const vote = enVote(nouvelleSession());
+      const session = continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5));
+      return { montage: await monter(session), session };
+    }
+
+    it('n’enregistre rien tant que la partie n’est pas finie', async () => {
+      const { montage } = await devinetteDeLIntrus();
+
+      expect(partiesEnregistrees(montage.stockage)).toEqual([]);
+    });
+
+    it('enregistre la partie finie : rôle de chacun, tour d’élimination et vainqueur', async () => {
+      const { montage, session } = await devinetteDeLIntrus();
+
+      montage.store.validerDevinette(false);
+
+      expect(partiesEnregistrees(montage.stockage)).toEqual([
+        {
+          jeu: 'intrus',
+          vainqueur: 'civils',
+          joueurs: session.partie.joueurs.map((joueur) => ({
+            prenom: joueur.prenom,
+            role: joueur.role,
+            tourElimination: joueur.role === 'intrus' ? 1 : null,
+          })),
+        },
+      ]);
+    });
+
+    it('n’enregistre la partie qu’une fois, même après un rechargement sur l’écran de fin', async () => {
+      const { montage } = await devinetteDeLIntrus();
+      montage.store.validerDevinette(true);
+      const fin = montage.store.session();
+      if (fin === null) {
+        throw new Error('Session introuvable');
+      }
+      expect(fin.etape.phase).toBe('fin');
+
+      TestBed.resetTestingModule();
+      const recharge = await monter(fin, 'maintenir', horlogeFigee(), undefined, montage.stockage);
+
+      expect(element(recharge.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
+      expect(partiesEnregistrees(recharge.stockage).map((partie) => partie.vainqueur)).toEqual([
+        'intrus',
+      ]);
+    });
+
+    it('ne réenregistre pas la partie finie quand on rejoue', async () => {
+      const { montage } = await devinetteDeLIntrus();
+      montage.store.validerDevinette(false);
+      montage.store.rejouer();
+
+      expect(partiesEnregistrees(montage.stockage)).toHaveLength(1);
     });
   });
 });

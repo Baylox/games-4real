@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ALEA } from '../../../core/alea.token';
+import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
 import { StockageService } from '../../../core/stockage/stockage.service';
@@ -19,6 +20,7 @@ import {
 } from '../session/session';
 import type { SessionIntrus } from '../session/types';
 import { estSessionIntrus } from '../session/validation';
+import { partiePourHistorique } from './historique-partie';
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionIntrus | null =>
   valeur === null || estSessionIntrus(valeur);
@@ -31,6 +33,7 @@ const estListeDeTextes = (valeur: unknown): valeur is string[] =>
 export class SessionIntrusStore {
   private readonly stockage = inject(StockageService);
   private readonly scores = inject(ScoresService);
+  private readonly historique = inject(HistoriqueService);
   private readonly alea = inject(ALEA);
   private readonly horloge = inject(HORLOGE);
   private readonly etat = signal<SessionIntrus | null>(
@@ -94,6 +97,7 @@ export class SessionIntrusStore {
     if (suivante.etape.phase === 'fin' && actuelle.etape.phase !== 'fin') {
       const { joueurs } = resultatDeLaPartie(suivante);
       this.scores.ajouter(joueurs.map(({ prenom, points }) => ({ prenom, points })));
+      this.historique.ajouter(partiePourHistorique(suivante));
     }
     this.enregistrer(suivante);
   }
