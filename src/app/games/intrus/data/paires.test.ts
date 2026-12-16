@@ -54,6 +54,12 @@ describe('données paires.json', () => {
     }
   });
 
+  it('compte au moins 25 paires dans la catégorie Star Wars', () => {
+    const starWars = categories().find((c) => c.id === 'star-wars');
+    assert.ok(starWars, 'catégorie star-wars absente');
+    assert.ok(starWars.paires.length >= 25, `star-wars : ${starWars.paires.length} paires`);
+  });
+
   it('a des paires d’exactement 2 chaînes non vides, sans espaces superflus', () => {
     for (const categorie of categories()) {
       for (const paire of categorie.paires) {
