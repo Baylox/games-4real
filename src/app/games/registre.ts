@@ -64,14 +64,6 @@ export const JEUX: readonly Jeu[] = [
     cleSession: CLE_SESSION_COMPLICE,
     partieAReprendre: partieDuCompliceAReprendre,
   },
-  {
-    id: 'longueur-d-onde',
-    titre: 'Longueur d’onde',
-    accroche: 'Place l’aiguille au bon endroit entre deux idées opposées.',
-    joueursMin: 4,
-    joueursMax: 12,
-    disponible: false,
-  },
 ];
 
 export const JEUX_DISPONIBLES: readonly JeuDisponible[] = JEUX.filter(

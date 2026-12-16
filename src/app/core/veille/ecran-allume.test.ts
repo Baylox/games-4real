@@ -10,7 +10,7 @@ describe('faut-il garder l’écran allumé pour cette adresse ?', () => {
 
   it('oui pour un jeu à venir, sans rien avoir à déclarer', () => {
     assert.equal(ecranAllumePour('/le-complice/partie'), true);
-    assert.equal(ecranAllumePour('/longueur-d-onde/partie'), true);
+    assert.equal(ecranAllumePour('/un-jeu-a-venir/partie'), true);
   });
 
   it('oui pour un écran rangé sous la partie d’un jeu', () => {

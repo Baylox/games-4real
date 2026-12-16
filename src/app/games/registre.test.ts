@@ -33,10 +33,10 @@ describe('registre des jeux', () => {
     );
   });
 
-  it('annonce encore Longueur d’onde parmi les jeux à venir', () => {
+  it('n’annonce plus aucun jeu à venir : Longueur d’onde est écarté', () => {
     assert.deepEqual(
       JEUX.filter((jeu) => !jeu.disponible).map((jeu) => jeu.titre),
-      ['Longueur d’onde'],
+      [],
     );
   });
 
