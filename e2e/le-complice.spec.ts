@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import donnees from '../src/app/games/le-complice/data/questions.json' with { type: 'json' };
 
 interface Question {
