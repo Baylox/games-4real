@@ -13,12 +13,12 @@ import {
   type EvenementAffichage,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
-import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import {
   chapeauRole,
   consigneLecture,
+  legendeRole,
   libelleManche,
   libelleSuiteRole,
   texteRole,
@@ -66,7 +66,9 @@ export class RoleComponent {
   protected readonly libelleSuite = computed(() => libelleSuiteRole(this.dernier()));
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
   protected readonly role = computed(() => texteRole(this.complice()));
-  protected readonly lettres = computed(() => longueurDuPlusLongSegment(this.role().titre));
+  protected readonly legende = legendeRole();
+  /** Tout le rôle sur une ligne si possible : la taille se calcule sur sa longueur entière. */
+  protected readonly lettres = computed(() => this.role().length);
 
   private minuterie: ReturnType<typeof setTimeout> | undefined;
 

@@ -23,18 +23,6 @@
   -webkit-user-select: none;
 }
 
-.role__secret {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espace-2);
-}
-
-.role__detail {
-  font-weight: 650;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
 // Bouton d'appui sous la papillote : le doigt ne couvre jamais le rôle.
 .role__appui {
   display: flex;
