@@ -12,6 +12,7 @@ import {
   descriptionContrainteDuTour,
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
+  descriptionSons,
   enjeuDevinette,
   explicationIndisponible,
   libelleDureeMinuteur,
@@ -333,6 +334,13 @@ describe('minuteur de discussion', () => {
     assert.equal(
       descriptionMinuteurDeDiscussion(),
       'Un compte à rebours d’une, deux ou trois minutes borne la discussion avant chaque vote. Il ne bloque rien\u00a0: vous pouvez voter avant la fin, et après.',
+    );
+  });
+
+  it('décrit les sons du jeu, sans rien promettre qui trahirait un rôle', () => {
+    assert.equal(
+      descriptionSons(),
+      'Un son court à chaque révélation, et une petite fanfare à la fin de la partie.',
     );
   });
 
