@@ -10,7 +10,8 @@
   }
 }
 
-.configuration__lien {
+.configuration__lien,
+.configuration__tout {
   align-self: flex-start;
   margin-block: calc(-1 * var(--espace-2));
 }
@@ -37,4 +38,67 @@
     margin: 0 0 var(--espace-4);
     padding-left: var(--espace-5);
   }
+}
+
+// Volet replié des familles de thèmes, sur le modèle des volets de L'intrus.
+.volet {
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+}
+
+.volet__entete {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: calc(var(--cible-tactile) + var(--espace-4));
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon);
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.volet__textes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.volet__titre {
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+  line-height: var(--interligne);
+}
+
+.volet__resume {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.volet__resume[data-etat='erreur'] {
+  color: var(--texte-erreur);
+}
+
+.volet__chevron {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--texte-doux);
+
+  .volet[open] & {
+    transform: rotate(180deg);
+  }
+}
+
+.volet__contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  padding: var(--espace-2) var(--espace-4) var(--espace-5);
 }

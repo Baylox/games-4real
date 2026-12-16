@@ -6,7 +6,7 @@ import { ScoresService } from '../../../core/scores/scores.service';
 import { StockageService } from '../../../core/stockage/stockage.service';
 import type { Configuration } from '../domaine/types';
 import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../session/cles';
-import { THEMES_BOMBE } from '../session/donnees';
+import { themesAJouer } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
 import { partieAReprendre } from '../session/reprise';
 import {
@@ -56,7 +56,13 @@ export class SessionBombeStore {
       estListeDeTextes,
     );
     this.enregistrer(
-      demarrerSession(configuration, THEMES_BOMBE, themesJoues, this.alea, this.horloge),
+      demarrerSession(
+        configuration,
+        themesAJouer(configuration),
+        themesJoues,
+        this.alea,
+        this.horloge,
+      ),
     );
   }
 
@@ -74,11 +80,15 @@ export class SessionBombeStore {
   }
 
   mancheSuivante(): void {
-    this.appliquer((session) => mancheSuivante(session, THEMES_BOMBE, this.alea, this.horloge));
+    this.appliquer((session) =>
+      mancheSuivante(session, themesAJouer(session.configuration), this.alea, this.horloge),
+    );
   }
 
   rejouer(): void {
-    this.appliquer((session) => rejouer(session, THEMES_BOMBE, this.alea, this.horloge));
+    this.appliquer((session) =>
+      rejouer(session, themesAJouer(session.configuration), this.alea, this.horloge),
+    );
   }
 
   quitter(): void {

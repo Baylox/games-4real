@@ -33,10 +33,9 @@ describe('familles de thèmes mémorisées sur l’appareil', () => {
       TOUTES.filter((id) => id !== 'voyages'),
     );
 
-    assert.deepEqual(
-      stockage.lire(CLE_FAMILLES_ECARTEES_BOMBE, null, (v): v is unknown => true),
-      ['voyages'],
-    );
+    assert.deepEqual(stockage.lire<unknown>(CLE_FAMILLES_ECARTEES_BOMBE, null, Array.isArray), [
+      'voyages',
+    ]);
   });
 
   it('ignore une valeur abîmée et coche tout', () => {
