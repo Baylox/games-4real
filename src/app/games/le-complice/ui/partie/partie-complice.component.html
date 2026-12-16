@@ -1,0 +1,94 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner la partie
+      </button>
+    </div>
+  }
+
+  @if (vue.phase === 'roles') {
+    <app-role
+      [prenom]="vue.joueur.prenom"
+      [teinte]="vue.joueur.teinte"
+      [complice]="vue.joueur.complice"
+      [vu]="vue.joueur.vu"
+      [dernier]="vue.joueur.dernier"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      [mode]="modeLecture()"
+      (lu)="store.voirRole()"
+      (apparition)="vibrer('mot')"
+      (suivant)="store.joueurSuivant()"
+    />
+  } @else if (vue.phase === 'quiz') {
+    @if (vue.question; as question) {
+      <app-question
+        [joueur]="vue.joueur"
+        [question]="question"
+        (reponse)="store.repondre($event)"
+      />
+    } @else {
+      <app-passage-quiz
+        [prenom]="vue.joueur.prenom"
+        [teinte]="vue.joueur.teinte"
+        [manche]="vue.manche"
+        [manches]="vue.manches"
+        (commencer)="store.commencerLeQuiz()"
+      />
+    }
+  } @else if (vue.phase === 'scores') {
+    <app-scores
+      [joueurs]="vue.joueurs"
+      [corrige]="vue.corrige"
+      [total]="vue.total"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      (voter)="store.passerAuVote()"
+    />
+  } @else if (vue.phase === 'vote') {
+    <app-vote
+      [votant]="vue.votant"
+      [suspects]="vue.suspects"
+      [total]="vue.total"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      (vote)="store.voter($event)"
+    />
+  } @else if (vue.phase === 'revelation') {
+    <app-revelation
+      [complice]="vue.complice"
+      [voix]="vue.voix"
+      [autres]="vue.autres"
+      [demasque]="vue.demasque"
+      [joueurs]="vue.joueurs"
+      [total]="vue.total"
+      [derniere]="vue.derniere"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      (revele)="reveler()"
+      (suite)="store.mancheSuivante()"
+    />
+  } @else if (vue.phase === 'fin') {
+    <app-fin-complice
+      [joueurs]="vue.joueurs"
+      [gagnants]="vue.gagnants"
+      [manches]="vue.manches"
+      [classement]="classement()"
+      (rejouer)="store.rejouer()"
+      (accueil)="quitter()"
+    />
+  }
+}
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie en cours s’arrête et personne ne marque de points.</p>
+</app-confirmation>

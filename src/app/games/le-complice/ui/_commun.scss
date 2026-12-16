@@ -1,0 +1,54 @@
+// Styles partagés par les écrans du Complice.
+
+// « Manche 2 sur 3 », « Question 1 sur 5 » : petites étiquettes.
+@mixin etiquette {
+  align-self: flex-start;
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+// Un prénom ou une question ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+@mixin mots-entiers {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+// Grande cible pour le doigt, bien séparée de sa voisine : une réponse, un suspect.
+@mixin grande-cible {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--espace-3) var(--espace-4);
+  border: 2px solid var(--surface);
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--duree-retour) ease-out;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Liste de grandes cibles : un écart net entre deux, pour ne pas toucher la voisine.
+@mixin liste-de-cibles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

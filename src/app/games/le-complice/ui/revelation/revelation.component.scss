@@ -1,0 +1,48 @@
+@use '../commun';
+
+.manche {
+  @include commun.etiquette;
+}
+
+.revelation__titre {
+  @include commun.mots-entiers;
+}
+
+.revelation__texte {
+  font-weight: 650;
+}
+
+.revelation__rangee--complice {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+
+// Le prénom garde toute la largeur de la rangée : le détail des points passe dessous.
+.revelation__joueur {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.revelation__prenom {
+  @include commun.mots-entiers;
+
+  font-weight: 600;
+}
+
+.revelation__detail {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.revelation__points {
+  flex: none;
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.revelation__points--gagnes {
+  color: var(--action);
+  font-weight: 650;
+}
