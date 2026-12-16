@@ -15,6 +15,14 @@ export function listerPrenoms(prenoms: readonly string[]): string {
   return `${prenoms.slice(0, -1).join(', ')} et ${prenoms[prenoms.length - 1]}`;
 }
 
+const DEBUT_ELIDE = /^(?:[aeiouàâäéèêëîïôöùûüœæh]|y[^aeiouàâäéèêëîïôöùûüœæy])/i;
+
+/** « de Bruno », « d’Emma » : le prénom précédé de « de », élidé devant une voyelle ou un h muet. */
+export function dePrenom(prenom: string): string {
+  const net = prenom.trim();
+  return DEBUT_ELIDE.test(net) ? `d’${net}` : `de ${net}`;
+}
+
 export interface PlaceDeTablee {
   readonly prenom: string;
   readonly enPause: boolean;

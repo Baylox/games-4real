@@ -1,5 +1,5 @@
 <header class="ecran__entete">
-  <h1>La devinette de {{ devinette().prenom }}</h1>
+  <h1>La devinette {{ dePrenom(devinette().prenom) }}</h1>
   @if (verdict() === null) {
     <p class="chapeau">
       {{ devinette().prenom }}, écris le mot que tu crois être celui des civils.
