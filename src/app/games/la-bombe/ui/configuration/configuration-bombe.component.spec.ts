@@ -164,10 +164,10 @@ describe('ConfigurationBombeComponent', () => {
       );
     });
 
-    it('montre les règles sans qu’on ait à les déplier', async () => {
+    it('replie les règles à l’arrivée, pour ne pas envahir l’écran', async () => {
       const { racine } = await monter();
 
-      expect(element<HTMLDetailsElement>(racine, 'regles').open).toBe(true);
+      expect(element<HTMLDetailsElement>(racine, 'regles').open).toBe(false);
     });
 
     it('affiche encore les règles quand il manque des joueurs', async () => {
