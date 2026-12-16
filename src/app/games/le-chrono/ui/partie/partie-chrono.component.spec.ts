@@ -1,0 +1,380 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
+import { CLE_SONS } from '../../../../core/preferences/sons';
+import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { CLE_SESSION_CHRONO } from '../../session/cles';
+import { arreter, cEstMoi, demarrerSession, mancheSuivante, partir } from '../../session/session';
+import type { SessionChrono } from '../../session/types';
+import { estSessionChrono } from '../../session/validation';
+import { SessionChronoStore } from '../session-chrono.store';
+import { PartieChronoComponent } from './partie-chrono.component';
+
+const DEBUT = 1_000_000;
+const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
+
+/** Un essai joué dans la session : « C’est moi », « Partir », puis « Stop » `duree` ms plus tard. */
+function essai(session: SessionChrono, duree: number): SessionChrono {
+  return arreter(partir(cEstMoi(session), 0), duree);
+}
+
+const auDebut = (): SessionChrono => demarrerSession({ prenoms: PRENOMS, manches: 3 });
+
+/** Alice a joué (9,62 s) : le téléphone passe à Bruno. */
+const auTourDeBruno = (): SessionChrono => essai(auDebut(), 9_620);
+
+/** Alice et Bruno ont joué : à Chloé de finir la manche de l'exemple. */
+const auTourDeChloe = (): SessionChrono => essai(auTourDeBruno(), 10_410);
+
+/** Révélation de la dernière manche : Alice 1 s, Bruno 2 s, Chloé 3 s à chaque manche. */
+function auDernierBilan(): SessionChrono {
+  let session = auDebut();
+  for (;;) {
+    session = essai(essai(essai(session, 1_000), 2_000), 3_000);
+    if (session.manche === 3) {
+      return session;
+    }
+    session = mancheSuivante(session);
+  }
+}
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartieChronoComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+  readonly sons: readonly Son[];
+  readonly vibrations: readonly (readonly number[])[];
+  /** Fait passer le temps, horloge et minuteries ensemble. */
+  readonly attendre: (millisecondes?: number) => Promise<void>;
+}
+
+interface Appareil {
+  readonly sonsActifs?: boolean;
+  readonly vibrationsActives?: boolean;
+}
+
+async function monter(
+  session: SessionChrono,
+  { sonsActifs = true, vibrationsActives = true }: Appareil = {},
+): Promise<Montage> {
+  const stockage = creerStockageEnMemoire();
+  stockage.ecrire(CLE_SESSION_CHRONO, session);
+  stockage.ecrire(CLE_SONS, sonsActifs);
+  stockage.ecrire(CLE_VIBRATIONS, vibrationsActives);
+  let maintenant = DEBUT;
+  const sons: Son[] = [];
+  const vibrations: (readonly number[])[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: HORLOGE_MONOTONE, useValue: () => maintenant },
+      {
+        provide: SonService,
+        useValue: { disponible: true, jouer: (son: Son) => void sons.push(son) },
+      },
+      {
+        provide: VibrationService,
+        useValue: { disponible: true, vibrer: (motif: number[]) => void vibrations.push(motif) },
+      },
+      {
+        provide: VeilleService,
+        useValue: { activer: () => undefined, desactiver: () => undefined },
+      },
+      SessionChronoStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartieChronoComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    sons,
+    vibrations,
+    attendre: async (millisecondes = 1_000) => {
+      // Par petits pas, comme le temps qui passe : chaque minuterie part à son heure.
+      for (let reste = millisecondes; reste > 0; reste -= 10) {
+        const pas = Math.min(10, reste);
+        maintenant += pas;
+        vi.advanceTimersByTime(pas);
+      }
+      await fixture.whenStable();
+    },
+  };
+}
+
+function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
+  const trouve = racine.querySelector<T>(`[data-testid="${testId}"]`);
+  if (trouve === null) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const elements = (racine: HTMLElement, testId: string): HTMLElement[] =>
+  Array.from(racine.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`));
+
+const absent = (racine: HTMLElement, testId: string): boolean =>
+  racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/[ \t\r\n\u00a0]+/g, ' ').trim() ?? '';
+
+const texte = (racine: HTMLElement, testId: string): string =>
+  propre(element(racine, testId).textContent);
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
+  const trouve = Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  if (trouve === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+const aUnBouton = (racine: HTMLElement, libelle: string): boolean =>
+  Array.from(racine.querySelectorAll('button')).some(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+
+/** Les textes d'un élément, morceau par morceau, séparés d'une espace comme à l'écran. */
+function lu(element: HTMLElement): string {
+  const morceaux: string[] = [];
+  const parcours = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+    const morceau = propre(noeud.textContent);
+    if (morceau !== '') {
+      morceaux.push(morceau);
+    }
+  }
+  return morceaux.join(' ');
+}
+
+const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
+
+/** Un toucher, un peu après l'arrivée de l'écran. */
+async function toucher(montage: Montage, libelle: string): Promise<void> {
+  await montage.attendre();
+  bouton(montage.racine, libelle).click();
+  await montage.fixture.whenStable();
+}
+
+/** Un toucher immédiat, sans laisser passer le temps. */
+async function toucherTout(montage: Montage, libelle: string): Promise<void> {
+  bouton(montage.racine, libelle).click();
+  await montage.fixture.whenStable();
+}
+
+function sessionEnregistree(stockage: Stockage): SessionChrono {
+  const session = stockage.lire<SessionChrono | null>(
+    CLE_SESSION_CHRONO,
+    null,
+    (valeur): valeur is SessionChrono | null => valeur === null || estSessionChrono(valeur),
+  );
+  if (session === null) {
+    throw new Error('Aucune session enregistrée');
+  }
+  return session;
+}
+
+/** Les chiffres d'un temps affiché : « 1,23 », « 10,00 »… */
+const UN_TEMPS = /\d+,\d\d/;
+
+describe('PartieChronoComponent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  describe('passage du téléphone', () => {
+    it('invite à passer le téléphone, avec la cible, sans rien à lancer avant « C’est moi »', async () => {
+      const montage = await monter(auTourDeBruno());
+      const { racine } = montage;
+
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+      expect(texte(racine, 'manche')).toBe('Manche 1 sur 3');
+      expect(texte(racine, 'consigne-passage')).toContain('la cible de la manche est 10 secondes');
+      expect(aUnBouton(racine, 'Partir')).toBe(false);
+
+      await toucher(montage, 'C’est moi');
+      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(texte(racine, 'cible')).toBe('Cible : 10 secondes');
+      expect(aUnBouton(racine, 'Partir')).toBe(true);
+    });
+
+    it('ignore un toucher dans la demi-seconde qui suit l’arrivée de l’écran', async () => {
+      const montage = await monter(auTourDeBruno());
+      await toucherTout(montage, 'C’est moi');
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+
+      await toucher(montage, 'C’est moi');
+      await toucherTout(montage, 'Partir');
+      expect(aUnBouton(montage.racine, 'Stop')).toBe(false);
+      expect(sessionEnregistree(montage.stockage).etape.phase).toBe('essai');
+    });
+  });
+
+  describe('l’essai', () => {
+    it('montre le chrono qui tourne pendant 3 secondes, puis le cache', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      const { racine } = montage;
+      await toucher(montage, 'Partir');
+
+      expect(texte(racine, 'cadran')).toBe('0,00 s');
+      await montage.attendre(1_500);
+      expect(texte(racine, 'cadran')).toBe('1,50 s');
+      await montage.attendre(1_490);
+      expect(texte(racine, 'cadran')).toMatch(UN_TEMPS);
+
+      await montage.attendre(20);
+      expect(texte(racine, 'cadran')).toBe('Chrono caché');
+      expect(texte(racine, 'consigne-chrono')).toBe('Compte dans ta tête, en silence.');
+    });
+
+    it('ne laisse plus rien deviner du temps une fois le chrono caché', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      await montage.attendre(3_100);
+      const ecran = montage.racine.innerHTML;
+
+      expect(propre(montage.racine.textContent)).not.toMatch(UN_TEMPS);
+      for (const duree of [1_000, 5_000, 30_000]) {
+        await montage.attendre(duree);
+        expect(montage.racine.innerHTML).toBe(ecran);
+      }
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('prend « Stop » à tout moment, même juste après « Partir »', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      await toucherTout(montage, 'Stop');
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session.temps).toEqual([962, 0, null]);
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Chloé');
+    });
+
+    it('retient le temps au « Stop », claque, vibre et passe le téléphone, sans rien dire du temps', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      await montage.attendre(10_410);
+      await toucherTout(montage, 'Stop');
+
+      expect(sessionEnregistree(montage.stockage).temps).toEqual([962, 1_041, null]);
+      expect(montage.sons).toEqual([sonDuMoment('stop', true)]);
+      expect(montage.vibrations).toEqual([motifDeVibration('stop', true)]);
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Chloé');
+      expect(propre(montage.racine.textContent)).not.toMatch(UN_TEMPS);
+    });
+
+    it('reste silencieux et immobile quand sons et vibrations sont coupés', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()), {
+        sonsActifs: false,
+        vibrationsActives: false,
+      });
+      await toucher(montage, 'Partir');
+      await toucher(montage, 'Stop');
+
+      expect(montage.sons).toEqual([]);
+      expect(montage.vibrations).toEqual([]);
+    });
+
+    it('annule l’essai coupé par un rechargement, le dit, et le fait recommencer', async () => {
+      const montage = await monter(partir(cEstMoi(auTourDeBruno()), DEBUT - 4_000));
+      const { racine } = montage;
+
+      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(texte(racine, 'essai-interrompu')).toBe(
+        'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.',
+      );
+      expect(aUnBouton(racine, 'Stop')).toBe(false);
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({
+        phase: 'essai',
+        interrompu: true,
+      });
+
+      await toucher(montage, 'Partir');
+      expect(absent(racine, 'essai-interrompu')).toBe(true);
+      expect(texte(racine, 'cadran')).toBe('0,00 s');
+      await montage.attendre(10_000);
+      await toucherTout(montage, 'Stop');
+      expect(sessionEnregistree(montage.stockage).temps).toEqual([962, 1_000, null]);
+    });
+  });
+
+  describe('révélation et fin', () => {
+    it('révèle la manche après le dernier essai, avec la fanfare et une vibration', async () => {
+      const montage = await monter(cEstMoi(auTourDeChloe()));
+      const { racine } = montage;
+      await toucher(montage, 'Partir');
+      await montage.attendre(10_080);
+      await toucherTout(montage, 'Stop');
+
+      expect(titre(racine)).toBe('Chloé remporte la manche');
+      expect(texte(racine, 'texte-revelation')).toBe('Au plus près de 10 secondes.');
+      expect(elements(racine, 'resultat-manche').map(lu)).toEqual([
+        'Chloé Rang 1 10,08 s, à 0,08 s de la cible +3 points',
+        'Alice Rang 2 9,62 s, à 0,38 s de la cible +2 points',
+        'Bruno Rang 3 10,41 s, à 0,41 s de la cible +1 point',
+      ]);
+      expect(texte(racine, 'suite-revelation')).toBe('Manche suivante, cible 15 secondes.');
+      expect(montage.sons).toEqual([sonDuMoment('stop', true), sonDuMoment('fanfare', true)]);
+      expect(montage.vibrations).toEqual([
+        motifDeVibration('stop', true),
+        motifDeVibration('revelation', true),
+      ]);
+
+      await toucher(montage, 'Manche suivante');
+      expect(titre(racine)).toBe('Passe le téléphone à Alice');
+      expect(texte(racine, 'manche')).toBe('Manche 2 sur 3');
+    });
+
+    it('signale un « pile »', async () => {
+      const montage = await monter(cEstMoi(auTourDeChloe()));
+      await toucher(montage, 'Partir');
+      await montage.attendre(10_000);
+      await toucherTout(montage, 'Stop');
+
+      const ligne = elements(montage.racine, 'resultat-manche')[0];
+      expect(lu(ligne)).toBe('Chloé Rang 1 Pile ! 10,00 s, pile sur la cible +6 points');
+    });
+
+    it('donne les points au classement une seule fois, et la partie à l’historique', async () => {
+      const montage = await monter(auDernierBilan());
+      await toucher(montage, 'Voir les résultats');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
+      const classement = TestBed.inject(ScoresService).classement();
+      expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
+        { prenom: 'Chloé', points: 9 },
+        { prenom: 'Bruno', points: 6 },
+        { prenom: 'Alice', points: 3 },
+      ]);
+      const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
+      expect(historique[0].jeu).toBe('le-chrono');
+      expect(elements(montage.racine, 'resultat-joueur').map(lu)).toEqual([
+        'Chloé aucun « pile » +9 points',
+        'Bruno aucun « pile » +6 points',
+        'Alice aucun « pile » +3 points',
+      ]);
+    });
+  });
+});

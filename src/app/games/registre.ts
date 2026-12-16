@@ -9,6 +9,12 @@ import {
 } from './la-guirlande/domaine/configuration';
 import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
 import { partieAReprendre as partieDeGuirlandeAReprendre } from './la-guirlande/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
+  JOUEURS_MINIMUM as MINIMUM_CHRONO,
+} from './le-chrono/domaine/configuration';
+import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
+import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
@@ -82,6 +88,17 @@ export const JEUX: readonly Jeu[] = [
       import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
     cleSession: CLE_SESSION_GUIRLANDE,
     partieAReprendre: partieDeGuirlandeAReprendre,
+  },
+  {
+    id: 'le-chrono',
+    titre: 'Le chrono à l’aveugle',
+    accroche: 'Arrête le chrono le plus près possible de la cible, sans le voir.',
+    joueursMin: MINIMUM_CHRONO,
+    joueursMax: MAXIMUM_CHRONO,
+    disponible: true,
+    routes: () => import('./le-chrono/le-chrono.routes').then((module) => module.ROUTES_CHRONO),
+    cleSession: CLE_SESSION_CHRONO,
+    partieAReprendre: partieDeChronoAReprendre,
   },
 ];
 

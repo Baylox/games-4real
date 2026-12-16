@@ -24,6 +24,11 @@ ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jama
 rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. 1 point par
 papillote rejouée juste, 3 de plus pour le dernier en lice.
 
+Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
+puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
+selon la manche) en comptant dans sa tête. 3, 2 et 1 points aux trois plus proches, ex æquo au
+centième compris, et 3 de plus pour un « pile » (moins de 0,01 s d’écart).
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -118,6 +123,10 @@ src/app/
       domaine/          six papillotes (couleur, nom, symbole), tablée, points, anti double toucher : TypeScript pur
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionGuirlandeStore
+    le-chrono/
+      domaine/          cibles, mesure au centième, classement et points, anti double toucher : TypeScript pur
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionChronoStore
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -166,6 +175,19 @@ erreur. Les six papillotes se distinguent sans la couleur (un symbole et un nom 
 chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papillote accrochée au
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
 toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré.
+
+La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
+`chrono`, `revelation` et `fin`. Le temps est lu sur une horloge monotone injectée
+(`HORLOGE_MONOTONE`, `core/horloge-monotone.token.ts`, `performance.now()`) ; l'heure du départ est
+gardée dans la session, et le temps de chacun y est retenu en centièmes, arrondi au plus près : c'est
+lui qui est affiché et qui compte. Ces heures ne valent que dans la page qui les a lues : un essai
+trouvé en cours à la création du store (page rechargée, écran quitté puis repris) est annulé et
+recommence à « Partir », et l'écran le dit. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient
+aucun temps avant la révélation. Le chrono s'affiche pendant `DUREE_VISIBLE_EN_MS` après « Partir »,
+puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractère, sans animation.
+« Partir » est en haut de l'écran et « Stop » dans la zone du pouce, pour qu'un double toucher
+n'arrête rien ; un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré, sauf
+« Stop », jamais bloqué.
 
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
@@ -220,7 +242,14 @@ et sans navigateur :
   même papillote après un rechargement et depuis l'accueil, et, à 360 × 740 avec de longs prénoms
   dans les trois affichages, chaque écran ouvert en haut, sans débordement, la grille des six
   papillotes entièrement à l'écran sans défilement, immobile quand une papillote s'allume, en grandes
-  cibles espacées, six symboles et six noms différents, le nom contrasté (7:1 en fort contraste). Dans L'intrus et
+  cibles espacées, six symboles et six noms différents, le nom contrasté (7:1 en fort contraste). Pour Le
+  chrono à l’aveugle (`e2e/le-chrono.spec.ts`), l'horloge de la page est arrêtée puis avancée par
+  `page.clock` : chaque essai dure exactement ce que le scénario décide. Une partie complète de 3
+  manches à 3 joueurs (l'exemple des règles, un « pile », des ex æquo, la fin et « Rejouer »), un essai
+  coupé par un rechargement puis repris depuis l'accueil, et, à 360 × 740 avec de longs prénoms dans les
+  trois affichages, chaque écran ouvert en haut sans débordement, « Partir » et « Stop » qui ne se
+  recouvrent pas, « Stop » immobile quand le chrono se cache, et l'écran caché sans aucun chiffre de
+  temps, sans animation, identique quand le temps passe. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en

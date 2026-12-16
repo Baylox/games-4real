@@ -1,10 +1,10 @@
 import type { Stockage } from '../stockage/stockage';
 
-export const MOMENTS_DE_VIBRATION = ['mot', 'revelation', 'explosion', 'erreur'] as const;
+export const MOMENTS_DE_VIBRATION = ['mot', 'revelation', 'explosion', 'erreur', 'stop'] as const;
 
 /**
  * Les moments forts où le téléphone vibre : le mot qui apparaît, un rôle révélé, la bombe qui
- * explose, une papillote fausse dans La guirlande.
+ * explose, une papillote fausse dans La guirlande, le « Stop » du Chrono à l’aveugle.
  */
 export type MomentDeVibration = (typeof MOMENTS_DE_VIBRATION)[number];
 
@@ -18,6 +18,7 @@ const MOTIFS: Readonly<Record<MomentDeVibration, MotifDeVibration>> = {
   revelation: [80, 60, 160],
   explosion: [300, 120, 300, 120, 600],
   erreur: [120, 80, 120],
+  stop: [60],
 };
 
 const estBooleen = (valeur: unknown): valeur is boolean => typeof valeur === 'boolean';

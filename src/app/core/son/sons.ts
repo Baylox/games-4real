@@ -11,12 +11,13 @@ export const MOMENTS_DE_SON = [
   'note-5',
   'note-6',
   'erreur',
+  'stop',
 ] as const;
 
 /**
  * Les moments où le téléphone se fait entendre : le tic-tac de la mèche et l'explosion de La
  * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, les six notes des papillotes
- * de La guirlande et sa papillote fausse.
+ * de La guirlande et sa papillote fausse, le « Stop » du Chrono à l’aveugle.
  */
 export type MomentDeSon = (typeof MOMENTS_DE_SON)[number];
 
@@ -104,6 +105,8 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
       volume: 0.3,
     },
   ],
+  // Un claquement sec et aigu : le chrono est arrêté.
+  stop: [{ forme: 'carre', frequence: 1_318.5, debutEnMs: 0, dureeEnMs: 70, volume: 0.25 }],
 };
 
 /**

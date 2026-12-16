@@ -1,0 +1,71 @@
+@use '../commun';
+
+.manche {
+  @include commun.manche;
+}
+
+.revelation__titre {
+  @include commun.mots-entiers;
+}
+
+// Le prénom garde toute la largeur de la rangée : temps, écart et points passent dessous.
+.revelation__joueur {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.revelation__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--espace-3);
+}
+
+.revelation__prenom {
+  @include commun.mots-entiers;
+
+  font-weight: 600;
+}
+
+.revelation__rang {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  white-space: nowrap;
+}
+
+.revelation__pile {
+  padding: 0 var(--espace-2);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon-pilule);
+  color: var(--texte);
+  font-size: var(--taille-detail);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.revelation__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+  font-size: var(--taille-detail);
+}
+
+.revelation__temps {
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+}
+
+.revelation__points {
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.revelation__points--gagnes {
+  color: var(--action);
+  font-weight: 650;
+}

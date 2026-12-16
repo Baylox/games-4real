@@ -1,0 +1,77 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { figer } from '../domaine/aides-test';
+import { DEPART, demarrer, essayer, jouerJusquALaFin, mancheDeLExemple } from './aides-test';
+import { cEstMoi, interrompre, partir } from './session';
+import type { SessionChrono } from './types';
+import { estSessionChrono } from './validation';
+
+/** Copie modifiable d'une session, pour l'abîmer. */
+const copie = (session: SessionChrono): Record<string, unknown> =>
+  JSON.parse(JSON.stringify(session)) as Record<string, unknown>;
+
+const auTourDeBruno = (): SessionChrono => essayer(demarrer(), 9_620);
+const chronoLance = (): SessionChrono =>
+  figer(partir(figer(cEstMoi(auTourDeBruno())), DEPART + 30_000));
+
+describe('estSessionChrono', () => {
+  it('accepte une session à chaque étape de la partie, relue telle qu’enregistrée', () => {
+    for (const session of [
+      demarrer(),
+      figer(cEstMoi(demarrer())),
+      auTourDeBruno(),
+      chronoLance(),
+      figer(interrompre(chronoLance())),
+      mancheDeLExemple(),
+      jouerJusquALaFin(demarrer()),
+      jouerJusquALaFin(demarrer({ manches: 5 })),
+    ]) {
+      assert.equal(estSessionChrono(copie(session)), true, session.etape.phase);
+    }
+  });
+
+  it('refuse ce qui n’est pas une session', () => {
+    for (const valeur of [null, undefined, 42, 'session', [], {}]) {
+      assert.equal(estSessionChrono(valeur), false, String(valeur));
+    }
+  });
+
+  it('refuse une autre version ou une configuration invalide', () => {
+    assert.equal(estSessionChrono({ ...copie(demarrer()), version: 2 }), false);
+    const seul = copie(demarrer());
+    seul['configuration'] = { prenoms: ['Alice'], manches: 3 };
+    assert.equal(estSessionChrono(seul), false);
+  });
+
+  it('refuse des temps qui ne vont pas avec la tablée ou le joueur en cours', () => {
+    const session = copie(auTourDeBruno());
+    session['temps'] = [962, null];
+    assert.equal(estSessionChrono(session), false);
+    session['temps'] = [-1, null, null];
+    assert.equal(estSessionChrono(session), false);
+    session['temps'] = [962.5, null, null];
+    assert.equal(estSessionChrono(session), false);
+    // Bruno n'a pas encore joué : il ne peut pas avoir de temps, et Alice doit en avoir un.
+    session['temps'] = [962, 1_000, null];
+    assert.equal(estSessionChrono(session), false);
+    session['temps'] = [null, null, null];
+    assert.equal(estSessionChrono(session), false);
+  });
+
+  it('refuse un chrono sans heure de départ lisible', () => {
+    const session = copie(chronoLance());
+    session['etape'] = { phase: 'chrono', depart: 'hier' };
+    assert.equal(estSessionChrono(session), false);
+    session['etape'] = { phase: 'essai' };
+    assert.equal(estSessionChrono(session), false);
+  });
+
+  it('refuse une révélation sans la manche jouée, ou une fin avant la dernière manche', () => {
+    const revelation = copie(mancheDeLExemple());
+    revelation['manchesJouees'] = [];
+    assert.equal(estSessionChrono(revelation), false);
+    const fin = copie(mancheDeLExemple());
+    fin['etape'] = { phase: 'fin' };
+    assert.equal(estSessionChrono(fin), false);
+  });
+});

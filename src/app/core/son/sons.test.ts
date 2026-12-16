@@ -24,7 +24,7 @@ describe('sonDuMoment', () => {
     }
   });
 
-  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fanfare, six notes et erreur', () => {
+  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fanfare, six notes, erreur et stop', () => {
     assert.deepEqual(
       [...MOMENTS_DE_SON],
       [
@@ -40,6 +40,7 @@ describe('sonDuMoment', () => {
         'note-5',
         'note-6',
         'erreur',
+        'stop',
       ],
     );
     for (const moment of MOMENTS_DE_SON) {
@@ -198,5 +199,14 @@ describe('sons de L’intrus', () => {
         moment,
       );
     }
+  });
+});
+
+describe('« Stop » du Chrono à l’aveugle', () => {
+  it('claque d’une seule note sèche et brève, sans bruit', () => {
+    const stop = son('stop');
+    assert.equal(stop.length, 1);
+    assert.ok(dureeDuSon(stop) <= 150);
+    assert.notEqual(stop[0].forme, 'bruit');
   });
 });
