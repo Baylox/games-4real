@@ -53,9 +53,9 @@
   }
 }
 
-// Avec le thème au-dessus, l'écran dépasse la hauteur d'un petit téléphone. Les boutons ne restent
-// donc pas collés en bas, où ils couvriraient la papillote : ils la suivent, et le numéro s'ouvre
-// toujours juste au-dessus du doigt.
+// Les boutons ne restent pas collés en bas, où ils couvriraient la papillote sur un petit
+// téléphone : ils la suivent, et le numéro s'ouvre toujours juste au-dessus du doigt. La manche et
+// son thème viennent après eux, pour que le bouton de lecture soit à l'écran dès l'arrivée.
 .lecture__pouce {
   position: static;
   background: none;
