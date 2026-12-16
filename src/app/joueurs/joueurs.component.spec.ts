@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CLE_HISTORIQUE, estHistorique } from '../core/historique/historique';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
 import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ScoresService } from '../core/scores/scores.service';
@@ -261,6 +262,60 @@ describe('JoueursComponent', () => {
       await saisirPuisAjouter('Bruno');
       expect(joueursInscrits()).toEqual(['Alice', 'Chloé', 'Bruno']);
       expect(joueursEnPause()).toEqual([]);
+    });
+  });
+
+  describe('historique de la soirée', () => {
+    const PARTIE = {
+      jeu: 'intrus',
+      vainqueur: 'intrus',
+      joueurs: [
+        { prenom: 'Alice', role: 'civil', tourElimination: 1 },
+        { prenom: 'Bruno', role: 'intrus', tourElimination: null },
+        { prenom: 'Chloé', role: 'civil', tourElimination: null },
+      ],
+    };
+
+    async function monterAvecHistorique(): Promise<Stockage> {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, TROIS);
+      stockage.ecrire(CLE_HISTORIQUE, [PARTIE, PARTIE]);
+      return monter(stockage);
+    }
+
+    const prenomsDeLHistorique = (stockage: Stockage): string[][] =>
+      stockage
+        .lire(CLE_HISTORIQUE, [], estHistorique)
+        .map((partie) => partie.joueurs.map((joueur) => joueur.prenom));
+
+    it('répercute le renommage d’un joueur dans l’historique', async () => {
+      const stockage = await monterAvecHistorique();
+
+      expect(TestBed.inject(JoueursService).renommer(1, ' Bob ')).toBeNull();
+
+      expect(prenomsDeLHistorique(stockage)).toEqual([
+        ['Alice', 'Bob', 'Chloé'],
+        ['Alice', 'Bob', 'Chloé'],
+      ]);
+    });
+
+    it('ne touche pas à l’historique quand le renommage est refusé', async () => {
+      const stockage = await monterAvecHistorique();
+
+      expect(TestBed.inject(JoueursService).renommer(1, 'alice')).toBe('PRENOM_EN_DOUBLE');
+
+      expect(prenomsDeLHistorique(stockage)).toEqual([TROIS, TROIS]);
+    });
+
+    it('retire de l’historique les lignes d’un joueur retiré', async () => {
+      const stockage = await monterAvecHistorique();
+
+      TestBed.inject(JoueursService).retirer(1);
+
+      expect(prenomsDeLHistorique(stockage)).toEqual([
+        ['Alice', 'Chloé'],
+        ['Alice', 'Chloé'],
+      ]);
     });
   });
 });

@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { HistoriqueService } from '../historique/historique.service';
 import { ScoresService } from '../scores/scores.service';
 import { StockageService } from '../stockage/stockage.service';
 import {
@@ -24,6 +25,7 @@ import {
 export class JoueursService {
   private readonly stockage = inject(StockageService);
   private readonly scores = inject(ScoresService);
+  private readonly historique = inject(HistoriqueService);
   private readonly etat = signal<readonly string[]>(
     this.stockage.lire<readonly string[]>(CLE_JOUEURS, [], estListeDePrenoms),
   );
@@ -51,6 +53,7 @@ export class JoueursService {
     const erreur = this.appliquer(() => renommerJoueur(this.etat(), index, prenom));
     if (erreur === null) {
       this.scores.renommer(ancien, nettoyerPrenom(prenom));
+      this.historique.renommer(ancien, nettoyerPrenom(prenom));
       this.enregistrerPauses(renommerEnPause(this.pauses(), ancien, prenom));
     }
     return erreur;
@@ -60,6 +63,7 @@ export class JoueursService {
     const prenom = this.etat()[index];
     if (this.appliquer(() => retirerJoueur(this.etat(), index)) === null) {
       this.scores.retirer(prenom);
+      this.historique.retirer(prenom);
       this.enregistrerPauses(this.pauses());
     }
   }
