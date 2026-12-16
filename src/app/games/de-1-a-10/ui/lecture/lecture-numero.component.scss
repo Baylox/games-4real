@@ -52,3 +52,11 @@
     background: var(--surface);
   }
 }
+
+// Avec le thème au-dessus, l'écran dépasse la hauteur d'un petit téléphone. Les boutons ne restent
+// donc pas collés en bas, où ils couvriraient la papillote : ils la suivent, et le numéro s'ouvre
+// toujours juste au-dessus du doigt.
+.lecture__pouce {
+  position: static;
+  background: none;
+}

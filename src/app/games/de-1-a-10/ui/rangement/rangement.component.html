@@ -18,51 +18,55 @@
       data-testid="joueur-a-ranger"
       [attr.data-joueur]="joueur.id"
     >
-      <span class="rangement__place" data-testid="place-a-ranger">{{ place + 1 }}</span>
-      <app-papillote taille="mini" [teinte]="joueur.teinte" />
-      <span class="rangement__prenom" data-testid="prenom-a-ranger">{{ joueur.prenom }}</span>
-      <button
-        type="button"
-        class="bouton-icone"
-        data-sens="monter"
-        [attr.aria-label]="libelleMonter(joueur.prenom)"
-        [disabled]="premier"
-        (click)="deplacer('monter', place, joueur.id)"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+      <span class="rangement__identite">
+        <span class="rangement__place" data-testid="place-a-ranger">{{ place + 1 }}</span>
+        <app-papillote taille="mini" [teinte]="joueur.teinte" />
+        <span class="rangement__prenom" data-testid="prenom-a-ranger">{{ joueur.prenom }}</span>
+      </span>
+      <span class="rangement__boutons">
+        <button
+          type="button"
+          class="bouton-icone"
+          data-sens="monter"
+          [attr.aria-label]="libelleMonter(joueur.prenom)"
+          [disabled]="premier"
+          (click)="deplacer('monter', place, joueur.id)"
         >
-          <path d="M6 15l6-6 6 6" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        class="bouton-icone"
-        data-sens="descendre"
-        [attr.aria-label]="libelleDescendre(joueur.prenom)"
-        [disabled]="dernier"
-        (click)="deplacer('descendre', place, joueur.id)"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 15l6-6 6 6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="bouton-icone"
+          data-sens="descendre"
+          [attr.aria-label]="libelleDescendre(joueur.prenom)"
+          [disabled]="dernier"
+          (click)="deplacer('descendre', place, joueur.id)"
         >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </span>
     </li>
   }
 </ol>
