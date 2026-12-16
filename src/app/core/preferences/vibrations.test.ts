@@ -95,6 +95,15 @@ describe('motifDeVibration', () => {
     assert.ok(stop[0] > 0 && stop[0] <= 80);
   });
 
+  it('marque la chute du temps de La pendule d’échecs de trois secousses, moins que l’explosion', () => {
+    assert.ok((MOMENTS_DE_VIBRATION as readonly string[]).includes('chute'));
+    const chute = motifDeVibration('chute', true);
+    const explosion = motifDeVibration('explosion', true);
+    assert.ok(chute !== null && explosion !== null);
+    assert.equal(chute.length, 5);
+    assert.ok(dureeTotale(chute) < dureeTotale(explosion));
+  });
+
   it('reste bref : moins d’une demi-seconde en tout, moins de deux secondes pour l’explosion', () => {
     for (const moment of MOMENTS_DE_VIBRATION) {
       const motif = motifDeVibration(moment, true);
