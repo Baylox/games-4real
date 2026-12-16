@@ -46,10 +46,10 @@ describe('règles de De 1 à 10', () => {
 
   it('affiche exactement ces règles', () => {
     assert.deepEqual(regles, [
-      'Le téléphone affiche un thème et son échelle, par exemple « Un cadeau de Noël, du pire (1) au plus beau (10) ».',
+      'Le téléphone affiche un thème et son échelle, par exemple «\u00a0Un cadeau de Noël, du pire (1) au plus beau (10)\u00a0».',
       'À chaque manche, un capitaine est désigné, à tour de rôle dans l’ordre de la tablée.',
-      'Le téléphone passe de main en main : chacun, capitaine compris, lit en secret son numéro, de 1 à 10. Tous les numéros sont différents.',
-      'Le numéro se lit avec le bouton sous la papillote, jamais en touchant la papillote, selon le réglage « Lecture du numéro ».',
+      'Le téléphone passe de main en main\u00a0: chacun, capitaine compris, lit en secret son numéro, de 1 à 10. Tous les numéros sont différents.',
+      'Le numéro se lit avec le bouton sous la papillote, jamais en touchant la papillote, selon le réglage «\u00a0Lecture du numéro\u00a0».',
       'Chacun donne à voix haute une réponse au thème qui correspond à son numéro, sans jamais dire de chiffre.',
       'Le capitaine range ensuite les joueurs sur le téléphone, du plus petit numéro au plus grand, en discutant avec la table.',
       'À la révélation, chaque joueur rangé à la bonne place marque 1 point. Si tout l’ordre est juste, le capitaine marque 2 points de plus.',
@@ -84,8 +84,8 @@ describe('règles de De 1 à 10', () => {
 
   it('respecte la typographie française', () => {
     assert.doesNotMatch(texte, /['"]/);
-    assert.doesNotMatch(texte, /[^  ][:;!?»]/);
-    assert.doesNotMatch(texte, /«[^  ]/);
+    assert.doesNotMatch(texte, /[^\u00a0\u202f][:;!?»]/);
+    assert.doesNotMatch(texte, /«[^\u00a0\u202f]/);
   });
 });
 
@@ -141,7 +141,7 @@ describe('libellés de la configuration', () => {
     const attendus: Record<CodeErreur, string> = {
       PAS_ASSEZ_DE_JOUEURS: 'Il faut au moins 3 joueurs pour jouer à De 1 à 10.',
       TROP_DE_JOUEURS:
-        'De 1 à 10 se joue à 10 joueurs au plus : mets des joueurs en pause depuis la liste des joueurs.',
+        'De 1 à 10 se joue à 10 joueurs au plus\u00a0: mets des joueurs en pause depuis la liste des joueurs.',
       PRENOM_VIDE: 'Un joueur n’a pas de prénom.',
       PRENOM_EN_DOUBLE: 'Deux joueurs portent le même prénom.',
       NOMBRE_DE_MANCHES_INVALIDE: 'Choisis 3 ou 5 manches.',
@@ -191,7 +191,7 @@ describe('libellés de la lecture du numéro', () => {
 
   it('situe la manche et son capitaine', () => {
     assert.equal(libelleManche(2, 5), 'Manche 2 sur 5');
-    assert.equal(annonceCapitaine('Chloé'), 'Capitaine : Chloé');
+    assert.equal(annonceCapitaine('Chloé'), 'Capitaine\u00a0: Chloé');
   });
 });
 
@@ -228,7 +228,7 @@ describe('libellés des réponses et du rangement', () => {
 
 describe('libellés de la révélation', () => {
   it('résume le rangement du capitaine', () => {
-    assert.equal(titreRevelation(4, 4), 'Tout est dans l’ordre !');
+    assert.equal(titreRevelation(4, 4), 'Tout est dans l’ordre\u00a0!');
     assert.equal(titreRevelation(0, 4), 'Personne n’est à sa place');
     assert.equal(titreRevelation(1, 4), '1 joueur sur 4 à sa place');
     assert.equal(titreRevelation(2, 4), '2 joueurs sur 4 à leur place');
@@ -242,11 +242,11 @@ describe('libellés de la révélation', () => {
   it('annonce le bonus du capitaine, ou son absence', () => {
     assert.equal(
       texteBonus('Alice', true, 2),
-      'Ordre sans faute : Alice, capitaine, marque 2 points de plus.',
+      'Ordre sans faute\u00a0: Alice, capitaine, marque 2 points de plus.',
     );
     assert.equal(
       texteBonus('Alice', false, 2),
-      'Pas de bonus pour Alice, capitaine : il fallait tout l’ordre juste.',
+      'Pas de bonus pour Alice, capitaine\u00a0: il fallait tout l’ordre juste.',
     );
   });
 

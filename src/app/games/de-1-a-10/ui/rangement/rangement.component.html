@@ -1,0 +1,78 @@
+<header class="ecran__entete">
+  <h1 class="rangement__titre" data-testid="titre-rangement">{{ titre() }}</h1>
+  <p class="chapeau" data-testid="consigne-rangement">{{ consigne }}</p>
+</header>
+
+<ng-content />
+
+<ol class="liste" role="list" aria-label="Les joueurs, du plus petit numéro au plus grand">
+  @for (
+    joueur of joueurs();
+    track joueur.id;
+    let place = $index;
+    let premier = $first;
+    let dernier = $last
+  ) {
+    <li
+      class="rangee rangement__rangee"
+      data-testid="joueur-a-ranger"
+      [attr.data-joueur]="joueur.id"
+    >
+      <span class="rangement__place" data-testid="place-a-ranger">{{ place + 1 }}</span>
+      <app-papillote taille="mini" [teinte]="joueur.teinte" />
+      <span class="rangement__prenom" data-testid="prenom-a-ranger">{{ joueur.prenom }}</span>
+      <button
+        type="button"
+        class="bouton-icone"
+        data-sens="monter"
+        [attr.aria-label]="libelleMonter(joueur.prenom)"
+        [disabled]="premier"
+        (click)="deplacer('monter', place, joueur.id)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="bouton-icone"
+        data-sens="descendre"
+        [attr.aria-label]="libelleDescendre(joueur.prenom)"
+        [disabled]="dernier"
+        (click)="deplacer('descendre', place, joueur.id)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+    </li>
+  }
+</ol>
+
+<p class="visuellement-cache" aria-live="polite" data-testid="annonce-rangement">
+  {{ annonce() }}
+</p>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="valider.emit()">
+    Valider l’ordre
+  </button>
+</div>

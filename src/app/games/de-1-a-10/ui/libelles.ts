@@ -62,10 +62,10 @@ export function enonceDuTheme(theme: Theme): string {
  */
 export function reglesDuJeu(): readonly string[] {
   return [
-    `Le téléphone affiche un thème et son échelle, par exemple « ${enonceDuTheme(THEME_EXEMPLE)} ».`,
+    `Le téléphone affiche un thème et son échelle, par exemple «\u00a0${enonceDuTheme(THEME_EXEMPLE)}\u00a0».`,
     'À chaque manche, un capitaine est désigné, à tour de rôle dans l’ordre de la tablée.',
-    `Le téléphone passe de main en main : chacun, capitaine compris, lit en secret son numéro, de ${NUMERO_MINIMUM} à ${NUMERO_MAXIMUM}. Tous les numéros sont différents.`,
-    `Le numéro se lit avec le bouton sous la papillote, jamais en touchant la papillote, selon le réglage « ${TITRE_REGLAGE_LECTURE} ».`,
+    `Le téléphone passe de main en main\u00a0: chacun, capitaine compris, lit en secret son numéro, de ${NUMERO_MINIMUM} à ${NUMERO_MAXIMUM}. Tous les numéros sont différents.`,
+    `Le numéro se lit avec le bouton sous la papillote, jamais en touchant la papillote, selon le réglage «\u00a0${TITRE_REGLAGE_LECTURE}\u00a0».`,
     'Chacun donne à voix haute une réponse au thème qui correspond à son numéro, sans jamais dire de chiffre.',
     'Le capitaine range ensuite les joueurs sur le téléphone, du plus petit numéro au plus grand, en discutant avec la table.',
     `À la révélation, chaque joueur rangé à la bonne place marque ${formaterPoints(POINTS_PAR_BONNE_PLACE)}. Si tout l’ordre est juste, le capitaine marque ${formaterPoints(BONUS_DU_CAPITAINE)} de plus.`,
@@ -87,7 +87,7 @@ export function messageConfiguration(code: CodeErreur): string {
     case 'PAS_ASSEZ_DE_JOUEURS':
       return `Il faut au moins ${JOUEURS_MINIMUM} joueurs pour jouer à ${NOM_DU_JEU}.`;
     case 'TROP_DE_JOUEURS':
-      return `${NOM_DU_JEU} se joue à ${JOUEURS_MAXIMUM} joueurs au plus : mets des joueurs en pause depuis la liste des joueurs.`;
+      return `${NOM_DU_JEU} se joue à ${JOUEURS_MAXIMUM} joueurs au plus\u00a0: mets des joueurs en pause depuis la liste des joueurs.`;
     case 'PRENOM_VIDE':
       return 'Un joueur n’a pas de prénom.';
     case 'PRENOM_EN_DOUBLE':
@@ -136,7 +136,7 @@ export function libelleManche(manche: number, manches: number): string {
 }
 
 export function annonceCapitaine(prenom: string): string {
-  return `Capitaine : ${prenom}`;
+  return `Capitaine\u00a0: ${prenom}`;
 }
 
 export function titreReponses(): string {
@@ -174,7 +174,7 @@ export function annonceDeplacement(prenom: string, place: number, total: number)
 
 export function titreRevelation(bienPlaces: number, total: number): string {
   if (bienPlaces >= total) {
-    return 'Tout est dans l’ordre !';
+    return 'Tout est dans l’ordre\u00a0!';
   }
   if (bienPlaces === 0) {
     return 'Personne n’est à sa place';
@@ -189,8 +189,8 @@ export function libellePlace(bienPlace: boolean): string {
 
 export function texteBonus(capitaine: string, sansFaute: boolean, bonus: number): string {
   return sansFaute
-    ? `Ordre sans faute : ${capitaine}, capitaine, marque ${formaterPoints(bonus)} de plus.`
-    : `Pas de bonus pour ${capitaine}, capitaine : il fallait tout l’ordre juste.`;
+    ? `Ordre sans faute\u00a0: ${capitaine}, capitaine, marque ${formaterPoints(bonus)} de plus.`
+    : `Pas de bonus pour ${capitaine}, capitaine\u00a0: il fallait tout l’ordre juste.`;
 }
 
 export function libelleSuiteRevelation(derniere: boolean): string {
