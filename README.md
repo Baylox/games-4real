@@ -7,6 +7,11 @@ les scores, l'historique des parties et la partie en cours sont gardés dans le 
 Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qui en reçoit un proche.
 À chaque tour, chacun donne un indice d'un seul mot, puis la table vote pour éliminer un suspect.
 
+Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
+convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
+60 secondes : celui qui tient le téléphone quand la bombe explose perd la manche, tous les autres
+marquent 1 point.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -73,6 +78,11 @@ src/app/
       data/             paires de mots (paires.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionIntrusStore
+    la-bombe/
+      domaine/          mèche secrète, passage du téléphone, tirage des thèmes, points : TypeScript pur
+      data/             thèmes (themes.json)
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionBombeStore
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -87,6 +97,14 @@ qui lève une `ErreurSession` (ou une `ErreurJeu` du domaine) si elle est interd
 Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, enregistre la
 session après chacune d'elles et, en fin de partie, ajoute les points au classement et la partie
 à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
+
+La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
+à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche
+et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
+bombe a explosé dans les mains du joueur en cours. Cette heure ne quitte jamais la session : la
+vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps, et l'étincelle de
+la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
+précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
 ## Démarche de test
 
@@ -108,7 +126,12 @@ et sans navigateur :
   simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
   rechargement. Sur un téléphone de 360 px de large : les prénoms, le confort de lecture et les
-  mots de la famille (écrire une paire, la cocher, la jouer).
+  mots de la famille (écrire une paire, la cocher, la jouer). Pour La bombe
+  (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
+  complète de 3 manches à 3 joueurs jusqu'au classement, la reprise après rechargement (et
+  l'explosion si l'heure est passée), un écran de mèche qui ne change pas d'un caractère tant que
+  la bombe n'a pas explosé, et tous les écrans à 360 px avec de longs prénoms et les plus longs
+  thèmes, en affichage habituel, grand texte et fort contraste.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
   coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
@@ -130,6 +153,19 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
    joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)
    en sont tirés.
+
+## Ajouter ou modifier des thèmes de La bombe
+
+Les thèmes sont dans `src/app/games/la-bombe/data/themes.json`, en une seule liste :
+
+```json
+{ "themes": ["Un animal de la ferme", "Quelque chose de rouge"] }
+```
+
+Un thème convient à tous les âges, tient en 60 caractères et commence par une majuscule, sans
+ponctuation finale. Le test `themes.test.ts` vérifie le fichier (au moins 60 thèmes, aucun
+doublon, longueur) : lancez `npm run test:domaine` après chaque modification. Un thème n'est pas
+rejoué tant qu'il en reste de nouveaux : les thèmes déjà joués sont gardés sur l'appareil.
 
 ## Ajouter ou modifier des mots
 
