@@ -2,7 +2,8 @@
 
 Mini-jeux de Noël à jouer en famille, autour de la table, sur un seul téléphone qu'on se passe de
 main en main. Le site est entièrement statique (pas de serveur, pas de base de données) : les joueurs,
-les scores, l'historique des parties et la partie en cours sont gardés dans le `localStorage` du téléphone.
+les scores, l'historique des parties, le palmarès des soirées passées et la partie en cours sont
+gardés dans le `localStorage` du téléphone.
 
 Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qui en reçoit un proche.
 À chaque tour, chacun donne un indice d'un seul mot, puis la table vote pour éliminer un suspect.
@@ -62,6 +63,8 @@ src/app/
     joueurs/            liste des prénoms, joueurs en pause : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
     historique/         parties terminées et titres de la soirée : règles pures + HistoriqueService
+    palmares/           soirées archivées (au plus 30, relues soirée par soirée) et tableau des
+                        victoires : règles pures + PalmaresService, qui date l'archive avec HORLOGE
     preferences/        réglages mémorisés (affichage du mot, sons, vibrations, confort de lecture) : règles pures + services
     veille/             l'écran reste allumé sur toute route `/<jeu>/partie` : règle pure, branchée une
                         seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
@@ -74,7 +77,10 @@ src/app/
                         titres de la soirée, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
   podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
-                        et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json
+                        et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json ;
+                        « Nouvelle soirée » archive la soirée au palmarès avant la remise à zéro
+  palmares/             écran du palmarès (#/palmares, lien depuis l'accueil dès qu'une soirée est
+                        archivée) : soirées passées et leur podium, victoires par prénom
   joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; volet
                         « Changer de téléphone »
   games/
@@ -139,7 +145,9 @@ et sans navigateur :
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
   rechargement. Sur un téléphone de 360 px de large : les prénoms, le confort de lecture et les
   mots de la famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du
-  dernier doit tenir dans sa carte, en gros et bien contrasté. Pour La bombe
+  dernier doit tenir dans sa carte, en gros et bien contrasté. Le palmarès (`e2e/palmares.spec.ts`) :
+  deux soirées terminées jusqu'à « Nouvelle soirée », à des dates fixées par `page.clock`, puis lues
+  au palmarès avec de longs prénoms, en affichage habituel, grand texte et fort contraste. Pour La bombe
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
   complète de 3 manches à 3 joueurs jusqu'au classement, des manches jouées avec la seule famille
   « Pour les petits » (choix gardé après rechargement, lancement bloqué sans famille), la reprise après rechargement (et
@@ -273,7 +281,7 @@ Après une première visite avec du réseau, le site se recharge et se joue enti
 - **Pas en développement** : `npm start` et les scénarios e2e tournent sans service worker. Pour
   l'essayer en local : `npm run build -- --base-href /games-4real/` puis
   `npx tsx hors-ligne/serveur-statique.ts`, et ouvrir http://localhost:4300/games-4real/.
-- **Les données** : joueurs, scores et partie en cours restent dans le `localStorage`, auquel le
+- **Les données** : joueurs, scores, palmarès et partie en cours restent dans le `localStorage`, auquel le
   service worker ne touche pas.
 
 ### Mises à jour
