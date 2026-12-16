@@ -98,11 +98,11 @@ describe('ConfigurationGuirlandeComponent', () => {
   });
 
   describe('règles du jeu', () => {
-    it('affiche toutes les règles, dans l’ordre, sans qu’on ait à les déplier', async () => {
+    it('range toutes les règles, dans l’ordre, dans un volet replié à l’arrivée', async () => {
       const { racine } = await monter();
       const regles = element<HTMLDetailsElement>(racine, 'regles');
 
-      expect(regles.open).toBe(true);
+      expect(regles.open).toBe(false);
       expect(propre(regles.querySelector('summary')?.textContent)).toBe('Les règles du jeu');
       expect(
         Array.from(regles.querySelectorAll('[data-testid="regle"]')).map((li) =>
