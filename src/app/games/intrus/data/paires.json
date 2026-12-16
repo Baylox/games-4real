@@ -249,6 +249,40 @@
       ]
     },
     {
+      "id": "pour-les-petits",
+      "nom": "Pour les petits",
+      "paires": [
+        ["Chaton", "Chiot"],
+        ["Mouton", "Chèvre"],
+        ["Poisson rouge", "Tortue"],
+        ["Coccinelle", "Fourmi"],
+        ["Escargot", "Limace"],
+        ["Nounours", "Poupée"],
+        ["Ballon", "Bille"],
+        ["Toboggan", "Balançoire"],
+        ["Voiture", "Camion"],
+        ["Cartable", "Trousse"],
+        ["Feutre", "Crayon de couleur"],
+        ["Gomme", "Taille-crayon"],
+        ["Maîtresse", "Directrice"],
+        ["Récréation", "Cantine"],
+        ["Gâteau", "Biscuit"],
+        ["Bonbon", "Sucette"],
+        ["Pomme", "Poire"],
+        ["Banane", "Fraise"],
+        ["Lait", "Chocolat chaud"],
+        ["Princesse", "Reine"],
+        ["Sorcière", "Fantôme"],
+        ["Petit Chaperon rouge", "Boucle d’or"],
+        ["Château", "Cabane"],
+        ["Main", "Pied"],
+        ["Nez", "Bouche"],
+        ["Genou", "Coude"],
+        ["Pluie", "Neige"],
+        ["Soleil", "Lune"]
+      ]
+    },
+    {
       "id": "star-wars",
       "nom": "Star Wars",
       "paires": [

@@ -60,6 +60,21 @@ describe('données paires.json', () => {
     assert.ok(starWars.paires.length >= 25, `star-wars : ${starWars.paires.length} paires`);
   });
 
+  it('compte de 25 à 30 paires dans la catégorie « Pour les petits »', () => {
+    const pourLesPetits = categories().find((c) => c.id === 'pour-les-petits');
+    assert.ok(pourLesPetits, 'catégorie pour-les-petits absente');
+    assert.equal(pourLesPetits.nom, 'Pour les petits');
+    const nombre = pourLesPetits.paires.length;
+    assert.ok(nombre >= 25 && nombre <= 30, `pour-les-petits : ${nombre} paires`);
+  });
+
+  it('n’a que des mots courts, de trois mots au plus, dans la catégorie « Pour les petits »', () => {
+    const pourLesPetits = categories().find((c) => c.id === 'pour-les-petits');
+    for (const mot of pourLesPetits?.paires.flat() ?? []) {
+      assert.ok(mot.split(/\s+/).length <= 3, `pour-les-petits : ${mot}`);
+    }
+  });
+
   it('a des paires d’exactement 2 chaînes non vides, sans espaces superflus', () => {
     for (const categorie of categories()) {
       for (const paire of categorie.paires) {
