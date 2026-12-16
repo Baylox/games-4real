@@ -68,7 +68,7 @@
         @if (enEdition() === index) {
           <form class="rangee joueurs__edition" novalidate (submit)="enregistrer($event, index)">
             <div class="joueurs__ligne">
-              <app-papillote taille="mini" [teinte]="teinteDuJoueur(index)" />
+              <app-papillote taille="mini" [teinte]="teinteDuPrenom(couleurs(), prenom)" />
               <input
                 class="saisie"
                 type="text"
@@ -151,7 +151,7 @@
             >
               <app-papillote
                 taille="mini"
-                [teinte]="teinteDuJoueur(index)"
+                [teinte]="teinteDuPrenom(couleurs(), prenom)"
                 [class.joueurs__papillote--en-pause]="pause"
               />
               <span class="rangee__prenom">

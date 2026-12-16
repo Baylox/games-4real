@@ -11,7 +11,7 @@ import {
 import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
-import { teinteDuJoueur } from '../shared/ui/teintes';
+import { teinteDuPrenom } from '../shared/ui/teintes';
 import { ChangerDeTelephoneComponent } from './changer-de-telephone/changer-de-telephone.component';
 import { erreurVisible, messageErreurJoueurs, messageQuiCommence } from './messages';
 
@@ -74,7 +74,8 @@ export class JoueursComponent {
   });
   protected readonly titreRetrait = computed(() => `Retirer ${this.prenomARetirer()} ?`);
 
-  protected readonly teinteDuJoueur = teinteDuJoueur;
+  protected readonly couleurs = this.joueurs.couleurs;
+  protected readonly teinteDuPrenom = teinteDuPrenom;
 
   protected estEnPause(prenom: string): boolean {
     return estEnPause(this.enPause(), prenom);

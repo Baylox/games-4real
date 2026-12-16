@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { figer, pourChaqueGraine } from '../domaine/aides-test';
+import { accorderCouleurs } from '../../../core/joueurs/couleurs';
+import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
+import { figer, pourChaqueGraine, prenoms } from '../domaine/aides-test';
 import {
   auVote,
   demarrer,
@@ -13,7 +15,12 @@ import {
 } from '../session/aides-test';
 import { commencerLeQuiz, joueurSuivant, repondre, voirRole, voter } from '../session/session';
 import type { SessionComplice } from '../session/types';
-import { vueDeLaPartie, type VuePartie } from './vue-partie';
+import { vueDeLaPartie as vueAvecLesTeintes, type VuePartie } from './vue-partie';
+
+/** Chacun garde la couleur reçue à son inscription, dans l'ordre des prénoms de test. */
+const COULEURS = accorderCouleurs(prenoms(12), []);
+const teinteDe: TeinteDuPrenom = (prenom) => teinteDuPrenom(COULEURS, prenom);
+const vueDeLaPartie = (session: SessionComplice): VuePartie => vueAvecLesTeintes(session, teinteDe);
 
 /** La même partie, avec un autre complice. */
 const avecLeComplice = (session: SessionComplice, complice: number): SessionComplice =>
@@ -231,5 +238,17 @@ describe('vueDeLaPartie : ce que voit celui qui tient le téléphone', () => {
         ['or', 'griotte', 'sapin', 'givre'],
       );
     }
+  });
+
+  it('donne à chacun la teinte de son prénom, et non de sa place dans la partie', () => {
+    const sansBruno = ['Alice', 'Chloé', 'David', 'Emma'];
+    const vue = vueDeLaPartie(jouerLaManche(demarrer({ prenoms: sansBruno })));
+    assert.equal(vue.phase, 'revelation');
+    assert.deepEqual(vue.phase === 'revelation' && vue.joueurs.map((joueur) => joueur.teinte), [
+      'or',
+      'sapin',
+      'givre',
+      'cuivre',
+    ]);
   });
 });

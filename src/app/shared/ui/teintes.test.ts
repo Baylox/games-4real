@@ -1,31 +1,36 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { TEINTES, teinteDuJoueur, teinteDuPrenom } from './teintes';
+import { accorderCouleurs, NOMBRE_DE_COULEURS } from '../../core/joueurs/couleurs';
+import { TEINTES, teinteDuPrenom } from './teintes';
 
-describe('teinteDuJoueur', () => {
+describe('teinteDuPrenom', () => {
+  it('a une teinte pour chaque couleur de joueur', () => {
+    assert.equal(TEINTES.length, NOMBRE_DE_COULEURS);
+  });
+
   it('attribue d’abord l’or, la griotte, le sapin puis le givre', () => {
-    assert.deepEqual([0, 1, 2, 3].map(teinteDuJoueur), ['or', 'griotte', 'sapin', 'givre']);
+    const prenoms = ['Alice', 'Bruno', 'Chloé', 'David'];
+    const couleurs = accorderCouleurs(prenoms, []);
+    assert.deepEqual(
+      prenoms.map((prenom) => teinteDuPrenom(couleurs, prenom)),
+      ['or', 'griotte', 'sapin', 'givre'],
+    );
   });
 
-  it('donne une teinte différente à chaque joueur tant qu’il y a des teintes disponibles', () => {
-    const teintes = TEINTES.map((_, position) => teinteDuJoueur(position));
-    assert.equal(new Set(teintes).size, TEINTES.length);
+  it('donne une teinte différente à chacun des sept premiers inscrits', () => {
+    const prenoms = TEINTES.map((_, position) => `Joueur ${position}`);
+    const couleurs = accorderCouleurs(prenoms, []);
+    assert.equal(new Set(prenoms.map((prenom) => teinteDuPrenom(couleurs, prenom))).size, 7);
   });
 
-  it('recommence le cycle au-delà et ne donne jamais la même teinte à deux voisins', () => {
-    for (let position = 0; position < 12; position++) {
-      assert.equal(teinteDuJoueur(position + TEINTES.length), teinteDuJoueur(position));
-      assert.notEqual(teinteDuJoueur(position + 1), teinteDuJoueur(position));
-    }
+  it('suit le joueur et non sa place, sans tenir compte de la casse', () => {
+    const couleurs = accorderCouleurs(['Alice', 'Bruno', 'Chloé'], []);
+    const tournees = accorderCouleurs(['Chloé', 'Alice', 'Bruno'], couleurs);
+    assert.equal(teinteDuPrenom(tournees, 'chloé'), 'sapin');
+    assert.equal(teinteDuPrenom(tournees, 'Alice'), 'or');
   });
 
-  it('reste définie pour une position inconnue', () => {
-    assert.ok(TEINTES.includes(teinteDuJoueur(-1)));
-  });
-
-  it('retrouve la teinte d’un joueur d’après son prénom, sans tenir compte de la casse', () => {
-    const prenoms = ['Alice', 'Bruno', 'Chloé'];
-    assert.equal(teinteDuPrenom(prenoms, 'chloé'), 'sapin');
-    assert.ok(TEINTES.includes(teinteDuPrenom(prenoms, 'Inconnu')));
+  it('reste définie pour un prénom inconnu', () => {
+    assert.ok(TEINTES.includes(teinteDuPrenom([], 'Inconnu')));
   });
 });

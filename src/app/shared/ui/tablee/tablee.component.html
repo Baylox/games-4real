@@ -1,8 +1,8 @@
 <span class="tablee__papillotes" aria-hidden="true">
-  @for (place of places(); track place.prenom; let position = $index) {
+  @for (place of places(); track place.prenom) {
     <app-papillote
       taille="mini"
-      [teinte]="teinteDuJoueur(position)"
+      [teinte]="teinteDuPrenom(couleurs(), place.prenom)"
       [class.tablee__papillote--en-pause]="place.enPause"
     />
   }

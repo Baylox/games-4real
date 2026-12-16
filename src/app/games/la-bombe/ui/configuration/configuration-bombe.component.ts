@@ -43,6 +43,7 @@ export class ConfigurationBombeComponent {
   /** Toute la tablée, pour l'affichage. Seuls les joueurs présents jouent. */
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
+  protected readonly couleurs = this.joueurs.couleurs;
   private readonly presents = this.joueurs.presents;
 
   protected readonly regles = reglesDuJeu();

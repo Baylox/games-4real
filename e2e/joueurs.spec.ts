@@ -136,3 +136,54 @@ test.describe('le tirage tient sur un téléphone étroit, avec de longs prénom
     });
   }
 });
+
+/** La teinte de la papillote de chaque joueur de l'écran des joueurs, par prénom. */
+async function teintesDesJoueurs(page: Page): Promise<Record<string, string | null>> {
+  const lignes = await page
+    .getByTestId('joueur')
+    .evaluateAll((joueurs) =>
+      joueurs.map((joueur) => [
+        joueur.querySelector('[data-testid="prenom"]')?.textContent?.trim() ?? '',
+        joueur.querySelector('app-papillote')?.getAttribute('data-teinte') ?? null,
+      ]),
+    );
+  return Object.fromEntries(lignes);
+}
+
+test('chaque joueur garde sa couleur : au tirage, en pause, et d’un écran à l’autre', async ({
+  page,
+}) => {
+  await figerLeHasard(page, 0.5);
+  await page.clock.install();
+  await page.goto('./#/joueurs');
+  await inscrire(page, ['Alice', 'Bruno', 'Chloé', 'David']);
+  const couleurs = await teintesDesJoueurs(page);
+  expect(new Set(Object.values(couleurs)).size).toBe(4);
+
+  // Bruno se met en pause, puis le hasard désigne Chloé : la tablée tourne autour d'elle.
+  await page.getByRole('button', { name: /Mettre en pause.*Bruno/ }).click();
+  await page.getByRole('button', { name: 'Tirer au sort qui commence' }).click();
+  await expect(page.getByTestId('prenom')).toHaveText(['Chloé', 'David', 'Alice', 'Bruno']);
+  expect(await teintesDesJoueurs(page)).toEqual(couleurs);
+
+  await page.reload();
+  await expect(page.getByTestId('prenom')).toHaveText(['Chloé', 'David', 'Alice', 'Bruno']);
+  expect(await teintesDesJoueurs(page)).toEqual(couleurs);
+
+  // En partie, sans Bruno : chacun a la couleur qu'il a à l'écran des joueurs.
+  await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+  await page.getByRole('link', { name: /^La bombe/ }).click();
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Passe le téléphone à Chloé');
+  await page.clock.fastForward(600);
+  await page.getByRole('button', { name: 'Allumer la mèche', exact: true }).click();
+  for (const prenom of ['Chloé', 'David', 'Alice']) {
+    await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${prenom}\u00a0!`);
+    await expect(page.locator('app-papillote').first()).toHaveAttribute(
+      'data-teinte',
+      couleurs[prenom] ?? '',
+    );
+    await page.clock.fastForward(600);
+    await page.getByTestId('bouton-passe').click();
+  }
+});

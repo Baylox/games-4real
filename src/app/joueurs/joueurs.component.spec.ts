@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ALEA } from '../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../core/historique/historique';
+import { CLE_COULEURS_DES_JOUEURS } from '../core/joueurs/couleurs';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
 import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ScoresService } from '../core/scores/scores.service';
@@ -421,6 +422,82 @@ describe('JoueursComponent', () => {
       await fixture.whenStable();
 
       expect(annonce()).toBe('');
+    });
+  });
+
+  describe('couleur des joueurs', () => {
+    const teinteDe = (prenom: string): string | null | undefined =>
+      ligneDe(prenom).querySelector('app-papillote')?.getAttribute('data-teinte');
+
+    const teintes = (): Record<string, string | null | undefined> =>
+      Object.fromEntries(joueursInscrits().map((prenom) => [prenom, teinteDe(prenom)]));
+
+    it('donne à chaque nouvel inscrit la première couleur libre', async () => {
+      await monter();
+      for (const prenom of ['Alice', 'Bruno', 'Chloé']) {
+        await saisirPuisAjouter(prenom);
+      }
+
+      expect(teintes()).toEqual({ Alice: 'or', Bruno: 'griotte', Chloé: 'sapin' });
+    });
+
+    it('donne d’abord aux joueurs déjà inscrits la couleur de leur place, et l’enregistre', async () => {
+      const stockage = await monterAvec(['Chloé', 'Alice', 'Bruno']);
+
+      expect(teintes()).toEqual({ Chloé: 'or', Alice: 'griotte', Bruno: 'sapin' });
+      expect(stockage.lire<unknown>(CLE_COULEURS_DES_JOUEURS, null, estQuelconque)).toEqual([
+        { prenom: 'Chloé', couleur: 0 },
+        { prenom: 'Alice', couleur: 1 },
+        { prenom: 'Bruno', couleur: 2 },
+      ]);
+    });
+
+    it('garde la couleur de chacun quand on tire qui commence, déplace ou met en pause', async () => {
+      const QUATRE = ['Alice', 'Bruno', 'Chloé', 'David'];
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, QUATRE);
+      await monter(stockage, () => 0.5);
+      const avant = teintes();
+
+      const joueurs = TestBed.inject(JoueursService);
+      joueurs.tirerQuiCommence(() => 0.5);
+      joueurs.deplacer(3, 0);
+      await basculerPause('Alice');
+      await fixture.whenStable();
+
+      expect(joueursInscrits()).not.toEqual(QUATRE);
+      expect(teintes()).toEqual(avant);
+    });
+
+    it('retrouve les couleurs enregistrées après un rechargement, même dans un autre ordre', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, TROIS);
+      await monter(stockage);
+      TestBed.inject(JoueursService).deplacer(2, 0);
+
+      await monter(stockage);
+
+      expect(joueursInscrits()).toEqual(['Chloé', 'Alice', 'Bruno']);
+      expect(teintes()).toEqual({ Chloé: 'sapin', Alice: 'or', Bruno: 'griotte' });
+    });
+
+    it('garde sa couleur au joueur renommé', async () => {
+      await monterAvec(TROIS);
+
+      expect(TestBed.inject(JoueursService).renommer(1, 'Bob')).toBeNull();
+      await fixture.whenStable();
+
+      expect(teintes()).toEqual({ Alice: 'or', Bob: 'griotte', Chloé: 'sapin' });
+    });
+
+    it('libère la couleur d’un joueur retiré, que le prochain inscrit reprend', async () => {
+      await monterAvec(TROIS);
+
+      TestBed.inject(JoueursService).retirer(0);
+      await fixture.whenStable();
+      await saisirPuisAjouter('Zoé');
+
+      expect(teintes()).toEqual({ Bruno: 'griotte', Chloé: 'sapin', Zoé: 'or' });
     });
   });
 

@@ -1,4 +1,4 @@
-import { teinteDuJoueur, type Teinte } from '../../../shared/ui/teintes';
+import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   corrigeDeLaManche,
   quizDuJoueurEnCours,
@@ -87,7 +87,12 @@ export type VuePartie =
       readonly gagnants: readonly string[];
     };
 
-export function vueDeLaPartie(session: SessionComplice): VuePartie {
+/**
+ * Ce que montre l'écran de la partie. `teinteDe` donne la teinte d'un joueur d'après son prénom :
+ * la vue la reçoit sans savoir où les couleurs des joueurs sont gardées.
+ */
+export function vueDeLaPartie(session: SessionComplice, teinteDe: TeinteDuPrenom): VuePartie {
+  const avecTeinte = habiller(teinteDe);
   const { manche } = session;
   const { manches } = session.configuration;
   const total = session.questions.length;
@@ -159,6 +164,10 @@ export function vueDeLaPartie(session: SessionComplice): VuePartie {
   }
 }
 
-function avecTeinte<T extends JoueurVisible>(joueur: T): AvecTeinte<T> {
-  return { ...joueur, teinte: teinteDuJoueur(joueur.id) };
+/** Habille un joueur de la teinte de son prénom, celle qu'il a sur tous les écrans. */
+function habiller(teinteDe: TeinteDuPrenom) {
+  return <T extends JoueurVisible>(joueur: T): AvecTeinte<T> => ({
+    ...joueur,
+    teinte: teinteDe(joueur.prenom),
+  });
 }

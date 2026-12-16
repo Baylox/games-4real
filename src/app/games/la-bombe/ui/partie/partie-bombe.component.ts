@@ -55,13 +55,15 @@ export class PartieBombeComponent {
   /** Les écrans ne reçoivent que cette vue, qui ne contient jamais l'heure de l'explosion. */
   protected readonly vueCourante = computed(() => {
     const session = this.store.session();
-    return session === null ? null : vueDeLaPartie(session);
+    return session === null
+      ? null
+      : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
   private readonly mecheAllumee = computed(() => this.store.session()?.etape.phase === 'meche');
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({
       ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.prenoms(), ligne.prenom),
+      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
   protected readonly abandonDemande = signal(false);

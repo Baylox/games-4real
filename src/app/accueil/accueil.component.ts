@@ -47,13 +47,14 @@ export class AccueilComponent {
   private readonly joueurs = inject(JoueursService);
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
+  protected readonly couleurs = this.joueurs.couleurs;
   protected readonly partieEnCours = JEUX_DISPONIBLES.find((jeu) =>
     jeu.partieAReprendre(this.stockage.lire<object | null>(jeu.cleSession, null, estPresent)),
   );
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({
       ...ligne,
-      teinte: teinteDuPrenom(this.prenoms(), ligne.prenom),
+      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
   protected readonly soireeTerminable = computed(() => desPointsSontMarques(this.scores.scores()));

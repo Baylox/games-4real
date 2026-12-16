@@ -47,12 +47,14 @@ export class PartieIntrusComponent {
 
   protected readonly vueCourante = computed(() => {
     const session = this.store.session();
-    return session === null ? null : vueDeLaPartie(session);
+    return session === null
+      ? null
+      : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({
       ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.prenoms(), ligne.prenom),
+      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;

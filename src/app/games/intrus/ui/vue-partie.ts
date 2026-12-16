@@ -1,4 +1,4 @@
-import { teinteDuJoueur, type Teinte } from '../../../shared/ui/teintes';
+import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   contrainteDuTour,
   devinetteEnCours,
@@ -64,7 +64,12 @@ export type VuePartie =
   | { readonly phase: 'devinette'; readonly devinette: AvecTeinte<DevinetteEnCours> }
   | { readonly phase: 'fin'; readonly resultat: ResultatAffiche };
 
-export function vueDeLaPartie(session: SessionIntrus): VuePartie {
+/**
+ * Ce que montre l'écran de la partie. `teinteDe` donne la teinte d'un joueur d'après son prénom :
+ * la vue la reçoit sans savoir où les couleurs des joueurs sont gardées.
+ */
+export function vueDeLaPartie(session: SessionIntrus, teinteDe: TeinteDuPrenom): VuePartie {
+  const avecTeinte = habiller(teinteDe);
   switch (session.etape.phase) {
     case 'distribution':
       return { phase: 'distribution', joueur: avecTeinte(joueurADistribuer(session)) };
@@ -88,7 +93,7 @@ export function vueDeLaPartie(session: SessionIntrus): VuePartie {
     case 'devinette':
       return { phase: 'devinette', devinette: avecTeinte(devinetteEnCours(session)) };
     case 'fin':
-      return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session)) };
+      return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session), avecTeinte) };
   }
 }
 
@@ -107,7 +112,10 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
   };
 }
 
-function resultatAffiche(resultat: ResultatPartie): ResultatAffiche {
+function resultatAffiche(
+  resultat: ResultatPartie,
+  avecTeinte: <T extends JoueurVisible>(joueur: T) => AvecTeinte<T>,
+): ResultatAffiche {
   const joueurs = resultat.joueurs
     .map(avecTeinte)
     .sort((a, b) => ORDRE_DES_ROLES[a.role] - ORDRE_DES_ROLES[b.role] || a.id - b.id);
@@ -121,6 +129,10 @@ function resultatAffiche(resultat: ResultatPartie): ResultatAffiche {
   };
 }
 
-function avecTeinte<T extends JoueurVisible>(joueur: T): AvecTeinte<T> {
-  return { ...joueur, teinte: teinteDuJoueur(joueur.id) };
+/** Habille un joueur de la teinte de son prénom, celle qu'il a sur tous les écrans. */
+function habiller(teinteDe: TeinteDuPrenom) {
+  return <T extends JoueurVisible>(joueur: T): AvecTeinte<T> => ({
+    ...joueur,
+    teinte: teinteDe(joueur.prenom),
+  });
 }

@@ -3,6 +3,14 @@ import { HistoriqueService } from '../historique/historique.service';
 import { ScoresService } from '../scores/scores.service';
 import { StockageService } from '../stockage/stockage.service';
 import {
+  accorderCouleurs,
+  CLE_COULEURS_DES_JOUEURS,
+  estListeDeCouleurs,
+  lireCouleurs,
+  renommerCouleur,
+  type CouleurDuJoueur,
+} from './couleurs';
+import {
   ajouterJoueur,
   basculerPause,
   CLE_JOUEURS,
@@ -39,18 +47,39 @@ export class JoueursService {
       this.stockage.lire<readonly string[]>(CLE_JOUEURS_EN_PAUSE, [], estListeDePauses),
     ),
   );
+  private readonly teintes = signal<readonly CouleurDuJoueur[]>(
+    lireCouleurs(
+      this.etat(),
+      this.stockage.lire<readonly CouleurDuJoueur[] | null>(
+        CLE_COULEURS_DES_JOUEURS,
+        null,
+        estListeDeCouleurs,
+      ),
+    ),
+  );
+
+  constructor() {
+    // Au premier chargement, chacun reçoit la couleur de sa place : on la garde aussitôt.
+    this.enregistrerCouleurs(this.teintes());
+  }
 
   /** Tous les joueurs inscrits, dans l'ordre de la table, en pause ou non. */
   readonly prenoms = this.etat.asReadonly();
   /** Les joueurs mis de côté : ils gardent leur place et leurs points. */
   readonly enPause = this.pauses.asReadonly();
+  /** La couleur de chaque joueur, reçue à son inscription : elle le suit quelle que soit sa place. */
+  readonly couleurs = this.teintes.asReadonly();
   /** Les joueurs à qui un jeu distribue une nouvelle partie. */
   readonly presents = computed(() => joueursPresents(this.etat(), this.pauses()));
   readonly complet = computed(() => this.etat().length >= MAXIMUM_JOUEURS);
   readonly peutTirerQuiCommence = computed(() => peutTirerQuiCommence(this.etat(), this.pauses()));
 
   ajouter(prenom: string): CodeErreurJoueurs | null {
-    return this.appliquer(() => ajouterJoueur(this.etat(), prenom));
+    const erreur = this.appliquer(() => ajouterJoueur(this.etat(), prenom));
+    if (erreur === null) {
+      this.enregistrerCouleurs(this.teintes());
+    }
+    return erreur;
   }
 
   renommer(index: number, prenom: string): CodeErreurJoueurs | null {
@@ -60,6 +89,7 @@ export class JoueursService {
       this.scores.renommer(ancien, nettoyerPrenom(prenom));
       this.historique.renommer(ancien, nettoyerPrenom(prenom));
       this.enregistrerPauses(renommerEnPause(this.pauses(), ancien, prenom));
+      this.enregistrerCouleurs(renommerCouleur(this.teintes(), ancien, prenom));
     }
     return erreur;
   }
@@ -70,6 +100,7 @@ export class JoueursService {
       this.scores.retirer(prenom);
       this.historique.retirer(prenom);
       this.enregistrerPauses(this.pauses());
+      this.enregistrerCouleurs(this.teintes());
     }
   }
 
@@ -102,6 +133,7 @@ export class JoueursService {
       this.historique.retirer(prenom);
     }
     this.enregistrerPauses(enPause);
+    this.enregistrerCouleurs(this.teintes());
   }
 
   deplacer(depuis: number, vers: number): void {
@@ -133,6 +165,23 @@ export class JoueursService {
         return erreur.code;
       }
       throw erreur;
+    }
+  }
+
+  /**
+   * Accorde les couleurs à la liste : chacun garde la sienne, un nouveau venu reçoit la première
+   * libre, un joueur parti libère la sienne. N'écrit que si quelque chose a changé.
+   */
+  private enregistrerCouleurs(couleurs: readonly CouleurDuJoueur[]): void {
+    const accordees = accorderCouleurs(this.etat(), couleurs);
+    const enregistrees = this.stockage.lire<readonly CouleurDuJoueur[] | null>(
+      CLE_COULEURS_DES_JOUEURS,
+      null,
+      estListeDeCouleurs,
+    );
+    this.teintes.set(accordees);
+    if (JSON.stringify(enregistrees) !== JSON.stringify(accordees)) {
+      this.stockage.ecrire(CLE_COULEURS_DES_JOUEURS, accordees);
     }
   }
 

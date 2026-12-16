@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
 import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
 import { ScoresService } from '../../../../core/scores/scores.service';
@@ -263,6 +264,21 @@ describe('PartieBombeComponent', () => {
   });
 
   describe('mèche allumée', () => {
+    it('donne au joueur la couleur qu’il a à l’écran des joueurs, même quand un autre est en pause', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, ['Alice', 'Bruno', 'Chloé', 'Emma']);
+      stockage.ecrire(CLE_JOUEURS_EN_PAUSE, ['Bruno']);
+      const session = mecheAllumee(
+        30_000,
+        auPassage({ prenoms: ['Chloé', 'Emma', 'Alice'], manches: 3 }),
+      );
+
+      const { racine } = await monter(session, { stockage, horloge: a(ALLUMAGE + 1_000) });
+
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé\u00a0!');
+      expect(racine.querySelector('app-papillote')?.getAttribute('data-teinte')).toBe('sapin');
+    });
+
     it('affiche le thème, le joueur en cours et celui qui suit', async () => {
       const session = mecheAllumee();
       const { racine } = await monter(session, { horloge: a(ALLUMAGE + 1_000) });
