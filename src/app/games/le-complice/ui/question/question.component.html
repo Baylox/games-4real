@@ -21,7 +21,7 @@
         [class.question__bouton--bonne]="question().bonne === $index"
         (click)="reponse.emit($index)"
       >
-        <span class="question__texte">{{ choix }}</span>
+        <span class="question__texte" data-testid="texte-choix">{{ choix }}</span>
         @if (question().bonne === $index) {
           <span class="question__marque" data-testid="bonne-reponse">
             <svg

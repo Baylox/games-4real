@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  deJeu,
   dePrenom,
   detaillerTablee,
   formaterJoueurs,
@@ -89,5 +90,15 @@ describe('dePrenom', () => {
 
   it('ignore les espaces autour du prénom', () => {
     assert.equal(dePrenom('  Emma '), 'd’Emma');
+  });
+});
+
+describe('deJeu', () => {
+  it('fait précéder le titre du jeu de « de », contracté devant « Le » et « Les »', () => {
+    assert.equal(deJeu('L’intrus'), 'de L’intrus');
+    assert.equal(deJeu('La bombe'), 'de La bombe');
+    assert.equal(deJeu('Le complice'), 'du Complice');
+    assert.equal(deJeu('Les devinettes'), 'des Devinettes');
+    assert.equal(deJeu('Longueur d’onde'), 'de Longueur d’onde');
   });
 });
