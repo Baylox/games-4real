@@ -1,6 +1,7 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { listerPrenoms } from '../../../shared/ui/format';
 import type { IdContrainte } from '../domaine/contraintes';
+import type { DureeMinuteur } from '../domaine/minuteur';
 import type { CodeErreur, Role, Vainqueur } from '../domaine/types';
 import type { ResultatPartie } from '../session/lecture';
 import type { SuiteRevelation } from '../session/session';
@@ -204,9 +205,37 @@ export function descriptionContrainteDuTour(): string {
   return 'À chaque tour, le téléphone tire une contrainte que tous les indices doivent respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
 }
 
-/** Résumé du volet « Les variantes » replié. */
-export function resumeVariantes(contrainteDuTour: boolean): string {
-  return contrainteDuTour ? 'Contrainte du tour' : 'Aucune';
+export function descriptionMinuteurDeDiscussion(): string {
+  return 'Un compte à rebours d’une, deux ou trois minutes borne la discussion avant chaque vote. Il ne bloque rien\u00a0: vous pouvez voter avant la fin, et après.';
+}
+
+/** Libellé d'un choix de durée, `null` pour jouer sans minuteur. */
+export function libelleDureeMinuteur(duree: DureeMinuteur | null): string {
+  return duree === null ? 'Aucun' : `${duree} min`;
+}
+
+/** Résumé du volet « Les variantes » replié, ex. « Contrainte du tour · minuteur de 2 min ». */
+export function resumeVariantes(
+  contrainteDuTour: boolean,
+  minuteurDiscussion: DureeMinuteur | null = null,
+): string {
+  const variantes = [
+    ...(contrainteDuTour ? ['contrainte du tour'] : []),
+    ...(minuteurDiscussion === null
+      ? []
+      : [`minuteur de ${libelleDureeMinuteur(minuteurDiscussion)}`]),
+  ].join(' · ');
+  return variantes === '' ? 'Aucune' : variantes.charAt(0).toUpperCase() + variantes.slice(1);
+}
+
+/** Temps restant du minuteur, en minutes et secondes : « 2:05 ». */
+export function libelleTempsRestant(secondes: number): string {
+  const minutes = Math.floor(secondes / 60);
+  return `${minutes}:${String(secondes % 60).padStart(2, '0')}`;
+}
+
+export function messageFinDeDiscussion(): string {
+  return 'Fin de la discussion, on vote\u00a0!';
 }
 
 const CONSIGNES_DES_CONTRAINTES: Readonly<Record<IdContrainte, string>> = {
@@ -231,10 +260,17 @@ export interface RolesEnJeu {
   readonly nombreIntrus: number;
   readonly joueurSansMot: boolean;
   readonly dindon: boolean;
+  /** Minutes de discussion avant chaque vote, `null` ou absent sans la variante. */
+  readonly minuteurDiscussion?: DureeMinuteur | null;
 }
 
-/** Rappel affiché à toute la table au premier tour : le principe, puis une ligne par rôle en option. */
-export function rappelDeLaPartie({ nombreIntrus, joueurSansMot, dindon }: RolesEnJeu): string[] {
+/** Rappel affiché à toute la table au premier tour : le principe, une ligne par rôle en option, puis le minuteur. */
+export function rappelDeLaPartie({
+  nombreIntrus,
+  joueurSansMot,
+  dindon,
+  minuteurDiscussion = null,
+}: RolesEnJeu): string[] {
   const exception =
     nombreIntrus > 1
       ? `sauf les ${nombreIntrus} intrus, qui ne savent pas qu’ils le sont.`
@@ -245,6 +281,11 @@ export function rappelDeLaPartie({ nombreIntrus, joueurSansMot, dindon }: RolesE
     ...(dindon
       ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
       : []),
+    ...(minuteurDiscussion === null
+      ? []
+      : [
+          `Avant chaque vote, vous avez ${minuteurDiscussion} ${minuteurDiscussion > 1 ? 'minutes' : 'minute'} pour discuter.`,
+        ]),
   ];
 }
 

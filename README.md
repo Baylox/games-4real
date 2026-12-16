@@ -88,7 +88,8 @@ et sans navigateur :
 - **`*.test.ts` avec `node:test`** (`npm run test:domaine`) : règles du jeu, déroulé de la session
   (transitions autorisées et interdites, mot visible seulement par son propriétaire, historique des
   paires, sérialisation), stockage tolérant, joueurs, scores, libellés. Le hasard est toujours
-  injecté (`alea`) : les tests rejouent des centaines de graines.
+  injecté (`alea`) : les tests rejouent des centaines de graines. L'heure l'est aussi (`horloge`),
+  pour le minuteur de discussion.
 - **`*.spec.ts` avec Vitest** (`npm run test:composants`) : peu de tests, centrés sur ce qui
   gâcherait une partie. Le mot n'existe dans le DOM que pendant l'appui (ou, en mode toucher, entre
   deux touchers, et disparaît au passage du téléphone), « Joueur suivant » reste

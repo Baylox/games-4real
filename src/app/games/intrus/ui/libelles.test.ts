@@ -9,9 +9,13 @@ import {
   annonceSansMot,
   consigneAffichage,
   descriptionContrainteDuTour,
+  descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
   enjeuDevinette,
   explicationIndisponible,
+  libelleDureeMinuteur,
+  libelleTempsRestant,
+  messageFinDeDiscussion,
   libelleModeAffichage,
   libelleNombreIntrus,
   messageConfiguration,
@@ -318,5 +322,77 @@ describe('contrainte du tour', () => {
     assert.equal(texteContrainte('verbe'), 'Votre indice doit être un verbe.');
     assert.equal(texteContrainte('court'), 'Votre indice fait cinq lettres au plus.');
     assert.equal(texteContrainte('sans-e'), 'Votre indice ne contient pas la lettre E.');
+  });
+});
+
+describe('minuteur de discussion', () => {
+  it('décrit la variante, pour l’option et pour les règles, en disant qu’elle ne bloque rien', () => {
+    assert.equal(
+      descriptionMinuteurDeDiscussion(),
+      'Un compte à rebours d’une, deux ou trois minutes borne la discussion avant chaque vote. Il ne bloque rien\u00a0: vous pouvez voter avant la fin, et après.',
+    );
+  });
+
+  it('nomme chaque durée, et l’absence de minuteur', () => {
+    assert.equal(libelleDureeMinuteur(null), 'Aucun');
+    assert.equal(libelleDureeMinuteur(1), '1 min');
+    assert.equal(libelleDureeMinuteur(2), '2 min');
+    assert.equal(libelleDureeMinuteur(3), '3 min');
+  });
+
+  it('résume le volet des variantes avec le minuteur', () => {
+    assert.equal(resumeVariantes(false, null), 'Aucune');
+    assert.equal(resumeVariantes(false, 2), 'Minuteur de 2 min');
+    assert.equal(resumeVariantes(true, 3), 'Contrainte du tour · minuteur de 3 min');
+  });
+
+  it('affiche le temps restant en minutes et secondes', () => {
+    assert.equal(libelleTempsRestant(180), '3:00');
+    assert.equal(libelleTempsRestant(125), '2:05');
+    assert.equal(libelleTempsRestant(60), '1:00');
+    assert.equal(libelleTempsRestant(59), '0:59');
+    assert.equal(libelleTempsRestant(9), '0:09');
+    assert.equal(libelleTempsRestant(0), '0:00');
+  });
+
+  it('invite à voter quand le temps est écoulé', () => {
+    assert.equal(messageFinDeDiscussion(), 'Fin de la discussion, on vote\u00a0!');
+  });
+
+  it('ne dit rien du minuteur dans le rappel quand la variante n’est pas choisie', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        minuteurDiscussion: null,
+      }),
+      ['Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.'],
+    );
+  });
+
+  it('rappelle la durée de la discussion en dernière ligne quand la variante est choisie', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: true,
+        minuteurDiscussion: 1,
+      }),
+      [
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+        'Avant chaque vote, vous avez 1 minute pour discuter.',
+      ],
+    );
+    assert.equal(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        minuteurDiscussion: 3,
+      }).at(-1),
+      'Avant chaque vote, vous avez 3 minutes pour discuter.',
+    );
   });
 });

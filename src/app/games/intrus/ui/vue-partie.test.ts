@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mulberry32, prenoms } from '../domaine/aides-test';
+import { horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import {
   demarrer,
   distribuerTout,
@@ -87,6 +87,7 @@ describe('vueDeLaPartie', () => {
       nombreIntrus: 1,
       joueurSansMot: true,
       dindon: true,
+      minuteurDiscussion: null,
     });
   });
 
@@ -97,6 +98,7 @@ describe('vueDeLaPartie', () => {
       nombreIntrus: 1,
       joueurSansMot: false,
       dindon: false,
+      minuteurDiscussion: null,
     });
   });
 
@@ -205,9 +207,12 @@ describe('vueDeLaPartie', () => {
       const alea = mulberry32(34);
       const vote = enVote({ prenoms: prenoms(7), joueurSansMot: true, dindon: true }, alea);
       const tour2 = continuerApresRevelation(eliminerRole(vote, 'dindon'), alea);
-      const tour3 = raterLaDevinette(eliminerRole(passerAuVote(tour2), 'intrus'), alea);
+      const tour3 = raterLaDevinette(
+        eliminerRole(passerAuVote(tour2, horlogeFigee()), 'intrus'),
+        alea,
+      );
       const devinette = continuerApresRevelation(
-        eliminerRole(passerAuVote(tour3), 'sans-mot'),
+        eliminerRole(passerAuVote(tour3, horlogeFigee()), 'sans-mot'),
         alea,
       );
       const fin = vueDeLaPartie(validerDevinette(devinette, false, alea));
@@ -247,5 +252,34 @@ describe('vueDeLaPartie et la contrainte du tour', () => {
     const vue = vueDeLaPartie(session);
 
     assert.equal(vue.phase === 'indices' && vue.contrainte, texteContrainte(tiree));
+  });
+});
+
+describe('vueDeLaPartie et le minuteur de discussion', () => {
+  const DEBUT = 1_700_000_000_000;
+
+  it('ne donne aucune heure de fin au vote quand la variante n’est pas choisie', () => {
+    const vue = vueDeLaPartie(enVote());
+
+    assert.equal(vue.phase === 'vote' && vue.finDiscussion, null);
+  });
+
+  it('donne au vote l’heure de fin de la discussion gardée dans la session', () => {
+    const vue = vueDeLaPartie(
+      enVote({ minuteurDiscussion: 2 }, mulberry32(3), horlogeFigee(DEBUT)),
+    );
+
+    assert.equal(vue.phase === 'vote' && vue.finDiscussion, DEBUT + 120_000);
+  });
+
+  it('rappelle la durée de la discussion aux indices du premier tour', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer({ minuteurDiscussion: 3 })));
+
+    assert.deepEqual(vue.phase === 'indices' && vue.rappel, {
+      nombreIntrus: 1,
+      joueurSansMot: false,
+      dindon: false,
+      minuteurDiscussion: 3,
+    });
   });
 });

@@ -1,5 +1,5 @@
-import { configuration, DONNEES, figer, mulberry32 } from '../domaine/aides-test';
-import type { Alea, Configuration, Role } from '../domaine/types';
+import { configuration, DONNEES, figer, horlogeFigee, mulberry32 } from '../domaine/aides-test';
+import type { Alea, Configuration, Horloge, Role } from '../domaine/types';
 import {
   continuerApresRevelation,
   demarrerSession,
@@ -30,8 +30,9 @@ export function distribuerTout(session: SessionIntrus, alea: Alea = mulberry32(2
 export function enVote(
   surcharge: Partial<Configuration> = {},
   alea: Alea = mulberry32(3),
+  horloge: Horloge = horlogeFigee(),
 ): SessionIntrus {
-  return figer(passerAuVote(distribuerTout(demarrer(surcharge, alea), alea)));
+  return figer(passerAuVote(distribuerTout(demarrer(surcharge, alea), alea), horloge));
 }
 
 export function idsDeRole(session: SessionIntrus, role: Role): number[] {

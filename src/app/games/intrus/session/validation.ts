@@ -1,4 +1,5 @@
 import { estContrainte } from '../domaine/contraintes';
+import { estDureeMinuteur } from '../domaine/minuteur';
 import type {
   Configuration,
   Elimination,
@@ -30,7 +31,7 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
     estListeDeTextes(pairesJouees) &&
     estEntier(tour) &&
     tour >= 1 &&
-    estEtapeCoherente(etape, partie) &&
+    estEtapeCoherente(etape, partie, configuration) &&
     sontContraintesCoherentes(contraintes, configuration, etape)
   );
 }
@@ -43,6 +44,8 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     typeof valeur['joueurSansMot'] === 'boolean' &&
     (valeur['dindon'] === undefined || typeof valeur['dindon'] === 'boolean') &&
     (valeur['contrainteDuTour'] === undefined || typeof valeur['contrainteDuTour'] === 'boolean') &&
+    (valeur['minuteurDiscussion'] === undefined ||
+      estDureeMinuteur(valeur['minuteurDiscussion'])) &&
     estListeDeTextes(valeur['categories'])
   );
 }
@@ -94,7 +97,7 @@ function estElimination(valeur: unknown, nombreJoueurs: number): valeur is Elimi
   );
 }
 
-function estEtapeCoherente(valeur: unknown, partie: Partie): boolean {
+function estEtapeCoherente(valeur: unknown, partie: Partie, configuration: Configuration): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
@@ -110,7 +113,10 @@ function estEtapeCoherente(valeur: unknown, partie: Partie): boolean {
     case 'indices':
       return partie.statut === 'en-cours' && estOrdreDuTour(valeur['ordre'], partie);
     case 'vote':
-      return partie.statut === 'en-cours';
+      return (
+        partie.statut === 'en-cours' &&
+        estFinDeDiscussionCoherente(valeur['finDiscussion'], configuration)
+      );
     case 'revelation':
       return derniereElimination !== undefined && valeur['joueur'] === derniereElimination.joueur;
     case 'devinette':
@@ -124,6 +130,11 @@ function estEtapeCoherente(valeur: unknown, partie: Partie): boolean {
     default:
       return false;
   }
+}
+
+/** Un vote a son heure de fin de discussion si, et seulement si, le minuteur est choisi. */
+function estFinDeDiscussionCoherente(valeur: unknown, configuration: Configuration): boolean {
+  return configuration.minuteurDiscussion === undefined ? valeur === undefined : estEntier(valeur);
 }
 
 /** Avec la variante, un tour d'indices a forcément sa contrainte. */

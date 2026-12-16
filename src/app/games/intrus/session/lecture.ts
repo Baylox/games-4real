@@ -69,6 +69,11 @@ export function contrainteDuTour(session: SessionIntrus): IdContrainte | null {
   return session.contraintes?.at(-1) ?? null;
 }
 
+/** Heure de fin de la discussion avant le vote, en millisecondes, `null` sans la variante. */
+export function finDeLaDiscussion(session: SessionIntrus): number | null {
+  return exigerPhase(session, 'vote').finDiscussion ?? null;
+}
+
 export function joueursEnJeu(session: SessionIntrus): JoueurVisible[] {
   return session.partie.joueurs.filter((joueur) => !joueur.elimine).map(visible);
 }

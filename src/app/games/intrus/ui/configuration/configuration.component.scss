@@ -146,3 +146,9 @@ fieldset.volet__contenu {
   font-weight: 650;
   line-height: var(--interligne);
 }
+
+// Quatre choix côte à côte : moins de marge pour tenir sur un petit téléphone.
+.configuration__durees .segment {
+  padding-inline: var(--espace-2);
+  white-space: nowrap;
+}
