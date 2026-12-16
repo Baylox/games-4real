@@ -1,4 +1,6 @@
 import type { Routes } from '@angular/router';
+import { rejouerGuard } from '../rejouer.guard';
+import { configurationRetenue } from './session/reglages';
 import { ConfigurationBombeComponent } from './ui/configuration/configuration-bombe.component';
 import { PartieBombeComponent } from './ui/partie/partie-bombe.component';
 import { partieEnCoursGuard } from './ui/partie-en-cours.guard';
@@ -10,6 +12,11 @@ export const ROUTES_BOMBE: Routes = [
     providers: [SessionBombeStore],
     children: [
       { path: '', title: 'La bombe – Papillotes', component: ConfigurationBombeComponent },
+      {
+        path: 'rejouer',
+        canActivate: [rejouerGuard('la-bombe', SessionBombeStore, configurationRetenue)],
+        children: [],
+      },
       {
         path: 'partie',
         title: 'Partie de La bombe – Papillotes',

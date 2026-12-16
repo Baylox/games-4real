@@ -8,7 +8,6 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   JOUEURS_MINIMUM,
-  MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
   validerConfiguration,
 } from '../../domaine/configuration';
@@ -16,6 +15,7 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
 import { FAMILLES_COMPLICE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
+import { lireReglages } from '../../session/reglages';
 import {
   descriptionSons,
   descriptionVibrations,
@@ -49,7 +49,9 @@ export class ConfigurationCompliceComponent {
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDeManche();
   protected readonly choixManches = MANCHES_POSSIBLES;
-  protected readonly manches = signal<NombreDeManches>(MANCHES_PAR_DEFAUT);
+  protected readonly manches = signal<NombreDeManches>(
+    lireReglages(inject(StockageService)).manches,
+  );
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();

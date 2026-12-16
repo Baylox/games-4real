@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { enregistrerDernierJeu } from '../../../core/dernier-jeu/dernier-jeu';
 import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
@@ -8,6 +9,7 @@ import { toucherTropRapproche } from '../domaine/toucher';
 import type { Configuration } from '../domaine/types';
 import { CLE_SESSION_GUIRLANDE } from '../session/cles';
 import { resultatDeLaPartie } from '../session/lecture';
+import { enregistrerReglages } from '../session/reglages';
 import { partieAReprendre } from '../session/reprise';
 import {
   cEstMoi,
@@ -50,7 +52,10 @@ export class SessionGuirlandeStore {
   /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
 
+  /** Le téléphone retient aussi les réglages de la partie, et La guirlande comme dernier jeu lancé. */
   demarrer(configuration: Configuration): void {
+    enregistrerReglages(this.stockage, configuration);
+    enregistrerDernierJeu(this.stockage, 'la-guirlande');
     this.enregistrer(demarrerSession(configuration));
   }
 

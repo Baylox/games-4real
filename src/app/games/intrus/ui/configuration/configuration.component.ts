@@ -4,6 +4,7 @@ import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
+import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { validerConfiguration } from '../../domaine/configuration';
@@ -12,6 +13,7 @@ import { DUREES_MINUTEUR, type DureeMinuteur } from '../../domaine/minuteur';
 import type { CodeErreur, Configuration } from '../../domaine/types';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import { optionsDeConfiguration } from '../../session/options';
+import { categoriesRetenues, lireReglages } from '../../session/reglages';
 import { rangerParFamilles } from '../familles';
 import {
   descriptionContrainteDuTour,
@@ -58,16 +60,23 @@ export class ConfigurationComponent {
     this.donnees().categories.map((categorie) => categorie.id),
   );
   protected readonly familles = computed(() => rangerParFamilles(this.donnees().categories));
-  protected readonly nombreIntrusChoisi = signal(1);
-  protected readonly sansMotChoisi = signal(false);
-  protected readonly dindonChoisi = signal(false);
-  protected readonly inseparablesChoisis = signal(false);
-  protected readonly contrainteDuTour = signal(false);
+  /**
+   * Les réglages de la partie précédente. Un rôle devenu impossible avec les joueurs présents
+   * retombe sur sa valeur par défaut plus bas, comme quand on change de joueurs.
+   */
+  private readonly retenus = lireReglages(inject(StockageService));
+  protected readonly nombreIntrusChoisi = signal(this.retenus.nombreIntrus);
+  protected readonly sansMotChoisi = signal(this.retenus.joueurSansMot);
+  protected readonly dindonChoisi = signal(this.retenus.dindon);
+  protected readonly inseparablesChoisis = signal(this.retenus.inseparables);
+  protected readonly contrainteDuTour = signal(this.retenus.contrainteDuTour);
   protected readonly choixMinuteur = CHOIX_MINUTEUR;
-  protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(null);
-  /** Les catégories du jeu sont cochées d'emblée, celle de la famille ne l'est pas. */
+  protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(
+    this.retenus.minuteurDiscussion,
+  );
+  /** Sur un appareil neuf, les catégories du jeu sont cochées, celle de la famille ne l'est pas. */
   protected readonly categoriesChoisies = signal<readonly string[]>(
-    DONNEES_INTRUS.categories.map((categorie) => categorie.id),
+    categoriesRetenues(this.retenus.categories, this.donnees()),
   );
   protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;

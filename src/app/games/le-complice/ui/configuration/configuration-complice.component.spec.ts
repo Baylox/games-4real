@@ -1,15 +1,17 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { lireDernierJeu } from '../../../../core/dernier-jeu/dernier-jeu';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
 import { lireSons } from '../../../../core/preferences/sons';
 import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
-import { CLE_SESSION_COMPLICE } from '../../session/cles';
+import { CLE_REGLAGES_COMPLICE, CLE_SESSION_COMPLICE } from '../../session/cles';
 import { FAMILLES_COMPLICE, QUESTIONS_COMPLICE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
+import { lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionComplice } from '../../session/types';
 import { estSessionComplice } from '../../session/validation';
@@ -32,15 +34,27 @@ interface Appareil {
   readonly saitVibrer?: boolean;
   /** Familles de questions déjà cochées sur l'appareil ; toutes si absent. */
   readonly familles?: readonly string[];
+  /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
+  readonly reglages?: unknown;
 }
 
 async function monter(
   prenoms: readonly string[] = QUATRE_JOUEURS,
-  { enPause = [], session, saitSonner = true, saitVibrer = true, familles }: Appareil = {},
+  {
+    enPause = [],
+    session,
+    saitSonner = true,
+    saitVibrer = true,
+    familles,
+    reglages,
+  }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
+  if (reglages !== undefined) {
+    stockage.ecrire(CLE_REGLAGES_COMPLICE, reglages);
+  }
   if (session !== undefined) {
     stockage.ecrire(CLE_SESSION_COMPLICE, session);
   }
@@ -376,6 +390,35 @@ describe('ConfigurationCompliceComponent', () => {
 
       expect(absent(racine, 'reglage-sons')).toBe(true);
       expect(absent(racine, 'reglage-vibrations')).toBe(true);
+    });
+  });
+
+  describe('réglages retenus', () => {
+    it('reprend le nombre de manches de la partie précédente', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { reglages: { manches: 5 } });
+
+      expect(champ(racine, '5 manches').checked).toBe(true);
+      expect(champ(racine, '3 manches').checked).toBe(false);
+    });
+
+    it('retombe sur 3 manches devant un réglage retenu illisible', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { reglages: { manches: 10 } });
+
+      expect(champ(racine, '3 manches').checked).toBe(true);
+    });
+
+    it('retient les manches choisies et le jeu, au lancement', async () => {
+      const { fixture, racine, stockage } = await monter();
+      const cinq = champ(racine, '5 manches');
+      cinq.checked = true;
+      cinq.dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(lireReglages(stockage)).toEqual({ manches: 5 });
+      expect(lireDernierJeu(stockage)).toBe('le-complice');
     });
   });
 });

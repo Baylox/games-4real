@@ -17,6 +17,15 @@
   </div>
 }
 
+@if (jeuARejouer(); as jeu) {
+  <a
+    class="bouton bouton--principal accueil__rejouer"
+    data-testid="rejouer"
+    [routerLink]="['/', jeu.id, 'rejouer']"
+    >Rejouer {{ aJeu(jeu.titre) }}</a
+  >
+}
+
 <section class="accueil__joueurs" aria-labelledby="titre-joueurs">
   <h2 id="titre-joueurs" class="visuellement-cache">Les joueurs</h2>
   @if (prenoms().length === 0) {

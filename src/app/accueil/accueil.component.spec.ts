@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLE_DERNIER_JEU } from '../core/dernier-jeu/dernier-jeu';
 import { CLE_HISTORIQUE, type PartieJouee } from '../core/historique/historique';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
 import { CLE_PALMARES } from '../core/palmares/palmares';
@@ -454,5 +455,86 @@ describe('AccueilComponent, lien vers le palmarès', () => {
     expect(lienPalmares(await afficherAvecPalmares([]))).toBeUndefined();
     TestBed.resetTestingModule();
     expect(lienPalmares(await afficherAvecPalmares('illisible'))).toBeUndefined();
+  });
+});
+
+describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  interface Appareil {
+    readonly dernierJeu?: string;
+    readonly joueurs?: readonly string[];
+    readonly session?: { readonly cle: string; readonly valeur: unknown };
+  }
+
+  async function afficher({
+    dernierJeu,
+    joueurs = ['Alice', 'Bruno', 'Chloé', 'David'],
+    session,
+  }: Appareil): Promise<HTMLElement> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_JOUEURS, joueurs);
+    if (dernierJeu !== undefined) {
+      stockage.ecrire(CLE_DERNIER_JEU, dernierJeu);
+    }
+    if (session !== undefined) {
+      stockage.ecrire(session.cle, session.valeur);
+    }
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+    });
+    const fixture = TestBed.createComponent(AccueilComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const lienRejouer = (racine: HTMLElement): HTMLAnchorElement | null =>
+    racine.querySelector<HTMLAnchorElement>('[data-testid="rejouer"]');
+
+  it('propose « Rejouer à La bombe » en tête de l’accueil, vers une partie lancée d’emblée', async () => {
+    const racine = await afficher({ dernierJeu: 'la-bombe' });
+
+    const lien = lienRejouer(racine);
+    expect(lien?.textContent?.trim()).toBe('Rejouer à La bombe');
+    expect(lien?.getAttribute('href')).toBe('/la-bombe/rejouer');
+    const listeDesJeux = racine.querySelector('#titre-jeux');
+    expect(
+      lien !== null &&
+        listeDesJeux !== null &&
+        (lien.compareDocumentPosition(listeDesJeux) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    ).toBe(true);
+  });
+
+  it('nomme le jeu à la française : « Rejouer au Complice »', async () => {
+    const racine = await afficher({ dernierJeu: 'le-complice' });
+
+    expect(lienRejouer(racine)?.textContent?.trim()).toBe('Rejouer au Complice');
+    expect(lienRejouer(racine)?.getAttribute('href')).toBe('/le-complice/rejouer');
+  });
+
+  it('ne propose rien tant qu’aucun jeu n’a été lancé sur l’appareil', async () => {
+    expect(lienRejouer(await afficher({}))).toBeNull();
+  });
+
+  it('laisse la place à « Reprendre la partie » quand une partie est en cours', async () => {
+    const racine = await afficher({
+      dernierJeu: 'la-bombe',
+      session: { cle: 'la-bombe:session', valeur: { etape: { phase: 'meche' } } },
+    });
+
+    expect(lienRejouer(racine)).toBeNull();
+    expect(racine.textContent).toContain('Reprendre la partie');
+  });
+
+  it('ne propose pas un jeu que les joueurs présents ne permettent pas', async () => {
+    const racine = await afficher({
+      dernierJeu: 'le-complice',
+      joueurs: ['Alice', 'Bruno', 'Chloé'],
+    });
+
+    expect(lienRejouer(racine)).toBeNull();
   });
 });
