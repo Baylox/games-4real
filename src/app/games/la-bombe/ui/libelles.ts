@@ -20,6 +20,7 @@ export function reglesDuJeu(): readonly string[] {
   return [
     'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
+    'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des thèmes simples, dès 5 ans.',
     `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
     'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
     `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
@@ -56,7 +57,21 @@ export function messageConfiguration(code: CodeErreur): string {
       return `Choisis ${enumerer(MANCHES_POSSIBLES)} manches.`;
     case 'AUCUN_THEME':
       return 'Il n’y a aucun thème à jouer.';
+    case 'AUCUNE_FAMILLE':
+      return 'Coche au moins une famille de thèmes pour lancer la partie.';
   }
+}
+
+/** Résumé du volet « Les thèmes » replié. */
+export function resumeFamilles(nomsCoches: readonly string[], total: number): string {
+  const [premiere] = nomsCoches;
+  if (premiere === undefined) {
+    return 'Aucune famille';
+  }
+  if (nomsCoches.length === total) {
+    return 'Toutes les familles';
+  }
+  return nomsCoches.length === 1 ? premiere : `${nomsCoches.length} familles`;
 }
 
 export function descriptionSons(): string {
