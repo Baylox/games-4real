@@ -15,7 +15,9 @@
           <span class="bilan__details">
             <span class="bilan__justes"
               >{{ libelleJustes(joueur.justes)
-              }}{{ joueur.bonus > 0 ? ', +' + joueur.bonus + ' en dernier en lice' : '' }}</span
+              }}{{
+                joueur.bonus > 0 ? ', +' + joueur.bonus + ' pour la manche remportée' : ''
+              }}</span
             >
             <span class="bilan__points" [class.bilan__points--gagnes]="joueur.points > 0">
               {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
