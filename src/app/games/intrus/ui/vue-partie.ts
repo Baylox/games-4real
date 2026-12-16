@@ -31,6 +31,8 @@ export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
   readonly intrus: readonly ResultatJoueurAffiche[];
   readonly sansMot: ResultatJoueurAffiche | null;
   readonly dindon: ResultatJoueurAffiche | null;
+  /** Les deux joueurs liés, dans l'ordre de la table, ou aucun. */
+  readonly inseparables: readonly ResultatJoueurAffiche[];
 }
 
 const ORDRE_DES_ROLES: Readonly<Record<Role, number>> = {
@@ -100,6 +102,7 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
     nombreIntrus: configuration.nombreIntrus,
     joueurSansMot: configuration.joueurSansMot === true,
     dindon: configuration.dindon === true,
+    inseparables: configuration.inseparables === true,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
   };
 }
@@ -114,6 +117,7 @@ function resultatAffiche(resultat: ResultatPartie): ResultatAffiche {
     intrus: joueurs.filter((joueur) => joueur.role === 'intrus'),
     sansMot: joueurs.find((joueur) => joueur.role === 'sans-mot') ?? null,
     dindon: joueurs.find((joueur) => joueur.role === 'dindon') ?? null,
+    inseparables: joueurs.filter((joueur) => joueur.inseparable),
   };
 }
 

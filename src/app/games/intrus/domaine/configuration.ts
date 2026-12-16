@@ -6,6 +6,7 @@ const MAXIMUM_JOUEURS = 12;
 const MINIMUM_JOUEURS_POUR_DEUX_INTRUS = 6;
 const MINIMUM_JOUEURS_POUR_SANS_MOT = 4;
 const MINIMUM_JOUEURS_POUR_DINDON = 5;
+const MINIMUM_JOUEURS_POUR_INSEPARABLES = 6;
 
 export function validerConfiguration(configuration: Configuration, donnees: DonneesPaires): void {
   validerJoueurs(configuration.prenoms);
@@ -27,7 +28,13 @@ function validerJoueurs(prenoms: readonly string[]): void {
   }
 }
 
-function validerRoles({ prenoms, nombreIntrus, joueurSansMot, dindon = false }: Configuration): void {
+function validerRoles({
+  prenoms,
+  nombreIntrus,
+  joueurSansMot,
+  dindon = false,
+  inseparables = false,
+}: Configuration): void {
   const nombreJoueurs = prenoms.length;
   const intrusAutorises = nombreJoueurs >= MINIMUM_JOUEURS_POUR_DEUX_INTRUS ? [1, 2] : [1];
   if (!intrusAutorises.includes(nombreIntrus)) {
@@ -39,9 +46,14 @@ function validerRoles({ prenoms, nombreIntrus, joueurSansMot, dindon = false }: 
   if (dindon && nombreJoueurs < MINIMUM_JOUEURS_POUR_DINDON) {
     throw new ErreurJeu('DINDON_INTERDIT');
   }
+  if (inseparables && nombreJoueurs < MINIMUM_JOUEURS_POUR_INSEPARABLES) {
+    throw new ErreurJeu('INSEPARABLES_INTERDITS');
+  }
   const adversaires = nombreIntrus + (joueurSansMot ? 1 : 0);
   const civils = nombreJoueurs - adversaires - (dindon ? 1 : 0);
-  if (civils <= adversaires) {
+  // Les inséparables sortent ensemble : la paire ne compte que pour un civil.
+  const civilsComptes = civils - (inseparables ? 1 : 0);
+  if (civilsComptes <= adversaires) {
     throw new ErreurJeu('CIVILS_INSUFFISANTS');
   }
 }

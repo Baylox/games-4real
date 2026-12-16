@@ -4,6 +4,7 @@ import { CONTRAINTES } from '../domaine/contraintes';
 import type { ResultatJoueur } from '../session/lecture';
 import {
   annonceDindon,
+  annonceInseparables,
   annonceIntrus,
   annoncesDeFin,
   annonceSansMot,
@@ -19,6 +20,7 @@ import {
   libelleModeAffichage,
   libelleNombreIntrus,
   messageConfiguration,
+  mentionInseparable,
   rappelDeLaPartie,
   resumeCategories,
   resumeModeAffichage,
@@ -26,6 +28,7 @@ import {
   resumeVariantes,
   texteContrainte,
   libelleRole,
+  libelleRoleRevele,
   libelleSuite,
   texteRevelation,
   titreRevelation,
@@ -33,8 +36,8 @@ import {
 } from './libelles';
 
 const joueurs: ResultatJoueur[] = [
-  { id: 0, prenom: 'Alice', role: 'civil', elimine: false, points: 0 },
-  { id: 1, prenom: 'Bruno', role: 'sans-mot', elimine: true, points: 8 },
+  { id: 0, prenom: 'Alice', role: 'civil', elimine: false, inseparable: false, points: 0 },
+  { id: 1, prenom: 'Bruno', role: 'sans-mot', elimine: true, inseparable: false, points: 8 },
 ];
 
 describe('libellés de L’intrus', () => {
@@ -393,6 +396,137 @@ describe('minuteur de discussion', () => {
         minuteurDiscussion: 3,
       }).at(-1),
       'Avant chaque vote, vous avez 3 minutes pour discuter.',
+    );
+  });
+});
+
+describe('inséparables', () => {
+  it('décrit les inséparables : ce qu’ils savent, ce qui leur arrive et avec qui ils gagnent', () => {
+    assert.equal(
+      descriptionRoleEnOption('inseparables'),
+      'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent et marquent avec les civils.',
+    );
+  });
+
+  it('rappelle les inséparables à la table, après les autres rôles en option et avant le minuteur', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: true,
+        dindon: true,
+        inseparables: true,
+        minuteurDiscussion: 2,
+      }),
+      [
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Un joueur n’a aucun mot et doit bluffer.',
+        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+        'Deux civils sont inséparables : si l’un est éliminé, l’autre sort avec lui.',
+        'Avant chaque vote, vous avez 2 minutes pour discuter.',
+      ],
+    );
+  });
+
+  it('ne rappelle pas les inséparables quand la partie n’en a pas', () => {
+    for (const inseparables of [false, undefined]) {
+      assert.deepEqual(
+        rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: false, inseparables }),
+        ['Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.'],
+      );
+    }
+  });
+
+  it('écrit sur le papier le prénom de l’inséparable et ce que le lien change', () => {
+    assert.equal(
+      mentionInseparable('Bruno'),
+      'Ton inséparable : Bruno. Si l’un de vous est éliminé, l’autre sort aussi.',
+    );
+  });
+
+  it('révèle les deux inséparables d’un coup, le joueur éliminé d’abord', () => {
+    assert.equal(
+      titreRevelation('Alice', 'civil', 'Bruno'),
+      'Alice et Bruno avaient le mot des civils',
+    );
+    assert.equal(titreRevelation('Alice', 'civil', null), 'Alice avait le mot des civils');
+    assert.equal(libelleRoleRevele('civil', true), 'Civils');
+    assert.equal(libelleRoleRevele('civil', false), 'Civil');
+    assert.equal(libelleRoleRevele('dindon', false), 'Dindon');
+  });
+
+  it('explique à la révélation pourquoi le second sort, puis la suite de la partie', () => {
+    assert.equal(
+      texteRevelation('Alice', 'civil', 'tour-suivant', 'Bruno'),
+      'Alice et Bruno étaient inséparables : Bruno sort aussi. La partie continue.',
+    );
+    assert.equal(
+      texteRevelation('Alice', 'civil', 'fin', 'Bruno'),
+      'Alice et Bruno étaient inséparables : Bruno sort aussi. Il ne reste plus assez de civils : la partie est finie.',
+    );
+    assert.equal(
+      texteRevelation('Alice', 'civil', 'tour-suivant', null),
+      texteRevelation('Alice', 'civil', 'tour-suivant'),
+    );
+  });
+
+  it('dit en fin de partie qui étaient les inséparables, après les autres annonces', () => {
+    const camille = { prenom: 'Camille' };
+    const lea = { prenom: 'Léa', elimine: true };
+    const alice = { prenom: 'Alice' };
+    const bruno = { prenom: 'Bruno' };
+    assert.equal(
+      annonceInseparables(['Alice', 'Bruno']),
+      'Les inséparables étaient Alice et Bruno',
+    );
+    assert.deepEqual(
+      annoncesDeFin({
+        vainqueur: 'civils',
+        intrus: [camille],
+        sansMot: null,
+        dindon: lea,
+        inseparables: [alice, bruno],
+      }).slice(1),
+      [
+        { role: 'dindon', joueurs: [lea], texte: 'Le dindon était Léa, qui s’est fait éliminer' },
+        {
+          role: 'inseparables',
+          joueurs: [alice, bruno],
+          texte: 'Les inséparables étaient Alice et Bruno',
+        },
+      ],
+    );
+    assert.deepEqual(
+      annoncesDeFin({
+        vainqueur: 'civils',
+        intrus: [camille],
+        sansMot: null,
+        inseparables: [],
+      }).map((annonce) => annonce.role),
+      ['intrus'],
+    );
+  });
+
+  it('ajoute les inséparables au résumé des rôles, en dernier', () => {
+    assert.equal(resumeRoles(1, false, false, true), '1 intrus · inséparables');
+    assert.equal(
+      resumeRoles(2, true, true, true),
+      '2 intrus · joueur sans mot · dindon · inséparables',
+    );
+    assert.equal(resumeRoles(1, false, true, false), '1 intrus · dindon');
+  });
+
+  it('explique pourquoi les inséparables sont indisponibles, autres rôles choisis compris', () => {
+    assert.equal(
+      explicationIndisponible(6, 1, false, false),
+      'Possible à partir de 6 joueurs avec 1 intrus.',
+    );
+    assert.equal(
+      explicationIndisponible(6, 1, false, true),
+      'Possible à partir de 6 joueurs avec 1 intrus et un dindon.',
+    );
+    assert.equal(
+      explicationIndisponible(7, 1, true, true),
+      'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un dindon.',
     );
   });
 });

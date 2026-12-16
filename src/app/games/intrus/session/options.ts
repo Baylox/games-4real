@@ -16,16 +16,22 @@ export interface OptionsConfiguration {
   readonly intrus: readonly OptionIntrus[];
   readonly sansMot: OptionRole;
   readonly dindon: OptionRole;
+  readonly inseparables: OptionRole;
 }
 
 const LIMITE_DE_RECHERCHE = 100;
 
-/** Déduit les choix possibles des règles du domaine, sans les dupliquer. */
+/**
+ * Déduit les choix possibles des règles du domaine, sans les dupliquer.
+ * Chaque rôle en option tient compte de ceux qui le précèdent : le dindon du joueur sans mot,
+ * les inséparables du joueur sans mot et du dindon.
+ */
 export function optionsDeConfiguration(
   prenoms: readonly string[],
   nombreIntrus: number,
   donnees: DonneesPaires,
   joueurSansMot = false,
+  dindon = false,
 ): OptionsConfiguration {
   const nombreJoueurs = prenoms.length;
   const intrus: OptionIntrus[] = [];
@@ -44,6 +50,11 @@ export function optionsDeConfiguration(
     intrus,
     sansMot: option(nombreJoueurs, { nombreIntrus, joueurSansMot: true }, donnees),
     dindon: option(nombreJoueurs, { nombreIntrus, joueurSansMot, dindon: true }, donnees),
+    inseparables: option(
+      nombreJoueurs,
+      { nombreIntrus, joueurSansMot, dindon, inseparables: true },
+      donnees,
+    ),
   };
 }
 
@@ -51,6 +62,7 @@ interface Roles {
   readonly nombreIntrus: number;
   readonly joueurSansMot?: boolean;
   readonly dindon?: boolean;
+  readonly inseparables?: boolean;
 }
 
 function option(nombreJoueurs: number, roles: Roles, donnees: DonneesPaires): OptionRole {
@@ -71,7 +83,7 @@ function minimumDeJoueurs(roles: Roles, donnees: DonneesPaires): number | null {
 
 function estAcceptee(
   nombreJoueurs: number,
-  { nombreIntrus, joueurSansMot = false, dindon = false }: Roles,
+  { nombreIntrus, joueurSansMot = false, dindon = false, inseparables = false }: Roles,
   donnees: DonneesPaires,
 ): boolean {
   try {
@@ -81,6 +93,7 @@ function estAcceptee(
         nombreIntrus,
         joueurSansMot,
         dindon,
+        inseparables,
         categories: donnees.categories.filter((c) => c.paires.length > 0).map((c) => c.id),
       },
       donnees,

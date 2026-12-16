@@ -12,14 +12,18 @@ export function creerPartie(
   validerConfiguration(configuration, donnees);
   const paire = tirerPaire(donnees, configuration.categories, dejaJouees, alea);
   const roles = distribuerRoles(configuration, alea);
+  const liens = configuration.inseparables === true ? lierInseparables(roles, alea) : new Map<number, number>();
   const joueurs: Joueur[] = configuration.prenoms.map((prenom, id) => {
     const role = roles[id];
+    const inseparable = liens.get(id);
     return {
       id,
       prenom: prenom.trim(),
       role,
       mot: motDuRole(role, paire),
       elimine: false,
+      // Sans lien, le champ reste absent : c'est aussi la forme des anciennes sessions.
+      ...(inseparable === undefined ? {} : { inseparable }),
     };
   });
   return { joueurs, paire, statut: 'en-cours', vainqueur: null, eliminations: [] };
@@ -45,4 +49,14 @@ function distribuerRoles({ prenoms, nombreIntrus, joueurSansMot, dindon = false 
   ];
   const roles: Role[] = prenoms.map((_, index) => rolesSpeciaux[index] ?? 'civil');
   return melanger(roles, alea);
+}
+
+/** Tire deux civils ordinaires et les lie l'un à l'autre : ni intrus, ni joueur sans mot, ni dindon. */
+function lierInseparables(roles: readonly Role[], alea: Alea): Map<number, number> {
+  const civils = roles.flatMap((role, id) => (role === 'civil' ? [id] : []));
+  const [premier, second] = melanger(civils, alea);
+  return new Map([
+    [premier, second],
+    [second, premier],
+  ]);
 }

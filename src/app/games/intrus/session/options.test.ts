@@ -12,6 +12,7 @@ describe('optionsDeConfiguration', () => {
       ],
       sansMot: { possible: false, joueursRequis: 5 },
       dindon: { possible: false, joueursRequis: 5 },
+      inseparables: { possible: false, joueursRequis: 6 },
     });
   });
 
@@ -74,6 +75,64 @@ describe('optionsDeConfiguration', () => {
           const avecSansMot = optionsDeConfiguration(prenoms(nombre), nombreIntrus, DONNEES, true);
           assert.deepEqual(avecSansMot.intrus, sansDindon.intrus);
           assert.deepEqual(avecSansMot.sansMot, sansDindon.sansMot);
+        }
+      }
+    });
+  });
+  describe('inséparables', () => {
+    it('deviennent possibles à 6 joueurs avec un intrus', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(5), 1, DONNEES).inseparables, {
+        possible: false,
+        joueursRequis: 6,
+      });
+      assert.deepEqual(optionsDeConfiguration(prenoms(6), 1, DONNEES).inseparables, {
+        possible: true,
+        joueursRequis: 6,
+      });
+    });
+
+    it('restent possibles à 6 joueurs avec deux intrus, un joueur sans mot ou un dindon', () => {
+      assert.equal(optionsDeConfiguration(prenoms(6), 2, DONNEES).inseparables.possible, true);
+      assert.equal(
+        optionsDeConfiguration(prenoms(6), 1, DONNEES, true).inseparables.possible,
+        true,
+      );
+      assert.equal(
+        optionsDeConfiguration(prenoms(6), 1, DONNEES, false, true).inseparables.possible,
+        true,
+      );
+    });
+
+    it('tiennent compte des autres rôles choisis : 7 joueurs avec un intrus, un joueur sans mot et un dindon', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(6), 1, DONNEES, true, true).inseparables, {
+        possible: false,
+        joueursRequis: 7,
+      });
+      assert.equal(
+        optionsDeConfiguration(prenoms(7), 1, DONNEES, true, true).inseparables.possible,
+        true,
+      );
+    });
+
+    it('demandent 8 joueurs avec deux intrus et un joueur sans mot, 9 avec le dindon en plus', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(7), 2, DONNEES, true).inseparables, {
+        possible: false,
+        joueursRequis: 8,
+      });
+      assert.deepEqual(optionsDeConfiguration(prenoms(8), 2, DONNEES, true, true).inseparables, {
+        possible: false,
+        joueursRequis: 9,
+      });
+    });
+
+    it('ne changent pas les autres options', () => {
+      for (let nombre = 3; nombre <= 12; nombre++) {
+        for (const nombreIntrus of [1, 2]) {
+          const sans = optionsDeConfiguration(prenoms(nombre), nombreIntrus, DONNEES, true);
+          const avec = optionsDeConfiguration(prenoms(nombre), nombreIntrus, DONNEES, true, true);
+          assert.deepEqual(avec.intrus, sans.intrus);
+          assert.deepEqual(avec.sansMot, sans.sansMot);
+          assert.deepEqual(avec.dindon, sans.dindon);
         }
       }
     });

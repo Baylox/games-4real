@@ -115,6 +115,7 @@ describe('session de L’intrus', () => {
         prenom: 'Alice',
         mot: session.partie.joueurs[0].mot,
         dindon: false,
+        inseparable: null,
         motVu: false,
         dernier: false,
       });
@@ -154,6 +155,7 @@ describe('session de L’intrus', () => {
             'dernier',
             'dindon',
             'id',
+            'inseparable',
             'mot',
             'motVu',
             'prenom',
@@ -251,6 +253,7 @@ describe('session de L’intrus', () => {
         id: idIntrus,
         prenom: vote.partie.joueurs[idIntrus].prenom,
         role: 'intrus',
+        inseparable: null,
         suite: 'devinette',
       });
     });
@@ -413,6 +416,7 @@ describe('session de L’intrus', () => {
           prenom: joueur.prenom,
           role: joueur.role,
           elimine: joueur.elimine,
+          inseparable: false,
           points: points[joueur.id].points,
         })),
       );
@@ -508,6 +512,7 @@ describe('session de L’intrus', () => {
         id: idDindon,
         prenom: vote.partie.joueurs[idDindon].prenom,
         role: 'dindon',
+        inseparable: null,
         suite: 'tour-suivant',
       });
       const tour2 = continuerApresRevelation(revelation, alea);
@@ -783,5 +788,224 @@ describe('minuteur de discussion', () => {
     assert.equal(fin.etape.phase, 'fin');
 
     assert.equal(rejouer(fin, DONNEES, alea).configuration.minuteurDiscussion, 3);
+  });
+});
+
+describe('session de L’intrus avec les inséparables', () => {
+  const AVEC_INSEPARABLES = { prenoms: prenoms(6), inseparables: true } as const;
+
+  const idsDesInseparables = (session: SessionIntrus): number[] =>
+    session.partie.joueurs
+      .filter((joueur) => joueur.inseparable !== undefined)
+      .map((joueur) => joueur.id);
+
+  it('garde l’option dans la configuration de la session et lie deux civils', () => {
+    const session = demarrer(AVEC_INSEPARABLES);
+    assert.equal(session.configuration.inseparables, true);
+    assert.equal(idsDesInseparables(session).length, 2);
+  });
+
+  it('donne à chaque inséparable le prénom de l’autre, et rien aux autres joueurs', () => {
+    pourChaqueGraine((alea) => {
+      let session = demarrer(
+        { prenoms: prenoms(8), nombreIntrus: 2, dindon: true, inseparables: true },
+        alea,
+      );
+      while (session.etape.phase === 'distribution') {
+        const visible = joueurADistribuer(session);
+        const joueur = session.partie.joueurs[visible.id];
+        assert.equal(
+          visible.inseparable,
+          joueur.inseparable === undefined
+            ? null
+            : session.partie.joueurs[joueur.inseparable].prenom,
+        );
+        if (visible.inseparable !== null) {
+          assert.equal(visible.mot, session.partie.paire.motCivil);
+          assert.equal(visible.dindon, false);
+        }
+        session = passerAuJoueurSuivant(voirMot(session), alea);
+      }
+    });
+  });
+
+  it('donne aux inséparables la même forme de vue qu’aux autres joueurs', () => {
+    const session = demarrer(AVEC_INSEPARABLES);
+    const auTourDe = (joueur: number): SessionIntrus => ({
+      ...session,
+      etape: { phase: 'distribution', joueur, motVu: false },
+    });
+    for (const joueur of session.partie.joueurs) {
+      assert.deepEqual(Object.keys(joueurADistribuer(auTourDe(joueur.id))).sort(), [
+        'dernier',
+        'dindon',
+        'id',
+        'inseparable',
+        'mot',
+        'motVu',
+        'prenom',
+      ]);
+    }
+  });
+
+  it('révèle les deux inséparables quand le vote en élimine un, puis lance le tour suivant sans eux', () => {
+    pourChaqueGraine((alea) => {
+      const vote = enVote(AVEC_INSEPARABLES, alea);
+      const [elimine, emporte] = idsDesInseparables(vote);
+      const revelation = figer(eliminer(vote, elimine));
+
+      assert.deepEqual(revelation.etape, { phase: 'revelation', joueur: elimine });
+      assert.deepEqual(joueurRevele(revelation), {
+        id: elimine,
+        prenom: vote.partie.joueurs[elimine].prenom,
+        role: 'civil',
+        inseparable: { id: emporte, prenom: vote.partie.joueurs[emporte].prenom, role: 'civil' },
+        suite: 'tour-suivant',
+      });
+      assert.deepEqual(
+        joueursEnJeu(revelation).map((joueur) => joueur.id),
+        vote.partie.joueurs
+          .map((joueur) => joueur.id)
+          .filter((id) => id !== elimine && id !== emporte),
+      );
+
+      const tour2 = continuerApresRevelation(revelation, alea);
+      assert.equal(tour2.etape.phase, 'indices');
+      assert.equal(tour2.tour, 2);
+      assert.equal(ordreDuTour(tour2).length, 4);
+      assert.ok(!ordreDuTour(tour2).some((joueur) => [elimine, emporte].includes(joueur.id)));
+    });
+  });
+
+  it('ne révèle aucun inséparable pour un joueur qui n’en a pas', () => {
+    const vote = enVote(AVEC_INSEPARABLES);
+    assert.equal(joueurRevele(eliminerRole(vote, 'intrus')).inseparable, null);
+    const seul = vote.partie.joueurs.find(
+      (joueur) => joueur.role === 'civil' && joueur.inseparable === undefined,
+    );
+    assert.ok(seul);
+    assert.equal(joueurRevele(eliminer(vote, seul.id)).inseparable, null);
+  });
+
+  it('termine la partie quand la double sortie ne laisse qu’un civil', () => {
+    const alea = mulberry32(41);
+    let session = enVote(AVEC_INSEPARABLES, alea);
+    const [inseparable] = idsDesInseparables(session);
+    const seuls = session.partie.joueurs.filter(
+      (joueur) => joueur.role === 'civil' && joueur.inseparable === undefined,
+    );
+    assert.equal(seuls.length, 3);
+    for (const civil of seuls.slice(0, 2)) {
+      session = passerAuVote(
+        continuerApresRevelation(eliminer(session, civil.id), alea),
+        horlogeFigee(),
+      );
+    }
+    const revelation = eliminer(session, inseparable);
+    assert.equal(joueurRevele(revelation).suite, 'fin');
+    const fin = continuerApresRevelation(revelation, alea);
+    assert.equal(resultatDeLaPartie(fin).vainqueur, 'intrus');
+  });
+
+  it('garde la dernière chance de l’intrus : la devinette revient à l’intrus, pas aux inséparables', () => {
+    const alea = mulberry32(42);
+    const vote = enVote(AVEC_INSEPARABLES, alea);
+    const apresPaire = passerAuVote(
+      continuerApresRevelation(eliminer(vote, idsDesInseparables(vote)[0]), alea),
+      horlogeFigee(),
+    );
+    const revelation = eliminerRole(apresPaire, 'intrus');
+    assert.equal(joueurRevele(revelation).suite, 'devinette');
+    assert.equal(joueurRevele(revelation).inseparable, null);
+    const devinette = continuerApresRevelation(revelation, alea);
+    assert.equal(devinetteEnCours(devinette).role, 'intrus');
+    assert.equal(resultatDeLaPartie(validerDevinette(devinette, false, alea)).vainqueur, 'civils');
+  });
+
+  it('dit en fin de partie qui étaient les inséparables, et leur donne les points des civils', () => {
+    const alea = mulberry32(43);
+    const vote = enVote(AVEC_INSEPARABLES, alea);
+    const resultat = resultatDeLaPartie(raterLaDevinette(eliminerRole(vote, 'intrus'), alea));
+    const inseparables = resultat.joueurs.filter((joueur) => joueur.inseparable);
+
+    assert.deepEqual(
+      inseparables.map((joueur) => joueur.id),
+      idsDesInseparables(vote),
+    );
+    for (const joueur of inseparables) {
+      assert.equal(joueur.role, 'civil');
+      assert.equal(joueur.points, 2);
+    }
+  });
+
+  it('ne désigne aucun inséparable en fin de partie sans l’option', () => {
+    const alea = mulberry32(43);
+    const resultat = resultatDeLaPartie(
+      raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea),
+    );
+    assert.equal(
+      resultat.joueurs.some((joueur) => joueur.inseparable),
+      false,
+    );
+  });
+
+  it('rejoue avec des inséparables tirés de nouveau', () => {
+    const alea = mulberry32(44);
+    const fin = raterLaDevinette(eliminerRole(enVote(AVEC_INSEPARABLES, alea), 'intrus'), alea);
+    const nouvelle = rejouer(fin, DONNEES, alea);
+    assert.equal(nouvelle.configuration.inseparables, true);
+    assert.equal(idsDesInseparables(nouvelle).length, 2);
+  });
+
+  it('joue des parties jusqu’au bout sans modifier la session reçue, les inséparables sortant toujours ensemble', () => {
+    let doublesSorties = 0;
+    pourChaqueGraine((alea) => {
+      let session = figer(
+        demarrerSession(
+          configuration({
+            prenoms: prenoms(8),
+            joueurSansMot: true,
+            dindon: true,
+            inseparables: true,
+          }),
+          DONNEES,
+          [],
+          alea,
+        ),
+      );
+      let garde = 0;
+      while (session.etape.phase !== 'fin' && garde++ < 100) {
+        switch (session.etape.phase) {
+          case 'distribution':
+            session = figer(passerAuJoueurSuivant(figer(voirMot(session)), alea));
+            break;
+          case 'indices':
+            session = figer(passerAuVote(session, horlogeFigee()));
+            break;
+          case 'vote': {
+            const enJeu = joueursEnJeu(session);
+            session = figer(eliminer(session, enJeu[Math.floor(alea() * enJeu.length)].id));
+            break;
+          }
+          case 'revelation': {
+            const revele = joueurRevele(session);
+            if (revele.inseparable !== null) {
+              doublesSorties++;
+              assert.notEqual(revele.suite, 'devinette');
+              const enJeu = joueursEnJeu(session).map((joueur) => joueur.id);
+              assert.ok(!enJeu.includes(revele.id) && !enJeu.includes(revele.inseparable.id));
+            }
+            session = figer(continuerApresRevelation(session, alea));
+            break;
+          }
+          case 'devinette':
+            session = figer(validerDevinette(session, alea() < 0.5, alea));
+            break;
+        }
+      }
+      assert.equal(session.etape.phase, 'fin');
+      assert.deepEqual(JSON.parse(JSON.stringify(session)), session);
+    });
+    assert.ok(doublesSorties > 50, `seulement ${doublesSorties} doubles sorties`);
   });
 });
