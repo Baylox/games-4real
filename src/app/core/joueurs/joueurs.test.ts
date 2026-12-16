@@ -2,12 +2,17 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ajouterJoueur,
+  basculerPause,
   deplacerJoueur,
+  estEnPause,
   estListeDePrenoms,
+  joueursPresents,
+  lirePauses,
   LONGUEUR_MAXIMALE_PRENOM,
   MAXIMUM_JOUEURS,
   memePrenom,
   nettoyerPrenom,
+  renommerEnPause,
   renommerJoueur,
   retirerJoueur,
   verifierPrenom,
@@ -138,6 +143,82 @@ describe('joueurs', () => {
       ];
       for (const valeur of invalides) {
         assert.equal(estListeDePrenoms(valeur), false, JSON.stringify(valeur));
+      }
+    });
+  });
+
+  describe('estEnPause', () => {
+    it('reconnaît un joueur en pause sans tenir compte de la casse', () => {
+      assert.equal(estEnPause(['Bruno'], 'bruno'), true);
+      assert.equal(estEnPause(['Bruno'], 'Alice'), false);
+      assert.equal(estEnPause([], 'Alice'), false);
+    });
+  });
+
+  describe('joueursPresents', () => {
+    it('garde tout le monde, dans l’ordre, quand personne n’est en pause', () => {
+      assert.deepEqual(joueursPresents(TROIS, []), ['Alice', 'Bruno', 'Chloé']);
+    });
+
+    it('écarte les joueurs en pause sans changer l’ordre des autres ni la liste reçue', () => {
+      assert.deepEqual(joueursPresents(TROIS, ['Bruno']), ['Alice', 'Chloé']);
+      assert.deepEqual(joueursPresents(TROIS, ['Chloé', 'Alice']), ['Bruno']);
+      assert.deepEqual(TROIS, ['Alice', 'Bruno', 'Chloé']);
+    });
+  });
+
+  describe('basculerPause', () => {
+    it('met en pause le joueur à la position donnée', () => {
+      assert.deepEqual(basculerPause(TROIS, [], 1), ['Bruno']);
+    });
+
+    it('fait reprendre un joueur déjà en pause', () => {
+      assert.deepEqual(basculerPause(TROIS, ['Bruno', 'Chloé'], 1), ['Chloé']);
+    });
+
+    it('range les joueurs en pause dans l’ordre de la table, sans modifier la liste reçue', () => {
+      const enPause: readonly string[] = Object.freeze(['Chloé']);
+      assert.deepEqual(basculerPause(TROIS, enPause, 0), ['Alice', 'Chloé']);
+      assert.deepEqual(enPause, ['Chloé']);
+    });
+
+    it('refuse une position hors de la liste', () => {
+      for (const index of [-1, 3, 1.5]) {
+        assert.throws(() => basculerPause(TROIS, [], index), erreurDeCode('POSITION_INVALIDE'));
+      }
+    });
+  });
+
+  describe('renommerEnPause', () => {
+    it('suit le nouveau prénom d’un joueur en pause', () => {
+      assert.deepEqual(renommerEnPause(['Bruno', 'Chloé'], 'Bruno', ' Bruno  B. '), [
+        'Bruno B.',
+        'Chloé',
+      ]);
+    });
+
+    it('ne change rien quand le joueur renommé n’est pas en pause', () => {
+      assert.deepEqual(renommerEnPause(['Chloé'], 'Bruno', 'Bruno B.'), ['Chloé']);
+    });
+  });
+
+  describe('lirePauses', () => {
+    it('relit les prénoms en pause, écrits comme dans la liste des joueurs et dans son ordre', () => {
+      assert.deepEqual(lirePauses(TROIS, ['chloé', 'Alice']), ['Alice', 'Chloé']);
+    });
+
+    it('oublie un prénom qui n’est plus dans la liste, par exemple après un retrait', () => {
+      assert.deepEqual(lirePauses(['Alice', 'Chloé'], ['Bruno', 'Chloé']), ['Chloé']);
+    });
+
+    it('ne garde qu’une fois un prénom répété', () => {
+      assert.deepEqual(lirePauses(TROIS, ['Bruno', 'bruno']), ['Bruno']);
+    });
+
+    it('ne met personne en pause quand rien n’a été enregistré ou que la forme est inattendue', () => {
+      const invalides: unknown[] = [undefined, null, 'Bruno', { 0: 'Bruno' }, ['Bruno', 3], 42];
+      for (const valeur of invalides) {
+        assert.deepEqual(lirePauses(TROIS, valeur), [], JSON.stringify(valeur));
       }
     });
   });

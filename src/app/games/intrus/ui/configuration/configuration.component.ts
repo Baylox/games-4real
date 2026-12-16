@@ -44,7 +44,11 @@ export class ConfigurationComponent {
   protected readonly preferences = inject(PreferencesService);
   private readonly router = inject(Router);
 
-  protected readonly prenoms = inject(JoueursService).prenoms;
+  private readonly joueurs = inject(JoueursService);
+  /** Toute la tablée, pour l'affichage. Seuls les joueurs présents reçoivent un mot. */
+  protected readonly prenoms = this.joueurs.prenoms;
+  protected readonly enPause = this.joueurs.enPause;
+  private readonly presents = this.joueurs.presents;
   protected readonly familles = rangerParFamilles(DONNEES_INTRUS.categories);
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
@@ -57,7 +61,7 @@ export class ConfigurationComponent {
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
 
   protected readonly optionsIntrus = computed(
-    () => optionsDeConfiguration(this.prenoms(), 1, DONNEES_INTRUS).intrus,
+    () => optionsDeConfiguration(this.presents(), 1, DONNEES_INTRUS).intrus,
   );
   protected readonly joueursRequis = computed(() => this.optionsIntrus()[0]?.joueursRequis ?? 3);
   protected readonly assezDeJoueurs = computed(() => this.optionsIntrus().some((o) => o.possible));
@@ -66,7 +70,7 @@ export class ConfigurationComponent {
     return choisi?.possible ? choisi.nombre : 1;
   });
   protected readonly optionSansMot = computed(
-    () => optionsDeConfiguration(this.prenoms(), this.nombreIntrus(), DONNEES_INTRUS).sansMot,
+    () => optionsDeConfiguration(this.presents(), this.nombreIntrus(), DONNEES_INTRUS).sansMot,
   );
   protected readonly joueurSansMot = computed(
     () => this.sansMotChoisi() && this.optionSansMot().possible,
@@ -74,7 +78,7 @@ export class ConfigurationComponent {
   protected readonly optionDindon = computed(
     () =>
       optionsDeConfiguration(
-        this.prenoms(),
+        this.presents(),
         this.nombreIntrus(),
         DONNEES_INTRUS,
         this.joueurSansMot(),
@@ -104,7 +108,7 @@ export class ConfigurationComponent {
   private readonly configuration = computed<Configuration>(() => {
     const minuteurDiscussion = this.minuteurDiscussion();
     return {
-      prenoms: this.prenoms(),
+      prenoms: this.presents(),
       nombreIntrus: this.nombreIntrus(),
       joueurSansMot: this.joueurSansMot(),
       dindon: this.dindon(),

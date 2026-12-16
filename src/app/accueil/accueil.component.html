@@ -23,7 +23,7 @@
     <p>Personne pour l’instant. Inscris d’abord les joueurs autour de la table.</p>
     <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
   } @else {
-    <app-tablee [prenoms]="prenoms()" />
+    <app-tablee [prenoms]="prenoms()" [enPause]="enPause()" />
     <a class="bouton bouton--discret accueil__lien" routerLink="/joueurs">Modifier les joueurs</a>
   }
 </section>

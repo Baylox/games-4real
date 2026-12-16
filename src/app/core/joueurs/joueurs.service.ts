@@ -3,27 +3,43 @@ import { ScoresService } from '../scores/scores.service';
 import { StockageService } from '../stockage/stockage.service';
 import {
   ajouterJoueur,
+  basculerPause,
+  CLE_JOUEURS,
+  CLE_JOUEURS_EN_PAUSE,
   deplacerJoueur,
   ErreurJoueurs,
+  estListeDePauses,
   estListeDePrenoms,
+  joueursPresents,
+  lirePauses,
   MAXIMUM_JOUEURS,
   nettoyerPrenom,
+  renommerEnPause,
   renommerJoueur,
   retirerJoueur,
   type CodeErreurJoueurs,
 } from './joueurs';
-
-const CLE = 'joueurs';
 
 @Injectable({ providedIn: 'root' })
 export class JoueursService {
   private readonly stockage = inject(StockageService);
   private readonly scores = inject(ScoresService);
   private readonly etat = signal<readonly string[]>(
-    this.stockage.lire<readonly string[]>(CLE, [], estListeDePrenoms),
+    this.stockage.lire<readonly string[]>(CLE_JOUEURS, [], estListeDePrenoms),
+  );
+  private readonly pauses = signal<readonly string[]>(
+    lirePauses(
+      this.etat(),
+      this.stockage.lire<readonly string[]>(CLE_JOUEURS_EN_PAUSE, [], estListeDePauses),
+    ),
   );
 
+  /** Tous les joueurs inscrits, dans l'ordre de la table, en pause ou non. */
   readonly prenoms = this.etat.asReadonly();
+  /** Les joueurs mis de côté : ils gardent leur place et leurs points. */
+  readonly enPause = this.pauses.asReadonly();
+  /** Les joueurs à qui un jeu distribue une nouvelle partie. */
+  readonly presents = computed(() => joueursPresents(this.etat(), this.pauses()));
   readonly complet = computed(() => this.etat().length >= MAXIMUM_JOUEURS);
 
   ajouter(prenom: string): CodeErreurJoueurs | null {
@@ -35,6 +51,7 @@ export class JoueursService {
     const erreur = this.appliquer(() => renommerJoueur(this.etat(), index, prenom));
     if (erreur === null) {
       this.scores.renommer(ancien, nettoyerPrenom(prenom));
+      this.enregistrerPauses(renommerEnPause(this.pauses(), ancien, prenom));
     }
     return erreur;
   }
@@ -43,6 +60,18 @@ export class JoueursService {
     const prenom = this.etat()[index];
     if (this.appliquer(() => retirerJoueur(this.etat(), index)) === null) {
       this.scores.retirer(prenom);
+      this.enregistrerPauses(this.pauses());
+    }
+  }
+
+  /** Met le joueur en pause, ou le fait reprendre s'il l'était déjà. */
+  basculerPause(index: number): void {
+    try {
+      this.enregistrerPauses(basculerPause(this.etat(), this.pauses(), index));
+    } catch (erreur) {
+      if (!(erreur instanceof ErreurJoueurs)) {
+        throw erreur;
+      }
     }
   }
 
@@ -54,7 +83,7 @@ export class JoueursService {
     try {
       const prenoms = operation();
       this.etat.set(prenoms);
-      this.stockage.ecrire(CLE, prenoms);
+      this.stockage.ecrire(CLE_JOUEURS, prenoms);
       return null;
     } catch (erreur) {
       if (erreur instanceof ErreurJoueurs) {
@@ -62,5 +91,12 @@ export class JoueursService {
       }
       throw erreur;
     }
+  }
+
+  /** Ne garde que les pauses de joueurs encore inscrits, dans l'ordre de la table. */
+  private enregistrerPauses(pauses: readonly string[]): void {
+    const connues = lirePauses(this.etat(), pauses);
+    this.pauses.set(connues);
+    this.stockage.ecrire(CLE_JOUEURS_EN_PAUSE, connues);
   }
 }

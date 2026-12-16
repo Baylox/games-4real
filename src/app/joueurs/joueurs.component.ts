@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  estEnPause,
   memePrenom,
   nettoyerPrenom,
   verifierPrenom,
@@ -27,6 +28,7 @@ export class JoueursComponent {
 
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly complet = this.joueurs.complet;
+  private readonly enPause = this.joueurs.enPause;
   protected readonly messageComplet = messageErreurJoueurs('TROP_DE_JOUEURS', '');
 
   protected readonly saisie = signal('');
@@ -59,6 +61,14 @@ export class JoueursComponent {
   protected readonly titreRetrait = computed(() => `Retirer ${this.prenomARetirer()} ?`);
 
   protected readonly teinteDuJoueur = teinteDuJoueur;
+
+  protected estEnPause(prenom: string): boolean {
+    return estEnPause(this.enPause(), prenom);
+  }
+
+  protected basculerPause(index: number): void {
+    this.joueurs.basculerPause(index);
+  }
 
   protected surSaisie(evenement: Event): void {
     this.saisie.set(valeurSaisie(evenement));

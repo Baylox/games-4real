@@ -35,7 +35,9 @@ export class AccueilComponent {
 
   protected readonly jeuxDisponibles = JEUX_DISPONIBLES;
   protected readonly jeuxAVenir = JEUX.filter((jeu): jeu is JeuAVenir => !jeu.disponible);
-  protected readonly prenoms = inject(JoueursService).prenoms;
+  private readonly joueurs = inject(JoueursService);
+  protected readonly prenoms = this.joueurs.prenoms;
+  protected readonly enPause = this.joueurs.enPause;
   protected readonly partieEnCours = JEUX_DISPONIBLES.find(
     (jeu) => this.stockage.lire<object | null>(jeu.cleSession, null, estPresent) !== null,
   );

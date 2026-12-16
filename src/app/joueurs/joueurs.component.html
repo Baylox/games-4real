@@ -17,7 +17,7 @@
   <h1>Les joueurs</h1>
   <p class="chapeau">
     Inscris-les dans l’ordre où vous êtes assis&nbsp;: le téléphone passera de main en main dans cet
-    ordre.
+    ordre. Quelqu’un s’absente&nbsp;? Mets-le en pause&nbsp;: il garde sa place et ses points.
   </p>
 </header>
 
@@ -141,28 +141,53 @@
             </div>
           </form>
         } @else {
-          <button
-            type="button"
-            class="rangee joueurs__rangee"
-            [attr.aria-label]="'Modifier ' + prenom"
-            (click)="editer(index)"
-          >
-            <app-papillote taille="mini" [teinte]="teinteDuJoueur(index)" />
-            <span class="rangee__prenom">{{ prenom }}</span>
-            <svg
-              class="joueurs__crayon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          @let pause = estEnPause(prenom);
+          <div class="rangee joueurs__entree">
+            <button
+              type="button"
+              class="joueurs__rangee"
+              [attr.aria-label]="'Modifier ' + prenom + (pause ? ', en pause' : '')"
+              (click)="editer(index)"
             >
-              <path d="M4 20h4L19 9l-4-4L4 16v4z" />
-              <path d="M13.5 6.5l4 4" />
-            </svg>
-          </button>
+              <app-papillote
+                taille="mini"
+                [teinte]="teinteDuJoueur(index)"
+                [class.joueurs__papillote--en-pause]="pause"
+              />
+              <span class="rangee__prenom">
+                <span data-testid="prenom" [class.joueurs__prenom--en-pause]="pause">{{
+                  prenom
+                }}</span>
+                @if (pause) {
+                  <span class="rangee__detail joueurs__mention" data-testid="mention-pause"
+                    >en pause</span
+                  >
+                }
+              </span>
+              <svg
+                class="joueurs__crayon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+                <path d="M13.5 6.5l4 4" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="bouton bouton--discret joueurs__pause"
+              data-testid="bouton-pause"
+              (click)="basculerPause(index)"
+            >
+              {{ pause ? 'Reprendre' : 'Mettre en pause'
+              }}<span class="visuellement-cache">&nbsp;: {{ prenom }}</span>
+            </button>
+          </div>
         }
       </li>
     }
