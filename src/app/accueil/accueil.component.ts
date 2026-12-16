@@ -9,6 +9,7 @@ import { desPointsSontMarques } from '../core/scores/scores';
 import { ScoresService } from '../core/scores/scores.service';
 import { StockageService } from '../core/stockage/stockage.service';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
+import { InstallationComponent } from './installation/installation.component';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { deJeu } from '../shared/ui/format';
@@ -26,6 +27,7 @@ const estPresent = (valeur: unknown): valeur is object =>
   imports: [
     ClassementComponent,
     ConfirmationComponent,
+    InstallationComponent,
     PapilloteComponent,
     PartageClassementComponent,
     RouterLink,
