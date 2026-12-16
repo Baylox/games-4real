@@ -612,7 +612,7 @@ describe('ConfigurationComponent', () => {
   });
 
   describe('volet des mots', () => {
-    it('range les catégories en deux familles, celles pour tout le monde d’abord', async () => {
+    it('range les catégories en trois familles, celles pour tout le monde d’abord', async () => {
       const { racine } = await monter();
 
       const familles = Array.from(volet(racine, 'mots').querySelectorAll('fieldset')).map(
@@ -623,8 +623,17 @@ describe('ConfigurationComponent', () => {
       );
       expect(familles).toEqual([
         ['Pour tout le monde', 8],
+        ['Pour les petits', 1],
         ['Pour les fans', 3],
       ]);
+    });
+
+    it('range les mots pour les petits dans leur propre famille, cochés comme les autres', async () => {
+      const { racine } = await monter();
+
+      const famille = champ(racine, 'Pour les petits').closest('fieldset');
+      expect(texte(famille?.querySelector('legend') ?? racine)).toBe('Pour les petits');
+      expect(champ(racine, 'Pour les petits').checked).toBe(true);
     });
 
     it('range Star Wars avec les univers pour les fans', async () => {
@@ -639,7 +648,7 @@ describe('ConfigurationComponent', () => {
 
       await basculer(montage, 'Star Wars');
 
-      expect(texte(resume(montage.racine, 'mots'))).toBe('10 catégories sur 11');
+      expect(texte(resume(montage.racine, 'mots'))).toBe('11 catégories sur 12');
     });
 
     it('nomme la catégorie quand il n’en reste qu’une', async () => {

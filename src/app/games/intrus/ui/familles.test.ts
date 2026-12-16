@@ -31,6 +31,20 @@ describe('familles de catégories de L’intrus', () => {
     ]);
   });
 
+  it('range les mots pour les petits dans une famille à part, avant celle pour les fans', () => {
+    const familles = rangerParFamilles([
+      categorie('star-wars'),
+      categorie('pour-les-petits'),
+      categorie('a-table'),
+    ]);
+
+    assert.deepEqual(familles, [
+      { titre: 'Pour tout le monde', categories: [categorie('a-table')] },
+      { titre: 'Pour les petits', categories: [categorie('pour-les-petits')] },
+      { titre: 'Pour les fans', categories: [categorie('star-wars')] },
+    ]);
+  });
+
   it('range une catégorie inconnue avec celles pour tout le monde', () => {
     assert.deepEqual(rangerParFamilles([categorie('nouvelle-categorie')]), [
       { titre: 'Pour tout le monde', categories: [categorie('nouvelle-categorie')] },
@@ -53,6 +67,7 @@ describe('familles de catégories de L’intrus', () => {
       familles.map((famille) => [famille.titre, famille.categories.length]),
       [
         ['Pour tout le monde', 8],
+        ['Pour les petits', 1],
         ['Pour les fans', 3],
       ],
     );
