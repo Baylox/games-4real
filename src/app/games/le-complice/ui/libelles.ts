@@ -178,14 +178,24 @@ export function titreRevelation(prenom: string): string {
   return `${prenom} était complice`;
 }
 
-export function texteRevelation(voix: number, autres: number, demasque: boolean): string {
-  const debut = demasque ? 'Démasqué' : 'Passé inaperçu';
+/**
+ * Sous le titre de la révélation. Le jeu ne connaît pas le genre des joueurs : la phrase nomme
+ * le complice au lieu d'accorder « démasqué » ou « désigné ».
+ */
+export function texteRevelation(
+  prenom: string,
+  voix: number,
+  autres: number,
+  demasque: boolean,
+): string {
   if (voix === 0) {
-    return `${debut} : aucun des ${autres} autres ne l’a désigné.`;
+    return `Raté\u00a0: personne n’a désigné ${prenom}.`;
   }
-  const joueurs = voix >= 2 ? 'joueurs' : 'joueur';
-  const verbe = voix >= 2 ? 'l’ont désigné' : 'l’a désigné';
-  return `${debut} : ${voix} ${joueurs} sur ${autres} ${verbe}.`;
+  const joueurs =
+    voix >= 2 ? `${voix} joueurs sur ${autres} ont` : `${voix} joueur sur ${autres} a`;
+  return demasque
+    ? `Bien vu\u00a0: ${joueurs} désigné ${prenom}.`
+    : `Raté\u00a0: seulement ${joueurs} désigné ${prenom}.`;
 }
 
 /** Sous le prénom, à la révélation : d'où viennent ses points. */
@@ -198,7 +208,7 @@ export function detailDesPoints(detail: DetailDesPoints, suspect: string, total:
     return `${morceaux.join(', ')} : +${POINTS_POUR_LE_COMPLICE_DESIGNE}`;
   }
   if (detail.compliceInapercu) {
-    return `${[...morceaux, 'complice inaperçu'].join(', ')} : +${POINTS_DU_COMPLICE_INAPERCU}`;
+    return `${[...morceaux, 'bonus de complice'].join(', ')}\u00a0: +${POINTS_DU_COMPLICE_INAPERCU}`;
   }
   return morceaux.join(', ');
 }
