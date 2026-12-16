@@ -1,0 +1,28 @@
+<header class="ecran__entete">
+  <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
+  <h1 class="meche__tour" aria-live="polite">
+    <app-papillote taille="mini" [teinte]="teinte()" />
+    <span data-testid="joueur-en-cours">{{ tour() }}</span>
+  </h1>
+</header>
+
+<figure class="meche__papier">
+  <figcaption class="meche__legende">Le thème</figcaption>
+  <p class="meche__theme" data-testid="theme">{{ theme() }}</p>
+</figure>
+
+<div class="meche__scene">
+  <app-bombe [allumee]="true" />
+</div>
+
+<div class="zone-pouce">
+  <p class="zone-pouce__aide" data-testid="joueur-suivant">{{ annonce() }}</p>
+  <button
+    type="button"
+    class="bouton bouton--principal bouton-geant"
+    data-testid="bouton-passe"
+    (click)="passe.emit()"
+  >
+    Passé&nbsp;!
+  </button>
+</div>

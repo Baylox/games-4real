@@ -18,10 +18,10 @@ function enumerer(nombres: readonly number[]): string {
 export function reglesDuJeu(): readonly string[] {
   const secondes = `entre ${DUREE_MINIMALE_MECHE / 1000} et ${DUREE_MAXIMALE_MECHE / 1000} secondes`;
   return [
-    'Le téléphone affiche un thème, par exemple « Un animal de la ferme ». Celui qui le tient dit à voix haute un mot qui convient, touche « Passé ! » et donne le téléphone à son voisin.',
+    'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
-    `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours : rien à l’écran ne dit quand elle va sauter.`,
-    `Quand la bombe explose, celui qui tient le téléphone perd la manche : tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
+    `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
+    `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
     'Le perdant commence la manche suivante.',
     `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
     'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
@@ -30,6 +30,11 @@ export function reglesDuJeu(): readonly string[] {
 
 export function libelleNombreDeManches(manches: number): string {
   return `${manches} ${manches >= 2 ? 'manches' : 'manche'}`;
+}
+
+/** Sous le choix du nombre de manches : ce que dure une manche. */
+export function aideManches(): string {
+  return `Une manche dure de ${DUREE_MINIMALE_MECHE / 1000} à ${DUREE_MAXIMALE_MECHE / 1000} secondes, le temps que la mèche brûle.`;
 }
 
 export function messageJoueursManquants(): string {
@@ -62,7 +67,7 @@ export function titrePassage(prenom: string): string {
 }
 
 export function consignePassage(prenom: string): string {
-  return `${prenom}, quand tout le monde est prêt, allume la mèche : le thème apparaît et c’est à toi de jouer.`;
+  return `${prenom}, quand tout le monde est prêt, allume la mèche\u00a0: le thème apparaît et c’est à toi de jouer.`;
 }
 
 export function libelleManche(manche: number, manches: number): string {
@@ -70,7 +75,7 @@ export function libelleManche(manche: number, manches: number): string {
 }
 
 export function tourDe(prenom: string): string {
-  return `À toi, ${prenom} !`;
+  return `À toi, ${prenom}\u00a0!`;
 }
 
 export function annonceSuivant(prenom: string): string {
@@ -78,7 +83,7 @@ export function annonceSuivant(prenom: string): string {
 }
 
 export function titreExplosion(): string {
-  return 'Boum !';
+  return 'Boum\u00a0!';
 }
 
 export function texteExplosion(prenom: string): string {
@@ -103,6 +108,10 @@ export function titreFin(gagnants: readonly string[], nombreJoueurs: number): st
     return 'Égalité parfaite';
   }
   return `${listerPrenoms(gagnants)} ${gagnants.length >= 2 ? 'gagnent' : 'gagne'} la partie`;
+}
+
+export function bilanFin(manches: number): string {
+  return `${libelleNombreDeManches(manches)} jouées, autant d’explosions.`;
 }
 
 export function libelleExplosions(nombre: number): string {

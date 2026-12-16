@@ -1,0 +1,89 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-4);
+}
+
+.manche {
+  @include commun.manche;
+}
+
+.bouton-geant {
+  @include commun.bouton-geant;
+}
+
+.meche__tour {
+  @include commun.mots-entiers;
+
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+// Le thème, sur un petit papier : ce que toute la table doit pouvoir lire d'un coup d'œil.
+.meche__papier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-height: 9rem;
+  margin: 0;
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: 0.3rem;
+  background:
+    radial-gradient(140% 90% at 50% 0%, rgb(255 255 255 / 65%), transparent 70%),
+    var(--couleur-papier);
+  box-shadow:
+    inset 0 0 0 0.45rem var(--couleur-papier),
+    inset 0 0 0 0.52rem rgb(27 27 47 / 30%),
+    var(--ombre);
+  color: var(--couleur-encre);
+  text-align: center;
+  transform: rotate(-1deg);
+}
+
+.meche__legende {
+  color: var(--encre-douce);
+  font-size: var(--taille-detail);
+  font-weight: 600;
+}
+
+.meche__theme {
+  @include commun.mots-entiers;
+
+  font-family: var(--police-titre);
+  font-size: calc(1.667rem * var(--echelle-titre));
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.meche__scene {
+  @include commun.scene;
+
+  --taille-bombe: min(26vw, 6rem);
+
+  min-height: 6rem;
+  padding-block: var(--espace-3);
+}
+
+.zone-pouce__aide {
+  @include commun.mots-entiers;
+}
+
+// En grand texte, le thème prend la place : la bombe se fait petite pour que tout tienne à l'écran.
+:host-context(:root[data-grand-texte]) {
+  gap: var(--espace-3);
+
+  .meche__papier {
+    min-height: 0;
+    padding-block: var(--espace-4);
+  }
+
+  .meche__scene {
+    --taille-bombe: 2.75rem;
+
+    min-height: 3.5rem;
+    padding-block: var(--espace-2);
+  }
+}

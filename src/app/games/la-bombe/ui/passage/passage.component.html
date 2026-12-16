@@ -1,0 +1,15 @@
+<header class="ecran__entete">
+  <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
+  <h1 data-testid="titre-passage">{{ titre() }}</h1>
+  <p class="chapeau">{{ consigne() }}</p>
+</header>
+
+<div class="passage__scene">
+  <app-bombe />
+</div>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal bouton-geant" (click)="allumer.emit()">
+    Allumer la mèche
+  </button>
+</div>

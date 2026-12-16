@@ -1,0 +1,118 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-4);
+}
+
+.manche {
+  @include commun.manche;
+}
+
+// Un grand aplat rouge qui se voit depuis l'autre bout de la table.
+.explosion__carte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 15rem;
+  padding: var(--espace-5) var(--espace-4);
+  overflow: hidden;
+  border-radius: var(--rayon-grand);
+  background: var(--danger);
+  color: var(--texte-sur-danger);
+  text-align: center;
+  animation: explosion-souffle 520ms var(--courbe-papillote) both;
+}
+
+.explosion__eclat,
+.explosion__entete {
+  grid-area: 1 / 1;
+}
+
+.explosion__eclat {
+  width: min(120%, 26rem);
+  max-width: none;
+  height: auto;
+  fill: rgb(255 255 255 / 16%);
+  animation: explosion-eclat 700ms ease-out both;
+}
+
+.explosion__entete {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.explosion__titre {
+  // Déjà immense : il ne grossit pas en grand texte, pour tenir sur un téléphone étroit.
+  font-size: clamp(3rem, 18vw, 5rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.explosion__texte {
+  @include commun.mots-entiers;
+
+  font-family: var(--police-titre);
+  font-size: calc(1.333rem * var(--echelle-titre));
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.explosion__suite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.explosion__points {
+  @include commun.mots-entiers;
+
+  font-weight: 650;
+}
+
+@keyframes explosion-souffle {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scale(1.06) rotate(-1.5deg);
+    opacity: 1;
+  }
+
+  75% {
+    transform: scale(0.98) rotate(1deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes explosion-eclat {
+  from {
+    transform: scale(0.2) rotate(-40deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+// Mouvement réduit : l'écran apparaît d'un coup, sans souffle ni rotation.
+@media (prefers-reduced-motion: reduce) {
+  .explosion__carte,
+  .explosion__eclat {
+    animation: none;
+  }
+}
+
+// En grand texte, la carte se resserre pour laisser voir la suite sans faire défiler.
+:host-context(:root[data-grand-texte]) .explosion__carte {
+  min-height: 11rem;
+  padding-block: var(--espace-4);
+}
