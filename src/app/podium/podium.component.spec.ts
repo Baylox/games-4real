@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../app.routes';
 import { ALEA } from '../core/alea.token';
 import { CLE_HISTORIQUE, type PartieJouee } from '../core/historique/historique';
+import { HORLOGE } from '../core/horloge.token';
 import { CLE_JOUEURS } from '../core/joueurs/joueurs';
+import { CLE_PALMARES } from '../core/palmares/palmares';
 import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import donnees from './data/gages.json';
@@ -33,6 +35,8 @@ const BRUNO_GAGNE: PartieJouee = {
   ],
 };
 
+const FIN_DE_SOIREE = new Date(2026, 11, 24, 23, 30).getTime();
+
 const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 describe('PodiumComponent', () => {
@@ -56,6 +60,7 @@ describe('PodiumComponent', () => {
         { provide: StockageService, useValue: stockage },
         // Le hasard choisit toujours le premier gage qui n'est pas encore sorti.
         { provide: ALEA, useValue: () => 0 },
+        { provide: HORLOGE, useValue: () => FIN_DE_SOIREE },
       ],
     });
     banc = await RouterTestingHarness.create('/podium');
@@ -264,6 +269,64 @@ describe('PodiumComponent', () => {
       'David',
       'Emma',
     ]);
+  });
+
+  describe('le palmarès', () => {
+    const palmares = (): unknown => stockage.lire<unknown>(CLE_PALMARES, null, estQuelconque);
+
+    async function commencerUneNouvelleSoiree(): Promise<void> {
+      bouton('Nouvelle soirée').click();
+      await banc.fixture.whenStable();
+      bouton('Nouvelle soirée', confirmation()).click();
+      await banc.fixture.whenStable();
+    }
+
+    it('la confirmation annonce que la soirée rejoint le palmarès', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS);
+
+      bouton('Nouvelle soirée').click();
+      await banc.fixture.whenStable();
+
+      expect(texte(confirmation())).toContain('Le classement rejoint le palmarès.');
+    });
+
+    it('« Nouvelle soirée » confirmée archive la soirée avant de l’effacer', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS, [
+        BRUNO_GAGNE,
+        { ...BRUNO_GAGNE, jeu: 'de-1-a-10' },
+        BRUNO_GAGNE,
+      ]);
+
+      await commencerUneNouvelleSoiree();
+
+      expect(palmares()).toEqual([
+        {
+          date: FIN_DE_SOIREE,
+          classement: [
+            { rang: 1, prenom: 'Bruno', points: 12 },
+            { rang: 2, prenom: 'David', points: 7 },
+            { rang: 3, prenom: 'Alice', points: 4 },
+            { rang: 4, prenom: 'Chloé', points: 2 },
+            { rang: 5, prenom: 'Emma', points: 1 },
+          ],
+          parties: [
+            { jeu: 'intrus', nombre: 2 },
+            { jeu: 'de-1-a-10', nombre: 1 },
+          ],
+        },
+      ]);
+    });
+
+    it('« Nouvelle soirée » annulée n’archive rien', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS);
+
+      bouton('Nouvelle soirée').click();
+      await banc.fixture.whenStable();
+      bouton('Annuler', confirmation()).click();
+      await banc.fixture.whenStable();
+
+      expect(palmares()).toBeNull();
+    });
   });
 
   describe('le gage du dernier', () => {

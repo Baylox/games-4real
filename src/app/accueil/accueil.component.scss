@@ -87,6 +87,11 @@
   align-self: flex-start;
 }
 
+// Le palmarès ne s'affiche qu'une fois une soirée archivée : un lien parmi les autres.
+.accueil__palmares {
+  align-self: flex-start;
+}
+
 .accueil__bientot {
   display: flex;
   flex-direction: column;
