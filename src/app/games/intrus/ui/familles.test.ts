@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DONNEES_INTRUS } from '../session/donnees';
+import { ID_CATEGORIE_FAMILLE, donneesAvecFamille } from '../session/mots-famille';
 import { rangerParFamilles } from './familles';
 
 const categorie = (id: string) => ({ id });
@@ -56,6 +57,39 @@ describe('familles de catégories de L’intrus', () => {
       { titre: 'Pour les fans', categories: [categorie('star-wars')] },
     ]);
     assert.deepEqual(rangerParFamilles([]), []);
+  });
+
+  it('range les mots de la famille dans leur propre famille, placée en premier', () => {
+    const familles = rangerParFamilles([
+      categorie('noel-et-fetes'),
+      categorie('star-wars'),
+      categorie('pour-les-petits'),
+      categorie(ID_CATEGORIE_FAMILLE),
+    ]);
+
+    assert.deepEqual(familles, [
+      { titre: 'Mots de la famille', categories: [categorie(ID_CATEGORIE_FAMILLE)] },
+      { titre: 'Pour tout le monde', categories: [categorie('noel-et-fetes')] },
+      { titre: 'Pour les petits', categories: [categorie('pour-les-petits')] },
+      { titre: 'Pour les fans', categories: [categorie('star-wars')] },
+    ]);
+  });
+
+  it('range les données du jeu fusionnées avec les mots de la famille', () => {
+    const donnees = donneesAvecFamille(DONNEES_INTRUS, [['Mamie Jeanne', 'Tata Odile']]);
+
+    assert.deepEqual(
+      rangerParFamilles(donnees.categories).map((famille) => [
+        famille.titre,
+        famille.categories.length,
+      ]),
+      [
+        ['Mots de la famille', 1],
+        ['Pour tout le monde', 8],
+        ['Pour les petits', 1],
+        ['Pour les fans', 3],
+      ],
+    );
   });
 
   it('range chaque catégorie du jeu dans une seule famille', () => {
