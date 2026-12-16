@@ -287,7 +287,9 @@ test('à 360 px en grand texte, le gage des derniers ex æquo porte leurs longs 
   await attendreAucunDebordement(page);
   await tirage.click();
 
-  await expect(page.getByTestId('titre-gage')).toHaveText('Le gage d’Emmanuelle et Maximilien');
+  await expect(page.getByTestId('titre-gage')).toHaveText(
+    'Le gage d’Emmanuelle et Maximilien, chacun son tour',
+  );
   await attendreUneCarteLisible(page, 'premier gage');
   await attendreAucunDebordement(page);
 });
