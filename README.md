@@ -63,7 +63,8 @@ src/app/
     scores/             cumul et classement : règles pures + ScoresService
     historique/         parties terminées et titres de la soirée : règles pures + HistoriqueService
     preferences/        réglages mémorisés (affichage du mot, vibrations, confort de lecture) : règles pures + services
-    veille/             empêche la mise en veille pendant une partie
+    veille/             l'écran reste allumé sur toute route `/<jeu>/partie` : règle pure, branchée une
+                        seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
   shared/ui/            composants de présentation : papillote, modale, classement et son partage,
