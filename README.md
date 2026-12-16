@@ -13,6 +13,12 @@ convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un t
 60 secondes : celui qui tient le téléphone quand la bombe explose perd la manche, tous les autres
 marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
 
+Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
+choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
+les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le vote) : 1 point par
+bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
+moitié des autres l’ont désigné.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -95,6 +101,11 @@ src/app/
       data/             thèmes (themes.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionBombeStore
+    le-complice/
+      domaine/          tirage du complice et des questions, points, anti double toucher : TypeScript pur
+      data/             questions à trois choix (questions.json)
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionCompliceStore
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -117,6 +128,14 @@ bombe a explosé dans les mains du joueur en cours. Cette heure ne quitte jamais
 vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps, et l'étincelle de
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
+
+La session du Complice passe par les états `roles` (chacun lit son rôle avec le bouton sous la
+papillote), `quiz` (le téléphone passe de main en main, puis le joueur répond seul aux cinq
+questions), `scores`, `vote`, `revelation` et `fin`. La vue donnée aux écrans (`ui/vue-partie.ts`)
+ne contient, avant la révélation, que ce que peut voir celui qui tient le téléphone : son rôle, ses
+questions, et la bonne réponse s'il est le complice ; jamais le rôle, les réponses ou le vote d'un
+autre. Un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré : les
+réponses se succèdent au même endroit, un double toucher ne répond pas à la question suivante.
 
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
@@ -157,7 +176,13 @@ et sans navigateur :
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil
   (`e2e/accueil.spec.ts`). « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
-  texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Dans L'intrus et
+  texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Le complice (`e2e/le-complice.spec.ts`) : une partie complète de
+  3 manches à 4 joueurs, où le complice est démasqué puis passe inaperçu, en lisant les rôles et en
+  retrouvant les bonnes réponses dans `questions.json` ; la reprise à la même question après un
+  rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
+  affichages, chaque écran ouvert en haut de page, sans mot coupé ni débordement, le bouton de
+  lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
+  en grandes cibles espacées. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
@@ -206,6 +231,22 @@ retient les familles décochées : une famille ajoutée plus tard arrive cochée
 des familles cochées sont tirés, et un thème n'est pas rejoué tant qu'il en reste de nouveaux dans
 la sélection : les thèmes déjà joués sont gardés sur l'appareil. Une partie enregistrée avant les
 familles se reprend avec tous les thèmes.
+
+## Ajouter ou modifier des questions du Complice
+
+Les questions sont dans `src/app/games/le-complice/data/questions.json`, en une seule liste :
+
+```json
+{ "question": "Combien de pattes a une araignée ?", "choix": ["6", "8", "10"], "reponse": "8" }
+```
+
+Une question convient à tous les âges et porte sur un fait indiscutable et intemporel : pas
+d'actualité, de chiffre approximatif, de record qui change, ni de « le plus » discutable. Dans le
+doute, on l'écarte. Le test `questions.test.ts` vérifie le fichier (au moins 150 questions, trois
+choix différents dont la bonne réponse, aucun doublon, 90 caractères au plus par question et 28 par
+choix, aucun mot de plus de 14 lettres, typographie française avec une espace insécable avant « ? ») : lancez `npm run test:domaine` après
+chaque modification. Une question n'est pas reposée tant qu'il en reste de nouvelles, et l'ordre des
+choix est tiré à chaque manche.
 
 ## Ajouter ou modifier des mots
 
