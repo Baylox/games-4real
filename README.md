@@ -240,10 +240,33 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    (import paresseux), la clé de stockage de sa session et `partieAReprendre`, qui dit si la
    session lue est une partie arrêtée en chemin : l'accueil l'affiche et propose
    « Reprendre la partie » tout seul, sauf pour une partie terminée.
+   Y déclarer aussi `configurationRetenue(stockage, prenoms)` (module pur
+   `session/reglages.ts`, à tester) : elle monte la configuration d'une nouvelle partie à partir
+   des réglages retenus et des joueurs présents, ou rend `null` si ces joueurs ne permettent pas le
+   jeu. Ajouter dans les routes du jeu la route `rejouer`, gardée par
+   `rejouerGuard('<id>', <Store>, configurationRetenue)` (`src/app/games/rejouer.guard.ts`), et
+   faire enregistrer par le `demarrer` du store les réglages (`enregistrerReglages`, sans les
+   joueurs) et le dernier jeu lancé (`enregistrerDernierJeu`, `core/dernier-jeu/`).
 4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
    à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
    joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)
    en sont tirés.
+
+## Réglages retenus et « Rejouer »
+
+À chaque lancement de partie, le téléphone retient la configuration choisie, sans les joueurs, sous
+une clé par jeu (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`,
+`la-guirlande:reglages`), ainsi que le dernier jeu lancé (`dernier-jeu`). L'écran de configuration
+reprend ces réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
+ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
+valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
+n'en reste aucune, ce sont les mots du jeu.
+
+En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
+lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche
+pas quand une partie est en cours (« Reprendre la partie » passe avant), ni quand les joueurs
+présents ne permettent pas ce jeu ; si la route est ouverte quand même, elle mène à la
+configuration du jeu.
 
 ## Ajouter ou modifier des thèmes de La bombe
 
