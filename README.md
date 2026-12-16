@@ -62,10 +62,11 @@ src/app/
     joueurs/            liste des prénoms, joueurs en pause : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
     historique/         parties terminées et titres de la soirée : règles pures + HistoriqueService
-    preferences/        réglages mémorisés (affichage du mot, vibrations, confort de lecture) : règles pures + services
+    preferences/        réglages mémorisés (affichage du mot, sons, vibrations, confort de lecture) : règles pures + services
     veille/             l'écran reste allumé sur toute route `/<jeu>/partie` : règle pure, branchée une
                         seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
+    son/                sons décrits note par note (pur) et joués par Web Audio, sans fichier audio
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
   shared/ui/            composants de présentation : papillote, modale, classement et son partage,
                         titres de la soirée, tablée
@@ -108,6 +109,12 @@ vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
+Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
+(forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
+n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
+premier geste du joueur, et sans Web Audio la partie se joue en silence. Le tic-tac de La bombe bat
+à période fixe (`PERIODE_DU_TIC_TAC_EN_MS`), sans rien connaître de l'heure de l'explosion.
+
 ## Démarche de test
 
 Les tests sont écrits avant le code. Ce qui peut être du TypeScript pur l'est, pour être testé vite
@@ -133,7 +140,8 @@ et sans navigateur :
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
   complète de 3 manches à 3 joueurs jusqu'au classement, la reprise après rechargement (et
   l'explosion si l'heure est passée), un écran de mèche qui ne change pas d'un caractère tant que
-  la bombe n'a pas explosé, et tous les écrans à 360 px avec de longs prénoms et les plus longs
+  la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
+  le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau

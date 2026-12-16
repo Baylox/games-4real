@@ -6,7 +6,9 @@ import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
+import { CLE_SONS, lireSons } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, lireVibrations } from '../../../../core/preferences/vibrations';
+import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
@@ -17,6 +19,7 @@ import {
   descriptionContrainteDuTour,
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
+  descriptionSons,
 } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
@@ -39,6 +42,10 @@ interface Appareil {
   readonly vibrations?: boolean;
   /** Faux pour un appareil qui ne sait pas vibrer (iPhone notamment). */
   readonly saitVibrer?: boolean;
+  /** Réglage « Sons » déjà mémorisé ; rien d'enregistré si absent. */
+  readonly sons?: boolean;
+  /** Faux pour un appareil sans Web Audio. */
+  readonly saitSonner?: boolean;
   /** Ce que l'appareil garde sous la clé des mots de la famille ; rien si absent. */
   readonly motsFamille?: unknown;
   /** Partie déjà enregistrée sur l'appareil ; aucune si absente. */
@@ -49,7 +56,7 @@ async function monter(
   prenoms: readonly string[] = HUIT_JOUEURS,
   mode: ModeAffichageMot = 'maintenir',
   enPause: readonly string[] = [],
-  { vibrations, saitVibrer = true, motsFamille, session }: Appareil = {},
+  { vibrations, saitVibrer = true, sons, saitSonner = true, motsFamille, session }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
@@ -64,6 +71,13 @@ async function monter(
   if (session !== undefined) {
     stockage.ecrire(CLE_SESSION_INTRUS, session);
   }
+  if (sons !== undefined) {
+    stockage.ecrire(CLE_SONS, sons);
+  }
+  const doublureSon: Pick<SonService, 'disponible' | 'jouer'> = {
+    disponible: saitSonner,
+    jouer: () => undefined,
+  };
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: saitVibrer,
     vibrer: () => undefined,
@@ -73,6 +87,7 @@ async function monter(
       provideRouter([{ path: 'intrus/partie', children: [] }]),
       { provide: StockageService, useValue: stockage },
       { provide: VibrationService, useValue: doublureVibration },
+      { provide: SonService, useValue: doublureSon },
       SessionIntrusStore,
     ],
   });
@@ -856,6 +871,65 @@ describe('ConfigurationComponent', () => {
       await basculer(montage, 'Toucher pour afficher, toucher pour cacher');
 
       expect(texte(resume(montage.racine, 'affichage'))).toBe('Toucher pour afficher');
+    });
+  });
+
+  describe('réglage des sons', () => {
+    const OPTION = 'Sons';
+
+    function ouvrirLeVolet(racine: HTMLElement): void {
+      volet(racine, 'affichage').open = true;
+    }
+
+    it('est proposé à côté du réglage « Vibrations », coché par défaut et expliqué', async () => {
+      const { racine } = await monter();
+      ouvrirLeVolet(racine);
+
+      expect(volet(racine, 'affichage').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).closest('fieldset')).toBe(
+        champ(racine, 'Vibrations').closest('fieldset'),
+      );
+      expect(champ(racine, OPTION).type).toBe('checkbox');
+      expect(champ(racine, OPTION).checked).toBe(true);
+      expect(rangee(racine, OPTION)).toContain(
+        texte({ textContent: descriptionSons() } as Element),
+      );
+    });
+
+    it('reprend le réglage mémorisé', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { sons: false });
+      ouvrirLeVolet(racine);
+
+      expect(champ(racine, OPTION).checked).toBe(false);
+    });
+
+    it('mémorise le réglage dès qu’on le change, sans toucher aux vibrations', async () => {
+      const montage = await monter();
+      ouvrirLeVolet(montage.racine);
+
+      await basculer(montage, OPTION);
+      expect(champ(montage.racine, OPTION).checked).toBe(false);
+      expect(lireSons(montage.stockage)).toBe(false);
+      expect(lireVibrations(montage.stockage)).toBe(true);
+
+      await basculer(montage, OPTION);
+      expect(champ(montage.racine, OPTION).checked).toBe(true);
+      expect(lireSons(montage.stockage)).toBe(true);
+    });
+
+    it('n’est pas proposé sur un appareil sans Web Audio', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { saitSonner: false });
+      ouvrirLeVolet(racine);
+
+      expect(() => champ(racine, OPTION)).toThrow();
+      expect(() => champ(racine, 'Vibrations')).not.toThrow();
+    });
+
+    it('reste proposé sur un appareil qui ne sait pas vibrer', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { saitVibrer: false });
+      ouvrirLeVolet(racine);
+
+      expect(champ(racine, OPTION).checked).toBe(true);
     });
   });
 

@@ -3,7 +3,9 @@ import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
+import { CLE_SONS, lireSons } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, lireVibrations } from '../../../../core/preferences/vibrations';
+import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
@@ -12,7 +14,7 @@ import { THEMES_BOMBE } from '../../session/donnees';
 import { demarrerSession } from '../../session/session';
 import type { SessionBombe } from '../../session/types';
 import { estSessionBombe } from '../../session/validation';
-import { reglesDuJeu } from '../libelles';
+import { descriptionSons, reglesDuJeu } from '../libelles';
 import { SessionBombeStore } from '../session-bombe.store';
 import { ConfigurationBombeComponent } from './configuration-bombe.component';
 
@@ -31,13 +33,17 @@ interface Appareil {
   readonly vibrations?: boolean;
   /** Faux pour un appareil qui ne sait pas vibrer (iPhone notamment). */
   readonly saitVibrer?: boolean;
+  /** Réglage « Sons » déjà mémorisé ; rien d'enregistré si absent. */
+  readonly sons?: boolean;
+  /** Faux pour un appareil sans Web Audio. */
+  readonly saitSonner?: boolean;
   /** Partie déjà enregistrée sur l'appareil. */
   readonly session?: SessionBombe;
 }
 
 async function monter(
   prenoms: readonly string[] = QUATRE_JOUEURS,
-  { enPause = [], vibrations, saitVibrer = true, session }: Appareil = {},
+  { enPause = [], vibrations, saitVibrer = true, sons, saitSonner = true, session }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
@@ -48,6 +54,13 @@ async function monter(
   if (session !== undefined) {
     stockage.ecrire(CLE_SESSION_BOMBE, session);
   }
+  if (sons !== undefined) {
+    stockage.ecrire(CLE_SONS, sons);
+  }
+  const doublureSon: Pick<SonService, 'disponible' | 'jouer'> = {
+    disponible: saitSonner,
+    jouer: () => undefined,
+  };
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: saitVibrer,
     vibrer: () => undefined,
@@ -58,6 +71,7 @@ async function monter(
       { provide: StockageService, useValue: stockage },
       { provide: HORLOGE, useValue: () => MAINTENANT },
       { provide: VibrationService, useValue: doublureVibration },
+      { provide: SonService, useValue: doublureSon },
       SessionBombeStore,
     ],
   });
@@ -260,6 +274,85 @@ describe('ConfigurationBombeComponent', () => {
       const { racine } = await monter();
 
       expect(absent(racine, 'partie-en-cours')).toBe(true);
+    });
+  });
+
+  describe('sons', () => {
+    const caseSons = (racine: HTMLElement): HTMLInputElement => {
+      const trouvee = element(racine, 'reglage-sons').querySelector('input');
+      if (trouvee === null) {
+        throw new Error('Case « Sons » introuvable');
+      }
+      return trouvee;
+    };
+
+    it('propose le réglage « Sons », activé par défaut, et dit ce qu’on entend', async () => {
+      const { racine } = await monter();
+      const reglage = element(racine, 'reglage-sons');
+
+      expect(caseSons(racine).checked).toBe(true);
+      expect(reglage.textContent).toContain('Sons');
+      expect(propre(reglage.textContent)).toContain(propre(descriptionSons()));
+    });
+
+    it('place le réglage « Sons » à côté du réglage « Vibrations »', async () => {
+      const { racine } = await monter();
+
+      expect(element(racine, 'reglage-sons').parentElement).toBe(
+        element(racine, 'reglage-vibrations').parentElement,
+      );
+    });
+
+    it('mémorise le réglage quand on le coupe, puis quand on le remet', async () => {
+      const montage = await monter();
+
+      for (const actifs of [false, true]) {
+        const case_ = caseSons(montage.racine);
+        case_.checked = actifs;
+        case_.dispatchEvent(new Event('change', { bubbles: true }));
+        await montage.fixture.whenStable();
+
+        expect(lireSons(montage.stockage)).toBe(actifs);
+        expect(caseSons(montage.racine).checked).toBe(actifs);
+      }
+    });
+
+    it('relit le réglage mémorisé', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { sons: false });
+
+      expect(caseSons(racine).checked).toBe(false);
+    });
+
+    it('ne touche pas au réglage « Vibrations » quand on coupe les sons', async () => {
+      const montage = await monter();
+      const case_ = caseSons(montage.racine);
+
+      case_.checked = false;
+      case_.dispatchEvent(new Event('change', { bubbles: true }));
+      await montage.fixture.whenStable();
+
+      expect(lireVibrations(montage.stockage)).toBe(true);
+    });
+
+    it('ne propose pas le réglage sur un appareil sans Web Audio', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { saitSonner: false });
+
+      expect(absent(racine, 'reglage-sons')).toBe(true);
+      expect(absent(racine, 'reglage-vibrations')).toBe(false);
+    });
+
+    it('propose encore les sons sur un appareil qui ne sait pas vibrer', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { saitVibrer: false });
+
+      expect(absent(racine, 'reglage-vibrations')).toBe(true);
+      expect(caseSons(racine).checked).toBe(true);
+    });
+
+    it('ne montre pas la section « Le téléphone » quand l’appareil ne sait ni sonner ni vibrer', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { saitSonner: false, saitVibrer: false });
+
+      const titres = Array.from(racine.querySelectorAll('h2')).map((h2) => h2.textContent?.trim());
+      expect(titres).toEqual(['Les joueurs', 'Le nombre de manches']);
     });
   });
 

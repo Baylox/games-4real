@@ -380,6 +380,19 @@
             </span>
           </label>
         }
+        @if (sonsProposes) {
+          <label class="option">
+            <input
+              type="checkbox"
+              [checked]="sons()"
+              (change)="preferences.choisirSons(estCochee($event))"
+            />
+            <span class="option__texte">
+              <span>Sons</span>
+              <span class="option__aide">{{ descriptionSons }}</span>
+            </span>
+          </label>
+        }
         @if (vibrationsProposees) {
           <label class="option">
             <input

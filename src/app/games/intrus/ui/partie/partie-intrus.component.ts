@@ -1,9 +1,11 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration, type MomentDeVibration } from '../../../../core/preferences/vibrations';
 import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
@@ -39,6 +41,7 @@ export class PartieIntrusComponent {
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
   private readonly vibration = inject(VibrationService);
+  private readonly son = inject(SonService);
 
   protected readonly vueCourante = computed(() => {
     const session = this.store.session();
@@ -51,12 +54,33 @@ export class PartieIntrusComponent {
     })),
   );
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
+  private readonly partieFinie = computed(() => this.vueCourante()?.phase === 'fin');
   protected readonly abandonDemande = signal(false);
 
   constructor() {
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());
+
+    // La fanfare salue l'arrivée de l'écran de fin, la même quel que soit le camp qui gagne.
+    effect(() => {
+      if (this.partieFinie()) {
+        untracked(() => this.jouer('fanfare'));
+      }
+    });
+  }
+
+  /** Un rôle est révélé : le son et la vibration partent ensemble, chacun selon son réglage. */
+  protected reveler(): void {
+    this.jouer('elimination');
+    this.vibrer('revelation');
+  }
+
+  private jouer(moment: MomentDeSon): void {
+    const son = sonDuMoment(moment, this.preferences.sons());
+    if (son !== null) {
+      this.son.jouer(son);
+    }
   }
 
   protected vibrer(moment: MomentDeVibration): void {
