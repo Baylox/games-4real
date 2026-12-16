@@ -1,0 +1,61 @@
+import { Component, input, output } from '@angular/core';
+import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import type { Joueur } from '../../domaine/types';
+import type { MoitieAffichee } from '../vue-partie';
+
+/** « Fin de partie » : mat ou abandon, on désigne le vainqueur ; ou nulle. Les temps sont arrêtés. */
+@Component({
+  selector: 'app-declaration-pendule',
+  imports: [PapilloteComponent],
+  template: `
+    <header class="ecran__entete">
+      <h1>Fin de partie</h1>
+      <p class="chapeau">Les deux temps sont arrêtés. Comment la partie s’est-elle finie&nbsp;?</p>
+    </header>
+
+    <section class="section" aria-labelledby="question-vainqueur">
+      <h2 id="question-vainqueur" data-testid="question-vainqueur">
+        Mat ou abandon&nbsp;: qui gagne&nbsp;?
+      </h2>
+      @for (joueur of joueurs(); track joueur.id) {
+        <button
+          type="button"
+          class="bouton bouton--secondaire declaration__joueur"
+          (click)="gagnant.emit(joueur.id)"
+        >
+          <app-papillote taille="mini" [teinte]="joueur.teinte" />
+          <span class="declaration__prenom">{{ joueur.prenom }}</span>
+        </button>
+      }
+    </section>
+
+    <section class="section" aria-labelledby="titre-nulle">
+      <h2 id="titre-nulle">Ou bien</h2>
+      <button type="button" class="bouton bouton--secondaire" (click)="nulle.emit()">Nulle</button>
+    </section>
+
+    <div class="zone-pouce">
+      <button type="button" class="bouton bouton--discret" (click)="annuler.emit()">Annuler</button>
+    </div>
+  `,
+  styles: `
+    .declaration__joueur {
+      gap: var(--espace-3);
+    }
+
+    .declaration__prenom {
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: manual;
+    }
+  `,
+  host: { class: 'ecran' },
+})
+export class DeclarationComponent {
+  /** Les blancs, puis les noirs. */
+  readonly joueurs = input.required<readonly MoitieAffichee[]>();
+
+  readonly gagnant = output<Joueur>();
+  readonly nulle = output<void>();
+  readonly annuler = output<void>();
+}

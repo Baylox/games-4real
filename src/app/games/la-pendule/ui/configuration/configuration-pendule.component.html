@@ -1,0 +1,198 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Accueil
+</a>
+
+<header class="ecran__entete">
+  <h1>La pendule d’échecs</h1>
+  <p class="chapeau">
+    Le téléphone sert de pendule pour une vraie partie d’échecs, sur un vrai échiquier. Ton temps ne
+    s’écoule que pendant ton tour&nbsp;!
+  </p>
+  <details class="configuration__regles" data-testid="regles">
+    <summary>Les règles du jeu</summary>
+    <ol>
+      @for (regle of regles; track regle) {
+        <li data-testid="regle">{{ regle }}</li>
+      }
+    </ol>
+    <div class="configuration__exemple" data-testid="exemple">
+      <p><strong>Une partie, en exemple&nbsp;:</strong> {{ exemple.intro }}</p>
+      <ol>
+        @for (etape of exemple.etapes; track etape) {
+          <li>{{ etape }}</li>
+        }
+      </ol>
+    </div>
+  </details>
+</header>
+
+@if (!assezDeJoueurs()) {
+  <div class="etat-vide" data-testid="joueurs-manquants">
+    <p>{{ messageJoueursManquants }}</p>
+    @if (enPause().length > 0) {
+      <p>Les joueurs en pause ne comptent pas. Fais-les reprendre depuis la liste des joueurs.</p>
+    }
+    <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
+  </div>
+} @else {
+  @if (store.aReprendre()) {
+    <div class="etat-vide" data-testid="partie-en-cours">
+      <p>Une partie est déjà en cours. En lancer une nouvelle la remplacera.</p>
+      <a class="bouton bouton--secondaire" routerLink="/la-pendule/partie">Reprendre la partie</a>
+    </div>
+  }
+
+  <section class="section configuration__section" aria-labelledby="titre-joueurs">
+    <h2 id="titre-joueurs">Les joueurs</h2>
+
+    <div class="camp">
+      <label class="champ">
+        <span class="champ__libelle">Joueur avec les blancs</span>
+        <select
+          class="saisie"
+          data-testid="choix-blancs"
+          (change)="blancs.set(valeurChoisie($event))"
+        >
+          @for (prenom of presents(); track prenom) {
+            <option [value]="prenom" [selected]="prenom === blancs()">{{ prenom }}</option>
+          }
+        </select>
+      </label>
+      <fieldset class="camp__temps">
+        <legend class="champ__libelle">Temps des blancs, en minutes</legend>
+        <div class="segments segments--serres">
+          @for (choix of choixMinutes; track choix) {
+            <label class="segment">
+              <input
+                type="radio"
+                name="minutes-blancs"
+                [checked]="minutesBlancs() === choix"
+                (change)="minutesBlancs.set(choix)"
+              />
+              {{ choix }}<span class="visuellement-cache"> minutes pour les blancs</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <button
+      type="button"
+      class="bouton bouton--secondaire configuration__inverser"
+      (click)="inverserLesCouleurs()"
+    >
+      Inverser les couleurs
+    </button>
+
+    <div class="camp">
+      <label class="champ">
+        <span class="champ__libelle">Joueur avec les noirs</span>
+        <select
+          class="saisie"
+          data-testid="choix-noirs"
+          (change)="noirs.set(valeurChoisie($event))"
+        >
+          @for (prenom of presents(); track prenom) {
+            <option [value]="prenom" [selected]="prenom === noirs()">{{ prenom }}</option>
+          }
+        </select>
+      </label>
+      <fieldset class="camp__temps">
+        <legend class="champ__libelle">Temps des noirs, en minutes</legend>
+        <div class="segments segments--serres">
+          @for (choix of choixMinutes; track choix) {
+            <label class="segment">
+              <input
+                type="radio"
+                name="minutes-noirs"
+                [checked]="minutesNoirs() === choix"
+                (change)="minutesNoirs.set(choix)"
+              />
+              {{ choix }}<span class="visuellement-cache"> minutes pour les noirs</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <a class="bouton bouton--discret configuration__lien" routerLink="/joueurs">
+      Modifier les joueurs
+    </a>
+  </section>
+
+  <fieldset class="section configuration__section">
+    <legend><h2>Ajout après chaque coup</h2></legend>
+    <div class="segments">
+      @for (choix of choixAjouts; track choix) {
+        <label class="segment">
+          <input
+            type="radio"
+            name="ajout"
+            [checked]="ajout() === choix"
+            (change)="ajout.set(choix)"
+          />
+          {{ libelleAjout(choix) }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  @if (sonsProposes || vibrationsProposees) {
+    <section class="section configuration__section" aria-labelledby="titre-reglages">
+      <h2 id="titre-reglages">Le téléphone</h2>
+      @if (sonsProposes) {
+        <label class="option" data-testid="reglage-sons">
+          <input
+            type="checkbox"
+            role="switch"
+            [checked]="sons()"
+            (change)="preferences.choisirSons(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Sons</span>
+            <span class="option__aide">{{ descriptionSons }}</span>
+          </span>
+        </label>
+      }
+      @if (vibrationsProposees) {
+        <label class="option" data-testid="reglage-vibrations">
+          <input
+            type="checkbox"
+            role="switch"
+            [checked]="vibrations()"
+            (change)="preferences.choisirVibrations(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Vibrations</span>
+            <span class="option__aide">{{ descriptionVibrations }}</span>
+          </span>
+        </label>
+      }
+    </section>
+  }
+
+  <div class="zone-pouce">
+    @if (messageErreur(); as message) {
+      <p class="message-erreur" role="alert">{{ message }}</p>
+    }
+    <button
+      type="button"
+      class="bouton bouton--principal"
+      [disabled]="messageErreur() !== null"
+      (click)="lancer()"
+    >
+      Lancer la partie
+    </button>
+  </div>
+}

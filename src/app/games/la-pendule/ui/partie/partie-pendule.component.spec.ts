@@ -1,0 +1,414 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
+import { CLE_SONS } from '../../../../core/preferences/sons';
+import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import type { Configuration } from '../../domaine/types';
+import { CLE_SESSION_PENDULE } from '../../session/cles';
+import { lireReglages } from '../../session/reglages';
+import { commencer, demarrerSession } from '../../session/session';
+import type { SessionPendule } from '../../session/types';
+import { estSessionPendule } from '../../session/validation';
+import { SessionPenduleStore } from '../session-pendule.store';
+import { PartiePenduleComponent } from './partie-pendule.component';
+
+/** L'heure murale et l'horloge monotone au montage de l'écran. */
+const MURALE = 1_700_000_000_000;
+const MONOTONE = 1_000_000;
+const MINUTE = 60_000;
+
+const EXEMPLE: Configuration = { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 0 };
+
+const auDebut = (configuration: Configuration = EXEMPLE): SessionPendule =>
+  demarrerSession(configuration);
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartiePenduleComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+  readonly sons: readonly Son[];
+  readonly vibrations: readonly (readonly number[])[];
+  readonly veille: readonly string[];
+  /** Fait passer le temps, horloges et minuteries ensemble. */
+  readonly attendre: (millisecondes: number) => Promise<void>;
+}
+
+interface Appareil {
+  readonly sonsActifs?: boolean;
+}
+
+async function monter(
+  session: SessionPendule,
+  { sonsActifs = true }: Appareil = {},
+): Promise<Montage> {
+  const stockage = creerStockageEnMemoire();
+  stockage.ecrire(CLE_SESSION_PENDULE, session);
+  stockage.ecrire(CLE_SONS, sonsActifs);
+  stockage.ecrire(CLE_VIBRATIONS, true);
+  let ecoule = 0;
+  const sons: Son[] = [];
+  const vibrations: (readonly number[])[] = [];
+  const veille: string[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: HORLOGE, useValue: () => MURALE + ecoule },
+      { provide: HORLOGE_MONOTONE, useValue: () => MONOTONE + ecoule },
+      {
+        provide: SonService,
+        useValue: { disponible: true, jouer: (son: Son) => void sons.push(son) },
+      },
+      {
+        provide: VibrationService,
+        useValue: { disponible: true, vibrer: (motif: number[]) => void vibrations.push(motif) },
+      },
+      {
+        provide: VeilleService,
+        useValue: {
+          activer: () => void veille.push('activer'),
+          desactiver: () => void veille.push('desactiver'),
+        },
+      },
+      SessionPenduleStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartiePenduleComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    sons,
+    vibrations,
+    veille,
+    attendre: async (millisecondes) => {
+      // Par petits pas, comme le temps qui passe : chaque minuterie part à son heure.
+      for (let reste = millisecondes; reste > 0; reste -= 50) {
+        const pas = Math.min(50, reste);
+        ecoule += pas;
+        vi.advanceTimersByTime(pas);
+      }
+      await fixture.whenStable();
+    },
+  };
+}
+
+function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
+  const trouve = racine.querySelector<T>(`[data-testid="${testId}"]`);
+  if (trouve === null) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const absent = (racine: HTMLElement, testId: string): boolean =>
+  racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/[ \t\r\n\u00a0]+/g, ' ').trim() ?? '';
+
+const texte = (racine: HTMLElement, testId: string): string =>
+  propre(element(racine, testId).textContent);
+
+/** Les textes d'un élément, morceau par morceau, séparés d'une espace comme à l'écran. */
+function lu(element: Element): string {
+  const morceaux: string[] = [];
+  const parcours = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+    const morceau = propre(noeud.textContent);
+    if (morceau !== '') {
+      morceaux.push(morceau);
+    }
+  }
+  return morceaux.join(' ');
+}
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
+  const trouve = Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  if (trouve === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+const aUnBouton = (racine: HTMLElement, libelle: string): boolean =>
+  Array.from(racine.querySelectorAll('button')).some(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+
+const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
+
+async function toucherLeBouton(montage: Montage, libelle: string): Promise<void> {
+  bouton(montage.racine, libelle).click();
+  await montage.fixture.whenStable();
+}
+
+async function toucherLaMoitie(montage: Montage, camp: 'blancs' | 'noirs'): Promise<void> {
+  element(montage.racine, `moitie-${camp}`).click();
+  await montage.fixture.whenStable();
+}
+
+const temps = (montage: Montage, camp: 'blancs' | 'noirs'): string =>
+  texte(montage.racine, `temps-${camp}`);
+
+const auTrait = (montage: Montage, camp: 'blancs' | 'noirs'): boolean =>
+  element(montage.racine, `moitie-${camp}`).dataset['auTrait'] === 'true';
+
+function sessionEnregistree(stockage: Stockage): SessionPendule {
+  const session = stockage.lire<SessionPendule | null>(
+    CLE_SESSION_PENDULE,
+    null,
+    (valeur): valeur is SessionPendule | null => valeur === null || estSessionPendule(valeur),
+  );
+  if (session === null) {
+    throw new Error('Aucune session enregistrée');
+  }
+  return session;
+}
+
+describe('PartiePenduleComponent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  describe('la pendule', () => {
+    it('montre les deux moitiés : les noirs en haut, tournés vers l’autre côté, les blancs en bas', async () => {
+      const { racine } = await monter(auDebut());
+      const [haut, bas] = Array.from(
+        racine.querySelectorAll<HTMLElement>('[data-testid^="moitie-"]'),
+      );
+
+      expect(haut.dataset['testid']).toBe('moitie-noirs');
+      expect(haut.dataset['retournee']).toBe('true');
+      expect(bas.dataset['testid']).toBe('moitie-blancs');
+      expect(bas.dataset['retournee']).toBe('false');
+      expect(lu(bas)).toBe('Léa Blancs 15:00');
+      expect(lu(haut)).toBe('Papi Noirs 5:00');
+    });
+
+    it('attend « Commencer » : toucher une moitié avant ne fait rien', async () => {
+      const montage = await monter(auDebut());
+      expect(texte(montage.racine, 'consigne-pendule')).toBe(
+        'Pose le téléphone à côté de l’échiquier, chaque moitié face à son joueur. Léa a les blancs et commence.',
+      );
+
+      await toucherLaMoitie(montage, 'blancs');
+      await montage.attendre(2_000);
+
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({ phase: 'pret' });
+      expect(temps(montage, 'blancs')).toBe('15:00');
+    });
+
+    it('« Commencer » fait s’écouler le temps des blancs, puis chaque moitié passe le tour', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(3_000);
+
+      expect(temps(montage, 'blancs')).toBe('14:57');
+      expect(auTrait(montage, 'blancs')).toBe(true);
+      expect(auTrait(montage, 'noirs')).toBe(false);
+
+      await toucherLaMoitie(montage, 'blancs');
+      await montage.attendre(10_000);
+
+      expect(temps(montage, 'blancs')).toBe('14:57');
+      expect(temps(montage, 'noirs')).toBe('4:50');
+      expect(auTrait(montage, 'noirs')).toBe(true);
+      expect(sessionEnregistree(montage.stockage).restants).toEqual([
+        15 * MINUTE - 3_000,
+        5 * MINUTE,
+      ]);
+    });
+
+    it('ignore la moitié de celui dont ce n’est pas le tour, et un double toucher', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLaMoitie(montage, 'noirs');
+      expect(auTrait(montage, 'blancs')).toBe(true);
+
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'blancs');
+      expect(auTrait(montage, 'noirs')).toBe(true);
+    });
+  });
+
+  describe('les 10 dernières secondes', () => {
+    /** Papi a 1 minute ; on commence, Léa joue aussitôt, et le temps de Papi part. */
+    async function papiAUneMinute(appareil: Appareil = {}): Promise<Montage> {
+      const montage = await monter(auDebut({ ...EXEMPLE, minutes: [15, 1] }), appareil);
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLaMoitie(montage, 'blancs');
+      return montage;
+    }
+
+    it('passent aux dixièmes, en rouge, et bipent à chaque seconde', async () => {
+      const montage = await papiAUneMinute();
+      await montage.attendre(50_000);
+
+      expect(temps(montage, 'noirs')).toBe('0:10');
+      expect(element(montage.racine, 'moitie-noirs').dataset['alerte']).toBe('false');
+      expect(montage.sons).toEqual([]);
+
+      await montage.attendre(500);
+      expect(temps(montage, 'noirs')).toBe('9,5');
+      expect(element(montage.racine, 'moitie-noirs').dataset['alerte']).toBe('true');
+      expect(montage.sons).toEqual([sonDuMoment('bip', true)]);
+
+      await montage.attendre(2_000);
+      expect(temps(montage, 'noirs')).toBe('7,5');
+      expect(montage.sons).toHaveLength(3);
+    });
+
+    it('restent silencieuses quand les sons sont coupés', async () => {
+      const montage = await papiAUneMinute({ sonsActifs: false });
+      await montage.attendre(55_000);
+
+      expect(temps(montage, 'noirs')).toBe('5,0');
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('à zéro : Léa gagne au temps, le téléphone vibre, et la victoire compte', async () => {
+      const montage = await papiAUneMinute();
+      await montage.attendre(60_100);
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Léa gagne au temps');
+      expect(texte(montage.racine, 'bilan-fin')).toBe('Le temps de Papi est tombé à zéro.');
+      expect(montage.vibrations).toEqual([motifDeVibration('chute', true)]);
+      const classement = TestBed.inject(ScoresService).classement();
+      expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
+        { prenom: 'Léa', points: 3 },
+        { prenom: 'Papi', points: 0 },
+      ]);
+      const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
+      expect(historique[0].jeu).toBe('la-pendule');
+    });
+  });
+
+  describe('la pause', () => {
+    it('arrête les deux temps, le dit, puis « Reprendre » relance le joueur au trait', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(2_000);
+      await toucherLeBouton(montage, 'Pause');
+
+      expect(texte(montage.racine, 'consigne-pendule')).toBe(
+        'Pause : les deux temps sont arrêtés.',
+      );
+      await montage.attendre(60_000);
+      expect(temps(montage, 'blancs')).toBe('14:58');
+
+      await toucherLeBouton(montage, 'Reprendre');
+      await montage.attendre(1_000);
+      expect(temps(montage, 'blancs')).toBe('14:57');
+      expect(aUnBouton(montage.racine, 'Pause')).toBe(true);
+    });
+
+    it('après un rechargement : décompte le temps écoulé, met la partie en pause et le dit', async () => {
+      // Le tour de Léa a commencé 30 secondes avant le rechargement, sur l'ancienne page.
+      const montage = await monter(commencer(auDebut(), { murale: MURALE - 30_000, monotone: 5 }));
+
+      expect(texte(montage.racine, 'consigne-pendule')).toBe(
+        'La page a été rechargée : le temps écoulé a été décompté et la partie s’est mise en pause.',
+      );
+      expect(temps(montage, 'blancs')).toBe('14:30');
+      await montage.attendre(5_000);
+      expect(temps(montage, 'blancs')).toBe('14:30');
+      expect(aUnBouton(montage.racine, 'Reprendre')).toBe(true);
+    });
+  });
+
+  describe('la fin de partie déclarée', () => {
+    it('arrête les temps, demande comment elle s’est finie, et « Annuler » revient en pause', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLeBouton(montage, 'Fin de partie');
+
+      expect(titre(montage.racine)).toBe('Fin de partie');
+      expect(texte(montage.racine, 'question-vainqueur')).toBe('Mat ou abandon : qui gagne ?');
+      expect(aUnBouton(montage.racine, 'Léa')).toBe(true);
+      expect(aUnBouton(montage.racine, 'Papi')).toBe(true);
+      expect(aUnBouton(montage.racine, 'Nulle')).toBe(true);
+
+      await montage.attendre(10_000);
+      await toucherLeBouton(montage, 'Annuler');
+      expect(temps(montage, 'blancs')).toBe('15:00');
+      expect(aUnBouton(montage.racine, 'Reprendre')).toBe(true);
+    });
+
+    it('mat ou abandon : le vainqueur désigné gagne et marque 3 points', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(5_000);
+      await toucherLaMoitie(montage, 'blancs');
+      await montage.attendre(4_000);
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Papi');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(
+        Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
+      ).toEqual(['Léa Blancs 14:55', 'Papi Noirs 4:56 +3 points']);
+      const classement = TestBed.inject(ScoresService).classement();
+      expect(classement[0]).toEqual({ rang: 1, prenom: 'Papi', points: 3 });
+    });
+
+    it('nulle : personne ne gagne', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Nulle');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Nulle');
+      expect(texte(montage.racine, 'bilan-fin')).toBe('Personne ne gagne.');
+      expect(
+        TestBed.inject(ScoresService)
+          .classement()
+          .every((ligne) => ligne.points === 0),
+      ).toBe(true);
+    });
+
+    it('« Revanche » : couleurs inversées, mêmes temps, la pendule attend « Commencer »', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Nulle');
+      await toucherLeBouton(montage, 'Revanche');
+
+      expect(lu(element(montage.racine, 'moitie-blancs'))).toBe('Papi Blancs 5:00');
+      expect(lu(element(montage.racine, 'moitie-noirs'))).toBe('Léa Noirs 15:00');
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({ phase: 'pret' });
+      expect(lireReglages(montage.stockage)).toEqual({
+        prenoms: ['Papi', 'Léa'],
+        minutes: [5, 15],
+        ajout: 0,
+      });
+    });
+  });
+
+  it('garde l’écran allumé pendant la partie, et le rend en partant', async () => {
+    const montage = await monter(auDebut());
+    expect(montage.veille).toEqual(['activer']);
+
+    montage.fixture.destroy();
+    expect(montage.veille).toEqual(['activer', 'desactiver']);
+    expect(absent(montage.racine, 'titre-fin')).toBe(true);
+  });
+});

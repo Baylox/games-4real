@@ -19,6 +19,11 @@ import {
   JOUEURS_MINIMUM as MINIMUM_CHRONO,
 } from './le-chrono/domaine/configuration';
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
+  JOUEURS_MINIMUM as MINIMUM_PENDULE,
+} from './la-pendule/domaine/configuration';
+import { CLE_REGLAGES_PENDULE, CLE_SESSION_PENDULE } from './la-pendule/session/cles';
 import { JEUX, JEUX_DISPONIBLES } from './registre';
 
 describe('registre des jeux', () => {
@@ -31,10 +36,17 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Le complice, La guirlande et Le chrono à l’aveugle, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Le complice, La guirlande, Le chrono à l’aveugle et La pendule d’échecs, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
-      ['L’intrus', 'La bombe', 'Le complice', 'La guirlande', 'Le chrono à l’aveugle'],
+      [
+        'L’intrus',
+        'La bombe',
+        'Le complice',
+        'La guirlande',
+        'Le chrono à l’aveugle',
+        'La pendule d’échecs',
+      ],
     );
   });
 
@@ -189,6 +201,51 @@ describe('registre des jeux', () => {
       assert.equal(chrono?.partieAReprendre({ etape: { phase: 'chrono' } }), true);
       assert.equal(chrono?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(chrono?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('La pendule d’échecs', () => {
+    const pendule = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'la-pendule');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(pendule !== undefined);
+      assert.equal(typeof pendule.routes, 'function');
+      assert.equal(
+        pendule.accroche,
+        'Le téléphone sert de pendule pour une vraie partie d’échecs\u00a0: ton temps ne s’écoule que pendant ton tour.',
+      );
+    });
+
+    it('se lance de 2 à 12 joueurs présents, dont deux jouent', () => {
+      assert.equal(pendule?.joueursMin, MINIMUM_PENDULE);
+      assert.equal(pendule?.joueursMax, MAXIMUM_PENDULE);
+      assert.equal(MINIMUM_PENDULE, 2);
+      assert.equal(MAXIMUM_PENDULE, 12);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(pendule?.cleSession, CLE_SESSION_PENDULE);
+    });
+
+    it('relance une partie avec les joueurs et les temps retenus', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_PENDULE, {
+        prenoms: ['Léa', 'Papi'],
+        minutes: [15, 5],
+        ajout: 2,
+      });
+
+      assert.deepEqual(pendule?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), {
+        prenoms: ['Léa', 'Papi'],
+        minutes: [15, 5],
+        ajout: 2,
+      });
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(pendule?.partieAReprendre({ etape: { phase: 'tour' } }), true);
+      assert.equal(pendule?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(pendule?.partieAReprendre(null), false);
     });
   });
 });

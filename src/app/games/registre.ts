@@ -20,6 +20,13 @@ import {
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
 import { configurationRetenue as configurationDuChronoRetenue } from './le-chrono/session/reglages';
 import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
+  JOUEURS_MINIMUM as MINIMUM_PENDULE,
+} from './la-pendule/domaine/configuration';
+import { CLE_SESSION_PENDULE } from './la-pendule/session/cles';
+import { configurationRetenue as configurationDePenduleRetenue } from './la-pendule/session/reglages';
+import { partieAReprendre as partieDePenduleAReprendre } from './la-pendule/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { configurationRetenue as configurationDuCompliceRetenue } from './le-complice/session/reglages';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
@@ -119,6 +126,19 @@ export const JEUX: readonly Jeu[] = [
     cleSession: CLE_SESSION_CHRONO,
     partieAReprendre: partieDeChronoAReprendre,
     configurationRetenue: configurationDuChronoRetenue,
+  },
+  {
+    id: 'la-pendule',
+    titre: 'La pendule d’échecs',
+    accroche:
+      'Le téléphone sert de pendule pour une vraie partie d’échecs\u00a0: ton temps ne s’écoule que pendant ton tour.',
+    joueursMin: MINIMUM_PENDULE,
+    joueursMax: MAXIMUM_PENDULE,
+    disponible: true,
+    routes: () => import('./la-pendule/la-pendule.routes').then((module) => module.ROUTES_PENDULE),
+    cleSession: CLE_SESSION_PENDULE,
+    partieAReprendre: partieDePenduleAReprendre,
+    configurationRetenue: configurationDePenduleRetenue,
   },
 ];
 
