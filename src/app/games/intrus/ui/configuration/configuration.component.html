@@ -81,8 +81,8 @@
     <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
   </div>
 } @else {
-  @if (store.enCours()) {
-    <div class="etat-vide">
+  @if (store.aReprendre()) {
+    <div class="etat-vide" data-testid="partie-en-cours">
       <p>Une partie est déjà en cours. En lancer une nouvelle la remplacera.</p>
       <a class="bouton bouton--secondaire" routerLink="/intrus/partie">Reprendre la partie</a>
     </div>
