@@ -87,6 +87,14 @@ describe('motifDeVibration', () => {
     assert.ok(dureeTotale(erreur) < dureeTotale(explosion));
   });
 
+  it('marque le « Stop » du Chrono à l’aveugle d’une seule secousse brève', () => {
+    assert.ok((MOMENTS_DE_VIBRATION as readonly string[]).includes('stop'));
+    const stop = motifDeVibration('stop', true);
+    assert.ok(stop !== null);
+    assert.equal(stop.length, 1);
+    assert.ok(stop[0] > 0 && stop[0] <= 80);
+  });
+
   it('reste bref : moins d’une demi-seconde en tout, moins de deux secondes pour l’explosion', () => {
     for (const moment of MOMENTS_DE_VIBRATION) {
       const motif = motifDeVibration(moment, true);
