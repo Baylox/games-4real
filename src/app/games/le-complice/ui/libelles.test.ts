@@ -201,14 +201,22 @@ describe('scores et vote', () => {
 });
 
 describe('révélation', () => {
-  it('dévoile le complice, démasqué ou passé inaperçu', () => {
+  it('dévoile le complice en le nommant, sans accord qui supposerait son genre', () => {
     assert.equal(titreRevelation('Chloé'), 'Chloé était complice');
-    assert.equal(texteRevelation(2, 3, true), 'Démasqué : 2 joueurs sur 3 l’ont désigné.');
-    assert.equal(texteRevelation(1, 3, false), 'Passé inaperçu : 1 joueur sur 3 l’a désigné.');
     assert.equal(
-      texteRevelation(0, 4, false),
-      'Passé inaperçu : aucun des 4 autres ne l’a désigné.',
+      texteRevelation('Marie-Christine', 2, 3, true),
+      'Bien vu : 2 joueurs sur 3 ont désigné Marie-Christine.',
     );
+    assert.equal(texteRevelation('Bruno', 1, 2, true), 'Bien vu : 1 joueur sur 2 a désigné Bruno.');
+    assert.equal(
+      texteRevelation('Chloé', 1, 3, false),
+      'Raté : seulement 1 joueur sur 3 a désigné Chloé.',
+    );
+    assert.equal(
+      texteRevelation('Chloé', 2, 5, false),
+      'Raté : seulement 2 joueurs sur 5 ont désigné Chloé.',
+    );
+    assert.equal(texteRevelation('Chloé', 0, 4, false), 'Raté : personne n’a désigné Chloé.');
   });
 
   it('détaille les points de chacun', () => {
@@ -234,7 +242,7 @@ describe('révélation', () => {
         'Alice',
         5,
       ),
-      '4/5 au quiz, a désigné Alice, complice inaperçu : +3',
+      '4/5 au quiz, a désigné Alice, bonus de complice : +3',
     );
   });
 

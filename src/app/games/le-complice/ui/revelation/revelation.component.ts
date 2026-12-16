@@ -36,7 +36,7 @@ export class RevelationComponent {
 
   protected readonly titre = computed(() => titreRevelation(this.complice().prenom));
   protected readonly texte = computed(() =>
-    texteRevelation(this.voix(), this.autres(), this.demasque()),
+    texteRevelation(this.complice().prenom, this.voix(), this.autres(), this.demasque()),
   );
   protected readonly libelleSuite = computed(() => libelleSuiteRevelation(this.derniere()));
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));

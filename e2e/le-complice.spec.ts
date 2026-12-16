@@ -227,8 +227,8 @@ async function jouerUneManche(
   await expect(page.getByTestId('titre-revelation')).toHaveText(`${complice} était complice`);
   await expect(page.getByTestId('texte-revelation')).toHaveText(
     demasque
-      ? `Démasqué : ${prenoms.length - 1} joueurs sur ${prenoms.length - 1} l’ont désigné.`
-      : `Passé inaperçu : aucun des ${prenoms.length - 1} autres ne l’a désigné.`,
+      ? `Bien vu : ${prenoms.length - 1} joueurs sur ${prenoms.length - 1} ont désigné ${complice}.`
+      : `Raté : personne n’a désigné ${complice}.`,
   );
   const points = new Map<string, number>();
   for (const prenom of prenoms) {

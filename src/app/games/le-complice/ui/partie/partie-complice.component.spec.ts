@@ -434,7 +434,9 @@ describe('PartieCompliceComponent', () => {
       const { racine } = await monter(aLaRevelation());
 
       expect(titre(racine)).toBe('Chloé était complice');
-      expect(texte(racine, 'texte-revelation')).toBe('Démasqué : 2 joueurs sur 3 l’ont désigné.');
+      expect(texte(racine, 'texte-revelation')).toBe(
+        'Bien vu : 2 joueurs sur 3 ont désigné Chloé.',
+      );
       expect(elements(racine, 'points-joueur').map(lu)).toEqual([
         'Alice 5/5 au quiz, a désigné Chloé : +2 +7 points',
         'Bruno 3/5 au quiz, a désigné David +3 points',
