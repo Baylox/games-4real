@@ -117,6 +117,65 @@
   padding-left: var(--espace-5);
 }
 
+// Volet replié, comme ceux de l'écran de configuration : son résumé dit ce qui est actif.
+.accueil__confort {
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+}
+
+.accueil__confort-entete {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: calc(var(--cible-tactile) + var(--espace-4));
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon);
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.accueil__confort-textes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.accueil__confort-titre {
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+  line-height: var(--interligne);
+}
+
+.accueil__confort-resume {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.accueil__confort-chevron {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--texte-doux);
+
+  .accueil__confort[open] & {
+    transform: rotate(180deg);
+  }
+}
+
+.accueil__confort-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  padding: var(--espace-2) var(--espace-4) var(--espace-5);
+}
+
 .accueil__mentions {
   color: var(--texte-doux);
   font-size: var(--taille-detail);

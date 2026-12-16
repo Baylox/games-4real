@@ -53,7 +53,7 @@ src/app/
     stockage/           lecture et écriture JSON tolérantes (localStorage ou mémoire)
     joueurs/            liste des prénoms, joueurs en pause : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
-    preferences/        réglages mémorisés (affichage du mot, vibrations) : règles pures + PreferencesService
+    preferences/        réglages mémorisés (affichage du mot, vibrations, confort de lecture) : règles pures + services
     veille/             empêche la mise en veille pendant une partie
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService

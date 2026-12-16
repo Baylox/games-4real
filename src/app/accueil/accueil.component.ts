@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { JoueursService } from '../core/joueurs/joueurs.service';
 import { PartageService } from '../core/partage/partage.service';
+import { resumeDuConfort } from '../core/preferences/confort-lecture';
+import { ConfortLectureService } from '../core/preferences/confort-lecture.service';
 import { ScoresService } from '../core/scores/scores.service';
 import { StockageService } from '../core/stockage/stockage.service';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
@@ -49,6 +51,8 @@ export class AccueilComponent {
   );
   protected readonly remiseAZeroDemandee = signal(false);
   protected readonly classementCopie = signal(false);
+  protected readonly confort = inject(ConfortLectureService);
+  protected readonly resumeConfort = computed(() => resumeDuConfort(this.confort.confort()));
 
   protected async partagerLeClassement(): Promise<void> {
     this.classementCopie.set(false);

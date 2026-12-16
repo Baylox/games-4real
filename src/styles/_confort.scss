@@ -1,0 +1,60 @@
+// Confort de lecture : deux réglages de l'accueil, reportés en attributs sur <html>
+// par ConfortLectureService (voir core/preferences/confort-lecture.ts).
+
+// Grand texte : seules les tailles de texte grossissent, les marges restent, pour que
+// tout tienne encore sur un téléphone de 360 px de large.
+:root[data-grand-texte] {
+  --echelle-texte: 1.25;
+  --echelle-titre: 1.12;
+  --mot-secret-min: 1.5rem;
+  --mot-secret-max: 4rem;
+
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+}
+
+// Le petit papier s'élargit et ses marges s'affinent : le mot secret gagne de la place.
+// :where() garde la priorité aux écrans qui dimensionnent eux-mêmes leur papier.
+:where(:root[data-grand-texte]) .petit-papier {
+  --largeur-papier: min(84vw, 340px);
+  --marge-papier: 1.1rem;
+}
+
+// Fort contraste : chaque couple texte et fond atteint 7:1, contrôlé par contraste.test.ts.
+// Les couleurs y restent en hexadécimal pour que le test puisse les relire.
+:root[data-contraste='fort'] {
+  --fond: #000000;
+  --surface: #1a2338;
+  --surface-creuse: #0b101c;
+  --texte: #ffffff;
+  --texte-doux: #e4e9f4;
+  --action: #ffd45e;
+  --texte-sur-action: #000000;
+  --danger: #ffa3b1;
+  --texte-sur-danger: #000000;
+  --texte-erreur: #ffb3c0;
+  --focus: #ffffff;
+  --couleur-papier: #ffffff;
+  --couleur-encre: #000000;
+  --encre-douce: #000000;
+
+  body {
+    background: var(--fond);
+  }
+}
+
+// Sur fond noir, un trait dessine les éléments qui ne se détachaient que par leur surface.
+:where(:root[data-contraste='fort']) {
+  .bouton--secondaire,
+  .bouton-icone,
+  .option {
+    box-shadow: inset 0 0 0 2px var(--texte-doux);
+  }
+
+  .saisie {
+    border-color: var(--texte-doux);
+  }
+}

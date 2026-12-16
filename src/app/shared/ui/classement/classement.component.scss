@@ -7,3 +7,16 @@
   color: var(--action);
   font-weight: 700;
 }
+
+// En grand texte, les points passent sous le prénom, qui garde ainsi toute la largeur.
+:host-context([data-grand-texte]) {
+  .rangee {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .classement__points {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
