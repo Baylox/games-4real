@@ -8,19 +8,20 @@ import type { Configuration } from '../domaine/types';
 import { CLE_HISTORIQUE_INTRUS, CLE_SESSION_INTRUS } from '../session/cles';
 import { DONNEES_INTRUS } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
+import { rejouerAvecFamille } from '../session/mots-famille';
 import {
   continuerApresRevelation,
   demarrerSession,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
-  rejouer,
   validerDevinette,
   voirMot,
 } from '../session/session';
 import type { SessionIntrus } from '../session/types';
 import { estSessionIntrus } from '../session/validation';
 import { partiePourHistorique } from './historique-partie';
+import { MotsFamilleService } from './mots-famille.service';
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionIntrus | null =>
   valeur === null || estSessionIntrus(valeur);
@@ -34,6 +35,7 @@ export class SessionIntrusStore {
   private readonly stockage = inject(StockageService);
   private readonly scores = inject(ScoresService);
   private readonly historique = inject(HistoriqueService);
+  private readonly motsFamille = inject(MotsFamilleService);
   private readonly alea = inject(ALEA);
   private readonly horloge = inject(HORLOGE);
   private readonly etat = signal<SessionIntrus | null>(
@@ -43,13 +45,16 @@ export class SessionIntrusStore {
   readonly session = this.etat.asReadonly();
   readonly enCours = computed(() => this.etat() !== null);
 
+  /** Les paires de la famille rejoignent les mots du jeu au moment de tirer la paire. */
   demarrer(configuration: Configuration): void {
     const historique = this.stockage.lire<readonly string[]>(
       CLE_HISTORIQUE_INTRUS,
       [],
       estListeDeTextes,
     );
-    this.enregistrer(demarrerSession(configuration, DONNEES_INTRUS, historique, this.alea));
+    this.enregistrer(
+      demarrerSession(configuration, this.motsFamille.donnees(), historique, this.alea),
+    );
   }
 
   voirMot(): void {
@@ -77,7 +82,9 @@ export class SessionIntrusStore {
   }
 
   rejouer(): void {
-    this.appliquer((session) => rejouer(session, DONNEES_INTRUS, this.alea));
+    this.appliquer((session) =>
+      rejouerAvecFamille(session, DONNEES_INTRUS, this.motsFamille.paires(), this.alea),
+    );
   }
 
   quitter(): void {

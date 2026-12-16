@@ -1,3 +1,5 @@
+import { ID_CATEGORIE_FAMILLE, NOM_CATEGORIE_FAMILLE } from '../session/mots-famille';
+
 /** Univers qui demandent de connaître l'œuvre : rangés à part des catégories pour tout le monde. */
 const CATEGORIES_POUR_LES_FANS: ReadonlySet<string> = new Set([
   'star-wars',
@@ -17,11 +19,13 @@ export interface FamilleDeCategories<C> {
 export function rangerParFamilles<C extends { readonly id: string }>(
   categories: readonly C[],
 ): FamilleDeCategories<C>[] {
+  const deLaFamille = (categorie: C): boolean => categorie.id === ID_CATEGORIE_FAMILLE;
   const pourLesPetits = (categorie: C): boolean => CATEGORIES_POUR_LES_PETITS.has(categorie.id);
   const pourLesFans = (categorie: C): boolean => CATEGORIES_POUR_LES_FANS.has(categorie.id);
   const pourToutLeMonde = (categorie: C): boolean =>
-    !pourLesPetits(categorie) && !pourLesFans(categorie);
+    !deLaFamille(categorie) && !pourLesPetits(categorie) && !pourLesFans(categorie);
   return [
+    { titre: NOM_CATEGORIE_FAMILLE, categories: categories.filter(deLaFamille) },
     { titre: 'Pour tout le monde', categories: categories.filter(pourToutLeMonde) },
     { titre: 'Pour les petits', categories: categories.filter(pourLesPetits) },
     { titre: 'Pour les fans', categories: categories.filter(pourLesFans) },

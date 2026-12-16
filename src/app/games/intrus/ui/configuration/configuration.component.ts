@@ -26,9 +26,8 @@ import {
   resumeRoles,
   resumeVariantes,
 } from '../libelles';
+import { MotsFamilleService } from '../mots-famille.service';
 import { SessionIntrusStore } from '../session-intrus.store';
-
-const TOUTES_LES_CATEGORIES = DONNEES_INTRUS.categories.map((categorie) => categorie.id);
 
 /** Choix du minuteur de discussion : `null` pour jouer sans, puis les durées en minutes. */
 const CHOIX_MINUTEUR: readonly (DureeMinuteur | null)[] = [null, ...DUREES_MINUTEUR];
@@ -50,7 +49,12 @@ export class ConfigurationComponent {
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
   private readonly presents = this.joueurs.presents;
-  protected readonly familles = rangerParFamilles(DONNEES_INTRUS.categories);
+  /** Les mots du jeu, précédés de la catégorie de la famille dès qu'elle a une paire. */
+  private readonly donnees = inject(MotsFamilleService).donnees;
+  private readonly toutesLesCategories = computed(() =>
+    this.donnees().categories.map((categorie) => categorie.id),
+  );
+  protected readonly familles = computed(() => rangerParFamilles(this.donnees().categories));
   protected readonly nombreIntrusChoisi = signal(1);
   protected readonly sansMotChoisi = signal(false);
   protected readonly dindonChoisi = signal(false);
@@ -58,7 +62,10 @@ export class ConfigurationComponent {
   protected readonly contrainteDuTour = signal(false);
   protected readonly choixMinuteur = CHOIX_MINUTEUR;
   protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(null);
-  protected readonly categoriesChoisies = signal<readonly string[]>(TOUTES_LES_CATEGORIES);
+  /** Les catégories du jeu sont cochées d'emblée, celle de la famille ne l'est pas. */
+  protected readonly categoriesChoisies = signal<readonly string[]>(
+    DONNEES_INTRUS.categories.map((categorie) => categorie.id),
+  );
   protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
   protected readonly vibrationsProposees = inject(VibrationService).disponible;
@@ -103,7 +110,7 @@ export class ConfigurationComponent {
     () => this.inseparablesChoisis() && this.optionInseparables().possible,
   );
   protected readonly toutesCochees = computed(
-    () => this.categoriesChoisies().length === TOUTES_LES_CATEGORIES.length,
+    () => this.categoriesChoisies().length === this.toutesLesCategories().length,
   );
 
   protected readonly aucuneCategorie = computed(() => this.categoriesChoisies().length === 0);
@@ -116,8 +123,10 @@ export class ConfigurationComponent {
   protected readonly resumeCategories = computed(() => {
     const choisies = this.categoriesChoisies();
     return resumeCategories(
-      DONNEES_INTRUS.categories.filter((c) => choisies.includes(c.id)).map((c) => c.nom),
-      TOUTES_LES_CATEGORIES.length,
+      this.donnees()
+        .categories.filter((c) => choisies.includes(c.id))
+        .map((c) => c.nom),
+      this.toutesLesCategories().length,
     );
   });
   protected readonly resumeAffichage = computed(() => resumeModeAffichage(this.modeAffichageMot()));
@@ -138,7 +147,7 @@ export class ConfigurationComponent {
   });
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {
-      validerConfiguration(this.configuration(), DONNEES_INTRUS);
+      validerConfiguration(this.configuration(), this.donnees());
       return null;
     } catch (erreur) {
       if (erreur instanceof ErreurJeu) {
@@ -172,12 +181,12 @@ export class ConfigurationComponent {
     this.categoriesChoisies.update((choisies) =>
       choisies.includes(idCategorie)
         ? choisies.filter((id) => id !== idCategorie)
-        : TOUTES_LES_CATEGORIES.filter((id) => id === idCategorie || choisies.includes(id)),
+        : this.toutesLesCategories().filter((id) => id === idCategorie || choisies.includes(id)),
     );
   }
 
   protected basculerToutes(): void {
-    this.categoriesChoisies.set(this.toutesCochees() ? [] : TOUTES_LES_CATEGORIES);
+    this.categoriesChoisies.set(this.toutesCochees() ? [] : this.toutesLesCategories());
   }
 
   protected lancer(): void {

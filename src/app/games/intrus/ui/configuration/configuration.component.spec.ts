@@ -10,6 +10,8 @@ import { CLE_VIBRATIONS, lireVibrations } from '../../../../core/preferences/vib
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { CLE_MOTS_FAMILLE_INTRUS } from '../../session/cles';
+import { ID_CATEGORIE_FAMILLE } from '../../session/mots-famille';
 import {
   descriptionContrainteDuTour,
   descriptionMinuteurDeDiscussion,
@@ -36,13 +38,15 @@ interface Appareil {
   readonly vibrations?: boolean;
   /** Faux pour un appareil qui ne sait pas vibrer (iPhone notamment). */
   readonly saitVibrer?: boolean;
+  /** Ce que l'appareil garde sous la clé des mots de la famille ; rien si absent. */
+  readonly motsFamille?: unknown;
 }
 
 async function monter(
   prenoms: readonly string[] = HUIT_JOUEURS,
   mode: ModeAffichageMot = 'maintenir',
   enPause: readonly string[] = [],
-  { vibrations, saitVibrer = true }: Appareil = {},
+  { vibrations, saitVibrer = true, motsFamille }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
@@ -50,6 +54,9 @@ async function monter(
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
   if (vibrations !== undefined) {
     stockage.ecrire(CLE_VIBRATIONS, vibrations);
+  }
+  if (motsFamille !== undefined) {
+    stockage.ecrire(CLE_MOTS_FAMILLE_INTRUS, motsFamille);
   }
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: saitVibrer,
@@ -481,6 +488,14 @@ describe('ConfigurationComponent', () => {
         '2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne, 6 pour le dindon s’il se fait éliminer.',
       );
     });
+
+    it('dit d’où viennent les mots, et que l’on peut ajouter les siens', async () => {
+      const { racine } = await monter();
+
+      expect(texte(element(racine, 'regles-mots'))).toBe(
+        'Le mot est tiré au sort dans les catégories cochées. Tu peux y ajouter tes propres paires, les mots de la famille : prénoms, lieux de vacances, blagues maison.',
+      );
+    });
   });
 
   describe('volet des variantes', () => {
@@ -690,6 +705,103 @@ describe('ConfigurationComponent', () => {
       const resumeMots = resume(montage.racine, 'mots');
       expect(texte(resumeMots)).toBe('Toutes les catégories');
       expect(resumeMots.dataset['etat']).toBeUndefined();
+    });
+  });
+
+  describe('mots de la famille', () => {
+    const MAMIE = ['Mamie Jeanne', 'Tata Odile'];
+    const avecMotsFamille = (motsFamille: unknown = [MAMIE]): Promise<Montage> =>
+      monter(TROIS_JOUEURS, 'maintenir', [], { motsFamille });
+
+    const familles = (racine: HTMLElement): [string, number][] =>
+      Array.from(volet(racine, 'mots').querySelectorAll('fieldset')).map((famille) => [
+        texte(famille.querySelector('legend') ?? famille),
+        famille.querySelectorAll('input[type="checkbox"]').length,
+      ]);
+
+    it('ouvre l’écran « Mots de la famille » depuis un lien du volet des mots', async () => {
+      const { racine } = await monter();
+
+      const lien = element<HTMLAnchorElement>(racine, 'lien-mots-famille');
+      expect(texte(lien)).toBe('Mots de la famille');
+      expect(lien.getAttribute('href')).toBe('/intrus/mots-de-la-famille');
+      expect(lien.closest('details')).toBe(volet(racine, 'mots'));
+    });
+
+    it('ne propose pas la catégorie tant qu’aucune paire n’est écrite', async () => {
+      const { racine } = await avecMotsFamille([]);
+
+      expect(familles(racine).map(([titre]) => titre)).toEqual([
+        'Pour tout le monde',
+        'Pour les petits',
+        'Pour les fans',
+      ]);
+      expect(texte(resume(racine, 'mots'))).toBe('Toutes les catégories');
+    });
+
+    it('ne propose pas la catégorie quand les paires gardées sont illisibles', async () => {
+      const { racine } = await avecMotsFamille('cassé');
+
+      expect(familles(racine)).toHaveLength(3);
+    });
+
+    it('propose la catégorie dans sa propre famille, en premier, dès la première paire', async () => {
+      const { racine } = await avecMotsFamille();
+
+      expect(familles(racine)).toEqual([
+        ['Mots de la famille', 1],
+        ['Pour tout le monde', 8],
+        ['Pour les petits', 1],
+        ['Pour les fans', 3],
+      ]);
+    });
+
+    it('la laisse décochée par défaut', async () => {
+      const montage = await avecMotsFamille();
+
+      expect(champ(montage.racine, 'Mots de la famille').checked).toBe(false);
+      expect(texte(resume(montage.racine, 'mots'))).toBe('12 catégories sur 13');
+
+      await cliquer(montage, 'Lancer la partie');
+      const session = TestBed.inject(SessionIntrusStore).session();
+      expect(session?.configuration.categories).not.toContain(ID_CATEGORIE_FAMILLE);
+    });
+
+    it('se coche comme les autres catégories', async () => {
+      const montage = await avecMotsFamille();
+
+      await basculer(montage, 'Mots de la famille');
+
+      expect(champ(montage.racine, 'Mots de la famille').checked).toBe(true);
+      expect(texte(resume(montage.racine, 'mots'))).toBe('Toutes les catégories');
+    });
+
+    it('se coche et se décoche avec « Tout cocher » et « Tout décocher »', async () => {
+      const montage = await avecMotsFamille();
+
+      await cliquer(montage, 'Tout cocher');
+      expect(champ(montage.racine, 'Mots de la famille').checked).toBe(true);
+
+      await cliquer(montage, 'Tout décocher');
+      expect(champ(montage.racine, 'Mots de la famille').checked).toBe(false);
+      expect(texte(resume(montage.racine, 'mots'))).toBe('Aucune catégorie');
+    });
+
+    it('lance une partie sur une paire de la famille quand elle est seule cochée', async () => {
+      const montage = await avecMotsFamille();
+      await cliquer(montage, 'Tout cocher');
+      await cliquer(montage, 'Tout décocher');
+
+      await basculer(montage, 'Mots de la famille');
+      expect(texte(resume(montage.racine, 'mots'))).toBe('Mots de la famille');
+      await cliquer(montage, 'Lancer la partie');
+
+      const session = TestBed.inject(SessionIntrusStore).session();
+      expect(session?.configuration.categories).toEqual([ID_CATEGORIE_FAMILLE]);
+      expect(session?.partie.paire.idCategorie).toBe(ID_CATEGORIE_FAMILLE);
+      expect([session?.partie.paire.motCivil, session?.partie.paire.motIntrus].sort()).toEqual(
+        MAMIE,
+      );
     });
   });
 

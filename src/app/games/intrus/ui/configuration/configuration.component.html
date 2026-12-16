@@ -61,6 +61,11 @@
       2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne, 6 pour le
       dindon s’il se fait éliminer.
     </p>
+    <h2 class="configuration__regles-titre">Les mots</h2>
+    <p data-testid="regles-mots">
+      Le mot est tiré au sort dans les catégories cochées. Tu peux y ajouter tes propres paires, les
+      mots de la famille&nbsp;: prénoms, lieux de vacances, blagues maison.
+    </p>
   </details>
 </header>
 
@@ -285,7 +290,7 @@
         </svg>
       </summary>
       <div class="volet__contenu">
-        @for (famille of familles; track famille.titre) {
+        @for (famille of familles(); track famille.titre) {
           <fieldset class="section configuration__section">
             <legend>
               <h3 class="volet__sous-titre">{{ famille.titre }}</h3>
@@ -323,6 +328,18 @@
         >
           {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
         </button>
+        <div class="section configuration__section">
+          <p class="option__aide">
+            Prénoms, lieux de vacances, blagues maison&nbsp;: ajoute tes propres paires de mots.
+          </p>
+          <a
+            class="bouton bouton--secondaire"
+            routerLink="/intrus/mots-de-la-famille"
+            data-testid="lien-mots-famille"
+          >
+            Mots de la famille
+          </a>
+        </div>
       </div>
     </details>
 
