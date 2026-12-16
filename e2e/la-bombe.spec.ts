@@ -7,6 +7,8 @@ const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
 const PRENOMS_LONGS = ['Marie-Christine', 'Maximilien', 'Jean-Baptiste'];
 
 const THEMES: readonly string[] = donnees.familles.flatMap((famille) => famille.themes);
+const THEMES_POUR_LES_PETITS: readonly string[] =
+  donnees.familles.find((famille) => famille.id === 'pour-les-petits')?.themes ?? [];
 
 /** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
 const UN_INSTANT = 600;
@@ -162,6 +164,42 @@ test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async 
   await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
   expect(await lignesDuClassement(page)).toEqual(classement);
+});
+
+test('avec la seule famille « Pour les petits », les manches ne tirent que ses thèmes', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await expect(page.getByTestId('regles')).toContainText('tiré au sort dans les familles cochées');
+
+  // Le volet est replié : on l'ouvre avant de toucher aux familles.
+  const volet = page.getByTestId('volet-themes');
+  await expect(page.getByTestId('resume-themes')).toHaveText('Toutes les familles');
+  await volet.locator('summary').click();
+  await volet.getByRole('button', { name: 'Tout décocher' }).click();
+  await expect(page.getByTestId('resume-themes')).toHaveText('Aucune famille');
+  await expect(page.getByRole('alert')).toHaveText(
+    'Coche au moins une famille de thèmes pour lancer la partie.',
+  );
+  await expect(page.getByRole('button', { name: 'Lancer la partie' })).toBeDisabled();
+  await volet.getByLabel('Pour les petits').check();
+  await expect(page.getByTestId('resume-themes')).toHaveText('Pour les petits');
+
+  // Le choix est gardé sur l'appareil.
+  await page.reload();
+  await expect(page.getByTestId('resume-themes')).toHaveText('Pour les petits');
+
+  await lancerUnePartie(page, 3);
+  const premierTheme = await allumerLaMeche(page);
+  expect(THEMES_POUR_LES_PETITS).toContain(premierTheme);
+  await passer(page, 'Bruno');
+  await attendreLExplosion(page, 'Bruno');
+  await toucher(page, 'Manche suivante');
+  const deuxiemeTheme = await allumerLaMeche(page);
+  expect(THEMES_POUR_LES_PETITS).toContain(deuxiemeTheme);
+  expect(deuxiemeTheme).not.toBe(premierTheme);
 });
 
 test('la manche reprend après un rechargement, et la bombe explose si l’heure est passée', async ({
@@ -553,6 +591,9 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       await page.goto('./#/la-bombe');
       await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
       await verifierLEcran(page, info, `${mode}-1-configuration`);
+      await page.getByTestId('volet-themes').locator('summary').click();
+      await expect(page.getByTestId('volet-themes').getByLabel('Pour les petits')).toBeVisible();
+      await verifierLEcran(page, info, `${mode}-1-configuration-themes`);
       await lancerUnePartie(page, 3);
 
       const themesJoues: string[] = [];
