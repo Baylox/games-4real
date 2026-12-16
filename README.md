@@ -10,7 +10,7 @@ Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qu
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
 60 secondes : celui qui tient le téléphone quand la bombe explose perd la manche, tous les autres
-marquent 1 point.
+marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
 
 ## Prérequis
 
@@ -138,7 +138,8 @@ et sans navigateur :
   mots de la famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du
   dernier doit tenir dans sa carte, en gros et bien contrasté. Pour La bombe
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
-  complète de 3 manches à 3 joueurs jusqu'au classement, la reprise après rechargement (et
+  complète de 3 manches à 3 joueurs jusqu'au classement, des manches jouées avec la seule famille
+  « Pour les petits » (choix gardé après rechargement, lancement bloqué sans famille), la reprise après rechargement (et
   l'explosion si l'heure est passée), un écran de mèche qui ne change pas d'un caractère tant que
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
@@ -170,16 +171,28 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 
 ## Ajouter ou modifier des thèmes de La bombe
 
-Les thèmes sont dans `src/app/games/la-bombe/data/themes.json`, en une seule liste :
+Les thèmes sont dans `src/app/games/la-bombe/data/themes.json`, rangés par famille :
 
 ```json
-{ "themes": ["Un animal de la ferme", "Quelque chose de rouge"] }
+{
+  "familles": [
+    { "id": "pour-les-petits", "nom": "Pour les petits", "themes": ["Un fruit", "Un jouet"] }
+  ]
+}
 ```
 
 Un thème convient à tous les âges, tient en 60 caractères et commence par une majuscule, sans
-ponctuation finale. Le test `themes.test.ts` vérifie le fichier (au moins 60 thèmes, aucun
-doublon, longueur) : lancez `npm run test:domaine` après chaque modification. Un thème n'est pas
-rejoué tant qu'il en reste de nouveaux : les thèmes déjà joués sont gardés sur l'appareil.
+ponctuation finale ; ceux de « Pour les petits » se jouent dès 5 ans. Le test `themes.test.ts`
+vérifie le fichier (familles connues, dans l'ordre de l'écran, au moins 90 thèmes dont 20 pour les
+petits, aucun doublon même d'une famille à l'autre, longueur) : lancez `npm run test:domaine` après
+chaque modification. Une nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
+
+Dans la configuration de La bombe, le volet « Les thèmes » propose les familles à cocher, toutes
+cochées par défaut. Le choix est gardé sur l'appareil (clé `la-bombe:familles-ecartees`, qui
+retient les familles décochées : une famille ajoutée plus tard arrive cochée). Seuls les thèmes
+des familles cochées sont tirés, et un thème n'est pas rejoué tant qu'il en reste de nouveaux dans
+la sélection : les thèmes déjà joués sont gardés sur l'appareil. Une partie enregistrée avant les
+familles se reprend avec tous les thèmes.
 
 ## Ajouter ou modifier des mots
 
