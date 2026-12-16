@@ -114,7 +114,7 @@ export class ConfigurationComponent {
   protected readonly optionInseparables = computed(
     () =>
       optionsDeConfiguration(
-        this.prenoms(),
+        this.presents(),
         this.nombreIntrus(),
         DONNEES_INTRUS,
         this.joueurSansMot(),

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   provideRouter,
@@ -21,6 +21,8 @@ interface ConfigurationDeTest {
 @Injectable()
 class StoreDeTest {
   readonly lancees: ConfigurationDeTest[] = [];
+  /** Vrai quand une partie de ce jeu est arrêtée en chemin. */
+  readonly aReprendre = signal(false);
 
   demarrer(configuration: ConfigurationDeTest): void {
     this.lancees.push(configuration);
@@ -39,7 +41,11 @@ const configurationRetenue = (
       }
     : null;
 
-function activer(prenoms: readonly string[], enPause: readonly string[] = []): string {
+function activer(
+  prenoms: readonly string[],
+  enPause: readonly string[] = [],
+  partieEnCours = false,
+): string {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
@@ -47,6 +53,7 @@ function activer(prenoms: readonly string[], enPause: readonly string[] = []): s
   TestBed.configureTestingModule({
     providers: [provideRouter([]), { provide: StockageService, useValue: stockage }, StoreDeTest],
   });
+  TestBed.inject(StoreDeTest).aReprendre.set(partieEnCours);
   const garde = rejouerGuard('jeu-de-test', StoreDeTest, configurationRetenue);
   const resultat = TestBed.runInInjectionContext(() =>
     garde({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
@@ -75,6 +82,13 @@ describe('rejouerGuard', () => {
     const adresse = activer(['Alice', 'Bruno']);
 
     expect(adresse).toBe('/jeu-de-test');
+    expect(TestBed.inject(StoreDeTest).lancees).toEqual([]);
+  });
+
+  it('mène à la partie en cours au lieu de la remplacer', () => {
+    const adresse = activer(['Alice', 'Bruno', 'Chloé'], [], true);
+
+    expect(adresse).toBe('/jeu-de-test/partie');
     expect(TestBed.inject(StoreDeTest).lancees).toEqual([]);
   });
 });

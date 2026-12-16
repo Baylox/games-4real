@@ -367,6 +367,13 @@ describe('ConfigurationComponent', () => {
       expect(rangee(racine, OPTION)).not.toContain('Possible à partir de');
     });
 
+    it('se comptent sur les joueurs présents : grisés à 6 inscrits dont un en pause', async () => {
+      const { racine } = await monter(SIX_JOUEURS, 'maintenir', [SIX_JOUEURS[0]]);
+
+      expect(champ(racine, OPTION).disabled).toBe(true);
+      expect(rangee(racine, OPTION)).toContain('Possible à partir de 6 joueurs avec 1 intrus.');
+    });
+
     it('sont grisés à 5 joueurs, avec le nombre de joueurs qu’il faut', async () => {
       const { racine } = await monter(CINQ_JOUEURS);
 
