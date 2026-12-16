@@ -1,0 +1,122 @@
+import { validerConfiguration } from '../domaine/configuration';
+import { aExplose, heureDExplosion } from '../domaine/meche';
+import { joueurSuivant, toucherTropRapproche } from '../domaine/passage';
+import { tirerTheme } from '../domaine/themes';
+import type { Alea, Configuration, Horloge } from '../domaine/types';
+import { exigerPhase } from './phase';
+import { VERSION_SESSION, type SessionBombe } from './types';
+
+/**
+ * Chaque geste du pouce (allumer, passer, manche suivante, rejouer) est ignoré s'il suit de trop
+ * près le précédent : les boutons se succèdent au même endroit de l'écran, et un double toucher
+ * ne doit ni sauter un joueur ni allumer une mèche par mégarde.
+ */
+
+export function demarrerSession(
+  configuration: Configuration,
+  themes: readonly string[],
+  themesJoues: readonly string[],
+  alea: Alea,
+  horloge: Horloge,
+): SessionBombe {
+  validerConfiguration(configuration);
+  const tirage = tirerTheme(themes, themesJoues, alea);
+  return {
+    version: VERSION_SESSION,
+    configuration: { ...configuration, prenoms: [...configuration.prenoms] },
+    manche: 1,
+    joueur: 0,
+    theme: tirage.theme,
+    themesJoues: tirage.themesJoues,
+    explosions: [],
+    dernierGeste: horloge(),
+    etape: { phase: 'passage' },
+  };
+}
+
+/** La durée de la mèche est tirée ici ; la session n'en garde que l'heure de l'explosion. */
+export function allumerLaMeche(session: SessionBombe, alea: Alea, horloge: Horloge): SessionBombe {
+  exigerPhase(session, 'passage');
+  if (toucherTropRapproche(session.dernierGeste, horloge)) {
+    return session;
+  }
+  return {
+    ...session,
+    dernierGeste: horloge(),
+    etape: { phase: 'meche', heureExplosion: heureDExplosion(alea, horloge) },
+  };
+}
+
+/** « Passé ! » : au joueur suivant de la tablée. Trop tard si l'heure de l'explosion est passée. */
+export function passerLeTelephone(session: SessionBombe, horloge: Horloge): SessionBombe {
+  const etape = exigerPhase(session, 'meche');
+  if (aExplose(etape.heureExplosion, horloge)) {
+    return exploser(session, horloge);
+  }
+  if (toucherTropRapproche(session.dernierGeste, horloge)) {
+    return session;
+  }
+  return {
+    ...session,
+    joueur: joueurSuivant(session.joueur, session.configuration.prenoms.length),
+    dernierGeste: horloge(),
+  };
+}
+
+/**
+ * Compare l'horloge à l'heure gardée : si elle est passée, la bombe a explosé dans les mains du
+ * joueur en cours. Sert pendant la manche comme à la relecture d'une session enregistrée.
+ */
+export function actualiser(session: SessionBombe, horloge: Horloge): SessionBombe {
+  const { etape } = session;
+  return etape.phase === 'meche' && aExplose(etape.heureExplosion, horloge)
+    ? exploser(session, horloge)
+    : session;
+}
+
+/** Après la dernière manche, l'écran de fin ; sinon le perdant commence la manche suivante. */
+export function mancheSuivante(
+  session: SessionBombe,
+  themes: readonly string[],
+  alea: Alea,
+  horloge: Horloge,
+): SessionBombe {
+  exigerPhase(session, 'explosion');
+  if (toucherTropRapproche(session.dernierGeste, horloge)) {
+    return session;
+  }
+  if (session.manche >= session.configuration.manches) {
+    return { ...session, dernierGeste: horloge(), etape: { phase: 'fin' } };
+  }
+  const tirage = tirerTheme(themes, session.themesJoues, alea);
+  return {
+    ...session,
+    manche: session.manche + 1,
+    theme: tirage.theme,
+    themesJoues: tirage.themesJoues,
+    dernierGeste: horloge(),
+    etape: { phase: 'passage' },
+  };
+}
+
+export function rejouer(
+  session: SessionBombe,
+  themes: readonly string[],
+  alea: Alea,
+  horloge: Horloge,
+): SessionBombe {
+  exigerPhase(session, 'fin');
+  if (toucherTropRapproche(session.dernierGeste, horloge)) {
+    return session;
+  }
+  return demarrerSession(session.configuration, themes, session.themesJoues, alea, horloge);
+}
+
+function exploser(session: SessionBombe, horloge: Horloge): SessionBombe {
+  return {
+    ...session,
+    explosions: [...session.explosions, session.joueur],
+    dernierGeste: horloge(),
+    etape: { phase: 'explosion' },
+  };
+}

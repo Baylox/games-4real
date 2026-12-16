@@ -1,0 +1,480 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  configuration,
+  erreurDeCode,
+  figer,
+  horlogeFigee,
+  mulberry32,
+  pourChaqueGraine,
+  prenoms,
+  THEMES,
+} from '../domaine/aides-test';
+import { MANCHES_POSSIBLES } from '../domaine/configuration';
+import {
+  allumer,
+  DEBUT,
+  demarrer,
+  exploser,
+  heureExplosion,
+  jouerJusquALaFin,
+  PLUS_TARD,
+  suivante,
+} from './aides-test';
+import { joueurEnCours, resultatDeLaManche, resultatDeLaPartie, themeDeLaManche } from './lecture';
+import {
+  actualiser,
+  allumerLaMeche,
+  demarrerSession,
+  mancheSuivante,
+  passerLeTelephone,
+  rejouer,
+} from './session';
+import type { SessionBombe } from './types';
+import { estSessionBombe } from './validation';
+
+const PHASE_INCORRECTE = erreurDeCode('PHASE_INCORRECTE');
+
+/** Passe le téléphone un peu après le dernier geste, donc sans double toucher, bien avant l'explosion. */
+function passer(session: SessionBombe): SessionBombe {
+  return figer(passerLeTelephone(session, horlogeFigee(session.dernierGeste + 600)));
+}
+
+describe('demarrerSession', () => {
+  it('commence à la première manche, par le passage du téléphone au premier joueur', () => {
+    pourChaqueGraine((alea) => {
+      const session = demarrer({}, alea);
+
+      assert.equal(session.manche, 1);
+      assert.deepEqual(session.etape, { phase: 'passage' });
+      assert.deepEqual(joueurEnCours(session), { id: 0, prenom: 'Alice' });
+      assert.deepEqual(session.explosions, []);
+    });
+  });
+
+  it('tire un thème de la liste et l’ajoute à l’historique', () => {
+    pourChaqueGraine((alea) => {
+      const session = demarrer({}, alea, [THEMES[0]]);
+
+      assert.ok(THEMES.includes(session.theme));
+      assert.notEqual(session.theme, THEMES[0]);
+      assert.deepEqual(session.themesJoues, [THEMES[0], session.theme]);
+    });
+  });
+
+  it('garde une copie de la configuration', () => {
+    const origine = configuration();
+    const session = demarrerSession(origine, THEMES, [], mulberry32(1), horlogeFigee(DEBUT));
+
+    assert.deepEqual(session.configuration, origine);
+    assert.notEqual(session.configuration.prenoms, origine.prenoms);
+  });
+
+  it('refuse une configuration invalide', () => {
+    assert.throws(
+      () =>
+        demarrerSession(
+          configuration({ prenoms: prenoms(2) }),
+          THEMES,
+          [],
+          mulberry32(1),
+          horlogeFigee(DEBUT),
+        ),
+      erreurDeCode('PAS_ASSEZ_DE_JOUEURS'),
+    );
+  });
+
+  it('donne une session valide et sérialisable', () => {
+    pourChaqueGraine((alea) => {
+      const session = demarrer({}, alea);
+
+      assert.equal(estSessionBombe(session), true);
+      assert.deepEqual(JSON.parse(JSON.stringify(session)), session);
+    });
+  });
+});
+
+describe('allumerLaMeche', () => {
+  it('garde dans la session l’heure de l’explosion, entre 20 et 60 secondes plus tard', () => {
+    pourChaqueGraine((alea, graine) => {
+      const passage = demarrer();
+      const allumage = passage.dernierGeste + PLUS_TARD;
+      const session = allumerLaMeche(passage, alea, horlogeFigee(allumage));
+
+      assert.equal(session.etape.phase, 'meche');
+      const duree = heureExplosion(session) - allumage;
+      assert.ok(duree >= 20_000 && duree <= 60_000, `graine ${graine} : ${duree}`);
+    });
+  });
+
+  it('ne change ni de joueur, ni de manche, ni de thème', () => {
+    const passage = demarrer();
+    const session = allumer(passage);
+
+    assert.equal(session.joueur, passage.joueur);
+    assert.equal(session.manche, passage.manche);
+    assert.equal(session.theme, passage.theme);
+  });
+
+  it('ne se fait que depuis l’écran de passage', () => {
+    const meche = allumer(demarrer());
+    const explosion = exploser(meche);
+    const fin = jouerJusquALaFin(demarrer());
+
+    for (const session of [meche, explosion, fin]) {
+      assert.throws(
+        () => allumerLaMeche(session, mulberry32(1), horlogeFigee(DEBUT + 60_000)),
+        PHASE_INCORRECTE,
+      );
+    }
+  });
+
+  it('ignore un toucher trop rapproché de « Lancer la partie »', () => {
+    const passage = demarrer();
+
+    for (const ecart of [0, 100, 499]) {
+      assert.equal(
+        allumerLaMeche(passage, mulberry32(1), horlogeFigee(DEBUT + ecart)),
+        passage,
+        String(ecart),
+      );
+    }
+    assert.equal(
+      allumerLaMeche(passage, mulberry32(1), horlogeFigee(DEBUT + 500)).etape.phase,
+      'meche',
+    );
+  });
+});
+
+describe('themeDeLaManche', () => {
+  it('ne donne le thème qu’une fois la mèche allumée', () => {
+    const passage = demarrer();
+
+    assert.throws(() => themeDeLaManche(passage), PHASE_INCORRECTE);
+    assert.equal(themeDeLaManche(allumer(passage)), passage.theme);
+  });
+});
+
+describe('passerLeTelephone', () => {
+  it('passe au joueur présent suivant, dans l’ordre de la tablée', () => {
+    let session = allumer(demarrer({ prenoms: prenoms(4) }));
+
+    const tenants: string[] = [];
+    for (let passage = 0; passage < 6; passage++) {
+      tenants.push(joueurEnCours(session).prenom);
+      session = passer(session);
+    }
+
+    assert.deepEqual(tenants, ['Alice', 'Bruno', 'Chloé', 'David', 'Alice', 'Bruno']);
+  });
+
+  it('ne touche pas à l’heure de l’explosion : passer ne rallonge pas la mèche', () => {
+    const meche = allumer(demarrer());
+    const apres = passer(meche);
+
+    assert.equal(heureExplosion(apres), heureExplosion(meche));
+    assert.equal(apres.manche, meche.manche);
+    assert.equal(apres.theme, meche.theme);
+  });
+
+  it('ignore un second toucher dans la même demi-seconde', () => {
+    const meche = allumer(demarrer());
+    const premier = meche.dernierGeste + 1_000;
+    const passe = figer(passerLeTelephone(meche, horlogeFigee(premier)));
+    assert.equal(joueurEnCours(passe).prenom, 'Bruno');
+
+    for (const ecart of [0, 50, 499]) {
+      assert.equal(passerLeTelephone(passe, horlogeFigee(premier + ecart)), passe, String(ecart));
+    }
+    const ensuite = passerLeTelephone(passe, horlogeFigee(premier + 500));
+    assert.equal(joueurEnCours(ensuite).prenom, 'Chloé');
+  });
+
+  it('ignore un toucher trop rapproché de « Allumer la mèche »', () => {
+    const meche = allumer(demarrer());
+
+    assert.equal(passerLeTelephone(meche, horlogeFigee(meche.dernierGeste + 499)), meche);
+    assert.equal(
+      joueurEnCours(passerLeTelephone(meche, horlogeFigee(meche.dernierGeste + 500))).prenom,
+      'Bruno',
+    );
+  });
+
+  it('arrive trop tard si l’heure est passée : la bombe explose dans les mains du joueur en cours', () => {
+    const meche = allumer(demarrer());
+    const session = passerLeTelephone(meche, horlogeFigee(heureExplosion(meche)));
+
+    assert.equal(session.etape.phase, 'explosion');
+    assert.equal(resultatDeLaManche(session).perdant.prenom, 'Alice');
+  });
+
+  it('ne se fait que mèche allumée', () => {
+    const passage = demarrer();
+    const explosion = exploser(allumer(passage));
+    const fin = jouerJusquALaFin(demarrer());
+
+    for (const session of [passage, explosion, fin]) {
+      assert.throws(
+        () => passerLeTelephone(session, horlogeFigee(DEBUT + 60_000)),
+        PHASE_INCORRECTE,
+      );
+    }
+  });
+});
+
+describe('actualiser', () => {
+  it('ne change rien tant que l’heure de l’explosion n’est pas passée', () => {
+    const meche = allumer(demarrer());
+
+    assert.equal(actualiser(meche, horlogeFigee(meche.dernierGeste)), meche);
+    assert.equal(actualiser(meche, horlogeFigee(heureExplosion(meche) - 1)), meche);
+  });
+
+  it('fait exploser la bombe à l’heure dite, dans les mains du joueur en cours', () => {
+    const meche = passer(passer(allumer(demarrer())));
+    const session = actualiser(meche, horlogeFigee(heureExplosion(meche)));
+
+    assert.deepEqual(session.etape, { phase: 'explosion' });
+    assert.deepEqual(session.explosions, [2]);
+    assert.equal(resultatDeLaManche(session).perdant.prenom, 'Chloé');
+  });
+
+  it('relit une session enregistrée : heure passée pendant le rechargement, la bombe a explosé', () => {
+    const meche = passer(allumer(demarrer()));
+    const relue = JSON.parse(JSON.stringify(meche)) as SessionBombe;
+    assert.equal(estSessionBombe(relue), true);
+
+    const session = actualiser(relue, horlogeFigee(heureExplosion(meche) + 3_600_000));
+
+    assert.equal(session.etape.phase, 'explosion');
+    assert.equal(resultatDeLaManche(session).perdant.prenom, 'Bruno');
+  });
+
+  it('relit une session enregistrée : heure pas encore passée, la manche reprend telle quelle', () => {
+    const meche = passer(allumer(demarrer()));
+    const relue = JSON.parse(JSON.stringify(meche)) as SessionBombe;
+
+    const session = actualiser(relue, horlogeFigee(heureExplosion(meche) - 1));
+
+    assert.deepEqual(session, meche);
+    assert.equal(themeDeLaManche(session), meche.theme);
+    assert.equal(joueurEnCours(session).prenom, 'Bruno');
+  });
+
+  it('laisse telles quelles les autres phases', () => {
+    const passage = demarrer();
+    const explosion = exploser(allumer(passage));
+    const fin = jouerJusquALaFin(demarrer());
+
+    for (const session of [passage, explosion, fin]) {
+      assert.equal(actualiser(session, horlogeFigee(DEBUT + 3_600_000)), session);
+    }
+  });
+
+  it('retient l’heure du constat : le toucher qui suit de trop près est ignoré', () => {
+    const meche = allumer(demarrer());
+    const constat = heureExplosion(meche) + 120;
+    const explosion = figer(actualiser(meche, horlogeFigee(constat)));
+
+    assert.equal(
+      mancheSuivante(explosion, THEMES, mulberry32(1), horlogeFigee(constat + 499)),
+      explosion,
+    );
+    assert.equal(
+      mancheSuivante(explosion, THEMES, mulberry32(1), horlogeFigee(constat + 500)).etape.phase,
+      'passage',
+    );
+  });
+});
+
+describe('resultatDeLaManche', () => {
+  it('donne 1 point à tous les joueurs sauf à celui qui tenait le téléphone', () => {
+    const explosion = exploser(passer(allumer(demarrer({ prenoms: prenoms(4) }))));
+    const resultat = resultatDeLaManche(explosion);
+
+    assert.deepEqual(resultat.perdant, { id: 1, prenom: 'Bruno' });
+    assert.deepEqual(
+      resultat.gagnants.map((joueur) => joueur.prenom),
+      ['Alice', 'Chloé', 'David'],
+    );
+    assert.equal(resultat.points, 1);
+  });
+
+  it('dit si c’était la dernière manche', () => {
+    let session = demarrer({ manches: 3 });
+    const dernieres: boolean[] = [];
+    while (session.etape.phase !== 'fin') {
+      session = exploser(allumer(session));
+      dernieres.push(resultatDeLaManche(session).derniere);
+      session = suivante(session);
+    }
+
+    assert.deepEqual(dernieres, [false, false, true]);
+  });
+
+  it('ne se lit que sur l’écran de l’explosion', () => {
+    assert.throws(() => resultatDeLaManche(demarrer()), PHASE_INCORRECTE);
+    assert.throws(() => resultatDeLaManche(allumer(demarrer())), PHASE_INCORRECTE);
+  });
+});
+
+describe('mancheSuivante', () => {
+  it('fait commencer la manche suivante par celui qui vient de perdre', () => {
+    const explosion = exploser(passer(passer(allumer(demarrer()))));
+    const session = suivante(explosion);
+
+    assert.deepEqual(session.etape, { phase: 'passage' });
+    assert.equal(session.manche, 2);
+    assert.equal(joueurEnCours(session).prenom, 'Chloé');
+  });
+
+  it('tire un nouveau thème, jamais joué tant qu’il en reste', () => {
+    pourChaqueGraine((alea, graine) => {
+      let session = demarrer({ manches: 5 }, alea);
+      const themes = [session.theme];
+      while (session.manche < 5) {
+        session = suivante(exploser(allumer(session, alea)), alea);
+        themes.push(session.theme);
+      }
+
+      assert.equal(new Set(themes).size, 5, `graine ${graine}`);
+      assert.deepEqual(session.themesJoues, themes);
+    });
+  });
+
+  it('joue le nombre de manches choisi, puis passe à l’écran de fin', () => {
+    for (const manches of MANCHES_POSSIBLES) {
+      let session = demarrer({ manches });
+      let explosions = 0;
+      while (session.etape.phase !== 'fin') {
+        session = suivante(exploser(allumer(session)));
+        explosions++;
+      }
+
+      assert.equal(explosions, manches);
+      assert.equal(session.manche, manches);
+      assert.equal(session.explosions.length, manches);
+    }
+  });
+
+  it('ne tire pas de thème pour rien après la dernière manche', () => {
+    const derniere = exploser(
+      allumer(suivante(exploser(allumer(suivante(exploser(allumer(demarrer({ manches: 3 })))))))),
+    );
+    const fin = suivante(derniere);
+
+    assert.equal(fin.etape.phase, 'fin');
+    assert.deepEqual(fin.themesJoues, derniere.themesJoues);
+  });
+
+  it('ne se fait que depuis l’écran de l’explosion', () => {
+    const passage = demarrer();
+    const meche = allumer(passage);
+    const fin = jouerJusquALaFin(demarrer());
+
+    for (const session of [passage, meche, fin]) {
+      assert.throws(
+        () => mancheSuivante(session, THEMES, mulberry32(1), horlogeFigee(DEBUT + 3_600_000)),
+        PHASE_INCORRECTE,
+      );
+    }
+  });
+});
+
+describe('resultatDeLaPartie', () => {
+  it('compte les explosions et les points de chacun', () => {
+    // Manche 1 : Alice. Manche 2 : Alice passe à Bruno. Manche 3 : Bruno garde la bombe.
+    let session = suivante(exploser(allumer(demarrer({ prenoms: prenoms(3), manches: 3 }))));
+    session = suivante(exploser(passer(allumer(session))));
+    session = suivante(exploser(allumer(session)));
+
+    assert.deepEqual(resultatDeLaPartie(session).joueurs, [
+      { id: 0, prenom: 'Alice', explosions: 1, points: 2, gagnant: false },
+      { id: 1, prenom: 'Bruno', explosions: 2, points: 1, gagnant: false },
+      { id: 2, prenom: 'Chloé', explosions: 0, points: 3, gagnant: true },
+    ]);
+  });
+
+  it('désigne tous les ex æquo comme gagnants', () => {
+    const fin = jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 }));
+
+    assert.deepEqual(
+      resultatDeLaPartie(fin).joueurs.map((joueur) => joueur.gagnant),
+      [false, true, true],
+    );
+  });
+
+  it('distribue à chaque manche un point de moins qu’il y a de joueurs', () => {
+    pourChaqueGraine((alea, graine) => {
+      const nombre = 3 + Math.floor(alea() * 10);
+      let session = demarrer({ prenoms: prenoms(nombre), manches: 5 }, alea);
+      while (session.etape.phase !== 'fin') {
+        session = allumer(session, alea);
+        for (let passages = Math.floor(alea() * 8); passages > 0; passages--) {
+          session = passer(session);
+        }
+        session = suivante(exploser(session), alea);
+      }
+      const { joueurs } = resultatDeLaPartie(session);
+
+      assert.equal(
+        joueurs.reduce((somme, joueur) => somme + joueur.points, 0),
+        5 * (nombre - 1),
+        `graine ${graine}`,
+      );
+      assert.equal(
+        joueurs.reduce((somme, joueur) => somme + joueur.explosions, 0),
+        5,
+        `graine ${graine}`,
+      );
+      assert.equal(estSessionBombe(JSON.parse(JSON.stringify(session))), true, `graine ${graine}`);
+    });
+  });
+
+  it('ne se lit qu’à la fin de la partie', () => {
+    assert.throws(() => resultatDeLaPartie(demarrer()), PHASE_INCORRECTE);
+    assert.throws(() => resultatDeLaPartie(exploser(allumer(demarrer()))), PHASE_INCORRECTE);
+  });
+});
+
+describe('rejouer', () => {
+  it('relance une partie avec les mêmes réglages et de nouveaux thèmes', () => {
+    pourChaqueGraine((alea, graine) => {
+      const fin = jouerJusquALaFin(demarrer({ manches: 3 }, alea), alea);
+      const session = rejouer(fin, THEMES, alea, horlogeFigee(fin.dernierGeste + PLUS_TARD));
+
+      assert.deepEqual(session.configuration, fin.configuration);
+      assert.equal(session.manche, 1);
+      assert.deepEqual(session.etape, { phase: 'passage' });
+      assert.deepEqual(session.explosions, []);
+      assert.ok(!fin.themesJoues.includes(session.theme), `graine ${graine}`);
+      assert.deepEqual(session.themesJoues, [...fin.themesJoues, session.theme]);
+    });
+  });
+
+  it('ignore un toucher trop rapproché de « Voir les résultats »', () => {
+    const fin = jouerJusquALaFin(demarrer());
+
+    assert.equal(rejouer(fin, THEMES, mulberry32(1), horlogeFigee(fin.dernierGeste + 499)), fin);
+  });
+
+  it('ne se fait que depuis l’écran de fin', () => {
+    const passage = demarrer();
+    const meche = allumer(passage);
+    const explosion = exploser(meche);
+
+    for (const session of [passage, meche, explosion]) {
+      assert.throws(
+        () => rejouer(session, THEMES, mulberry32(1), horlogeFigee(DEBUT + 3_600_000)),
+        PHASE_INCORRECTE,
+      );
+    }
+  });
+});
+
+describe('transitions', () => {
+  it('ne modifient jamais la session reçue', () => {
+    // Toutes les sessions des aides sont figées : une mutation lèverait une erreur.
+    assert.doesNotThrow(() => jouerJusquALaFin(demarrer({ manches: 10 })));
+  });
+});
