@@ -41,6 +41,18 @@ Pour L'intrus, les règles vivent à trois endroits, tous couverts par des tests
 
 Commencer par les tests des règles, et dire dans la PR ce qui a changé dans les règles, ou pourquoi rien n'avait à changer.
 
+## Concevoir un nouveau jeu
+
+Cas d'école : « De 1 à 10 » (numéro secret, réponse « à la hauteur » de son numéro, capitaine qui range les joueurs) a été codé, testé, publié… puis retiré, parce qu'une famille ne le comprenait pas et ne pouvait pas trancher sans dispute. Avant d'écrire l'issue d'un nouveau jeu, vérifier et écrire dans l'issue que :
+
+- la règle tient en une phrase, et une manche se raconte avec un exemple concret qu'un enfant de 8 ans suit ;
+- chaque décision se tranche objectivement (vote, chrono, bonne réponse affichée par le téléphone), jamais sur une impression (« un chien, c'est 5 ou 6 ? ») ;
+- tricher est impossible ou inutile avec un seul téléphone qu'on se passe ;
+- chacun marque grâce à ce qu'il fait lui-même, pas grâce au geste d'un autre ;
+- une partie se déroule à la main, à voix haute, en dix lignes, sans trou.
+
+S'il manque un critère, retravailler l'idée ou l'écarter au lieu de la coder. Des tests verts ne disent pas qu'un jeu est jouable.
+
 ## Branches, PR et fusion
 
 - Jamais de commit direct ni de fusion locale dans `main` : une branche partie de `origin/main` à jour, puis une pull request.
