@@ -41,6 +41,8 @@ export class DistributionComponent {
   readonly mode = input.required<ModeAffichageMot>();
 
   readonly vu = output<void>();
+  /** Émis à chaque fois que le mot apparaît sur la papillote, une seule fois par apparition. */
+  readonly apparition = output<void>();
   readonly suivant = output<void>();
 
   /** Se referme d'office quand le téléphone passe au joueur suivant. */
@@ -64,6 +66,7 @@ export class DistributionComponent {
     if (!ouverte) {
       return;
     }
+    this.apparition.emit();
     if (!this.motVu()) {
       this.vu.emit();
     }

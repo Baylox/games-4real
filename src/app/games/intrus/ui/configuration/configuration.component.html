@@ -336,6 +336,21 @@
             </span>
           </label>
         }
+        @if (vibrationsProposees) {
+          <label class="option">
+            <input
+              type="checkbox"
+              [checked]="vibrations()"
+              (change)="preferences.choisirVibrations(estCochee($event))"
+            />
+            <span class="option__texte">
+              <span>Vibrations</span>
+              <span class="option__aide">
+                Le téléphone vibre quand ton mot apparaît et à chaque révélation.
+              </span>
+            </span>
+          </label>
+        }
       </fieldset>
     </details>
   </div>

@@ -10,7 +10,12 @@ const CODE_PUR = [
   'src/app/**/session/**/*.ts',
   'src/app/core/**/*.ts',
 ];
-const ENVELOPPES_ANGULAR = ['src/app/core/**/*.service.ts', 'src/app/core/**/*.token.ts'];
+// Les enveloppes Angular de core, et leurs tests.
+const ENVELOPPES_ANGULAR = [
+  'src/app/core/**/*.service.ts',
+  'src/app/core/**/*.service.spec.ts',
+  'src/app/core/**/*.token.ts',
+];
 
 module.exports = defineConfig([
   {
