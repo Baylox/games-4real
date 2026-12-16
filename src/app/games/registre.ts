@@ -1,6 +1,4 @@
 import type { LoadChildrenCallback } from '@angular/router';
-import { CLE_SESSION_DE_1_A_10 } from './de-1-a-10/session/cles';
-import { partieAReprendre as partieDe1A10AReprendre } from './de-1-a-10/session/reprise';
 import { CLE_SESSION_INTRUS } from './intrus/session/cles';
 import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
@@ -51,17 +49,6 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./la-bombe/la-bombe.routes').then((module) => module.ROUTES_BOMBE),
     cleSession: CLE_SESSION_BOMBE,
     partieAReprendre: partieDeBombeAReprendre,
-  },
-  {
-    id: 'de-1-a-10',
-    titre: 'De 1 à 10',
-    accroche: 'Donne une réponse à la hauteur de ton numéro secret, le capitaine vous range.',
-    joueursMin: 3,
-    joueursMax: 10,
-    disponible: true,
-    routes: () => import('./de-1-a-10/de-1-a-10.routes').then((module) => module.ROUTES_DE_1_A_10),
-    cleSession: CLE_SESSION_DE_1_A_10,
-    partieAReprendre: partieDe1A10AReprendre,
   },
   {
     id: 'longueur-d-onde',
