@@ -1,0 +1,51 @@
+.mots-famille__avertissement {
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+}
+
+.mots-famille__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.mots-famille__entete-liste {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-3);
+}
+
+// Le bouton reste à droite des mots tant qu'ils tiennent en entier, et passe dessous sinon.
+.mots-famille__paire {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--espace-3);
+  padding-right: var(--espace-2);
+}
+
+.mots-famille__mots {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding-block: var(--espace-1);
+}
+
+// Un mot ne se coupe qu'à ses espaces et à ses traits d'union. Plus large que l'écran à lui
+// seul, il se coupe entre deux syllabes plutôt que de déborder.
+.mots-famille__mot {
+  overflow-wrap: break-word;
+  hyphens: auto;
+  font-weight: 600;
+
+  & + & {
+    color: var(--texte-doux);
+  }
+}
+
+.mots-famille__retirer {
+  flex: none;
+  font-size: var(--taille-detail);
+}

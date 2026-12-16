@@ -1,0 +1,109 @@
+<a class="retour" routerLink="/intrus">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  L’intrus
+</a>
+
+<header class="ecran__entete">
+  <h1>Mots de la famille</h1>
+  <p class="chapeau">
+    Prénoms, lieux de vacances, blagues maison&nbsp;: écris deux mots proches, mais différents. L’un
+    ira aux civils, l’autre à l’intrus.
+  </p>
+  <p class="mots-famille__avertissement" data-testid="avertissement">{{ avertissement }}</p>
+</header>
+
+@if (complet()) {
+  <p class="etat-vide" data-testid="complet">{{ messageComplet }}</p>
+} @else {
+  <form class="mots-famille__formulaire" novalidate (submit)="ajouter($event)">
+    <div class="champ">
+      <label class="champ__libelle" for="premier-mot">Premier mot</label>
+      <input
+        #champPremier
+        id="premier-mot"
+        class="saisie"
+        type="text"
+        autocomplete="off"
+        autocapitalize="sentences"
+        enterkeyhint="next"
+        spellcheck="false"
+        aria-describedby="erreur-premier"
+        [attr.aria-invalid]="erreurPremier() !== null"
+        [value]="premier()"
+        (input)="surPremier($event)"
+      />
+      <p id="erreur-premier" class="message-erreur" data-testid="erreur-premier" aria-live="polite">
+        {{ erreurPremier() }}
+      </p>
+    </div>
+    <div class="champ">
+      <label class="champ__libelle" for="second-mot">Second mot</label>
+      <input
+        id="second-mot"
+        class="saisie"
+        type="text"
+        autocomplete="off"
+        autocapitalize="sentences"
+        enterkeyhint="done"
+        spellcheck="false"
+        aria-describedby="erreur-second"
+        [attr.aria-invalid]="erreurSecond() !== null"
+        [value]="second()"
+        (input)="surSecond($event)"
+      />
+      <p id="erreur-second" class="message-erreur" data-testid="erreur-second" aria-live="polite">
+        {{ erreurSecond() }}
+      </p>
+    </div>
+    <button type="submit" class="bouton bouton--principal">Ajouter</button>
+  </form>
+}
+
+@if (paires().length === 0) {
+  <p class="etat-vide" data-testid="aucune-paire">
+    Aucune paire pour l’instant. Dès la première, la catégorie «&nbsp;Mots de la famille&nbsp;»
+    apparaît dans les mots de L’intrus&nbsp;: il te reste à la cocher.
+  </p>
+} @else {
+  <section class="section" aria-labelledby="titre-paires">
+    <div class="mots-famille__entete-liste">
+      <h2 id="titre-paires">Tes paires</h2>
+      <span class="rangee__detail" data-testid="compte-paires">{{ compte() }}</span>
+    </div>
+    <p class="chapeau">
+      Coche «&nbsp;Mots de la famille&nbsp;» dans les mots de L’intrus pour les jouer. Une seule
+      paire suffit.
+    </p>
+    <ul class="liste" role="list" aria-labelledby="titre-paires">
+      @for (paire of paires(); track paire[0] + '/' + paire[1]; let index = $index) {
+        <li class="rangee mots-famille__paire" data-testid="paire">
+          <span class="mots-famille__mots">
+            <span class="mots-famille__mot" data-testid="mot-famille">{{ paire[0] }}</span>
+            <span class="mots-famille__mot" data-testid="mot-famille">{{ paire[1] }}</span>
+          </span>
+          <button
+            type="button"
+            class="bouton bouton--discret mots-famille__retirer"
+            (click)="retirer(index)"
+          >
+            Retirer<span class="visuellement-cache"> la paire {{ paire[0] }} / {{ paire[1] }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<div class="zone-pouce">
+  <a class="bouton bouton--secondaire" routerLink="/intrus">Revenir à L’intrus</a>
+</div>

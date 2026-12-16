@@ -107,7 +107,8 @@ et sans navigateur :
 - **`e2e/` avec Playwright** (`npm run e2e`) : une partie complète à 5 joueurs dans un téléphone
   simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
-  rechargement.
+  rechargement. Sur un téléphone de 360 px de large : les prénoms, le confort de lecture et les
+  mots de la famille (écrire une paire, la cocher, la jouer).
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
   coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
@@ -142,6 +143,13 @@ Chaque paire réunit deux mots proches mais distincts (trois mots au plus pour c
 vérifie le fichier (forme, doublons même inversés, au moins 15 paires par catégorie) : lancez
 `npm run test:domaine` après chaque modification. Une nouvelle catégorie apparaît d'elle-même
 dans l'écran de configuration.
+
+Chaque famille peut aussi écrire ses propres paires depuis le téléphone : dans la configuration de
+L'intrus, volet « Les mots », le lien « Mots de la famille » ouvre l'écran qui les gère. Elles sont
+gardées sur l'appareil (clé `intrus:mots-famille`), suivent les mêmes règles (deux mots distincts,
+trois mots et 30 caractères au plus chacun, pas de doublon même inversé, 100 paires au plus) et
+forment la catégorie « Mots de la famille », décochée par défaut, fusionnée aux mots du jeu au
+moment de tirer la paire (`session/mots-famille.ts`).
 
 ## Déploiement
 
