@@ -31,6 +31,7 @@ npm start
 | `npm run test:domaine:watch` | Les mêmes, relancés à chaque modification                                    |
 | `npm run test:composants`    | Tests des composants Angular avec Vitest et jsdom                            |
 | `npm run e2e`                | Scénarios Playwright sur un téléphone simulé (lance le serveur de dev)       |
+| `npm run hors-ligne`         | Build de production servi sous `/games-4real/`, puis rechargé sans réseau    |
 | `npm run lint`               | ESLint : TypeScript, templates (accessibilité) et règles d'architecture      |
 | `npm run lint:fix`           | ESLint avec corrections automatiques                                         |
 | `npm run format`             | Formate tout le code avec Prettier                                           |
@@ -44,6 +45,8 @@ Les scénarios de bout en bout acceptent deux variables d'environnement :
   `E2E_BASE_URL=https://baylox.github.io/games-4real/ npm run e2e`
 - `E2E_CHANNEL` pour utiliser un navigateur installé sur la machine plutôt que celui de Playwright :
   `E2E_CHANNEL=chrome npm run e2e`
+
+`E2E_CHANNEL` vaut aussi pour `npm run hors-ligne`.
 
 ## Architecture
 
@@ -103,6 +106,9 @@ et sans navigateur :
   simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
   rechargement.
+- **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
+  statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
+  coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
 
 Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeScript
 (`tsconfig.domaine.json`) et sont exclus du build et de Vitest.
@@ -144,4 +150,42 @@ publie sur la branche `gh-pages`. Une seule fois, dans les réglages du dépôt 
 dossier `/ (root)`. Le site est alors servi sur https://baylox.github.io/games-4real/.
 
 Le routage utilise le fragment d'URL (`#/joueurs`), si bien qu'aucune configuration serveur n'est
-nécessaire. Les polices sont embarquées : une fois la page chargée, le jeu fonctionne sans réseau.
+nécessaire. La publication attend aussi le contrôle hors ligne : un service worker cassé resterait
+dans les téléphones.
+
+## Mode hors ligne
+
+Après une première visite avec du réseau, le site se recharge et se joue entièrement sans réseau.
+
+- **Comment** : le build de production embarque le service worker d'Angular
+  (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, une fois
+  l'application affichée, il télécharge tout le site (page, scripts, styles, polices, icônes,
+  manifeste, moins de 1 Mo) et le garde dans le cache du navigateur. Ensuite il répond lui-même,
+  avec ou sans réseau.
+- **Où** : il est enregistré dans `src/app/app.config.ts` par un chemin relatif
+  (`ngsw-worker.js`), résolu depuis `<base href>` : en ligne, sa portée est `/games-4real/`,
+  comme le `start_url` et le `scope` du manifeste. Le site reste installable sur l'écran
+  d'accueil.
+- **Pas en développement** : `npm start` et les scénarios e2e tournent sans service worker. Pour
+  l'essayer en local : `npm run build -- --base-href /games-4real/` puis
+  `npx tsx hors-ligne/serveur-statique.ts`, et ouvrir http://localhost:4300/games-4real/.
+- **Les données** : joueurs, scores et partie en cours restent dans le `localStorage`, auquel le
+  service worker ne touche pas.
+
+### Mises à jour
+
+À chaque ouverture avec du réseau, le service worker regarde si une nouvelle version est publiée
+(`ngsw.json`). Si oui, il la télécharge en arrière-plan pendant que l'onglet ouvert continue avec
+la sienne : la page ne se recharge jamais d'elle-même, une partie en cours n'est pas coupée. La
+nouvelle version est servie à l'ouverture suivante.
+
+Pour forcer la mise à jour sur un téléphone :
+
+1. ouvrir le site avec du réseau et attendre une dizaine de secondes ;
+2. fermer l'onglet (ou l'application installée sur l'écran d'accueil), puis le rouvrir.
+
+Ne pas « effacer les données du site » pour cela : les joueurs, les scores et la partie en cours
+partiraient avec.
+
+Un nouveau type de fichier dans `public/` (autre que `.png`, `favicon.svg` et le manifeste) doit
+être ajouté à `ngsw-config.json`, sinon il manquera hors ligne.
