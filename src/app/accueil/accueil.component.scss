@@ -82,6 +82,20 @@
   margin-block: calc(-1 * var(--espace-2));
 }
 
+// Le message de copie se range à côté du bouton, ou dessous quand la place manque.
+.accueil__partage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+}
+
+.accueil__partage-message {
+  margin: 0;
+  color: var(--texte-doux);
+  font-weight: 650;
+}
+
 .accueil__bientot {
   display: flex;
   flex-direction: column;

@@ -55,6 +55,7 @@ src/app/
     scores/             cumul et classement : règles pures + ScoresService
     preferences/        réglages mémorisés (affichage du mot) : règles pures + PreferencesService
     veille/             empêche la mise en veille pendant une partie
+    partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
   shared/ui/            composants de présentation : papillote, modale, classement, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
   joueurs/              ajout, renommage, ordre et retrait des joueurs

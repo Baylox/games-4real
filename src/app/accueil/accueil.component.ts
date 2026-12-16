@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { JoueursService } from '../core/joueurs/joueurs.service';
+import { PartageService } from '../core/partage/partage.service';
 import { ScoresService } from '../core/scores/scores.service';
 import { StockageService } from '../core/stockage/stockage.service';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
+import { texteDuClassement } from '../shared/ui/classement/texte-classement';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
@@ -27,6 +29,7 @@ const estPresent = (valeur: unknown): valeur is object =>
   host: { class: 'ecran' },
 })
 export class AccueilComponent {
+  private readonly partage = inject(PartageService);
   private readonly scores = inject(ScoresService);
   private readonly stockage = inject(StockageService);
 
@@ -43,6 +46,13 @@ export class AccueilComponent {
     })),
   );
   protected readonly remiseAZeroDemandee = signal(false);
+  protected readonly classementCopie = signal(false);
+
+  protected async partagerLeClassement(): Promise<void> {
+    this.classementCopie.set(false);
+    const issue = await this.partage.partager(texteDuClassement(this.scores.classement()));
+    this.classementCopie.set(issue === 'copie');
+  }
 
   protected remettreAZero(): void {
     this.scores.remettreAZero();
