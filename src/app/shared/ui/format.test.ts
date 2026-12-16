@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { formaterJoueurs, formaterPoints, listerPrenoms } from './format';
+import { detaillerTablee, formaterJoueurs, formaterPoints, listerPrenoms } from './format';
 
 describe('formaterPoints', () => {
   it('accorde « point » à la française : 0 point, 1 point, 2 points', () => {
@@ -25,5 +25,31 @@ describe('listerPrenoms', () => {
     assert.equal(listerPrenoms(['Alice']), 'Alice');
     assert.equal(listerPrenoms(['Alice', 'Bruno']), 'Alice et Bruno');
     assert.equal(listerPrenoms(['Alice', 'Bruno', 'Chloé']), 'Alice, Bruno et Chloé');
+  });
+});
+
+describe('detaillerTablee', () => {
+  it('relie les prénoms comme listerPrenoms : virgules, puis « et » avant le dernier', () => {
+    assert.deepEqual(detaillerTablee([], []), []);
+    assert.deepEqual(detaillerTablee(['Alice'], []), [
+      { prenom: 'Alice', enPause: false, liaison: '' },
+    ]);
+    assert.deepEqual(detaillerTablee(['Alice', 'Bruno', 'Chloé'], []), [
+      { prenom: 'Alice', enPause: false, liaison: '' },
+      { prenom: 'Bruno', enPause: false, liaison: ', ' },
+      { prenom: 'Chloé', enPause: false, liaison: ' et ' },
+    ]);
+  });
+
+  it('garde chacun à sa place et signale les joueurs en pause', () => {
+    const tablee = detaillerTablee(['Alice', 'Bruno', 'Chloé'], ['bruno']);
+    assert.deepEqual(
+      tablee.map(({ prenom, enPause }) => [prenom, enPause]),
+      [
+        ['Alice', false],
+        ['Bruno', true],
+        ['Chloé', false],
+      ],
+    );
   });
 });

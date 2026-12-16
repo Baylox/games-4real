@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
 import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
@@ -28,9 +29,11 @@ interface Montage {
 async function monter(
   prenoms: readonly string[] = HUIT_JOUEURS,
   mode: ModeAffichageMot = 'maintenir',
+  enPause: readonly string[] = [],
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
-  stockage.ecrire('joueurs', prenoms);
+  stockage.ecrire(CLE_JOUEURS, prenoms);
+  stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
   TestBed.configureTestingModule({
     providers: [
@@ -149,6 +152,54 @@ describe('ConfigurationComponent', () => {
 
       expect(bouton(racine, 'Lancer la partie').disabled).toBe(false);
       expect(racine.querySelector('[role="alert"]')).toBeNull();
+    });
+  });
+
+  describe('joueurs en pause', () => {
+    const QUATRE_JOUEURS = HUIT_JOUEURS.slice(0, 4);
+
+    it('les laisse dans la liste des joueurs, avec la mention « en pause », sans les compter', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, 'maintenir', ['Bruno']);
+
+      const tablee = racine.querySelector('app-tablee');
+      expect(tablee === null ? '' : texte(tablee)).toBe(
+        '3 joueurs : Alice, Bruno (en pause), Chloé et David',
+      );
+    });
+
+    it('ne leur distribue pas de mot dans la partie qu’on lance', async () => {
+      const montage = await monter(QUATRE_JOUEURS, 'maintenir', ['Bruno']);
+
+      await cliquer(montage, 'Lancer la partie');
+
+      const session = TestBed.inject(SessionIntrusStore).session();
+      expect(session?.configuration.prenoms).toEqual(['Alice', 'Chloé', 'David']);
+    });
+
+    it('ne les compte pas pour atteindre le minimum du jeu, et le dit', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, 'maintenir', ['Bruno']);
+
+      expect(texte(racine)).toContain('Il faut au moins 3 joueurs pour jouer à L’intrus.');
+      expect(texte(racine)).toContain('Les joueurs en pause ne comptent pas.');
+      expect(
+        Array.from(racine.querySelectorAll('button')).some(
+          (candidat) => texte(candidat) === 'Lancer la partie',
+        ),
+      ).toBe(false);
+    });
+
+    it('ne parle pas de pause quand il manque simplement des joueurs', async () => {
+      const { racine } = await monter(TROIS_JOUEURS.slice(0, 2));
+
+      expect(texte(racine)).toContain('Il faut au moins 3 joueurs');
+      expect(texte(racine)).not.toContain('en pause');
+    });
+
+    it('ne les compte pas pour les options de rôles', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', HUIT_JOUEURS.slice(3));
+
+      expect(champ(racine, '2 intrus').disabled).toBe(true);
+      expect(champ(racine, 'Ajouter un dindon').disabled).toBe(true);
     });
   });
 

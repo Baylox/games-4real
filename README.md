@@ -51,14 +51,14 @@ Les scénarios de bout en bout acceptent deux variables d'environnement :
 src/app/
   core/                 état transverse
     stockage/           lecture et écriture JSON tolérantes (localStorage ou mémoire)
-    joueurs/            liste des prénoms : règles pures + JoueursService
+    joueurs/            liste des prénoms, joueurs en pause : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
     preferences/        réglages mémorisés (affichage du mot) : règles pures + PreferencesService
     veille/             empêche la mise en veille pendant une partie
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
   shared/ui/            composants de présentation : papillote, modale, classement, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
-  joueurs/              ajout, renommage, ordre et retrait des joueurs
+  joueurs/              ajout, renommage, ordre, pause et retrait des joueurs
   games/
     registre.ts         les jeux proposés à l'accueil et leurs routes
     intrus/

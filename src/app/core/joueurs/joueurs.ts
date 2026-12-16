@@ -1,6 +1,11 @@
 export const MAXIMUM_JOUEURS = 12;
 export const LONGUEUR_MAXIMALE_PRENOM = 20;
 
+/** La liste des prénoms, dans l'ordre de la table. Son format n'a jamais changé. */
+export const CLE_JOUEURS = 'joueurs';
+/** Les prénoms des joueurs en pause, enregistrés à part pour ne pas toucher à la liste. */
+export const CLE_JOUEURS_EN_PAUSE = 'joueurs-en-pause';
+
 export type CodeErreurJoueurs =
   | 'PRENOM_VIDE'
   | 'PRENOM_TROP_LONG'
@@ -75,6 +80,48 @@ export function deplacerJoueur(prenoms: readonly string[], depuis: number, vers:
   const [deplace] = resultat.splice(depuis, 1);
   resultat.splice(vers, 0, deplace);
   return resultat;
+}
+
+export function estEnPause(enPause: readonly string[], prenom: string): boolean {
+  return enPause.some((autre) => memePrenom(autre, prenom));
+}
+
+/** Les joueurs à qui distribuer une nouvelle partie : tout le monde sauf ceux en pause. */
+export function joueursPresents(prenoms: readonly string[], enPause: readonly string[]): string[] {
+  return prenoms.filter((prenom) => !estEnPause(enPause, prenom));
+}
+
+/** Met en pause le joueur à cette position, ou le fait reprendre s'il l'était déjà. */
+export function basculerPause(
+  prenoms: readonly string[],
+  enPause: readonly string[],
+  index: number,
+): string[] {
+  exigerPosition(prenoms, index);
+  const prenom = prenoms[index];
+  return prenoms.filter((autre) =>
+    memePrenom(autre, prenom) ? !estEnPause(enPause, prenom) : estEnPause(enPause, autre),
+  );
+}
+
+export function renommerEnPause(
+  enPause: readonly string[],
+  ancien: string,
+  nouveau: string,
+): string[] {
+  return enPause.map((prenom) => (memePrenom(prenom, ancien) ? nettoyerPrenom(nouveau) : prenom));
+}
+
+/**
+ * Relit les joueurs en pause sans jamais échouer : une valeur absente ou inattendue ne met
+ * personne en pause, et un prénom qui n'est plus dans la liste est oublié.
+ */
+export function lirePauses(prenoms: readonly string[], valeur: unknown): string[] {
+  return estListeDePauses(valeur) ? prenoms.filter((prenom) => estEnPause(valeur, prenom)) : [];
+}
+
+export function estListeDePauses(valeur: unknown): valeur is string[] {
+  return Array.isArray(valeur) && valeur.every((prenom) => typeof prenom === 'string');
 }
 
 export function estListeDePrenoms(valeur: unknown): valeur is string[] {

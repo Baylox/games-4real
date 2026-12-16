@@ -10,12 +10,47 @@
   align-items: flex-start;
 }
 
+.joueurs__entree {
+  gap: var(--espace-1);
+  padding: 0 var(--espace-2) 0 0;
+}
+
 .joueurs__rangee {
-  width: 100%;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espace-3);
+  min-width: 0;
   min-height: 3.5rem;
+  padding: var(--espace-2) var(--espace-2) var(--espace-2) var(--espace-4);
   border: 0;
+  border-radius: var(--rayon);
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.joueurs__pause {
+  flex: none;
+  font-size: var(--taille-detail);
+}
+
+// La pause se lit d'abord dans la mention « en pause » : l'estompage ne fait que l'appuyer.
+.joueurs__papillote--en-pause {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.joueurs__prenom--en-pause {
+  opacity: 0.6;
+}
+
+.joueurs__mention {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
 }
 
 .joueurs__crayon {

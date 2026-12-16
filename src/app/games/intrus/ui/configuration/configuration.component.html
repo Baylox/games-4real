@@ -67,6 +67,9 @@
       Il faut au moins {{ joueursRequis() }} joueurs pour jouer à L’intrus. Ajoute ceux qui
       manquent.
     </p>
+    @if (enPause().length > 0) {
+      <p>Les joueurs en pause ne comptent pas. Fais-les reprendre depuis la liste des joueurs.</p>
+    }
     <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
   </div>
 } @else {
@@ -79,7 +82,7 @@
 
   <section class="section configuration__section" aria-labelledby="titre-joueurs">
     <h2 id="titre-joueurs">Les joueurs</h2>
-    <app-tablee [prenoms]="prenoms()" />
+    <app-tablee [prenoms]="prenoms()" [enPause]="enPause()" />
     <a class="bouton bouton--discret configuration__lien" routerLink="/joueurs">
       Modifier les joueurs
     </a>

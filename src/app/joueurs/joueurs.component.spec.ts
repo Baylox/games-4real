@@ -1,26 +1,45 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { creerStockageEnMemoire } from '../core/stockage/stockage';
+import { afterEach, describe, expect, it } from 'vitest';
+import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
+import { JoueursService } from '../core/joueurs/joueurs.service';
+import { ScoresService } from '../core/scores/scores.service';
+import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import { JoueursComponent } from './joueurs.component';
+
+const TROIS = ['Alice', 'Bruno', 'Chloé'];
+
+const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 describe('JoueursComponent', () => {
   let fixture: ComponentFixture<JoueursComponent>;
   let racine: HTMLElement;
 
-  beforeEach(async () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  async function monter(stockage: Stockage = creerStockageEnMemoire()): Promise<Stockage> {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: StockageService, useValue: creerStockageEnMemoire() },
-      ],
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
     });
     fixture = TestBed.createComponent(JoueursComponent);
     fixture.autoDetectChanges();
     racine = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
-  });
+    return stockage;
+  }
+
+  async function monterAvec(prenoms: readonly string[], enPause?: unknown): Promise<Stockage> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_JOUEURS, prenoms);
+    if (enPause !== undefined) {
+      stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
+    }
+    return monter(stockage);
+  }
 
   async function saisirPuisAjouter(prenom: string): Promise<void> {
     const champ = racine.querySelector<HTMLInputElement>('#nouveau-prenom');
@@ -35,17 +54,53 @@ describe('JoueursComponent', () => {
     await fixture.whenStable();
   }
 
-  const joueursInscrits = (): string[] =>
-    Array.from(racine.querySelectorAll('[data-testid="joueur"]')).map(
-      (ligne) => ligne.textContent?.trim() ?? '',
-    );
+  const texte = (noeud: Element | null | undefined): string =>
+    noeud?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
-  it('invite à ajouter des joueurs quand la liste est vide', () => {
+  const lignes = (): HTMLElement[] =>
+    Array.from(racine.querySelectorAll<HTMLElement>('[data-testid="joueur"]'));
+
+  const joueursInscrits = (): string[] =>
+    lignes().map((ligne) => texte(ligne.querySelector('[data-testid="prenom"]')));
+
+  function ligneDe(prenom: string): HTMLElement {
+    const trouvee = lignes().find(
+      (ligne) => texte(ligne.querySelector('[data-testid="prenom"]')) === prenom,
+    );
+    if (trouvee === undefined) {
+      throw new Error(`Joueur ${prenom} introuvable`);
+    }
+    return trouvee;
+  }
+
+  function boutonPause(prenom: string): HTMLButtonElement {
+    const bouton = ligneDe(prenom).querySelector<HTMLButtonElement>('[data-testid="bouton-pause"]');
+    if (bouton === null) {
+      throw new Error(`Bouton de pause de ${prenom} introuvable`);
+    }
+    return bouton;
+  }
+
+  const mentionPause = (prenom: string): string =>
+    texte(ligneDe(prenom).querySelector('[data-testid="mention-pause"]'));
+
+  const joueursEnPause = (): string[] =>
+    joueursInscrits().filter((prenom) => mentionPause(prenom) !== '');
+
+  async function basculerPause(prenom: string): Promise<void> {
+    boutonPause(prenom).click();
+    await fixture.whenStable();
+  }
+
+  it('invite à ajouter des joueurs quand la liste est vide', async () => {
+    await monter();
+
     expect(joueursInscrits()).toEqual([]);
     expect(racine.textContent).toContain('Personne pour l’instant');
   });
 
   it('ajoute un joueur puis refuse un doublon écrit avec une autre casse, avec un message précis', async () => {
+    await monter();
     await saisirPuisAjouter('Alice');
     expect(joueursInscrits()).toEqual(['Alice']);
 
@@ -58,6 +113,7 @@ describe('JoueursComponent', () => {
   });
 
   it('ne demande un prénom qu’après une tentative d’ajout à vide, jamais sur un champ qu’on vient de vider', async () => {
+    await monter();
     const erreur = (): string =>
       racine.querySelector('[data-testid="erreur-ajout"]')?.textContent?.trim() ?? '';
     expect(erreur()).toBe('');
@@ -75,5 +131,136 @@ describe('JoueursComponent', () => {
       await fixture.whenStable();
       expect(erreur()).toBe('');
     }
+  });
+
+  describe('mise en pause', () => {
+    it('propose « Mettre en pause » pour chaque joueur, en nommant le joueur concerné', async () => {
+      await monterAvec(TROIS);
+
+      for (const prenom of TROIS) {
+        expect(texte(boutonPause(prenom))).toBe(`Mettre en pause : ${prenom}`);
+        expect(mentionPause(prenom)).toBe('');
+      }
+    });
+
+    it('écrit « en pause » à côté du prénom et change le bouton en « Reprendre »', async () => {
+      await monterAvec(TROIS);
+
+      await basculerPause('Bruno');
+
+      expect(mentionPause('Bruno')).toBe('en pause');
+      expect(texte(boutonPause('Bruno'))).toBe('Reprendre : Bruno');
+      expect(joueursEnPause()).toEqual(['Bruno']);
+    });
+
+    it('fait revenir le joueur dans le jeu avec « Reprendre »', async () => {
+      await monterAvec(TROIS, ['Bruno']);
+
+      await basculerPause('Bruno');
+
+      expect(joueursEnPause()).toEqual([]);
+      expect(texte(boutonPause('Bruno'))).toBe('Mettre en pause : Bruno');
+    });
+
+    it('laisse le joueur en pause à sa place dans la liste et au classement', async () => {
+      await monterAvec(TROIS);
+      const scores = TestBed.inject(ScoresService);
+      scores.ajouter([
+        { prenom: 'Alice', points: 1 },
+        { prenom: 'Bruno', points: 3 },
+      ]);
+
+      await basculerPause('Bruno');
+
+      expect(joueursInscrits()).toEqual(TROIS);
+      expect(scores.classement().map(({ prenom, points }) => [prenom, points])).toEqual([
+        ['Bruno', 3],
+        ['Alice', 1],
+      ]);
+    });
+
+    it('n’expose aux jeux que les joueurs présents', async () => {
+      await monterAvec(TROIS);
+      const joueurs = TestBed.inject(JoueursService);
+
+      await basculerPause('Bruno');
+
+      expect(joueurs.prenoms()).toEqual(TROIS);
+      expect(joueurs.enPause()).toEqual(['Bruno']);
+      expect(joueurs.presents()).toEqual(['Alice', 'Chloé']);
+    });
+
+    it('mémorise la pause à part, sans toucher à la liste des prénoms', async () => {
+      const stockage = await monterAvec(TROIS);
+
+      await basculerPause('Bruno');
+
+      expect(stockage.lire<unknown>(CLE_JOUEURS, null, estQuelconque)).toEqual(TROIS);
+      expect(stockage.lire<unknown>(CLE_JOUEURS_EN_PAUSE, null, estQuelconque)).toEqual(['Bruno']);
+
+      await monter(stockage);
+      expect(joueursEnPause()).toEqual(['Bruno']);
+    });
+
+    it('relit une liste enregistrée avant ce changement : tout le monde est là, personne en pause', async () => {
+      await monterAvec(TROIS);
+
+      expect(joueursInscrits()).toEqual(TROIS);
+      expect(joueursEnPause()).toEqual([]);
+      expect(TestBed.inject(JoueursService).presents()).toEqual(TROIS);
+    });
+
+    it('ignore un état de pause illisible plutôt que de perdre les joueurs', async () => {
+      await monterAvec(TROIS, { Bruno: true });
+
+      expect(joueursInscrits()).toEqual(TROIS);
+      expect(joueursEnPause()).toEqual([]);
+    });
+
+    it('garde en pause un joueur qu’on renomme', async () => {
+      await monterAvec(TROIS, ['Bruno']);
+      const modifier = ligneDe('Bruno').querySelector<HTMLButtonElement>(
+        'button[aria-label="Modifier Bruno, en pause"]',
+      );
+      modifier?.click();
+      await fixture.whenStable();
+      const champ = racine.querySelector<HTMLInputElement>(
+        'input[aria-label="Nouveau prénom pour Bruno"]',
+      );
+      const formulaire = champ?.closest('form');
+      if (!champ || !formulaire) {
+        throw new Error('Formulaire de renommage introuvable');
+      }
+
+      champ.value = 'Bruno B.';
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      formulaire.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+
+      expect(joueursInscrits()).toEqual(['Alice', 'Bruno B.', 'Chloé']);
+      expect(joueursEnPause()).toEqual(['Bruno B.']);
+    });
+
+    it('garde la pause d’un joueur qu’on déplace', async () => {
+      await monterAvec(TROIS, ['Bruno']);
+
+      TestBed.inject(JoueursService).deplacer(1, 0);
+      await fixture.whenStable();
+
+      expect(joueursInscrits()).toEqual(['Bruno', 'Alice', 'Chloé']);
+      expect(joueursEnPause()).toEqual(['Bruno']);
+    });
+
+    it('oublie la pause d’un joueur retiré : s’il se réinscrit, il joue', async () => {
+      const stockage = await monterAvec(TROIS, ['Bruno']);
+
+      TestBed.inject(JoueursService).retirer(1);
+      await fixture.whenStable();
+      expect(stockage.lire<unknown>(CLE_JOUEURS_EN_PAUSE, null, estQuelconque)).toEqual([]);
+
+      await saisirPuisAjouter('Bruno');
+      expect(joueursInscrits()).toEqual(['Alice', 'Chloé', 'Bruno']);
+      expect(joueursEnPause()).toEqual([]);
+    });
   });
 });

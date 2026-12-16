@@ -1,9 +1,23 @@
 <span class="tablee__papillotes" aria-hidden="true">
-  @for (prenom of prenoms(); track prenom; let position = $index) {
-    <app-papillote taille="mini" [teinte]="teinteDuJoueur(position)" />
+  @for (place of places(); track place.prenom; let position = $index) {
+    <app-papillote
+      taille="mini"
+      [teinte]="teinteDuJoueur(position)"
+      [class.tablee__papillote--en-pause]="place.enPause"
+    />
   }
 </span>
 <p class="tablee__texte">
   <span class="tablee__nombre">{{ nombre() }}</span
-  >&nbsp;: {{ liste() }}
+  >&nbsp;:
+  @for (place of places(); track place.prenom) {
+    <span
+      >{{ place.liaison
+      }}<span
+        [class.tablee__prenom--en-pause]="place.enPause"
+        [attr.data-testid]="place.enPause ? 'tablee-en-pause' : null"
+        >{{ place.prenom }}{{ place.enPause ? ' (en pause)' : '' }}</span
+      ></span
+    >
+  }
 </p>
