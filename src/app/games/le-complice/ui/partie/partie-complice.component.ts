@@ -50,13 +50,15 @@ export class PartieCompliceComponent {
   /** Les écrans ne reçoivent que cette vue : avant la révélation, jamais le secret d'un autre. */
   protected readonly vueCourante = computed(() => {
     const session = this.store.session();
-    return session === null ? null : vueDeLaPartie(session);
+    return session === null
+      ? null
+      : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
   protected readonly modeLecture = this.preferences.modeAffichageMot;
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({
       ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.prenoms(), ligne.prenom),
+      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
   private readonly partieFinie = computed(() => this.vueCourante()?.phase === 'fin');

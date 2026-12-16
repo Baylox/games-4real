@@ -50,6 +50,7 @@ export class ConfigurationComponent {
   /** Toute la tablée, pour l'affichage. Seuls les joueurs présents reçoivent un mot. */
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
+  protected readonly couleurs = this.joueurs.couleurs;
   private readonly presents = this.joueurs.presents;
   /** Les mots du jeu, précédés de la catégorie de la famille dès qu'elle a une paire. */
   private readonly donnees = inject(MotsFamilleService).donnees;

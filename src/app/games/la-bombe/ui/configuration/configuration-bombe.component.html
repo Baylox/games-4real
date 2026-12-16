@@ -46,7 +46,12 @@
 
   <section class="section configuration__section" aria-labelledby="titre-joueurs">
     <h2 id="titre-joueurs">Les joueurs</h2>
-    <app-tablee data-testid="tablee" [prenoms]="prenoms()" [enPause]="enPause()" />
+    <app-tablee
+      data-testid="tablee"
+      [prenoms]="prenoms()"
+      [enPause]="enPause()"
+      [couleurs]="couleurs()"
+    />
     <a class="bouton bouton--discret configuration__lien" routerLink="/joueurs">
       Modifier les joueurs
     </a>

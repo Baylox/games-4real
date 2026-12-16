@@ -14,7 +14,7 @@ import type { SessionComplice } from '../session/types';
 import { cleDeLEcran } from './ecran';
 import { vueDeLaPartie } from './vue-partie';
 
-const cle = (session: SessionComplice): string => cleDeLEcran(vueDeLaPartie(session));
+const cle = (session: SessionComplice): string => cleDeLEcran(vueDeLaPartie(session, () => 'or'));
 
 /** Chaque écran d'une manche entière, jusqu'à la révélation comprise. */
 function ecransDUneManche(session: SessionComplice): SessionComplice[] {

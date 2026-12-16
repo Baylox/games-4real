@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { accorderCouleurs } from '../../../core/joueurs/couleurs';
+import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
 import { figer, horlogeFigee, prenoms } from '../domaine/aides-test';
 import {
   allumer,
@@ -11,7 +13,12 @@ import {
 } from '../session/aides-test';
 import { passerLeTelephone } from '../session/session';
 import type { SessionBombe } from '../session/types';
-import { vueDeLaPartie } from './vue-partie';
+import { vueDeLaPartie as vueAvecLesTeintes, type VuePartie } from './vue-partie';
+
+/** Chacun garde la couleur reçue à son inscription, dans l'ordre des prénoms de test. */
+const COULEURS = accorderCouleurs(prenoms(12), []);
+const teinteDe: TeinteDuPrenom = (prenom) => teinteDuPrenom(COULEURS, prenom);
+const vueDeLaPartie = (session: SessionBombe): VuePartie => vueAvecLesTeintes(session, teinteDe);
 
 function passer(session: SessionBombe): SessionBombe {
   return figer(passerLeTelephone(session, horlogeFigee(session.dernierGeste + 600)));
@@ -47,6 +54,17 @@ describe('vueDeLaPartie', () => {
       joueur: { id: 1, prenom: 'Bruno', teinte: 'griotte' },
       suivant: { id: 2, prenom: 'Chloé', teinte: 'sapin' },
     });
+  });
+
+  it('donne à chacun la teinte de son prénom, et non de sa place dans la partie', () => {
+    const session = passer(allumer(demarrer({ prenoms: ['Alice', 'Chloé', 'David'] })));
+
+    const vue = vueDeLaPartie(session);
+    assert.equal(vue.phase, 'meche');
+    assert.deepEqual(vue.phase === 'meche' && [vue.joueur.teinte, vue.suivant.teinte], [
+      'sapin',
+      'givre',
+    ]);
   });
 
   it('annonce le premier joueur comme suivant du dernier de la tablée', () => {

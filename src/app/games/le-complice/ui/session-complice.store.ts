@@ -33,7 +33,9 @@ const estSessionOuRien = (valeur: unknown): valeur is SessionComplice | null =>
 const estListeDeTextes = (valeur: unknown): valeur is string[] =>
   Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
 
-const ecranDe = (session: SessionComplice): string => cleDeLEcran(vueDeLaPartie(session));
+/** La clé de l'écran ne dépend pas des teintes : une teinte quelconque suffit pour la calculer. */
+const ecranDe = (session: SessionComplice): string =>
+  cleDeLEcran(vueDeLaPartie(session, () => 'or'));
 
 /** Fourni au niveau de la route du jeu : persiste la session à chaque transition. */
 @Injectable()

@@ -8,7 +8,8 @@ import {
   enVote,
   raterLaDevinette,
 } from '../session/aides-test';
-import { teinteDuJoueur } from '../../../shared/ui/teintes';
+import { accorderCouleurs } from '../../../core/joueurs/couleurs';
+import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   continuerApresRevelation,
   eliminer,
@@ -18,7 +19,12 @@ import {
 import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
 import { texteContrainte } from './libelles';
-import { vueDeLaPartie } from './vue-partie';
+import { vueDeLaPartie as vueAvecLesTeintes, type VuePartie } from './vue-partie';
+
+/** Chacun garde la couleur reçue à son inscription, dans l'ordre des prénoms de test. */
+const COULEURS = accorderCouleurs(prenoms(13), []);
+const teinteDe: TeinteDuPrenom = (prenom) => teinteDuPrenom(COULEURS, prenom);
+const vueDeLaPartie = (session: SessionIntrus): VuePartie => vueAvecLesTeintes(session, teinteDe);
 
 function sessionAuTourDe(session: SessionIntrus, joueur: number): SessionIntrus {
   return { ...session, etape: { phase: 'distribution', joueur, motVu: false } };
@@ -49,7 +55,7 @@ describe('vueDeLaPartie', () => {
       const joueur = session.partie.joueurs[id];
       return JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
         .replace(`"id":${id}`, '"id":0')
-        .replace(`"teinte":"${teinteDuJoueur(id)}"`, '"teinte":"TEINTE"')
+        .replace(`"teinte":"${teinteDe(session.partie.joueurs[id].prenom)}"`, '"teinte":"TEINTE"')
         .replace(joueur.prenom, 'PRENOM')
         .replace(joueur.mot ?? '', 'MOT');
     };
@@ -60,11 +66,11 @@ describe('vueDeLaPartie', () => {
     const session = demarrer();
     for (const joueur of session.partie.joueurs) {
       const vue = vueDeLaPartie(sessionAuTourDe(session, joueur.id));
-      assert.equal(vue.phase === 'distribution' && vue.joueur.teinte, teinteDuJoueur(joueur.id));
+      assert.equal(vue.phase === 'distribution' && vue.joueur.teinte, teinteDe(joueur.prenom));
     }
   });
 
-  it('attribue à chaque joueur la teinte de sa position, quelle que soit la phase', () => {
+  it('donne à chaque joueur la teinte de son prénom, quelle que soit la phase', () => {
     const vote = vueDeLaPartie(enVote());
     assert.equal(vote.phase, 'vote');
     if (vote.phase === 'vote') {
@@ -79,6 +85,22 @@ describe('vueDeLaPartie', () => {
         ],
       );
     }
+  });
+
+  it('suit le prénom et non la place dans la partie, quand un joueur est en pause', () => {
+    const sansBruno = prenoms(6).filter((prenom) => prenom !== 'Bruno');
+    const vote = vueDeLaPartie(enVote({ prenoms: sansBruno }));
+    assert.equal(vote.phase, 'vote');
+    assert.deepEqual(
+      vote.phase === 'vote' && vote.joueurs.map((joueur) => [joueur.prenom, joueur.teinte]),
+      [
+        ['Alice', 'or'],
+        ['Chloé', 'sapin'],
+        ['David', 'givre'],
+        ['Emma', 'cuivre'],
+        ['Fanny', 'prune'],
+      ],
+    );
   });
 
   it('aux indices du premier tour, rappelle les rôles en jeu dans la partie', () => {
@@ -137,7 +159,7 @@ describe('vueDeLaPartie', () => {
       assert.equal(vue.resultat.vainqueur, 'civils');
       assert.equal(vue.resultat.joueurs.length, 5);
       for (const joueur of vue.resultat.joueurs) {
-        assert.equal(joueur.teinte, teinteDuJoueur(joueur.id));
+        assert.equal(joueur.teinte, teinteDe(joueur.prenom));
       }
       const intrus = fin.partie.joueurs.filter((joueur) => joueur.role === 'intrus');
       assert.deepEqual(
@@ -167,7 +189,7 @@ describe('vueDeLaPartie', () => {
     const vueDevinette = vueDeLaPartie(devinette);
     assert.equal(vueDevinette.phase, 'devinette');
     if (vueDevinette.phase === 'devinette') {
-      assert.equal(vueDevinette.devinette.teinte, teinteDuJoueur(vueDevinette.devinette.id));
+      assert.equal(vueDevinette.devinette.teinte, teinteDe(vueDevinette.devinette.prenom));
     }
 
     const vue = vueDeLaPartie(validerDevinette(devinette, true, alea));
@@ -204,7 +226,7 @@ describe('vueDeLaPartie', () => {
       const neutraliser = (id: number): string =>
         JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
           .replace(`"id":${id}`, '"id":0')
-          .replace(`"teinte":"${teinteDuJoueur(id)}"`, '"teinte":"TEINTE"')
+          .replace(`"teinte":"${teinteDe(session.partie.joueurs[id].prenom)}"`, '"teinte":"TEINTE"')
           .replace(session.partie.joueurs[id].prenom, 'PRENOM')
           .replace('"dindon":true', '"dindon":false');
       assert.equal(neutraliser(dindon.id), neutraliser(civil.id));
@@ -331,7 +353,7 @@ describe('vueDeLaPartie et les inséparables', () => {
       const joueur = session.partie.joueurs[id];
       return JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
         .replace(`"id":${id}`, '"id":0')
-        .replace(`"teinte":"${teinteDuJoueur(id)}"`, '"teinte":"TEINTE"')
+        .replace(`"teinte":"${teinteDe(session.partie.joueurs[id].prenom)}"`, '"teinte":"TEINTE"')
         .replace(joueur.prenom, 'PRENOM')
         .replace(joueur.mot ?? '', 'MOT');
     };
@@ -377,7 +399,7 @@ describe('vueDeLaPartie et les inséparables', () => {
     if (fin.phase === 'fin') {
       assert.deepEqual(
         fin.resultat.inseparables.map((joueur) => [joueur.id, joueur.teinte]),
-        lies(vote).map((id) => [id, teinteDuJoueur(id)]),
+        lies(vote).map((id) => [id, teinteDe(vote.partie.joueurs[id].prenom)]),
       );
     }
   });

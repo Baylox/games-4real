@@ -44,7 +44,7 @@ export class PodiumComponent {
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({
       ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.prenoms(), ligne.prenom),
+      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
       empan: empanDuPrenom(ligne.prenom),
     })),
   );
