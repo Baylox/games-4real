@@ -72,10 +72,7 @@ describe('l’essai d’un joueur', () => {
 
   it('ne s’arrête que pendant le chrono', () => {
     assert.throws(() => arreter(demarrer(), DEPART), erreurDeCode('PHASE_INCORRECTE'));
-    assert.throws(
-      () => arreter(cEstMoi(demarrer()), DEPART),
-      erreurDeCode('PHASE_INCORRECTE'),
-    );
+    assert.throws(() => arreter(cEstMoi(demarrer()), DEPART), erreurDeCode('PHASE_INCORRECTE'));
   });
 
   it('montre la révélation après l’essai du dernier de la tablée, comme dans l’exemple', () => {
