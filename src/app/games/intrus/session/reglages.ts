@@ -1,0 +1,148 @@
+import type { Stockage } from '../../../core/stockage/stockage';
+import { validerConfiguration } from '../domaine/configuration';
+import { ErreurJeu } from '../domaine/erreurs';
+import { estDureeMinuteur, type DureeMinuteur } from '../domaine/minuteur';
+import type { Configuration, DonneesPaires } from '../domaine/types';
+import { CLE_MOTS_FAMILLE_INTRUS, CLE_REGLAGES_INTRUS } from './cles';
+import { DONNEES_INTRUS } from './donnees';
+import { donneesAvecFamille, lirePairesFamille } from './mots-famille';
+import { optionsDeConfiguration } from './options';
+
+/** Ce que l'appareil retient d'une partie lancée : tout sauf les joueurs. */
+export interface ReglagesIntrus {
+  readonly nombreIntrus: number;
+  readonly joueurSansMot: boolean;
+  readonly dindon: boolean;
+  readonly inseparables: boolean;
+  readonly contrainteDuTour: boolean;
+  /** `null` : pas de minuteur de discussion. */
+  readonly minuteurDiscussion: DureeMinuteur | null;
+  readonly categories: readonly string[];
+}
+
+/** Les catégories du jeu sont cochées d'emblée, celle de la famille ne l'est pas. */
+const CATEGORIES_DU_JEU = DONNEES_INTRUS.categories.map((categorie) => categorie.id);
+
+export const REGLAGES_PAR_DEFAUT: ReglagesIntrus = {
+  nombreIntrus: 1,
+  joueurSansMot: false,
+  dindon: false,
+  inseparables: false,
+  contrainteDuTour: false,
+  minuteurDiscussion: null,
+  categories: CATEGORIES_DU_JEU,
+};
+
+const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
+  typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+
+const estNombreIntrus = (valeur: unknown): valeur is number =>
+  typeof valeur === 'number' && Number.isInteger(valeur) && valeur >= 1;
+
+const estListeDeTextes = (valeur: unknown): valeur is string[] =>
+  Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
+
+const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
+
+function booleen(brut: Record<string, unknown>, champ: keyof ReglagesIntrus): boolean {
+  const valeur = brut[champ];
+  return typeof valeur === 'boolean' ? valeur : (REGLAGES_PAR_DEFAUT[champ] as boolean);
+}
+
+/** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
+export function lireReglages(stockage: Stockage): ReglagesIntrus {
+  const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_INTRUS, {}, estObjet);
+  const { nombreIntrus, minuteurDiscussion, categories } = brut;
+  return {
+    nombreIntrus: estNombreIntrus(nombreIntrus) ? nombreIntrus : REGLAGES_PAR_DEFAUT.nombreIntrus,
+    joueurSansMot: booleen(brut, 'joueurSansMot'),
+    dindon: booleen(brut, 'dindon'),
+    inseparables: booleen(brut, 'inseparables'),
+    contrainteDuTour: booleen(brut, 'contrainteDuTour'),
+    minuteurDiscussion: estDureeMinuteur(minuteurDiscussion) ? minuteurDiscussion : null,
+    categories: estListeDeTextes(categories) ? categories : REGLAGES_PAR_DEFAUT.categories,
+  };
+}
+
+export function enregistrerReglages(stockage: Stockage, configuration: Configuration): void {
+  const reglages: ReglagesIntrus = {
+    nombreIntrus: configuration.nombreIntrus,
+    joueurSansMot: configuration.joueurSansMot,
+    dindon: configuration.dindon ?? false,
+    inseparables: configuration.inseparables ?? false,
+    contrainteDuTour: configuration.contrainteDuTour ?? false,
+    minuteurDiscussion: configuration.minuteurDiscussion ?? null,
+    categories: configuration.categories,
+  };
+  stockage.ecrire(CLE_REGLAGES_INTRUS, reglages);
+}
+
+/**
+ * Les catégories retenues qui existent encore, dans l'ordre des données. S'il n'en reste aucune,
+ * les catégories du jeu, comme sur un appareil neuf.
+ */
+export function categoriesRetenues(
+  retenues: readonly string[],
+  donnees: DonneesPaires,
+): readonly string[] {
+  const encorePresentes = donnees.categories
+    .filter((categorie) => categorie.paires.length > 0 && retenues.includes(categorie.id))
+    .map((categorie) => categorie.id);
+  return encorePresentes.length > 0 ? encorePresentes : CATEGORIES_DU_JEU;
+}
+
+/** Les mots du jeu et ceux de la famille enregistrés sur l'appareil. */
+function donneesDeLAppareil(stockage: Stockage): DonneesPaires {
+  return donneesAvecFamille(
+    DONNEES_INTRUS,
+    lirePairesFamille(stockage.lire<unknown>(CLE_MOTS_FAMILLE_INTRUS, null, quelconque)),
+  );
+}
+
+/**
+ * La configuration d'une nouvelle partie : les réglages retenus et les joueurs présents. Un rôle
+ * devenu impossible avec ces joueurs retombe sur sa valeur par défaut, comme à l'écran de
+ * configuration. `null` quand ces joueurs ne permettent pas le jeu.
+ */
+export function configurationRetenue(
+  stockage: Stockage,
+  prenoms: readonly string[],
+): Configuration | null {
+  const reglages = lireReglages(stockage);
+  const donnees = donneesDeLAppareil(stockage);
+  const choixIntrus = optionsDeConfiguration(prenoms, 1, donnees).intrus.find(
+    (option) => option.nombre === reglages.nombreIntrus,
+  );
+  const nombreIntrus = choixIntrus?.possible ? choixIntrus.nombre : 1;
+  const joueurSansMot =
+    reglages.joueurSansMot &&
+    optionsDeConfiguration(prenoms, nombreIntrus, donnees).sansMot.possible;
+  const dindon =
+    reglages.dindon &&
+    optionsDeConfiguration(prenoms, nombreIntrus, donnees, joueurSansMot).dindon.possible;
+  const inseparables =
+    reglages.inseparables &&
+    optionsDeConfiguration(prenoms, nombreIntrus, donnees, joueurSansMot, dindon).inseparables
+      .possible;
+  const { minuteurDiscussion } = reglages;
+  const configuration: Configuration = {
+    prenoms,
+    nombreIntrus,
+    joueurSansMot,
+    dindon,
+    inseparables,
+    contrainteDuTour: reglages.contrainteDuTour,
+    // Sans minuteur, le champ reste absent, comme à l'écran de configuration.
+    ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),
+    categories: categoriesRetenues(reglages.categories, donnees),
+  };
+  try {
+    validerConfiguration(configuration, donnees);
+    return configuration;
+  } catch (erreur) {
+    if (erreur instanceof ErreurJeu) {
+      return null;
+    }
+    throw erreur;
+  }
+}

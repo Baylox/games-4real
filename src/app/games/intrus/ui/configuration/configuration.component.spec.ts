@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { lireDernierJeu } from '../../../../core/dernier-jeu/dernier-jeu';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
 import {
   CLE_MODE_AFFICHAGE_MOT,
@@ -13,8 +14,14 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { demarrer } from '../../session/aides-test';
-import { CLE_MOTS_FAMILLE_INTRUS, CLE_SESSION_INTRUS } from '../../session/cles';
+import {
+  CLE_MOTS_FAMILLE_INTRUS,
+  CLE_REGLAGES_INTRUS,
+  CLE_SESSION_INTRUS,
+} from '../../session/cles';
+import { DONNEES_INTRUS } from '../../session/donnees';
 import { ID_CATEGORIE_FAMILLE } from '../../session/mots-famille';
+import { lireReglages } from '../../session/reglages';
 import {
   descriptionContrainteDuTour,
   descriptionMinuteurDeDiscussion,
@@ -50,13 +57,23 @@ interface Appareil {
   readonly motsFamille?: unknown;
   /** Partie déjà enregistrée sur l'appareil ; aucune si absente. */
   readonly session?: unknown;
+  /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
+  readonly reglages?: unknown;
 }
 
 async function monter(
   prenoms: readonly string[] = HUIT_JOUEURS,
   mode: ModeAffichageMot = 'maintenir',
   enPause: readonly string[] = [],
-  { vibrations, saitVibrer = true, sons, saitSonner = true, motsFamille, session }: Appareil = {},
+  {
+    vibrations,
+    saitVibrer = true,
+    sons,
+    saitSonner = true,
+    motsFamille,
+    session,
+    reglages,
+  }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
@@ -70,6 +87,9 @@ async function monter(
   }
   if (session !== undefined) {
     stockage.ecrire(CLE_SESSION_INTRUS, session);
+  }
+  if (reglages !== undefined) {
+    stockage.ecrire(CLE_REGLAGES_INTRUS, reglages);
   }
   if (sons !== undefined) {
     stockage.ecrire(CLE_SONS, sons);
@@ -990,6 +1010,81 @@ describe('ConfigurationComponent', () => {
       for (const nom of ['roles', 'mots', 'affichage'] as const) {
         expect(volet(racine, nom).hasAttribute('name')).toBe(false);
       }
+    });
+  });
+
+  describe('réglages retenus de la partie précédente', () => {
+    const [, DEUXIEME] = DONNEES_INTRUS.categories.map((categorie) => categorie.id);
+    const configuration = () => TestBed.inject(SessionIntrusStore).session()?.configuration;
+    const RETENUS = {
+      nombreIntrus: 2,
+      joueurSansMot: true,
+      dindon: true,
+      inseparables: false,
+      contrainteDuTour: true,
+      minuteurDiscussion: 2,
+      categories: [DEUXIEME],
+    };
+
+    it('reprend les rôles, les variantes et les catégories retenus', async () => {
+      const montage = await monter(HUIT_JOUEURS, 'maintenir', [], { reglages: RETENUS });
+
+      expect(texte(resume(montage.racine, 'roles'))).toBe('2 intrus · joueur sans mot · dindon');
+      expect(texte(resume(montage.racine, 'variantes'))).toBe(
+        'Contrainte du tour · minuteur de 2 min',
+      );
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()).toEqual({
+        prenoms: HUIT_JOUEURS,
+        nombreIntrus: 2,
+        joueurSansMot: true,
+        dindon: true,
+        inseparables: false,
+        contrainteDuTour: true,
+        minuteurDiscussion: 2,
+        categories: [DEUXIEME],
+      });
+    });
+
+    it('retombe sans erreur sur la valeur par défaut d’un rôle devenu impossible', async () => {
+      const montage = await monter(CINQ_JOUEURS, 'maintenir', [], { reglages: RETENUS });
+
+      expect(texte(resume(montage.racine, 'roles'))).toBe('1 intrus · joueur sans mot');
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()).toMatchObject({
+        nombreIntrus: 1,
+        joueurSansMot: true,
+        dindon: false,
+        contrainteDuTour: true,
+      });
+    });
+
+    it('oublie une catégorie qui n’existe plus, et coche les mots du jeu s’il n’en reste aucune', async () => {
+      const montage = await monter(HUIT_JOUEURS, 'maintenir', [], {
+        reglages: { ...RETENUS, categories: ['disparue', ID_CATEGORIE_FAMILLE] },
+      });
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.categories).toEqual(
+        DONNEES_INTRUS.categories.map((categorie) => categorie.id),
+      );
+    });
+
+    it('retient les réglages et L’intrus comme dernier jeu, au lancement', async () => {
+      const montage = await monter();
+      await basculer(montage, 'Ajouter un joueur sans mot');
+      expect(lireDernierJeu(montage.stockage)).toBeNull();
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(lireReglages(montage.stockage)).toMatchObject({
+        nombreIntrus: 1,
+        joueurSansMot: true,
+        dindon: false,
+      });
+      expect(lireDernierJeu(montage.stockage)).toBe('intrus');
     });
   });
 });

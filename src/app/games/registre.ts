@@ -1,13 +1,17 @@
 import type { LoadChildrenCallback } from '@angular/router';
+import type { Stockage } from '../core/stockage/stockage';
 import { CLE_SESSION_INTRUS } from './intrus/session/cles';
+import { configurationRetenue } from './intrus/session/reglages';
 import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
+import { configurationRetenue as configurationDeBombeRetenue } from './la-bombe/session/reglages';
 import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
   JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
 } from './la-guirlande/domaine/configuration';
 import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
+import { configurationRetenue as configurationDeGuirlandeRetenue } from './la-guirlande/session/reglages';
 import { partieAReprendre as partieDeGuirlandeAReprendre } from './la-guirlande/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
@@ -16,6 +20,7 @@ import {
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
 import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
+import { configurationRetenue as configurationDuCompliceRetenue } from './le-complice/session/reglages';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
 interface DescriptionJeu {
@@ -33,6 +38,15 @@ export interface JeuDisponible extends DescriptionJeu {
   readonly cleSession: string;
   /** Dit si la valeur lue sous `cleSession` est une partie arrêtée en chemin, à reprendre. */
   readonly partieAReprendre: (session: unknown) => boolean;
+  /**
+   * Monte la configuration d'une nouvelle partie à partir des réglages retenus sur l'appareil et
+   * des joueurs présents, `null` quand ces joueurs ne permettent pas le jeu. La route
+   * `/<id>/rejouer` du jeu lance cette partie.
+   */
+  readonly configurationRetenue: (
+    stockage: Stockage,
+    prenoms: readonly string[],
+  ) => { readonly prenoms: readonly string[] } | null;
 }
 
 export interface JeuAVenir extends DescriptionJeu {
@@ -52,6 +66,7 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./intrus/intrus.routes').then((module) => module.ROUTES_INTRUS),
     cleSession: CLE_SESSION_INTRUS,
     partieAReprendre,
+    configurationRetenue,
   },
   {
     id: 'la-bombe',
@@ -63,6 +78,7 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./la-bombe/la-bombe.routes').then((module) => module.ROUTES_BOMBE),
     cleSession: CLE_SESSION_BOMBE,
     partieAReprendre: partieDeBombeAReprendre,
+    configurationRetenue: configurationDeBombeRetenue,
   },
   {
     id: 'le-complice',
@@ -75,6 +91,7 @@ export const JEUX: readonly Jeu[] = [
       import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
     cleSession: CLE_SESSION_COMPLICE,
     partieAReprendre: partieDuCompliceAReprendre,
+    configurationRetenue: configurationDuCompliceRetenue,
   },
   {
     id: 'la-guirlande',
@@ -88,6 +105,7 @@ export const JEUX: readonly Jeu[] = [
       import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
     cleSession: CLE_SESSION_GUIRLANDE,
     partieAReprendre: partieDeGuirlandeAReprendre,
+    configurationRetenue: configurationDeGuirlandeRetenue,
   },
   {
     id: 'le-chrono',

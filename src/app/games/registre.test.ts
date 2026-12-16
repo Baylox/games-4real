@@ -6,7 +6,9 @@ import {
   JOUEURS_MINIMUM as MINIMUM_COMPLICE,
 } from './le-complice/domaine/configuration';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
-import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
+import { creerStockageEnMemoire } from '../core/stockage/stockage';
+import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from './la-bombe/session/cles';
+import { FAMILLES_BOMBE } from './la-bombe/session/donnees';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
   JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
@@ -50,6 +52,21 @@ describe('registre des jeux', () => {
     );
   });
 
+  it('sait lancer chaque jeu à partir des réglages retenus, quand les joueurs présents le permettent', () => {
+    for (const jeu of JEUX_DISPONIBLES) {
+      const presents = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gaston'];
+      const assez = presents.slice(0, jeu.joueursMin);
+      const tropPeu = presents.slice(0, jeu.joueursMin - 1);
+
+      assert.deepEqual(
+        jeu.configurationRetenue(creerStockageEnMemoire(), assez)?.prenoms,
+        assez,
+        jeu.id,
+      );
+      assert.equal(jeu.configurationRetenue(creerStockageEnMemoire(), tropPeu), null, jeu.id);
+    }
+  });
+
   it('garde chaque partie en cours sous sa propre clé', () => {
     const cles = JEUX_DISPONIBLES.map((jeu) => jeu.cleSession);
 
@@ -71,6 +88,17 @@ describe('registre des jeux', () => {
 
     it('retrouve sa partie en cours sous la clé de sa session', () => {
       assert.equal(bombe?.cleSession, CLE_SESSION_BOMBE);
+    });
+
+    it('relance une partie avec le nombre de manches retenu', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3 });
+
+      assert.deepEqual(bombe?.configurationRetenue(stockage, ['Alice', 'Bruno', 'Chloé']), {
+        prenoms: ['Alice', 'Bruno', 'Chloé'],
+        manches: 3,
+        familles: FAMILLES_BOMBE.map((famille) => famille.id),
+      });
     });
 
     it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {

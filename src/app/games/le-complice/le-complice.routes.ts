@@ -1,4 +1,6 @@
 import type { Routes } from '@angular/router';
+import { rejouerGuard } from '../rejouer.guard';
+import { configurationRetenue } from './session/reglages';
 import { ConfigurationCompliceComponent } from './ui/configuration/configuration-complice.component';
 import { PartieCompliceComponent } from './ui/partie/partie-complice.component';
 import { partieEnCoursGuard } from './ui/partie-en-cours.guard';
@@ -10,6 +12,11 @@ export const ROUTES_COMPLICE: Routes = [
     providers: [SessionCompliceStore],
     children: [
       { path: '', title: 'Le complice – Papillotes', component: ConfigurationCompliceComponent },
+      {
+        path: 'rejouer',
+        canActivate: [rejouerGuard('le-complice', SessionCompliceStore, configurationRetenue)],
+        children: [],
+      },
       {
         path: 'partie',
         title: 'Partie du Complice – Papillotes',

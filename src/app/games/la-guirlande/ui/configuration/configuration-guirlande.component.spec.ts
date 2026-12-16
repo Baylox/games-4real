@@ -1,12 +1,14 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { lireDernierJeu } from '../../../../core/dernier-jeu/dernier-jeu';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
 import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
-import { CLE_SESSION_GUIRLANDE } from '../../session/cles';
+import { CLE_REGLAGES_GUIRLANDE, CLE_SESSION_GUIRLANDE } from '../../session/cles';
+import { lireReglages } from '../../session/reglages';
 import type { SessionGuirlande } from '../../session/types';
 import { estSessionGuirlande } from '../../session/validation';
 import { descriptionSons, descriptionVibrations, exempleDeManche, reglesDuJeu } from '../libelles';
@@ -26,15 +28,20 @@ interface Appareil {
   readonly session?: unknown;
   readonly saitSonner?: boolean;
   readonly saitVibrer?: boolean;
+  /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
+  readonly reglages?: unknown;
 }
 
 async function monter(
   prenoms: readonly string[] = TROIS_JOUEURS,
-  { enPause = [], session, saitSonner = true, saitVibrer = true }: Appareil = {},
+  { enPause = [], session, saitSonner = true, saitVibrer = true, reglages }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
+  if (reglages !== undefined) {
+    stockage.ecrire(CLE_REGLAGES_GUIRLANDE, reglages);
+  }
   if (session !== undefined) {
     stockage.ecrire(CLE_SESSION_GUIRLANDE, session);
   }
@@ -221,6 +228,35 @@ describe('ConfigurationGuirlandeComponent', () => {
 
       expect(absent(racine, 'reglage-sons')).toBe(true);
       expect(absent(racine, 'reglage-vibrations')).toBe(true);
+    });
+  });
+
+  describe('réglages retenus', () => {
+    it('reprend le nombre de manches de la partie précédente', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 5 } });
+
+      expect(champ(racine, '5 manches').checked).toBe(true);
+      expect(champ(racine, '3 manches').checked).toBe(false);
+    });
+
+    it('retombe sur 3 manches devant un réglage retenu illisible', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 10 } });
+
+      expect(champ(racine, '3 manches').checked).toBe(true);
+    });
+
+    it('retient les manches choisies et le jeu, au lancement', async () => {
+      const { fixture, racine, stockage } = await monter();
+      const cinq = champ(racine, '5 manches');
+      cinq.checked = true;
+      cinq.dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(lireReglages(stockage)).toEqual({ manches: 5 });
+      expect(lireDernierJeu(stockage)).toBe('la-guirlande');
     });
   });
 });

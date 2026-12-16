@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ALEA } from '../../../core/alea.token';
+import { enregistrerDernierJeu } from '../../../core/dernier-jeu/dernier-jeu';
 import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
@@ -8,6 +9,7 @@ import type { Configuration } from '../domaine/types';
 import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../session/cles';
 import { themesAJouer } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
+import { enregistrerReglages } from '../session/reglages';
 import { partieAReprendre } from '../session/reprise';
 import {
   actualiser,
@@ -49,7 +51,10 @@ export class SessionBombeStore {
     this.actualiser();
   }
 
+  /** Le téléphone retient aussi les réglages de la partie, et La bombe comme dernier jeu lancé. */
   demarrer(configuration: Configuration): void {
+    enregistrerReglages(this.stockage, configuration);
+    enregistrerDernierJeu(this.stockage, 'la-bombe');
     const themesJoues = this.stockage.lire<readonly string[]>(
       CLE_THEMES_JOUES_BOMBE,
       [],

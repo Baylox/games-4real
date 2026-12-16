@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ALEA } from '../../../core/alea.token';
+import { enregistrerDernierJeu } from '../../../core/dernier-jeu/dernier-jeu';
 import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
@@ -9,6 +10,7 @@ import { CLE_HISTORIQUE_INTRUS, CLE_SESSION_INTRUS } from '../session/cles';
 import { DONNEES_INTRUS } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
 import { rejouerAvecFamille } from '../session/mots-famille';
+import { enregistrerReglages } from '../session/reglages';
 import { partieAReprendre } from '../session/reprise';
 import {
   continuerApresRevelation,
@@ -48,8 +50,13 @@ export class SessionIntrusStore {
   /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
 
-  /** Les paires de la famille rejoignent les mots du jeu au moment de tirer la paire. */
+  /**
+   * Les paires de la famille rejoignent les mots du jeu au moment de tirer la paire. Le téléphone
+   * retient aussi les réglages de la partie, et L'intrus comme dernier jeu lancé.
+   */
   demarrer(configuration: Configuration): void {
+    enregistrerReglages(this.stockage, configuration);
+    enregistrerDernierJeu(this.stockage, 'intrus');
     const historique = this.stockage.lire<readonly string[]>(
       CLE_HISTORIQUE_INTRUS,
       [],

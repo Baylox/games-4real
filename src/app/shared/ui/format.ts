@@ -55,3 +55,17 @@ export function deJeu(titre: string): string {
   const mot = suite.charAt(0).toLocaleUpperCase('fr') + suite.slice(1);
   return `${article === 'Le' ? 'du' : 'des'} ${mot}`;
 }
+
+/**
+ * « à L’intrus », « à La bombe », « au Complice » : le titre d'un jeu précédé de « à », contracté
+ * devant les articles « Le » et « Les ». Le titre garde sa majuscule.
+ */
+export function aJeu(titre: string): string {
+  const contraction = /^(Les?) (.+)$/.exec(titre.trim());
+  if (contraction === null) {
+    return `à ${titre.trim()}`;
+  }
+  const [, article, suite] = contraction;
+  const mot = suite.charAt(0).toLocaleUpperCase('fr') + suite.slice(1);
+  return `${article === 'Le' ? 'au' : 'aux'} ${mot}`;
+}

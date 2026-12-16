@@ -12,12 +12,13 @@ import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
 import { InstallationComponent } from './installation/installation.component';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
-import { deJeu } from '../shared/ui/format';
+import { aJeu, deJeu } from '../shared/ui/format';
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
 import { PartageClassementComponent } from '../shared/ui/partage-classement/partage-classement.component';
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { TitresSoireeComponent } from '../shared/ui/titres-soiree/titres-soiree.component';
+import { jeuARejouer } from './rejouer';
 
 const estPresent = (valeur: unknown): valeur is object =>
   typeof valeur === 'object' && valeur !== null;
@@ -45,6 +46,7 @@ export class AccueilComponent {
 
   protected readonly jeuxDisponibles = JEUX_DISPONIBLES;
   protected readonly deJeu = deJeu;
+  protected readonly aJeu = aJeu;
   protected readonly jeuxAVenir = JEUX.filter((jeu): jeu is JeuAVenir => !jeu.disponible);
   private readonly joueurs = inject(JoueursService);
   protected readonly prenoms = this.joueurs.prenoms;
@@ -52,6 +54,15 @@ export class AccueilComponent {
   protected readonly couleurs = this.joueurs.couleurs;
   protected readonly partieEnCours = JEUX_DISPONIBLES.find((jeu) =>
     jeu.partieAReprendre(this.stockage.lire<object | null>(jeu.cleSession, null, estPresent)),
+  );
+  /** Le dernier jeu lancé, à relancer d'un geste avec ses réglages retenus et les joueurs présents. */
+  protected readonly jeuARejouer = computed(() =>
+    jeuARejouer(
+      JEUX_DISPONIBLES,
+      this.stockage,
+      this.joueurs.presents(),
+      this.partieEnCours !== undefined,
+    ),
   );
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({

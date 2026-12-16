@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { lireDernierJeu } from '../../../../core/dernier-jeu/dernier-jeu';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
 import { CLE_SONS, lireSons } from '../../../../core/preferences/sons';
@@ -9,9 +10,10 @@ import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
-import { CLE_SESSION_BOMBE } from '../../session/cles';
+import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from '../../session/cles';
 import { FAMILLES_BOMBE, THEMES_BOMBE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
+import { lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionBombe } from '../../session/types';
 import { estSessionBombe } from '../../session/validation';
@@ -42,6 +44,8 @@ interface Appareil {
   readonly session?: SessionBombe;
   /** Familles de thèmes déjà cochées sur l'appareil ; toutes si absent. */
   readonly familles?: readonly string[];
+  /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
+  readonly reglages?: unknown;
 }
 
 async function monter(
@@ -54,11 +58,15 @@ async function monter(
     saitSonner = true,
     session,
     familles,
+    reglages,
   }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   if (familles !== undefined) {
     enregistrerFamillesCochees(stockage, familles);
+  }
+  if (reglages !== undefined) {
+    stockage.ecrire(CLE_REGLAGES_BOMBE, reglages);
   }
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
@@ -194,6 +202,31 @@ describe('ConfigurationBombeComponent', () => {
       await montage.fixture.whenStable();
 
       expect(sessionEnregistree(montage.stockage)?.configuration.manches).toBe(10);
+    });
+
+    it('reprend le nombre de manches de la partie précédente', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { reglages: { manches: 10 } });
+
+      expect(champ(racine, '10 manches').checked).toBe(true);
+      expect(champ(racine, '5 manches').checked).toBe(false);
+    });
+
+    it('retombe sur 5 manches devant un réglage retenu illisible', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { reglages: { manches: 7 } });
+
+      expect(champ(racine, '5 manches').checked).toBe(true);
+    });
+
+    it('retient les manches choisies et La bombe comme dernier jeu, au lancement', async () => {
+      const montage = await monter();
+      await choisir(montage, '3 manches');
+      expect(lireDernierJeu(montage.stockage)).toBeNull();
+
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(lireReglages(montage.stockage)).toEqual({ manches: 3 });
+      expect(lireDernierJeu(montage.stockage)).toBe('la-bombe');
     });
   });
 
