@@ -51,6 +51,32 @@
   </section>
 }
 
+@if (derniers().length > 0) {
+  <section class="section" aria-labelledby="titre-section-gage" data-testid="gage">
+    <h2 id="titre-section-gage" class="visuellement-cache">Le gage du dernier</h2>
+    <div class="gage" aria-live="polite">
+      @if (gage(); as texte) {
+        <div class="gage__carte" data-testid="carte-gage">
+          <p class="gage__titre" data-testid="titre-gage">{{ titreDuGage() }}</p>
+          <p class="gage__texte" data-testid="texte-gage">{{ texte }}</p>
+        </div>
+      }
+      @if (gage() !== null && !resteDesGages()) {
+        <p class="gage__fin" data-testid="gages-epuises">Tous les gages sont sortis&#8239;!</p>
+      }
+    </div>
+    @if (gage() === null) {
+      <button type="button" class="bouton bouton--secondaire" (click)="tirerUnGage()">
+        {{ libelleDuTirage() }}
+      </button>
+    } @else if (resteDesGages()) {
+      <button type="button" class="bouton bouton--secondaire" (click)="tirerUnGage()">
+        Un autre gage
+      </button>
+    }
+  </section>
+}
+
 @if (titres().length > 0) {
   <app-titres-soiree [titres]="titres()" />
 }

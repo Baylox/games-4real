@@ -3,10 +3,14 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../app.routes';
+import { ALEA } from '../core/alea.token';
 import { CLE_HISTORIQUE, type PartieJouee } from '../core/historique/historique';
 import { CLE_JOUEURS } from '../core/joueurs/joueurs';
 import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
+import donnees from './data/gages.json';
+
+const GAGES: readonly string[] = donnees.gages;
 
 type ScoresStockes = readonly { prenom: string; points: number }[];
 
@@ -47,7 +51,12 @@ describe('PodiumComponent', () => {
     stockage.ecrire('scores', scores);
     stockage.ecrire(CLE_HISTORIQUE, historique);
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), { provide: StockageService, useValue: stockage }],
+      providers: [
+        provideRouter(routes),
+        { provide: StockageService, useValue: stockage },
+        // Le hasard choisit toujours le premier gage qui n'est pas encore sorti.
+        { provide: ALEA, useValue: () => 0 },
+      ],
     });
     banc = await RouterTestingHarness.create('/podium');
     racine = banc.routeNativeElement as HTMLElement;
@@ -255,6 +264,97 @@ describe('PodiumComponent', () => {
       'David',
       'Emma',
     ]);
+  });
+
+  describe('le gage du dernier', () => {
+    const section = (): HTMLElement | null => racine.querySelector('[data-testid="gage"]');
+    const carte = (): HTMLElement | null => racine.querySelector('[data-testid="carte-gage"]');
+    /** Le gage tel qu'il est écrit, espaces insécables compris. */
+    const texteDuGage = (): string =>
+      racine.querySelector('[data-testid="texte-gage"]')?.textContent?.trim() ?? '';
+
+    async function toucher(libelle: string): Promise<void> {
+      bouton(libelle).click();
+      await banc.fixture.whenStable();
+    }
+
+    it('propose de tirer un gage pour le dernier, sous le classement, sans rien afficher d’avance', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS);
+
+      const tirage = bouton('Tirer un gage pour Emma');
+      const derniereLigne = Array.from(
+        racine.querySelectorAll('[data-testid="ligne-classement"]'),
+      ).at(-1);
+      expect(
+        derniereLigne !== undefined &&
+          (derniereLigne.compareDocumentPosition(tirage) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      ).toBe(true);
+      expect(carte()).toBeNull();
+    });
+
+    it('s’adresse aux derniers ex æquo, avec leurs prénoms', async () => {
+      await ouvrirLePodium([
+        { prenom: 'Alice', points: 9 },
+        { prenom: 'Bruno', points: 2 },
+        { prenom: 'Chloé', points: 2 },
+      ]);
+
+      expect(
+        Array.from(section()?.querySelectorAll('button') ?? []).map((candidat) =>
+          candidat.textContent?.trim(),
+        ),
+      ).toEqual(['Tirer un gage pour les derniers\u00a0: Bruno et Chloé']);
+    });
+
+    it('affiche au toucher un gage dans une carte au nom du dernier', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS);
+
+      await toucher('Tirer un gage pour Emma');
+
+      expect(texte(carte()?.querySelector('[data-testid="titre-gage"]'))).toBe('Le gage d’Emma');
+      expect(texteDuGage()).toBe(GAGES[0]);
+      expect(carte()?.closest('[aria-live="polite"]')).not.toBeNull();
+      expect(texte(section())).not.toContain('Tirer un gage');
+    });
+
+    it('« Un autre gage » en tire un différent', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS);
+
+      await toucher('Tirer un gage pour Emma');
+      await toucher('Un autre gage');
+
+      expect(texteDuGage()).toBe(GAGES[1]);
+      expect(racine.querySelectorAll('[data-testid="texte-gage"]')).toHaveLength(1);
+    });
+
+    it('ne ressort jamais un gage, et retire « Un autre gage » quand ils sont tous sortis', async () => {
+      await ouvrirLePodium(CINQ_JOUEURS);
+
+      await toucher('Tirer un gage pour Emma');
+      const sortis = [texteDuGage()];
+      for (let tirage = 1; tirage < GAGES.length; tirage++) {
+        await toucher('Un autre gage');
+        sortis.push(texteDuGage());
+      }
+
+      expect(sortis).toEqual(GAGES);
+      expect(texteDuGage()).toBe(GAGES.at(-1));
+      expect(Array.from(section()?.querySelectorAll('button') ?? [])).toEqual([]);
+      expect(racine.querySelector('[data-testid="gages-epuises"]')?.textContent?.trim()).toBe(
+        'Tous les gages sont sortis\u202f!',
+      );
+    });
+
+    it('ne propose aucun gage quand tout le monde est à égalité', async () => {
+      await ouvrirLePodium([
+        { prenom: 'Alice', points: 5 },
+        { prenom: 'Bruno', points: 5 },
+        { prenom: 'Chloé', points: 5 },
+      ]);
+
+      expect(marches()).toHaveLength(1);
+      expect(section()).toBeNull();
+    });
   });
 
   it('ramène à l’accueil quand aucun point n’a été marqué', async () => {
