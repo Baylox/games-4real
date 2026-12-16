@@ -356,9 +356,9 @@ describe('PartieGuirlandeComponent', () => {
       session = continuer(session);
       const { racine } = await monter(session);
 
-      expect(titre(racine)).toBe('Dernier en lice : Alice');
+      expect(titre(racine)).toBe('Alice remporte la manche');
       expect(elements(racine, 'points-joueur').map(lu)).toEqual([
-        'Alice aucune papillote juste, +3 en dernier en lice +3 points',
+        'Alice aucune papillote juste, +3 pour la manche remportée +3 points',
         'Bruno aucune papillote juste 0 point',
         'Chloé aucune papillote juste 0 point',
       ]);

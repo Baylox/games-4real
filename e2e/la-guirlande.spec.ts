@@ -148,7 +148,7 @@ async function jouerLaMancheDeLExemple(
     `La 3e papillote était or, pas bleue. ${chloe} quitte la manche.`,
   );
   await toucher(page, 'Fin de la manche');
-  await expect(titre(page)).toHaveText(`Dernier en lice : ${bruno}`);
+  await expect(titre(page)).toHaveText(`${bruno} remporte la manche`);
   await verifier('bilan');
 }
 
@@ -196,7 +196,7 @@ test('partie complète de 3 manches à 3 joueurs : éliminations, dernier en lic
     'La 1re papillote était violette, pas orange. Chloé quitte la manche.',
   );
   await toucher(page, 'Fin de la manche');
-  await expect(titre(page)).toHaveText('Dernier en lice : Bruno');
+  await expect(titre(page)).toHaveText('Bruno remporte la manche');
   await toucher(page, 'Manche suivante');
 
   // Manche 3, ouverte par Chloé : les deux autres se trompent d'emblée.
@@ -206,7 +206,7 @@ test('partie complète de 3 manches à 3 joueurs : éliminations, dernier en lic
   await toucher(page, 'Joueur suivant');
   await seTromper(page, 'Bruno', ['or']);
   await toucher(page, 'Fin de la manche');
-  await expect(titre(page)).toHaveText('Dernier en lice : Chloé');
+  await expect(titre(page)).toHaveText('Chloé remporte la manche');
   await expect(page.getByTestId('suite-bilan')).toHaveText('C’était la dernière manche.');
   await toucher(page, 'Voir les résultats');
 

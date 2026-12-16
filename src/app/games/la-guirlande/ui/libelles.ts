@@ -144,7 +144,7 @@ export function texteErreur(
 /** `suivant` : celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */
 export function consigneApresErreur(suivant: string | null): string {
   return suivant === null
-    ? 'Il ne reste qu’un joueur en lice.'
+    ? 'Plus qu’une personne en lice.'
     : `${suivant} reprend la même guirlande.`;
 }
 
@@ -153,7 +153,7 @@ export function libelleSuiteErreur(finDeManche: boolean): string {
 }
 
 export function titreBilan(prenom: string): string {
-  return `Dernier en lice${INS}: ${prenom}`;
+  return `${prenom} remporte la manche`;
 }
 
 export function texteBilan(longueur: number): string {
@@ -188,5 +188,8 @@ export function bilanFin(manches: number): string {
 }
 
 export function libelleDerniersEnLice(nombre: number): string {
-  return nombre === 0 ? 'jamais dernier en lice' : `${nombre} fois dernier en lice`;
+  if (nombre === 0) {
+    return 'aucune manche remportée';
+  }
+  return nombre === 1 ? '1 manche remportée' : `${nombre} manches remportées`;
 }

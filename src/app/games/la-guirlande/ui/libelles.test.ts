@@ -158,13 +158,14 @@ describe('écrans de la partie', () => {
       'La 1re papillote était rouge, pas bleue. Bruno quitte la manche.',
     );
     assert.equal(consigneApresErreur('Bruno'), 'Bruno reprend la même guirlande.');
-    assert.equal(consigneApresErreur(null), 'Il ne reste qu’un joueur en lice.');
+    assert.equal(consigneApresErreur(null), 'Plus qu’une personne en lice.');
     assert.equal(libelleSuiteErreur(false), 'Joueur suivant');
     assert.equal(libelleSuiteErreur(true), 'Fin de la manche');
   });
 
   it('fait le bilan de la manche', () => {
-    assert.equal(titreBilan('Bruno'), `Dernier en lice${NBSP}: Bruno`);
+    assert.equal(titreBilan('Bruno'), 'Bruno remporte la manche');
+    assert.equal(titreBilan('Chloé'), 'Chloé remporte la manche');
     assert.equal(texteBilan(1), 'La guirlande comptait 1 papillote.');
     assert.equal(texteBilan(4), 'La guirlande comptait 4 papillotes.');
     assert.equal(libelleJustes(0), 'aucune papillote juste');
@@ -181,8 +182,8 @@ describe('écrans de la partie', () => {
     assert.equal(titreFin(['Alice', 'Bruno'], 3), 'Alice et Bruno gagnent la partie');
     assert.equal(titreFin(['Alice', 'Bruno'], 2), 'Égalité parfaite');
     assert.equal(bilanFin(3), '3 manches jouées.');
-    assert.equal(libelleDerniersEnLice(0), 'jamais dernier en lice');
-    assert.equal(libelleDerniersEnLice(1), '1 fois dernier en lice');
-    assert.equal(libelleDerniersEnLice(2), '2 fois dernier en lice');
+    assert.equal(libelleDerniersEnLice(0), 'aucune manche remportée');
+    assert.equal(libelleDerniersEnLice(1), '1 manche remportée');
+    assert.equal(libelleDerniersEnLice(2), '2 manches remportées');
   });
 });
