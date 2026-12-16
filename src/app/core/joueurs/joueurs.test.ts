@@ -6,15 +6,18 @@ import {
   deplacerJoueur,
   estEnPause,
   estListeDePrenoms,
+  fairePasserEnTete,
   joueursPresents,
   lirePauses,
   LONGUEUR_MAXIMALE_PRENOM,
   MAXIMUM_JOUEURS,
   memePrenom,
   nettoyerPrenom,
+  peutTirerQuiCommence,
   renommerEnPause,
   renommerJoueur,
   retirerJoueur,
+  tirerQuiCommence,
   verifierPrenom,
   type CodeErreurJoueurs,
 } from './joueurs';
@@ -122,6 +125,82 @@ describe('joueurs', () => {
     it('refuse une position de départ ou d’arrivée hors de la liste', () => {
       assert.throws(() => deplacerJoueur(TROIS, 0, 3), erreurDeCode('POSITION_INVALIDE'));
       assert.throws(() => deplacerJoueur(TROIS, -1, 0), erreurDeCode('POSITION_INVALIDE'));
+    });
+  });
+
+  describe('fairePasserEnTete', () => {
+    const QUATRE: readonly string[] = Object.freeze(['Alice', 'Bruno', 'Chloé', 'David']);
+
+    it('fait tourner la tablée : le joueur passe en tête, les autres suivent dans l’ordre', () => {
+      assert.deepEqual(fairePasserEnTete(QUATRE, 2), ['Chloé', 'David', 'Alice', 'Bruno']);
+      assert.deepEqual(fairePasserEnTete(QUATRE, 3), ['David', 'Alice', 'Bruno', 'Chloé']);
+      assert.deepEqual(QUATRE, ['Alice', 'Bruno', 'Chloé', 'David']);
+    });
+
+    it('ne change rien quand le joueur est déjà en tête', () => {
+      assert.deepEqual(fairePasserEnTete(QUATRE, 0), ['Alice', 'Bruno', 'Chloé', 'David']);
+    });
+
+    it('refuse une position hors de la liste', () => {
+      assert.throws(() => fairePasserEnTete(QUATRE, 4), erreurDeCode('POSITION_INVALIDE'));
+      assert.throws(() => fairePasserEnTete(QUATRE, -1), erreurDeCode('POSITION_INVALIDE'));
+    });
+  });
+
+  describe('tirerQuiCommence', () => {
+    const QUATRE: readonly string[] = Object.freeze(['Alice', 'Bruno', 'Chloé', 'David']);
+
+    it('tire un joueur présent et renvoie sa place dans la liste complète', () => {
+      assert.equal(
+        tirerQuiCommence(QUATRE, [], () => 0),
+        0,
+      );
+      assert.equal(
+        tirerQuiCommence(QUATRE, [], () => 0.5),
+        2,
+      );
+      assert.equal(
+        tirerQuiCommence(QUATRE, [], () => 0.99),
+        3,
+      );
+    });
+
+    it('ne tire jamais un joueur en pause', () => {
+      const tires = new Set<number>();
+      for (let i = 0; i < 20; i++) {
+        tires.add(tirerQuiCommence(QUATRE, ['bruno', 'David'], () => i / 20) as number);
+      }
+      assert.deepEqual([...tires].sort(), [0, 2]);
+    });
+
+    it('reste dans la liste même si le hasard rend 1', () => {
+      assert.equal(
+        tirerQuiCommence(QUATRE, ['Bruno'], () => 1),
+        3,
+      );
+    });
+
+    it('ne tire personne à moins de deux joueurs présents', () => {
+      assert.equal(
+        tirerQuiCommence([], [], () => 0),
+        null,
+      );
+      assert.equal(
+        tirerQuiCommence(['Alice'], [], () => 0),
+        null,
+      );
+      assert.equal(
+        tirerQuiCommence(QUATRE, ['Alice', 'Bruno', 'Chloé'], () => 0),
+        null,
+      );
+    });
+  });
+
+  describe('peutTirerQuiCommence', () => {
+    it('demande au moins deux joueurs présents', () => {
+      assert.equal(peutTirerQuiCommence(['Alice'], []), false);
+      assert.equal(peutTirerQuiCommence(TROIS, ['Alice', 'Bruno']), false);
+      assert.equal(peutTirerQuiCommence(TROIS, ['Alice']), true);
     });
   });
 

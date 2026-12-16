@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CodeErreurJoueurs } from '../core/joueurs/joueurs';
-import { erreurVisible, messageErreurJoueurs } from './messages';
+import { erreurVisible, messageErreurJoueurs, messageQuiCommence } from './messages';
 
 const CODES: readonly CodeErreurJoueurs[] = [
   'PRENOM_VIDE',
@@ -35,5 +35,11 @@ describe('erreurVisible', () => {
     assert.equal(erreurVisible('PRENOM_EN_DOUBLE', false), 'PRENOM_EN_DOUBLE');
     assert.equal(erreurVisible('PRENOM_TROP_LONG', false), 'PRENOM_TROP_LONG');
     assert.equal(erreurVisible(null, true), null);
+  });
+});
+
+describe('messageQuiCommence', () => {
+  it('annonce qui commence, avec une espace insécable avant le point d’exclamation', () => {
+    assert.equal(messageQuiCommence('Chloé'), 'C’est Chloé qui commence\u00a0!');
   });
 });

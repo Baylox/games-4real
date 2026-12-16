@@ -66,7 +66,7 @@ Les scénarios de bout en bout acceptent deux variables d'environnement :
 src/app/
   core/                 état transverse
     stockage/           lecture et écriture JSON tolérantes (localStorage ou mémoire)
-    joueurs/            liste des prénoms, joueurs en pause : règles pures + JoueursService
+    joueurs/            liste des prénoms, joueurs en pause, qui commence : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
     historique/         parties terminées et titres de la soirée : règles pures + HistoriqueService
     palmares/           soirées archivées (au plus 30, relues soirée par soirée) et tableau des
@@ -87,8 +87,8 @@ src/app/
                         « Nouvelle soirée » archive la soirée au palmarès avant la remise à zéro
   palmares/             écran du palmarès (#/palmares, lien depuis l'accueil dès qu'une soirée est
                         archivée) : soirées passées et leur podium, victoires par prénom
-  joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; volet
-                        « Changer de téléphone »
+  joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; tirage au sort de
+                        qui commence (la tablée tourne, l'ordre reste) ; volet « Changer de téléphone »
   games/
     registre.ts         les jeux proposés à l'accueil et leurs routes
     intrus/

@@ -11,14 +11,17 @@ import {
   ErreurJoueurs,
   estListeDePauses,
   estListeDePrenoms,
+  fairePasserEnTete,
   joueursPresents,
   lirePauses,
   MAXIMUM_JOUEURS,
   memePrenom,
   nettoyerPrenom,
+  peutTirerQuiCommence,
   renommerEnPause,
   renommerJoueur,
   retirerJoueur,
+  tirerQuiCommence,
   type CodeErreurJoueurs,
 } from './joueurs';
 
@@ -44,6 +47,7 @@ export class JoueursService {
   /** Les joueurs à qui un jeu distribue une nouvelle partie. */
   readonly presents = computed(() => joueursPresents(this.etat(), this.pauses()));
   readonly complet = computed(() => this.etat().length >= MAXIMUM_JOUEURS);
+  readonly peutTirerQuiCommence = computed(() => peutTirerQuiCommence(this.etat(), this.pauses()));
 
   ajouter(prenom: string): CodeErreurJoueurs | null {
     return this.appliquer(() => ajouterJoueur(this.etat(), prenom));
@@ -102,6 +106,20 @@ export class JoueursService {
 
   deplacer(depuis: number, vers: number): void {
     this.appliquer(() => deplacerJoueur(this.etat(), depuis, vers));
+  }
+
+  /**
+   * Tire au sort un joueur présent et fait tourner la tablée pour qu'il commence, sans changer
+   * l'ordre où l'on est assis. Renvoie son prénom, ou null s'il y a moins de deux joueurs présents.
+   */
+  tirerQuiCommence(alea: () => number): string | null {
+    const index = tirerQuiCommence(this.etat(), this.pauses(), alea);
+    if (index === null) {
+      return null;
+    }
+    const prenom = this.etat()[index];
+    this.appliquer(() => fairePasserEnTete(this.etat(), index));
+    return prenom;
   }
 
   private appliquer(operation: () => readonly string[]): CodeErreurJoueurs | null {

@@ -82,6 +82,40 @@ export function deplacerJoueur(prenoms: readonly string[], depuis: number, vers:
   return resultat;
 }
 
+/**
+ * Fait tourner la tablée pour que ce joueur commence : il passe en tête et les autres suivent
+ * dans l'ordre où ils sont assis, ceux en pause compris. Le téléphone passe toujours au voisin.
+ */
+export function fairePasserEnTete(prenoms: readonly string[], index: number): string[] {
+  exigerPosition(prenoms, index);
+  return [...prenoms.slice(index), ...prenoms.slice(0, index)];
+}
+
+/** Il faut au moins deux joueurs présents pour que tirer au sort qui commence ait un sens. */
+export function peutTirerQuiCommence(
+  prenoms: readonly string[],
+  enPause: readonly string[],
+): boolean {
+  return joueursPresents(prenoms, enPause).length >= 2;
+}
+
+/**
+ * Tire au sort, parmi les joueurs présents, celui qui commence, et renvoie sa place dans la liste
+ * complète ; null s'il y a moins de deux joueurs présents. Le hasard est injecté : `alea` rend un
+ * nombre de [0, 1[.
+ */
+export function tirerQuiCommence(
+  prenoms: readonly string[],
+  enPause: readonly string[],
+  alea: () => number,
+): number | null {
+  if (!peutTirerQuiCommence(prenoms, enPause)) {
+    return null;
+  }
+  const places = prenoms.flatMap((prenom, index) => (estEnPause(enPause, prenom) ? [] : [index]));
+  return places[Math.min(places.length - 1, Math.floor(alea() * places.length))];
+}
+
 export function estEnPause(enPause: readonly string[], prenom: string): boolean {
   return enPause.some((autre) => memePrenom(autre, prenom));
 }

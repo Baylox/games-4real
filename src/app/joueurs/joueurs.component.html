@@ -194,6 +194,17 @@
   </ol>
 }
 
+@if (peutTirerQuiCommence()) {
+  <section class="joueurs__tirage" aria-label="Qui commence">
+    <button type="button" class="bouton bouton--secondaire" (click)="tirerQuiCommence()">
+      Tirer au sort qui commence
+    </button>
+    <p class="joueurs__annonce" data-testid="qui-commence" aria-live="polite">
+      {{ annonceQuiCommence() }}
+    </p>
+  </section>
+}
+
 <app-changer-de-telephone />
 
 @if (prenoms().length > 0) {

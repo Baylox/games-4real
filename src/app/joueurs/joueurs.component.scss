@@ -85,3 +85,16 @@
     height: 1.1rem;
   }
 }
+
+.joueurs__tirage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin-top: var(--espace-4);
+}
+
+.joueurs__annonce {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}

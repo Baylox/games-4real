@@ -19,6 +19,11 @@ export function messageErreurJoueurs(code: CodeErreurJoueurs, prenomExistant: st
   }
 }
 
+/** Annoncé après le tirage au sort de celui qui commence. */
+export function messageQuiCommence(prenom: string): string {
+  return `C’est ${prenom} qui commence\u00a0!`;
+}
+
 /** Un prénom vide n'est signalé qu'après une tentative d'ajout ou d'enregistrement. */
 export function erreurVisible(
   code: CodeErreurJoueurs | null,
