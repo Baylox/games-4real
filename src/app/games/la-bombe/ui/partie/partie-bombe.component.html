@@ -1,0 +1,60 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner la partie
+      </button>
+    </div>
+  }
+
+  @if (vue.phase === 'passage') {
+    <app-passage
+      [prenom]="vue.joueur.prenom"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      (allumer)="store.allumerLaMeche()"
+    />
+  } @else if (vue.phase === 'meche') {
+    <app-meche
+      [theme]="vue.theme"
+      [prenom]="vue.joueur.prenom"
+      [teinte]="vue.joueur.teinte"
+      [suivant]="vue.suivant.prenom"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      (passe)="store.passerLeTelephone()"
+    />
+  } @else if (vue.phase === 'explosion') {
+    <app-explosion
+      [perdant]="vue.perdant.prenom"
+      [gagnants]="prenoms(vue.gagnants)"
+      [points]="vue.points"
+      [derniere]="vue.derniere"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      (explose)="vibrer()"
+      (suite)="store.mancheSuivante()"
+    />
+  } @else if (vue.phase === 'fin') {
+    <app-fin-bombe
+      [joueurs]="vue.joueurs"
+      [gagnants]="vue.gagnants"
+      [manches]="vue.manches"
+      [classement]="classement()"
+      (rejouer)="store.rejouer()"
+      (accueil)="quitter()"
+    />
+  }
+}
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie en cours s’arrête et personne ne marque de points.</p>
+</app-confirmation>

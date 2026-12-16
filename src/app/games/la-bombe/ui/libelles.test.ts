@@ -5,7 +5,9 @@ import { DUREE_MAXIMALE_MECHE, DUREE_MINIMALE_MECHE } from '../domaine/meche';
 import { POINTS_PAR_EXPLOSION_EVITEE } from '../domaine/points';
 import type { CodeErreur } from '../domaine/types';
 import {
+  aideManches,
   annonceSuivant,
+  bilanFin,
   consigneApresExplosion,
   consignePassage,
   descriptionVibrations,
@@ -30,10 +32,10 @@ describe('règles de La bombe', () => {
 
   it('affiche exactement ces règles', () => {
     assert.deepEqual(regles, [
-      'Le téléphone affiche un thème, par exemple « Un animal de la ferme ». Celui qui le tient dit à voix haute un mot qui convient, touche « Passé ! » et donne le téléphone à son voisin.',
+      'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
       'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
-      'La mèche brûle un temps secret, entre 20 et 60 secondes. Pas de compte à rebours : rien à l’écran ne dit quand elle va sauter.',
-      'Quand la bombe explose, celui qui tient le téléphone perd la manche : tous les autres marquent 1 point.',
+      'La mèche brûle un temps secret, entre 20 et 60 secondes. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
+      'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
       'Le perdant commence la manche suivante.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
       'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
@@ -73,7 +75,7 @@ describe('règles de La bombe', () => {
   it('respecte la typographie française', () => {
     for (const regle of regles) {
       assert.doesNotMatch(regle, /['"]/, regle);
-      assert.doesNotMatch(regle, /[^ ][:?!]/, regle);
+      assert.doesNotMatch(regle, /[^\u00a0][:?!]/, regle);
     }
   });
 });
@@ -82,6 +84,13 @@ describe('libellés de la configuration', () => {
   it('accorde le nombre de manches', () => {
     assert.equal(libelleNombreDeManches(3), '3 manches');
     assert.equal(libelleNombreDeManches(10), '10 manches');
+  });
+
+  it('dit ce que dure une manche, comme la mèche que le jeu tire', () => {
+    assert.equal(
+      aideManches(),
+      'Une manche dure de 20 à 60 secondes, le temps que la mèche brûle.',
+    );
   });
 
   it('dit combien de joueurs il faut quand il en manque', () => {
@@ -120,7 +129,7 @@ describe('libellés de la manche', () => {
     assert.equal(titrePassage('Bruno'), 'Passe le téléphone à Bruno');
     assert.equal(
       consignePassage('Bruno'),
-      'Bruno, quand tout le monde est prêt, allume la mèche : le thème apparaît et c’est à toi de jouer.',
+      'Bruno, quand tout le monde est prêt, allume la mèche\u00a0: le thème apparaît et c’est à toi de jouer.',
     );
   });
 
@@ -130,14 +139,14 @@ describe('libellés de la manche', () => {
   });
 
   it('dit à qui c’est le tour et à qui passer le téléphone', () => {
-    assert.equal(tourDe('Marie-Christine'), 'À toi, Marie-Christine !');
+    assert.equal(tourDe('Marie-Christine'), 'À toi, Marie-Christine\u00a0!');
     assert.equal(annonceSuivant('Chloé'), 'Puis passe le téléphone à Chloé.');
   });
 });
 
 describe('libellés de l’explosion', () => {
   it('annonce l’explosion d’un mot', () => {
-    assert.equal(titreExplosion(), 'Boum !');
+    assert.equal(titreExplosion(), 'Boum\u00a0!');
   });
 
   it('dit dans quelles mains la bombe a explosé, avec l’élision devant une voyelle', () => {
@@ -174,6 +183,11 @@ describe('libellés de la fin', () => {
 
   it('annonce une égalité parfaite quand tout le monde a les mêmes points', () => {
     assert.equal(titreFin(['Alice', 'Bruno', 'Chloé'], 3), 'Égalité parfaite');
+  });
+
+  it('rappelle le nombre de manches jouées', () => {
+    assert.equal(bilanFin(3), '3 manches jouées, autant d’explosions.');
+    assert.equal(bilanFin(10), '10 manches jouées, autant d’explosions.');
   });
 
   it('compte les explosions de chacun', () => {

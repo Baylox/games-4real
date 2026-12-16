@@ -1,0 +1,23 @@
+@use '../commun';
+
+.manche {
+  @include commun.manche;
+}
+
+.bouton-geant {
+  @include commun.bouton-geant;
+}
+
+.passage__scene {
+  @include commun.scene;
+
+  --taille-bombe: min(42vw, 9.5rem);
+}
+
+// En grand texte, la consigne prend la place : la bombe rapetisse pour rester entière à l'écran.
+:host-context(:root[data-grand-texte]) .passage__scene {
+  --taille-bombe: min(26vw, 5.5rem);
+
+  min-height: 6rem;
+  padding-block: var(--espace-3);
+}

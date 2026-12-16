@@ -1,0 +1,634 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ALEA } from '../../../../core/alea.token';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import type { Alea, Configuration, Horloge } from '../../domaine/types';
+import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../../session/cles';
+import { THEMES_BOMBE } from '../../session/donnees';
+import {
+  actualiser,
+  allumerLaMeche,
+  demarrerSession,
+  mancheSuivante,
+  passerLeTelephone,
+} from '../../session/session';
+import type { SessionBombe } from '../../session/types';
+import { estSessionBombe } from '../../session/validation';
+import { SessionBombeStore } from '../session-bombe.store';
+import { PartieBombeComponent } from './partie-bombe.component';
+
+function alea(graine: number): Alea {
+  let etat = graine;
+  return () => {
+    etat = (etat * 16807) % 2147483647;
+    return (etat - 1) / 2147483646;
+  };
+}
+
+const DEBUT = 1_700_000_000_000;
+/** Bien après le délai anti double toucher. */
+const PLUS_TARD = 5_000;
+
+const CONFIGURATION: Configuration = { prenoms: ['Alice', 'Bruno', 'Chloé', 'Emma'], manches: 3 };
+
+const a =
+  (instant: number): Horloge =>
+  () =>
+    instant;
+
+function auPassage(configuration = CONFIGURATION): SessionBombe {
+  return demarrerSession(configuration, THEMES_BOMBE, [], alea(1), a(DEBUT));
+}
+
+/** Mèche allumée à `DEBUT + PLUS_TARD`, qui explose à l'heure donnée. */
+function mecheAllumee(explosionDans = 30_000, session = auPassage()): SessionBombe {
+  const allumee = allumerLaMeche(session, alea(2), a(session.dernierGeste + PLUS_TARD));
+  return {
+    ...allumee,
+    etape: { phase: 'meche', heureExplosion: allumee.dernierGeste + explosionDans },
+  };
+}
+
+const ALLUMAGE = DEBUT + PLUS_TARD;
+
+function heureExplosion(session: SessionBombe): number {
+  if (session.etape.phase !== 'meche') {
+    throw new Error('La mèche n’est pas allumée');
+  }
+  return session.etape.heureExplosion;
+}
+
+/** La bombe explose dans les mains du joueur en cours. */
+function explosee(session = mecheAllumee()): SessionBombe {
+  return actualiser(session, a(heureExplosion(session)));
+}
+
+function apresExplosion(session: SessionBombe): SessionBombe {
+  return mancheSuivante(session, THEMES_BOMBE, alea(3), a(session.dernierGeste + PLUS_TARD));
+}
+
+/** Dernière manche, bombe explosée : Alice a perdu les deux premières, Bruno la dernière. */
+function derniereExplosion(): SessionBombe {
+  let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage())));
+  session = apresExplosion(explosee(mecheAllumee(30_000, session)));
+  const meche = mecheAllumee(30_000, session);
+  return explosee(passerLeTelephone(meche, a(meche.dernierGeste + PLUS_TARD)));
+}
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartieBombeComponent>;
+  readonly racine: HTMLElement;
+  readonly store: SessionBombeStore;
+  /** Les motifs envoyés au téléphone, dans l'ordre. */
+  readonly vibrations: readonly (readonly number[])[];
+  readonly stockage: Stockage;
+  /** Les appels au verrou de veille, dans l'ordre. */
+  readonly veille: readonly string[];
+}
+
+interface Appareil {
+  readonly horloge?: Horloge;
+  readonly vibrationsActives?: boolean;
+  readonly stockage?: Stockage;
+}
+
+/** `session` à `null` : on repart du stockage tel qu'il est, comme après un rechargement. */
+async function monter(
+  session: SessionBombe | null,
+  { horloge = a(DEBUT), vibrationsActives, stockage = creerStockageEnMemoire() }: Appareil = {},
+): Promise<Montage> {
+  if (session !== null) {
+    stockage.ecrire(CLE_SESSION_BOMBE, session);
+  }
+  if (vibrationsActives !== undefined) {
+    stockage.ecrire(CLE_VIBRATIONS, vibrationsActives);
+  }
+  const vibrations: (readonly number[])[] = [];
+  const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
+    disponible: true,
+    vibrer: (motif) => {
+      vibrations.push(motif);
+    },
+  };
+  const veille: string[] = [];
+  const doublureVeille: Pick<VeilleService, 'activer' | 'desactiver'> = {
+    activer: () => void veille.push('activer'),
+    desactiver: () => void veille.push('desactiver'),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: ALEA, useValue: alea(7) },
+      { provide: HORLOGE, useValue: horloge },
+      { provide: VibrationService, useValue: doublureVibration },
+      { provide: VeilleService, useValue: doublureVeille },
+      SessionBombeStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartieBombeComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    store: TestBed.inject(SessionBombeStore),
+    vibrations,
+    stockage,
+    veille,
+  };
+}
+
+function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
+  const trouve = racine.querySelector<T>(`[data-testid="${testId}"]`);
+  if (trouve === null) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const absent = (racine: HTMLElement, testId: string): boolean =>
+  racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+const texte = (racine: HTMLElement, testId: string): string =>
+  element(racine, testId)
+    .textContent?.replace(/[ \t\r\n]+/g, ' ')
+    .trim() ?? '';
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
+  const trouve = Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => candidat.textContent?.trim() === libelle,
+  );
+  if (trouve === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
+  cible.click();
+  await montage.fixture.whenStable();
+}
+
+function sessionEnregistree(stockage: Stockage): SessionBombe {
+  const session = stockage.lire<SessionBombe | null>(
+    CLE_SESSION_BOMBE,
+    null,
+    (valeur): valeur is SessionBombe | null => valeur === null || estSessionBombe(valeur),
+  );
+  if (session === null) {
+    throw new Error('Aucune session enregistrée');
+  }
+  return session;
+}
+
+describe('PartieBombeComponent', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  describe('passage du téléphone', () => {
+    it('invite à passer le téléphone au joueur qui commence, sans montrer le thème', async () => {
+      const session = auPassage();
+      const { racine } = await monter(session);
+
+      expect(texte(racine, 'titre-passage')).toBe('Passe le téléphone à Alice');
+      expect(texte(racine, 'manche')).toBe('Manche 1 sur 3');
+      expect(absent(racine, 'theme')).toBe(true);
+      expect(racine.textContent).not.toContain(session.theme);
+    });
+
+    it('n’allume la mèche qu’au toucher de « Allumer la mèche », et garde l’heure de l’explosion', async () => {
+      let maintenant = DEBUT + 60_000;
+      const montage = await monter(auPassage(), { horloge: () => maintenant });
+      expect(montage.store.session()?.etape.phase).toBe('passage');
+
+      maintenant += 60_000;
+      await montage.fixture.whenStable();
+      expect(montage.store.session()?.etape.phase).toBe('passage');
+
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+
+      const session = sessionEnregistree(montage.stockage);
+      const duree = heureExplosion(session) - maintenant;
+      expect(duree).toBeGreaterThanOrEqual(20_000);
+      expect(duree).toBeLessThanOrEqual(60_000);
+      expect(texte(montage.racine, 'theme')).toBe(session.theme);
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+    });
+
+    it('ignore un toucher sur « Allumer la mèche » trop rapproché de l’arrivée sur l’écran', async () => {
+      let maintenant = DEBUT + 200;
+      const montage = await monter(auPassage(), { horloge: () => maintenant });
+
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      expect(absent(montage.racine, 'theme')).toBe(true);
+
+      maintenant = DEBUT + 500;
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      expect(absent(montage.racine, 'theme')).toBe(false);
+    });
+  });
+
+  describe('mèche allumée', () => {
+    it('affiche le thème, le joueur en cours et celui qui suit', async () => {
+      const session = mecheAllumee();
+      const { racine } = await monter(session, { horloge: a(ALLUMAGE + 1_000) });
+
+      expect(texte(racine, 'theme')).toBe(session.theme);
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+      expect(texte(racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Bruno.');
+      expect(texte(racine, 'manche')).toBe('Manche 1 sur 3');
+    });
+
+    it('passe au joueur suivant de la tablée à chaque « Passé ! », puis revient au premier', async () => {
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(), { horloge: () => maintenant });
+      const { racine } = montage;
+
+      const tenants = [texte(racine, 'joueur-en-cours')];
+      for (let passage = 0; passage < 4; passage++) {
+        maintenant += 1_000;
+        await toucher(montage, element(racine, 'bouton-passe'));
+        tenants.push(texte(racine, 'joueur-en-cours'));
+      }
+
+      expect(tenants).toEqual([
+        'À toi, Alice\u00a0!',
+        'À toi, Bruno\u00a0!',
+        'À toi, Chloé\u00a0!',
+        'À toi, Emma\u00a0!',
+        'À toi, Alice\u00a0!',
+      ]);
+      expect(texte(racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Bruno.');
+      expect(sessionEnregistree(montage.stockage).joueur).toBe(0);
+      expect(element(racine, 'bouton-passe').textContent?.trim()).toBe('Passé\u00a0!');
+    });
+
+    it('ne saute pas un joueur sur un double toucher dans la même demi-seconde', async () => {
+      let maintenant = ALLUMAGE + 2_000;
+      const montage = await monter(mecheAllumee(), { horloge: () => maintenant });
+      const { racine } = montage;
+
+      await toucher(montage, element(racine, 'bouton-passe'));
+      await toucher(montage, element(racine, 'bouton-passe'));
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+
+      maintenant += 499;
+      await toucher(montage, element(racine, 'bouton-passe'));
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+
+      maintenant += 1;
+      await toucher(montage, element(racine, 'bouton-passe'));
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé\u00a0!');
+    });
+
+    it('ne passe pas le téléphone sur un toucher trop rapproché de « Allumer la mèche »', async () => {
+      let maintenant = ALLUMAGE + 300;
+      const montage = await monter(mecheAllumee(), { horloge: () => maintenant });
+
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+
+      maintenant = ALLUMAGE + 500;
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+    });
+  });
+
+  describe('temps restant caché', () => {
+    const ecranDeLaMeche = (racine: HTMLElement): string =>
+      element(racine, 'ecran-meche').outerHTML;
+
+    it('affiche le même écran à 1 seconde et à 50 secondes de l’explosion', async () => {
+      const proche = await monter(mecheAllumee(31_000), { horloge: a(ALLUMAGE + 30_000) });
+      const presqueExplosee = ecranDeLaMeche(proche.racine);
+      TestBed.resetTestingModule();
+
+      const loin = await monter(mecheAllumee(55_000), { horloge: a(ALLUMAGE + 5_000) });
+
+      expect(ecranDeLaMeche(loin.racine)).toBe(presqueExplosee);
+    });
+
+    it('ne change rien à l’écran pendant que la mèche brûle', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(55_000), { horloge: () => maintenant });
+      const auDebut = ecranDeLaMeche(montage.racine);
+
+      for (let seconde = 0; seconde < 53; seconde++) {
+        maintenant += 1_000;
+        vi.advanceTimersByTime(1_000);
+        await montage.fixture.whenStable();
+        expect(ecranDeLaMeche(montage.racine)).toBe(auDebut);
+      }
+    });
+
+    it('n’affiche ni compte à rebours, ni jauge, ni style calculé à partir du temps', async () => {
+      const { racine } = await monter(mecheAllumee(), { horloge: a(ALLUMAGE + 1_000) });
+      const ecran = element(racine, 'ecran-meche');
+
+      expect(
+        ecran.querySelector('[role="timer"], [role="progressbar"], progress, meter'),
+      ).toBeNull();
+      expect(ecran.querySelectorAll('[style]')).toHaveLength(0);
+      // Les seuls chiffres de l'écran sont ceux de « Manche 1 sur 3 ».
+      const sansLaManche = (ecran.textContent ?? '').replace('Manche 1 sur 3', '');
+      expect(sansLaManche).not.toMatch(/\d/);
+    });
+  });
+
+  describe('explosion', () => {
+    it('explose à l’heure gardée, dans les mains du joueur en cours, pendant que l’écran est affiché', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+      const { racine } = montage;
+      maintenant += 1_000;
+      await toucher(montage, element(racine, 'bouton-passe'));
+
+      maintenant = ALLUMAGE + 29_999;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(absent(racine, 'titre-explosion')).toBe(true);
+
+      maintenant = ALLUMAGE + 30_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+
+      expect(texte(racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(racine, 'texte-explosion')).toBe('La bombe a explosé dans les mains de Bruno.');
+      expect(absent(racine, 'theme')).toBe(true);
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({ phase: 'explosion' });
+      expect(sessionEnregistree(montage.stockage).explosions).toEqual([1]);
+    });
+
+    it('donne 1 point à tous les joueurs sauf à celui qui tenait le téléphone', async () => {
+      const { racine } = await monter(explosee(), { horloge: a(ALLUMAGE + 40_000) });
+
+      expect(texte(racine, 'texte-explosion')).toBe('La bombe a explosé dans les mains d’Alice.');
+      expect(texte(racine, 'points-manche')).toBe('1 point pour Bruno, Chloé et Emma.');
+      expect(texte(racine, 'suite-explosion')).toBe('Alice commence la manche suivante.');
+    });
+
+    it('fait vibrer le téléphone une fois, d’une vibration marquée', async () => {
+      const { vibrations } = await monter(explosee(), { horloge: a(ALLUMAGE + 40_000) });
+
+      expect(vibrations).toEqual([motifDeVibration('explosion', true)]);
+    });
+
+    it('ne fait pas vibrer le téléphone quand le réglage « Vibrations » est coupé', async () => {
+      const { vibrations } = await monter(explosee(), {
+        horloge: a(ALLUMAGE + 40_000),
+        vibrationsActives: false,
+      });
+
+      expect(vibrations).toEqual([]);
+    });
+
+    it('fait exploser la bombe dans les mains du joueur en cours quand « Passé ! » arrive trop tard', async () => {
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+
+      maintenant = ALLUMAGE + 30_000;
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+
+      expect(texte(montage.racine, 'texte-explosion')).toBe(
+        'La bombe a explosé dans les mains d’Alice.',
+      );
+    });
+
+    it('passe à la manche suivante, que le perdant commence', async () => {
+      const explosion = explosee(mecheAllumee(30_000));
+      const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(texte(montage.racine, 'titre-passage')).toBe('Passe le téléphone à Alice');
+      expect(texte(montage.racine, 'manche')).toBe('Manche 2 sur 3');
+      expect(sessionEnregistree(montage.stockage).theme).not.toBe(explosion.theme);
+    });
+
+    it('ignore un toucher sur « Manche suivante » dans la demi-seconde qui suit l’explosion', async () => {
+      const explosion = explosee(mecheAllumee(30_000));
+      let maintenant = explosion.dernierGeste + 499;
+      const montage = await monter(explosion, { horloge: () => maintenant });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+      expect(absent(montage.racine, 'titre-explosion')).toBe(false);
+
+      maintenant += 1;
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+      expect(absent(montage.racine, 'titre-explosion')).toBe(true);
+    });
+  });
+
+  describe('rechargement de la page', () => {
+    it('reprend la manche où elle en était si l’heure de l’explosion n’est pas passée', async () => {
+      const stockage = creerStockageEnMemoire();
+      let maintenant = ALLUMAGE + 1_000;
+      const avant = await monter(mecheAllumee(30_000), { horloge: () => maintenant, stockage });
+      maintenant += 1_000;
+      await toucher(avant, element(avant.racine, 'bouton-passe'));
+      const theme = texte(avant.racine, 'theme');
+      TestBed.resetTestingModule();
+
+      const apres = await monter(null, { horloge: a(ALLUMAGE + 29_000), stockage });
+
+      expect(texte(apres.racine, 'theme')).toBe(theme);
+      expect(texte(apres.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(apres.vibrations).toEqual([]);
+    });
+
+    it('trouve la bombe explosée dans les mains du joueur en cours si l’heure est passée', async () => {
+      const stockage = creerStockageEnMemoire();
+      let maintenant = ALLUMAGE + 1_000;
+      const avant = await monter(mecheAllumee(30_000), { horloge: () => maintenant, stockage });
+      maintenant += 1_000;
+      await toucher(avant, element(avant.racine, 'bouton-passe'));
+      TestBed.resetTestingModule();
+
+      const apres = await monter(null, { horloge: a(ALLUMAGE + 3_600_000), stockage });
+
+      expect(texte(apres.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(apres.racine, 'texte-explosion')).toBe(
+        'La bombe a explosé dans les mains de Bruno.',
+      );
+      expect(sessionEnregistree(stockage).etape).toEqual({ phase: 'explosion' });
+    });
+  });
+
+  describe('fin de partie', () => {
+    async function jusquALaFin(stockage = creerStockageEnMemoire()): Promise<Montage> {
+      const explosion = derniereExplosion();
+      const montage = await monter(explosion, {
+        horloge: a(explosion.dernierGeste + PLUS_TARD),
+        stockage,
+      });
+      expect(texte(montage.racine, 'suite-explosion')).toBe('C’était la dernière manche.');
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+      return montage;
+    }
+
+    /** Prénom, explosions et points de chaque ligne de résultat, dans l'ordre affiché. */
+    const resultats = (racine: HTMLElement): string[][] =>
+      Array.from(racine.querySelectorAll<HTMLElement>('[data-testid="resultat-joueur"]')).map(
+        (ligne) =>
+          ['resultat-prenom', 'resultat-explosions', 'resultat-points'].map((testId) =>
+            texte(ligne, testId),
+          ),
+      );
+
+    it('annonce les gagnants, les explosions de chacun et les points gagnés', async () => {
+      const { racine } = await jusquALaFin();
+
+      expect(texte(racine, 'titre-fin')).toBe('Chloé et Emma gagnent la partie');
+      expect(resultats(racine)).toEqual([
+        ['Chloé', 'aucune explosion', '+3 points'],
+        ['Emma', 'aucune explosion', '+3 points'],
+        ['Bruno', '1 explosion', '+2 points'],
+        ['Alice', '2 explosions', '+1 point'],
+      ]);
+    });
+
+    it('ajoute les points au classement de la soirée et l’affiche', async () => {
+      const { racine } = await jusquALaFin();
+
+      expect(TestBed.inject(ScoresService).scores()).toEqual([
+        { prenom: 'Alice', points: 1 },
+        { prenom: 'Bruno', points: 2 },
+        { prenom: 'Chloé', points: 3 },
+        { prenom: 'Emma', points: 3 },
+      ]);
+      // Rang, prénom et points de chaque ligne du classement, sans les espaces de mise en page.
+      const lignes = Array.from(racine.querySelectorAll('[data-testid="ligne-classement"]')).map(
+        (ligne) => ligne.textContent?.replace(/\s+/g, '') ?? '',
+      );
+      expect(lignes).toEqual(['1Chloé3points', '1Emma3points', '3Bruno2points', '4Alice1point']);
+    });
+
+    it('ne compte les points qu’une fois, même après un rechargement sur l’écran de fin', async () => {
+      const stockage = creerStockageEnMemoire();
+      await jusquALaFin(stockage);
+      const attendus = [...TestBed.inject(ScoresService).scores()];
+
+      for (let rechargement = 0; rechargement < 3; rechargement++) {
+        TestBed.resetTestingModule();
+        const { racine } = await monter(null, { horloge: a(DEBUT + 3_600_000), stockage });
+
+        expect(texte(racine, 'titre-fin')).toBe('Chloé et Emma gagnent la partie');
+        expect(TestBed.inject(ScoresService).scores()).toEqual(attendus);
+      }
+      const historique = stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
+    });
+
+    it('ajoute la partie à l’historique de la soirée', async () => {
+      const { stockage } = await jusquALaFin();
+
+      expect(stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toEqual([
+        {
+          jeu: 'la-bombe',
+          vainqueur: 'gagnant',
+          joueurs: [
+            { prenom: 'Alice', role: 'joueur', tourElimination: 1 },
+            { prenom: 'Bruno', role: 'joueur', tourElimination: 3 },
+            { prenom: 'Chloé', role: 'gagnant', tourElimination: null },
+            { prenom: 'Emma', role: 'gagnant', tourElimination: null },
+          ],
+        },
+      ]);
+    });
+
+    it('rejoue avec les mêmes réglages, sans recompter les points', async () => {
+      const stockage = creerStockageEnMemoire();
+      const explosion = derniereExplosion();
+      let maintenant = explosion.dernierGeste + PLUS_TARD;
+      const montage = await monter(explosion, { horloge: () => maintenant, stockage });
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+      const scores = [...TestBed.inject(ScoresService).scores()];
+
+      maintenant += PLUS_TARD;
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+
+      const session = sessionEnregistree(stockage);
+      expect(session.configuration).toEqual(CONFIGURATION);
+      expect(session.manche).toBe(1);
+      expect(texte(montage.racine, 'titre-passage')).toBe('Passe le téléphone à Alice');
+      expect(TestBed.inject(ScoresService).scores()).toEqual(scores);
+    });
+
+    it('revient à l’accueil en oubliant la partie finie', async () => {
+      const montage = await jusquALaFin();
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
+
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+      expect(montage.store.session()).toBeNull();
+    });
+
+    it('ne propose plus d’abandonner une partie finie', async () => {
+      const { racine } = await jusquALaFin();
+
+      // Le bouton de la modale de confirmation reste dans la page : seul compte celui de l'écran.
+      const boutonsDeLEcran = Array.from(racine.querySelectorAll('button'))
+        .filter((candidat) => candidat.closest('dialog') === null)
+        .map((candidat) => candidat.textContent?.trim());
+      expect(boutonsDeLEcran).toEqual(['Rejouer', 'Retour à l’accueil']);
+    });
+  });
+
+  describe('thèmes', () => {
+    it('garde sur l’appareil les thèmes joués, pour ne pas les rejouer', async () => {
+      const explosion = explosee(mecheAllumee(30_000));
+      const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session.themesJoues).toEqual([explosion.theme, session.theme]);
+      expect(
+        montage.stockage.lire<string[]>(CLE_THEMES_JOUES_BOMBE, [], (v): v is string[] =>
+          Array.isArray(v),
+        ),
+      ).toEqual(session.themesJoues);
+    });
+  });
+
+  describe('abandon et veille', () => {
+    it('abandonne la partie après confirmation, sans donner de points', async () => {
+      const montage = await monter(mecheAllumee(), { horloge: a(ALLUMAGE + 1_000) });
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      await toucher(montage, bouton(montage.racine, 'Abandonner la partie'));
+      expect(montage.store.session()).not.toBeNull();
+      const confirmer = Array.from(montage.racine.querySelectorAll('dialog button')).find(
+        (candidat) => candidat.textContent?.trim() === 'Abandonner la partie',
+      ) as HTMLButtonElement;
+      await toucher(montage, confirmer);
+
+      expect(montage.store.session()).toBeNull();
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+      expect(TestBed.inject(ScoresService).scores()).toEqual([]);
+    });
+
+    it('garde l’écran allumé pendant la partie, et rend la main en la quittant', async () => {
+      const montage = await monter(mecheAllumee(), { horloge: a(ALLUMAGE + 1_000) });
+      expect(montage.veille).toEqual(['activer']);
+
+      montage.fixture.destroy();
+
+      expect(montage.veille).toEqual(['activer', 'desactiver']);
+    });
+  });
+});
