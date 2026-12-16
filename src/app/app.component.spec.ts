@@ -23,7 +23,7 @@ describe('AppComponent', () => {
       providers: [
         provideRouter([
           { path: '', pathMatch: 'full', component: EcranVideComponent },
-          { path: 'de-1-a-10/partie', component: EcranVideComponent },
+          { path: 'la-bombe/partie', component: EcranVideComponent },
         ]),
         { provide: VeilleService, useValue: doublureVeille },
       ],
@@ -31,7 +31,7 @@ describe('AppComponent', () => {
     TestBed.createComponent(AppComponent);
     const routeur = TestBed.inject(Router);
 
-    await routeur.navigateByUrl('/de-1-a-10/partie');
+    await routeur.navigateByUrl('/la-bombe/partie');
     expect(veille).toEqual(['activer']);
 
     await routeur.navigateByUrl('/');

@@ -9,12 +9,12 @@ describe('faut-il garder l’écran allumé pour cette adresse ?', () => {
   });
 
   it('oui pour un jeu à venir, sans rien avoir à déclarer', () => {
-    assert.equal(ecranAllumePour('/de-1-a-10/partie'), true);
+    assert.equal(ecranAllumePour('/le-complice/partie'), true);
     assert.equal(ecranAllumePour('/longueur-d-onde/partie'), true);
   });
 
   it('oui pour un écran rangé sous la partie d’un jeu', () => {
-    assert.equal(ecranAllumePour('/de-1-a-10/partie/manche'), true);
+    assert.equal(ecranAllumePour('/la-bombe/partie/manche'), true);
   });
 
   it('non à l’accueil, chez les joueurs et sur le podium', () => {

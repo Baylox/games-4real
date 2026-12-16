@@ -22,7 +22,7 @@ function monter(): { readonly routeur: Router; readonly veille: readonly string[
         { path: 'podium', component: EcranVideComponent },
         { path: 'intrus', component: EcranVideComponent },
         { path: 'intrus/partie', component: EcranVideComponent },
-        { path: 'de-1-a-10/partie', component: EcranVideComponent },
+        { path: 'un-jeu-a-venir/partie', component: EcranVideComponent },
         { path: 'la-bombe/partie', redirectTo: 'intrus' },
       ]),
       { provide: VeilleService, useValue: doublureVeille },
@@ -54,7 +54,7 @@ describe('EcranAllumeService', () => {
   it('vaut pour la partie d’un jeu qu’il ne connaît pas', async () => {
     const { routeur, veille } = monter();
 
-    await routeur.navigateByUrl('/de-1-a-10/partie');
+    await routeur.navigateByUrl('/un-jeu-a-venir/partie');
 
     expect(veille).toEqual(['activer']);
   });
