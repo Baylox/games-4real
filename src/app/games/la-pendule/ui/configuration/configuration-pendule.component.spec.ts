@@ -161,6 +161,13 @@ describe('ConfigurationPenduleComponent', () => {
       expect(champ(racine, 'Aucun').checked).toBe(true);
     });
 
+    it('accorde « minute » au singulier', async () => {
+      const { racine } = await monter();
+
+      expect(champ(racine, '1 minute pour les blancs').checked).toBe(false);
+      expect(champ(racine, '30 minutes pour les noirs').checked).toBe(false);
+    });
+
     it('règle le temps de chacun séparément, et l’ajout', async () => {
       const montage = await monter();
       await cocher(montage, '5 minutes pour les blancs');

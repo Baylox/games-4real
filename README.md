@@ -29,6 +29,12 @@ puis se cache, et il faut toucher « Stop » le plus près possible de la cible 
 selon la manche) en comptant dans sa tête. 3, 2 et 1 points aux trois plus proches, ex æquo au
 centième compris, et 3 de plus pour un « pile » (moins de 0,01 s d’écart).
 
+Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
+jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
+perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 minutes) et un ajout
+après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
+partie » ; la victoire rapporte 3 points, une nulle rien.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -127,6 +133,10 @@ src/app/
       domaine/          cibles, mesure au centième, classement et points, anti double toucher : TypeScript pur
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionChronoStore
+    la-pendule/
+      domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points : TypeScript pur
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionPenduleStore
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -189,6 +199,18 @@ puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractèr
 n'arrête rien ; un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré, sauf
 « Stop », jamais bloqué.
 
+La session de La pendule d’échecs passe par les états `pret` (avant « Commencer »), `tour` (le
+temps du joueur au trait s'écoule), `pause` et `fin` (temps tombé, mat ou abandon, nulle). Elle
+garde les temps restants, le joueur au trait et l'instant où son tour a commencé, lu sur les deux
+horloges injectées : `HORLOGE_MONOTONE` mesure le temps dans la page, `HORLOGE` (l'heure murale)
+sert seule après un rechargement. Un tour trouvé en cours à la création du store (page rechargée,
+écran quitté puis repris) est décompté à l'heure murale, et la partie revient en pause en le disant ;
+si le temps est tombé entre-temps, la partie est perdue au temps. La pendule se redessine au dixième
+tant qu'un temps s'écoule (`RAFRAICHISSEMENT_EN_MS`), et sa minuterie s'arrête en pause. Toucher la
+moitié de celui dont ce n'est pas le tour ne fait rien : il n'y a pas d'anti-rebond, mais un double
+toucher ne rend pas le tour. L'écran reste allumé par `VeilleService` (Screen Wake Lock), redemandé
+au retour sur la page, sans rien afficher de plus sur un appareil qui ne le connaît pas.
+
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
 n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
@@ -249,7 +271,13 @@ et sans navigateur :
   coupé par un rechargement puis repris depuis l'accueil, et, à 360 × 740 avec de longs prénoms dans les
   trois affichages, chaque écran ouvert en haut sans débordement, « Partir » et « Stop » qui ne se
   recouvrent pas, « Stop » immobile quand le chrono se cache, et l'écran caché sans aucun chiffre de
-  temps, sans animation, identique quand le temps passe. Dans L'intrus et
+  temps, sans animation, identique quand le temps passe. Pour La pendule d’échecs
+  (`e2e/la-pendule.spec.ts`), l'horloge de la page est arrêtée puis avancée par `page.clock` : une
+  partie perdue au temps (les 10 dernières secondes en rouge, la victoire au classement, la revanche
+  et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
+  un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
+  moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
+  débordement. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en

@@ -1,0 +1,345 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** La famille de l'exemple, et un spectateur. */
+const FAMILLE = ['Papi', 'Léa', 'Tom'];
+
+/** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
+const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
+
+/** De quoi laisser l'écran se dessiner, l'horloge de la page étant arrêtée. */
+const UN_RIEN = 100;
+
+const titre = (page: Page) => page.getByRole('heading', { level: 1 });
+const moitie = (page: Page, camp: 'blancs' | 'noirs') => page.getByTestId(`moitie-${camp}`);
+const temps = (page: Page, camp: 'blancs' | 'noirs') => page.getByTestId(`temps-${camp}`);
+
+async function inscrireLesJoueurs(page: Page, prenoms: readonly string[]): Promise<void> {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Ajouter des joueurs' }).click();
+  const champ = page.getByLabel('Prénom', { exact: true });
+  for (const prenom of prenoms) {
+    await champ.fill(prenom);
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  }
+  await expect(page.getByTestId('joueur')).toHaveCount(prenoms.length);
+}
+
+async function ouvrirLaPendule(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+  await page.getByRole('link', { name: /^La pendule d’échecs/ }).click();
+  await expect(page.getByRole('heading', { name: 'La pendule d’échecs', level: 1 })).toBeVisible();
+}
+
+/** Arrête l'horloge de la page : le temps n'avance plus qu'à la demande. */
+async function arreterLHorloge(page: Page): Promise<void> {
+  const maintenant = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(maintenant + 1_000);
+}
+
+async function avancer(page: Page, millisecondes: number): Promise<void> {
+  await page.clock.runFor(millisecondes);
+}
+
+/** Léa avec les blancs et 15 minutes, Papi avec les noirs et `minutesDePapi`. */
+async function reglerLExemple(page: Page, minutesDePapi: 1 | 5): Promise<void> {
+  await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
+  await page.getByLabel('Joueur avec les noirs').selectOption('Papi');
+  await page.getByLabel('15 minutes pour les blancs', { exact: true }).check();
+  await page
+    .getByLabel(minutesDePapi === 1 ? '1 minute pour les noirs' : '5 minutes pour les noirs', {
+      exact: true,
+    })
+    .check();
+}
+
+async function lancerLaPartie(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await avancer(page, UN_RIEN);
+  await expect(page).toHaveTitle('Partie de La pendule d’échecs – Papillotes');
+  await expect(moitie(page, 'blancs')).toBeVisible();
+}
+
+async function toucher(page: Page, libelle: string): Promise<void> {
+  await page.getByRole('button', { name: libelle, exact: true }).click();
+  await avancer(page, UN_RIEN);
+}
+
+async function toucherLaMoitie(page: Page, camp: 'blancs' | 'noirs'): Promise<void> {
+  await moitie(page, camp).click();
+  await avancer(page, UN_RIEN);
+}
+
+async function lignesDuClassement(page: Page): Promise<string[]> {
+  return page
+    .getByTestId('ligne-classement')
+    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
+}
+
+test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et « Rejouer »', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLaPendule(page);
+
+  // Les règles sont repliées à l'arrivée ; dépliées, elles racontent l'exemple.
+  await expect(page.getByTestId('regle').first()).toBeHidden();
+  await page.getByText('Les règles du jeu').click();
+  await expect(page.getByTestId('regle').first()).toHaveText(
+    'Ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as perdu.',
+  );
+  await expect(page.getByTestId('exemple')).toContainText(
+    'Le temps de Papi tombe à zéro : Léa gagne, même si Papi allait la mettre mat.',
+  );
+
+  await reglerLExemple(page, 1);
+  await arreterLHorloge(page);
+  await lancerLaPartie(page);
+  await expect(moitie(page, 'blancs')).toContainText('Léa');
+  await expect(temps(page, 'blancs')).toHaveText('15:00');
+  await expect(moitie(page, 'noirs')).toContainText('Papi');
+  await expect(temps(page, 'noirs')).toHaveText('1:00');
+
+  // Avant « Commencer », toucher sa moitié ne fait rien.
+  await toucherLaMoitie(page, 'blancs');
+  await avancer(page, 5_000);
+  await expect(temps(page, 'blancs')).toHaveText('15:00');
+
+  // La pendule se redessine au dixième : on lit les temps entre deux secondes.
+  await toucher(page, 'Commencer');
+  await avancer(page, 20_500 - UN_RIEN);
+  await expect(temps(page, 'blancs')).toHaveText('14:40');
+  // La moitié de Papi n'est pas à lui : elle ne fait rien.
+  await toucherLaMoitie(page, 'noirs');
+  await expect(moitie(page, 'blancs')).toHaveAttribute('data-au-trait', 'true');
+
+  // Léa joue, touche sa moitié (deux fois, par maladresse) : le temps de Papi part.
+  await moitie(page, 'blancs').dblclick();
+  await avancer(page, 49_500);
+  await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');
+  await expect(temps(page, 'blancs')).toHaveText('14:40');
+  await expect(temps(page, 'noirs')).toHaveText('0:11');
+  await expect(moitie(page, 'noirs')).toHaveAttribute('data-alerte', 'false');
+
+  // Les 10 dernières secondes : en rouge, aux dixièmes.
+  await avancer(page, 1_000);
+  await expect(temps(page, 'noirs')).toHaveText(/^9,[5-7]$/);
+  await expect(moitie(page, 'noirs')).toHaveAttribute('data-alerte', 'true');
+
+  await avancer(page, 10_000);
+  await expect(page.getByTestId('titre-fin')).toHaveText('Léa gagne au temps');
+  await expect(page.getByTestId('bilan-fin')).toHaveText('Le temps de Papi est tombé à zéro.');
+  await expect(page.getByTestId('resultat-joueur').nth(0)).toContainText('+3 points');
+  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Papi0point']);
+
+  // La revanche : couleurs inversées, chacun garde son temps.
+  await toucher(page, 'Revanche');
+  await expect(moitie(page, 'blancs')).toContainText('Papi');
+  await expect(temps(page, 'blancs')).toHaveText('1:00');
+  await expect(temps(page, 'noirs')).toHaveText('15:00');
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Nulle');
+  await toucher(page, 'Retour à l’accueil');
+
+  // « Rejouer » relance la revanche, telle qu'elle a été retenue.
+  await page.getByRole('link', { name: 'Rejouer à La pendule d’échecs' }).click();
+  await avancer(page, UN_RIEN);
+  await expect(page).toHaveTitle('Partie de La pendule d’échecs – Papillotes');
+  await expect(moitie(page, 'blancs')).toContainText('Papi');
+  await expect(temps(page, 'noirs')).toHaveText('15:00');
+});
+
+test('mat, puis nulle : on dit au téléphone comment la partie s’est finie', async ({ page }) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLaPendule(page);
+  await reglerLExemple(page, 5);
+  await arreterLHorloge(page);
+  await lancerLaPartie(page);
+
+  await toucher(page, 'Commencer');
+  await avancer(page, 10_000);
+  await toucherLaMoitie(page, 'blancs');
+  await avancer(page, 5_000);
+
+  // « Fin de partie » arrête les temps ; « Annuler » revient à la pendule, en pause.
+  await toucher(page, 'Fin de partie');
+  await expect(titre(page)).toHaveText('Fin de partie');
+  await expect(page.getByTestId('question-vainqueur')).toHaveText('Mat ou abandon : qui gagne ?');
+  await avancer(page, 30_000);
+  await toucher(page, 'Annuler');
+  await expect(temps(page, 'noirs')).toHaveText('4:55');
+  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Papi');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await expect(page.getByTestId('bilan-fin')).toHaveText('Mat ou abandon, sur l’échiquier.');
+  await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('4:55');
+  await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+3 points');
+
+  // Recharger l'écran de fin ne redonne pas les points.
+  const classement = await lignesDuClassement(page);
+  await page.clock.resume();
+  await page.reload();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  expect(await lignesDuClassement(page)).toEqual(classement);
+
+  await page.getByRole('button', { name: 'Revanche' }).click();
+  await page.getByRole('button', { name: 'Fin de partie' }).click();
+  await page.getByRole('button', { name: 'Nulle' }).click();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
+  await expect(page.getByTestId('bilan-fin')).toHaveText('Personne ne gagne.');
+  expect(await lignesDuClassement(page)).toEqual(classement);
+});
+
+test('pause, puis reprise après un rechargement : le temps écoulé est décompté, en pause', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLaPendule(page);
+  await reglerLExemple(page, 5);
+  await arreterLHorloge(page);
+  await lancerLaPartie(page);
+  await toucher(page, 'Commencer');
+  await avancer(page, 3_000 - UN_RIEN);
+
+  // La pause arrête les deux temps.
+  await toucher(page, 'Pause');
+  await expect(page.getByTestId('consigne-pendule')).toHaveText(
+    'Pause : les deux temps sont arrêtés.',
+  );
+  await avancer(page, 60_000);
+  await expect(temps(page, 'blancs')).toHaveText('14:57');
+  await toucher(page, 'Reprendre');
+  await avancer(page, 7_500 - UN_RIEN);
+  await expect(temps(page, 'blancs')).toHaveText('14:50');
+
+  // La page est rechargée pendant le tour de Léa : son temps a continué de s'écouler.
+  await page.clock.resume();
+  await page.reload();
+  await expect(page.getByTestId('consigne-pendule')).toHaveText(
+    'La page a été rechargée : le temps écoulé a été décompté et la partie s’est mise en pause.',
+  );
+  await expect(temps(page, 'blancs')).toHaveText(/^14:(4\d|50)$/);
+  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+
+  // Depuis l'accueil, la partie se reprend, toujours en pause.
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+  await arreterLHorloge(page);
+  const avantReprise = await temps(page, 'blancs').textContent();
+  await avancer(page, 30_000);
+  await expect(temps(page, 'blancs')).toHaveText(avantReprise ?? '');
+  await toucher(page, 'Reprendre');
+  await toucherLaMoitie(page, 'blancs');
+  await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');
+});
+
+test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => {
+  const LARGEUR = 360;
+  const HAUTEUR = 740;
+  test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
+
+  interface Defauts {
+    readonly motsCoupes: string[];
+    readonly horsEcran: string[];
+  }
+
+  /** Un mot ne passe à la ligne qu'à une espace ou après un trait d'union, et reste à l'écran. */
+  function defautsDeMiseEnPage(page: Page): Promise<Defauts> {
+    return page.evaluate((largeur) => {
+      const motsCoupes: string[] = [];
+      const horsEcran: string[] = [];
+      const parcours = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+        const parent = noeud.parentElement;
+        const texte = noeud.textContent ?? '';
+        if (parent === null || texte.trim() === '' || !parent.checkVisibility()) {
+          continue;
+        }
+        if (parent.closest('.visuellement-cache, dialog:not([open]), script, style') !== null) {
+          continue;
+        }
+        const segment = /[^ \t\r\n-]+-?/g;
+        for (let mot = segment.exec(texte); mot !== null; mot = segment.exec(texte)) {
+          const etendue = document.createRange();
+          etendue.setStart(noeud, mot.index);
+          etendue.setEnd(noeud, mot.index + mot[0].length);
+          const rectangles = Array.from(etendue.getClientRects()).filter((r) => r.width > 0);
+          // Le texte de la moitié retournée est à l'envers : on compte ses lignes en hauteur.
+          const lignes = new Set(rectangles.map((rectangle) => Math.round(rectangle.top)));
+          if (lignes.size > 1) {
+            motsCoupes.push(mot[0]);
+          }
+          if (rectangles.some((r) => r.left < -0.5 || r.right > largeur + 0.5)) {
+            horsEcran.push(mot[0]);
+          }
+        }
+      }
+      return { motsCoupes, horsEcran };
+    }, LARGEUR);
+  }
+
+  async function verifier(page: Page, nom: string, info: { outputPath(nom: string): string }) {
+    expect.soft(await page.evaluate(() => window.scrollY), `haut de page : ${nom}`).toBe(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+      nom,
+    ).toBeLessThanOrEqual(0);
+    expect(await defautsDeMiseEnPage(page), nom).toEqual({ motsCoupes: [], horsEcran: [] });
+    await page.screenshot({ path: info.outputPath(`${nom}.png`) });
+  }
+
+  test('la pendule tient dans l’écran, les deux moitiés bien grandes, et chaque écran s’ouvre en haut', async ({
+    page,
+  }, info) => {
+    await page.clock.install();
+    await inscrireLesJoueurs(page, PRENOMS_LONGS);
+    await page.goto('./#/la-pendule');
+    await expect(
+      page.getByRole('heading', { name: 'La pendule d’échecs', level: 1 }),
+    ).toBeVisible();
+    await verifier(page, 'configuration', info);
+    await page.getByText('Les règles du jeu').click();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await verifier(page, 'regles', info);
+
+    await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
+    await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
+    await arreterLHorloge(page);
+    await lancerLaPartie(page);
+    await verifier(page, 'pendule', info);
+
+    await toucher(page, 'Commencer');
+    await avancer(page, 2_000);
+    await verifier(page, 'tour', info);
+
+    // Les deux moitiés tiennent dans l'écran, sans se recouvrir, et se touchent sans viser.
+    const cadres = await page.locator('[data-testid^="moitie-"]').evaluateAll((moities) =>
+      moities.map((element) => {
+        const { top, bottom } = element.getBoundingClientRect();
+        return { haut: top, bas: bottom };
+      }),
+    );
+    expect(cadres).toHaveLength(2);
+    const [noirs, blancs] = cadres;
+    expect(noirs.haut).toBeGreaterThanOrEqual(0);
+    expect(blancs.bas).toBeLessThanOrEqual(HAUTEUR);
+    expect(noirs.bas).toBeLessThanOrEqual(blancs.haut);
+    for (const cadre of cadres) {
+      expect(cadre.bas - cadre.haut).toBeGreaterThanOrEqual(150);
+    }
+    await expect(moitie(page, 'noirs')).toHaveCSS('transform', /^matrix\(-1, /);
+
+    await toucher(page, 'Fin de partie');
+    await verifier(page, 'declaration', info);
+    await toucher(page, 'Marie-Christine');
+    await expect(page.getByTestId('titre-fin')).toHaveText('Marie-Christine gagne');
+    await verifier(page, 'fin', info);
+  });
+});

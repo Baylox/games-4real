@@ -80,7 +80,10 @@
                 [checked]="minutesBlancs() === choix"
                 (change)="minutesBlancs.set(choix)"
               />
-              {{ choix }}<span class="visuellement-cache"> minutes pour les blancs</span>
+              {{ choix
+              }}<span class="visuellement-cache">
+                {{ choix >= 2 ? 'minutes' : 'minute' }} pour les blancs</span
+              >
             </label>
           }
         </div>
@@ -119,7 +122,10 @@
                 [checked]="minutesNoirs() === choix"
                 (change)="minutesNoirs.set(choix)"
               />
-              {{ choix }}<span class="visuellement-cache"> minutes pour les noirs</span>
+              {{ choix
+              }}<span class="visuellement-cache">
+                {{ choix >= 2 ? 'minutes' : 'minute' }} pour les noirs</span
+              >
             </label>
           }
         </div>
