@@ -1,11 +1,17 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { ALEA } from '../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../core/historique/historique';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
 import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ScoresService } from '../core/scores/scores.service';
-import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
+import {
+  cleStockee,
+  creerStockage,
+  creerStockageEnMemoire,
+  type Stockage,
+} from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import { encoderReglages } from '../core/transfert/transfert';
 import { JoueursComponent } from './joueurs.component';
@@ -22,10 +28,17 @@ describe('JoueursComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  async function monter(stockage: Stockage = creerStockageEnMemoire()): Promise<Stockage> {
+  async function monter(
+    stockage: Stockage = creerStockageEnMemoire(),
+    alea: () => number = () => 0,
+  ): Promise<Stockage> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+      providers: [
+        provideRouter([]),
+        { provide: StockageService, useValue: stockage },
+        { provide: ALEA, useValue: alea },
+      ],
     });
     fixture = TestBed.createComponent(JoueursComponent);
     fixture.autoDetectChanges();
@@ -303,6 +316,108 @@ describe('JoueursComponent', () => {
       await saisirPuisAjouter('Bruno');
       expect(joueursInscrits()).toEqual(['Alice', 'Chloé', 'Bruno']);
       expect(joueursEnPause()).toEqual([]);
+    });
+  });
+
+  describe('tirer au sort qui commence', () => {
+    const QUATRE = ['Alice', 'Bruno', 'Chloé', 'David'];
+
+    const boutonTirage = (): HTMLButtonElement | undefined =>
+      Array.from(racine.querySelectorAll<HTMLButtonElement>('button')).find(
+        (bouton) => texte(bouton) === 'Tirer au sort qui commence',
+      );
+
+    const annonce = (): string => texte(racine.querySelector('[data-testid="qui-commence"]'));
+
+    async function tirer(): Promise<void> {
+      const bouton = boutonTirage();
+      if (bouton === undefined) {
+        throw new Error('Bouton de tirage introuvable');
+      }
+      bouton.click();
+      await fixture.whenStable();
+    }
+
+    async function monterPourTirer(
+      prenoms: readonly string[],
+      enPause: readonly string[],
+      alea: () => number,
+    ): Promise<Stockage> {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, prenoms);
+      stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
+      return monter(stockage, alea);
+    }
+
+    it('n’apparaît qu’à partir de deux joueurs présents', async () => {
+      await monterPourTirer(['Alice'], [], () => 0);
+      expect(boutonTirage()).toBeUndefined();
+
+      await monterPourTirer(['Alice', 'Bruno'], ['Bruno'], () => 0);
+      expect(boutonTirage()).toBeUndefined();
+
+      await monterPourTirer(['Alice', 'Bruno'], [], () => 0);
+      expect(boutonTirage()).toBeDefined();
+    });
+
+    it('fait tourner la tablée autour du joueur tiré et annonce qu’il commence', async () => {
+      const stockage = await monterPourTirer(QUATRE, [], () => 0.5);
+
+      await tirer();
+
+      expect(joueursInscrits()).toEqual(['Chloé', 'David', 'Alice', 'Bruno']);
+      expect(annonce()).toBe('C’est Chloé qui commence !');
+      expect(stockage.lire<unknown>(CLE_JOUEURS, null, estQuelconque)).toEqual([
+        'Chloé',
+        'David',
+        'Alice',
+        'Bruno',
+      ]);
+    });
+
+    it('ne tire jamais un joueur en pause, qui garde sa place dans la tablée', async () => {
+      await monterPourTirer(QUATRE, ['Chloé'], () => 0.5);
+
+      await tirer();
+
+      expect(joueursInscrits()).toEqual(['Bruno', 'Chloé', 'David', 'Alice']);
+      expect(joueursEnPause()).toEqual(['Chloé']);
+      expect(annonce()).toBe('C’est Bruno qui commence !');
+    });
+
+    it('n’enregistre que l’ordre des joueurs : classement, pauses, historique et partie en cours ne bougent pas', async () => {
+      const contenu = new Map<string, string>();
+      const ecritures: string[] = [];
+      const stockage = creerStockage({
+        getItem: (cle) => contenu.get(cle) ?? null,
+        setItem: (cle, valeur) => {
+          ecritures.push(cle);
+          contenu.set(cle, valeur);
+        },
+        removeItem: (cle) => {
+          ecritures.push(cle);
+          contenu.delete(cle);
+        },
+      });
+      stockage.ecrire(CLE_JOUEURS, QUATRE);
+      stockage.ecrire(CLE_JOUEURS_EN_PAUSE, ['Bruno']);
+      await monter(stockage, () => 0.99);
+      ecritures.length = 0;
+
+      await tirer();
+
+      expect(joueursInscrits()).toEqual(['David', 'Alice', 'Bruno', 'Chloé']);
+      expect(ecritures).toEqual([cleStockee(CLE_JOUEURS)]);
+    });
+
+    it('n’annonce plus le joueur tiré dès qu’il n’est plus en tête', async () => {
+      await monterPourTirer(QUATRE, [], () => 0.5);
+      await tirer();
+
+      TestBed.inject(JoueursService).deplacer(0, 1);
+      await fixture.whenStable();
+
+      expect(annonce()).toBe('');
     });
   });
 

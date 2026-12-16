@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ALEA } from '../core/alea.token';
 import {
   estEnPause,
   memePrenom,
@@ -12,7 +13,7 @@ import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.co
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
 import { teinteDuJoueur } from '../shared/ui/teintes';
 import { ChangerDeTelephoneComponent } from './changer-de-telephone/changer-de-telephone.component';
-import { erreurVisible, messageErreurJoueurs } from './messages';
+import { erreurVisible, messageErreurJoueurs, messageQuiCommence } from './messages';
 
 const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInputElement).value;
 
@@ -25,12 +26,24 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 })
 export class JoueursComponent {
   private readonly joueurs = inject(JoueursService);
+  private readonly alea = inject(ALEA);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
 
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly complet = this.joueurs.complet;
   private readonly enPause = this.joueurs.enPause;
   protected readonly messageComplet = messageErreurJoueurs('TROP_DE_JOUEURS', '');
+
+  protected readonly peutTirerQuiCommence = this.joueurs.peutTirerQuiCommence;
+  private readonly tire = signal<string | null>(null);
+  /** L'annonce ne vaut que tant que le joueur tiré est en tête de la liste. */
+  protected readonly annonceQuiCommence = computed(() => {
+    const prenom = this.tire();
+    const premier = this.prenoms()[0];
+    return prenom !== null && premier !== undefined && memePrenom(premier, prenom)
+      ? messageQuiCommence(premier)
+      : '';
+  });
 
   protected readonly saisie = signal('');
   private readonly ajoutTente = signal(false);
@@ -69,6 +82,11 @@ export class JoueursComponent {
 
   protected basculerPause(index: number): void {
     this.joueurs.basculerPause(index);
+  }
+
+  protected tirerQuiCommence(): void {
+    this.enEdition.set(null);
+    this.tire.set(this.joueurs.tirerQuiCommence(this.alea));
   }
 
   protected surSaisie(evenement: Event): void {
