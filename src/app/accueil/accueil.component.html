@@ -51,6 +51,16 @@
   <section class="section" aria-labelledby="titre-classement">
     <h2 id="titre-classement">Le classement de la soirée</h2>
     <app-classement [lignes]="classement()" />
+    <div class="accueil__partage">
+      <button type="button" class="bouton bouton--secondaire" (click)="partagerLeClassement()">
+        Partager le classement
+      </button>
+      <p class="accueil__partage-message" role="status" data-testid="message-partage">
+        @if (classementCopie()) {
+          Classement copié
+        }
+      </p>
+    </div>
     <button
       type="button"
       class="bouton bouton--discret accueil__lien"
