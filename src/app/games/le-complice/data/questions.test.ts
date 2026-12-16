@@ -128,7 +128,7 @@ describe('données questions.json', () => {
   it('écrit chaque question avec une majuscule et un point d’interrogation précédé d’une espace insécable', () => {
     for (const { question } of questions()) {
       assert.match(question, /^\p{Lu}/u, question);
-      assert.match(question, /[^\s] \?$/, question);
+      assert.match(question, /[^\s]\u00a0\?$/, question);
       assert.equal(question.match(/\?/g)?.length, 1, question);
     }
   });
