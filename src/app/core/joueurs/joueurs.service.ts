@@ -14,6 +14,7 @@ import {
   joueursPresents,
   lirePauses,
   MAXIMUM_JOUEURS,
+  memePrenom,
   nettoyerPrenom,
   renommerEnPause,
   renommerJoueur,
@@ -77,6 +78,26 @@ export class JoueursService {
         throw erreur;
       }
     }
+  }
+
+  /**
+   * Remplace toute la liste, par exemple par celle d'un autre téléphone. Ceux qui ne sont plus
+   * dans la liste quittent aussi le classement et l'historique, comme un joueur retiré.
+   */
+  remplacer(prenoms: readonly string[], enPause: readonly string[]): void {
+    if (!estListeDePrenoms(prenoms)) {
+      return;
+    }
+    const partants = this.etat().filter(
+      (prenom) => !prenoms.some((autre) => memePrenom(autre, prenom)),
+    );
+    this.etat.set([...prenoms]);
+    this.stockage.ecrire(CLE_JOUEURS, prenoms);
+    for (const prenom of partants) {
+      this.scores.retirer(prenom);
+      this.historique.retirer(prenom);
+    }
+    this.enregistrerPauses(enPause);
   }
 
   deplacer(depuis: number, vers: number): void {

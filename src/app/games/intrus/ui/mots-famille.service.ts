@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { StockageService } from '../../../core/stockage/stockage.service';
+import { fusionnerMotsFamille, type FusionDesMots } from '../../../core/transfert/transfert';
 import type { Paire } from '../domaine/types';
 import { CLE_MOTS_FAMILLE_INTRUS } from '../session/cles';
 import { DONNEES_INTRUS } from '../session/donnees';
@@ -39,6 +40,13 @@ export class MotsFamilleService {
       }
       throw erreur;
     }
+  }
+
+  /** Ajoute des paires venues d'un autre téléphone, sans doublon et dans la limite permise. */
+  fusionner(apportees: readonly Paire[]): FusionDesMots {
+    const fusion = fusionnerMotsFamille(this.etat(), apportees);
+    this.enregistrer(fusion.paires);
+    return fusion;
   }
 
   retirer(position: number): void {

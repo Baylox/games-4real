@@ -11,13 +11,14 @@ import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
 import { teinteDuJoueur } from '../shared/ui/teintes';
+import { ChangerDeTelephoneComponent } from './changer-de-telephone/changer-de-telephone.component';
 import { erreurVisible, messageErreurJoueurs } from './messages';
 
 const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInputElement).value;
 
 @Component({
   selector: 'app-joueurs',
-  imports: [ConfirmationComponent, PapilloteComponent, RouterLink],
+  imports: [ChangerDeTelephoneComponent, ConfirmationComponent, PapilloteComponent, RouterLink],
   templateUrl: './joueurs.component.html',
   styleUrl: './joueurs.component.scss',
   host: { class: 'ecran' },

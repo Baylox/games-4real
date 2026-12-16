@@ -1,0 +1,90 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { JoueursService } from '../../core/joueurs/joueurs.service';
+import { decoderReglages, type Reglages } from '../../core/transfert/transfert';
+import { TransfertService } from '../../core/transfert/transfert.service';
+import { ConfirmationComponent } from '../../shared/ui/confirmation/confirmation.component';
+import {
+  apercuDesReglages,
+  bilanDeLaReprise,
+  messageDeCopie,
+  messageErreurTransfert,
+  texteDeConfirmation,
+} from './libelles';
+
+/** Volet « Changer de téléphone » : copier ses réglages ici, les coller sur l'autre appareil. */
+@Component({
+  selector: 'app-changer-de-telephone',
+  imports: [ConfirmationComponent],
+  templateUrl: './changer-de-telephone.component.html',
+  styleUrl: './changer-de-telephone.component.scss',
+})
+export class ChangerDeTelephoneComponent {
+  private readonly transfert = inject(TransfertService);
+  private readonly joueurs = inject(JoueursService);
+
+  protected readonly messageCopie = signal<string | null>(null);
+  /** Le texte à copier à la main, quand le téléphone ne sait pas le faire. */
+  protected readonly texteACopier = signal<string | null>(null);
+
+  protected readonly saisie = signal('');
+  private readonly tentative = signal(false);
+  private readonly decodage = computed(() => decoderReglages(this.saisie()));
+  protected readonly apercu = computed(() => {
+    const decodage = this.decodage();
+    return decodage.ok ? apercuDesReglages(decodage.reglages) : null;
+  });
+  protected readonly erreur = computed(() => {
+    const decodage = this.decodage();
+    return this.tentative() && !decodage.ok ? messageErreurTransfert(decodage.erreur) : null;
+  });
+  protected readonly bilan = signal<string | null>(null);
+
+  protected readonly titreConfirmation = 'Remplacer les joueurs ?';
+  protected readonly aConfirmer = signal<Reglages | null>(null);
+  protected readonly texteConfirmation = computed(() => {
+    const reglages = this.aConfirmer();
+    return reglages === null ? '' : texteDeConfirmation(this.joueurs.prenoms(), reglages.joueurs);
+  });
+
+  protected async copier(): Promise<void> {
+    this.messageCopie.set(null);
+    this.texteACopier.set(null);
+    const { texte, issue } = await this.transfert.envoyer();
+    this.messageCopie.set(messageDeCopie(issue));
+    this.texteACopier.set(issue === 'indisponible' ? texte : null);
+  }
+
+  protected surSaisie(evenement: Event): void {
+    this.saisie.set((evenement.target as HTMLTextAreaElement).value);
+    this.tentative.set(false);
+    this.bilan.set(null);
+  }
+
+  protected demanderReprise(): void {
+    this.tentative.set(true);
+    const decodage = this.decodage();
+    if (!decodage.ok) {
+      return;
+    }
+    if (this.joueurs.prenoms().length > 0) {
+      this.aConfirmer.set(decodage.reglages);
+    } else {
+      this.reprendre(decodage.reglages);
+    }
+  }
+
+  protected confirmerReprise(): void {
+    const reglages = this.aConfirmer();
+    this.aConfirmer.set(null);
+    if (reglages !== null) {
+      this.reprendre(reglages);
+    }
+  }
+
+  private reprendre(reglages: Reglages): void {
+    const fusion = this.transfert.reprendre(reglages);
+    this.saisie.set('');
+    this.tentative.set(false);
+    this.bilan.set(bilanDeLaReprise(reglages.joueurs.length, fusion));
+  }
+}
