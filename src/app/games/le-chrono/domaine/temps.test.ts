@@ -1,0 +1,38 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { DUREE_VISIBLE_EN_MS, ecartALaCible, estPile, mesurer } from './temps';
+
+describe('le chrono', () => {
+  const DEPART = 123_456.789;
+
+  it('reste visible 3 secondes après le départ', () => {
+    assert.equal(DUREE_VISIBLE_EN_MS, 3_000);
+  });
+
+  it('mesure le temps de l’essai au centième de seconde, arrondi au plus près', () => {
+    assert.equal(mesurer(DEPART, DEPART + 9_620), 962);
+    assert.equal(mesurer(DEPART, DEPART + 10_414), 1_041);
+    assert.equal(mesurer(DEPART, DEPART + 10_076), 1_008);
+    assert.equal(mesurer(DEPART, DEPART + 4), 0);
+  });
+
+  it('ne rend jamais un temps négatif, même si l’horloge a reculé', () => {
+    assert.equal(mesurer(DEPART, DEPART - 500), 0);
+  });
+});
+
+describe('l’écart à la cible', () => {
+  it('se compte en centièmes, dans un sens comme dans l’autre', () => {
+    // L'exemple des règles : cible 10 secondes.
+    assert.equal(ecartALaCible(962, 10), 38);
+    assert.equal(ecartALaCible(1_041, 10), 41);
+    assert.equal(ecartALaCible(1_008, 10), 8);
+    assert.equal(ecartALaCible(1_500, 15), 0);
+  });
+
+  it('fait un « pile » à moins d’un centième d’écart', () => {
+    assert.equal(estPile(0), true);
+    assert.equal(estPile(1), false);
+    assert.equal(estPile(38), false);
+  });
+});
