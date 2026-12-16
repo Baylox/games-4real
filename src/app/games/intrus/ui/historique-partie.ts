@@ -5,17 +5,26 @@ import type { SessionIntrus } from '../session/types';
 /** Identifiant du jeu dans l'historique : celui du registre. */
 export const JEU_INTRUS = 'intrus';
 
-/** Ce que l'historique de la soirée retient d'une partie finie. Chaque vote fait sortir un joueur. */
+/**
+ * Ce que l'historique de la soirée retient d'une partie finie. Chaque élimination est un vote :
+ * le joueur désigné et l'inséparable qu'il emporte sortent au même vote.
+ */
 export function partiePourHistorique(session: SessionIntrus): PartieJouee {
   const { vainqueur, joueurs } = resultatDeLaPartie(session);
-  const sorties = session.partie.eliminations.map((elimination) => elimination.joueur);
+  const voteDeSortie = new Map<number, number>();
+  session.partie.eliminations.forEach(({ joueur, emporte }, position) => {
+    voteDeSortie.set(joueur, position + 1);
+    if (emporte !== undefined) {
+      voteDeSortie.set(emporte, position + 1);
+    }
+  });
   return {
     jeu: JEU_INTRUS,
     vainqueur,
     joueurs: joueurs.map(({ id, prenom, role }) => ({
       prenom,
       role,
-      tourElimination: sorties.includes(id) ? sorties.indexOf(id) + 1 : null,
+      tourElimination: voteDeSortie.get(id) ?? null,
     })),
   };
 }
