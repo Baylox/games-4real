@@ -71,6 +71,12 @@
   <app-titres-soiree [titres]="titres()" />
 }
 
+@if (palmaresOuvert()) {
+  <a class="bouton bouton--secondaire accueil__palmares" routerLink="/palmares"
+    >Le palmarès des soirées</a
+  >
+}
+
 @if (jeuxAVenir.length > 0) {
   <section class="accueil__bientot" aria-labelledby="titre-bientot">
     <h2 id="titre-bientot" class="accueil__bientot-titre">Bientôt</h2>

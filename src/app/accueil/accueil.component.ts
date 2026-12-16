@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HistoriqueService } from '../core/historique/historique.service';
 import { JoueursService } from '../core/joueurs/joueurs.service';
+import { PalmaresService } from '../core/palmares/palmares.service';
 import { resumeDuConfort } from '../core/preferences/confort-lecture';
 import { ConfortLectureService } from '../core/preferences/confort-lecture.service';
 import { desPointsSontMarques } from '../core/scores/scores';
@@ -55,6 +56,8 @@ export class AccueilComponent {
   );
   protected readonly soireeTerminable = computed(() => desPointsSontMarques(this.scores.scores()));
   protected readonly titres = this.historique.titres;
+  private readonly palmares = inject(PalmaresService);
+  protected readonly palmaresOuvert = computed(() => this.palmares.soirees().length > 0);
   protected readonly remiseAZeroDemandee = signal(false);
   protected readonly confort = inject(ConfortLectureService);
   protected readonly resumeConfort = computed(() => resumeDuConfort(this.confort.confort()));

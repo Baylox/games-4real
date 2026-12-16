@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CLE_HISTORIQUE, type PartieJouee } from '../core/historique/historique';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
+import { CLE_PALMARES } from '../core/palmares/palmares';
 import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import { AccueilComponent } from './accueil.component';
@@ -402,5 +403,46 @@ describe('AccueilComponent, fin de soirée', () => {
 
     expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(2);
     expect(lienTerminer(racine)).toBeUndefined();
+  });
+});
+
+describe('AccueilComponent, lien vers le palmarès', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  async function afficherAvecPalmares(palmares: unknown): Promise<HTMLElement> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_PALMARES, palmares);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+    });
+    const fixture = TestBed.createComponent(AccueilComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const lienPalmares = (racine: HTMLElement): HTMLAnchorElement | undefined =>
+    Array.from(racine.querySelectorAll('a')).find(
+      (lien) => lien.textContent?.trim() === 'Le palmarès des soirées',
+    );
+
+  it('mène au palmarès dès qu’une soirée y est archivée', async () => {
+    const racine = await afficherAvecPalmares([
+      {
+        date: new Date(2026, 11, 24, 23, 30).getTime(),
+        classement: [{ rang: 1, prenom: 'Bruno', points: 12 }],
+        parties: [{ jeu: 'intrus', nombre: 3 }],
+      },
+    ]);
+
+    expect(lienPalmares(racine)?.getAttribute('href')).toBe('/palmares');
+  });
+
+  it('ne s’affiche pas sans soirée archivée, ni avec un palmarès illisible', async () => {
+    expect(lienPalmares(await afficherAvecPalmares([]))).toBeUndefined();
+    TestBed.resetTestingModule();
+    expect(lienPalmares(await afficherAvecPalmares('illisible'))).toBeUndefined();
   });
 });
