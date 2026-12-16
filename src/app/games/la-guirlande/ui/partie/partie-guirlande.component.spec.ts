@@ -1,0 +1,382 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_SONS } from '../../../../core/preferences/sons';
+import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import type { Couleur } from '../../domaine/couleurs';
+import { CLE_SESSION_GUIRLANDE } from '../../session/cles';
+import {
+  cEstMoi,
+  continuer,
+  demarrerSession,
+  mancheSuivante,
+  toucher as toucherDansLaSession,
+} from '../../session/session';
+import type { SessionGuirlande } from '../../session/types';
+import { estSessionGuirlande } from '../../session/validation';
+import { SessionGuirlandeStore } from '../session-guirlande.store';
+import { PartieGuirlandeComponent } from './partie-guirlande.component';
+
+const DEBUT = 1_700_000_000_000;
+const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
+
+function jouerDansLaSession(session: SessionGuirlande, ...couleurs: Couleur[]): SessionGuirlande {
+  let courante = cEstMoi(session);
+  for (const couleur of couleurs) {
+    courante = toucherDansLaSession(courante, couleur);
+  }
+  return courante;
+}
+
+const auDebut = (): SessionGuirlande => demarrerSession({ prenoms: PRENOMS, manches: 3 });
+
+/** Alice a accroché « rouge », Bruno « vert » : le téléphone passe à Chloé. */
+function auTourDeChloe(): SessionGuirlande {
+  return jouerDansLaSession(jouerDansLaSession(auDebut(), 'rouge'), 'rouge', 'vert');
+}
+
+/** Bilan de la dernière manche : chacun se trompe d'emblée, sauf celui qui ouvre. */
+function auDernierBilan(): SessionGuirlande {
+  let session = auDebut();
+  for (;;) {
+    session = jouerDansLaSession(session, 'rouge');
+    while (session.etape.phase !== 'bilan') {
+      session =
+        session.etape.phase === 'erreur' ? continuer(session) : jouerDansLaSession(session, 'or');
+    }
+    if (session.manche === 3) {
+      return session;
+    }
+    session = mancheSuivante(session);
+  }
+}
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartieGuirlandeComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+  readonly sons: readonly Son[];
+  readonly vibrations: readonly (readonly number[])[];
+  /** Avance l'horloge, bien au-delà du délai anti double toucher. */
+  readonly attendre: (millisecondes?: number) => void;
+}
+
+interface Appareil {
+  readonly sonsActifs?: boolean;
+  readonly vibrationsActives?: boolean;
+}
+
+async function monter(
+  session: SessionGuirlande,
+  { sonsActifs = true, vibrationsActives = true }: Appareil = {},
+): Promise<Montage> {
+  const stockage = creerStockageEnMemoire();
+  stockage.ecrire(CLE_SESSION_GUIRLANDE, session);
+  stockage.ecrire(CLE_SONS, sonsActifs);
+  stockage.ecrire(CLE_VIBRATIONS, vibrationsActives);
+  let maintenant = DEBUT;
+  const sons: Son[] = [];
+  const vibrations: (readonly number[])[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: HORLOGE, useValue: () => maintenant },
+      {
+        provide: SonService,
+        useValue: { disponible: true, jouer: (son: Son) => void sons.push(son) },
+      },
+      {
+        provide: VibrationService,
+        useValue: { disponible: true, vibrer: (motif: number[]) => void vibrations.push(motif) },
+      },
+      {
+        provide: VeilleService,
+        useValue: { activer: () => undefined, desactiver: () => undefined },
+      },
+      SessionGuirlandeStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartieGuirlandeComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    sons,
+    vibrations,
+    attendre: (millisecondes = 1_000) => {
+      maintenant += millisecondes;
+    },
+  };
+}
+
+function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
+  const trouve = racine.querySelector<T>(`[data-testid="${testId}"]`);
+  if (trouve === null) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const elements = (racine: HTMLElement, testId: string): HTMLElement[] =>
+  Array.from(racine.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`));
+
+const absent = (racine: HTMLElement, testId: string): boolean =>
+  racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/[ \t\r\n\u00a0]+/g, ' ').trim() ?? '';
+
+const texte = (racine: HTMLElement, testId: string): string =>
+  propre(element(racine, testId).textContent);
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
+  const trouve = Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  if (trouve === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+function papillote(racine: HTMLElement, nom: string): HTMLButtonElement {
+  const trouve = racine.querySelector<HTMLButtonElement>(`button[aria-label="${nom}"]`);
+  if (trouve === null) {
+    throw new Error(`Papillote « ${nom} » introuvable`);
+  }
+  return trouve;
+}
+
+/** Les textes d'un élément, morceau par morceau, séparés d'une espace comme à l'écran. */
+function lu(element: HTMLElement): string {
+  const morceaux: string[] = [];
+  const parcours = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+    const morceau = propre(noeud.textContent);
+    if (morceau !== '') {
+      morceaux.push(morceau);
+    }
+  }
+  return morceaux.join(' ');
+}
+
+const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
+
+/** Un toucher, un peu après l'arrivée de l'écran. */
+async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
+  montage.attendre();
+  cible.click();
+  await montage.fixture.whenStable();
+}
+
+function sessionEnregistree(stockage: Stockage): SessionGuirlande {
+  const session = stockage.lire<SessionGuirlande | null>(
+    CLE_SESSION_GUIRLANDE,
+    null,
+    (valeur): valeur is SessionGuirlande | null => valeur === null || estSessionGuirlande(valeur),
+  );
+  if (session === null) {
+    throw new Error('Aucune session enregistrée');
+  }
+  return session;
+}
+
+describe('PartieGuirlandeComponent', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  describe('passage du téléphone', () => {
+    it('invite à passer le téléphone, sans aucune papillote à toucher avant « C’est moi »', async () => {
+      const montage = await monter(auTourDeChloe());
+      const { racine } = montage;
+
+      expect(titre(racine)).toBe('Passe le téléphone à Chloé');
+      expect(texte(racine, 'manche')).toBe('Manche 1 sur 3');
+      expect(elements(racine, 'papillote-a-toucher')).toHaveLength(0);
+
+      await toucher(montage, bouton(racine, 'C’est moi'));
+      expect(titre(racine)).toBe('À toi, Chloé !');
+      expect(elements(racine, 'papillote-a-toucher')).toHaveLength(6);
+    });
+
+    it('ignore un toucher dans la demi-seconde qui suit l’arrivée de l’écran', async () => {
+      const montage = await monter(auTourDeChloe());
+      bouton(montage.racine, 'C’est moi').click();
+      await montage.fixture.whenStable();
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Chloé');
+    });
+  });
+
+  describe('tour d’un joueur', () => {
+    it('présente six papillotes nommées, chacune avec son symbole et son nom écrit', async () => {
+      const { racine } = await monter(cEstMoi(auTourDeChloe()));
+      const papillotes = elements(racine, 'papillote-a-toucher');
+
+      expect(papillotes.map((p) => p.getAttribute('aria-label'))).toEqual([
+        'Papillote rouge',
+        'Papillote verte',
+        'Papillote or',
+        'Papillote bleue',
+        'Papillote violette',
+        'Papillote orange',
+      ]);
+      expect(papillotes.map((p) => propre(p.textContent))).toEqual([
+        'rouge',
+        'verte',
+        'or',
+        'bleue',
+        'violette',
+        'orange',
+      ]);
+      expect(new Set(papillotes.map((p) => p.querySelector('svg')?.dataset['symbole'])).size).toBe(
+        6,
+      );
+    });
+
+    it('ne montre jamais la guirlande à rejouer, seulement la progression du joueur', async () => {
+      const { racine } = await monter(cEstMoi(auTourDeChloe()));
+
+      expect(texte(racine, 'consigne-jeu')).toBe(
+        'Rejoue la guirlande de mémoire, papillote 1 sur 2.',
+      );
+      expect(absent(racine, 'guirlande')).toBe(true);
+      expect(absent(racine, 'eclat')).toBe(true);
+    });
+
+    it('illumine en grand chaque papillote touchée, avec sa note', async () => {
+      const montage = await monter(cEstMoi(auTourDeChloe()));
+      const { racine } = montage;
+
+      await toucher(montage, papillote(racine, 'Papillote rouge'));
+      expect(texte(racine, 'eclat')).toBe('rouge');
+      expect(element(racine, 'eclat').getAttribute('data-couleur')).toBe('rouge');
+      expect(montage.sons).toEqual([sonDuMoment('note-1', true)]);
+      expect(texte(racine, 'consigne-jeu')).toBe(
+        'Rejoue la guirlande de mémoire, papillote 2 sur 2.',
+      );
+
+      // Deux papillotes d'affilée, sans attendre : on rejoue vite une guirlande qu'on connaît.
+      papillote(racine, 'Papillote verte').click();
+      await montage.fixture.whenStable();
+      expect(texte(racine, 'eclat')).toBe('verte');
+      expect(montage.sons).toEqual([sonDuMoment('note-1', true), sonDuMoment('note-2', true)]);
+      expect(sessionEnregistree(montage.stockage).rejouees).toBe(2);
+    });
+
+    it('reste silencieux quand les sons sont coupés', async () => {
+      const montage = await monter(cEstMoi(auTourDeChloe()), { sonsActifs: false });
+      await toucher(montage, papillote(montage.racine, 'Papillote rouge'));
+
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('montre la papillote ajoutée, puis fait passer le téléphone au joueur suivant', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const montage = await monter(cEstMoi(auTourDeChloe()));
+      const { racine } = montage;
+      await toucher(montage, papillote(racine, 'Papillote rouge'));
+      await toucher(montage, papillote(racine, 'Papillote verte'));
+      expect(texte(racine, 'consigne-jeu')).toBe(
+        'Bravo ! Ajoute une papillote au bout de la guirlande.',
+      );
+
+      await toucher(montage, papillote(racine, 'Papillote orange'));
+      expect(texte(racine, 'eclat')).toBe('orange');
+      expect(sessionEnregistree(montage.stockage).guirlande).toEqual(['rouge', 'vert', 'orange']);
+
+      vi.advanceTimersByTime(1_500);
+      await montage.fixture.whenStable();
+      expect(titre(racine)).toBe('Passe le téléphone à Alice');
+      expect(absent(racine, 'eclat')).toBe(true);
+    });
+
+    it('reprend à la même papillote après un rechargement', async () => {
+      const session = toucherDansLaSession(cEstMoi(auTourDeChloe()), 'rouge');
+      const { racine } = await monter(session);
+
+      expect(titre(racine)).toBe('À toi, Chloé !');
+      expect(texte(racine, 'consigne-jeu')).toBe(
+        'Rejoue la guirlande de mémoire, papillote 2 sur 2.',
+      );
+    });
+  });
+
+  describe('papillote fausse', () => {
+    it('le dit tout de suite, sonne autrement, vibre, et montre la bonne guirlande', async () => {
+      const montage = await monter(cEstMoi(auTourDeChloe()));
+      const { racine } = montage;
+      await toucher(montage, papillote(racine, 'Papillote rouge'));
+      await toucher(montage, papillote(racine, 'Papillote or'));
+
+      expect(titre(racine)).toBe('Raté, Chloé !');
+      expect(texte(racine, 'texte-erreur')).toBe(
+        'La 2e papillote était verte, pas or. Chloé quitte la manche.',
+      );
+      expect(
+        elements(racine, 'papillote-guirlande').map((p) => p.getAttribute('data-couleur')),
+      ).toEqual(['rouge', 'vert']);
+      expect(montage.sons).toEqual([sonDuMoment('note-1', true), sonDuMoment('erreur', true)]);
+      expect(montage.vibrations).toEqual([motifDeVibration('erreur', true)]);
+      expect(texte(racine, 'suite-erreur')).toBe('Alice reprend la même guirlande.');
+
+      await toucher(montage, bouton(racine, 'Joueur suivant'));
+      expect(titre(racine)).toBe('Passe le téléphone à Alice');
+    });
+
+    it('ne vibre pas quand les vibrations sont coupées', async () => {
+      const montage = await monter(cEstMoi(auTourDeChloe()), { vibrationsActives: false });
+      await toucher(montage, papillote(montage.racine, 'Papillote bleue'));
+
+      expect(titre(montage.racine)).toBe('Raté, Chloé !');
+      expect(montage.vibrations).toEqual([]);
+    });
+  });
+
+  describe('bilan et fin', () => {
+    it('donne le dernier en lice et les points de la manche', async () => {
+      let session = jouerDansLaSession(auDebut(), 'rouge');
+      session = jouerDansLaSession(session, 'bleu');
+      session = continuer(session);
+      session = jouerDansLaSession(session, 'bleu');
+      session = continuer(session);
+      const { racine } = await monter(session);
+
+      expect(titre(racine)).toBe('Dernier en lice : Alice');
+      expect(elements(racine, 'points-joueur').map(lu)).toEqual([
+        'Alice aucune papillote juste, +3 en dernier en lice +3 points',
+        'Bruno aucune papillote juste 0 point',
+        'Chloé aucune papillote juste 0 point',
+      ]);
+      expect(texte(racine, 'suite-bilan')).toBe('Bruno ouvre la manche suivante.');
+    });
+
+    it('donne les points au classement une seule fois, et la partie à l’historique', async () => {
+      const montage = await monter(auDernierBilan());
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Égalité parfaite');
+      const classement = TestBed.inject(ScoresService).classement();
+      expect(classement.map(({ prenom }) => prenom).sort()).toEqual(PRENOMS);
+      expect(classement.every(({ points }) => points === 3)).toBe(true);
+      const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
+      expect(historique[0].jeu).toBe('la-guirlande');
+      expect(elements(montage.racine, 'resultat-joueur')).toHaveLength(3);
+    });
+  });
+});

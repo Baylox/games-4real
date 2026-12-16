@@ -1,0 +1,34 @@
+<header class="ecran__entete">
+  <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
+  <h1 class="erreur__titre" data-testid="titre-erreur">{{ titre() }}</h1>
+  <p class="chapeau" role="status" data-testid="texte-erreur">{{ texte() }}</p>
+</header>
+
+<section class="section" aria-labelledby="titre-guirlande">
+  <h2 id="titre-guirlande">La bonne guirlande</h2>
+  <ol class="erreur__guirlande" data-testid="guirlande">
+    @for (papillote of guirlande(); track $index) {
+      <li
+        class="erreur__papillote"
+        data-testid="papillote-guirlande"
+        [class.erreur__papillote--manquee]="$index === rang()"
+        [attr.data-couleur]="papillote.couleur"
+        [attr.data-teinte]="papillote.teinte"
+      >
+        <app-symbole class="erreur__symbole" [symbole]="papillote.symbole" />
+        <span class="erreur__nom">{{ papillote.libelle }}</span>
+        @if ($index === rang()) {
+          <span class="visuellement-cache">, la papillote manquée</span>
+        }
+      </li>
+    }
+  </ol>
+</section>
+
+<p class="chapeau" data-testid="suite-erreur">{{ consigne() }}</p>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
+    {{ libelleSuite() }}
+  </button>
+</div>

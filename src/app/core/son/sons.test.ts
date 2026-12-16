@@ -24,8 +24,24 @@ describe('sonDuMoment', () => {
     }
   });
 
-  it('décrit un son pour chaque moment : tic, tac, explosion, élimination et fanfare', () => {
-    assert.deepEqual([...MOMENTS_DE_SON], ['tic', 'tac', 'explosion', 'elimination', 'fanfare']);
+  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fanfare, six notes et erreur', () => {
+    assert.deepEqual(
+      [...MOMENTS_DE_SON],
+      [
+        'tic',
+        'tac',
+        'explosion',
+        'elimination',
+        'fanfare',
+        'note-1',
+        'note-2',
+        'note-3',
+        'note-4',
+        'note-5',
+        'note-6',
+        'erreur',
+      ],
+    );
     for (const moment of MOMENTS_DE_SON) {
       assert.ok(son(moment).length > 0, moment);
     }
@@ -119,6 +135,37 @@ describe('explosion de la bombe', () => {
     assert.ok(grave !== undefined && grave.frequenceFinale !== undefined);
     assert.ok(grave.frequence <= 200);
     assert.ok(grave.frequenceFinale < grave.frequence);
+  });
+});
+
+describe('notes de La guirlande', () => {
+  const NOTES = ['note-1', 'note-2', 'note-3', 'note-4', 'note-5', 'note-6'] as const;
+
+  it('donne à chaque papillote une seule note, brève, de plus en plus aiguë', () => {
+    const hauteurs = NOTES.map((moment) => {
+      const notes = son(moment);
+      assert.equal(notes.length, 1, moment);
+      assert.ok(dureeDuSon(notes) <= 400, moment);
+      assert.notEqual(notes[0].forme, 'bruit', moment);
+      return notes[0].frequence;
+    });
+    for (let rang = 1; rang < hauteurs.length; rang++) {
+      assert.ok(hauteurs[rang] > hauteurs[rang - 1], NOTES[rang]);
+    }
+  });
+
+  it('fait sonner l’erreur autrement : plus grave que toutes les notes, et qui descend', () => {
+    const erreur = son('erreur');
+    const plusGrave = Math.min(...NOTES.map((moment) => son(moment)[0].frequence));
+    for (const note of erreur) {
+      assert.ok(note.frequence < plusGrave);
+    }
+    assert.ok(erreur.some((note) => note.forme === 'carre' || note.forme === 'scie'));
+    assert.ok(
+      erreur.some(
+        (note) => note.frequenceFinale !== undefined && note.frequenceFinale < note.frequence,
+      ),
+    );
   });
 });
 

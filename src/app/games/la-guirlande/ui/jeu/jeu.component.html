@@ -1,0 +1,40 @@
+<header class="ecran__entete jeu__entete">
+  <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
+  <h1 class="jeu__titre" data-testid="titre-jeu">{{ titre() }}</h1>
+  <p class="chapeau" data-testid="consigne-jeu" aria-live="polite">{{ consigne() }}</p>
+</header>
+
+<div class="jeu__projecteur" data-testid="projecteur" role="status">
+  @for (eclat of eclats(); track eclat.numero) {
+    <p
+      class="jeu__eclat"
+      data-testid="eclat"
+      [attr.data-couleur]="eclat.couleur"
+      [attr.data-teinte]="eclat.papillote.teinte"
+    >
+      <app-papillote taille="moyenne" [teinte]="eclat.papillote.teinte" />
+      <app-symbole class="jeu__eclat-symbole" [symbole]="eclat.papillote.symbole" />
+      <span class="jeu__eclat-nom">{{ eclat.papillote.libelle }}</span>
+    </p>
+  }
+</div>
+
+<ul class="jeu__grille" role="list" aria-label="Les six papillotes">
+  @for (papillote of papillotes; track papillote.couleur) {
+    <li>
+      <button
+        type="button"
+        class="jeu__papillote"
+        data-testid="papillote-a-toucher"
+        [attr.data-couleur]="papillote.couleur"
+        [attr.data-teinte]="papillote.teinte"
+        [attr.aria-label]="papillote.nom"
+        [attr.aria-disabled]="bloque() ? 'true' : null"
+        (click)="toucher(papillote.couleur)"
+      >
+        <app-symbole class="jeu__symbole" [symbole]="papillote.symbole" />
+        <span class="jeu__nom">{{ papillote.libelle }}</span>
+      </button>
+    </li>
+  }
+</ul>

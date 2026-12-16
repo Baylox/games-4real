@@ -1,0 +1,50 @@
+@use '../commun';
+
+.manche {
+  @include commun.manche;
+}
+
+.erreur__titre {
+  @include commun.mots-entiers;
+}
+
+// La guirlande se lit de gauche à droite, rangée après rangée.
+.erreur__guirlande {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erreur__papillote {
+  @include commun.pastille-de-papillote;
+
+  gap: var(--espace-1);
+  min-height: 4rem;
+  padding: var(--espace-2) var(--espace-1);
+  font-size: var(--taille-detail);
+}
+
+// La papillote manquée : un cadre plus épais, et le nom souligné, visibles sans la couleur.
+.erreur__papillote--manquee {
+  border-width: 5px;
+  box-shadow: 0 0 0 3px var(--texte);
+
+  .erreur__nom {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+}
+
+.erreur__symbole {
+  --taille-symbole: 1.75rem;
+
+  color: var(--teinte-claire);
+}
+
+.erreur__nom {
+  @include commun.mots-entiers;
+}

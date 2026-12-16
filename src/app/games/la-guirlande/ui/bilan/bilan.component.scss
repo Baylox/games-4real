@@ -1,0 +1,47 @@
+@use '../commun';
+
+.manche {
+  @include commun.manche;
+}
+
+.bilan__titre {
+  @include commun.mots-entiers;
+}
+
+// Le prénom garde toute la largeur de la rangée : papillotes justes et points passent dessous.
+.bilan__joueur {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bilan__prenom {
+  @include commun.mots-entiers;
+
+  font-weight: 600;
+}
+
+.bilan__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+  font-size: var(--taille-detail);
+}
+
+.bilan__justes {
+  color: var(--texte-doux);
+}
+
+.bilan__points {
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bilan__points--gagnes {
+  color: var(--action);
+  font-weight: 650;
+}

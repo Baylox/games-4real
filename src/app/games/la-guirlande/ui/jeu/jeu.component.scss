@@ -1,0 +1,109 @@
+@use '../commun';
+
+// Le titre, l'éclat et la grille doivent tenir ensemble à l'écran, même en grand texte : les
+// écarts sont plus serrés que sur les autres écrans.
+:host {
+  gap: var(--espace-4);
+}
+
+.jeu__entete {
+  gap: var(--espace-2);
+}
+
+.manche {
+  @include commun.manche;
+}
+
+.jeu__titre {
+  @include commun.mots-entiers;
+}
+
+// L'éclat de la dernière papillote touchée. Sa place est réservée : la grille ne bouge pas.
+.jeu__projecteur {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5.5rem;
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
+
+.jeu__eclat {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: var(--espace-2) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: radial-gradient(closest-side, rgb(255 255 255 / 14%), transparent);
+  font-family: var(--police-titre);
+  font-size: var(--taille-intertitre);
+  animation: eclat 420ms var(--courbe-papillote);
+}
+
+.jeu__eclat-symbole {
+  --taille-symbole: 2.5rem;
+
+  color: var(--teinte-claire);
+}
+
+@keyframes eclat {
+  from {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jeu__eclat {
+    animation: none;
+  }
+}
+
+// Six grandes cibles, trois par rangée, bien espacées.
+.jeu__grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espace-3);
+  margin: 0 0 var(--espace-4);
+  padding: 0;
+  list-style: none;
+}
+
+.jeu__papillote {
+  @include commun.pastille-de-papillote;
+
+  gap: var(--espace-1);
+  width: 100%;
+  min-height: 5.25rem;
+  padding: var(--espace-2) var(--espace-1);
+  font: inherit;
+  font-size: var(--taille-detail);
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--duree-retour) ease-out;
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+.jeu__symbole {
+  --taille-symbole: 2.25rem;
+
+  color: var(--teinte-claire);
+}
+
+.jeu__nom {
+  @include commun.mots-entiers;
+}

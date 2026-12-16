@@ -7,6 +7,11 @@ import {
 } from './le-complice/domaine/configuration';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
+  JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
+} from './la-guirlande/domaine/configuration';
+import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
 import { JEUX, JEUX_DISPONIBLES } from './registre';
 
 describe('registre des jeux', () => {
@@ -19,10 +24,10 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe et Le complice, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Le complice et La guirlande, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
-      ['L’intrus', 'La bombe', 'Le complice'],
+      ['L’intrus', 'La bombe', 'Le complice', 'La guirlande'],
     );
   });
 
@@ -95,6 +100,34 @@ describe('registre des jeux', () => {
       assert.equal(complice?.partieAReprendre({ etape: { phase: 'vote' } }), true);
       assert.equal(complice?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(complice?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('La guirlande', () => {
+    const guirlande = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'la-guirlande');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(guirlande !== undefined);
+      assert.equal(typeof guirlande.routes, 'function');
+      assert.equal(
+        guirlande.accroche,
+        'Rejoue de mémoire la guirlande de papillotes, puis ajoutes-en une. Gare à l’erreur !',
+      );
+    });
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
+      assert.equal(guirlande?.joueursMin, MINIMUM_GUIRLANDE);
+      assert.equal(guirlande?.joueursMax, MAXIMUM_GUIRLANDE);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(guirlande?.cleSession, CLE_SESSION_GUIRLANDE);
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(guirlande?.partieAReprendre({ etape: { phase: 'jeu' } }), true);
+      assert.equal(guirlande?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(guirlande?.partieAReprendre(null), false);
     });
   });
 });

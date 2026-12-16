@@ -1,0 +1,105 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Teinte } from '../../../shared/ui/teintes';
+import { figer } from '../domaine/aides-test';
+import { papilloteDe } from '../domaine/couleurs';
+import {
+  demarrer,
+  jouer,
+  jouerJusquALaFin,
+  jusquALErreurDAlice,
+  jusquAuBilan,
+} from '../session/aides-test';
+import { continuer, mancheSuivante } from '../session/session';
+import { vueDeLaPartie } from './vue-partie';
+
+const TEINTES: Readonly<Record<string, Teinte>> = { Alice: 'or', Bruno: 'sapin', Chloé: 'prune' };
+const teinteDe = (prenom: string): Teinte => TEINTES[prenom] ?? 'givre';
+
+describe('vueDeLaPartie', () => {
+  it('au passage du téléphone : le joueur attendu, sa teinte, et la longueur de la guirlande', () => {
+    const session = jouer(demarrer(), 'rouge');
+    assert.deepEqual(vueDeLaPartie(session, teinteDe), {
+      phase: 'passage',
+      manche: 1,
+      manches: 3,
+      joueur: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+      longueur: 1,
+    });
+  });
+
+  it('pendant le tour : la progression du joueur, jamais la guirlande', () => {
+    let session = jouer(demarrer(), 'rouge');
+    session = jouer(session, 'rouge', 'vert');
+    session = jouer(session, 'rouge');
+    const vue = vueDeLaPartie(session, teinteDe);
+
+    assert.deepEqual(vue, {
+      phase: 'jeu',
+      manche: 1,
+      manches: 3,
+      joueur: { id: 2, prenom: 'Chloé', teinte: 'prune' },
+      longueur: 2,
+      rejouees: 1,
+    });
+    assert.equal(JSON.stringify(vue).includes('vert'), false);
+  });
+
+  it('après une erreur : la bonne guirlande, la papillote fausse et le suivant en lice', () => {
+    assert.deepEqual(vueDeLaPartie(jusquALErreurDAlice(), teinteDe), {
+      phase: 'erreur',
+      manche: 1,
+      manches: 3,
+      joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
+      guirlande: [papilloteDe('rouge'), papilloteDe('vert'), papilloteDe('or')],
+      rang: 1,
+      touchee: papilloteDe('or'),
+      attendue: papilloteDe('vert'),
+      suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+    });
+  });
+
+  it('après la dernière erreur de la manche : plus de suivant', () => {
+    let session = figer(continuer(jusquALErreurDAlice()));
+    session = jouer(session, 'rouge', 'vert', 'or', 'bleu');
+    session = jouer(session, 'rouge', 'vert', 'bleu');
+    const vue = vueDeLaPartie(session, teinteDe);
+    assert.equal(vue.phase === 'erreur' && vue.suivant, null);
+  });
+
+  it('au bilan : le dernier en lice, les points de chacun et qui ouvre la manche suivante', () => {
+    assert.deepEqual(vueDeLaPartie(jusquAuBilan(), teinteDe), {
+      phase: 'bilan',
+      manche: 1,
+      manches: 3,
+      dernier: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+      longueur: 4,
+      joueurs: [
+        { id: 0, prenom: 'Alice', teinte: 'or', justes: 1, bonus: 0, points: 1 },
+        { id: 1, prenom: 'Bruno', teinte: 'sapin', justes: 4, bonus: 3, points: 7 },
+        { id: 2, prenom: 'Chloé', teinte: 'prune', justes: 4, bonus: 0, points: 4 },
+      ],
+      derniere: false,
+      ouvreur: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+    });
+  });
+
+  it('à la fin : du plus de points au moins de points, puis dans l’ordre de la tablée', () => {
+    const session = jouerJusquALaFin(figer(mancheSuivante(jusquAuBilan())));
+    const vue = vueDeLaPartie(session, teinteDe);
+    assert.equal(vue.phase, 'fin');
+    if (vue.phase !== 'fin') {
+      return;
+    }
+    assert.deepEqual(
+      vue.joueurs.map(({ prenom, points, teinte }) => ({ prenom, points, teinte })),
+      [
+        { prenom: 'Bruno', points: 10, teinte: 'sapin' },
+        { prenom: 'Chloé', points: 7, teinte: 'prune' },
+        { prenom: 'Alice', points: 1, teinte: 'or' },
+      ],
+    );
+    assert.deepEqual(vue.gagnants, ['Bruno']);
+    assert.equal(vue.manches, 3);
+  });
+});
