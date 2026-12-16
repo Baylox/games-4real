@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ConfortLectureService } from './core/preferences/confort-lecture.service';
 
 @Component({
   selector: 'app-root',
@@ -10,4 +11,9 @@ import { RouterOutlet } from '@angular/router';
     </main>
   `,
 })
-export class AppComponent {}
+export class AppComponent {
+  constructor() {
+    // Grand texte et fort contraste s'appliquent dès l'ouverture, quel que soit l'écran.
+    inject(ConfortLectureService);
+  }
+}

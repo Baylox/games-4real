@@ -20,17 +20,25 @@
   --action: var(--couleur-or);
   --texte-sur-action: var(--couleur-encre);
   --danger: var(--couleur-griotte);
+  --texte-sur-danger: var(--couleur-papier);
   --texte-erreur: var(--couleur-alerte);
   --focus: var(--couleur-givre);
+  // Encre atténuée des légendes du petit papier.
+  --encre-douce: rgb(27 27 47 / 75%);
   --ombre: 0 0.75rem 2rem rgb(5 10 25 / 55%);
 
   // Typographie (1rem = 18px, voir _base.scss)
   --police-titre: 'Young Serif', Georgia, 'Times New Roman', serif;
   --police-texte: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --taille-detail: 0.889rem;
-  --taille-texte: 1rem;
-  --taille-intertitre: 1.333rem;
-  --taille-titre: clamp(1.778rem, 1.2rem + 3vw, 2.222rem);
+  // Les échelles grossissent en « grand texte » (voir _confort.scss) : les titres, déjà grands, moins que le texte.
+  --echelle-texte: 1;
+  --echelle-titre: 1;
+  --taille-detail: calc(0.889rem * var(--echelle-texte));
+  --taille-texte: calc(1rem * var(--echelle-texte));
+  --taille-intertitre: calc(1.333rem * var(--echelle-titre));
+  --taille-titre: calc(clamp(1.778rem, 1.2rem + 3vw, 2.222rem) * var(--echelle-titre));
+  --mot-secret-min: 1.25rem;
+  --mot-secret-max: 3.25rem;
   --interligne: 1.5;
 
   // Espacements

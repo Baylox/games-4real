@@ -82,6 +82,57 @@
   </section>
 }
 
+<details class="accueil__confort" data-testid="volet-confort">
+  <summary class="accueil__confort-entete">
+    <span class="accueil__confort-textes">
+      <h2 class="accueil__confort-titre">Confort de lecture</h2>
+      <span class="accueil__confort-resume" data-testid="resume-confort">{{
+        resumeConfort()
+      }}</span>
+    </span>
+    <svg
+      class="accueil__confort-chevron"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </summary>
+  <div class="accueil__confort-contenu">
+    <label class="option">
+      <input
+        #grandTexte
+        type="checkbox"
+        role="switch"
+        [checked]="confort.grandTexte()"
+        (change)="confort.reglerGrandTexte(grandTexte.checked)"
+      />
+      <span class="option__texte">
+        <span>Grand texte</span>
+        <span class="option__aide">Les textes et ton mot secret s’affichent en plus gros.</span>
+      </span>
+    </label>
+    <label class="option">
+      <input
+        #fortContraste
+        type="checkbox"
+        role="switch"
+        [checked]="confort.fortContraste()"
+        (change)="confort.reglerFortContraste(fortContraste.checked)"
+      />
+      <span class="option__texte">
+        <span>Fort contraste</span>
+        <span class="option__aide">Des couleurs plus tranchées, plus faciles à lire.</span>
+      </span>
+    </label>
+  </div>
+</details>
+
 <footer class="accueil__mentions">
   <p>Site personnel. Aucune donnée ne quitte ton appareil.</p>
   <p>
