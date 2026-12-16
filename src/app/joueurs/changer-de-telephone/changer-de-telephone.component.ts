@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { JoueursService } from '../../core/joueurs/joueurs.service';
-import { decoderReglages, type Reglages } from '../../core/transfert/transfert';
+import type { Reglages } from '../../core/transfert/transfert';
 import { TransfertService } from '../../core/transfert/transfert.service';
 import { ConfirmationComponent } from '../../shared/ui/confirmation/confirmation.component';
 import {
@@ -28,7 +28,7 @@ export class ChangerDeTelephoneComponent {
 
   protected readonly saisie = signal('');
   private readonly tentative = signal(false);
-  private readonly decodage = computed(() => decoderReglages(this.saisie()));
+  private readonly decodage = computed(() => this.transfert.decoder(this.saisie()));
   protected readonly apercu = computed(() => {
     const decodage = this.decodage();
     return decodage.ok ? apercuDesReglages(decodage.reglages) : null;

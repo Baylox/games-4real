@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { MotsFamilleService } from '../../games/intrus/ui/mots-famille.service';
 import { JoueursService } from '../joueurs/joueurs.service';
 import { PartageService } from '../partage/partage.service';
 import type { IssueDuPartage } from '../partage/partage';
@@ -7,7 +6,14 @@ import { ConfortLectureService } from '../preferences/confort-lecture.service';
 import { lireChoixFortContraste } from '../preferences/confort-lecture';
 import { PreferencesService } from '../preferences/preferences.service';
 import { StockageService } from '../stockage/stockage.service';
-import { encoderReglages, type FusionDesMots, type Reglages } from './transfert';
+import { MOTS_A_EMPORTER } from './mots-a-emporter.token';
+import {
+  decoderReglages,
+  encoderReglages,
+  type Decodage,
+  type FusionDesMots,
+  type Reglages,
+} from './transfert';
 
 export interface Envoi {
   readonly texte: string;
@@ -22,7 +28,7 @@ export interface Envoi {
 export class TransfertService {
   private readonly stockage = inject(StockageService);
   private readonly joueurs = inject(JoueursService);
-  private readonly motsFamille = inject(MotsFamilleService);
+  private readonly motsFamille = inject(MOTS_A_EMPORTER);
   private readonly preferences = inject(PreferencesService);
   private readonly confort = inject(ConfortLectureService);
   private readonly partage = inject(PartageService);
@@ -49,7 +55,12 @@ export class TransfertService {
     return { texte, issue: await this.partage.partager(texte) };
   }
 
-  /** Applique des réglages déjà validés en entier par `decoderReglages`. */
+  /** Lit un texte collé ; les mots de la famille sont relus par le jeu qui les gère. */
+  decoder(texte: string): Decodage {
+    return decoderReglages(texte, (valeur) => this.motsFamille.lire(valeur));
+  }
+
+  /** Applique des réglages déjà validés en entier par `decoder`. */
   reprendre(reglages: Reglages): FusionDesMots {
     this.joueurs.remplacer(reglages.joueurs, reglages.enPause);
     const fusion = this.motsFamille.fusionner(reglages.motsFamille);

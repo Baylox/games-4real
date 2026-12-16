@@ -10,11 +10,13 @@ import {
 } from '../domaine/aides-test';
 import type { Paire } from '../domaine/types';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
+import { decoderReglages, encoderReglages, type Reglages } from '../../../core/transfert/transfert';
 import { CLE_MOTS_FAMILLE_INTRUS } from './cles';
 import {
   ajouterPaireFamille,
   donneesAvecFamille,
   ErreurMotsFamille,
+  fusionnerMotsFamille,
   ID_CATEGORIE_FAMILLE,
   LONGUEUR_MAXIMALE_MOT_FAMILLE,
   lirePairesFamille,
@@ -372,5 +374,117 @@ describe('mots de la famille : partie en cours et partie suivante', () => {
       suivante.configuration.categories,
       DONNEES.categories.filter((c) => c.paires.length > 0).map((c) => c.id),
     );
+  });
+});
+
+describe('fusionnerMotsFamille', () => {
+  const SAPIN: Paire = ['Sapin', 'Guirlande'];
+  const MAMIE: Paire = ['Mamie Jeanne', 'Tata Odile'];
+  const PLAGE: Paire = ['La Baule', 'Arcachon'];
+
+  it('ajoute les paires apportées après celles du téléphone', () => {
+    assert.deepEqual(fusionnerMotsFamille([SAPIN], [MAMIE, PLAGE]), {
+      paires: [SAPIN, MAMIE, PLAGE],
+      ajoutees: 2,
+      deja: 0,
+      enTrop: 0,
+    });
+  });
+
+  it('ne crée aucun doublon, même inversé, accentué autrement ou d’une autre casse', () => {
+    const resultat = fusionnerMotsFamille(
+      [SAPIN, MAMIE],
+      [['guirlande', 'SAPIN'], ['Mamie Jeanne', 'Tata Odile'], PLAGE],
+    );
+
+    assert.deepEqual(resultat, { paires: [SAPIN, MAMIE, PLAGE], ajoutees: 1, deja: 2, enTrop: 0 });
+  });
+
+  it('s’arrête au maximum de paires et compte celles qui ne tiennent plus', () => {
+    const existantes: Paire[] = Array.from({ length: MAXIMUM_PAIRES_FAMILLE - 1 }, (_, i) => [
+      `Mot ${i}`,
+      `Autre ${i}`,
+    ]);
+
+    const resultat = fusionnerMotsFamille(existantes, [MAMIE, PLAGE, SAPIN]);
+
+    assert.equal(resultat.paires.length, MAXIMUM_PAIRES_FAMILLE);
+    assert.deepEqual(resultat.paires.at(-1), MAMIE);
+    assert.equal(resultat.ajoutees, 1);
+    assert.equal(resultat.enTrop, 2);
+  });
+
+  it('ne modifie pas les listes reçues', () => {
+    const existantes: Paire[] = [SAPIN];
+    const apportees: Paire[] = [MAMIE];
+
+    fusionnerMotsFamille(existantes, apportees);
+
+    assert.deepEqual(existantes, [SAPIN]);
+    assert.deepEqual(apportees, [MAMIE]);
+  });
+});
+
+describe('mots de la famille emportés sur un autre téléphone', () => {
+  const REGLAGES: Reglages = {
+    joueurs: ['Alice', 'Bruno'],
+    enPause: [],
+    motsFamille: [],
+    preferences: {
+      affichageMot: 'maintenir',
+      sons: true,
+      vibrations: false,
+      grandTexte: false,
+      fortContraste: null,
+    },
+  };
+
+  /** Un texte bien formé, avec des mots que le téléphone d'origine n'aurait pas dû laisser passer. */
+  function texteAvecMots(m: unknown): string {
+    return encoderReglages({ ...REGLAGES, motsFamille: m as Reglages['motsFamille'] });
+  }
+
+  function refuse(texte: string): string {
+    const resultat = decoderReglages(texte, lirePairesFamille);
+    assert.equal(resultat.ok, false, 'le texte aurait dû être refusé');
+    return resultat.ok ? '' : resultat.erreur;
+  }
+
+  it('retrouve les paires apportées, remises en forme', () => {
+    const resultat = decoderReglages(
+      texteAvecMots([
+        ['  Mamie   Jeanne', 'Tata Odile '],
+        ['Bûche de Noël', 'Pain d’épices'],
+      ]),
+      lirePairesFamille,
+    );
+
+    assert.ok(resultat.ok);
+    assert.deepEqual(resultat.reglages.motsFamille, [
+      ['Mamie Jeanne', 'Tata Odile'],
+      ['Bûche de Noël', 'Pain d’épices'],
+    ]);
+  });
+
+  it('refuse des mots de la famille qui ne respectent pas les règles des paires', () => {
+    const tropDePaires = Array.from({ length: MAXIMUM_PAIRES_FAMILLE + 1 }, (_, i) => [
+      `Mot ${i}`,
+      `Autre ${i}`,
+    ]);
+    for (const m of [
+      [['Sapin', 'sapin']],
+      [['Sapin', '']],
+      [
+        ['Sapin', 'Guirlande'],
+        ['Guirlande', 'Sapin'],
+      ],
+      [['Un mot de quatre mots', 'Sapin']],
+      [['Sapin']],
+      [['Sapin', 'Guirlande', 'Étoile']],
+      tropDePaires,
+      'Sapin',
+    ]) {
+      assert.equal(refuse(texteAvecMots(m)), 'TEXTE_ABIME', JSON.stringify(m));
+    }
   });
 });

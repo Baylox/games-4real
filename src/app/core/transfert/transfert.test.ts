@@ -1,16 +1,39 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Paire } from '../../games/intrus/domaine/types';
-import { MAXIMUM_PAIRES_FAMILLE } from '../../games/intrus/session/mots-famille';
 import { MAXIMUM_JOUEURS } from '../joueurs/joueurs';
 import {
-  decoderReglages,
+  decoderReglages as decoderReglagesAvec,
   encoderReglages,
-  fusionnerMotsFamille,
   PREFIXE_TRANSFERT,
   VERSION_TRANSFERT,
+  type PaireDeMots,
   type Reglages,
 } from './transfert';
+
+/**
+ * Le jeu qui gère les mots de la famille, simulé : core ne connaît les règles d'aucun jeu. Il
+ * remet les espaces en ordre et écarte ce qui n'est pas un couple de mots, ou un mot vide.
+ */
+const motsLus: unknown[] = [];
+function lireMots(valeur: unknown): PaireDeMots[] {
+  motsLus.push(valeur);
+  if (!Array.isArray(valeur)) {
+    return [];
+  }
+  const nettoyer = (mot: string): string => mot.trim().replace(/\s+/g, ' ');
+  return valeur
+    .filter(
+      (entree): entree is [string, string] =>
+        Array.isArray(entree) &&
+        entree.length === 2 &&
+        entree.every((mot) => typeof mot === 'string' && mot.trim() !== ''),
+    )
+    .map(([premier, second]): PaireDeMots => [nettoyer(premier), nettoyer(second)]);
+}
+
+function decoderReglages(texte: string): ReturnType<typeof decoderReglagesAvec> {
+  return decoderReglagesAvec(texte, lireMots);
+}
 
 const REGLAGES: Reglages = {
   joueurs: ['Alice', 'Bruno', 'Chloé', 'Marie-Christine'],
@@ -209,28 +232,6 @@ describe('refus d’un texte', () => {
     assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, p: [3] })), 'TEXTE_ABIME');
   });
 
-  it('refuse des mots de la famille qui ne respectent pas les règles des paires', () => {
-    const tropDePaires = Array.from({ length: MAXIMUM_PAIRES_FAMILLE + 1 }, (_, i) => [
-      `Mot ${i}`,
-      `Autre ${i}`,
-    ]);
-    for (const m of [
-      [['Sapin', 'sapin']],
-      [['Sapin', '']],
-      [
-        ['Sapin', 'Guirlande'],
-        ['Guirlande', 'Sapin'],
-      ],
-      [['Un mot de quatre mots', 'Sapin']],
-      [['Sapin']],
-      [['Sapin', 'Guirlande', 'Étoile']],
-      tropDePaires,
-      'Sapin',
-    ]) {
-      assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, m })), 'TEXTE_ABIME', JSON.stringify(m));
-    }
-  });
-
   it('refuse des préférences inconnues ou incomplètes', () => {
     for (const r of [
       { ...CONTENU_VALIDE.r, a: 'secouer' },
@@ -255,50 +256,28 @@ describe('refus d’un texte', () => {
   });
 });
 
-describe('fusionnerMotsFamille', () => {
-  const SAPIN: Paire = ['Sapin', 'Guirlande'];
-  const MAMIE: Paire = ['Mamie Jeanne', 'Tata Odile'];
-  const PLAGE: Paire = ['La Baule', 'Arcachon'];
+describe('mots de la famille confiés au jeu qui les gère', () => {
+  it('fait relire au jeu les paires apportées, telles qu’elles sont arrivées', () => {
+    motsLus.length = 0;
+    const m = [['  Mamie   Jeanne', 'Tata Odile ']];
 
-  it('ajoute les paires apportées après celles du téléphone', () => {
-    assert.deepEqual(fusionnerMotsFamille([SAPIN], [MAMIE, PLAGE]), {
-      paires: [SAPIN, MAMIE, PLAGE],
-      ajoutees: 2,
-      deja: 0,
-      enTrop: 0,
-    });
+    const resultat = decoderReglages(texteAutour({ ...CONTENU_VALIDE, m }));
+
+    assert.deepEqual(motsLus, [m]);
+    assert.ok(resultat.ok);
+    assert.deepEqual(resultat.reglages.motsFamille, [['Mamie Jeanne', 'Tata Odile']]);
   });
 
-  it('ne crée aucun doublon, même inversé, accentué autrement ou d’une autre casse', () => {
-    const resultat = fusionnerMotsFamille(
-      [SAPIN, MAMIE],
-      [['guirlande', 'SAPIN'], ['Mamie Jeanne', 'Tata Odile'], PLAGE],
-    );
-
-    assert.deepEqual(resultat, { paires: [SAPIN, MAMIE, PLAGE], ajoutees: 1, deja: 2, enTrop: 0 });
+  it('refuse le texte entier dès que le jeu écarte une seule paire', () => {
+    for (const m of [[['Sapin', '']], [['Sapin']], [['Sapin', 'Guirlande'], 'Étoile']]) {
+      assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, m })), 'TEXTE_ABIME', JSON.stringify(m));
+    }
   });
 
-  it('s’arrête au maximum de paires et compte celles qui ne tiennent plus', () => {
-    const existantes: Paire[] = Array.from({ length: MAXIMUM_PAIRES_FAMILLE - 1 }, (_, i) => [
-      `Mot ${i}`,
-      `Autre ${i}`,
-    ]);
+  it('refuse des mots qui ne forment pas une liste, sans même les montrer au jeu', () => {
+    motsLus.length = 0;
 
-    const resultat = fusionnerMotsFamille(existantes, [MAMIE, PLAGE, SAPIN]);
-
-    assert.equal(resultat.paires.length, MAXIMUM_PAIRES_FAMILLE);
-    assert.deepEqual(resultat.paires.at(-1), MAMIE);
-    assert.equal(resultat.ajoutees, 1);
-    assert.equal(resultat.enTrop, 2);
-  });
-
-  it('ne modifie pas les listes reçues', () => {
-    const existantes: Paire[] = [SAPIN];
-    const apportees: Paire[] = [MAMIE];
-
-    fusionnerMotsFamille(existantes, apportees);
-
-    assert.deepEqual(existantes, [SAPIN]);
-    assert.deepEqual(apportees, [MAMIE]);
+    assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, m: 'Sapin' })), 'TEXTE_ABIME');
+    assert.deepEqual(motsLus, []);
   });
 });

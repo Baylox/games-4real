@@ -6,6 +6,7 @@ import {
 import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { fournirMotsFamilleAuTransfert } from './games/intrus/ui/mots-famille.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,5 +26,8 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
+    // « Changer de téléphone » emporte les mots de la famille de L'intrus, sans que le cœur de
+    // l'application connaisse ce jeu.
+    fournirMotsFamilleAuTransfert(),
   ],
 };
