@@ -482,6 +482,66 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
     expect(cadre.y + cadre.height).toBeLessThanOrEqual(740);
   }
 
+  const defilement = (page: Page): Promise<number> => page.evaluate(() => window.scrollY);
+
+  /** Descend tout en bas de l'écran. Rend le défilement obtenu : 0 quand l'écran tient dans le téléphone. */
+  async function defilerJusquEnBas(page: Page): Promise<number> {
+    return page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      return window.scrollY;
+    });
+  }
+
+  test('affichage grand-texte : chaque écran de la partie s’ouvre en haut de page, sans bouger quand le téléphone passe', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await inscrireLesJoueurs(page, PRENOMS_LONGS);
+    await choisirLeMode(page, 'grand-texte');
+    await neLaisserQueLesPlusLongsThemes(page);
+    await page.goto('./#/la-bombe');
+    await lancerUnePartie(page, 3);
+
+    /** Écrans plus hauts que le téléphone : ceux qu'on a pu faire défiler avant de les quitter. */
+    const ecransDefiles: string[] = [];
+    const quitterDepuisLeBas = async (ecran: string): Promise<void> => {
+      if ((await defilerJusquEnBas(page)) > 0) {
+        ecransDefiles.push(ecran);
+      }
+    };
+    const verifierLeHautDePage = async (ecran: string): Promise<void> => {
+      expect.soft(await defilement(page), `défilement à l’arrivée sur ${ecran}`).toBe(0);
+    };
+
+    for (let manche = 0; manche < 3; manche++) {
+      await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche + 1} sur 3`);
+      await expect(titre(page)).toHaveText(/^Passe le téléphone à /);
+      await verifierLeHautDePage(`le passage de la manche ${manche + 1}`);
+      await quitterDepuisLeBas('passage');
+      await allumerLaMeche(page);
+      await verifierLeHautDePage(`la mèche de la manche ${manche + 1}`);
+
+      // Passer le téléphone ne change pas d'écran : la page ne bouge pas sous le pouce.
+      await quitterDepuisLeBas('meche');
+      const avantLePassage = await defilement(page);
+      await avancer(page, UN_INSTANT);
+      await page.getByTestId('bouton-passe').click();
+      await expect(page.getByTestId('joueur-en-cours')).toHaveText(/^À toi, /);
+      expect(await defilement(page), 'défilement après un passage').toBe(avantLePassage);
+
+      await avancer(page, MECHE_ENTIERE);
+      await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
+      await verifierLeHautDePage(`l’explosion de la manche ${manche + 1}`);
+      await quitterDepuisLeBas('explosion');
+      await toucher(page, manche === 2 ? 'Voir les résultats' : 'Manche suivante');
+    }
+
+    await expect(page.getByTestId('titre-fin')).toBeVisible();
+    await verifierLeHautDePage('la fin de la partie');
+    // Le scénario n'a de sens que si des écrans dépassaient bien du téléphone.
+    expect(ecransDefiles, 'écrans plus hauts que le téléphone').not.toEqual([]);
+  });
+
   for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
     test(`affichage ${mode} : aucun mot coupé, rien ne dépasse, d’un écran à l’autre`, async ({
       page,

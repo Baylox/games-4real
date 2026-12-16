@@ -456,3 +456,111 @@ test('en mode toucher, un toucher montre le mot et le suivant le cache', async (
   await ouvrirVolet(page, 'Affichage du mot');
   await expect(page.getByLabel('Toucher pour afficher, toucher pour cacher')).toBeChecked();
 });
+
+test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs prénoms', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  const PRENOMS_LONGS = [
+    'Marie-Christine',
+    'Maximilien',
+    'Jean-Baptiste',
+    'Anne-Charlotte',
+    'Pierre-Antoine',
+    'Marie-Françoise',
+  ];
+
+  async function passerEnGrandTexte(page: Page): Promise<void> {
+    await page.goto('./');
+    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
+    await page.getByRole('switch', { name: /^Grand texte/ }).check();
+    await expect(page.locator('html')).toHaveAttribute('data-grand-texte', 'oui');
+  }
+
+  const defilement = (page: Page): Promise<number> => page.evaluate(() => window.scrollY);
+
+  /** Descend tout en bas de l'écran. Rend le défilement obtenu : 0 quand l'écran tient dans le téléphone. */
+  async function defilerJusquEnBas(page: Page): Promise<number> {
+    return page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      return window.scrollY;
+    });
+  }
+
+  test('chaque écran de la partie s’ouvre en haut de page, sans bouger pendant qu’on y agit', async ({
+    page,
+  }) => {
+    await inscrireLesJoueurs(page, PRENOMS_LONGS);
+    await passerEnGrandTexte(page);
+    await page.goto('./#/intrus');
+    await page.getByRole('button', { name: 'Lancer la partie' }).click();
+    await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+    /** Écrans plus hauts que le téléphone : ceux qu'on a pu faire défiler avant de les quitter. */
+    const ecransDefiles: string[] = [];
+    const quitterDepuisLeBas = async (ecran: string): Promise<void> => {
+      if ((await defilerJusquEnBas(page)) > 0) {
+        ecransDefiles.push(ecran);
+      }
+    };
+    const verifierLeHautDePage = async (ecran: string): Promise<void> => {
+      expect.soft(await defilement(page), `défilement à l’arrivée sur ${ecran}`).toBe(0);
+    };
+
+    // La distribution : lire son mot ne fait pas bouger la page, passer le téléphone la remonte.
+    const mots = new Map<string, string>();
+    for (let rang = 1; rang <= PRENOMS_LONGS.length; rang++) {
+      const prenom = await prenomQuiTientLeTelephone(page);
+      await verifierLeHautDePage(`la distribution de ${prenom}`);
+      await quitterDepuisLeBas('distribution');
+      const avantLecture = await defilement(page);
+      mots.set(prenom, await lireSonMot(page));
+      expect(await defilement(page), 'défilement après la lecture du mot').toBe(avantLecture);
+      await passerLeTelephone(page, rang === PRENOMS_LONGS.length);
+    }
+    const { intrus, civils } = trouverLIntrus(mots);
+
+    await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
+    await verifierLeHautDePage('les indices du tour 1');
+    await quitterDepuisLeBas('indices');
+    await page.getByRole('button', { name: 'Passer au vote' }).click();
+
+    await expect(page.getByTestId('choix-vote')).toHaveCount(6);
+    await verifierLeHautDePage('le vote du tour 1');
+    await quitterDepuisLeBas('vote');
+    await eliminer(page, civils[0]);
+
+    await expect(page.getByTestId('titre-revelation')).toBeVisible();
+    await verifierLeHautDePage('la révélation du tour 1');
+    await quitterDepuisLeBas('revelation');
+    await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+    await verifierLeHautDePage('les indices du tour 2');
+    await quitterDepuisLeBas('indices');
+    await page.getByRole('button', { name: 'Passer au vote' }).click();
+
+    await expect(page.getByTestId('choix-vote')).toHaveCount(5);
+    await verifierLeHautDePage('le vote du tour 2');
+    await quitterDepuisLeBas('vote');
+    await eliminer(page, intrus);
+
+    await expect(page.getByTestId('titre-revelation')).toBeVisible();
+    await verifierLeHautDePage('la révélation du tour 2');
+    await quitterDepuisLeBas('revelation');
+    await page.getByRole('button', { name: 'Passer à la devinette' }).click();
+
+    await expect(page.getByTestId('saisie-devinette')).toBeVisible();
+    await verifierLeHautDePage('la devinette');
+    await page.getByTestId('saisie-devinette').fill('Mot inventé');
+    await page.getByRole('button', { name: 'Valider ma réponse' }).click();
+    await expect(page.getByTestId('verdict-devinette')).toBeVisible();
+    await quitterDepuisLeBas('devinette');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+
+    await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+    await verifierLeHautDePage('la fin de la partie');
+
+    // Le scénario n'a de sens que si des écrans dépassaient bien du téléphone.
+    expect(ecransDefiles, 'écrans plus hauts que le téléphone').not.toEqual([]);
+  });
+});

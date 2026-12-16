@@ -166,8 +166,10 @@ et sans navigateur :
   (`e2e/de-1-a-10.spec.ts`) : une partie complète de 3 manches à 3 joueurs, en lisant les numéros
   affichés pour ranger juste, tout faux, puis juste au clavier, jusqu'au classement ; la reprise
   après rechargement à chaque étape ; le réglage « toucher pour afficher » ; et tous les écrans à
-  360 px avec de longs prénoms et les plus longs thèmes, dans les trois affichages, le numéro
-  restant lisible au-dessus du doigt.
+  360 px avec de longs prénoms et les plus longs thèmes, dans les trois affichages, le bouton de
+  lecture à l'écran dès l'arrivée et le numéro restant lisible au-dessus du doigt. Dans L'intrus et
+  La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
+  quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
   coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.

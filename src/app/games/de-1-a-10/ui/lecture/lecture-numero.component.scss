@@ -60,3 +60,18 @@
   position: static;
   background: none;
 }
+
+// En grand texte, le titre et le chapeau prennent trois lignes de plus : l'écran se resserre autour
+// de la papillote pour que le bouton de lecture reste à l'écran dès l'arrivée, sur un téléphone de
+// 360 × 740. Ni le texte ni les boutons ne rapetissent.
+:host-context(:root[data-grand-texte]) {
+  gap: var(--espace-5);
+
+  .lecture__zone {
+    padding-block: var(--espace-3);
+  }
+
+  .lecture__pouce {
+    padding-top: var(--espace-3);
+  }
+}

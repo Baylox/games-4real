@@ -9,9 +9,11 @@ import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
+import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
 import { DevinetteComponent } from '../devinette/devinette.component';
 import { DistributionComponent } from '../distribution/distribution.component';
+import { cleDeLEcran } from '../ecran';
 import { FinComponent } from '../fin/fin.component';
 import { IndicesComponent } from '../indices/indices.component';
 import { RevelationComponent } from '../revelation/revelation.component';
@@ -57,7 +59,13 @@ export class PartieIntrusComponent {
   private readonly partieFinie = computed(() => this.vueCourante()?.phase === 'fin');
   protected readonly abandonDemande = signal(false);
 
+  private readonly ecran = computed(() => {
+    const vue = this.vueCourante();
+    return vue === null ? null : cleDeLEcran(vue);
+  });
+
   constructor() {
+    revenirEnHautAChaqueEcran(this.ecran);
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());
