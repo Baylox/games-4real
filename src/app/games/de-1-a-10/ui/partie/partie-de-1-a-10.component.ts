@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -6,6 +6,7 @@ import { ScoresService } from '../../../../core/scores/scores.service';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
+import { cleDeLEcran } from '../ecran';
 import { FinDe1A10Component } from '../fin/fin-de-1-a-10.component';
 import { LectureNumeroComponent } from '../lecture/lecture-numero.component';
 import { MancheComponent } from '../manche/manche.component';
@@ -53,7 +54,21 @@ export class PartieDe1A10Component {
 
   protected readonly abandonDemande = signal(false);
 
+  private readonly ecran = computed(() => {
+    const vue = this.vueCourante();
+    return vue === null ? null : cleDeLEcran(vue);
+  });
+
   constructor() {
+    // Chaque nouvel écran s'affiche depuis le haut, même si le précédent était défilé.
+    let precedent: string | null = null;
+    effect(() => {
+      const ecran = this.ecran();
+      if (precedent !== null && ecran !== precedent) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      precedent = ecran;
+    });
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());

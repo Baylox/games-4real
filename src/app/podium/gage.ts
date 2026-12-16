@@ -20,9 +20,13 @@ export function libelleDuTirage(derniers: readonly string[]): string {
     : `Tirer un gage pour ${listerPrenoms(derniers)}`;
 }
 
-/** L'en-tête de la carte : « Le gage d’Emma », « Le gage de Chloé et Emma ». */
+/**
+ * L'en-tête de la carte : « Le gage d’Emma », « Le gage de Chloé et Emma, chacun son tour ».
+ * Les gages sont écrits pour une seule personne : des ex æquo le font l'un après l'autre.
+ */
 export function titreDuGage(derniers: readonly string[]): string {
-  return `Le gage ${dePrenom(listerPrenoms(derniers))}`;
+  const titre = `Le gage ${dePrenom(listerPrenoms(derniers))}`;
+  return derniers.length >= 2 ? `${titre}, chacun son tour` : titre;
 }
 
 /**

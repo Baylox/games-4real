@@ -81,9 +81,12 @@ describe('titreDuGage', () => {
     assert.equal(titreDuGage(['Emma']), 'Le gage d’Emma');
   });
 
-  it('attribue le gage aux derniers ex æquo', () => {
-    assert.equal(titreDuGage(['Chloé', 'Emma']), 'Le gage de Chloé et Emma');
-    assert.equal(titreDuGage(['Emma', 'Hugo', 'Zoé']), 'Le gage d’Emma, Hugo et Zoé');
+  it('attribue le gage aux derniers ex æquo, chacun son tour : les gages sont écrits pour un seul', () => {
+    assert.equal(titreDuGage(['Chloé', 'Emma']), 'Le gage de Chloé et Emma, chacun son tour');
+    assert.equal(
+      titreDuGage(['Emma', 'Hugo', 'Zoé']),
+      'Le gage d’Emma, Hugo et Zoé, chacun son tour',
+    );
   });
 });
 

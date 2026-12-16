@@ -530,6 +530,21 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
     expect(bouton.y + bouton.height).toBeLessThanOrEqual(HAUTEUR);
   }
 
+  /**
+   * À l'arrivée sur l'écran de lecture, sans faire défiler : le bouton qui montre le numéro est
+   * entièrement à l'écran, celui qui tient le téléphone n'a pas à le chercher.
+   */
+  async function verifierQueLeBoutonDeLectureEstSousLaMain(page: Page): Promise<void> {
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const bouton = await page.getByTestId('bouton-mot').boundingBox();
+    expect(bouton).not.toBeNull();
+    if (bouton === null) {
+      return;
+    }
+    expect(bouton.y).toBeGreaterThanOrEqual(0);
+    expect(bouton.y + bouton.height).toBeLessThanOrEqual(HAUTEUR);
+  }
+
   /** Les deux boutons d'un joueur : de vraies cibles pour le doigt, entièrement à l'écran. */
   async function verifierLesBoutonsDeRangement(page: Page): Promise<void> {
     for (const bouton of await page.getByRole('button', { name: /^(Monter|Descendre) / }).all()) {
@@ -565,6 +580,9 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
         await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche + 1} sur 3`);
         await expect(titre(page)).toHaveText(`Passe le téléphone à ${lecteurs[0]}`);
         sujetsJoues.push(await themeAffiche(page));
+        if (mode === 'habituel') {
+          await verifierQueLeBoutonDeLectureEstSousLaMain(page);
+        }
         await verifierLEcran(page, info, `${mode}-2-lecture-manche-${manche + 1}`);
 
         // Le numéro affiché : la papillote ouverte ne déborde pas non plus.

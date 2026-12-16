@@ -3,8 +3,6 @@
   <p class="chapeau">{{ chapeau() }}</p>
 </header>
 
-<ng-content />
-
 <div class="lecture__zone" data-testid="papillote-numero">
   <app-papillote [teinte]="teinte()" [ouverte]="ouverte()">
     @if (ouverte()) {
@@ -46,3 +44,6 @@
     {{ libelleSuite() }}
   </button>
 </div>
+
+<!-- La manche et son thème passent sous les boutons : le bouton de lecture reste sous la main. -->
+<ng-content />
