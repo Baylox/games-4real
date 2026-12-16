@@ -532,7 +532,8 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
 
   /**
    * À l'arrivée sur l'écran de lecture, sans faire défiler : le bouton qui montre le numéro est
-   * entièrement à l'écran, celui qui tient le téléphone n'a pas à le chercher.
+   * entièrement à l'écran, celui qui tient le téléphone n'a pas à le chercher. Vrai dans les trois
+   * affichages, grand texte compris.
    */
   async function verifierQueLeBoutonDeLectureEstSousLaMain(page: Page): Promise<void> {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
@@ -580,9 +581,7 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
         await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche + 1} sur 3`);
         await expect(titre(page)).toHaveText(`Passe le téléphone à ${lecteurs[0]}`);
         sujetsJoues.push(await themeAffiche(page));
-        if (mode === 'habituel') {
-          await verifierQueLeBoutonDeLectureEstSousLaMain(page);
-        }
+        await verifierQueLeBoutonDeLectureEstSousLaMain(page);
         await verifierLEcran(page, info, `${mode}-2-lecture-manche-${manche + 1}`);
 
         // Le numéro affiché : la papillote ouverte ne déborde pas non plus.
