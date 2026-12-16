@@ -20,6 +20,7 @@ import {
   messageJoueursManquants,
   pointsDeLaManche,
   reglesDuJeu,
+  resumeFamilles,
   texteExplosion,
   titreExplosion,
   titreFin,
@@ -35,6 +36,7 @@ describe('règles de La bombe', () => {
     assert.deepEqual(regles, [
       'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
       'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
+      'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des thèmes simples, dès 5 ans.',
       'La mèche brûle un temps secret, entre 20 et 60 secondes. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
       'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
       'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
@@ -68,6 +70,13 @@ describe('règles de La bombe', () => {
     assert.ok(texte.includes('Le perdant commence la manche suivante'));
     assert.ok(texte.includes('C’est la table qui juge'));
     assert.ok(texte.includes('Un mot déjà dit dans la manche ne compte pas'));
+  });
+
+  it('dit que les thèmes viennent des familles cochées, et parle de la famille pour les petits', () => {
+    const regle = regles.find((candidate) => candidate.includes('familles cochées'));
+    assert.ok(regle !== undefined);
+    assert.ok(regle.includes('ne revient pas tant qu’il en reste d’autres'));
+    assert.ok(regle.includes('«\u00a0Pour les petits\u00a0»'));
   });
 
   it('prévient qu’aucun compte à rebours n’est affiché', () => {
@@ -123,15 +132,27 @@ describe('libellés de la configuration', () => {
       'PRENOM_EN_DOUBLE',
       'NOMBRE_DE_MANCHES_INVALIDE',
       'AUCUN_THEME',
+      'AUCUNE_FAMILLE',
     ];
     const messages = codes.map(messageConfiguration);
 
     assert.equal(messages[0], 'Il faut au moins 3 joueurs pour jouer à La bombe.');
     assert.equal(messages[1], 'La bombe se joue à 12 joueurs au plus.');
+    assert.equal(messages[6], 'Coche au moins une famille de thèmes pour lancer la partie.');
     for (const message of messages) {
       assert.ok(message.length > 0);
       assert.doesNotMatch(message, /[A-Z]{2,}_/);
     }
+  });
+
+  it('résume les familles de thèmes cochées', () => {
+    assert.equal(
+      resumeFamilles(['À table', 'Voyages', 'Pour les petits'], 3),
+      'Toutes les familles',
+    );
+    assert.equal(resumeFamilles(['À table', 'Pour les petits'], 8), '2 familles');
+    assert.equal(resumeFamilles(['Pour les petits'], 8), 'Pour les petits');
+    assert.equal(resumeFamilles([], 8), 'Aucune famille');
   });
 
   it('décrit les sons du jeu', () => {

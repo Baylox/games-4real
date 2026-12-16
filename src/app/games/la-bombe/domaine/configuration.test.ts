@@ -73,4 +73,21 @@ describe('configuration de La bombe', () => {
       erreurDeCode('NOMBRE_DE_MANCHES_INVALIDE'),
     );
   });
+
+  it('accepte une configuration sans familles, comme celles enregistrées avant leur arrivée', () => {
+    assert.doesNotThrow(() => validerConfiguration({ prenoms: prenoms(4), manches: 3 }));
+  });
+
+  it('accepte une ou plusieurs familles de thèmes cochées', () => {
+    for (const familles of [['pour-les-petits'], ['a-table', 'voyages']]) {
+      assert.doesNotThrow(() => validerConfiguration(configuration({ familles })));
+    }
+  });
+
+  it('refuse de lancer la partie sans aucune famille de thèmes cochée', () => {
+    assert.throws(
+      () => validerConfiguration(configuration({ familles: [] })),
+      erreurDeCode('AUCUNE_FAMILLE'),
+    );
+  });
 });

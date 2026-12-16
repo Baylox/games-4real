@@ -6,7 +6,7 @@ const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Maximilien', 'Jean-Baptiste'];
 
-const THEMES: readonly string[] = donnees.themes;
+const THEMES: readonly string[] = donnees.familles.flatMap((famille) => famille.themes);
 
 /** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
 const UN_INSTANT = 600;
