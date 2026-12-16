@@ -6,27 +6,36 @@ interface ManifesteDuCache {
   readonly assetGroups: readonly { readonly urls: readonly string[] }[];
 }
 
-/** Attend que le service worker contrôle la page et qu'il ait mis tout le site en cache. */
+/**
+ * Attend que le service worker contrôle la page et qu'il ait mis tout le site en cache.
+ *
+ * Ailleurs que sur `localhost`, le service worker ne remplit son cache qu'après cinq secondes
+ * sans requête : la liste des fichiers est donc lue une seule fois, puis seul le cache est
+ * interrogé, ce qui ne passe pas par lui.
+ */
 async function attendreLeSiteEnCache(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, {
     timeout: 60_000,
   });
+  const adresses = await page.evaluate(async () => {
+    const reponse = await fetch('ngsw.json');
+    const manifeste = (await reponse.json()) as ManifesteDuCache;
+    return manifeste.assetGroups.flatMap((groupe) => groupe.urls);
+  });
+  expect(adresses, 'fichiers déclarés au service worker').not.toEqual([]);
   await expect
     .poll(
       () =>
-        page.evaluate(async () => {
-          const reponse = await fetch('ngsw.json');
-          const manifeste = (await reponse.json()) as ManifesteDuCache;
-          const adresses = manifeste.assetGroups.flatMap((groupe) => groupe.urls);
+        page.evaluate(async (aTrouver) => {
           const absentes: string[] = [];
-          for (const adresse of adresses) {
+          for (const adresse of aTrouver) {
             if ((await caches.match(adresse)) === undefined) {
               absentes.push(adresse);
             }
           }
-          return adresses.length === 0 ? ['aucun fichier déclaré'] : absentes;
-        }),
-      { message: 'fichiers du site absents du cache', timeout: 30_000 },
+          return absentes;
+        }, adresses),
+      { message: 'fichiers du site absents du cache', timeout: 45_000 },
     )
     .toEqual([]);
 }
