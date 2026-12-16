@@ -1,6 +1,11 @@
 import type { Historique } from '../historique/historique';
 import { memePrenom } from '../joueurs/joueurs';
-import { classement, desPointsSontMarques, type LigneClassement, type Scores } from '../scores/scores';
+import {
+  classement,
+  desPointsSontMarques,
+  type LigneClassement,
+  type Scores,
+} from '../scores/scores';
 
 /** Nombre de parties d'un jeu pendant une soirée. */
 export interface PartiesDuJeu {
