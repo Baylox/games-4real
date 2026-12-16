@@ -312,3 +312,36 @@ describe('AccueilComponent, titres de la soirée', () => {
     expect(stockage.lire<unknown>(CLE_HISTORIQUE, null, estQuelconque)).toEqual([]);
   });
 });
+
+describe('AccueilComponent, reprise de partie', () => {
+  async function afficherAvecSession(session: unknown): Promise<HTMLElement> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire('intrus:session', session);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+    });
+    const fixture = TestBed.createComponent(AccueilComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const lienReprendre = (racine: HTMLElement): HTMLAnchorElement | undefined =>
+    Array.from(racine.querySelectorAll('a')).find(
+      (lien) => lien.textContent?.trim() === 'Reprendre la partie',
+    );
+
+  it('propose de reprendre une partie arrêtée en chemin', async () => {
+    const racine = await afficherAvecSession({ etape: { phase: 'vote' } });
+
+    expect(lienReprendre(racine)).toBeDefined();
+    expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
+  });
+
+  it('ne parle plus de partie en cours une fois la partie terminée', async () => {
+    const racine = await afficherAvecSession({ etape: { phase: 'fin' } });
+
+    expect(lienReprendre(racine)).toBeUndefined();
+    expect(racine.textContent).not.toContain('est en cours');
+  });
+});
