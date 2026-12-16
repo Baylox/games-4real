@@ -40,6 +40,8 @@ export interface ResultatManche {
   /** Ce que marque en plus le capitaine pour un ordre sans faute. */
   readonly bonus: number;
   readonly derniere: boolean;
+  /** Le capitaine de la manche suivante, `null` après la dernière manche. */
+  readonly capitaineSuivant: JoueurVisible | null;
 }
 
 export interface ResultatJoueur extends JoueurVisible {
@@ -89,6 +91,8 @@ export function resultatDeLaManche(session: SessionDe1A10): ResultatManche {
   const premier = positionDuCapitaine(session);
   const justes = bienPlaces(manche.ordre, manche.numeros);
   const points = pointsDeLaManche(manche, premier);
+  const derniere = session.manche >= session.configuration.manches;
+  const nombreJoueurs = session.configuration.prenoms.length;
   return {
     capitaine: visible(session, premier),
     places: manche.ordre.map((id) => ({
@@ -100,7 +104,10 @@ export function resultatDeLaManche(session: SessionDe1A10): ResultatManche {
     bienPlaces: justes.filter(Boolean).length,
     sansFaute: justes.every(Boolean),
     bonus: BONUS_DU_CAPITAINE,
-    derniere: session.manche >= session.configuration.manches,
+    derniere,
+    capitaineSuivant: derniere
+      ? null
+      : visible(session, capitaineDeLaManche(session.manche + 1, nombreJoueurs)),
   };
 }
 
