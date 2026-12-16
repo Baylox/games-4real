@@ -43,19 +43,21 @@ export function annonceIntrus(prenoms: readonly string[]): string {
 }
 
 export interface AnnonceDeFin<J> {
-  readonly role: 'intrus' | 'sans-mot' | 'dindon';
+  readonly role: 'intrus' | 'sans-mot' | 'dindon' | 'inseparables';
   readonly joueurs: readonly J[];
   readonly texte: string;
 }
 
-/** Qui était qui, en tête de l'écran de fin : le joueur sans mot passe devant s'il a gagné. */
+/** Qui était qui, en tête de l'écran de fin : le joueur sans mot passe devant s'il a gagné, les inséparables ferment la marche. */
 export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
   readonly vainqueur: Vainqueur;
   readonly intrus: readonly J[];
   readonly sansMot: J | null;
   readonly dindon?: (J & { readonly elimine: boolean }) | null;
+  /** Les deux joueurs liés, ou aucun. */
+  readonly inseparables?: readonly J[];
 }): AnnonceDeFin<J>[] {
-  const { vainqueur, intrus, sansMot, dindon = null } = resultat;
+  const { vainqueur, intrus, sansMot, dindon = null, inseparables = [] } = resultat;
   const annonces: AnnonceDeFin<J>[] = [
     { role: 'intrus', joueurs: intrus, texte: annonceIntrus(intrus.map((j) => j.prenom)) },
   ];
@@ -74,6 +76,13 @@ export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
       texte: annonceDindon(dindon.prenom, dindon.elimine),
     });
   }
+  if (inseparables.length > 0) {
+    annonces.push({
+      role: 'inseparables',
+      joueurs: inseparables,
+      texte: annonceInseparables(inseparables.map((j) => j.prenom)),
+    });
+  }
   return annonces;
 }
 
@@ -88,7 +97,24 @@ export function annonceDindon(prenom: string, elimine: boolean): string {
     : `Le dindon était ${prenom}, qui ne s’est pas fait éliminer`;
 }
 
-export function titreRevelation(prenom: string, role: Role): string {
+export function annonceInseparables(prenoms: readonly string[]): string {
+  return `Les inséparables étaient ${listerPrenoms(prenoms)}`;
+}
+
+/** Ligne lue par un inséparable sous son mot, sur son papier. */
+export function mentionInseparable(prenom: string): string {
+  return `Ton inséparable\u00a0: ${prenom}. Si l’un de vous est éliminé, l’autre sort aussi.`;
+}
+
+/** `inseparable` : prénom de l'inséparable qui sort avec le joueur éliminé, toujours un civil comme lui. */
+export function titreRevelation(
+  prenom: string,
+  role: Role,
+  inseparable: string | null = null,
+): string {
+  if (inseparable !== null) {
+    return `${prenom} et ${inseparable} avaient le mot des civils`;
+  }
   switch (role) {
     case 'civil':
       return `${prenom} avait le mot des civils`;
@@ -101,7 +127,23 @@ export function titreRevelation(prenom: string, role: Role): string {
   }
 }
 
-export function texteRevelation(prenom: string, role: Role, suite: SuiteRevelation): string {
+/** Ce que porte le petit papier de la révélation : le rôle, ou « Civils » quand deux inséparables sortent ensemble. */
+export function libelleRoleRevele(role: Role, aDeux: boolean): string {
+  return aDeux ? 'Civils' : libelleRole(role);
+}
+
+export function texteRevelation(
+  prenom: string,
+  role: Role,
+  suite: SuiteRevelation,
+  inseparable: string | null = null,
+): string {
+  if (inseparable !== null) {
+    const sortie = `${prenom} et ${inseparable} étaient inséparables\u00a0: ${inseparable} sort aussi.`;
+    return suite === 'fin'
+      ? `${sortie} Il ne reste plus assez de civils : la partie est finie.`
+      : `${sortie} La partie continue.`;
+  }
   if (suite === 'devinette') {
     return `Dernière chance pour ${prenom} : deviner le mot des civils.`;
   }
@@ -134,11 +176,16 @@ export function explicationIndisponible(
   joueursRequis: number | null,
   nombreIntrus?: number,
   avecSansMot = false,
+  avecDindon = false,
 ): string {
   const avec =
     nombreIntrus === undefined
       ? ''
-      : ` avec ${libelleNombreIntrus(nombreIntrus)}${avecSansMot ? ' et un joueur sans mot' : ''}`;
+      : ` avec ${listerPrenoms([
+          libelleNombreIntrus(nombreIntrus),
+          ...(avecSansMot ? ['un joueur sans mot'] : []),
+          ...(avecDindon ? ['un dindon'] : []),
+        ])}`;
   return joueursRequis === null
     ? `Impossible${avec}.`
     : `Possible à partir de ${joueursRequis} joueurs${avec}.`;
@@ -168,12 +215,18 @@ export function libelleModeAffichage(mode: ModeAffichageMot): string {
   return mode === 'toucher' ? 'Toucher pour afficher, toucher pour cacher' : 'Maintenir appuyé';
 }
 
-/** Résumé du volet « Les rôles » replié, ex. « 2 intrus · joueur sans mot · dindon ». */
-export function resumeRoles(nombreIntrus: number, joueurSansMot: boolean, dindon: boolean): string {
+/** Résumé du volet « Les rôles » replié, ex. « 2 intrus · joueur sans mot · dindon · inséparables ». */
+export function resumeRoles(
+  nombreIntrus: number,
+  joueurSansMot: boolean,
+  dindon: boolean,
+  inseparables = false,
+): string {
   return [
     libelleNombreIntrus(nombreIntrus),
     ...(joueurSansMot ? ['joueur sans mot'] : []),
     ...(dindon ? ['dindon'] : []),
+    ...(inseparables ? ['inséparables'] : []),
   ].join(' · ');
 }
 
@@ -195,10 +248,15 @@ export function resumeModeAffichage(mode: ModeAffichageMot): string {
 }
 
 /** Ce que fait un rôle en option : le même texte sous l'option et dans les règles du jeu. */
-export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon'): string {
-  return role === 'sans-mot'
-    ? 'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.'
-    : 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.';
+export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon' | 'inseparables'): string {
+  switch (role) {
+    case 'sans-mot':
+      return 'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.';
+    case 'dindon':
+      return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.';
+    case 'inseparables':
+      return 'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent et marquent avec les civils.';
+  }
 }
 
 export function descriptionContrainteDuTour(): string {
@@ -260,6 +318,8 @@ export interface RolesEnJeu {
   readonly nombreIntrus: number;
   readonly joueurSansMot: boolean;
   readonly dindon: boolean;
+  /** Deux civils liés qui sortent ensemble. Absent : pas d'inséparables. */
+  readonly inseparables?: boolean;
   /** Minutes de discussion avant chaque vote, `null` ou absent sans la variante. */
   readonly minuteurDiscussion?: DureeMinuteur | null;
 }
@@ -269,6 +329,7 @@ export function rappelDeLaPartie({
   nombreIntrus,
   joueurSansMot,
   dindon,
+  inseparables = false,
   minuteurDiscussion = null,
 }: RolesEnJeu): string[] {
   const exception =
@@ -280,6 +341,9 @@ export function rappelDeLaPartie({
     ...(joueurSansMot ? ['Un joueur n’a aucun mot et doit bluffer.'] : []),
     ...(dindon
       ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
+      : []),
+    ...(inseparables
+      ? ['Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.']
       : []),
     ...(minuteurDiscussion === null
       ? []

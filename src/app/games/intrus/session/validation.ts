@@ -28,6 +28,7 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
     estConfiguration(configuration) &&
     estPartie(partie) &&
     configuration.prenoms.length === partie.joueurs.length &&
+    sontInseparablesCoherents(partie, configuration) &&
     estListeDeTextes(pairesJouees) &&
     estEntier(tour) &&
     tour >= 1 &&
@@ -43,6 +44,7 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     estEntier(valeur['nombreIntrus']) &&
     typeof valeur['joueurSansMot'] === 'boolean' &&
     (valeur['dindon'] === undefined || typeof valeur['dindon'] === 'boolean') &&
+    (valeur['inseparables'] === undefined || typeof valeur['inseparables'] === 'boolean') &&
     (valeur['contrainteDuTour'] === undefined || typeof valeur['contrainteDuTour'] === 'boolean') &&
     (valeur['minuteurDiscussion'] === undefined ||
       estDureeMinuteur(valeur['minuteurDiscussion'])) &&
@@ -76,7 +78,8 @@ function estJoueur(valeur: unknown, position: number): valeur is Joueur {
     typeof valeur['prenom'] === 'string' &&
     ROLES.includes(valeur['role'] as Role) &&
     (valeur['mot'] === null || typeof valeur['mot'] === 'string') &&
-    typeof valeur['elimine'] === 'boolean'
+    typeof valeur['elimine'] === 'boolean' &&
+    (valeur['inseparable'] === undefined || estEntier(valeur['inseparable']))
   );
 }
 
@@ -93,7 +96,38 @@ function estElimination(valeur: unknown, nombreJoueurs: number): valeur is Elimi
   return (
     estObjet(valeur) &&
     estPosition(valeur['joueur'], nombreJoueurs) &&
-    ROLES.includes(valeur['role'] as Role)
+    ROLES.includes(valeur['role'] as Role) &&
+    (valeur['emporte'] === undefined || estPosition(valeur['emporte'], nombreJoueurs))
+  );
+}
+
+/**
+ * Sans l'option, personne n'est lié. Avec elle, exactement deux civils le sont, l'un à l'autre,
+ * et ils sont en jeu ou hors jeu ensemble. Une élimination emporte l'inséparable du joueur éliminé,
+ * et personne d'autre.
+ */
+function sontInseparablesCoherents(partie: Partie, configuration: Configuration): boolean {
+  const { joueurs, eliminations } = partie;
+  const lies = joueurs.filter((joueur) => joueur.inseparable !== undefined);
+  if (lies.length !== (configuration.inseparables === true ? 2 : 0)) {
+    return false;
+  }
+  const liensCoherents = lies.every((joueur) => {
+    const autre = joueurs.find((candidat) => candidat.id === joueur.inseparable);
+    return (
+      autre !== undefined &&
+      autre.id !== joueur.id &&
+      autre.inseparable === joueur.id &&
+      joueur.role === 'civil' &&
+      autre.role === 'civil' &&
+      autre.elimine === joueur.elimine
+    );
+  });
+  return (
+    liensCoherents &&
+    eliminations.every(
+      (elimination) => elimination.emporte === joueurs[elimination.joueur].inseparable,
+    )
   );
 }
 

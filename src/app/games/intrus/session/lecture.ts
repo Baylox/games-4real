@@ -15,12 +15,21 @@ export interface JoueurADistribuer extends JoueurVisible {
   readonly mot: string | null;
   /** Seul rôle connu de son propriétaire : faux pour tous les autres joueurs. */
   readonly dindon: boolean;
+  /** Prénom de son inséparable, que lui seul lit sous son mot : `null` pour tous les autres joueurs. */
+  readonly inseparable: string | null;
   readonly motVu: boolean;
   readonly dernier: boolean;
 }
 
+/** L'inséparable sorti avec le joueur que le vote a éliminé. */
+export interface InseparableRevele extends JoueurVisible {
+  readonly role: Role;
+}
+
 export interface JoueurRevele extends JoueurVisible {
   readonly role: Role;
+  /** `null` quand le joueur éliminé n'avait pas d'inséparable. */
+  readonly inseparable: InseparableRevele | null;
   readonly suite: SuiteRevelation;
 }
 
@@ -33,6 +42,8 @@ export interface DevinetteEnCours extends JoueurVisible {
 export interface ResultatJoueur extends JoueurVisible {
   readonly role: Role;
   readonly elimine: boolean;
+  /** Vrai pour les deux joueurs liés de la partie. */
+  readonly inseparable: boolean;
   readonly points: number;
 }
 
@@ -53,6 +64,7 @@ export function joueurADistribuer(session: SessionIntrus): JoueurADistribuer {
     prenom: joueur.prenom,
     mot: joueur.mot,
     dindon: joueur.role === 'dindon',
+    inseparable: inseparableDe(session, joueur)?.prenom ?? null,
     motVu: etape.motVu,
     dernier: etape.joueur === session.partie.joueurs.length - 1,
   };
@@ -81,7 +93,13 @@ export function joueursEnJeu(session: SessionIntrus): JoueurVisible[] {
 export function joueurRevele(session: SessionIntrus): JoueurRevele {
   const etape = exigerPhase(session, 'revelation');
   const joueur = session.partie.joueurs[etape.joueur];
-  return { ...visible(joueur), role: joueur.role, suite: suiteApresRevelation(session.partie) };
+  const inseparable = inseparableDe(session, joueur);
+  return {
+    ...visible(joueur),
+    role: joueur.role,
+    inseparable: inseparable === null ? null : { ...visible(inseparable), role: inseparable.role },
+    suite: suiteApresRevelation(session.partie),
+  };
 }
 
 export function devinetteEnCours(session: SessionIntrus): DevinetteEnCours {
@@ -110,9 +128,14 @@ export function resultatDeLaPartie(session: SessionIntrus): ResultatPartie {
       ...visible(joueur),
       role: joueur.role,
       elimine: joueur.elimine,
+      inseparable: joueur.inseparable !== undefined,
       points: points.find((ligne) => ligne.joueur === joueur.id)?.points ?? 0,
     })),
   };
+}
+
+function inseparableDe(session: SessionIntrus, joueur: Joueur): Joueur | null {
+  return joueur.inseparable === undefined ? null : session.partie.joueurs[joueur.inseparable];
 }
 
 function visible(joueur: Joueur): JoueurVisible {

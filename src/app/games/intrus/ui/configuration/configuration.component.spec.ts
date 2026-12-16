@@ -20,6 +20,8 @@ import { ConfigurationComponent } from './configuration.component';
 
 const HUIT_JOUEURS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gaëlle', 'Hugo'];
 const TROIS_JOUEURS = HUIT_JOUEURS.slice(0, 3);
+const CINQ_JOUEURS = HUIT_JOUEURS.slice(0, 5);
+const SIX_JOUEURS = HUIT_JOUEURS.slice(0, 6);
 
 type Volet = 'roles' | 'variantes' | 'mots' | 'affichage';
 
@@ -223,13 +225,14 @@ describe('ConfigurationComponent', () => {
   });
 
   describe('volet des rôles', () => {
-    it('contient le nombre d’intrus, le joueur sans mot et le dindon', async () => {
+    it('contient le nombre d’intrus, le joueur sans mot, le dindon et les inséparables', async () => {
       const { racine } = await monter();
       const roles = volet(racine, 'roles');
 
       expect(roles.contains(champ(racine, '1 intrus'))).toBe(true);
       expect(roles.contains(champ(racine, 'Ajouter un joueur sans mot'))).toBe(true);
       expect(roles.contains(champ(racine, 'Ajouter un dindon'))).toBe(true);
+      expect(roles.contains(champ(racine, 'Ajouter des inséparables'))).toBe(true);
     });
 
     it('résume les rôles ajoutés à mesure qu’on les choisit', async () => {
@@ -241,6 +244,12 @@ describe('ConfigurationComponent', () => {
       await basculer(montage, 'Ajouter un joueur sans mot');
       await basculer(montage, 'Ajouter un dindon');
       expect(texte(resume(montage.racine, 'roles'))).toBe('2 intrus · joueur sans mot · dindon');
+
+      await basculer(montage, '1 intrus');
+      await basculer(montage, 'Ajouter des inséparables');
+      expect(texte(resume(montage.racine, 'roles'))).toBe(
+        '1 intrus · joueur sans mot · dindon · inséparables',
+      );
     });
 
     it('retire du résumé un rôle qu’on décoche', async () => {
@@ -262,10 +271,79 @@ describe('ConfigurationComponent', () => {
     });
   });
 
+  describe('inséparables', () => {
+    const OPTION = 'Ajouter des inséparables';
+    const configuration = () => TestBed.inject(SessionIntrusStore).session()?.configuration;
+    const lies = () =>
+      TestBed.inject(SessionIntrusStore)
+        .session()
+        ?.partie.joueurs.filter((joueur) => joueur.inseparable !== undefined) ?? [];
+
+    it('sont proposés à partir de 6 joueurs, décochés', async () => {
+      const { racine } = await monter(SIX_JOUEURS);
+
+      expect(champ(racine, OPTION).disabled).toBe(false);
+      expect(champ(racine, OPTION).checked).toBe(false);
+      expect(rangee(racine, OPTION)).not.toContain('Possible à partir de');
+    });
+
+    it('sont grisés à 5 joueurs, avec le nombre de joueurs qu’il faut', async () => {
+      const { racine } = await monter(CINQ_JOUEURS);
+
+      expect(champ(racine, OPTION).disabled).toBe(true);
+      expect(rangee(racine, OPTION)).toContain('Possible à partir de 6 joueurs avec 1 intrus.');
+    });
+
+    it('demandent un joueur de plus quand le joueur sans mot et le dindon sont déjà choisis', async () => {
+      const montage = await monter(SIX_JOUEURS);
+      await basculer(montage, 'Ajouter un joueur sans mot');
+      await basculer(montage, 'Ajouter un dindon');
+
+      expect(champ(montage.racine, OPTION).disabled).toBe(true);
+      expect(rangee(montage.racine, OPTION)).toContain(
+        'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un dindon.',
+      );
+    });
+
+    it('lancent la partie sans inséparables par défaut', async () => {
+      const montage = await monter(SIX_JOUEURS);
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.inseparables).toBe(false);
+      expect(lies()).toHaveLength(0);
+    });
+
+    it('lancent la partie avec deux civils liés quand l’option est cochée', async () => {
+      const montage = await monter(SIX_JOUEURS);
+      await basculer(montage, OPTION);
+      expect(texte(resume(montage.racine, 'roles'))).toBe('1 intrus · inséparables');
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.inseparables).toBe(true);
+      expect(lies().map((joueur) => joueur.role)).toEqual(['civil', 'civil']);
+    });
+
+    it('retirent l’option, sans bloquer le lancement, quand un autre rôle choisi ensuite la rend impossible', async () => {
+      const montage = await monter(SIX_JOUEURS);
+      await basculer(montage, OPTION);
+      await basculer(montage, 'Ajouter un joueur sans mot');
+      await basculer(montage, 'Ajouter un dindon');
+
+      expect(texte(resume(montage.racine, 'roles'))).toBe('1 intrus · joueur sans mot · dindon');
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.inseparables).toBe(false);
+      expect(lies()).toHaveLength(0);
+    });
+  });
+
   describe('explication des rôles en option', () => {
     const ROLES = [
       ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot')],
       ['Ajouter un dindon', descriptionRoleEnOption('dindon')],
+      ['Ajouter des inséparables', descriptionRoleEnOption('inseparables')],
     ] as const;
 
     for (const [libelle, description] of ROLES) {
@@ -360,6 +438,7 @@ describe('ConfigurationComponent', () => {
       const options = texte(element(racine, 'regles-options'));
       expect(options).toContain(`Le joueur sans mot : ${descriptionRoleEnOption('sans-mot')}`);
       expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
+      expect(options).toContain(`Les inséparables : ${descriptionRoleEnOption('inseparables')}`);
     });
 
     const variantes = (racine: HTMLElement): string[] =>
@@ -379,6 +458,19 @@ describe('ConfigurationComponent', () => {
       expect(variantes(racine)).toEqual([
         `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
         `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replace('\u00a0', ' ')}`,
+      ]);
+    });
+
+    it('range les inséparables en dernier dans les rôles en option', async () => {
+      const { racine } = await monter();
+
+      const options = Array.from(element(racine, 'regles-options').querySelectorAll('li')).map(
+        texte,
+      );
+      expect(options.map((option) => option.split(' : ')[0])).toEqual([
+        'Le joueur sans mot',
+        'Le dindon',
+        'Les inséparables',
       ]);
     });
 

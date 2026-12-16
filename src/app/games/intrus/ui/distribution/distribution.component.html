@@ -16,6 +16,9 @@
             pour gagner.
           </span>
         }
+        @if (mentionInseparable(); as mention) {
+          <span class="distribution__inseparable" data-testid="inseparable">{{ mention }}</span>
+        }
       } @else {
         <span class="distribution__sans-mot" data-testid="mot">
           <span class="distribution__sans-mot-titre">Tu n’as pas de mot.</span>

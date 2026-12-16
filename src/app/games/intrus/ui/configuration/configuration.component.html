@@ -45,6 +45,9 @@
     <ul data-testid="regles-options">
       <li><strong>Le joueur sans mot</strong>&nbsp;: {{ descriptionRoleEnOption('sans-mot') }}</li>
       <li><strong>Le dindon</strong>&nbsp;: {{ descriptionRoleEnOption('dindon') }}</li>
+      <li>
+        <strong>Les inséparables</strong>&nbsp;: {{ descriptionRoleEnOption('inseparables') }}
+      </li>
     </ul>
     <h2 class="configuration__regles-titre">Les variantes</h2>
     <ul data-testid="regles-variantes">
@@ -170,6 +173,30 @@
                       optionDindon().joueursRequis,
                       nombreIntrus(),
                       joueurSansMot()
+                    )
+                  }}
+                </span>
+              }
+            </span>
+          </label>
+          <label class="option">
+            <input
+              type="checkbox"
+              [checked]="inseparables()"
+              [disabled]="!optionInseparables().possible"
+              (change)="inseparablesChoisis.set(estCochee($event))"
+            />
+            <span class="option__texte">
+              <span>Ajouter des inséparables</span>
+              <span class="option__aide">{{ descriptionRoleEnOption('inseparables') }}</span>
+              @if (!optionInseparables().possible) {
+                <span class="option__aide option__aide--condition">
+                  {{
+                    explicationIndisponible(
+                      optionInseparables().joueursRequis,
+                      nombreIntrus(),
+                      joueurSansMot(),
+                      dindon()
                     )
                   }}
                 </span>

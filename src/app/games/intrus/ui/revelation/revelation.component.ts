@@ -11,7 +11,7 @@ import {
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { JoueurRevele } from '../../session/lecture';
-import { libelleRole, libelleSuite, texteRevelation, titreRevelation } from '../libelles';
+import { libelleRoleRevele, libelleSuite, texteRevelation, titreRevelation } from '../libelles';
 import type { AvecTeinte } from '../vue-partie';
 
 @Component({
@@ -27,13 +27,22 @@ export class RevelationComponent {
   readonly revele = output<void>();
   readonly continuer = output<void>();
 
+  /** Prénom de l'inséparable qui sort avec le joueur éliminé, `null` s'il n'en avait pas. */
+  private readonly inseparable = computed(() => this.joueur().inseparable?.prenom ?? null);
   protected readonly titre = computed(() =>
-    titreRevelation(this.joueur().prenom, this.joueur().role),
+    titreRevelation(this.joueur().prenom, this.joueur().role, this.inseparable()),
   );
   protected readonly texte = computed(() =>
-    texteRevelation(this.joueur().prenom, this.joueur().role, this.joueur().suite),
+    texteRevelation(
+      this.joueur().prenom,
+      this.joueur().role,
+      this.joueur().suite,
+      this.inseparable(),
+    ),
   );
-  protected readonly role = computed(() => libelleRole(this.joueur().role));
+  protected readonly role = computed(() =>
+    libelleRoleRevele(this.joueur().role, this.inseparable() !== null),
+  );
   protected readonly lettres = computed(() => longueurDuPlusLongSegment(this.role()));
   protected readonly libelleSuite = computed(() => libelleSuite(this.joueur().suite));
   protected readonly ouverte = signal(false);

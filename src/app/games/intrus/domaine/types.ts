@@ -21,6 +21,8 @@ export interface Configuration {
   readonly joueurSansMot: boolean;
   /** Absent dans les sessions enregistrées avant l'arrivée du dindon : vaut alors `false`. */
   readonly dindon?: boolean;
+  /** Deux civils liés, qui sortent ensemble. Absent des sessions enregistrées avant leur arrivée : vaut `false`. */
+  readonly inseparables?: boolean;
   /** Variante : une contrainte tirée à chaque tour d'indices. Absent des anciennes sessions : vaut `false`. */
   readonly contrainteDuTour?: boolean;
   /** Variante : minutes de discussion avant chaque vote. Absent : pas de minuteur, comme dans les anciennes sessions. */
@@ -44,11 +46,16 @@ export interface Joueur {
   readonly role: Role;
   readonly mot: string | null;
   readonly elimine: boolean;
+  /** `id` de son inséparable : si l'un des deux est éliminé, l'autre sort avec lui. Absent pour les autres joueurs. */
+  readonly inseparable?: number;
 }
 
+/** Une élimination par vote : `joueur` est celui que la table a désigné. */
 export interface Elimination {
   readonly joueur: number;
   readonly role: Role;
+  /** `id` de l'inséparable sorti avec lui. Absent quand le joueur éliminé n'en avait pas. */
+  readonly emporte?: number;
 }
 
 export type StatutPartie = 'en-cours' | 'attente-devinette' | 'terminee';
@@ -80,6 +87,7 @@ export type CodeErreur =
   | 'NOMBRE_INTRUS_INVALIDE'
   | 'SANS_MOT_INTERDIT'
   | 'DINDON_INTERDIT'
+  | 'INSEPARABLES_INTERDITS'
   | 'CIVILS_INSUFFISANTS'
   | 'AUCUNE_CATEGORIE'
   | 'CATEGORIE_INCONNUE'
