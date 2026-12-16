@@ -7,8 +7,10 @@ import {
 import { ErreurJeu } from '../domaine/erreurs';
 import type { Configuration, NombreDeManches } from '../domaine/types';
 import { CLE_REGLAGES_COMPLICE } from './cles';
+import { FAMILLES_COMPLICE } from './donnees';
+import { lireFamillesCochees } from './familles-choisies';
 
-/** Ce que l'appareil retient d'une partie lancée. */
+/** Ce que l'appareil retient d'une partie lancée. Les familles de questions ont leur propre clé. */
 export interface ReglagesComplice {
   readonly manches: NombreDeManches;
 }
@@ -35,7 +37,12 @@ export function configurationRetenue(
   stockage: Stockage,
   prenoms: readonly string[],
 ): Configuration | null {
-  const configuration: Configuration = { prenoms, manches: lireReglages(stockage).manches };
+  const cochees = lireFamillesCochees(stockage);
+  const configuration: Configuration = {
+    prenoms,
+    manches: lireReglages(stockage).manches,
+    familles: cochees.length > 0 ? cochees : FAMILLES_COMPLICE.map((famille) => famille.id),
+  };
   try {
     validerConfiguration(configuration);
     return configuration;
