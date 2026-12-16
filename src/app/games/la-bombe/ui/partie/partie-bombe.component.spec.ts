@@ -4,8 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
 import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { PERIODE_DU_TIC_TAC_EN_MS, sonDuMoment, type Son } from '../../../../core/son/sons';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VeilleService } from '../../../../core/veille/veille.service';
@@ -89,6 +92,8 @@ interface Montage {
   readonly store: SessionBombeStore;
   /** Les motifs envoyés au téléphone, dans l'ordre. */
   readonly vibrations: readonly (readonly number[])[];
+  /** Les sons joués, dans l'ordre. */
+  readonly sons: readonly Son[];
   readonly stockage: Stockage;
   /** Les appels au verrou de veille, dans l'ordre. */
   readonly veille: readonly string[];
@@ -97,13 +102,19 @@ interface Montage {
 interface Appareil {
   readonly horloge?: Horloge;
   readonly vibrationsActives?: boolean;
+  readonly sonsActifs?: boolean;
   readonly stockage?: Stockage;
 }
 
 /** `session` à `null` : on repart du stockage tel qu'il est, comme après un rechargement. */
 async function monter(
   session: SessionBombe | null,
-  { horloge = a(DEBUT), vibrationsActives, stockage = creerStockageEnMemoire() }: Appareil = {},
+  {
+    horloge = a(DEBUT),
+    vibrationsActives,
+    sonsActifs,
+    stockage = creerStockageEnMemoire(),
+  }: Appareil = {},
 ): Promise<Montage> {
   if (session !== null) {
     stockage.ecrire(CLE_SESSION_BOMBE, session);
@@ -111,6 +122,16 @@ async function monter(
   if (vibrationsActives !== undefined) {
     stockage.ecrire(CLE_VIBRATIONS, vibrationsActives);
   }
+  if (sonsActifs !== undefined) {
+    stockage.ecrire(CLE_SONS, sonsActifs);
+  }
+  const sons: Son[] = [];
+  const doublureSon: Pick<SonService, 'disponible' | 'jouer'> = {
+    disponible: true,
+    jouer: (son) => {
+      sons.push(son);
+    },
+  };
   const vibrations: (readonly number[])[] = [];
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: true,
@@ -130,6 +151,7 @@ async function monter(
       { provide: ALEA, useValue: alea(7) },
       { provide: HORLOGE, useValue: horloge },
       { provide: VibrationService, useValue: doublureVibration },
+      { provide: SonService, useValue: doublureSon },
       { provide: VeilleService, useValue: doublureVeille },
       SessionBombeStore,
     ],
@@ -142,6 +164,7 @@ async function monter(
     racine: fixture.nativeElement as HTMLElement,
     store: TestBed.inject(SessionBombeStore),
     vibrations,
+    sons,
     stockage,
     veille,
   };
@@ -429,6 +452,122 @@ describe('PartieBombeComponent', () => {
       maintenant += 1;
       await toucher(montage, bouton(montage.racine, 'Manche suivante'));
       expect(absent(montage.racine, 'titre-explosion')).toBe(true);
+    });
+  });
+
+  describe('sons', () => {
+    const TIC = sonDuMoment('tic', true);
+    const TAC = sonDuMoment('tac', true);
+    const BOUM = sonDuMoment('explosion', true);
+
+    /** Laisse passer le temps, seconde par seconde pour l'horloge comme pour les minuteries. */
+    async function attendre(montage: Montage, millisecondes: number): Promise<void> {
+      vi.advanceTimersByTime(millisecondes);
+      await montage.fixture.whenStable();
+    }
+
+    it('ne fait aucun bruit tant que la mèche n’est pas allumée', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      const montage = await monter(auPassage());
+
+      await attendre(montage, 5 * PERIODE_DU_TIC_TAC_EN_MS);
+
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('bat un tic-tac régulier dès que la mèche est allumée', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      const montage = await monter(auPassage(), { horloge: a(DEBUT + PLUS_TARD) });
+
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      expect(montage.sons).toEqual([TIC]);
+
+      await attendre(montage, PERIODE_DU_TIC_TAC_EN_MS - 1);
+      expect(montage.sons).toEqual([TIC]);
+      await attendre(montage, 1);
+      expect(montage.sons).toEqual([TIC, TAC]);
+      await attendre(montage, 3 * PERIODE_DU_TIC_TAC_EN_MS);
+      expect(montage.sons).toEqual([TIC, TAC, TIC, TAC, TIC]);
+    });
+
+    it('bat au même rythme à 5 secondes et à 50 secondes de l’explosion', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      const proche = await monter(mecheAllumee(31_000), { horloge: a(ALLUMAGE + 26_000) });
+      await attendre(proche, 4 * PERIODE_DU_TIC_TAC_EN_MS);
+      const presDeLExplosion = [...proche.sons];
+      TestBed.resetTestingModule();
+
+      const loin = await monter(mecheAllumee(55_000), { horloge: a(ALLUMAGE + 5_000) });
+      await attendre(loin, 4 * PERIODE_DU_TIC_TAC_EN_MS);
+
+      expect(presDeLExplosion).toEqual([TIC, TAC, TIC, TAC, TIC]);
+      expect(loin.sons).toEqual(presDeLExplosion);
+    });
+
+    it('ne change pas de rythme quand le téléphone passe de main en main', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(55_000), { horloge: () => maintenant });
+
+      await attendre(montage, PERIODE_DU_TIC_TAC_EN_MS / 2);
+      maintenant += 1_000;
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(montage.sons).toEqual([TIC]);
+
+      await attendre(montage, PERIODE_DU_TIC_TAC_EN_MS / 2);
+      expect(montage.sons).toEqual([TIC, TAC]);
+    });
+
+    it('se tait à l’explosion, qui claque d’un seul « boum »', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+      expect(montage.sons).toEqual([TIC]);
+
+      maintenant = ALLUMAGE + 30_000;
+      await attendre(montage, 200);
+      expect(texte(montage.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(montage.sons).toEqual([TIC, BOUM]);
+
+      await attendre(montage, 5 * PERIODE_DU_TIC_TAC_EN_MS);
+      expect(montage.sons).toEqual([TIC, BOUM]);
+    });
+
+    it('ne joue aucun son quand le réglage « Sons » est coupé', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000), {
+        horloge: () => maintenant,
+        sonsActifs: false,
+      });
+
+      await attendre(montage, 3 * PERIODE_DU_TIC_TAC_EN_MS);
+      maintenant = ALLUMAGE + 30_000;
+      await attendre(montage, 200);
+
+      expect(texte(montage.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('fait vibrer le téléphone à l’explosion même quand les sons sont coupés', async () => {
+      const { sons, vibrations } = await monter(explosee(), {
+        horloge: a(ALLUMAGE + 40_000),
+        sonsActifs: false,
+      });
+
+      expect(sons).toEqual([]);
+      expect(vibrations).toEqual([motifDeVibration('explosion', true)]);
+    });
+
+    it('arrête le tic-tac quand on quitte la partie', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      const montage = await monter(mecheAllumee(55_000), { horloge: a(ALLUMAGE + 1_000) });
+
+      montage.fixture.destroy();
+      vi.advanceTimersByTime(5 * PERIODE_DU_TIC_TAC_EN_MS);
+
+      expect(montage.sons).toEqual([TIC]);
     });
   });
 

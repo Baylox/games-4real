@@ -21,6 +21,7 @@ export function reglesDuJeu(): readonly string[] {
     'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
     `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
+    'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
     `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
     'Le perdant commence la manche suivante.',
     `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
@@ -56,6 +57,10 @@ export function messageConfiguration(code: CodeErreur): string {
     case 'AUCUN_THEME':
       return 'Il n’y a aucun thème à jouer.';
   }
+}
+
+export function descriptionSons(): string {
+  return 'Un tic-tac pendant que la mèche brûle, et un «\u00a0boum\u00a0» quand la bombe explose.';
 }
 
 export function descriptionVibrations(): string {

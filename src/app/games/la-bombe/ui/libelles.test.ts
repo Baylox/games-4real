@@ -10,6 +10,7 @@ import {
   bilanFin,
   consigneApresExplosion,
   consignePassage,
+  descriptionSons,
   descriptionVibrations,
   libelleExplosions,
   libelleManche,
@@ -35,6 +36,7 @@ describe('règles de La bombe', () => {
       'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
       'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
       'La mèche brûle un temps secret, entre 20 et 60 secondes. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
+      'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
       'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
       'Le perdant commence la manche suivante.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
@@ -70,6 +72,19 @@ describe('règles de La bombe', () => {
 
   it('prévient qu’aucun compte à rebours n’est affiché', () => {
     assert.ok(texte.includes('Pas de compte à rebours'));
+  });
+
+  it('précise que le tic-tac ne dit rien du temps restant', () => {
+    const regle = regles.find((candidate) => candidate.includes('tic-tac'));
+    assert.ok(regle !== undefined);
+    assert.ok(regle.includes('toujours au même rythme'));
+    assert.ok(regle.includes('ne dit rien du temps qui reste'));
+  });
+
+  it('parle du tic-tac juste après la mèche et son temps secret', () => {
+    const meche = regles.findIndex((candidate) => candidate.includes('temps secret'));
+    const ticTac = regles.findIndex((candidate) => candidate.includes('tic-tac'));
+    assert.equal(ticTac, meche + 1);
   });
 
   it('respecte la typographie française', () => {
@@ -117,6 +132,13 @@ describe('libellés de la configuration', () => {
       assert.ok(message.length > 0);
       assert.doesNotMatch(message, /[A-Z]{2,}_/);
     }
+  });
+
+  it('décrit les sons du jeu', () => {
+    assert.equal(
+      descriptionSons(),
+      'Un tic-tac pendant que la mèche brûle, et un «\u00a0boum\u00a0» quand la bombe explose.',
+    );
   });
 
   it('décrit la vibration du jeu', () => {

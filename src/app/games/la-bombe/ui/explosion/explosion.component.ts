@@ -23,7 +23,7 @@ export class ExplosionComponent {
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
 
-  /** Émis une seule fois, quand l'écran apparaît : c'est le moment de faire vibrer le téléphone. */
+  /** Émis une seule fois, quand l'écran apparaît : c'est le moment du « boum » et de la vibration. */
   readonly explose = output<void>();
   readonly suite = output<void>();
 

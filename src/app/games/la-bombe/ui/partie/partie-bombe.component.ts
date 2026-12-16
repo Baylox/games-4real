@@ -1,9 +1,16 @@
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration } from '../../../../core/preferences/vibrations';
 import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import {
+  momentDuTicTac,
+  PERIODE_DU_TIC_TAC_EN_MS,
+  sonDuMoment,
+  type MomentDeSon,
+} from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
@@ -41,6 +48,7 @@ export class PartieBombeComponent {
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
   private readonly vibration = inject(VibrationService);
+  private readonly son = inject(SonService);
 
   /** Les écrans ne reçoivent que cette vue, qui ne contient jamais l'heure de l'explosion. */
   protected readonly vueCourante = computed(() => {
@@ -68,9 +76,35 @@ export class PartieBombeComponent {
       const battement = setInterval(() => this.store.actualiser(), BATTEMENT_EN_MS);
       nettoyer(() => clearInterval(battement));
     });
+
+    // Le tic-tac ne connaît ni l'heure de l'explosion ni le joueur en cours : il part à l'allumage
+    // de la mèche et bat à période fixe jusqu'à l'explosion, sans jamais accélérer.
+    effect((nettoyer) => {
+      if (!this.mecheAllumee()) {
+        return;
+      }
+      let numero = 0;
+      const battre = (): void => this.jouer(momentDuTicTac(numero++));
+      battre();
+      const ticTac = setInterval(battre, PERIODE_DU_TIC_TAC_EN_MS);
+      nettoyer(() => clearInterval(ticTac));
+    });
   }
 
-  protected vibrer(): void {
+  /** La bombe explose : le « boum » et la vibration partent ensemble, chacun selon son réglage. */
+  protected exploser(): void {
+    this.jouer('explosion');
+    this.vibrer();
+  }
+
+  private jouer(moment: MomentDeSon): void {
+    const son = sonDuMoment(moment, untracked(this.preferences.sons));
+    if (son !== null) {
+      this.son.jouer(son);
+    }
+  }
+
+  private vibrer(): void {
     const motif = motifDeVibration('explosion', this.preferences.vibrations());
     if (motif !== null) {
       this.vibration.vibrer(motif);

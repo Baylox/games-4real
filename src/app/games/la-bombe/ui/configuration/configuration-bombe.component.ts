@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
+import { SonService } from '../../../../core/son/son.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
@@ -14,6 +15,7 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
 import {
   aideManches,
+  descriptionSons,
   descriptionVibrations,
   messageConfiguration,
   messageJoueursManquants,
@@ -43,6 +45,9 @@ export class ConfigurationBombeComponent {
   protected readonly choixManches = MANCHES_POSSIBLES;
   protected readonly aideManches = aideManches();
   protected readonly manches = signal<NombreDeManches>(MANCHES_PAR_DEFAUT);
+  protected readonly sonsProposes = inject(SonService).disponible;
+  protected readonly sons = this.preferences.sons;
+  protected readonly descriptionSons = descriptionSons();
   protected readonly vibrationsProposees = inject(VibrationService).disponible;
   protected readonly vibrations = this.preferences.vibrations;
   protected readonly descriptionVibrations = descriptionVibrations();
