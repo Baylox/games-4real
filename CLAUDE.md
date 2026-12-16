@@ -59,7 +59,7 @@ S'il manque un critère, retravailler l'idée ou l'écarter au lieu de la coder.
 - Messages de commit et titres de PR au format `type(portée): résumé` en français (`feat(intrus): …`, `fix(ui): …`, `test(e2e): …`, `chore(deps): …`).
 - Aucune mention de l'assistant dans git ni sur GitHub : ni dans les messages de commit, ni en co-auteur, ni dans les PR, les issues ou les commentaires. Un garde-fou bloque les commandes qui en contiennent.
 - Chaque PR reçoit ses labels dès l'ouverture : `fonctionnalité`, `interface`, `correctif`, `tests`, `dépendances`, `sécurité`, `documentation`.
-- Fusionner sans demander dès que la CI est verte sur le dernier commit de la PR (`gh pr merge --rebase --delete-branch`). Ne jamais fusionner CI en cours ou rouge.
+- Fusionner sans demander dès que la CI est verte sur le dernier commit de la PR, en squash : un seul commit par PR sur `main` (`gh pr merge --squash --delete-branch`). Ne jamais fusionner CI en cours ou rouge.
 - Après une fusion dans `main`, la CI publie le site. Pour vérifier la mise en ligne, utiliser le skill `site-a-jour`.
 
 ## Pièges connus
