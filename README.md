@@ -12,6 +12,12 @@ convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un t
 60 secondes : celui qui tient le téléphone quand la bombe explose perd la manche, tous les autres
 marquent 1 point.
 
+Troisième jeu : **De 1 à 10**. Le téléphone affiche un thème et son échelle (« Un cadeau de Noël,
+du pire (1) au plus beau (10) »). Chacun lit en secret un numéro de 1 à 10, tous différents, puis
+donne à voix haute une réponse à la hauteur de son numéro, sans jamais dire de chiffre. Le
+capitaine de la manche range les joueurs du plus petit numéro au plus grand : chaque joueur à sa
+place marque 1 point, et le capitaine 2 de plus si tout l'ordre est juste.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -86,6 +92,11 @@ src/app/
       data/             thèmes (themes.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionBombeStore
+    de-1-a-10/
+      domaine/          numéros secrets, capitaine, rangement, tirage des thèmes, points : TypeScript pur
+      data/             thèmes à deux bornes (themes.json)
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionDe1A10Store
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -108,6 +119,15 @@ bombe a explosé dans les mains du joueur en cours. Cette heure ne quitte jamais
 vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps, et l'étincelle de
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
+
+La session de De 1 à 10 passe par les états `lecture` (chacun lit son numéro, le capitaine le
+premier), `reponses`, `rangement`, `revelation` et `fin`. Les numéros de la manche et l'ordre que
+le capitaine est en train de composer sont dans la session : la partie reprend à la même étape
+après un rechargement. Tant que l'ordre n'est pas validé, la vue donnée aux écrans
+(`ui/vue-partie.ts`) ne contient que le numéro du joueur qui tient le téléphone. Le numéro se lit
+comme le mot de L'intrus, avec le bouton sous la papillote et le même réglage d'affichage. Le
+rangement se fait avec deux boutons par joueur, « Monter » et « Descendre », utilisables au
+clavier et annoncés aux lecteurs d'écran.
 
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
@@ -142,7 +162,12 @@ et sans navigateur :
   l'explosion si l'heure est passée), un écran de mèche qui ne change pas d'un caractère tant que
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
-  thèmes, en affichage habituel, grand texte et fort contraste.
+  thèmes, en affichage habituel, grand texte et fort contraste. Pour De 1 à 10
+  (`e2e/de-1-a-10.spec.ts`) : une partie complète de 3 manches à 3 joueurs, en lisant les numéros
+  affichés pour ranger juste, tout faux, puis juste au clavier, jusqu'au classement ; la reprise
+  après rechargement à chaque étape ; le réglage « toucher pour afficher » ; et tous les écrans à
+  360 px avec de longs prénoms et les plus longs thèmes, dans les trois affichages, le numéro
+  restant lisible au-dessus du doigt.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
   coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
@@ -177,6 +202,23 @@ Un thème convient à tous les âges, tient en 60 caractères et commence par un
 ponctuation finale. Le test `themes.test.ts` vérifie le fichier (au moins 60 thèmes, aucun
 doublon, longueur) : lancez `npm run test:domaine` après chaque modification. Un thème n'est pas
 rejoué tant qu'il en reste de nouveaux : les thèmes déjà joués sont gardés sur l'appareil.
+
+## Ajouter ou modifier des thèmes de De 1 à 10
+
+Les thèmes sont dans `src/app/games/de-1-a-10/data/themes.json`. Chacun a un sujet et les deux
+bornes de son échelle, du numéro 1 au numéro 10 :
+
+```json
+{ "sujet": "Un cadeau de Noël", "petit": "le pire", "grand": "le plus beau" }
+```
+
+Le sujet commence par une majuscule, sans ponctuation finale, et tient en 45 caractères. Chaque
+borne commence par son article (« le », « la », « les », « l’ ») et tient en 24 caractères : le
+jeu écrit lui-même « du pire (1) au plus beau (10) ». Aucun chiffre dans les textes, et des
+thèmes pour tous les âges. Le test `themes.test.ts` vérifie le fichier (au moins 60 thèmes, aucun
+sujet en double, deux bornes différentes, longueurs, typographie) : lancez `npm run test:domaine`
+après chaque modification. Un thème n'est pas rejoué tant qu'il en reste de nouveaux : les thèmes
+déjà joués sont gardés sur l'appareil.
 
 ## Ajouter ou modifier des mots
 

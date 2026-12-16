@@ -1,0 +1,62 @@
+@use '../commun';
+
+.lecture__titre {
+  @include commun.mots-entiers;
+}
+
+// La papillote ne fait qu'afficher le numéro : l'appui se fait sur le bouton en dessous.
+.lecture__zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(90% 70% at 50% 40%, rgb(226 176 74 / 12%), transparent 70%),
+    var(--surface-creuse);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lecture__numero {
+  font-variant-numeric: lining-nums;
+}
+
+// Bouton d'appui sous la papillote : le doigt ne couvre jamais le numéro.
+.lecture__appui {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--espace-3) var(--espace-5);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon-grand);
+  background: transparent;
+  color: var(--texte);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+  // Le doigt reste posé : ni défilement, ni sélection, ni loupe, ni menu contextuel.
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  // Écart net avec « Joueur suivant » : le pouce qui lâche ne doit pas tomber dessus.
+  margin-bottom: var(--espace-4);
+
+  &[aria-pressed='true'] {
+    background: var(--surface);
+  }
+}
+
+// Avec le thème au-dessus, l'écran dépasse la hauteur d'un petit téléphone. Les boutons ne restent
+// donc pas collés en bas, où ils couvriraient la papillote : ils la suivent, et le numéro s'ouvre
+// toujours juste au-dessus du doigt.
+.lecture__pouce {
+  position: static;
+  background: none;
+}
