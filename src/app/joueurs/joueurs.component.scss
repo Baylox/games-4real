@@ -10,14 +10,17 @@
   align-items: flex-start;
 }
 
+// Sur un écran étroit, le bouton de pause passe sous le prénom plutôt que de le couper.
 .joueurs__entree {
-  gap: var(--espace-1);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--espace-1);
   padding: 0 var(--espace-2) 0 0;
 }
 
 .joueurs__rangee {
   display: flex;
-  flex: 1;
+  flex: 1 1 14rem;
   align-items: center;
   gap: var(--espace-3);
   min-width: 0;
