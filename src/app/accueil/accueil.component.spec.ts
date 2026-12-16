@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
 import { creerStockageEnMemoire } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import { AccueilComponent } from './accueil.component';
@@ -132,5 +133,40 @@ describe('AccueilComponent, partage du classement', () => {
 
     expect(messagePartage()?.textContent?.trim()).toBe('');
     expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(3);
+  });
+});
+
+async function monterTablee(
+  prenoms: readonly string[],
+  enPause: readonly string[],
+): Promise<string> {
+  const stockage = creerStockageEnMemoire();
+  stockage.ecrire(CLE_JOUEURS, prenoms);
+  stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+  });
+  const fixture = TestBed.createComponent(AccueilComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  const tablee = (fixture.nativeElement as HTMLElement).querySelector('app-tablee');
+  return tablee?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+}
+
+describe('AccueilComponent, joueurs en pause', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('montre toute la tablée, joueurs en pause compris et signalés', async () => {
+    const tablee = await monterTablee(['Alice', 'Bruno', 'Chloé', 'David'], ['Chloé']);
+
+    expect(tablee).toBe('3 joueurs : Alice, Bruno, Chloé (en pause) et David');
+  });
+
+  it('garde la tablée affichée quand tout le monde est en pause', async () => {
+    const tablee = await monterTablee(['Alice'], ['Alice']);
+
+    expect(tablee).toBe('0 joueur : Alice (en pause)');
   });
 });

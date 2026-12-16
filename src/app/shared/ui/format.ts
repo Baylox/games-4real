@@ -1,3 +1,5 @@
+import { estEnPause } from '../../core/joueurs/joueurs';
+
 export function formaterPoints(points: number): string {
   return `${points} ${Math.abs(points) >= 2 ? 'points' : 'point'}`;
 }
@@ -11,4 +13,23 @@ export function listerPrenoms(prenoms: readonly string[]): string {
     return prenoms[0] ?? '';
   }
   return `${prenoms.slice(0, -1).join(', ')} et ${prenoms[prenoms.length - 1]}`;
+}
+
+export interface PlaceDeTablee {
+  readonly prenom: string;
+  readonly enPause: boolean;
+  /** Ce qui sépare ce prénom du précédent : rien, une virgule, ou « et » avant le dernier. */
+  readonly liaison: '' | ', ' | ' et ';
+}
+
+/** La tablée prénom par prénom, pour signaler à leur place les joueurs en pause. */
+export function detaillerTablee(
+  prenoms: readonly string[],
+  enPause: readonly string[],
+): PlaceDeTablee[] {
+  return prenoms.map((prenom, index) => ({
+    prenom,
+    enPause: estEnPause(enPause, prenom),
+    liaison: index === 0 ? '' : index === prenoms.length - 1 ? ' et ' : ', ',
+  }));
 }
