@@ -13,7 +13,7 @@ export function estNombreDeManches(valeur: unknown): valeur is NombreDeManches {
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches } = configuration;
+  const { prenoms, manches, familles } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -29,5 +29,8 @@ export function validerConfiguration(configuration: Configuration): void {
   }
   if (!estNombreDeManches(manches)) {
     throw new ErreurJeu('NOMBRE_DE_MANCHES_INVALIDE');
+  }
+  if (familles !== undefined && familles.length === 0) {
+    throw new ErreurJeu('AUCUNE_FAMILLE');
   }
 }

@@ -5,7 +5,20 @@ import { fileURLToPath } from 'node:url';
 
 const CHEMIN = fileURLToPath(new URL('./questions.json', import.meta.url));
 
-const MINIMUM_DE_QUESTIONS = 150;
+const MINIMUM_POUR_TOUT_LE_MONDE = 150;
+const MINIMUM_POUR_LES_PETITS = 60;
+
+/** Les familles proposées à cocher, dans l'ordre de l'écran de configuration. */
+const FAMILLES_CONNUES: readonly (readonly [string, string])[] = [
+  ['pour-tout-le-monde', 'Pour tout le monde'],
+  ['pour-les-petits', 'Pour les petits'],
+];
+
+interface FamilleBrute {
+  readonly id: unknown;
+  readonly nom: unknown;
+  readonly questions: unknown;
+}
 /** Au-delà, la question ne tient plus sur l'écran d'un téléphone de 360 px en grand texte. */
 const LONGUEUR_MAXIMALE_D_UNE_QUESTION = 90;
 /** Un choix tient sur une ou deux lignes de son bouton, à 360 px en grand texte. */
@@ -25,12 +38,21 @@ interface Question {
   readonly reponse: string;
 }
 
-function charger(): { questions: unknown } {
+function charger(): { familles: unknown } {
   return JSON.parse(readFileSync(CHEMIN, 'utf8'));
 }
 
+function familles(): FamilleBrute[] {
+  return charger().familles as FamilleBrute[];
+}
+
 function questions(): Question[] {
-  return charger().questions as Question[];
+  return familles().flatMap((famille) => famille.questions as Question[]);
+}
+
+function nombreDans(id: string): number {
+  const famille = familles().find((candidate) => candidate.id === id);
+  return (famille?.questions as unknown[] | undefined)?.length ?? 0;
 }
 
 /** Sans casse, sans accents, sans ponctuation : deux écritures du même texte se confondent. */
@@ -45,11 +67,16 @@ const normaliser = (texte: string): string =>
 const textes = (question: Question): string[] => [question.question, ...question.choix];
 
 describe('données questions.json', () => {
-  it('est un JSON valide de la forme { questions: [{ question, choix, reponse }] }', () => {
+  it('est un JSON valide de la forme { familles: [{ id, nom, questions: [{ question, choix, reponse }] }] }', () => {
     const donnees = charger();
     assert.ok(donnees !== null && typeof donnees === 'object' && !Array.isArray(donnees));
-    assert.ok(Array.isArray(donnees.questions));
-    for (const brute of donnees.questions as QuestionBrute[]) {
+    assert.deepEqual(Object.keys(donnees), ['familles']);
+    assert.ok(Array.isArray(donnees.familles));
+    for (const famille of familles()) {
+      assert.deepEqual(Object.keys(famille), ['id', 'nom', 'questions']);
+      assert.ok(Array.isArray(famille.questions), String(famille.id));
+    }
+    for (const brute of questions() as unknown as QuestionBrute[]) {
       assert.deepEqual(Object.keys(brute).sort(), ['choix', 'question', 'reponse']);
       assert.equal(typeof brute.question, 'string');
       assert.equal(typeof brute.reponse, 'string');
@@ -60,11 +87,24 @@ describe('données questions.json', () => {
     }
   });
 
-  it(`contient au moins ${MINIMUM_DE_QUESTIONS} questions`, () => {
-    assert.ok(questions().length >= MINIMUM_DE_QUESTIONS, `${questions().length} questions`);
+  it('range chaque question dans une famille connue, dans l’ordre de l’écran', () => {
+    assert.deepEqual(
+      familles().map((famille) => [famille.id, famille.nom]),
+      FAMILLES_CONNUES,
+    );
   });
 
-  it('ne pose jamais deux fois la même question, même écrite autrement', () => {
+  it(`a au moins ${MINIMUM_POUR_TOUT_LE_MONDE} questions pour tout le monde`, () => {
+    const nombre = nombreDans('pour-tout-le-monde');
+    assert.ok(nombre >= MINIMUM_POUR_TOUT_LE_MONDE, `${nombre} questions pour tout le monde`);
+  });
+
+  it(`a au moins ${MINIMUM_POUR_LES_PETITS} questions pour les petits`, () => {
+    const nombre = nombreDans('pour-les-petits');
+    assert.ok(nombre >= MINIMUM_POUR_LES_PETITS, `${nombre} questions pour les petits`);
+  });
+
+  it('ne pose jamais deux fois la même question, même écrite autrement ou dans une autre famille', () => {
     const vues = new Map<string, string>();
     for (const { question } of questions()) {
       const cle = normaliser(question);

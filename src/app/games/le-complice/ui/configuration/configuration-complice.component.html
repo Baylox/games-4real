@@ -82,6 +82,71 @@
     </div>
   </fieldset>
 
+  <details class="volet" data-testid="volet-questions">
+    <summary class="volet__entete">
+      <span class="volet__textes">
+        <h2 class="volet__titre">Les questions</h2>
+        <span
+          class="volet__resume"
+          data-testid="resume-questions"
+          [attr.data-etat]="aucuneFamille() ? 'erreur' : null"
+        >
+          {{ resumeFamilles() }}
+        </span>
+      </span>
+      <svg
+        class="volet__chevron"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </summary>
+    <fieldset class="volet__contenu">
+      <legend class="visuellement-cache">Les familles de questions</legend>
+      <p class="option__aide">
+        Les questions de chaque manche sont tirées dans les familles cochées.
+      </p>
+      <div class="pastilles">
+        @for (famille of familles; track famille.id) {
+          <label class="pastille">
+            <input
+              type="checkbox"
+              [checked]="estFamilleCochee(famille.id)"
+              (change)="basculerFamille(famille.id)"
+            />
+            <svg
+              class="pastille__coche"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {{ famille.nom }}
+          </label>
+        }
+      </div>
+      <button
+        type="button"
+        class="bouton bouton--discret configuration__tout"
+        data-testid="tout-cocher"
+        (click)="basculerToutes()"
+      >
+        {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
+      </button>
+    </fieldset>
+  </details>
+
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages">Le téléphone</h2>

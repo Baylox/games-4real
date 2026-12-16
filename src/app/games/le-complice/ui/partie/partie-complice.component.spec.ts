@@ -16,7 +16,7 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import type { Alea, Configuration } from '../../domaine/types';
 import { CLE_SESSION_COMPLICE } from '../../session/cles';
-import { QUESTIONS_COMPLICE } from '../../session/donnees';
+import { FAMILLES_COMPLICE, QUESTIONS_COMPLICE } from '../../session/donnees';
 import {
   commencerLeQuiz,
   demarrerSession,
@@ -464,6 +464,33 @@ describe('PartieCompliceComponent', () => {
 
       expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
       expect(texte(montage.racine, 'manche')).toBe('Manche 2 sur 3');
+    });
+  });
+
+  describe('familles de questions', () => {
+    const PETITES =
+      FAMILLES_COMPLICE.find((famille) => famille.id === 'pour-les-petits')?.questions ?? [];
+    const enonces = (session: SessionComplice): string[] =>
+      session.questions.map((posee) => posee.question);
+
+    it('ne tire la manche suivante que dans les familles cochées de la partie', async () => {
+      const debut = demarrerSession(
+        { ...CONFIGURATION, familles: ['pour-les-petits'] },
+        PETITES,
+        [],
+        alea(1),
+      );
+      const montage = await monter(aLaRevelation(auxScores(auQuiz2(debut))));
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session.manche).toBe(2);
+      for (const enonce of enonces(session)) {
+        expect(PETITES.map((question) => question.question)).toContain(enonce);
+      }
+      // Les questions de la première manche ne reviennent pas.
+      expect(enonces(session).filter((enonce) => enonces(debut).includes(enonce))).toEqual([]);
     });
   });
 
