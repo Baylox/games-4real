@@ -45,7 +45,13 @@ class MotsSimules implements MotsAEmporter {
 
   fusionner(apportees: readonly PaireDeMots[]): FusionDesMots {
     this.apportes.push(apportees);
-    return { paires: [SAPIN, ...apportees], ajoutees: apportees.length, deja: 3, enTrop: 4 };
+    return {
+      paires: [SAPIN, ...apportees],
+      ajoutees: apportees.length,
+      deja: 3,
+      enTrop: 4,
+      maximum: 100,
+    };
   }
 }
 
@@ -90,6 +96,12 @@ describe('TransfertService et les mots à emporter', () => {
     const fusion = transfert.reprendre(APPORTES);
 
     expect(mots.apportes).toEqual([[MAMIE]]);
-    expect(fusion).toEqual({ paires: [SAPIN, MAMIE], ajoutees: 1, deja: 3, enTrop: 4 });
+    expect(fusion).toEqual({
+      paires: [SAPIN, MAMIE],
+      ajoutees: 1,
+      deja: 3,
+      enTrop: 4,
+      maximum: 100,
+    });
   });
 });

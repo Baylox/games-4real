@@ -120,7 +120,13 @@ export function fusionnerMotsFamille(
       paires.push([premier, second]);
     }
   }
-  return { paires, ajoutees: paires.length - existantes.length, deja, enTrop };
+  return {
+    paires,
+    ajoutees: paires.length - existantes.length,
+    deja,
+    enTrop,
+    maximum: MAXIMUM_PAIRES_FAMILLE,
+  };
 }
 
 export function retirerPaireFamille(paires: readonly Paire[], position: number): Paire[] {

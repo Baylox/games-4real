@@ -68,6 +68,7 @@ describe('MotsFamilleService, fourni au transfert', () => {
       ajoutees: 1,
       deja: 1,
       enTrop: 0,
+      maximum: 100,
     });
     expect(TestBed.inject(MotsFamilleService).paires()).toEqual(fusion.paires);
     expect(stockage.lire<unknown>(CLE_MOTS_FAMILLE_INTRUS, null, estQuelconque)).toEqual(

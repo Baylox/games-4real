@@ -30,6 +30,13 @@ const INTERDIT_JEUX = {
     'core ne connaît aucun jeu : définis une abstraction dans core (interface, jeton) et fais-la fournir par le jeu.',
 };
 
+// L'écran des joueurs sert à tous les jeux : il ne dépend d'aucun en particulier.
+const INTERDIT_JEUX_AUX_JOUEURS = {
+  group: ['**/games/**'],
+  message:
+    'L’écran des joueurs ne connaît aucun jeu : passe par une abstraction de core (interface, jeton) que le jeu fournit.',
+};
+
 module.exports = defineConfig([
   {
     ignores: ['dist/', 'out-tsc/', '.angular/', 'coverage/', 'playwright-report/', 'test-results/'],
@@ -72,6 +79,14 @@ module.exports = defineConfig([
     files: ['src/app/core/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [INTERDIT_JEUX] }],
+    },
+  },
+  {
+    files: ['src/app/joueurs/**/*.ts'],
+    // Les tests de composants branchent le vrai jeu, comme la configuration de l'application.
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [INTERDIT_JEUX_AUX_JOUEURS] }],
     },
   },
   {

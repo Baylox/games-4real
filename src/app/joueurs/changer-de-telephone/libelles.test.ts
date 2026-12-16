@@ -117,23 +117,31 @@ describe('texteDeConfirmation', () => {
 describe('bilanDeLaReprise', () => {
   it('dit ce qui a été repris', () => {
     assert.equal(
-      bilanDeLaReprise(6, { ajoutees: 12, deja: 0, enTrop: 0 }),
+      bilanDeLaReprise(6, { ajoutees: 12, deja: 0, enTrop: 0, maximum: 100 }),
       'C’est repris : 6 joueurs, 12 nouvelles paires de mots.',
     );
     assert.equal(
-      bilanDeLaReprise(1, { ajoutees: 1, deja: 0, enTrop: 0 }),
+      bilanDeLaReprise(1, { ajoutees: 1, deja: 0, enTrop: 0, maximum: 100 }),
       'C’est repris : 1 joueur, 1 nouvelle paire de mots.',
     );
   });
 
   it('signale les paires déjà là et celles qui n’ont pas trouvé de place', () => {
     assert.equal(
-      bilanDeLaReprise(3, { ajoutees: 0, deja: 2, enTrop: 0 }),
+      bilanDeLaReprise(3, { ajoutees: 0, deja: 2, enTrop: 0, maximum: 100 }),
       'C’est repris : 3 joueurs, aucune nouvelle paire de mots (2 déjà là).',
     );
     assert.ok(
-      bilanDeLaReprise(3, { ajoutees: 1, deja: 0, enTrop: 4 }).endsWith(
+      bilanDeLaReprise(3, { ajoutees: 1, deja: 0, enTrop: 4, maximum: 100 }).endsWith(
         '4 paires n’ont pas trouvé de place : 100 paires au plus.',
+      ),
+    );
+  });
+
+  it('donne la limite que le jeu a fixée, sans la connaître lui-même', () => {
+    assert.ok(
+      bilanDeLaReprise(3, { ajoutees: 0, deja: 0, enTrop: 1, maximum: 50 }).endsWith(
+        '1 paire n’a pas trouvé de place : 50 paires au plus.',
       ),
     );
   });
