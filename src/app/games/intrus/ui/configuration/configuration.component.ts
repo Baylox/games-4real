@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
@@ -59,6 +60,8 @@ export class ConfigurationComponent {
   protected readonly categoriesChoisies = signal<readonly string[]>(TOUTES_LES_CATEGORIES);
   protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
+  protected readonly vibrationsProposees = inject(VibrationService).disponible;
+  protected readonly vibrations = this.preferences.vibrations;
 
   protected readonly optionsIntrus = computed(
     () => optionsDeConfiguration(this.presents(), 1, DONNEES_INTRUS).intrus,

@@ -7,8 +7,10 @@ import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
+import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
 import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import type { Alea, Configuration, Horloge, Role } from '../../domaine/types';
 import { CLE_SESSION_INTRUS } from '../../session/cles';
 import { DONNEES_INTRUS } from '../../session/donnees';
@@ -48,6 +50,8 @@ function nouvelleSession(graine = 1, configuration = CONFIGURATION): SessionIntr
 
 const AVEC_DINDON: Configuration = { ...CONFIGURATION, dindon: true };
 
+const AVEC_SANS_MOT: Configuration = { ...CONFIGURATION, joueurSansMot: true };
+
 const AVEC_CONTRAINTE: Configuration = { ...CONFIGURATION, contrainteDuTour: true };
 
 const AVEC_MINUTEUR: Configuration = { ...CONFIGURATION, minuteurDiscussion: 2 };
@@ -86,22 +90,36 @@ interface Montage {
   readonly fixture: ComponentFixture<PartieIntrusComponent>;
   readonly racine: HTMLElement;
   readonly store: SessionIntrusStore;
+  /** Les motifs envoyés au téléphone, dans l'ordre. */
+  readonly vibrations: readonly (readonly number[])[];
 }
 
 async function monter(
   session: SessionIntrus,
   mode: ModeAffichageMot = 'maintenir',
   horloge: Horloge = horlogeFigee(),
+  vibrationsActives?: boolean,
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_SESSION_INTRUS, session);
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
+  if (vibrationsActives !== undefined) {
+    stockage.ecrire(CLE_VIBRATIONS, vibrationsActives);
+  }
+  const vibrations: (readonly number[])[] = [];
+  const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
+    disponible: true,
+    vibrer: (motif) => {
+      vibrations.push(motif);
+    },
+  };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: StockageService, useValue: stockage },
       { provide: ALEA, useValue: alea(3) },
       { provide: HORLOGE, useValue: horloge },
+      { provide: VibrationService, useValue: doublureVibration },
       SessionIntrusStore,
     ],
   });
@@ -112,6 +130,7 @@ async function monter(
     fixture,
     racine: fixture.nativeElement as HTMLElement,
     store: TestBed.inject(SessionIntrusStore),
+    vibrations,
   };
 }
 
@@ -397,6 +416,91 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.querySelector('h1')?.textContent).toContain('Bruno');
       expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
       expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+    });
+  });
+
+  describe('vibrations', () => {
+    const MOTIF_MOT = motifDeVibration('mot', true);
+    const MOTIF_REVELATION = motifDeVibration('revelation', true);
+
+    it('vibre une seule fois à chaque apparition du mot, pas au relâchement', async () => {
+      const montage = await monter(nouvelleSession());
+      const zone = element(montage.racine, 'bouton-mot');
+      expect(montage.vibrations).toEqual([]);
+
+      await declencher(montage, zone, 'pointerdown');
+      expect(montage.vibrations).toEqual([MOTIF_MOT]);
+
+      // Un appui répété sans relâchement ne fait pas réapparaître le mot.
+      await declencher(montage, zone, 'pointerdown');
+      await declencher(montage, zone, 'pointerup');
+      expect(montage.vibrations).toEqual([MOTIF_MOT]);
+
+      await declencher(montage, zone, 'pointerdown');
+      expect(montage.vibrations).toEqual([MOTIF_MOT, MOTIF_MOT]);
+    });
+
+    it('en mode toucher, vibre quand le mot apparaît et pas quand il se cache', async () => {
+      const montage = await monter(nouvelleSession(), 'toucher');
+      const zone = element(montage.racine, 'bouton-mot');
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.vibrations).toEqual([MOTIF_MOT]);
+
+      zone.click();
+      await montage.fixture.whenStable();
+      expect(montage.vibrations).toEqual([MOTIF_MOT]);
+    });
+
+    it('ne trahit aucun rôle : le même motif pour le civil, l’intrus, le dindon et le joueur sans mot', async () => {
+      for (const configuration of [CONFIGURATION, AVEC_DINDON, AVEC_SANS_MOT]) {
+        const session = nouvelleSession(1, configuration);
+        for (const joueur of session.partie.joueurs) {
+          const montage = await monter(auTourDe(session, joueur.id));
+
+          await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+
+          expect(montage.vibrations, joueur.role).toEqual([MOTIF_MOT]);
+          TestBed.resetTestingModule();
+        }
+      }
+    });
+
+    it('vibre une fois, plus fort, à la révélation du rôle du joueur éliminé', async () => {
+      const vote = enVote(nouvelleSession());
+      const montage = await monter(eliminer(vote, idDeRole(vote, 'civil')));
+
+      expect(montage.vibrations).toEqual([MOTIF_REVELATION]);
+
+      montage.fixture.detectChanges();
+      await montage.fixture.whenStable();
+      expect(montage.vibrations).toEqual([MOTIF_REVELATION]);
+    });
+
+    it('donne la même vibration à la révélation quel que soit le rôle révélé', async () => {
+      const vote = enVote(nouvelleSession());
+      const montage = await monter(eliminer(vote, idDeRole(vote, 'intrus')));
+
+      expect(montage.vibrations).toEqual([MOTIF_REVELATION]);
+    });
+
+    it('ne vibre jamais quand le réglage est coupé', async () => {
+      const distribution = await monter(nouvelleSession(), 'maintenir', horlogeFigee(), false);
+      await declencher(distribution, element(distribution.racine, 'bouton-mot'), 'pointerdown');
+      expect(element(distribution.racine, 'mot')).toBeTruthy();
+      expect(distribution.vibrations).toEqual([]);
+      TestBed.resetTestingModule();
+
+      const vote = enVote(nouvelleSession());
+      const revelation = await monter(
+        eliminer(vote, idDeRole(vote, 'civil')),
+        'maintenir',
+        horlogeFigee(),
+        false,
+      );
+      expect(element(revelation.racine, 'role-revele')).toBeTruthy();
+      expect(revelation.vibrations).toEqual([]);
     });
   });
 

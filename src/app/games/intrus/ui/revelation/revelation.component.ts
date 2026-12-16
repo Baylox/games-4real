@@ -23,6 +23,8 @@ import type { AvecTeinte } from '../vue-partie';
 export class RevelationComponent {
   readonly joueur = input.required<AvecTeinte<JoueurRevele>>();
 
+  /** Émis une seule fois, quand la papillote s'ouvre sur le rôle. */
+  readonly revele = output<void>();
   readonly continuer = output<void>();
 
   protected readonly titre = computed(() =>
@@ -42,6 +44,7 @@ export class RevelationComponent {
       // Mesurer fige l'état fermé à l'écran : l'ouverture qui suit est donc animée, une seule fois.
       hote.nativeElement.getBoundingClientRect();
       this.ouverte.set(true);
+      this.revele.emit();
     });
   }
 }

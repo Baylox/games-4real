@@ -6,8 +6,10 @@ import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
-import { creerStockageEnMemoire } from '../../../../core/stockage/stockage';
+import { CLE_VIBRATIONS, lireVibrations } from '../../../../core/preferences/vibrations';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
   descriptionContrainteDuTour,
   descriptionMinuteurDeDiscussion,
@@ -24,28 +26,45 @@ type Volet = 'roles' | 'variantes' | 'mots' | 'affichage';
 interface Montage {
   readonly fixture: ComponentFixture<ConfigurationComponent>;
   readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+}
+
+interface Appareil {
+  /** Réglage déjà mémorisé ; rien d'enregistré si absent. */
+  readonly vibrations?: boolean;
+  /** Faux pour un appareil qui ne sait pas vibrer (iPhone notamment). */
+  readonly saitVibrer?: boolean;
 }
 
 async function monter(
   prenoms: readonly string[] = HUIT_JOUEURS,
   mode: ModeAffichageMot = 'maintenir',
   enPause: readonly string[] = [],
+  { vibrations, saitVibrer = true }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
+  if (vibrations !== undefined) {
+    stockage.ecrire(CLE_VIBRATIONS, vibrations);
+  }
+  const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
+    disponible: saitVibrer,
+    vibrer: () => undefined,
+  };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: 'intrus/partie', children: [] }]),
       { provide: StockageService, useValue: stockage },
+      { provide: VibrationService, useValue: doublureVibration },
       SessionIntrusStore,
     ],
   });
   const fixture = TestBed.createComponent(ConfigurationComponent);
   fixture.autoDetectChanges();
   await fixture.whenStable();
-  return { fixture, racine: fixture.nativeElement as HTMLElement };
+  return { fixture, racine: fixture.nativeElement as HTMLElement, stockage };
 }
 
 function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
@@ -586,6 +605,55 @@ describe('ConfigurationComponent', () => {
       await basculer(montage, 'Toucher pour afficher, toucher pour cacher');
 
       expect(texte(resume(montage.racine, 'affichage'))).toBe('Toucher pour afficher');
+    });
+  });
+
+  describe('réglage des vibrations', () => {
+    const OPTION = 'Vibrations';
+
+    function ouvrirLeVolet(racine: HTMLElement): void {
+      volet(racine, 'affichage').open = true;
+    }
+
+    it('est proposé à côté de l’affichage du mot, coché par défaut et expliqué', async () => {
+      const { racine } = await monter();
+      ouvrirLeVolet(racine);
+
+      expect(volet(racine, 'affichage').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).type).toBe('checkbox');
+      expect(champ(racine, OPTION).checked).toBe(true);
+      expect(rangee(racine, OPTION)).toContain(
+        'Le téléphone vibre quand ton mot apparaît et à chaque révélation.',
+      );
+    });
+
+    it('reprend le réglage mémorisé', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { vibrations: false });
+      ouvrirLeVolet(racine);
+
+      expect(champ(racine, OPTION).checked).toBe(false);
+    });
+
+    it('mémorise le réglage dès qu’on le change', async () => {
+      const montage = await monter();
+      ouvrirLeVolet(montage.racine);
+
+      await basculer(montage, OPTION);
+      expect(champ(montage.racine, OPTION).checked).toBe(false);
+      expect(lireVibrations(montage.stockage)).toBe(false);
+
+      await basculer(montage, OPTION);
+      expect(champ(montage.racine, OPTION).checked).toBe(true);
+      expect(lireVibrations(montage.stockage)).toBe(true);
+    });
+
+    it('n’est pas proposé sur un appareil qui ne sait pas vibrer', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], { saitVibrer: false });
+      ouvrirLeVolet(racine);
+
+      expect(() => champ(racine, OPTION)).toThrow();
+      expect(texte(volet(racine, 'affichage'))).not.toContain('Vibrations');
+      expect(() => champ(racine, 'Maintenir appuyé')).not.toThrow();
     });
   });
 
