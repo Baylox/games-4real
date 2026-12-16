@@ -1,0 +1,94 @@
+:host {
+  display: block;
+}
+
+// Même volet replié que « Confort de lecture » à l'accueil.
+.telephone {
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+}
+
+.telephone__entete {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: calc(var(--cible-tactile) + var(--espace-4));
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon);
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.telephone__textes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.telephone__titre {
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+  line-height: var(--interligne);
+}
+
+.telephone__resume,
+.telephone__aide {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.telephone__chevron {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--texte-doux);
+
+  .telephone[open] & {
+    transform: rotate(180deg);
+  }
+}
+
+.telephone__contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-5);
+  padding: var(--espace-2) var(--espace-4) var(--espace-5);
+}
+
+.telephone__partie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.telephone__sous-titre {
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  font-weight: 650;
+}
+
+// Le texte copié est une longue suite sans espace : il doit se couper n'importe où.
+.telephone__texte {
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+  font-size: var(--taille-detail);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.telephone__apercu {
+  font-weight: 650;
+}
