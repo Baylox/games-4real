@@ -1,0 +1,96 @@
+<details class="telephone" data-testid="volet-changer-de-telephone">
+  <summary class="telephone__entete">
+    <span class="telephone__textes">
+      <h2 class="telephone__titre">Changer de téléphone</h2>
+      <span class="telephone__resume">Emporte tes joueurs et tes mots de la famille.</span>
+    </span>
+    <svg
+      class="telephone__chevron"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </summary>
+
+  <div class="telephone__contenu">
+    <section class="telephone__partie" aria-labelledby="titre-emporter">
+      <h3 id="titre-emporter" class="telephone__sous-titre">Sur ce téléphone</h3>
+      <p class="telephone__aide">
+        Joueurs, pauses, mots de la famille et préférences tiennent dans un texte court. Les scores
+        et la partie en cours restent ici.
+      </p>
+      <button type="button" class="bouton bouton--secondaire" (click)="copier()">
+        Copier mes réglages
+      </button>
+      <p class="telephone__message" role="status" data-testid="message-copie">
+        {{ messageCopie() }}
+      </p>
+      @if (texteACopier(); as texte) {
+        <label class="champ__libelle" for="texte-a-copier">Texte à copier</label>
+        <textarea
+          id="texte-a-copier"
+          class="saisie telephone__texte"
+          data-testid="texte-a-copier"
+          rows="4"
+          readonly
+          [value]="texte"
+          (focus)="$any($event.target).select()"
+        ></textarea>
+      }
+    </section>
+
+    <section class="telephone__partie" aria-labelledby="titre-reprendre">
+      <h3 id="titre-reprendre" class="telephone__sous-titre">Sur le nouveau téléphone</h3>
+      <label class="champ__libelle" for="reglages-colles">Colle ici le texte copié</label>
+      <textarea
+        id="reglages-colles"
+        class="saisie telephone__texte"
+        data-testid="champ-reglages"
+        rows="3"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-describedby="apercu-reprise erreur-reprise"
+        [attr.aria-invalid]="erreur() !== null"
+        [value]="saisie()"
+        (input)="surSaisie($event)"
+      ></textarea>
+      <p
+        id="apercu-reprise"
+        class="telephone__apercu"
+        data-testid="apercu-reprise"
+        aria-live="polite"
+      >
+        @if (apercu(); as apercu) {
+          À reprendre&nbsp;: {{ apercu }}.
+        }
+      </p>
+      <p id="erreur-reprise" class="message-erreur" data-testid="erreur-reprise" aria-live="polite">
+        {{ erreur() }}
+      </p>
+      <button type="button" class="bouton bouton--principal" (click)="demanderReprise()">
+        Reprendre ces réglages
+      </button>
+      <p class="telephone__message" role="status" data-testid="message-reprise">
+        {{ bilan() }}
+      </p>
+    </section>
+  </div>
+</details>
+
+<app-confirmation
+  [ouverte]="aConfirmer() !== null"
+  [titre]="titreConfirmation"
+  libelleConfirmer="Remplacer les joueurs"
+  [danger]="true"
+  (confirme)="confirmerReprise()"
+  (annule)="aConfirmer.set(null)"
+>
+  <p>{{ texteConfirmation() }}</p>
+</app-confirmation>

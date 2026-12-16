@@ -131,9 +131,10 @@ describe('bilanDeLaReprise', () => {
       bilanDeLaReprise(3, { ajoutees: 0, deja: 2, enTrop: 0 }),
       'C’est repris : 3 joueurs, aucune nouvelle paire de mots (2 déjà là).',
     );
-    assert.match(
-      bilanDeLaReprise(3, { ajoutees: 1, deja: 0, enTrop: 4 }),
-      /4 paires n’ont pas trouvé de place : 100 paires au plus\.$/,
+    assert.ok(
+      bilanDeLaReprise(3, { ajoutees: 1, deja: 0, enTrop: 4 }).endsWith(
+        '4 paires n’ont pas trouvé de place : 100 paires au plus.',
+      ),
     );
   });
 });

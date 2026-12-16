@@ -7,6 +7,7 @@ import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ScoresService } from '../core/scores/scores.service';
 import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
+import { encoderReglages } from '../core/transfert/transfert';
 import { JoueursComponent } from './joueurs.component';
 
 const TROIS = ['Alice', 'Bruno', 'Chloé'];
@@ -132,6 +133,46 @@ describe('JoueursComponent', () => {
       await fixture.whenStable();
       expect(erreur()).toBe('');
     }
+  });
+
+  describe('changer de téléphone', () => {
+    it('propose le volet « Changer de téléphone », même sans joueur inscrit', async () => {
+      await monter();
+
+      const volet = racine.querySelector('[data-testid="volet-changer-de-telephone"]');
+      expect(texte(volet?.querySelector('summary'))).toContain('Changer de téléphone');
+    });
+
+    it('affiche aussitôt les joueurs repris d’un autre téléphone', async () => {
+      await monter();
+      const champ = racine.querySelector<HTMLTextAreaElement>('[data-testid="champ-reglages"]');
+      const reprendre = Array.from(racine.querySelectorAll('button')).find(
+        (bouton) => texte(bouton) === 'Reprendre ces réglages',
+      );
+      if (!champ || !reprendre) {
+        throw new Error('Volet « Changer de téléphone » introuvable');
+      }
+      champ.value = encoderReglages({
+        joueurs: ['Zoé', 'Maximilien'],
+        enPause: ['Maximilien'],
+        motsFamille: [],
+        preferences: {
+          affichageMot: 'maintenir',
+          sons: true,
+          vibrations: true,
+          grandTexte: false,
+          fortContraste: null,
+        },
+      });
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+
+      reprendre.click();
+      await fixture.whenStable();
+
+      expect(joueursInscrits()).toEqual(['Zoé', 'Maximilien']);
+      expect(joueursEnPause()).toEqual(['Maximilien']);
+    });
   });
 
   describe('mise en pause', () => {
