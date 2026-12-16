@@ -51,16 +51,12 @@
   <section class="section" aria-labelledby="titre-classement">
     <h2 id="titre-classement">Le classement de la soirée</h2>
     <app-classement [lignes]="classement()" />
-    <div class="accueil__partage">
-      <button type="button" class="bouton bouton--secondaire" (click)="partagerLeClassement()">
-        Partager le classement
-      </button>
-      <p class="accueil__partage-message" role="status" data-testid="message-partage">
-        @if (classementCopie()) {
-          Classement copié
-        }
-      </p>
-    </div>
+    <app-partage-classement [lignes]="classement()" />
+    @if (soireeTerminable()) {
+      <a class="bouton bouton--secondaire accueil__terminer" routerLink="/podium"
+        >Terminer la soirée</a
+      >
+    }
     <button
       type="button"
       class="bouton bouton--discret accueil__lien"
@@ -72,22 +68,7 @@
 }
 
 @if (titres().length > 0) {
-  <section class="section" aria-labelledby="titre-titres" data-testid="titres-de-la-soiree">
-    <h2 id="titre-titres">Les titres de la soirée</h2>
-    <ul class="liste" role="list">
-      @for (titre of titres(); track titre.id) {
-        <li class="titre-soiree" data-testid="titre-de-la-soiree">
-          <span class="titre-soiree__nom" data-testid="nom-du-titre">{{ titre.nom }}</span>
-          <span class="titre-soiree__laureats" data-testid="laureats-du-titre">{{
-            titre.laureats
-          }}</span>
-          <span class="titre-soiree__precision" data-testid="precision-du-titre">{{
-            titre.precision
-          }}</span>
-        </li>
-      }
-    </ul>
-  </section>
+  <app-titres-soiree [titres]="titres()" />
 }
 
 @if (jeuxAVenir.length > 0) {

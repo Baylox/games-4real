@@ -1,0 +1,13 @@
+// Le message de copie se range à côté du bouton, ou dessous quand la place manque.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+}
+
+.partage-classement__message {
+  margin: 0;
+  color: var(--texte-doux);
+  font-weight: 650;
+}

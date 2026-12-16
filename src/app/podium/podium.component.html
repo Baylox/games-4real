@@ -1,0 +1,74 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Retour
+</a>
+
+<header class="ecran__entete">
+  <h1>Le podium</h1>
+  <p class="chapeau">Bravo à toute la tablée, quelle belle soirée&nbsp;!</p>
+</header>
+
+<section aria-labelledby="titre-marches">
+  <h2 id="titre-marches" class="visuellement-cache">Les trois premières places</h2>
+  <!-- Dans le document, les marches se suivent de la 1re à la 3e ; à l'écran, la 1re est au centre. -->
+  <ol class="podium" role="list">
+    @for (marche of marches(); track marche.rang) {
+      <li class="marche" [attr.data-rang]="marche.rang" data-testid="marche">
+        <p class="visuellement-cache" data-testid="libelle-marche">{{ marche.libelle }}</p>
+        <ul class="marche__joueurs" role="list">
+          @for (joueur of marche.joueurs; track joueur.prenom) {
+            <li class="marche__joueur" data-testid="joueur-podium" [style.--empan]="joueur.empan">
+              <app-papillote taille="moyenne" [teinte]="joueur.teinte" />
+              <span class="marche__prenom"
+                ><span data-testid="prenom-podium">{{ joueur.prenom }}</span></span
+              >
+            </li>
+          }
+        </ul>
+        <div class="marche__socle" aria-hidden="true" data-testid="socle">
+          <span class="marche__numero">{{ marche.rang }}</span>
+          <span class="marche__points">{{ marche.points }}</span>
+        </div>
+      </li>
+    }
+  </ol>
+</section>
+
+@if (suite().length > 0) {
+  <section class="section" aria-labelledby="titre-suite" data-testid="suite-du-classement">
+    <h2 id="titre-suite">La suite du classement</h2>
+    <app-classement [lignes]="suite()" />
+  </section>
+}
+
+@if (titres().length > 0) {
+  <app-titres-soiree [titres]="titres()" />
+}
+
+<div class="podium__actions">
+  <app-partage-classement [lignes]="classement()" />
+  <button type="button" class="bouton bouton--principal" (click)="nouvelleSoireeDemandee.set(true)">
+    Nouvelle soirée
+  </button>
+</div>
+
+<app-confirmation
+  [ouverte]="nouvelleSoireeDemandee()"
+  titre="Commencer une nouvelle soirée&#8239;?"
+  libelleConfirmer="Nouvelle soirée"
+  [danger]="true"
+  (confirme)="commencerUneNouvelleSoiree()"
+  (annule)="nouvelleSoireeDemandee.set(false)"
+>
+  <p>Tous les points et les titres de la soirée seront effacés. Les joueurs restent inscrits.</p>
+</app-confirmation>
