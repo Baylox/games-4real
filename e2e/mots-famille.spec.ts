@@ -113,6 +113,9 @@ for (const confort of ['habituel', 'grand texte', 'fort contraste'] as const) {
     await expect(categorie).not.toBeChecked();
     await page.getByRole('button', { name: 'Tout cocher' }).click();
     await page.getByRole('button', { name: 'Tout décocher' }).click();
+    // Sans cette attente, la case peut être encore cochée à l'écran et `check()` ne fait rien.
+    await expect(page.getByTestId('resume-mots')).toHaveText('Aucune catégorie');
+    await expect(categorie).not.toBeChecked();
     await categorie.check();
     await expect(page.getByTestId('resume-mots')).toHaveText('Mots de la famille');
     await attendreAucunDebordement(page);
