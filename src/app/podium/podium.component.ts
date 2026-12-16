@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ALEA } from '../core/alea.token';
 import { HistoriqueService } from '../core/historique/historique.service';
 import { JoueursService } from '../core/joueurs/joueurs.service';
+import { PalmaresService } from '../core/palmares/palmares.service';
 import { ScoresService } from '../core/scores/scores.service';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
@@ -36,6 +37,7 @@ export class PodiumComponent {
   private readonly alea = inject(ALEA);
   private readonly historique = inject(HistoriqueService);
   private readonly joueurs = inject(JoueursService);
+  private readonly palmares = inject(PalmaresService);
   private readonly routeur = inject(Router);
   private readonly scores = inject(ScoresService);
 
@@ -75,6 +77,7 @@ export class PodiumComponent {
 
   protected async commencerUneNouvelleSoiree(): Promise<void> {
     this.nouvelleSoireeDemandee.set(false);
+    this.palmares.archiver(this.scores.scores(), this.historique.parties());
     this.scores.remettreAZero();
     this.historique.effacer();
     await this.routeur.navigate(['/']);

@@ -1,0 +1,80 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Retour
+</a>
+
+<header class="ecran__entete">
+  <h1>Le palmarès</h1>
+  <p class="chapeau">La mémoire de vos réveillons, soirée après soirée.</p>
+</header>
+
+<section class="section" aria-labelledby="titre-victoires" data-testid="victoires">
+  <h2 id="titre-victoires">Les victoires</h2>
+  <ol class="liste" role="list">
+    @for (ligne of victoires(); track ligne.prenom) {
+      <li class="rangee" [class.rangee--tete]="ligne.rang === 1" data-testid="ligne-victoires">
+        <span class="rangee__numero">{{ ligne.rang }}</span>
+        <span class="rangee__prenom">{{ ligne.prenom }}</span>
+        <span class="palmares__compte">{{ ligne.libelle }}</span>
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="section" aria-labelledby="titre-soirees">
+  <h2 id="titre-soirees">Les soirées passées</h2>
+  <ol class="liste palmares__soirees" role="list">
+    @for (soiree of soirees(); track soiree.date) {
+      <li class="soiree" data-testid="soiree-archivee">
+        <h3 class="soiree__date" data-testid="date-soiree">{{ soiree.titre }}</h3>
+        @if (soiree.parties !== '') {
+          <p class="soiree__parties" data-testid="parties-soiree">{{ soiree.parties }}</p>
+        }
+        <ol class="soiree__podium" role="list">
+          @for (ligne of soiree.podium; track ligne.prenom) {
+            <li
+              class="soiree__ligne"
+              [class.soiree__ligne--tete]="ligne.rang === 1"
+              data-testid="ligne-podium-soiree"
+            >
+              <span class="soiree__rang">{{ ligne.rang }}</span>
+              <span class="soiree__prenom">{{ ligne.prenom }}</span>
+              <span class="soiree__points">{{ ligne.points }}</span>
+            </li>
+          }
+        </ol>
+      </li>
+    }
+  </ol>
+</section>
+
+<button
+  type="button"
+  class="bouton bouton--discret palmares__effacer"
+  (click)="effacementDemande.set(true)"
+>
+  Effacer le palmarès
+</button>
+
+<app-confirmation
+  [ouverte]="effacementDemande()"
+  titre="Effacer le palmarès&#8239;?"
+  libelleConfirmer="Effacer le palmarès"
+  [danger]="true"
+  (confirme)="effacer()"
+  (annule)="effacementDemande.set(false)"
+>
+  <p>
+    Toutes les soirées passées seront oubliées. La soirée en cours et les joueurs ne bougent pas.
+  </p>
+</app-confirmation>
