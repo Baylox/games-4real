@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { detaillerTablee, formaterJoueurs, formaterPoints, listerPrenoms } from './format';
+import {
+  dePrenom,
+  detaillerTablee,
+  formaterJoueurs,
+  formaterPoints,
+  listerPrenoms,
+} from './format';
 
 describe('formaterPoints', () => {
   it('accorde « point » à la française : 0 point, 1 point, 2 points', () => {
@@ -51,5 +57,37 @@ describe('detaillerTablee', () => {
         ['Chloé', false],
       ],
     );
+  });
+});
+
+describe('dePrenom', () => {
+  it('garde « de » devant une consonne', () => {
+    assert.equal(dePrenom('Bruno'), 'de Bruno');
+    assert.equal(dePrenom('Marie-Christine'), 'de Marie-Christine');
+  });
+
+  it('élide devant une voyelle, accentuée ou non, quelle que soit la casse', () => {
+    assert.equal(dePrenom('Emma'), 'd’Emma');
+    assert.equal(dePrenom('alice'), 'd’alice');
+    assert.equal(dePrenom('Élise'), 'd’Élise');
+    assert.equal(dePrenom('Île'), 'd’Île');
+    assert.equal(dePrenom('Octave'), 'd’Octave');
+    assert.equal(dePrenom('Ursule'), 'd’Ursule');
+  });
+
+  it('élide devant le h des prénoms, qui est muet', () => {
+    assert.equal(dePrenom('Hugo'), 'd’Hugo');
+    assert.equal(dePrenom('Hélène'), 'd’Hélène');
+  });
+
+  it('élide devant un y suivi d’une consonne, pas devant un y suivi d’une voyelle', () => {
+    assert.equal(dePrenom('Yves'), 'd’Yves');
+    assert.equal(dePrenom('Yvonne'), 'd’Yvonne');
+    assert.equal(dePrenom('Yann'), 'de Yann');
+    assert.equal(dePrenom('Youssef'), 'de Youssef');
+  });
+
+  it('ignore les espaces autour du prénom', () => {
+    assert.equal(dePrenom('  Emma '), 'd’Emma');
   });
 });
