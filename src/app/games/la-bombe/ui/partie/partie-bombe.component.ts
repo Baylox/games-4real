@@ -14,7 +14,9 @@ import {
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
+import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
+import { cleDeLEcran } from '../ecran';
 import { ExplosionComponent } from '../explosion/explosion.component';
 import { FinBombeComponent } from '../fin/fin-bombe.component';
 import { MecheComponent } from '../meche/meche.component';
@@ -64,7 +66,13 @@ export class PartieBombeComponent {
   );
   protected readonly abandonDemande = signal(false);
 
+  private readonly ecran = computed(() => {
+    const vue = this.vueCourante();
+    return vue === null ? null : cleDeLEcran(vue);
+  });
+
   constructor() {
+    revenirEnHautAChaqueEcran(this.ecran);
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());
