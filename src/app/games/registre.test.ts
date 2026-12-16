@@ -12,6 +12,11 @@ import {
   JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
 } from './la-guirlande/domaine/configuration';
 import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
+  JOUEURS_MINIMUM as MINIMUM_CHRONO,
+} from './le-chrono/domaine/configuration';
+import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
 import { JEUX, JEUX_DISPONIBLES } from './registre';
 
 describe('registre des jeux', () => {
@@ -24,10 +29,10 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Le complice et La guirlande, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Le complice, La guirlande et Le chrono à l’aveugle, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
-      ['L’intrus', 'La bombe', 'Le complice', 'La guirlande'],
+      ['L’intrus', 'La bombe', 'Le complice', 'La guirlande', 'Le chrono à l’aveugle'],
     );
   });
 
@@ -128,6 +133,34 @@ describe('registre des jeux', () => {
       assert.equal(guirlande?.partieAReprendre({ etape: { phase: 'jeu' } }), true);
       assert.equal(guirlande?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(guirlande?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Le chrono à l’aveugle', () => {
+    const chrono = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'le-chrono');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(chrono !== undefined);
+      assert.equal(typeof chrono.routes, 'function');
+      assert.equal(
+        chrono.accroche,
+        'Arrête le chrono le plus près possible de la cible, sans le voir.',
+      );
+    });
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
+      assert.equal(chrono?.joueursMin, MINIMUM_CHRONO);
+      assert.equal(chrono?.joueursMax, MAXIMUM_CHRONO);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(chrono?.cleSession, CLE_SESSION_CHRONO);
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(chrono?.partieAReprendre({ etape: { phase: 'chrono' } }), true);
+      assert.equal(chrono?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(chrono?.partieAReprendre(null), false);
     });
   });
 });
