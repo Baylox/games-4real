@@ -10,7 +10,7 @@
 
 @if (partieEnCours; as jeu) {
   <div class="etat-vide accueil__reprise">
-    <p>Une partie de {{ jeu.titre }} est en cours.</p>
+    <p>Une partie {{ deJeu(jeu.titre) }} est en cours.</p>
     <a class="bouton bouton--principal" [routerLink]="['/', jeu.id, 'partie']"
       >Reprendre la partie</a
     >

@@ -1,0 +1,32 @@
+<header class="ecran__entete">
+  <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
+  <h1 class="revelation__titre" data-testid="titre-revelation">{{ titre() }}</h1>
+  <p class="revelation__texte" role="status" data-testid="texte-revelation">{{ texte() }}</p>
+</header>
+
+<ul class="liste" role="list" aria-label="Les points de la manche">
+  @for (joueur of joueurs(); track joueur.id) {
+    <li
+      class="rangee"
+      data-testid="points-joueur"
+      [class.revelation__rangee--complice]="joueur.id === complice().id"
+    >
+      <app-papillote taille="mini" [teinte]="joueur.teinte" />
+      <span class="revelation__joueur">
+        <span class="revelation__prenom">{{ joueur.prenom }}</span>
+        <span class="revelation__details">
+          <span class="revelation__detail">{{ detail(joueur) }}</span>
+          <span class="revelation__points" [class.revelation__points--gagnes]="joueur.points > 0">
+            {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
+          </span>
+        </span>
+      </span>
+    </li>
+  }
+</ul>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
+    {{ libelleSuite() }}
+  </button>
+</div>

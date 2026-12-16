@@ -1,6 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './la-bombe/domaine/configuration';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_COMPLICE,
+  JOUEURS_MINIMUM as MINIMUM_COMPLICE,
+} from './le-complice/domaine/configuration';
+import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { JEUX, JEUX_DISPONIBLES } from './registre';
 
@@ -14,10 +19,10 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus et La bombe, dans cet ordre', () => {
+  it('propose L’intrus, La bombe et Le complice, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
-      ['L’intrus', 'La bombe'],
+      ['L’intrus', 'La bombe', 'Le complice'],
     );
   });
 
@@ -28,10 +33,10 @@ describe('registre des jeux', () => {
     );
   });
 
-  it('annonce Longueur d’onde et Le complice parmi les jeux à venir', () => {
+  it('annonce encore Longueur d’onde parmi les jeux à venir', () => {
     assert.deepEqual(
       JEUX.filter((jeu) => !jeu.disponible).map((jeu) => jeu.titre),
-      ['Longueur d’onde', 'Le complice'],
+      ['Longueur d’onde'],
     );
   });
 
@@ -62,6 +67,34 @@ describe('registre des jeux', () => {
       assert.equal(bombe?.partieAReprendre({ etape: { phase: 'meche' } }), true);
       assert.equal(bombe?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(bombe?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Le complice', () => {
+    const complice = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'le-complice');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(complice !== undefined);
+      assert.equal(typeof complice.routes, 'function');
+      assert.equal(
+        complice.accroche,
+        'Un quiz en secret, mais un complice voit les bonnes réponses. Démasquez-le\u00a0!',
+      );
+    });
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
+      assert.equal(complice?.joueursMin, MINIMUM_COMPLICE);
+      assert.equal(complice?.joueursMax, MAXIMUM_COMPLICE);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(complice?.cleSession, CLE_SESSION_COMPLICE);
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(complice?.partieAReprendre({ etape: { phase: 'vote' } }), true);
+      assert.equal(complice?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(complice?.partieAReprendre(null), false);
     });
   });
 });

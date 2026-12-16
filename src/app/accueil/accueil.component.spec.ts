@@ -315,9 +315,12 @@ describe('AccueilComponent, titres de la soirée', () => {
 });
 
 describe('AccueilComponent, reprise de partie', () => {
-  async function afficherAvecSession(session: unknown): Promise<HTMLElement> {
+  async function afficherAvecSession(
+    session: unknown,
+    cle = 'intrus:session',
+  ): Promise<HTMLElement> {
     const stockage = creerStockageEnMemoire();
-    stockage.ecrire('intrus:session', session);
+    stockage.ecrire(cle, session);
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
     });
@@ -337,6 +340,13 @@ describe('AccueilComponent, reprise de partie', () => {
 
     expect(lienReprendre(racine)).toBeDefined();
     expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
+  });
+
+  it('nomme le jeu de la partie en cours à la française : « du Complice »', async () => {
+    const racine = await afficherAvecSession({ etape: { phase: 'quiz' } }, 'le-complice:session');
+
+    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/le-complice/partie');
+    expect(racine.textContent).toContain('Une partie du Complice est en cours.');
   });
 
   it('ne parle plus de partie en cours une fois la partie terminée', async () => {

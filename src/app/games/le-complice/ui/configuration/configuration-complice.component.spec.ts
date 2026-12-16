@@ -1,0 +1,246 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
+import { lireSons } from '../../../../core/preferences/sons';
+import { SonService } from '../../../../core/son/son.service';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { CLE_SESSION_COMPLICE } from '../../session/cles';
+import { QUESTIONS_COMPLICE } from '../../session/donnees';
+import { demarrerSession } from '../../session/session';
+import type { SessionComplice } from '../../session/types';
+import { estSessionComplice } from '../../session/validation';
+import { descriptionSons, descriptionVibrations, exempleDeManche, reglesDuJeu } from '../libelles';
+import { SessionCompliceStore } from '../session-complice.store';
+import { ConfigurationCompliceComponent } from './configuration-complice.component';
+
+const QUATRE_JOUEURS = ['Alice', 'Bruno', 'Chloé', 'David'];
+
+interface Montage {
+  readonly fixture: ComponentFixture<ConfigurationCompliceComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+}
+
+interface Appareil {
+  readonly enPause?: readonly string[];
+  readonly session?: SessionComplice;
+  readonly saitSonner?: boolean;
+  readonly saitVibrer?: boolean;
+}
+
+async function monter(
+  prenoms: readonly string[] = QUATRE_JOUEURS,
+  { enPause = [], session, saitSonner = true, saitVibrer = true }: Appareil = {},
+): Promise<Montage> {
+  const stockage = creerStockageEnMemoire();
+  stockage.ecrire(CLE_JOUEURS, prenoms);
+  stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
+  if (session !== undefined) {
+    stockage.ecrire(CLE_SESSION_COMPLICE, session);
+  }
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([{ path: 'le-complice/partie', children: [] }]),
+      { provide: StockageService, useValue: stockage },
+      { provide: SonService, useValue: { disponible: saitSonner, jouer: () => undefined } },
+      { provide: VibrationService, useValue: { disponible: saitVibrer, vibrer: () => undefined } },
+      SessionCompliceStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(ConfigurationCompliceComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return { fixture, racine: fixture.nativeElement as HTMLElement, stockage };
+}
+
+function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
+  const trouve = racine.querySelector<T>(`[data-testid="${testId}"]`);
+  if (trouve === null) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const absent = (racine: HTMLElement, testId: string): boolean =>
+  racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/[ \t\r\n]+/g, ' ').trim() ?? '';
+
+function champ(racine: HTMLElement, libelle: string): HTMLInputElement {
+  const etiquette = Array.from(racine.querySelectorAll('label')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  const trouve = etiquette?.querySelector('input');
+  if (trouve === null || trouve === undefined) {
+    throw new Error(`Champ « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+function boutonLancer(racine: HTMLElement): HTMLButtonElement | undefined {
+  return Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === 'Lancer la partie',
+  );
+}
+
+function sessionEnregistree(stockage: Stockage): SessionComplice | null {
+  return stockage.lire<SessionComplice | null>(
+    CLE_SESSION_COMPLICE,
+    null,
+    (valeur): valeur is SessionComplice | null => valeur === null || estSessionComplice(valeur),
+  );
+}
+
+describe('ConfigurationCompliceComponent', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  describe('règles du jeu', () => {
+    it('affiche toutes les règles, dans l’ordre, sans qu’on ait à les déplier', async () => {
+      const { racine } = await monter();
+      const regles = element<HTMLDetailsElement>(racine, 'regles');
+
+      expect(regles.open).toBe(true);
+      expect(propre(regles.querySelector('summary')?.textContent)).toBe('Les règles du jeu');
+      expect(
+        Array.from(regles.querySelectorAll('[data-testid="regle"]')).map((li) =>
+          propre(li.textContent),
+        ),
+      ).toEqual(reglesDuJeu().map(propre));
+    });
+
+    it('raconte une manche en exemple, sous les règles', async () => {
+      const { racine } = await monter();
+      const exemple = element(racine, 'exemple');
+      const attendu = exempleDeManche();
+
+      expect(element(racine, 'regles').contains(exemple)).toBe(true);
+      expect(propre(exemple.querySelector('p')?.textContent)).toBe(
+        `Une manche, en exemple : ${attendu.intro}`,
+      );
+      expect(
+        Array.from(exemple.querySelectorAll('li')).map((li) => propre(li.textContent)),
+      ).toEqual(attendu.etapes.map(propre));
+    });
+
+    it('affiche encore les règles quand il manque des joueurs', async () => {
+      const { racine } = await monter(['Alice', 'Bruno', 'Chloé']);
+
+      expect(element(racine, 'regles').querySelectorAll('[data-testid="regle"]')).toHaveLength(
+        reglesDuJeu().length,
+      );
+    });
+  });
+
+  describe('nombre de manches', () => {
+    it('propose 3 ou 5 manches, 3 par défaut, et lance la partie avec le nombre choisi', async () => {
+      const montage = await monter();
+
+      expect(champ(montage.racine, '3 manches').checked).toBe(true);
+      expect(champ(montage.racine, '5 manches').checked).toBe(false);
+
+      const cinq = champ(montage.racine, '5 manches');
+      cinq.checked = true;
+      cinq.dispatchEvent(new Event('change', { bubbles: true }));
+      await montage.fixture.whenStable();
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.manches).toBe(5);
+    });
+  });
+
+  describe('joueurs', () => {
+    it('affiche la tablée et ne fait jouer que les joueurs présents', async () => {
+      const montage = await monter([...QUATRE_JOUEURS, 'Emma'], { enPause: ['Bruno'] });
+
+      expect(propre(element(montage.racine, 'tablee').textContent)).toBe(
+        '4 joueurs : Alice, Bruno (en pause), Chloé, David et Emma',
+      );
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.prenoms).toEqual([
+        'Alice',
+        'Chloé',
+        'David',
+        'Emma',
+      ]);
+    });
+
+    it('dit clairement qu’il faut 4 joueurs, et ne propose pas de lancer la partie', async () => {
+      const { racine } = await monter(['Alice', 'Bruno', 'Chloé']);
+
+      expect(propre(element(racine, 'joueurs-manquants').textContent)).toContain(
+        'Il faut au moins 4 joueurs pour jouer au Complice. Ajoute ceux qui manquent.',
+      );
+      expect(boutonLancer(racine)).toBeUndefined();
+    });
+  });
+
+  describe('lancement', () => {
+    it('lance une partie au tour des rôles et ouvre l’écran de jeu', async () => {
+      const montage = await monter();
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session?.configuration).toEqual({ prenoms: QUATRE_JOUEURS, manches: 3 });
+      expect(session?.etape).toEqual({ phase: 'roles', joueur: 0, vu: false });
+      expect(naviguer).toHaveBeenCalledWith(['/le-complice/partie']);
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin', async () => {
+      const session = demarrerSession(
+        { prenoms: QUATRE_JOUEURS, manches: 3 },
+        QUESTIONS_COMPLICE,
+        [],
+        () => 0.5,
+      );
+      const { racine } = await monter(QUATRE_JOUEURS, { session });
+
+      expect(propre(element(racine, 'partie-en-cours').textContent)).toContain(
+        'Une partie est déjà en cours. En lancer une nouvelle la remplacera.',
+      );
+    });
+
+    it('ne parle pas de partie en cours quand il n’y en a pas', async () => {
+      const { racine } = await monter();
+
+      expect(absent(racine, 'partie-en-cours')).toBe(true);
+    });
+  });
+
+  describe('réglages du téléphone', () => {
+    it('propose les sons et les vibrations, et dit quand ils se font entendre ou sentir', async () => {
+      const montage = await monter();
+
+      expect(propre(element(montage.racine, 'reglage-sons').textContent)).toContain(
+        propre(descriptionSons()),
+      );
+      expect(propre(element(montage.racine, 'reglage-vibrations').textContent)).toContain(
+        propre(descriptionVibrations()),
+      );
+
+      const sons = element(montage.racine, 'reglage-sons').querySelector('input');
+      sons!.checked = false;
+      sons!.dispatchEvent(new Event('change', { bubbles: true }));
+      await montage.fixture.whenStable();
+      expect(lireSons(montage.stockage)).toBe(false);
+    });
+
+    it('ne propose que ce que l’appareil sait faire', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, { saitSonner: false, saitVibrer: false });
+
+      expect(absent(racine, 'reglage-sons')).toBe(true);
+      expect(absent(racine, 'reglage-vibrations')).toBe(true);
+    });
+  });
+});
