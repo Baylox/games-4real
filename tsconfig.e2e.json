@@ -4,5 +4,10 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["e2e/**/*.ts", "playwright.config.ts"]
+  "include": [
+    "e2e/**/*.ts",
+    "hors-ligne/**/*.ts",
+    "playwright.config.ts",
+    "playwright.hors-ligne.config.ts"
+  ]
 }

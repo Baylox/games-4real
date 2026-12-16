@@ -57,7 +57,9 @@ jobs:
 
   deploiement:
     name: Déploiement sur GitHub Pages
-    needs: verification
+    # Pas de publication si le site ne se recharge plus hors ligne : un service worker cassé
+    # resterait dans les téléphones.
+    needs: [verification, hors-ligne]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
@@ -87,6 +89,29 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist/games-4real/browser
           publish_branch: gh-pages
+
+  hors-ligne:
+    name: Contrôle hors ligne
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installation des dépendances
+        run: bash scripts/ci-etape.sh "Installation des dépendances" npm ci
+
+      - name: Installation de Chromium
+        run: bash scripts/ci-etape.sh "Installation de Chromium" npx playwright install --with-deps chromium
+
+      # Construit le site avec --base-href /games-4real/, le sert en statique et le recharge sans réseau.
+      - name: Rechargement sans réseau
+        run: bash scripts/ci-etape.sh "Rechargement sans réseau" npm run hors-ligne
 
   e2e:
     name: Scénarios de bout en bout
