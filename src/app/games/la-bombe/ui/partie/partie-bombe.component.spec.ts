@@ -15,7 +15,7 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import type { Alea, Configuration, Horloge } from '../../domaine/types';
 import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../../session/cles';
-import { THEMES_BOMBE } from '../../session/donnees';
+import { FAMILLES_BOMBE, THEMES_BOMBE } from '../../session/donnees';
 import {
   actualiser,
   allumerLaMeche,
@@ -741,6 +741,32 @@ describe('PartieBombeComponent', () => {
           Array.isArray(v),
         ),
       ).toEqual(session.themesJoues);
+    });
+  });
+
+  describe('familles de thèmes', () => {
+    const PETITS = FAMILLES_BOMBE.find((famille) => famille.id === 'pour-les-petits')?.themes ?? [];
+
+    it('ne tire la manche suivante que dans les familles cochées de la partie', async () => {
+      const [dernierPetit, ...autresPetits] = PETITS;
+      const debut = auPassage({ ...CONFIGURATION, familles: ['pour-les-petits'] });
+      const explosion = explosee(
+        mecheAllumee(30_000, { ...debut, themesJoues: [...autresPetits, debut.theme] }),
+      );
+      const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(sessionEnregistree(montage.stockage).theme).toBe(dernierPetit);
+    });
+
+    it('tire dans tous les thèmes pour une partie enregistrée avant les familles', async () => {
+      const explosion = explosee(mecheAllumee(30_000));
+      const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(THEMES_BOMBE).toContain(sessionEnregistree(montage.stockage).theme);
     });
   });
 
