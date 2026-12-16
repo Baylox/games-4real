@@ -121,6 +121,8 @@ async function ranger(
   voulu: readonly string[],
   geste: 'doigt' | 'clavier' = 'doigt',
 ): Promise<void> {
+  // L'écran du rangement est arrivé, avec toute la table.
+  await expect(page.getByTestId('prenom-a-ranger')).toHaveCount(voulu.length);
   const ordre = await ordreAffiche(page);
   for (const [place, prenom] of voulu.entries()) {
     const monter = page.getByRole('button', { name: `Monter ${prenom}`, exact: true });
@@ -342,6 +344,8 @@ test('la partie reprend après un rechargement, à chaque étape', async ({ page
   await toucher(page, 'Valider l’ordre');
 
   // À la révélation : les mêmes numéros, ceux que chacun avait lus.
+  await expect(titre(page)).toHaveText('Tout est dans l’ordre\u00a0!');
+  await expect(page.getByTestId('place-revelee')).toHaveCount(3);
   const revelees = await placesRevelees(page);
   await page.reload();
   await expect(titre(page)).toHaveText('Tout est dans l’ordre\u00a0!');
@@ -490,7 +494,8 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
         document
           .getAnimations()
           .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-          .map((animation) => animation.finished),
+          // Une animation annulée par un changement d'écran n'est plus à attendre.
+          .map((animation) => animation.finished.catch(() => undefined)),
       ),
     );
     await expect
@@ -557,6 +562,8 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       for (let manche = 0; manche < 3; manche++) {
         // Le capitaine change à chaque manche, et lit le premier.
         const lecteurs = [...PRENOMS_LONGS.slice(manche), ...PRENOMS_LONGS.slice(0, manche)];
+        await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche + 1} sur 3`);
+        await expect(titre(page)).toHaveText(`Passe le téléphone à ${lecteurs[0]}`);
         sujetsJoues.push(await themeAffiche(page));
         await verifierLEcran(page, info, `${mode}-2-lecture-manche-${manche + 1}`);
 
@@ -569,8 +576,10 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
         await page.mouse.up();
 
         const numeros = await faireLireLaTable(page, lecteurs);
+        await expect(titre(page)).toHaveText('À vous de parler');
         await verifierLEcran(page, info, `${mode}-3-reponses-manche-${manche + 1}`);
         await toucher(page, 'Ranger les joueurs');
+        await expect(page.getByTestId('prenom-a-ranger')).toHaveCount(3);
         await verifierLEcran(page, info, `${mode}-4-rangement-manche-${manche + 1}`);
         await verifierLesBoutonsDeRangement(page);
         // Une manche sans faute, une manche ratée, une manche sans faute.
