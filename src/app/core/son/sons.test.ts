@@ -24,7 +24,7 @@ describe('sonDuMoment', () => {
     }
   });
 
-  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fanfare, six notes, erreur et stop', () => {
+  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fanfare, six notes, erreur, stop et bip', () => {
     assert.deepEqual(
       [...MOMENTS_DE_SON],
       [
@@ -41,6 +41,7 @@ describe('sonDuMoment', () => {
         'note-6',
         'erreur',
         'stop',
+        'bip',
       ],
     );
     for (const moment of MOMENTS_DE_SON) {
@@ -208,5 +209,15 @@ describe('« Stop » du Chrono à l’aveugle', () => {
     assert.equal(stop.length, 1);
     assert.ok(dureeDuSon(stop) <= 150);
     assert.notEqual(stop[0].forme, 'bruit');
+  });
+});
+
+describe('bip des 10 dernières secondes de La pendule d’échecs', () => {
+  it('bipe d’une seule note aiguë et brève, sans bruit, plus courte qu’une seconde', () => {
+    const bip = son('bip');
+    assert.equal(bip.length, 1);
+    assert.ok(dureeDuSon(bip) <= 200);
+    assert.notEqual(bip[0].forme, 'bruit');
+    assert.ok(bip[0].frequence >= 800);
   });
 });

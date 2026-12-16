@@ -1,0 +1,106 @@
+// La pendule occupe tout l'écran : deux moitiés, le centre entre elles.
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espace-3);
+  min-height: calc(100dvh - env(safe-area-inset-top) - 2 * var(--espace-5));
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--espace-4));
+}
+
+.moitie {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-3);
+  min-height: 9rem;
+  padding: var(--espace-4);
+  border: 3px solid transparent;
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+  color: var(--texte-doux);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+// Le joueur d'en face lit sa moitié à l'endroit.
+.moitie--retournee {
+  transform: rotate(180deg);
+}
+
+// La moitié de celui dont le temps s'écoule.
+.moitie--active {
+  border-color: var(--action);
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.moitie__joueur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-1) var(--espace-2);
+  max-width: 100%;
+}
+
+// Un prénom ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+.moitie__prenom {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  font-weight: 650;
+  font-size: var(--taille-intertitre);
+  text-align: center;
+}
+
+.moitie__camp {
+  padding: 0 var(--espace-2);
+  border-radius: var(--rayon-pilule);
+  background: var(--fond);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+.moitie__temps {
+  font-family: var(--police-titre);
+  font-size: calc(clamp(3.5rem, 2rem + 8vw, 5rem) * var(--echelle-titre));
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+// Les 10 dernières secondes : en rouge.
+.moitie--alerte .moitie__temps {
+  color: var(--texte-erreur);
+}
+
+.pendule__centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  text-align: center;
+}
+
+.pendule__consigne {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.pendule__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espace-2);
+}
