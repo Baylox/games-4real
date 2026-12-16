@@ -18,6 +18,7 @@ import {
   JOUEURS_MINIMUM as MINIMUM_CHRONO,
 } from './le-chrono/domaine/configuration';
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
+import { configurationRetenue as configurationDuChronoRetenue } from './le-chrono/session/reglages';
 import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { configurationRetenue as configurationDuCompliceRetenue } from './le-complice/session/reglages';
@@ -117,6 +118,7 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./le-chrono/le-chrono.routes').then((module) => module.ROUTES_CHRONO),
     cleSession: CLE_SESSION_CHRONO,
     partieAReprendre: partieDeChronoAReprendre,
+    configurationRetenue: configurationDuChronoRetenue,
   },
 ];
 
