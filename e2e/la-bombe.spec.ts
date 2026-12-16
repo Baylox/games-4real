@@ -1,0 +1,407 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import donnees from '../src/app/games/la-bombe/data/themes.json' with { type: 'json' };
+
+const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
+
+/** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
+const PRENOMS_LONGS = ['Marie-Christine', 'Maximilien', 'Jean-Baptiste'];
+
+const THEMES: readonly string[] = donnees.themes;
+
+/** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
+const UN_INSTANT = 600;
+/** Plus que la plus longue des mèches : la bombe a forcément explosé. */
+const MECHE_ENTIERE = 61_000;
+
+const titre = (page: Page) => page.getByRole('heading', { level: 1 });
+
+async function inscrireLesJoueurs(page: Page, prenoms: readonly string[]): Promise<void> {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Ajouter des joueurs' }).click();
+  const champ = page.getByLabel('Prénom', { exact: true });
+  for (const prenom of prenoms) {
+    await champ.fill(prenom);
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  }
+  await expect(page.getByTestId('joueur')).toHaveCount(prenoms.length);
+}
+
+async function ouvrirLaBombe(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+  await page.getByRole('link', { name: /^La bombe/ }).click();
+  await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
+}
+
+async function lancerUnePartie(page: Page, manches: 3 | 5 | 10): Promise<void> {
+  await page.getByLabel(`${manches} manches`).check();
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de La bombe – Papillotes');
+}
+
+/**
+ * Fait avancer l'horloge de la page, sans attendre pour de bon : les mèches durent de 20 à
+ * 60 secondes, et le jeu ne lit l'heure que par `Date.now()`.
+ */
+async function avancer(page: Page, millisecondes: number): Promise<void> {
+  await page.clock.fastForward(millisecondes);
+}
+
+/** Touche un bouton de la zone du pouce, une fois passé le délai anti double toucher. */
+async function toucher(page: Page, libelle: string): Promise<void> {
+  await avancer(page, UN_INSTANT);
+  await page.getByRole('button', { name: libelle, exact: true }).click();
+}
+
+async function allumerLaMeche(page: Page): Promise<string> {
+  await expect(page.getByTestId('theme')).toHaveCount(0);
+  await toucher(page, 'Allumer la mèche');
+  const theme = (await page.getByTestId('theme').textContent())?.trim() ?? '';
+  expect(THEMES).toContain(theme);
+  return theme;
+}
+
+async function passer(page: Page, suivant: string): Promise<void> {
+  await avancer(page, UN_INSTANT);
+  await page.getByTestId('bouton-passe').click();
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${suivant}\u00a0!`);
+}
+
+/** Laisse la mèche brûler jusqu'au bout et vérifie dans quelles mains la bombe explose. */
+async function attendreLExplosion(page: Page, perdant: string): Promise<void> {
+  await avancer(page, MECHE_ENTIERE);
+  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
+  await expect(page.getByTestId('texte-explosion')).toHaveText(
+    new RegExp(`^La bombe a explosé dans les mains (de |d’)${perdant}\\.$`),
+  );
+}
+
+async function lignesDuClassement(page: Page): Promise<string[]> {
+  return page
+    .getByTestId('ligne-classement')
+    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
+}
+
+test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async ({ page }) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await expect(page.getByTestId('regles')).toContainText('tous les autres marquent 1 point');
+  await expect(page.getByTestId('regles')).toContainText('entre 20 et 60 secondes');
+  await expect(page.getByLabel('5 manches')).toBeChecked();
+  await lancerUnePartie(page, 3);
+
+  // Manche 1 : Alice commence, le téléphone fait le tour de la table et s'arrête chez Bruno.
+  await expect(titre(page)).toHaveText('Passe le téléphone à Alice');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
+  const premierTheme = await allumerLaMeche(page);
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Alice\u00a0!');
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
+  await passer(page, 'Bruno');
+  await passer(page, 'Chloé');
+  await passer(page, 'Alice');
+
+  // Double toucher : le second est ignoré, le téléphone ne saute pas Bruno.
+  await avancer(page, UN_INSTANT);
+  await page.getByTestId('bouton-passe').dblclick();
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+
+  await attendreLExplosion(page, 'Bruno');
+  await expect(page.getByTestId('points-manche')).toHaveText('1 point pour Alice et Chloé.');
+  await expect(page.getByTestId('suite-explosion')).toHaveText(
+    'Bruno commence la manche suivante.',
+  );
+  await expect(page.getByTestId('theme')).toHaveCount(0);
+
+  // Manche 2 : le perdant commence, et garde la bombe.
+  await toucher(page, 'Manche suivante');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 3');
+  const deuxiemeTheme = await allumerLaMeche(page);
+  expect(deuxiemeTheme).not.toBe(premierTheme);
+  await attendreLExplosion(page, 'Bruno');
+  await expect(page.getByTestId('points-manche')).toHaveText('1 point pour Alice et Chloé.');
+
+  // Manche 3 : Bruno passe à Chloé, chez qui la bombe explose.
+  await toucher(page, 'Manche suivante');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+  const troisiemeTheme = await allumerLaMeche(page);
+  expect([premierTheme, deuxiemeTheme]).not.toContain(troisiemeTheme);
+  await passer(page, 'Chloé');
+  await attendreLExplosion(page, 'Chloé');
+  await expect(page.getByTestId('points-manche')).toHaveText('1 point pour Alice et Bruno.');
+  await expect(page.getByTestId('suite-explosion')).toHaveText('C’était la dernière manche.');
+
+  await toucher(page, 'Voir les résultats');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Alice gagne la partie');
+  const resultats = page.getByTestId('resultat-joueur');
+  await expect(resultats).toHaveCount(3);
+  await expect(resultats.nth(0)).toContainText('Alice');
+  await expect(resultats.nth(0)).toContainText('aucune explosion');
+  await expect(resultats.nth(0)).toContainText('+3 points');
+  await expect(resultats.nth(1)).toContainText('Chloé');
+  await expect(resultats.nth(1)).toContainText('1 explosion');
+  await expect(resultats.nth(1)).toContainText('+2 points');
+  await expect(resultats.nth(2)).toContainText('Bruno');
+  await expect(resultats.nth(2)).toContainText('2 explosions');
+  await expect(resultats.nth(2)).toContainText('+1 point');
+  const classement = ['1Alice3points', '2Chloé2points', '3Bruno1point'];
+  expect(await lignesDuClassement(page)).toEqual(classement);
+
+  // Recharger l'écran de fin ne redonne pas les points.
+  await page.reload();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Alice gagne la partie');
+  expect(await lignesDuClassement(page)).toEqual(classement);
+
+  // Rejouer repart avec les mêmes réglages, sans toucher au classement.
+  await toucher(page, 'Rejouer');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Alice');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
+
+  await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
+  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual(classement);
+});
+
+test('la manche reprend après un rechargement, et la bombe explose si l’heure est passée', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 5);
+  const theme = await allumerLaMeche(page);
+  await passer(page, 'Bruno');
+
+  await page.reload();
+  await expect(page.getByTestId('theme')).toHaveText(theme);
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 5');
+
+  // Le téléphone est posé, la page quittée : l'heure de l'explosion passe pendant ce temps.
+  await page.goto('./');
+  await expect(page.getByText('Une partie de La bombe est en cours.')).toBeVisible();
+  await avancer(page, MECHE_ENTIERE);
+  await page.reload();
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+
+  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
+  await expect(page.getByTestId('texte-explosion')).toHaveText(
+    'La bombe a explosé dans les mains de Bruno.',
+  );
+  await toucher(page, 'Manche suivante');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 5');
+});
+
+interface AnimationObservee {
+  readonly nom: string;
+  readonly duree: string;
+  readonly repetitions: string;
+  readonly delai: string;
+}
+
+/** Les animations CSS de l'écran, telles que la feuille de style les règle. */
+function animationsDeLEcran(page: Page): Promise<AnimationObservee[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll('[data-testid="ecran-meche"] *'))
+      .map((element) => getComputedStyle(element))
+      .filter((style) => style.animationName !== 'none')
+      .map((style) => ({
+        nom: style.animationName,
+        duree: style.animationDuration,
+        repetitions: style.animationIterationCount,
+        delai: style.animationDelay,
+      })),
+  );
+}
+
+test('rien à l’écran ne trahit le temps restant pendant que la mèche brûle', async ({ page }) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 3);
+  await allumerLaMeche(page);
+
+  const ecran = page.getByTestId('ecran-meche');
+  const auDebut = await ecran.evaluate((element) => element.outerHTML);
+  const animations = await animationsDeLEcran(page);
+
+  // Seule animation : l'étincelle, en boucle sans fin, à durée fixe et sans retard.
+  expect(animations.length).toBeGreaterThan(0);
+  for (const animation of animations) {
+    expect(animation.repetitions).toBe('infinite');
+    expect(animation.delai).toBe('0s');
+  }
+  await expect(
+    ecran.locator('[style], [role="timer"], [role="progressbar"], progress, meter'),
+  ).toHaveCount(0);
+
+  // La plus courte des mèches dure 20 secondes : à 19 secondes, l'écran n'a pas bougé d'un caractère.
+  for (const pas of [5_000, 5_000, 5_000, 4_000]) {
+    await avancer(page, pas);
+    expect(await ecran.evaluate((element) => element.outerHTML)).toBe(auDebut);
+    expect(await animationsDeLEcran(page)).toEqual(animations);
+  }
+
+  await attendreLExplosion(page, 'Alice');
+});
+
+test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus longs thèmes', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  const LARGEUR = 360;
+
+  /** Les trois thèmes les plus longs : les seuls encore à jouer, donc ceux des trois manches. */
+  const PLUS_LONGS_THEMES = [...THEMES].sort((a, b) => b.length - a.length).slice(0, 3);
+
+  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
+
+  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
+    if (mode === 'habituel') {
+      return;
+    }
+    await page.goto('./');
+    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
+    await page
+      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
+      .check();
+    await expect(page.locator('html')).toHaveAttribute(
+      mode === 'grand-texte' ? 'data-grand-texte' : 'data-contraste',
+      mode === 'grand-texte' ? 'oui' : 'fort',
+    );
+  }
+
+  /** Ne garde à jouer que les plus longs thèmes : un thème n'est pas rejoué tant qu'il en reste. */
+  async function neLaisserQueLesPlusLongsThemes(page: Page): Promise<void> {
+    const dejaJoues = THEMES.filter((theme) => !PLUS_LONGS_THEMES.includes(theme));
+    await page.evaluate(
+      (themes) =>
+        localStorage.setItem('games-4real:v1:la-bombe:themes-joues', JSON.stringify(themes)),
+      dejaJoues,
+    );
+  }
+
+  interface Defauts {
+    /** Mots affichés sur plusieurs lignes, donc coupés en plein mot. */
+    readonly motsCoupes: string[];
+    /** Textes qui dépassent du bord de l'écran. */
+    readonly horsEcran: string[];
+  }
+
+  /**
+   * Passe en revue tous les textes visibles. Un mot ne peut passer à la ligne qu'à une espace ou
+   * après un trait d'union ; une espace insécable ne sépare pas.
+   */
+  function defautsDeMiseEnPage(page: Page): Promise<Defauts> {
+    return page.evaluate((largeur) => {
+      const motsCoupes: string[] = [];
+      const horsEcran: string[] = [];
+      const parcours = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+        const parent = noeud.parentElement;
+        const texte = noeud.textContent ?? '';
+        if (parent === null || texte.trim() === '' || !parent.checkVisibility()) {
+          continue;
+        }
+        // Le texte réservé aux lecteurs d'écran tient dans un pixel : il n'a pas de mise en page.
+        if (parent.closest('.visuellement-cache, dialog:not([open]), script, style') !== null) {
+          continue;
+        }
+        const segment = /[^ \t\r\n-]+-?/g;
+        for (let mot = segment.exec(texte); mot !== null; mot = segment.exec(texte)) {
+          const etendue = document.createRange();
+          etendue.setStart(noeud, mot.index);
+          etendue.setEnd(noeud, mot.index + mot[0].length);
+          const rectangles = Array.from(etendue.getClientRects()).filter((r) => r.width > 0);
+          const lignes = new Set(rectangles.map((rectangle) => Math.round(rectangle.top)));
+          if (lignes.size > 1) {
+            motsCoupes.push(mot[0]);
+          }
+          if (rectangles.some((r) => r.left < -0.5 || r.right > largeur + 0.5)) {
+            horsEcran.push(mot[0]);
+          }
+        }
+      }
+      return { motsCoupes, horsEcran };
+    }, LARGEUR);
+  }
+
+  async function verifierLEcran(page: Page, info: TestInfo, nom: string): Promise<void> {
+    // Les animations d'apparition (explosion) doivent être finies avant de mesurer.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+          .map((animation) => animation.finished),
+      ),
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      )
+      .toBeLessThanOrEqual(0);
+    expect(await defautsDeMiseEnPage(page), nom).toEqual({ motsCoupes: [], horsEcran: [] });
+    await page.screenshot({ path: info.outputPath(`${nom}.png`) });
+  }
+
+  /** Le bouton de la zone du pouce : large, haut, entièrement à l'écran, dans sa moitié basse. */
+  async function verifierLeBoutonDuPouce(page: Page, libelle: string): Promise<void> {
+    const cadre = await page.getByRole('button', { name: libelle, exact: true }).boundingBox();
+    expect(cadre).not.toBeNull();
+    if (cadre === null) {
+      return;
+    }
+    expect(cadre.width).toBeGreaterThanOrEqual(LARGEUR * 0.8);
+    expect(cadre.height).toBeGreaterThanOrEqual(48);
+    expect(cadre.x).toBeGreaterThanOrEqual(0);
+    expect(cadre.x + cadre.width).toBeLessThanOrEqual(LARGEUR);
+    expect(cadre.y).toBeGreaterThanOrEqual(740 / 2);
+    expect(cadre.y + cadre.height).toBeLessThanOrEqual(740);
+  }
+
+  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+    test(`affichage ${mode} : aucun mot coupé, rien ne dépasse, d’un écran à l’autre`, async ({
+      page,
+    }, info) => {
+      await page.clock.install();
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await choisirLeMode(page, mode);
+      await neLaisserQueLesPlusLongsThemes(page);
+      await page.goto('./#/la-bombe');
+      await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
+      await verifierLEcran(page, info, `${mode}-1-configuration`);
+      await lancerUnePartie(page, 3);
+
+      const themesJoues: string[] = [];
+      // Le téléphone passe 0, 1 puis 2 fois : chaque long prénom perd une manche à son tour.
+      const perdants = ['Marie-Christine', 'Maximilien', 'Marie-Christine'];
+      const passages = [[], ['Maximilien'], ['Jean-Baptiste', 'Marie-Christine']];
+      for (let manche = 0; manche < 3; manche++) {
+        await verifierLEcran(page, info, `${mode}-2-passage-manche-${manche + 1}`);
+        await verifierLeBoutonDuPouce(page, 'Allumer la mèche');
+        themesJoues.push(await allumerLaMeche(page));
+        await verifierLEcran(page, info, `${mode}-3-meche-manche-${manche + 1}`);
+        await verifierLeBoutonDuPouce(page, 'Passé\u00a0!');
+        expect(
+          (await page.getByTestId('bouton-passe').boundingBox())?.height,
+        ).toBeGreaterThanOrEqual(80);
+        for (const suivant of passages[manche]) {
+          await passer(page, suivant);
+          await verifierLEcran(page, info, `${mode}-3-meche-manche-${manche + 1}-${suivant}`);
+        }
+        await attendreLExplosion(page, perdants[manche]);
+        await verifierLEcran(page, info, `${mode}-4-explosion-manche-${manche + 1}`);
+        await toucher(page, manche === 2 ? 'Voir les résultats' : 'Manche suivante');
+      }
+      expect([...themesJoues].sort()).toEqual([...PLUS_LONGS_THEMES].sort());
+
+      await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne la partie');
+      await verifierLEcran(page, info, `${mode}-5-fin`);
+    });
+  }
+});
