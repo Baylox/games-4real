@@ -25,8 +25,9 @@
   </ol>
 </section>
 
+<p class="chapeau" data-testid="suite-erreur">{{ consigne() }}</p>
+
 <div class="zone-pouce">
-  <p class="zone-pouce__aide" data-testid="suite-erreur">{{ consigne() }}</p>
   <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
     {{ libelleSuite() }}
   </button>

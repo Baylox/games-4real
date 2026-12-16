@@ -19,6 +19,11 @@ les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le 
 bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
 moitié des autres l’ont désigné.
 
+Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de papillotes, puis en
+ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
+rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. 1 point par
+papillote rejouée juste, 3 de plus pour le dernier en lice.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -107,6 +112,10 @@ src/app/
       data/             questions à trois choix (questions.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionCompliceStore
+    la-guirlande/
+      domaine/          six papillotes (couleur, nom, symbole), tablée, points, anti double toucher : TypeScript pur
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionGuirlandeStore
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -144,6 +153,17 @@ ne contient, avant la révélation, que ce que peut voir celui qui tient le tél
 questions, et la bonne réponse s'il est le complice ; jamais le rôle, les réponses ou le vote d'un
 autre. Un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré : les
 réponses se succèdent au même endroit, un double toucher ne répond pas à la question suivante.
+
+La session de La guirlande passe par les états `passage` (« Passe le téléphone à … », rien ne se
+touche avant « C’est moi »), `jeu`, `erreur`, `bilan` et `fin`. Elle garde la guirlande, les joueurs
+encore en lice et la progression du joueur en cours : après un rechargement, il reprend à la même
+papillote. Aucun hasard : chaque manche est ouverte par le voisin de celui qui a ouvert la
+précédente. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient, pendant un tour, que la
+longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaît qu'après une
+erreur. Les six papillotes se distinguent sans la couleur (un symbole et un nom chacune) et ont
+chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papillote accrochée au
+bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
+toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré.
 
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
@@ -190,7 +210,12 @@ et sans navigateur :
   rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
   affichages, chaque écran ouvert en haut de page, sans mot coupé ni débordement, le bouton de
   lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
-  en grandes cibles espacées. Dans L'intrus et
+  en grandes cibles espacées. Pour La guirlande (`e2e/la-guirlande.spec.ts`) : une partie complète de 3
+  manches à 3 joueurs (éliminations, dernier en lice, fin, classement, « Rejouer »), la reprise à la
+  même papillote après un rechargement et depuis l'accueil, et, à 360 × 740 avec de longs prénoms
+  dans les trois affichages, chaque écran ouvert en haut, sans débordement, la grille des six
+  papillotes entièrement à l'écran sans défilement, immobile quand une papillote s'allume, en grandes
+  cibles espacées, six symboles et six noms différents, le nom contrasté (7:1 en fort contraste). Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
