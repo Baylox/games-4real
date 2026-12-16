@@ -78,6 +78,15 @@ describe('motifDeVibration', () => {
     assert.ok(Math.max(...explosion) > Math.max(...revelation));
   });
 
+  it('fait vibrer une papillote fausse de La guirlande : deux secousses, moins que l’explosion', () => {
+    assert.ok((MOMENTS_DE_VIBRATION as readonly string[]).includes('erreur'));
+    const erreur = motifDeVibration('erreur', true);
+    const explosion = motifDeVibration('explosion', true);
+    assert.ok(erreur !== null && explosion !== null);
+    assert.equal(erreur.length, 3);
+    assert.ok(dureeTotale(erreur) < dureeTotale(explosion));
+  });
+
   it('reste bref : moins d’une demi-seconde en tout, moins de deux secondes pour l’explosion', () => {
     for (const moment of MOMENTS_DE_VIBRATION) {
       const motif = motifDeVibration(moment, true);

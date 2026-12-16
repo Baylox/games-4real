@@ -1,8 +1,22 @@
-export const MOMENTS_DE_SON = ['tic', 'tac', 'explosion', 'elimination', 'fanfare'] as const;
+export const MOMENTS_DE_SON = [
+  'tic',
+  'tac',
+  'explosion',
+  'elimination',
+  'fanfare',
+  'note-1',
+  'note-2',
+  'note-3',
+  'note-4',
+  'note-5',
+  'note-6',
+  'erreur',
+] as const;
 
 /**
  * Les moments où le téléphone se fait entendre : le tic-tac de la mèche et l'explosion de La
- * bombe, la révélation d'un éliminé et la fin de partie de L'intrus.
+ * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, les six notes des papillotes
+ * de La guirlande et sa papillote fausse.
  */
 export type MomentDeSon = (typeof MOMENTS_DE_SON)[number];
 
@@ -71,6 +85,24 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
     note(659.25, 130, 120),
     note(783.99, 260, 120),
     note(1046.5, 390, 450),
+  ],
+  // Gamme pentatonique (do, ré, mi, sol, la, do) : toute guirlande sonne juste.
+  'note-1': [note(523.25, 0, 260)],
+  'note-2': [note(587.33, 0, 260)],
+  'note-3': [note(659.25, 0, 260)],
+  'note-4': [note(783.99, 0, 260)],
+  'note-5': [note(880, 0, 260)],
+  'note-6': [note(1046.5, 0, 260)],
+  // Un bourdon grave et rêche qui tombe : rien à voir avec une note de papillote.
+  erreur: [
+    {
+      forme: 'carre',
+      frequence: 220,
+      frequenceFinale: 110,
+      debutEnMs: 0,
+      dureeEnMs: 450,
+      volume: 0.3,
+    },
   ],
 };
 
