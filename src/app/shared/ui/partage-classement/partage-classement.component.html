@@ -1,0 +1,8 @@
+<button type="button" class="bouton bouton--secondaire" (click)="partager()">
+  Partager le classement
+</button>
+<p class="partage-classement__message" role="status" data-testid="message-partage">
+  @if (classementCopie()) {
+    Classement copié
+  }
+</p>

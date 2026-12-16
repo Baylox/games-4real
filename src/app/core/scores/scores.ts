@@ -39,6 +39,11 @@ export function classement(scores: Scores): LigneClassement[] {
   }));
 }
 
+/** Tant que personne n'a marqué, il n'y a pas de soirée à terminer ni de podium à montrer. */
+export function desPointsSontMarques(scores: Scores): boolean {
+  return scores.some((score) => score.points > 0);
+}
+
 export function renommerDansScores(scores: Scores, ancien: string, nouveau: string): ScoreJoueur[] {
   const renomme = scores.find((score) => memePrenom(score.prenom, ancien));
   if (renomme === undefined) {

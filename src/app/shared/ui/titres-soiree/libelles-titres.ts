@@ -1,4 +1,4 @@
-import type { IdTitre } from '../core/historique/titres';
+import type { IdTitre } from '../../../core/historique/titres';
 
 const NOMS: Readonly<Record<IdTitre, string>> = {
   'meilleur-menteur': 'Meilleur menteur',

@@ -1,0 +1,200 @@
+:host {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--espace-6));
+}
+
+// Trois marches côte à côte, alignées au sol. Une marche sans joueur n'existe pas : les
+// autres se partagent alors toute la largeur.
+.podium {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marche {
+  --hauteur-socle: 5rem;
+  --unite-papillote: 0.24rem;
+
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--espace-2);
+  min-width: 0;
+}
+
+// À l'écran : 2e, 1re, 3e. L'ordre du document, lui, reste celui du classement.
+.marche[data-rang='1'] {
+  --hauteur-socle: 9.5rem;
+  --unite-papillote: 0.28rem;
+
+  order: 2;
+}
+
+.marche[data-rang='2'] {
+  --hauteur-socle: 7rem;
+
+  order: 1;
+}
+
+.marche[data-rang='3'] {
+  order: 3;
+}
+
+// La largeur de la marche sert de mesure à ses joueurs : papillote et prénom s'y ajustent.
+.marche__joueurs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+
+.marche__joueur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-1);
+  text-align: center;
+
+  app-papillote {
+    --u: min(var(--unite-papillote), calc(100cqi / 19));
+  }
+}
+
+// Le prénom rétrécit juste assez pour que son plus long morceau (voir empan.ts) tienne sur la
+// largeur de la marche : il ne se coupe alors qu'à l'espace ou au trait d'union. La coupe en
+// plein mot ne reste qu'en dernier recours, pour un prénom hors norme.
+.marche__prenom {
+  max-width: 100%;
+  font-size: clamp(0.72rem, calc(100cqi / var(--empan)), var(--taille-texte));
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.marche__socle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-1);
+  min-height: var(--hauteur-socle);
+  padding: var(--espace-3) var(--espace-1);
+  border-radius: var(--rayon) var(--rayon) var(--rayon-petit) var(--rayon-petit);
+  background: var(--surface);
+  text-align: center;
+}
+
+.marche[data-rang='1'] .marche__socle {
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgb(255 255 255 / 22%), transparent 55%), var(--action);
+  color: var(--texte-sur-action);
+}
+
+.marche__numero {
+  font-family: var(--police-titre);
+  font-size: calc(2.4rem * var(--echelle-titre));
+  line-height: 1;
+}
+
+.marche__points {
+  font-size: var(--taille-detail);
+  font-weight: 650;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.podium__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+}
+
+// En grand texte, trois colonnes seraient trop étroites pour un prénom : les marches
+// s'empilent de la 1re à la 3e, le socle à gauche, toujours de hauteurs différentes.
+:host-context([data-grand-texte]) {
+  .podium {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espace-3);
+  }
+
+  .marche {
+    --hauteur-socle: 4.5rem;
+
+    flex: none;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    order: 0;
+    gap: var(--espace-3);
+  }
+
+  .marche[data-rang='1'] {
+    --hauteur-socle: 8rem;
+  }
+
+  .marche[data-rang='2'] {
+    --hauteur-socle: 6rem;
+  }
+
+  .marche__joueurs {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    padding-block: var(--espace-2);
+  }
+
+  .marche__socle {
+    flex: none;
+    justify-content: center;
+    width: 6.5rem;
+    border-radius: var(--rayon);
+  }
+}
+
+// Sur fond noir, un trait dessine les marches qui ne se détachaient que par leur surface.
+:host-context([data-contraste='fort']) .marche__socle {
+  box-shadow: inset 0 0 0 2px var(--texte-doux);
+}
+
+// Les marches montent l'une après l'autre, de la 3e à la 1re, puis les joueurs s'y posent.
+@media (prefers-reduced-motion: no-preference) {
+  .marche {
+    --delai: 0ms;
+  }
+
+  .marche[data-rang='2'] {
+    --delai: 160ms;
+  }
+
+  .marche[data-rang='1'] {
+    --delai: 320ms;
+  }
+
+  .marche__socle {
+    transform-origin: bottom;
+    animation: marche-monte 480ms var(--courbe-papillote) var(--delai) both;
+  }
+
+  .marche__joueurs {
+    animation: joueur-se-pose 420ms ease-out calc(var(--delai) + 280ms) both;
+  }
+}
+
+@keyframes marche-monte {
+  from {
+    opacity: 0;
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes joueur-se-pose {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
