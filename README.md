@@ -61,8 +61,10 @@ src/app/
     veille/             empêche la mise en veille pendant une partie
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
-  shared/ui/            composants de présentation : papillote, modale, classement, tablée
+  shared/ui/            composants de présentation : papillote, modale, classement et son partage,
+                        titres de la soirée, tablée
   accueil/              liste des jeux, joueurs, classement, reprise de partie
+  podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
   joueurs/              ajout, renommage, ordre, pause et retrait des joueurs
   games/
     registre.ts         les jeux proposés à l'accueil et leurs routes

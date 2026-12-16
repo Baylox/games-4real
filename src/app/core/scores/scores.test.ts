@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ajouterPoints,
   classement,
+  desPointsSontMarques,
   estScores,
   renommerDansScores,
   retirerDesScores,
@@ -147,6 +148,23 @@ describe('scores', () => {
       for (const valeur of invalides) {
         assert.equal(estScores(valeur), false, JSON.stringify(valeur));
       }
+    });
+  });
+
+  describe('desPointsSontMarques', () => {
+    it('dit non tant que personne n’a de points', () => {
+      assert.equal(desPointsSontMarques(SCORES_VIDES), false);
+      assert.equal(desPointsSontMarques([{ prenom: 'Alice', points: 0 }]), false);
+    });
+
+    it('dit oui dès qu’un joueur a marqué', () => {
+      assert.equal(
+        desPointsSontMarques([
+          { prenom: 'Alice', points: 0 },
+          { prenom: 'Bruno', points: 1 },
+        ]),
+        true,
+      );
     });
   });
 });

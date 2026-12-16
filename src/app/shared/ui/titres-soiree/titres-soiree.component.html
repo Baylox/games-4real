@@ -1,0 +1,16 @@
+<section class="section" aria-labelledby="titre-titres" data-testid="titres-de-la-soiree">
+  <h2 id="titre-titres">Les titres de la soirée</h2>
+  <ul class="liste" role="list">
+    @for (titre of titresAffiches(); track titre.id) {
+      <li class="titre-soiree" data-testid="titre-de-la-soiree">
+        <span class="titre-soiree__nom" data-testid="nom-du-titre">{{ titre.nom }}</span>
+        <span class="titre-soiree__laureats" data-testid="laureats-du-titre">{{
+          titre.laureats
+        }}</span>
+        <span class="titre-soiree__precision" data-testid="precision-du-titre">{{
+          titre.precision
+        }}</span>
+      </li>
+    }
+  </ul>
+</section>

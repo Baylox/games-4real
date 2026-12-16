@@ -345,3 +345,62 @@ describe('AccueilComponent, reprise de partie', () => {
     expect(racine.textContent).not.toContain('est en cours');
   });
 });
+
+describe('AccueilComponent, fin de soirée', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  async function afficherAvecScores(
+    scores: readonly { prenom: string; points: number }[],
+  ): Promise<HTMLElement> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire('scores', scores);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+    });
+    const fixture = TestBed.createComponent(AccueilComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const lienTerminer = (racine: HTMLElement): HTMLAnchorElement | undefined =>
+    Array.from(racine.querySelectorAll('a')).find(
+      (lien) => lien.textContent?.trim() === 'Terminer la soirée',
+    );
+
+  it('propose « Terminer la soirée » sous le classement, vers le podium', async () => {
+    const racine = await afficherAvecScores([
+      { prenom: 'Alice', points: 6 },
+      { prenom: 'Bruno', points: 2 },
+    ]);
+
+    const lien = lienTerminer(racine);
+    expect(lien?.getAttribute('href')).toBe('/podium');
+    const derniereLigne = Array.from(
+      racine.querySelectorAll('[data-testid="ligne-classement"]'),
+    ).at(-1);
+    expect(
+      lien !== undefined &&
+        derniereLigne !== undefined &&
+        (derniereLigne.compareDocumentPosition(lien) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    ).toBe(true);
+  });
+
+  it('ne le propose pas sans classement', async () => {
+    const racine = await afficherAvecScores([]);
+
+    expect(lienTerminer(racine)).toBeUndefined();
+  });
+
+  it('ne le propose pas tant que personne n’a marqué de point', async () => {
+    const racine = await afficherAvecScores([
+      { prenom: 'Alice', points: 0 },
+      { prenom: 'Bruno', points: 0 },
+    ]);
+
+    expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(2);
+    expect(lienTerminer(racine)).toBeUndefined();
+  });
+});
