@@ -1,8 +1,9 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLE_HISTORIQUE, type PartieJouee } from '../core/historique/historique';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
-import { creerStockageEnMemoire } from '../core/stockage/stockage';
+import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import { AccueilComponent } from './accueil.component';
 
@@ -168,5 +169,146 @@ describe('AccueilComponent, joueurs en pause', () => {
     const tablee = await monterTablee(['Alice'], ['Alice']);
 
     expect(tablee).toBe('0 joueur : Alice (en pause)');
+  });
+});
+
+/** Bruno, intrus, gagne : Alice, civile, sort au premier vote. */
+const BRUNO_GAGNE: PartieJouee = {
+  jeu: 'intrus',
+  vainqueur: 'intrus',
+  joueurs: [
+    { prenom: 'Alice', role: 'civil', tourElimination: 1 },
+    { prenom: 'Bruno', role: 'intrus', tourElimination: null },
+    { prenom: 'Chloé', role: 'civil', tourElimination: null },
+  ],
+};
+
+/** Chloé, intruse, est démasquée au premier vote. */
+const CHLOE_DEMASQUEE: PartieJouee = {
+  jeu: 'intrus',
+  vainqueur: 'civils',
+  joueurs: [
+    { prenom: 'Alice', role: 'civil', tourElimination: null },
+    { prenom: 'Bruno', role: 'civil', tourElimination: null },
+    { prenom: 'Chloé', role: 'intrus', tourElimination: 1 },
+  ],
+};
+
+describe('AccueilComponent, titres de la soirée', () => {
+  let fixture: ComponentFixture<AccueilComponent>;
+  let racine: HTMLElement;
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  async function afficherAccueil(historique: unknown): Promise<Stockage> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_JOUEURS, ['Alice', 'Bruno', 'Chloé']);
+    stockage.ecrire('scores', [
+      { prenom: 'Alice', points: 4 },
+      { prenom: 'Bruno', points: 12 },
+      { prenom: 'Chloé', points: 2 },
+    ]);
+    stockage.ecrire(CLE_HISTORIQUE, historique);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+    });
+    fixture = TestBed.createComponent(AccueilComponent);
+    fixture.autoDetectChanges();
+    racine = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    return stockage;
+  }
+
+  const texte = (noeud: Element | null | undefined): string =>
+    noeud?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+  const sectionTitres = (): HTMLElement | null =>
+    racine.querySelector<HTMLElement>('[data-testid="titres-de-la-soiree"]');
+
+  const titres = (): string[][] =>
+    Array.from(racine.querySelectorAll('[data-testid="titre-de-la-soiree"]')).map((ligne) =>
+      ['nom-du-titre', 'laureats-du-titre', 'precision-du-titre'].map((testId) =>
+        texte(ligne.querySelector(`[data-testid="${testId}"]`)),
+      ),
+    );
+
+  function bouton(libelle: string): HTMLButtonElement {
+    const trouve = Array.from(racine.querySelectorAll('button')).find(
+      (candidat) => candidat.textContent?.trim() === libelle,
+    );
+    if (trouve === undefined) {
+      throw new Error(`Bouton « ${libelle} » introuvable`);
+    }
+    return trouve;
+  }
+
+  it('n’affiche pas les titres avant trois parties jouées', async () => {
+    await afficherAccueil([BRUNO_GAGNE, CHLOE_DEMASQUEE]);
+
+    expect(sectionTitres()).toBeNull();
+    expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(3);
+  });
+
+  it('décerne les titres sous le classement à partir de trois parties, avec lauréats et précision', async () => {
+    await afficherAccueil([BRUNO_GAGNE, BRUNO_GAGNE, CHLOE_DEMASQUEE]);
+
+    const section = sectionTitres();
+    expect(texte(section?.querySelector('h2'))).toBe('Les titres de la soirée');
+    expect(titres()).toEqual([
+      ['Meilleur menteur', 'Bruno', '2 victoires en intrus'],
+      ['Démasqué le plus vite', 'Chloé', '1 fois dès le premier vote'],
+      ['Bouc émissaire', 'Alice', '2 éliminations en civil'],
+      ['Increvable', 'Bruno', '3 parties sans élimination'],
+    ]);
+    const classement = racine.querySelector('[data-testid="ligne-classement"]');
+    expect(
+      classement !== null &&
+        section !== null &&
+        (classement.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    ).toBe(true);
+  });
+
+  it('cite tous les ex æquo et passe sous silence un titre sans lauréat', async () => {
+    const sansIntrusGagnant: PartieJouee = {
+      jeu: 'intrus',
+      vainqueur: 'civils',
+      joueurs: [
+        { prenom: 'Alice', role: 'civil', tourElimination: null },
+        { prenom: 'Bruno', role: 'intrus', tourElimination: 2 },
+        { prenom: 'Chloé', role: 'civil', tourElimination: null },
+      ],
+    };
+    await afficherAccueil([sansIntrusGagnant, sansIntrusGagnant, sansIntrusGagnant]);
+
+    expect(titres()).toEqual([['Increvable', 'Alice et Chloé', '3 parties sans élimination']]);
+  });
+
+  it('tient un historique illisible pour vide, sans rien casser', async () => {
+    await afficherAccueil({ parties: 'illisible' });
+
+    expect(sectionTitres()).toBeNull();
+    expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(3);
+  });
+
+  it('efface aussi l’historique en remettant les scores à zéro, et le dit avant', async () => {
+    const stockage = await afficherAccueil([BRUNO_GAGNE, BRUNO_GAGNE, CHLOE_DEMASQUEE]);
+
+    bouton('Remettre les scores à zéro').click();
+    await fixture.whenStable();
+    expect(texte(racine.querySelector('app-confirmation'))).toContain(
+      'Tous les points et les titres de la soirée seront effacés. Les joueurs restent inscrits.',
+    );
+    const confirmer = Array.from(
+      racine.querySelectorAll<HTMLButtonElement>('app-confirmation button'),
+    ).find((candidat) => candidat.textContent?.trim() === 'Remettre les scores à zéro');
+    confirmer?.click();
+    await fixture.whenStable();
+
+    expect(sectionTitres()).toBeNull();
+    expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(0);
+    const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
+    expect(stockage.lire<unknown>(CLE_HISTORIQUE, null, estQuelconque)).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
 
 Mini-jeux de Noël à jouer en famille, autour de la table, sur un seul téléphone qu'on se passe de
 main en main. Le site est entièrement statique (pas de serveur, pas de base de données) : les joueurs,
-les scores et la partie en cours sont gardés dans le `localStorage` du téléphone.
+les scores, l'historique des parties et la partie en cours sont gardés dans le `localStorage` du téléphone.
 
 Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qui en reçoit un proche.
 À chaque tour, chacun donne un indice d'un seul mot, puis la table vote pour éliminer un suspect.
@@ -53,6 +53,7 @@ src/app/
     stockage/           lecture et écriture JSON tolérantes (localStorage ou mémoire)
     joueurs/            liste des prénoms, joueurs en pause : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
+    historique/         parties terminées et titres de la soirée : règles pures + HistoriqueService
     preferences/        réglages mémorisés (affichage du mot, vibrations, confort de lecture) : règles pures + services
     veille/             empêche la mise en veille pendant une partie
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
@@ -79,8 +80,8 @@ La session de L'intrus est une suite d'états sérialisables (`distribution`, `i
 `revelation`, `devinette`, `fin`). Chaque action est une fonction pure `(session, …) => session`
 qui lève une `ErreurSession` (ou une `ErreurJeu` du domaine) si elle est interdite à ce moment.
 Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, enregistre la
-session après chacune d'elles et ajoute les points au classement en fin de partie : une partie
-reprend telle quelle après un rechargement de la page.
+session après chacune d'elles et, en fin de partie, ajoute les points au classement et la partie
+à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
 
 ## Démarche de test
 
@@ -115,7 +116,9 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    (import paresseux) et la clé de stockage de sa session : l'accueil l'affiche et propose
    « Reprendre la partie » tout seul.
 4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
-   à tous les jeux.
+   à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
+   joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)
+   en sont tirés.
 
 ## Ajouter ou modifier des mots
 
