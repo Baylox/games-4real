@@ -269,7 +269,14 @@
         ["La Force", "Le côté obscur"],
         ["Dark Maul", "Kylo Ren"],
         ["Rey", "Anakin Skywalker"],
-        ["L’Empire", "La République"]
+        ["L’Empire", "La République"],
+        ["Dark Vador", "Général Grievous"],
+        ["Hoth", "Naboo"],
+        ["Jawa", "Homme des sables"],
+        ["Chasseur TIE", "Speeder"],
+        ["Lando Calrissian", "Poe Dameron"],
+        ["Padawan", "Maître Jedi"],
+        ["Chasseur de primes", "Contrebandier"]
       ]
     },
     {
