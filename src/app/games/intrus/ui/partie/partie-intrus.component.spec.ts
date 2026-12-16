@@ -8,7 +8,10 @@ import {
   CLE_MODE_AFFICHAGE_MOT,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
+import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type Son } from '../../../../core/son/sons';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
@@ -104,6 +107,8 @@ interface Montage {
   readonly store: SessionIntrusStore;
   /** Les motifs envoyés au téléphone, dans l'ordre. */
   readonly vibrations: readonly (readonly number[])[];
+  /** Les sons joués, dans l'ordre. */
+  readonly sons: readonly Son[];
   readonly stockage: Stockage;
 }
 
@@ -113,12 +118,23 @@ async function monter(
   horloge: Horloge = horlogeFigee(),
   vibrationsActives?: boolean,
   stockage: Stockage = creerStockageEnMemoire(),
+  sonsActifs?: boolean,
 ): Promise<Montage> {
   stockage.ecrire(CLE_SESSION_INTRUS, session);
   stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, mode);
   if (vibrationsActives !== undefined) {
     stockage.ecrire(CLE_VIBRATIONS, vibrationsActives);
   }
+  if (sonsActifs !== undefined) {
+    stockage.ecrire(CLE_SONS, sonsActifs);
+  }
+  const sons: Son[] = [];
+  const doublureSon: Pick<SonService, 'disponible' | 'jouer'> = {
+    disponible: true,
+    jouer: (son) => {
+      sons.push(son);
+    },
+  };
   const vibrations: (readonly number[])[] = [];
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: true,
@@ -133,6 +149,7 @@ async function monter(
       { provide: ALEA, useValue: alea(3) },
       { provide: HORLOGE, useValue: horloge },
       { provide: VibrationService, useValue: doublureVibration },
+      { provide: SonService, useValue: doublureSon },
       SessionIntrusStore,
     ],
   });
@@ -144,6 +161,7 @@ async function monter(
     racine: fixture.nativeElement as HTMLElement,
     store: TestBed.inject(SessionIntrusStore),
     vibrations,
+    sons,
     stockage,
   };
 }
@@ -606,6 +624,139 @@ describe('PartieIntrusComponent', () => {
       );
       expect(element(revelation.racine, 'role-revele')).toBeTruthy();
       expect(revelation.vibrations).toEqual([]);
+    });
+  });
+
+  describe('sons', () => {
+    const SON_ELIMINATION = sonDuMoment('elimination', true);
+    const FANFARE = sonDuMoment('fanfare', true);
+
+    async function appuyer(montage: Montage, libelle: string): Promise<void> {
+      bouton(montage.racine, libelle).click();
+      await montage.fixture.whenStable();
+    }
+
+    function finDePartie(): SessionIntrus {
+      const vote = enVote(nouvelleSession());
+      return validerDevinette(
+        continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
+        false,
+        alea(5),
+      );
+    }
+
+    it('ne joue aucun son pendant la distribution des mots', async () => {
+      const montage = await monter(nouvelleSession());
+
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerup');
+
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('joue un son court, une seule fois, à la révélation d’un éliminé', async () => {
+      const vote = enVote(nouvelleSession());
+      const montage = await monter(eliminer(vote, idDeRole(vote, 'civil')));
+
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+
+      montage.fixture.detectChanges();
+      await montage.fixture.whenStable();
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+    });
+
+    it('ne trahit aucun rôle : le même son pour un civil et pour un intrus éliminés', async () => {
+      const vote = enVote(nouvelleSession());
+      const montage = await monter(eliminer(vote, idDeRole(vote, 'intrus')));
+
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+    });
+
+    it('joue le son à chaque nouvelle élimination', async () => {
+      const montage = await monter(enVote(nouvelleSession()));
+      const idCivil = idDeRole(montage.store.session() as SessionIntrus, 'civil');
+
+      montage.store.eliminer(idCivil);
+      await montage.fixture.whenStable();
+
+      expect(element(montage.racine, 'role-revele')).toBeTruthy();
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+    });
+
+    it('joue une petite fanfare, une seule fois, quand l’écran de fin arrive', async () => {
+      const vote = enVote(nouvelleSession());
+      const montage = await monter(eliminer(vote, idDeRole(vote, 'intrus')));
+      await appuyer(montage, 'Passer à la devinette');
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+
+      const champ = element<HTMLInputElement>(montage.racine, 'saisie-devinette');
+      champ.value = 'x';
+      await declencher(montage, champ, 'input');
+      await appuyer(montage, 'Valider ma réponse');
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+
+      await appuyer(montage, 'Continuer');
+      expect(element(montage.racine, 'titre-fin')).toBeTruthy();
+      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+
+      montage.fixture.detectChanges();
+      await montage.fixture.whenStable();
+      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+    });
+
+    it('joue la même fanfare quel que soit le camp qui gagne', async () => {
+      const civils = await monter(finDePartie());
+      expect(element(civils.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+      expect(civils.sons).toEqual([FANFARE]);
+      TestBed.resetTestingModule();
+
+      const vote = enVote(nouvelleSession());
+      const intrus = await monter(
+        validerDevinette(
+          continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
+          true,
+          alea(5),
+        ),
+      );
+      expect(element(intrus.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
+      expect(intrus.sons).toEqual([FANFARE]);
+    });
+
+    it('rejoue la fanfare à la fin de la partie suivante, pas en relançant une partie', async () => {
+      const montage = await monter(finDePartie());
+      expect(montage.sons).toEqual([FANFARE]);
+
+      await appuyer(montage, 'Rejouer');
+
+      expect(montage.store.session()?.etape.phase).toBe('distribution');
+      expect(montage.sons).toEqual([FANFARE]);
+    });
+
+    it('ne joue aucun son quand le réglage « Sons » est coupé, mais vibre encore', async () => {
+      const vote = enVote(nouvelleSession());
+      const revelation = await monter(
+        eliminer(vote, idDeRole(vote, 'civil')),
+        'maintenir',
+        horlogeFigee(),
+        undefined,
+        creerStockageEnMemoire(),
+        false,
+      );
+      expect(element(revelation.racine, 'role-revele')).toBeTruthy();
+      expect(revelation.sons).toEqual([]);
+      expect(revelation.vibrations).toEqual([motifDeVibration('revelation', true)]);
+      TestBed.resetTestingModule();
+
+      const fin = await monter(
+        finDePartie(),
+        'maintenir',
+        horlogeFigee(),
+        undefined,
+        creerStockageEnMemoire(),
+        false,
+      );
+      expect(element(fin.racine, 'titre-fin')).toBeTruthy();
+      expect(fin.sons).toEqual([]);
     });
   });
 

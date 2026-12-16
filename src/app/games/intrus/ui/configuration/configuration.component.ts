@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
+import { SonService } from '../../../../core/son/son.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { validerConfiguration } from '../../domaine/configuration';
@@ -16,6 +17,7 @@ import {
   descriptionContrainteDuTour,
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
+  descriptionSons,
   explicationIndisponible,
   libelleDureeMinuteur,
   libelleModeAffichage,
@@ -68,6 +70,9 @@ export class ConfigurationComponent {
   );
   protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
+  protected readonly sonsProposes = inject(SonService).disponible;
+  protected readonly sons = this.preferences.sons;
+  protected readonly descriptionSons = descriptionSons();
   protected readonly vibrationsProposees = inject(VibrationService).disponible;
   protected readonly vibrations = this.preferences.vibrations;
 

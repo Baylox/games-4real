@@ -263,6 +263,11 @@ export function descriptionContrainteDuTour(): string {
   return 'À chaque tour, le téléphone tire une contrainte que tous les indices doivent respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
 }
 
+/** Sous le réglage « Sons » : le même son pour tous, qui ne dit rien du rôle révélé. */
+export function descriptionSons(): string {
+  return 'Un son court à chaque révélation, et une petite fanfare à la fin de la partie.';
+}
+
 export function descriptionMinuteurDeDiscussion(): string {
   return 'Un compte à rebours d’une, deux ou trois minutes borne la discussion avant chaque vote. Il ne bloque rien\u00a0: vous pouvez voter avant la fin, et après.';
 }
