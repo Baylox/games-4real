@@ -1,0 +1,113 @@
+import { dePrenom, formaterPoints, listerPrenoms } from '../../../shared/ui/format';
+import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
+import { DUREE_MAXIMALE_MECHE, DUREE_MINIMALE_MECHE } from '../domaine/meche';
+import { POINTS_PAR_EXPLOSION_EVITEE } from '../domaine/points';
+import type { CodeErreur } from '../domaine/types';
+
+const NOM_DU_JEU = 'La bombe';
+
+/** « 3, 5 ou 10 » */
+function enumerer(nombres: readonly number[]): string {
+  return `${nombres.slice(0, -1).join(', ')} ou ${nombres[nombres.length - 1]}`;
+}
+
+/**
+ * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
+ * qui change dans le jeu change ici aussi.
+ */
+export function reglesDuJeu(): readonly string[] {
+  const secondes = `entre ${DUREE_MINIMALE_MECHE / 1000} et ${DUREE_MAXIMALE_MECHE / 1000} secondes`;
+  return [
+    'Le téléphone affiche un thème, par exemple « Un animal de la ferme ». Celui qui le tient dit à voix haute un mot qui convient, touche « Passé ! » et donne le téléphone à son voisin.',
+    'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
+    `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours : rien à l’écran ne dit quand elle va sauter.`,
+    `Quand la bombe explose, celui qui tient le téléphone perd la manche : tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
+    'Le perdant commence la manche suivante.',
+    `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
+    'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
+  ];
+}
+
+export function libelleNombreDeManches(manches: number): string {
+  return `${manches} ${manches >= 2 ? 'manches' : 'manche'}`;
+}
+
+export function messageJoueursManquants(): string {
+  return `${messageConfiguration('PAS_ASSEZ_DE_JOUEURS')} Ajoute ceux qui manquent.`;
+}
+
+export function messageConfiguration(code: CodeErreur): string {
+  switch (code) {
+    case 'PAS_ASSEZ_DE_JOUEURS':
+      return `Il faut au moins ${JOUEURS_MINIMUM} joueurs pour jouer à ${NOM_DU_JEU}.`;
+    case 'TROP_DE_JOUEURS':
+      return `${NOM_DU_JEU} se joue à ${JOUEURS_MAXIMUM} joueurs au plus.`;
+    case 'PRENOM_VIDE':
+      return 'Un joueur n’a pas de prénom.';
+    case 'PRENOM_EN_DOUBLE':
+      return 'Deux joueurs portent le même prénom.';
+    case 'NOMBRE_DE_MANCHES_INVALIDE':
+      return `Choisis ${enumerer(MANCHES_POSSIBLES)} manches.`;
+    case 'AUCUN_THEME':
+      return 'Il n’y a aucun thème à jouer.';
+  }
+}
+
+export function descriptionVibrations(): string {
+  return 'Le téléphone vibre quand la bombe explose.';
+}
+
+export function titrePassage(prenom: string): string {
+  return `Passe le téléphone à ${prenom}`;
+}
+
+export function consignePassage(prenom: string): string {
+  return `${prenom}, quand tout le monde est prêt, allume la mèche : le thème apparaît et c’est à toi de jouer.`;
+}
+
+export function libelleManche(manche: number, manches: number): string {
+  return `Manche ${manche} sur ${manches}`;
+}
+
+export function tourDe(prenom: string): string {
+  return `À toi, ${prenom} !`;
+}
+
+export function annonceSuivant(prenom: string): string {
+  return `Puis passe le téléphone à ${prenom}.`;
+}
+
+export function titreExplosion(): string {
+  return 'Boum !';
+}
+
+export function texteExplosion(prenom: string): string {
+  return `La bombe a explosé dans les mains ${dePrenom(prenom)}.`;
+}
+
+export function pointsDeLaManche(gagnants: readonly string[], points: number): string {
+  return `${formaterPoints(points)} pour ${listerPrenoms(gagnants)}.`;
+}
+
+export function libelleSuiteExplosion(derniere: boolean): string {
+  return derniere ? 'Voir les résultats' : 'Manche suivante';
+}
+
+export function consigneApresExplosion(prenom: string, derniere: boolean): string {
+  return derniere ? 'C’était la dernière manche.' : `${prenom} commence la manche suivante.`;
+}
+
+/** `gagnants` : ceux qui ont le plus de points. S'ils sont tous là, personne ne gagne. */
+export function titreFin(gagnants: readonly string[], nombreJoueurs: number): string {
+  if (gagnants.length >= nombreJoueurs) {
+    return 'Égalité parfaite';
+  }
+  return `${listerPrenoms(gagnants)} ${gagnants.length >= 2 ? 'gagnent' : 'gagne'} la partie`;
+}
+
+export function libelleExplosions(nombre: number): string {
+  if (nombre === 0) {
+    return 'aucune explosion';
+  }
+  return `${nombre} ${nombre >= 2 ? 'explosions' : 'explosion'}`;
+}

@@ -69,10 +69,20 @@ describe('motifDeVibration', () => {
     }
   });
 
-  it('reste bref : moins d’une demi-seconde en tout', () => {
+  it('donne à l’explosion de la bombe la vibration la plus marquée de toutes', () => {
+    const revelation = motifDeVibration('revelation', true);
+    const explosion = motifDeVibration('explosion', true);
+    assert.ok(revelation !== null && explosion !== null);
+    assert.ok(explosion.length > revelation.length);
+    assert.ok(dureeTotale(explosion) >= 2 * dureeTotale(revelation));
+    assert.ok(Math.max(...explosion) > Math.max(...revelation));
+  });
+
+  it('reste bref : moins d’une demi-seconde en tout, moins de deux secondes pour l’explosion', () => {
     for (const moment of MOMENTS_DE_VIBRATION) {
       const motif = motifDeVibration(moment, true);
-      assert.ok(motif !== null && dureeTotale(motif) < 500, moment);
+      const limite = moment === 'explosion' ? 2_000 : 500;
+      assert.ok(motif !== null && dureeTotale(motif) < limite, moment);
     }
   });
 
