@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { estHistorique } from '../../../core/historique/historique';
+import { estHistorique, type PartieJouee } from '../../../core/historique/historique';
 import { titresDeLaSoiree } from '../../../core/historique/titres';
 import { JEUX } from '../../registre';
 import { figer } from '../domaine/aides-test';
@@ -39,10 +39,33 @@ describe('partiePourHistorique', () => {
     });
   });
 
-  it('donne des parties que l’historique de la soirée accepte, sans fausser ses titres', () => {
+  it('donne des parties que l’historique de la soirée accepte', () => {
     const parties = [partiePourHistorique(auTemps()), partiePourHistorique(nulle())];
     assert.equal(estHistorique(parties), true);
-    assert.deepEqual(titresDeLaSoiree(parties), []);
+  });
+
+  it('ne fausse pas les titres de la soirée, gagnés à L’intrus par les mêmes joueurs', () => {
+    // Trois parties de L'intrus, assez pour décerner les titres, avec Léa et Papi.
+    const intrus: PartieJouee = {
+      jeu: 'intrus',
+      vainqueur: 'civils',
+      joueurs: [
+        { prenom: 'Léa', role: 'civil', tourElimination: null },
+        { prenom: 'Papi', role: 'intrus', tourElimination: 1 },
+        { prenom: 'Tom', role: 'civil', tourElimination: 2 },
+      ],
+    };
+    const soiree = [intrus, intrus, intrus];
+    const titres = titresDeLaSoiree(soiree);
+    assert.notDeepEqual(titres, []);
+
+    const avecLaPendule = [
+      ...soiree,
+      partiePourHistorique(auTemps()),
+      partiePourHistorique(nulle()),
+      partiePourHistorique(auTemps()),
+    ];
+    assert.deepEqual(titresDeLaSoiree(avecLaPendule), titres);
   });
 
   it('ne se lit qu’à la fin de la partie', () => {

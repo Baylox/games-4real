@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Papi', 'Léa', 'Tom'];
@@ -50,6 +50,16 @@ async function reglerLExemple(page: Page, minutesDePapi: 1 | 5): Promise<void> {
       exact: true,
     })
     .check();
+}
+
+/** Fait avancer l'horloge arrêtée jusqu'à ce que l'élément apparaisse : l'application démarre. */
+async function avancerJusquA(page: Page, element: Locator): Promise<void> {
+  await expect
+    .poll(async () => {
+      await avancer(page, UN_RIEN);
+      return element.count();
+    })
+    .toBeGreaterThan(0);
 }
 
 async function lancerLaPartie(page: Page): Promise<void> {
@@ -216,23 +226,26 @@ test('pause, puis reprise après un rechargement : le temps écoulé est décomp
   await avancer(page, 7_500 - UN_RIEN);
   await expect(temps(page, 'blancs')).toHaveText('14:50');
 
-  // La page est rechargée pendant le tour de Léa : son temps a continué de s'écouler.
-  await page.clock.resume();
+  // Il reste 14:49,5 à Léa. La page est rechargée pendant son tour, 60,5 secondes plus tard à
+  // l'heure de l'appareil, horloge toujours arrêtée : il doit lui rester exactement 13:49.
+  const maintenant = await page.evaluate(() => Date.now());
+  await page.clock.setSystemTime(maintenant + 60_500);
   await page.reload();
+  // L'horloge arrêtée, l'application ne démarre qu'à mesure qu'on la fait avancer.
+  await avancerJusquA(page, page.getByTestId('consigne-pendule'));
   await expect(page.getByTestId('consigne-pendule')).toHaveText(
     'La page a été rechargée : le temps écoulé a été décompté et la partie s’est mise en pause.',
   );
-  await expect(temps(page, 'blancs')).toHaveText(/^14:(4\d|50)$/);
+  await expect(temps(page, 'blancs')).toHaveText('13:49');
   await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
 
   // Depuis l'accueil, la partie se reprend, toujours en pause.
   await page.goto('./');
+  await avancerJusquA(page, page.getByRole('link', { name: 'Reprendre la partie' }));
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
-  await arreterLHorloge(page);
-  const avantReprise = await temps(page, 'blancs').textContent();
+  await avancerJusquA(page, page.getByRole('button', { name: 'Reprendre' }));
   await avancer(page, 30_000);
-  await expect(temps(page, 'blancs')).toHaveText(avantReprise ?? '');
+  await expect(temps(page, 'blancs')).toHaveText('13:49');
   await toucher(page, 'Reprendre');
   await toucherLaMoitie(page, 'blancs');
   await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');

@@ -123,6 +123,32 @@ describe('la chute du temps', () => {
   });
 });
 
+describe('la veille du téléphone', () => {
+  // Téléphone en veille : l'horloge monotone s'arrête, l'heure murale continue.
+  const enVeille = (millisecondes: number) => ({
+    murale: DEBUT.murale + 20_000 + millisecondes,
+    monotone: DEBUT.monotone + 20_000,
+  });
+
+  it('décompte le temps passé en veille, à l’heure murale', () => {
+    const session = auTourDePapi();
+
+    assert.deepEqual(restantsA(session, enVeille(4 * MINUTE)), [15 * MINUTE - 20_000, 1 * MINUTE]);
+  });
+
+  it('constate la chute survenue pendant la veille', () => {
+    const session = figer(constaterChute(auTourDePapi(), enVeille(6 * MINUTE)));
+
+    assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
+  });
+
+  it('garde l’horloge monotone quand l’heure murale recule', () => {
+    const recul = { murale: DEBUT.murale, monotone: DEBUT.monotone + 30_000 };
+
+    assert.deepEqual(restantsA(auTourDePapi(), recul), [15 * MINUTE - 20_000, 5 * MINUTE - 10_000]);
+  });
+});
+
 describe('la pause', () => {
   it('arrête les deux temps, puis repart du joueur au trait', () => {
     const enPause = figer(mettreEnPause(auTourDePapi(), apres(30_000)));

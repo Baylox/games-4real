@@ -29,13 +29,21 @@ export function demarrerSession(configuration: Configuration): SessionPendule {
   };
 }
 
-/** Les temps restants à cet instant : seul celui du joueur au trait s'écoule. */
+/**
+ * Les temps restants à cet instant : seul celui du joueur au trait s'écoule. L'horloge monotone
+ * s'arrête quand le téléphone se met en veille : le temps écoulé est donc le plus grand des deux
+ * écarts, monotone et mural, pour que les minutes de veille comptent aussi.
+ */
 export function restantsA(session: SessionPendule, instant: Instant): number[] {
   const { etape, restants } = session;
   if (etape.phase !== 'tour') {
     return [...restants];
   }
-  const ecoule = Math.max(0, instant.monotone - etape.debut.monotone);
+  const ecoule = Math.max(
+    0,
+    instant.monotone - etape.debut.monotone,
+    instant.murale - etape.debut.murale,
+  );
   return avecRestant(restants, etape.joueur, restants[etape.joueur] - ecoule);
 }
 

@@ -41,6 +41,8 @@ interface Montage {
   readonly veille: readonly string[];
   /** Fait passer le temps, horloges et minuteries ensemble. */
   readonly attendre: (millisecondes: number) => Promise<void>;
+  /** Fait passer le temps sans qu'aucune minuterie parte : entre deux rafraîchissements. */
+  readonly avancerLHorloge: (millisecondes: number) => void;
 }
 
 interface Appareil {
@@ -101,6 +103,9 @@ async function monter(
         vi.advanceTimersByTime(pas);
       }
       await fixture.whenStable();
+    },
+    avancerLHorloge: (millisecondes) => {
+      ecoule += millisecondes;
     },
   };
 }
@@ -180,6 +185,14 @@ function sessionEnregistree(stockage: Stockage): SessionPendule {
   return session;
 }
 
+/** Papi a 1 minute ; on commence, Léa joue aussitôt, et le temps de Papi part. */
+async function papiAUneMinute(appareil: Appareil = {}): Promise<Montage> {
+  const montage = await monter(auDebut({ ...EXEMPLE, minutes: [15, 1] }), appareil);
+  await toucherLeBouton(montage, 'Commencer');
+  await toucherLaMoitie(montage, 'blancs');
+  return montage;
+}
+
 describe('PartiePenduleComponent', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
@@ -252,14 +265,6 @@ describe('PartiePenduleComponent', () => {
   });
 
   describe('les 10 dernières secondes', () => {
-    /** Papi a 1 minute ; on commence, Léa joue aussitôt, et le temps de Papi part. */
-    async function papiAUneMinute(appareil: Appareil = {}): Promise<Montage> {
-      const montage = await monter(auDebut({ ...EXEMPLE, minutes: [15, 1] }), appareil);
-      await toucherLeBouton(montage, 'Commencer');
-      await toucherLaMoitie(montage, 'blancs');
-      return montage;
-    }
-
     it('passent aux dixièmes, en rouge, et bipent à chaque seconde', async () => {
       const montage = await papiAUneMinute();
       await montage.attendre(50_000);
@@ -276,6 +281,20 @@ describe('PartiePenduleComponent', () => {
       await montage.attendre(2_000);
       expect(temps(montage, 'noirs')).toBe('7,5');
       expect(montage.sons).toHaveLength(3);
+    });
+
+    it('ne rebipent pas dans la même seconde après « Pause » puis « Reprendre »', async () => {
+      const montage = await papiAUneMinute();
+      await montage.attendre(50_500);
+      expect(montage.sons).toHaveLength(1);
+
+      await toucherLeBouton(montage, 'Pause');
+      await toucherLeBouton(montage, 'Reprendre');
+      await montage.attendre(200);
+      expect(montage.sons).toHaveLength(1);
+
+      await montage.attendre(1_000);
+      expect(montage.sons).toHaveLength(2);
     });
 
     it('restent silencieuses quand les sons sont coupés', async () => {
@@ -386,6 +405,19 @@ describe('PartiePenduleComponent', () => {
       ).toBe(true);
     });
 
+    it('« Fin de partie » au moment de la chute : l’écran de fin, puis la revanche sur la pendule', async () => {
+      const montage = await papiAUneMinute();
+      // Le temps de Papi tombe entre deux rafraîchissements de la pendule.
+      montage.avancerLHorloge(61_000);
+      await toucherLeBouton(montage, 'Fin de partie');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Léa gagne au temps');
+      await toucherLeBouton(montage, 'Revanche');
+
+      expect(aUnBouton(montage.racine, 'Commencer')).toBe(true);
+      expect(absent(montage.racine, 'question-vainqueur')).toBe(true);
+    });
+
     it('« Revanche » : couleurs inversées, mêmes temps, la pendule attend « Commencer »', async () => {
       const montage = await monter(auDebut());
       await toucherLeBouton(montage, 'Fin de partie');
@@ -400,6 +432,30 @@ describe('PartiePenduleComponent', () => {
         minutes: [5, 15],
         ajout: 0,
       });
+    });
+  });
+
+  it('met la partie en pause quand on quitte l’écran en plein tour', async () => {
+    const montage = await monter(auDebut());
+    await toucherLeBouton(montage, 'Commencer');
+    await montage.attendre(3_000);
+
+    montage.fixture.destroy();
+
+    const session = sessionEnregistree(montage.stockage);
+    expect(session.etape).toEqual({ phase: 'pause', joueur: 0, apresRechargement: false });
+    expect(session.restants[0]).toBeLessThanOrEqual(15 * MINUTE - 3_000);
+  });
+
+  it('constate la chute en quittant l’écran si le temps est tombé', async () => {
+    const montage = await papiAUneMinute();
+    montage.avancerLHorloge(61_000);
+
+    montage.fixture.destroy();
+
+    expect(sessionEnregistree(montage.stockage).etape).toEqual({
+      phase: 'fin',
+      issue: { comment: 'temps', gagnant: 0 },
     });
   });
 

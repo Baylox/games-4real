@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -97,14 +106,33 @@ export class PartiePenduleComponent {
     return vue === null ? null : cleDeLEcran(vue, this.declaration());
   });
 
-  /** Le dernier bip joué : le début du tour et la seconde, pour ne biper qu'une fois par seconde. */
+  /**
+   * Le dernier bip joué : le joueur au trait et la seconde, pour ne biper qu'une fois par seconde,
+   * même après « Pause » puis « Reprendre ». Réarmé à chaque changement de tour.
+   */
   private dernierBip: string | null = null;
+  private dernierAuTrait: Joueur | null = null;
 
   constructor() {
     revenirEnHautAChaqueEcran(this.ecran);
     const veille = inject(VeilleService);
     veille.activer();
-    inject(DestroyRef).onDestroy(() => veille.desactiver());
+    inject(DestroyRef).onDestroy(() => {
+      veille.desactiver();
+      // Écran quitté en plein tour (retour, accueil) : la partie se met en pause, et le temps
+      // tombé entre-temps est constaté.
+      this.store.mettreEnPause();
+    });
+
+    // Au retour au premier plan (téléphone sorti de veille), la pendule se relit aussitôt.
+    const document = inject(DOCUMENT);
+    const auRetour = (): void => {
+      if (document.visibilityState === 'visible') {
+        this.rafraichir();
+      }
+    };
+    document.addEventListener('visibilitychange', auRetour);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', auRetour));
 
     // Tant qu'un temps s'écoule, la pendule se met à jour au dixième ; la minuterie s'arrête dès
     // que les deux temps sont arrêtés.
@@ -135,7 +163,8 @@ export class PartiePenduleComponent {
   /** Les temps s'arrêtent pendant qu'on dit comment la partie s'est finie. */
   protected finDePartie(): void {
     this.mettreEnPause();
-    this.declaration.set(true);
+    // Si le temps vient de tomber, la partie est finie : l'écran de fin, sans rien à déclarer.
+    this.declaration.set(this.store.session()?.etape.phase !== 'fin');
   }
 
   protected declarerMat(gagnant: Joueur): void {
@@ -149,6 +178,8 @@ export class PartiePenduleComponent {
   }
 
   protected revanche(): void {
+    this.declaration.set(false);
+    this.dernierBip = null;
     this.store.revanche();
     this.rafraichir();
   }
@@ -169,9 +200,13 @@ export class PartiePenduleComponent {
     if (session?.etape.phase !== 'tour') {
       return;
     }
-    const { joueur, debut } = session.etape;
+    const { joueur } = session.etape;
+    if (joueur !== this.dernierAuTrait) {
+      this.dernierAuTrait = joueur;
+      this.dernierBip = null;
+    }
     const seconde = secondeDuBip(restantsA(session, instant)[joueur]);
-    const bip = seconde === null ? null : `${debut.monotone}:${seconde}`;
+    const bip = seconde === null ? null : `${joueur}:${seconde}`;
     if (bip !== null && bip !== this.dernierBip) {
       this.dernierBip = bip;
       const son = sonDuMoment('bip', this.preferences.sons());
