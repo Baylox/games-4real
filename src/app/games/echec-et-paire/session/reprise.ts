@@ -1,18 +1,5 @@
 /**
- * Vrai si la valeur enregistrée est une partie arrêtée en chemin. Une partie terminée reste
- * enregistrée, mais l'accueil ne la propose plus à la reprise.
- *
- * Lecture volontairement légère, sans la validation complète de la session : l'accueil s'en sert
- * avant le chargement du jeu, et l'écran du jeu refait le contrôle complet.
+ * Vrai si la valeur enregistrée est une partie arrêtée en chemin : la même lecture légère qu'à
+ * La pendule d’échecs, une partie terminée n'est pas proposée à la reprise.
  */
-export function partieAReprendre(valeur: unknown): boolean {
-  if (typeof valeur !== 'object' || valeur === null) {
-    return false;
-  }
-  const etape: unknown = (valeur as { etape?: unknown }).etape;
-  if (typeof etape !== 'object' || etape === null) {
-    return false;
-  }
-  const phase: unknown = (etape as { phase?: unknown }).phase;
-  return typeof phase === 'string' && phase !== 'fin';
-}
+export { partieAReprendre } from '../../la-pendule/session/reprise';
