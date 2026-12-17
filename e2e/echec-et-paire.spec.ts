@@ -197,6 +197,8 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   // Léa prend une pièce qui n'est pas de la paire de Papi : « Raté ».
   await prendre(page, 'blancs', PIECE[autreQue(paireDePapi)]);
   await annonce(page, 'Raté');
+  // Une seule prise déclarée par tour : on ne sonde pas la paire adverse.
+  await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
   // Elle touche sa moitié (deux fois, par maladresse) : c'est à Papi.
   await moitie(page, 'blancs').dblclick();
   await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');
@@ -210,6 +212,8 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   );
   await expect(cote(page, 'noirs').getByRole('button', { name: /^J’accuse/ })).toBeDisabled();
   await moitie(page, 'noirs').click();
+  // La paire de Léa est touchée : pour accuser, il faut une paire intacte.
+  await expect(cote(page, 'blancs').getByRole('button', { name: 'J’accuse (1)' })).toBeDisabled();
 
   // Léa prend les deux pièces de la paire de Papi : « Échec et paire ! Léa gagne ».
   await prendre(page, 'blancs', PIECE[paireDePapi]);
@@ -240,34 +244,34 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   await expect(titre(page)).toHaveText('Passe le téléphone à Papi');
 });
 
-test('accusation juste, puis fausse : les paires deviennent fragiles', async ({ page }) => {
+test('accusation fausse, puis juste : les paires deviennent fragiles', async ({ page }) => {
   await inscrireLesJoueurs(page, FAMILLE);
   await ouvrirLeJeu(page);
   await reglerLExemple(page);
-  await page.getByTestId('choix-deux-accusations').selectOption({ label: 'Papi' });
+  await expect(page.getByTestId('choix-deux-accusations')).toHaveCount(0);
   await lancerLaPartie(page);
   const [paireDeLea, paireDePapi] = await decouvrirLesPaires(page, 'Léa', 'Papi');
   await toucher(page, 'Commencer');
 
-  // Léa accuse juste : la paire de Papi devient fragile, sans être nommée.
-  await accuser(page, 'blancs', paireDePapi);
-  await annonce(page, 'Bien vu ! La paire de Papi est fragile');
-  await expect(page.getByTestId('etat-paire-noirs')).toHaveText('Paire fragile');
+  // Léa accuse faux : c'est sa paire qui devient fragile, sans être nommée.
+  await accuser(page, 'blancs', autreQue(paireDePapi));
+  await annonce(page, 'Raté ! Ta paire devient fragile');
+  await expect(page.getByTestId('etat-paire-blancs')).toHaveText('Paire fragile');
+  await expect(page.getByTestId('etat-paire-noirs')).toHaveText('Paire secrète');
   await expect(cote(page, 'blancs').getByRole('button', { name: 'J’accuse (0)' })).toBeDisabled();
   await moitie(page, 'blancs').click();
 
-  // Papi, qui a deux accusations, accuse faux : c'est sa paire qui devient fragile.
-  await expect(cote(page, 'noirs').getByRole('button', { name: 'J’accuse (2)' })).toBeEnabled();
-  await accuser(page, 'noirs', autreQue(paireDeLea));
-  await annonce(page, 'Raté ! Ta paire devient fragile');
-  await expect(page.getByTestId('etat-paire-noirs')).toHaveText('Paire fragile');
-  await expect(page.getByTestId('etat-paire-blancs')).toHaveText('Paire secrète');
-  await expect(cote(page, 'noirs').getByRole('button', { name: 'J’accuse (1)' })).toBeEnabled();
+  // Papi, dont la paire est intacte, accuse juste : la paire de Léa est fragile, toujours secrète.
+  await accuser(page, 'noirs', paireDeLea);
+  await annonce(page, 'Bien vu ! La paire de Léa est fragile');
+  await expect(page.getByTestId('etat-paire-blancs')).toHaveText('Paire fragile');
+  await expect(cote(page, 'noirs').getByRole('button', { name: 'J’accuse (0)' })).toBeDisabled();
   await moitie(page, 'noirs').click();
+  await moitie(page, 'blancs').click();
 
-  // Une seule prise suffit à Léa.
-  await prendre(page, 'blancs', PIECE[paireDePapi]);
-  await expect(page.getByTestId('titre-fin')).toHaveText('Échec et paire ! Léa gagne');
+  // Une seule prise suffit à Papi.
+  await prendre(page, 'noirs', PIECE[paireDeLea]);
+  await expect(page.getByTestId('titre-fin')).toHaveText('Échec et paire ! Papi gagne');
 });
 
 test('avec la pendule, reprise après un rechargement : paires, prises et temps gardés, en pause', async ({
@@ -302,9 +306,15 @@ test('avec la pendule, reprise après un rechargement : paires, prises et temps 
     `Touché : ${paireDePapi.toLowerCase()}`,
   );
 
-  // Reprise : Léa prend la deuxième pièce et gagne.
+  // Reprise : Léa a déjà déclaré sa prise de ce tour, elle la garde après le rechargement.
   await toucher(page, 'Reprendre');
   await page.clock.runFor(UN_RIEN);
+  await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
+  for (const camp of ['blancs', 'noirs'] as const) {
+    await moitie(page, camp).click();
+    await page.clock.runFor(UN_RIEN);
+  }
+  // Au tour suivant, Léa prend la deuxième pièce et gagne.
   await prendre(page, 'blancs', PIECE[paireDePapi], true);
   await expect(page.getByTestId('titre-fin')).toHaveText('Échec et paire ! Léa gagne');
 });
@@ -388,6 +398,8 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await toucher(page, 'Commencer');
     await prendre(page, 'blancs', PIECE[autreQue(paireDesNoirs)]);
     await verifier(page, 'annonce', info);
+    await moitie(page, 'blancs').click();
+    await moitie(page, 'noirs').click();
     // Ouvrir un choix ou passer le tour ne déplace rien sous le doigt.
     const centre = () => page.getByRole('button', { name: 'Fin de partie' }).boundingBox();
     const centreAvant = await centre();
