@@ -35,6 +35,13 @@ perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 
 après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
 partie » ; la victoire rapporte 3 points, une nulle rien.
 
+Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé
+à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
+les deux pièces de la paire adverse, ou qui fait mat, gagne. On déclare ses prises avec « J’ai
+pris… » avant de finir son tour ; « J’accuse », une fois par partie, rend fragile la paire adverse si
+l’on a deviné juste, la sienne sinon. Avec la pendule ou sans limite de temps ; la victoire rapporte
+3 points, une nulle rien.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -134,9 +141,16 @@ src/app/
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionChronoStore
     la-pendule/
-      domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points : TypeScript pur
+      domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points, et
+                        l'horloge à deux temps (horloge.ts) : TypeScript pur, partagé avec Échec et paire
       session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionPenduleStore
+      ui/               écrans Angular et SessionPenduleStore ; la pendule à deux moitiés
+                        (pendule/), le choix de « Fin de partie » (declaration/) et les bips
+                        (bips.ts) servent aussi à Échec et paire
+    echec-et-paire/
+      domaine/          tirage des paires, prises déclarées, accusations (duel.ts), configuration : TypeScript pur
+      session/          déroulé d'une partie (machine à états), avec ou sans la pendule, TypeScript pur
+      ui/               écrans Angular et SessionPaireStore
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -211,6 +225,20 @@ moitié de celui dont ce n'est pas le tour ne fait rien : il n'y a pas d'anti-re
 toucher ne rend pas le tour. L'écran reste allumé par `VeilleService` (Screen Wake Lock), redemandé
 au retour sur la page, sans rien afficher de plus sur un appareil qui ne le connaît pas.
 
+La session d’Échec et paire reprend celle de La pendule d’échecs et ses horloges
+(`la-pendule/domaine/horloge.ts`, sans copie) : `decouverte` (« Passe le téléphone à … », puis la
+paire à l'appui maintenu, les blancs d'abord), `pret`, `tour`, `pause` et `fin` (paire prise, temps
+tombé, mat ou abandon, nulle). Elle garde les paires tirées avec `ALEA`, les prises déclarées par type
+(deux au plus), les accusations restantes, les paires fragiles et la dernière annonce, effacée quand le
+trait revient à son auteur. Sans la pendule, aucun temps ne compte et un rechargement ne change rien ;
+avec, mêmes règles que La pendule d’échecs. La vue donnée aux écrans (`ui/vue-partie.ts`) ne nomme
+une paire qu'à celui qui la découvre, une fois touchée (connue de tous), et à la fin. L'écran de
+partie est la pendule partagée (`la-pendule/ui/pendule/`), à laquelle le jeu ajoute, sous chaque
+moitié et tourné avec elle, l'état de la paire, l'annonce et, au joueur au trait seulement, « J’ai
+pris… » et « J’accuse ». Ces actions ont la même hauteur sur les deux moitiés et dans chaque état :
+passer le tour ou ouvrir un choix ne déplace rien sous le doigt, et la rangée sous le pouce ne
+déclare jamais rien.
+
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
 n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
@@ -277,7 +305,11 @@ et sans navigateur :
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
   un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
   moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
-  débordement. Dans L'intrus et
+  débordement. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
+  la paire (les paires lues à l'appui maintenu, « Raté », « Touché », la revanche et « Rejouer »), une
+  accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,
+  prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
+  qui ne bouge pas quand un choix s'ouvre ou que le tour passe. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
@@ -313,7 +345,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 
 À chaque lancement de partie, le téléphone retient la configuration choisie, sans les joueurs, sous
 une clé par jeu (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`,
-`la-guirlande:reglages`), ainsi que le dernier jeu lancé (`dernier-jeu`). L'écran de configuration
+`la-guirlande:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`…), ainsi que le dernier jeu lancé (`dernier-jeu`). L'écran de configuration
 reprend ces réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
