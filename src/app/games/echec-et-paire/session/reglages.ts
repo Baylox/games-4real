@@ -6,18 +6,16 @@ import {
   estMinutes,
   MINUTES_PAR_DEFAUT,
 } from '../../la-pendule/domaine/configuration';
-import {
-  ACCUSATIONS_PAR_DEFAUT,
-  estRepartitionDAccusations,
-  validerConfiguration,
-} from '../domaine/configuration';
+import { validerConfiguration } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
 import type { Configuration } from '../domaine/types';
 import { CLE_REGLAGES_PAIRE } from './cles';
 
 /**
  * Ce que l'appareil retient d'une partie lancée : les deux joueurs (les blancs, puis les noirs ;
- * aucun sur un appareil neuf), le choix du temps, le temps de chacun, l'ajout et les accusations.
+ * aucun sur un appareil neuf), le choix du temps, le temps de chacun et l'ajout. Les réglages
+ * d'avant gardaient aussi deux accusations pour un joueur : cette option n'existe plus, elle est
+ * ignorée à la lecture.
  */
 export type ReglagesPaire = Configuration;
 
@@ -37,7 +35,7 @@ const TEMPS_PAR_DEFAUT = [MINUTES_PAR_DEFAUT, MINUTES_PAR_DEFAUT] as const;
 /** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
 export function lireReglages(stockage: Stockage): ReglagesPaire {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_PAIRE, {}, estObjet);
-  const { prenoms, avecPendule, minutes, ajout, accusations } = brut;
+  const { prenoms, avecPendule, minutes, ajout } = brut;
   return {
     prenoms: estDuo(prenoms) ? [...prenoms] : [],
     avecPendule: typeof avecPendule === 'boolean' ? avecPendule : AVEC_PENDULE_PAR_DEFAUT,
@@ -46,9 +44,6 @@ export function lireReglages(stockage: Stockage): ReglagesPaire {
         ? [...minutes]
         : [...TEMPS_PAR_DEFAUT],
     ajout: estAjout(ajout) ? ajout : AJOUT_PAR_DEFAUT,
-    accusations: estRepartitionDAccusations(accusations)
-      ? [...accusations]
-      : [...ACCUSATIONS_PAR_DEFAUT],
   };
 }
 
@@ -58,16 +53,14 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     avecPendule: configuration.avecPendule,
     minutes: [...configuration.minutes],
     ajout: configuration.ajout,
-    accusations: [...configuration.accusations],
   };
   stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 }
 
 /**
  * La configuration d'une nouvelle partie parmi les joueurs présents : les deux joueurs retenus, à
- * leurs couleurs, avec leurs temps et leurs accusations, s'ils sont tous deux présents ; sinon les
- * deux premiers présents, à 5 minutes et une accusation chacun. Le choix du temps et l'ajout
- * retenus valent dans les deux cas. `null` quand les joueurs présents ne permettent pas le jeu.
+ * leurs couleurs et avec leurs temps, s'ils sont tous deux présents ; sinon les deux premiers
+ * présents, à 5 minutes chacun. Le choix du temps et l'ajout retenus valent dans les deux cas. `null` quand les joueurs présents ne permettent pas le jeu.
  */
 export function configurationRetenue(
   stockage: Stockage,
@@ -84,7 +77,6 @@ export function configurationRetenue(
           ...reglages,
           prenoms: presents.slice(0, 2),
           minutes: [...TEMPS_PAR_DEFAUT],
-          accusations: [...ACCUSATIONS_PAR_DEFAUT],
         };
   try {
     validerConfiguration(configuration);

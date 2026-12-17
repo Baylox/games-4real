@@ -1,4 +1,4 @@
-import { PIECES, PRISES_PAR_TYPE_AU_PLUS } from '../domaine/duel';
+import { ACCUSATIONS_PAR_JOUEUR, PIECES, PRISES_PAR_TYPE_AU_PLUS } from '../domaine/duel';
 import { validerConfiguration } from '../domaine/configuration';
 import type { Configuration } from '../domaine/types';
 import { VERSION_SESSION, type SessionPaire } from './types';
@@ -16,7 +16,7 @@ export function estSessionPaire(valeur: unknown): valeur is SessionPaire {
   if (
     version !== VERSION_SESSION ||
     !estConfiguration(configuration) ||
-    !estDuel(duel, configuration) ||
+    !estDuel(duel) ||
     !estDuo(restants, estDuree) ||
     !(annonce === null || estAnnonce(annonce)) ||
     !estObjet(etape)
@@ -29,9 +29,17 @@ export function estSessionPaire(valeur: unknown): valeur is SessionPaire {
     case 'pret':
       return true;
     case 'tour':
-      return estJoueur(etape['joueur']) && estInstant(etape['debut']);
+      return (
+        estJoueur(etape['joueur']) &&
+        estInstant(etape['debut']) &&
+        estBooleen(etape['priseDeclaree'])
+      );
     case 'pause':
-      return estJoueur(etape['joueur']) && typeof etape['apresRechargement'] === 'boolean';
+      return (
+        estJoueur(etape['joueur']) &&
+        estBooleen(etape['apresRechargement']) &&
+        estBooleen(etape['priseDeclaree'])
+      );
     case 'fin':
       return estIssue(etape['issue']);
     default:
@@ -39,7 +47,7 @@ export function estSessionPaire(valeur: unknown): valeur is SessionPaire {
   }
 }
 
-function estDuel(valeur: unknown, configuration: Configuration): boolean {
+function estDuel(valeur: unknown): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
@@ -52,7 +60,7 @@ function estDuel(valeur: unknown, configuration: Configuration): boolean {
       (reste) =>
         Number.isInteger(reste) &&
         (reste as number) >= 0 &&
-        (reste as number) <= Math.max(...configuration.accusations),
+        (reste as number) <= ACCUSATIONS_PAR_JOUEUR,
     ) &&
     estDuo(fragiles, estBooleen) &&
     estDuo(devinees, estBooleen)

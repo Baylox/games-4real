@@ -150,7 +150,7 @@ describe('ConfigurationPaireComponent', () => {
   });
 
   describe('réglages', () => {
-    it('propose les deux premiers présents, sans limite de temps, une accusation chacun', async () => {
+    it('propose les deux premiers présents, sans limite de temps, sans option d’accusation', async () => {
       const { racine } = await monter(['Papi', 'Léa', 'Tom'], { enPause: ['Papi'] });
 
       expect(element<HTMLSelectElement>(racine, 'choix-blancs').value).toBe('Léa');
@@ -159,12 +159,7 @@ describe('ConfigurationPaireComponent', () => {
       expect(champ(racine, 'Avec la pendule')?.checked).toBe(false);
       expect(champ(racine, '5 minutes pour les blancs')).toBeUndefined();
       expect(champ(racine, 'Aucun')).toBeUndefined();
-      expect(element<HTMLSelectElement>(racine, 'choix-deux-accusations').value).toBe('personne');
-      expect(
-        Array.from(element<HTMLSelectElement>(racine, 'choix-deux-accusations').options).map(
-          (option) => propre(option.textContent),
-        ),
-      ).toEqual(['Personne', 'Léa', 'Tom']);
+      expect(absent(racine, 'choix-deux-accusations')).toBe(true);
     });
 
     it('« Avec la pendule » : le temps de chacun et l’ajout, comme à La pendule d’échecs', async () => {
@@ -179,22 +174,16 @@ describe('ConfigurationPaireComponent', () => {
         avecPendule: true,
         minutes: [15, 5],
         ajout: 2,
-        accusations: [1, 1],
       });
     });
 
-    it('donne deux accusations au joueur choisi, et les lui garde quand on inverse les couleurs', async () => {
+    it('inverse les couleurs', async () => {
       const montage = await monter();
-      await choisir(montage, 'choix-deux-accusations', 'noirs');
       bouton(montage.racine, 'Inverser les couleurs')?.click();
       await montage.fixture.whenStable();
 
       expect(element<HTMLSelectElement>(montage.racine, 'choix-blancs').value).toBe('Léa');
-      expect(element<HTMLSelectElement>(montage.racine, 'choix-deux-accusations').value).toBe(
-        'blancs',
-      );
-      await lancer(montage);
-      expect(sessionEnregistree(montage.stockage)?.configuration.accusations).toEqual([2, 1]);
+      expect(element<HTMLSelectElement>(montage.racine, 'choix-noirs').value).toBe('Papi');
     });
 
     it('refuse le même joueur des deux côtés', async () => {
@@ -225,7 +214,6 @@ describe('ConfigurationPaireComponent', () => {
         avecPendule: false,
         minutes: [5, 5],
         ajout: 0,
-        accusations: [1, 1],
       });
       expect(lireDernierJeu(montage.stockage)).toBe('echec-et-paire');
     });
@@ -237,6 +225,7 @@ describe('ConfigurationPaireComponent', () => {
           avecPendule: true,
           minutes: [15, 5],
           ajout: 5,
+          // Les réglages d'avant donnaient deux accusations à un joueur : ignoré.
           accusations: [2, 1],
         },
       });
@@ -245,7 +234,7 @@ describe('ConfigurationPaireComponent', () => {
       expect(champ(racine, 'Avec la pendule')?.checked).toBe(true);
       expect(champ(racine, '15 minutes pour les blancs')?.checked).toBe(true);
       expect(champ(racine, '5 s')?.checked).toBe(true);
-      expect(element<HTMLSelectElement>(racine, 'choix-deux-accusations').value).toBe('blancs');
+      expect(absent(racine, 'choix-deux-accusations')).toBe(true);
     });
 
     it('demande d’ajouter des joueurs quand il n’y en a qu’un de présent', async () => {

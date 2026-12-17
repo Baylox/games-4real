@@ -278,15 +278,9 @@ describe('registre des jeux', () => {
       assert.equal(paire?.cleSession, CLE_SESSION_PAIRE);
     });
 
-    it('relance une partie avec les joueurs, le temps et les accusations retenus', () => {
+    it('relance une partie avec les joueurs et le temps retenus', () => {
       const stockage = creerStockageEnMemoire();
-      const reglages = {
-        prenoms: ['Léa', 'Papi'],
-        avecPendule: true,
-        minutes: [15, 5],
-        ajout: 2,
-        accusations: [2, 1],
-      };
+      const reglages = { prenoms: ['Léa', 'Papi'], avecPendule: true, minutes: [15, 5], ajout: 2 };
       stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 
       assert.deepEqual(paire?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), reglages);

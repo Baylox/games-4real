@@ -29,7 +29,7 @@ describe('estSessionPaire', () => {
       commencee(),
       auTourDePapi(AVEC_PENDULE),
       figer(declarerPrise(commencee(), LEA, 'cavalier', apres(1_000))),
-      figer(accuser(commencee({ accusations: [2, 1] }), LEA, 'fou', apres(1_000))),
+      figer(accuser(commencee(), LEA, 'fou', apres(1_000))),
       figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))),
       figer(interrompre(auTourDePapi(AVEC_PENDULE), DEBUT.murale + 40_000)),
       figer(constaterChute(auTourDePapi(AVEC_PENDULE), apres(6 * MINUTE))),
@@ -56,7 +56,7 @@ describe('estSessionPaire', () => {
   it('refuse une autre version ou une configuration invalide', () => {
     assert.equal(estSessionPaire({ ...copie(demarrer()), version: 2 }), false);
     const session = copie(demarrer());
-    session['configuration'] = { ...(session['configuration'] as object), accusations: [2, 2] };
+    session['configuration'] = { ...(session['configuration'] as object), avecPendule: 'oui' };
     assert.equal(estSessionPaire(session), false);
   });
 
@@ -78,6 +78,7 @@ describe('estSessionPaire', () => {
       },
       { accusations: [1, -1] },
       { accusations: [3, 1] },
+      { accusations: [2, 1] },
       { fragiles: [false, 'oui'] },
       { devinees: [false] },
     ]) {
@@ -95,6 +96,8 @@ describe('estSessionPaire', () => {
       { etape: { phase: 'decouverte', joueur: 0 } },
       { etape: { phase: 'tour', joueur: 0, debut: { murale: 'hier', monotone: 1 } } },
       { etape: { phase: 'pause', joueur: 1 } },
+      { etape: { phase: 'tour', joueur: 0, debut: DEBUT } },
+      { etape: { phase: 'pause', joueur: 1, apresRechargement: false } },
       { etape: { phase: 'fin', issue: { comment: 'paire' } } },
       { etape: { phase: 'fin', issue: { comment: 'pat', gagnant: 0 } } },
       { etape: { phase: 'revanche' } },

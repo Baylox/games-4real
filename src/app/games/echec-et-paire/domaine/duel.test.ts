@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { erreurDeCode, figer, pourChaqueGraine } from './aides-test';
 import {
   accuser,
+  ACCUSATIONS_PAR_JOUEUR,
   nouveauDuel,
   paireAdverseConnue,
   paireTouchee,
@@ -20,8 +21,7 @@ const LEA = 0;
 const PAPI = 1;
 
 /** L'exemple des règles : Léa (les blancs) a les tours, Papi (les noirs) les fous. */
-const exemple = (accusations: readonly (1 | 2)[] = [1, 1]): Duel =>
-  figer(nouveauDuel(['tour', 'fou'], accusations));
+const exemple = (): Duel => figer(nouveauDuel(['tour', 'fou']));
 
 describe('le tirage des paires', () => {
   it('se fait parmi les tours, les fous et les cavaliers', () => {
@@ -51,14 +51,15 @@ describe('le tirage des paires', () => {
     assert.ok(memes > 50 && memes < 150, String(memes));
   });
 
-  it('commence sans prise, sans paire fragile, avec les accusations de chacun', () => {
-    assert.deepEqual(exemple([1, 2]), {
+  it('commence sans prise, sans paire fragile, avec une accusation chacun', () => {
+    assert.equal(ACCUSATIONS_PAR_JOUEUR, 1);
+    assert.deepEqual(exemple(), {
       paires: ['tour', 'fou'],
       prises: [
         { tour: 0, fou: 0, cavalier: 0 },
         { tour: 0, fou: 0, cavalier: 0 },
       ],
-      accusations: [1, 2],
+      accusations: [1, 1],
       fragiles: [false, false],
       devinees: [false, false],
     });
@@ -132,27 +133,30 @@ describe('les accusations', () => {
     assert.equal(prendre(figer(duel), PAPI, 'tour').effet, 'paire-prise');
   });
 
-  it('se comptent : une chacun, deux pour le joueur choisi', () => {
-    let duel = exemple([2, 1]);
-    assert.equal(peutAccuser(duel, LEA), true);
-    duel = figer(accuser(duel, LEA, 'cavalier').duel);
-    assert.equal(duel.accusations[LEA], 1);
-    assert.equal(peutAccuser(duel, LEA), true);
-    duel = figer(accuser(duel, LEA, 'tour').duel);
+  it('se comptent : une seule chacun', () => {
+    const duel = figer(accuser(exemple(), LEA, 'cavalier').duel);
 
     assert.equal(duel.accusations[LEA], 0);
     assert.equal(peutAccuser(duel, LEA), false);
-    assert.throws(() => accuser(duel, LEA, 'fou'), erreurDeCode('PLUS_D_ACCUSATION'));
+    assert.throws(() => accuser(duel, LEA, 'tour'), erreurDeCode('PLUS_D_ACCUSATION'));
+    // Papi a toujours la sienne, et sa paire est intacte.
     assert.equal(peutAccuser(duel, PAPI), true);
   });
 
-  it('ne se font plus quand la paire adverse est déjà connue : après « Touché » ou « Bien vu »', () => {
-    const touche = figer(prendre(exemple([2, 2]), LEA, 'fou').duel);
-    assert.equal(peutAccuser(touche, LEA), false);
-    assert.throws(() => accuser(touche, LEA, 'fou'), erreurDeCode('PAIRE_DEJA_CONNUE'));
+  it('ne se font plus quand la paire adverse est déjà connue, après « Touché »', () => {
+    const touche = figer(prendre(exemple(), LEA, 'fou').duel);
 
-    const devinee = figer(accuser(exemple([2, 2]), LEA, 'fou').duel);
-    assert.equal(peutAccuser(devinee, LEA), false);
-    assert.equal(peutAccuser(devinee, PAPI), true);
+    assert.equal(peutAccuser(touche, LEA), false);
+    assert.throws(() => accuser(touche, LEA, 'tour'), erreurDeCode('PAIRE_DEJA_CONNUE'));
+  });
+
+  it('demandent une paire intacte : il faut avoir quelque chose à perdre', () => {
+    const touchee = figer(prendre(exemple(), PAPI, 'tour').duel);
+    assert.equal(peutAccuser(touchee, LEA), false);
+    assert.throws(() => accuser(touchee, LEA, 'cavalier'), erreurDeCode('PAIRE_PAS_INTACTE'));
+
+    const fragile = figer({ ...exemple(), fragiles: [true, false] });
+    assert.equal(peutAccuser(fragile, LEA), false);
+    assert.throws(() => accuser(fragile, LEA, 'cavalier'), erreurDeCode('PAIRE_PAS_INTACTE'));
   });
 });

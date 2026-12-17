@@ -13,7 +13,7 @@ import {
 import { libelleAjout } from '../../../la-pendule/ui/libelles';
 import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
-import type { Ajout, Configuration, Minutes, NombreAccusations } from '../../domaine/types';
+import type { Ajout, Configuration, Minutes } from '../../domaine/types';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
 import {
   descriptionSons,
@@ -26,19 +26,6 @@ import {
   type CodeErreurConfiguration,
 } from '../libelles';
 import { SessionPaireStore } from '../session-paire.store';
-
-/** Qui a deux accusations : personne, le joueur des blancs ou celui des noirs. */
-type DeuxAccusations = 'personne' | 'blancs' | 'noirs';
-
-function deuxAccusationsDe(accusations: readonly NombreAccusations[]): DeuxAccusations {
-  if (accusations[0] === 2) {
-    return 'blancs';
-  }
-  return accusations[1] === 2 ? 'noirs' : 'personne';
-}
-
-const estDeuxAccusations = (valeur: string): valeur is DeuxAccusations =>
-  valeur === 'personne' || valeur === 'blancs' || valeur === 'noirs';
 
 @Component({
   selector: 'app-configuration-paire',
@@ -72,9 +59,6 @@ export class ConfigurationPaireComponent {
   protected readonly minutesBlancs = signal<Minutes>(this.retenue.minutes[0] ?? MINUTES_PAR_DEFAUT);
   protected readonly minutesNoirs = signal<Minutes>(this.retenue.minutes[1] ?? MINUTES_PAR_DEFAUT);
   protected readonly ajout = signal<Ajout>(this.retenue.ajout);
-  protected readonly deuxAccusations = signal<DeuxAccusations>(
-    deuxAccusationsDe(this.retenue.accusations),
-  );
 
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
@@ -91,10 +75,6 @@ export class ConfigurationPaireComponent {
     avecPendule: this.avecPendule(),
     minutes: [this.minutesBlancs(), this.minutesNoirs()],
     ajout: this.ajout(),
-    accusations: [
-      this.deuxAccusations() === 'blancs' ? 2 : 1,
-      this.deuxAccusations() === 'noirs' ? 2 : 1,
-    ],
   }));
   private readonly erreur = computed<CodeErreurConfiguration | null>(() => {
     try {
@@ -120,14 +100,7 @@ export class ConfigurationPaireComponent {
     return (evenement.target as HTMLSelectElement).value;
   }
 
-  protected choisirDeuxAccusations(evenement: Event): void {
-    const valeur = this.valeurChoisie(evenement);
-    if (estDeuxAccusations(valeur)) {
-      this.deuxAccusations.set(valeur);
-    }
-  }
-
-  /** Les couleurs changent de main : chacun garde son temps et ses accusations. */
+  /** Les couleurs changent de main : chacun garde son temps. */
   protected inverserLesCouleurs(): void {
     const [blancs, noirs] = [this.blancs(), this.noirs()];
     const [minutesBlancs, minutesNoirs] = [this.minutesBlancs(), this.minutesNoirs()];
@@ -135,9 +108,6 @@ export class ConfigurationPaireComponent {
     this.noirs.set(blancs);
     this.minutesBlancs.set(minutesNoirs);
     this.minutesNoirs.set(minutesBlancs);
-    this.deuxAccusations.update((qui) =>
-      qui === 'blancs' ? 'noirs' : qui === 'noirs' ? 'blancs' : qui,
-    );
   }
 
   protected lancer(): void {

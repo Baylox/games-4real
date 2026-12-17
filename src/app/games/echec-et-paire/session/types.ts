@@ -28,10 +28,23 @@ export type Etape =
   | { readonly phase: 'decouverte'; readonly joueur: Joueur; readonly enMain: boolean }
   /** La pendule attend « Commencer ». */
   | { readonly phase: 'pret' }
-  /** `joueur` a le trait depuis `debut` ; avec la pendule, son temps s'écoule. */
-  | { readonly phase: 'tour'; readonly joueur: Joueur; readonly debut: Instant }
-  /** Les deux temps sont arrêtés ; `joueur` a le trait. */
-  | { readonly phase: 'pause'; readonly joueur: Joueur; readonly apresRechargement: boolean }
+  /**
+   * `joueur` a le trait depuis `debut` ; avec la pendule, son temps s'écoule. `priseDeclaree` : il
+   * a déjà déclaré sa prise de ce tour, une seule par tour.
+   */
+  | {
+      readonly phase: 'tour';
+      readonly joueur: Joueur;
+      readonly debut: Instant;
+      readonly priseDeclaree: boolean;
+    }
+  /** Les deux temps sont arrêtés ; `joueur` a le trait, et garde sa prise déclarée. */
+  | {
+      readonly phase: 'pause';
+      readonly joueur: Joueur;
+      readonly apresRechargement: boolean;
+      readonly priseDeclaree: boolean;
+    }
   | { readonly phase: 'fin'; readonly issue: Issue };
 
 export type Phase = Etape['phase'];

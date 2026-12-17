@@ -9,7 +9,6 @@ const NEUF = {
   avecPendule: false,
   minutes: [5, 5],
   ajout: 0,
-  accusations: [1, 1],
 };
 
 const RETENUS = {
@@ -17,7 +16,6 @@ const RETENUS = {
   avecPendule: true,
   minutes: [15, 5],
   ajout: 2,
-  accusations: [1, 2],
 } as const;
 
 describe('réglages d’Échec et paire retenus sur l’appareil', () => {
@@ -25,7 +23,7 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), NEUF);
   });
 
-  it('retient les joueurs, leurs couleurs, le temps et les accusations de la partie lancée', () => {
+  it('retient les joueurs, leurs couleurs et le temps de la partie lancée', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, RETENUS);
 
@@ -43,8 +41,8 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
     for (const valeur of [
       null,
       'Léa',
-      { prenoms: ['Léa'], avecPendule: 'oui', minutes: [4, 5], ajout: 3, accusations: [2, 2] },
-      { prenoms: ['Léa', 42], minutes: [5, 5, 5], accusations: 1 },
+      { prenoms: ['Léa'], avecPendule: 'oui', minutes: [4, 5], ajout: 3 },
+      { prenoms: ['Léa', 42], minutes: [5, 5, 5] },
     ]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_PAIRE, valeur);
@@ -53,8 +51,16 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
     }
   });
 
+  it('lit sans planter les réglages d’avant, qui donnaient deux accusations à un joueur', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_PAIRE, { ...RETENUS, accusations: [2, 1] });
+
+    assert.deepEqual(lireReglages(stockage), RETENUS);
+    assert.deepEqual(configurationRetenue(stockage, ['Léa', 'Papi']), RETENUS);
+  });
+
   describe('configuration d’une nouvelle partie', () => {
-    it('reprend les deux joueurs retenus, leurs couleurs, leurs temps et leurs accusations', () => {
+    it('reprend les deux joueurs retenus, leurs couleurs et leurs temps', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerReglages(stockage, RETENUS);
 
@@ -64,7 +70,7 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
       });
     });
 
-    it('prend les deux premiers présents, temps et accusations par défaut, si un joueur manque', () => {
+    it('prend les deux premiers présents, à 5 minutes chacun, si un joueur manque', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerReglages(stockage, RETENUS);
 
@@ -73,7 +79,6 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
         avecPendule: true,
         minutes: [5, 5],
         ajout: 2,
-        accusations: [1, 1],
       });
     });
 

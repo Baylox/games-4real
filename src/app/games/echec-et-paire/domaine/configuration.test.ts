@@ -2,7 +2,6 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { configuration, erreurDeCode } from './aides-test';
 import {
-  ACCUSATIONS_PAR_DEFAUT,
   inverserLesCouleurs,
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -15,17 +14,11 @@ describe('configuration d’Échec et paire', () => {
     assert.equal(JOUEURS_MAXIMUM, 12);
   });
 
-  it('donne une accusation à chacun par défaut', () => {
-    assert.deepEqual(ACCUSATIONS_PAR_DEFAUT, [1, 1]);
-  });
-
-  it('accepte l’exemple, avec ou sans la pendule, et deux accusations pour l’un des joueurs', () => {
+  it('accepte l’exemple, avec ou sans la pendule', () => {
     assert.doesNotThrow(() => validerConfiguration(configuration()));
     assert.doesNotThrow(() =>
       validerConfiguration(configuration({ avecPendule: true, minutes: [15, 5], ajout: 2 })),
     );
-    assert.doesNotThrow(() => validerConfiguration(configuration({ accusations: [2, 1] })));
-    assert.doesNotThrow(() => validerConfiguration(configuration({ accusations: [1, 2] })));
   });
 
   it('refuse ce que refuse La pendule d’échecs : joueurs, temps et ajout', () => {
@@ -58,28 +51,17 @@ describe('configuration d’Échec et paire', () => {
     );
   });
 
-  it('refuse deux accusations pour les deux joueurs, ou un autre nombre', () => {
-    for (const accusations of [[2, 2], [0, 1], [1, 3], [1], [1, 1, 1], ['1', 1]]) {
-      assert.throws(
-        () => validerConfiguration(configuration({ accusations: accusations as never })),
-        erreurDeCode('ACCUSATIONS_INVALIDES'),
-        JSON.stringify(accusations),
-      );
-    }
+  it('inverse les couleurs : chacun garde son temps', () => {
+    assert.deepEqual(
+      inverserLesCouleurs(configuration({ avecPendule: true, minutes: [15, 5], ajout: 2 })),
+      { prenoms: ['Papi', 'Léa'], avecPendule: true, minutes: [5, 15], ajout: 2 },
+    );
   });
 
-  it('inverse les couleurs : chacun garde son temps et ses accusations', () => {
-    assert.deepEqual(
-      inverserLesCouleurs(
-        configuration({ avecPendule: true, minutes: [15, 5], ajout: 2, accusations: [1, 2] }),
-      ),
-      {
-        prenoms: ['Papi', 'Léa'],
-        avecPendule: true,
-        minutes: [5, 15],
-        ajout: 2,
-        accusations: [2, 1],
-      },
-    );
+  it('n’a plus d’option des deux accusations : une configuration d’avant l’ignore', () => {
+    const ancienne = { ...configuration(), accusations: [2, 1] };
+
+    assert.doesNotThrow(() => validerConfiguration(ancienne));
+    assert.equal('accusations' in inverserLesCouleurs(configuration()), false);
   });
 });

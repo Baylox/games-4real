@@ -179,25 +179,6 @@
     </fieldset>
   }
 
-  <section class="section configuration__section" aria-labelledby="titre-accusations">
-    <h2 id="titre-accusations">Les accusations</h2>
-    <label class="champ">
-      <span class="champ__libelle">Deux accusations pour</span>
-      <select
-        class="saisie"
-        data-testid="choix-deux-accusations"
-        (change)="choisirDeuxAccusations($event)"
-      >
-        <option value="personne" [selected]="deuxAccusations() === 'personne'">Personne</option>
-        <option value="blancs" [selected]="deuxAccusations() === 'blancs'">{{ blancs() }}</option>
-        <option value="noirs" [selected]="deuxAccusations() === 'noirs'">{{ noirs() }}</option>
-      </select>
-    </label>
-    <p class="configuration__aide">
-      Une accusation chacun. Pour un grand écart de niveau, le joueur choisi en a deux.
-    </p>
-  </section>
-
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages">Le téléphone</h2>
