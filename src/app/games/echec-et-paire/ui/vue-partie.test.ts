@@ -18,6 +18,7 @@ import {
   declarerPrise,
   mettreEnPause,
   prendreEnMain,
+  toucher,
 } from '../session/session';
 import type { SessionPaire } from '../session/types';
 import { vueDeLaPartie, type VuePartie } from './vue-partie';
@@ -89,6 +90,7 @@ describe('vueDeLaPartie', () => {
           { piece: 'fou', possible: true },
           { piece: 'cavalier', possible: true },
         ],
+        prendrePossible: true,
         accusations: 1,
         accuserPossible: true,
       });
@@ -119,7 +121,7 @@ describe('vueDeLaPartie', () => {
     });
 
     it('nomme une paire touchée, connue de tous, et grise alors « J’accuse »', () => {
-      let session = figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000)));
+      const session = figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000)));
       const resultat = pendule(session);
 
       assert.equal(resultat.annonce, `Touché${NBSP}! Plus qu’une`);
@@ -127,13 +129,31 @@ describe('vueDeLaPartie', () => {
       assert.equal(resultat.cotes[LEA].etat, 'Paire secrète');
       assert.equal(resultat.cotes[LEA].actions?.accuserPossible, false);
       assert.deepEqual(resultat.cotes[LEA].actions?.prises[1], { piece: 'fou', possible: true });
+    });
 
-      session = figer(declarerPrise(session, LEA, 'cavalier', apres(2_000)));
-      session = figer(declarerPrise(session, LEA, 'cavalier', apres(3_000)));
+    it('grise « J’ai pris… » après la prise du tour, et chaque pièce après deux prises', () => {
+      let instant = 1_000;
+      const plusTard = () => apres((instant += 1_000));
+      let session = figer(declarerPrise(commencee(), LEA, 'cavalier', plusTard()));
+      assert.equal(pendule(session).cotes[LEA].actions?.prendrePossible, false);
+
+      session = figer(toucher(figer(toucher(session, LEA, plusTard())), PAPI, plusTard()));
+      assert.equal(pendule(session).cotes[LEA].actions?.prendrePossible, true);
+      session = figer(declarerPrise(session, LEA, 'cavalier', plusTard()));
+      session = figer(toucher(figer(toucher(session, LEA, plusTard())), PAPI, plusTard()));
+
       assert.deepEqual(pendule(session).cotes[LEA].actions?.prises[2], {
         piece: 'cavalier',
         possible: false,
       });
+    });
+
+    it('grise « J’accuse » quand sa propre paire n’est plus intacte', () => {
+      let session = figer(declarerPrise(auTourDePapi(), PAPI, 'tour', apres(21_000)));
+      session = figer(toucher(session, PAPI, apres(22_000)));
+
+      assert.equal(pendule(session).cotes[LEA].actions?.accusations, 1);
+      assert.equal(pendule(session).cotes[LEA].actions?.accuserPossible, false);
     });
 
     it('ne nomme jamais une paire encore secrète, même fragile après une accusation juste', () => {

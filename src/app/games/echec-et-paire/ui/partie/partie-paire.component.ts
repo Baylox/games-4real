@@ -96,6 +96,7 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
           @if (declaration()) {
             <app-declaration-pendule
               [joueurs]="vue.moities"
+              [avecTemps]="vue.avecPendule"
               (gagnant)="declarerMat($event)"
               (nulle)="declarerNulle()"
               (annuler)="annulerLaDeclaration()"

@@ -3,14 +3,22 @@ import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.co
 import type { Joueur } from '../../domaine/types';
 import type { MoitieAffichee } from '../vue-partie';
 
-/** « Fin de partie » : mat ou abandon, on désigne le vainqueur ; ou nulle. Les temps sont arrêtés. */
+/**
+ * « Fin de partie » : mat ou abandon, on désigne le vainqueur ; ou nulle. Les temps sont arrêtés,
+ * s'il y en a. Partagé avec Échec et paire, qui se joue aussi sans limite de temps.
+ */
 @Component({
   selector: 'app-declaration-pendule',
   imports: [PapilloteComponent],
   template: `
     <header class="ecran__entete">
       <h1>Fin de partie</h1>
-      <p class="chapeau">Les deux temps sont arrêtés. Comment la partie s’est-elle finie&nbsp;?</p>
+      <p class="chapeau">
+        @if (avecTemps()) {
+          Les deux temps sont arrêtés.
+        }
+        Comment la partie s’est-elle finie&nbsp;?
+      </p>
     </header>
 
     <section class="section" aria-labelledby="question-vainqueur">
@@ -54,6 +62,8 @@ import type { MoitieAffichee } from '../vue-partie';
 export class DeclarationComponent {
   /** Les blancs, puis les noirs. */
   readonly joueurs = input.required<readonly MoitieAffichee[]>();
+  /** Faux pour une partie sans limite de temps : il n'y a pas de temps à arrêter. */
+  readonly avecTemps = input(true);
 
   readonly gagnant = output<Joueur>();
   readonly nulle = output<void>();

@@ -13,9 +13,14 @@ import { etatDeLaPaire, texteAnnonce, texteSecret } from './libelles';
 export interface ActionsAffichees {
   /** « J’ai pris… » : chaque pièce, grisée après deux prises de ce type. */
   readonly prises: readonly { readonly piece: Piece; readonly possible: boolean }[];
+  /** Faux une fois la prise du tour déclarée : une seule par tour. */
+  readonly prendrePossible: boolean;
   /** Les accusations qui lui restent. */
   readonly accusations: number;
-  /** Faux quand il n'en a plus, ou qu'il connaît déjà la paire adverse. */
+  /**
+   * Faux quand il n'en a plus, que sa propre paire n'est plus intacte, ou qu'il connaît déjà la
+   * paire adverse.
+   */
   readonly accuserPossible: boolean;
 }
 
@@ -145,6 +150,7 @@ export function vueDeLaPartie(
         etape.phase === 'tour' && etape.joueur === id
           ? {
               prises: PIECES.map((piece) => ({ piece, possible: peutPrendre(duel, id, piece) })),
+              prendrePossible: !etape.priseDeclaree,
               accusations: duel.accusations[id],
               accuserPossible: peutAccuser(duel, id),
             }

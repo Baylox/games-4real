@@ -12,7 +12,12 @@ const INS = ' ';
 /** Les erreurs qu'un réglage de l'écran de configuration peut causer. */
 export type CodeErreurConfiguration = Exclude<
   CodeErreur,
-  'HORS_DE_SON_TOUR' | 'DEUX_PRISES_AU_PLUS' | 'PLUS_D_ACCUSATION' | 'PAIRE_DEJA_CONNUE'
+  | 'HORS_DE_SON_TOUR'
+  | 'DEUX_PRISES_AU_PLUS'
+  | 'PRISE_DEJA_DECLAREE'
+  | 'PLUS_D_ACCUSATION'
+  | 'PAIRE_DEJA_CONNUE'
+  | 'PAIRE_PAS_INTACTE'
 >;
 
 function cite(texte: string): string {
@@ -43,11 +48,11 @@ export function reglesDuJeu(): readonly string[] {
     `On joue une vraie partie d’échecs sur un vrai échiquier, le téléphone posé à côté${INS}: il garde les secrets, compte les prises et tranche les accusations.`,
     `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${INS}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé.`,
     `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${INS}; on touche sa moitié de l’écran pour finir son tour.`,
-    `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${INS}; sinon la prise ne compte pas. Pas plus de deux prises par type de pièce.`,
+    `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${INS}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
     `À la première pièce de la paire prise, le téléphone annonce ${cite(TOUCHE)} et la paire devient connue de tous. À la deuxième, le preneur gagne${INS}: ${cite(`Échec et paire${INS}!`)} Le mat gagne aussi, comme aux échecs.`,
     `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${INS}: la paire adverse devient fragile, une seule prise suffit. Faux${INS}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
+    `Pour accuser, ta paire doit être intacte${INS}: ni fragile, ni touchée.`,
     'Un pion qui arrive au bout devient toujours une dame.',
-    `Option pour un grand écart de niveau${INS}: un joueur choisi a deux accusations au lieu d’une.`,
     `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${INS}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
     `Mat, abandon ou nulle${INS}: on touche ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée${INS}; une nulle ne compte pas.`,
     `Si la page est rechargée, les paires, les prises et les accusations sont gardées${INS}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
@@ -83,8 +88,6 @@ export function messageConfiguration(code: CodeErreurConfiguration): string {
   switch (code) {
     case 'PAS_ASSEZ_DE_JOUEURS':
       return `Il faut au moins ${JOUEURS_MINIMUM} joueurs pour jouer à Échec et paire.`;
-    case 'ACCUSATIONS_INVALIDES':
-      return 'Deux accusations pour un seul joueur au plus.';
     default:
       return messageDeLaPendule(code);
   }

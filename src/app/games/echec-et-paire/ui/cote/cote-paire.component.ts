@@ -8,8 +8,9 @@ type Choix = 'prise' | 'accusation';
 
 /**
  * Ce qu'Échec et paire ajoute sous la moitié d'un joueur, tourné avec elle vers lui : l'état de
- * sa paire, la dernière annonce du téléphone, et, pendant son tour seulement, « J’ai pris… » et
- * « J’accuse ». Chacun ouvre un choix de pièce, qu'« Annuler » referme sans rien déclarer.
+ * sa paire, la dernière annonce du téléphone, et, pendant son tour seulement, « J’ai pris… » (une
+ * fois par tour) et « J’accuse ». Chacun ouvre un choix de pièce, qu'« Annuler » referme sans rien
+ * déclarer.
  */
 @Component({
   selector: 'app-cote-paire',
@@ -88,7 +89,12 @@ type Choix = 'prise' | 'accusation';
           @default {
             <p class="cote__ligne cote__consigne">{{ consigne }}</p>
             <div class="cote__ligne">
-              <button type="button" class="bouton bouton--secondaire" (click)="choix.set('prise')">
+              <button
+                type="button"
+                class="bouton bouton--secondaire"
+                [disabled]="!actions.prendrePossible"
+                (click)="choix.set('prise')"
+              >
                 J’ai pris…
               </button>
               <button

@@ -34,7 +34,6 @@ const EXEMPLE: Configuration = {
   avecPendule: false,
   minutes: [15, 5],
   ajout: 0,
-  accusations: [1, 1],
 };
 
 const AVEC_PENDULE: Configuration = { ...EXEMPLE, avecPendule: true };
@@ -333,11 +332,18 @@ describe('PartiePaireComponent', () => {
       });
     });
 
-    it('grise une troisième prise du même type', async () => {
+    it('grise « J’ai pris… » après la prise du tour, puis une troisième prise du même type', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Cavalier');
+      expect(bouton(montage.racine, 'J’ai pris…').disabled).toBe(true);
+      expect(bouton(montage.racine, 'J’accuse (1)').disabled).toBe(false);
+
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'noirs');
       await prendre(montage, 'Cavalier');
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'noirs');
       await toucherLeBouton(montage, 'J’ai pris…');
 
       expect(bouton(montage.racine, 'Cavalier').disabled).toBe(true);
@@ -408,10 +414,14 @@ describe('PartiePaireComponent', () => {
     });
 
     it('mat déclaré avec « Fin de partie », puis la revanche : couleurs inversées, nouvelles paires', async () => {
-      const montage = await monter(prete({ ...EXEMPLE, accusations: [2, 1] }));
+      const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await toucherLeBouton(montage, 'Fin de partie');
       expect(titre(montage.racine)).toBe('Fin de partie');
+      // Sans limite de temps, il n'y a pas de temps à arrêter.
+      expect(propre(montage.racine.querySelector('.chapeau')?.textContent)).toBe(
+        'Comment la partie s’est-elle finie ?',
+      );
       await toucherLeBouton(montage, 'Papi');
 
       expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
@@ -421,7 +431,7 @@ describe('PartiePaireComponent', () => {
       const session = sessionEnregistree(montage.stockage);
       expect(session.configuration.prenoms).toEqual(['Papi', 'Léa']);
       expect(session.duel.paires).toEqual(['cavalier', 'cavalier']);
-      expect(lireReglages(montage.stockage).accusations).toEqual([1, 2]);
+      expect(lireReglages(montage.stockage).prenoms).toEqual(['Papi', 'Léa']);
     });
 
     it('« Fin de partie » puis « Annuler » : sans limite de temps, la partie continue', async () => {
@@ -449,6 +459,16 @@ describe('PartiePaireComponent', () => {
   });
 
   describe('avec la pendule', () => {
+    it('« Fin de partie » dit que les deux temps sont arrêtés', async () => {
+      const montage = await monter(prete(AVEC_PENDULE));
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLeBouton(montage, 'Fin de partie');
+
+      expect(propre(montage.racine.querySelector('.chapeau')?.textContent)).toBe(
+        'Les deux temps sont arrêtés. Comment la partie s’est-elle finie ?',
+      );
+    });
+
     it('montre les temps, et la pause', async () => {
       const montage = await monter(prete(AVEC_PENDULE));
       await toucherLeBouton(montage, 'Commencer');
@@ -503,7 +523,12 @@ describe('PartiePaireComponent', () => {
       montage.fixture.destroy();
 
       const session = sessionEnregistree(montage.stockage);
-      expect(session.etape).toEqual({ phase: 'pause', joueur: 0, apresRechargement: false });
+      expect(session.etape).toEqual({
+        phase: 'pause',
+        joueur: 0,
+        apresRechargement: false,
+        priseDeclaree: false,
+      });
       expect(session.restants[0]).toBeLessThanOrEqual(15 * MINUTE - 3_000);
     });
   });
