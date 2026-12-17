@@ -119,3 +119,22 @@
   justify-content: center;
   gap: var(--espace-2);
 }
+
+// Avec ce qu'un jeu ajoute sous chaque moitié, la pendule se resserre pour tenir dans l'écran.
+:host(.pendule--compacte) {
+  gap: var(--espace-2);
+
+  .pendule__cote {
+    gap: var(--espace-2);
+  }
+
+  .moitie {
+    gap: var(--espace-1);
+    min-height: 5rem;
+    padding: var(--espace-2) var(--espace-3);
+  }
+
+  .moitie__temps {
+    font-size: calc(clamp(2.5rem, 1.5rem + 5vw, 3.5rem) * var(--echelle-titre));
+  }
+}

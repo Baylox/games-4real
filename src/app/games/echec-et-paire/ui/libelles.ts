@@ -162,6 +162,11 @@ export function etatDeLaPaire(etat: {
   return etat.fragile ? 'Paire fragile' : 'Paire secrète';
 }
 
+/** Sous la moitié du joueur au trait, au-dessus de « J’ai pris… » et « J’accuse ». */
+export function consigneDuTour(): string {
+  return 'Une prise ou une accusation, avant de finir ton tour.';
+}
+
 export function libelleAccuser(restantes: number): string {
   return `J’accuse (${restantes})`;
 }

@@ -101,6 +101,7 @@ export interface ContexteMoitie {
     }
   `,
   styleUrl: './pendule.component.scss',
+  host: { '[class.pendule--compacte]': 'complement() !== null' },
 })
 export class PenduleComponent {
   /** Les blancs, puis les noirs. */
@@ -111,7 +112,10 @@ export class PenduleComponent {
   readonly afficherTemps = input(true);
   /** Faux quand aucun temps ne s'écoule : la pause n'aurait rien à arrêter. */
   readonly pauseProposee = input(true);
-  /** Le contenu qu'un jeu ajoute à chaque moitié, tourné avec elle vers son joueur. */
+  /**
+   * Le contenu qu'un jeu ajoute à chaque moitié, tourné avec elle vers son joueur. Les moitiés se
+   * resserrent alors pour lui laisser la place, sur un petit téléphone.
+   */
   readonly complement = input<TemplateRef<ContexteMoitie> | null>(null);
 
   readonly toucher = output<Joueur>();

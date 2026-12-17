@@ -110,16 +110,12 @@ export class DecouvertePaireComponent {
   readonly apparition = output<void>();
   readonly vu = output<void>();
 
+  /** L'étape de la découverte : elle ne change que quand le téléphone change de mains. */
+  private readonly etape = computed(() => `${this.prenom()}:${this.enMain()}`);
   /** Se referme d'office quand le téléphone change de mains. */
-  protected readonly ouverte = linkedSignal({
-    source: () => `${this.prenom()}:${this.enMain()}`,
-    computation: () => false,
-  });
+  protected readonly ouverte = linkedSignal({ source: this.etape, computation: () => false });
   /** « J’ai vu ma paire » attend que la paire soit apparue au moins une fois. */
-  protected readonly vue = linkedSignal({
-    source: () => `${this.prenom()}:${this.enMain()}`,
-    computation: () => false,
-  });
+  protected readonly vue = linkedSignal({ source: this.etape, computation: () => false });
 
   protected readonly titrePassage = computed(() => titrePassage(this.prenom()));
   protected readonly chapeauPassage = computed(() => chapeauPassage(this.prenom()));

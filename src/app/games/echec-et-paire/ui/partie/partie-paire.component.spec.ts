@@ -461,6 +461,18 @@ describe('PartiePaireComponent', () => {
       expect(boutons(montage.racine, 'Reprendre')).toHaveLength(1);
     });
 
+    it('garde le choix de la pièce ouvert pendant que le temps s’écoule', async () => {
+      const montage = await monter(prete(AVEC_PENDULE));
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLeBouton(montage, 'J’ai pris…');
+      const tour = bouton(montage.racine, 'Tour');
+      await montage.attendre(1_000);
+
+      expect(bouton(montage.racine, 'Tour')).toBe(tour);
+      await toucherLeBouton(montage, 'Tour');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté');
+    });
+
     it('après un rechargement en plein tour : le temps est décompté, la partie revient en pause', async () => {
       const montage = await monter(
         commencer(prete(AVEC_PENDULE), { murale: MURALE - 30_000, monotone: 5 }),

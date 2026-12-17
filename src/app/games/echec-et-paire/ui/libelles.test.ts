@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bilanFin,
+  consigneDuTour,
   consigneLecture,
   descriptionSons,
   descriptionVibrations,
@@ -134,6 +135,10 @@ describe('libellés d’Échec et paire', () => {
     assert.equal(etatDeLaPaire({ fragile: true, touchee: null }), 'Paire fragile');
     assert.equal(etatDeLaPaire({ fragile: false, touchee: 'fou' }), `Touché${NBSP}: les fous`);
     assert.equal(etatDeLaPaire({ fragile: true, touchee: 'tour' }), `Touché${NBSP}: les tours`);
+  });
+
+  it('rappelle au joueur au trait qu’il déclare avant de finir son tour', () => {
+    assert.equal(consigneDuTour(), 'Une prise ou une accusation, avant de finir ton tour.');
   });
 
   it('compte les accusations restantes sur « J’accuse »', () => {

@@ -1,7 +1,7 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import type { Camp } from '../../session/lecture';
 import type { Piece } from '../../domaine/types';
-import { libelleAccuser, nomDeLaPiece, texteSecret } from '../libelles';
+import { consigneDuTour, libelleAccuser, nomDeLaPiece, texteSecret } from '../libelles';
 import type { CoteAffiche } from '../vue-partie';
 
 type Choix = 'prise' | 'accusation';
@@ -26,6 +26,11 @@ type Choix = 'prise' | 'accusation';
         </p>
       }
     </div>
+    <!--
+      Deux rangées de même hauteur, sur les deux moitiés et dans chaque état : passer le tour ou
+      ouvrir un choix ne déplace rien sous le doigt. La rangée du bas, sous le pouce, ne déclare
+      jamais rien : un double toucher sur « J’ai pris… » tombe sur « Annuler ».
+    -->
     @if (cote().actions; as actions) {
       <div class="cote__actions" [attr.data-testid]="'actions-' + camp()">
         @switch (choix()) {
@@ -35,13 +40,7 @@ type Choix = 'prise' | 'accusation';
               role="group"
               [attr.aria-labelledby]="'question-prise-' + camp()"
             >
-              <div class="cote__question">
-                <span [id]="'question-prise-' + camp()">J’ai pris…</span>
-                <button type="button" class="bouton bouton--discret" (click)="choix.set(null)">
-                  Annuler
-                </button>
-              </div>
-              <div class="cote__pieces">
+              <div class="cote__ligne">
                 @for (prise of actions.prises; track prise.piece) {
                   <button
                     type="button"
@@ -53,6 +52,12 @@ type Choix = 'prise' | 'accusation';
                   </button>
                 }
               </div>
+              <div class="cote__ligne cote__question">
+                <span [id]="'question-prise-' + camp()">J’ai pris…</span>
+                <button type="button" class="bouton bouton--discret" (click)="choix.set(null)">
+                  Annuler
+                </button>
+              </div>
             </div>
           }
           @case ('accusation') {
@@ -61,13 +66,7 @@ type Choix = 'prise' | 'accusation';
               role="group"
               [attr.aria-labelledby]="'question-accusation-' + camp()"
             >
-              <div class="cote__question">
-                <span [id]="'question-accusation-' + camp()">J’accuse…</span>
-                <button type="button" class="bouton bouton--discret" (click)="choix.set(null)">
-                  Annuler
-                </button>
-              </div>
-              <div class="cote__pieces">
+              <div class="cote__ligne">
                 @for (prise of actions.prises; track prise.piece) {
                   <button
                     type="button"
@@ -78,10 +77,17 @@ type Choix = 'prise' | 'accusation';
                   </button>
                 }
               </div>
+              <div class="cote__ligne cote__question">
+                <span [id]="'question-accusation-' + camp()">J’accuse…</span>
+                <button type="button" class="bouton bouton--discret" (click)="choix.set(null)">
+                  Annuler
+                </button>
+              </div>
             </div>
           }
           @default {
-            <div class="cote__pieces">
+            <p class="cote__ligne cote__consigne">{{ consigne }}</p>
+            <div class="cote__ligne">
               <button type="button" class="bouton bouton--secondaire" (click)="choix.set('prise')">
                 J’ai pris…
               </button>
@@ -97,6 +103,11 @@ type Choix = 'prise' | 'accusation';
           }
         }
       </div>
+    } @else {
+      <div class="cote__actions" aria-hidden="true">
+        <div class="cote__ligne"></div>
+        <div class="cote__ligne"></div>
+      </div>
     }
   `,
   styleUrl: './cote-paire.component.scss',
@@ -111,12 +122,19 @@ export class CotePaireComponent {
   readonly prise = output<Piece>();
   readonly accusation = output<Piece>();
 
-  /** Le choix ouvert se referme quand le tour passe. */
+  /**
+   * Vrai pendant le tour de ce joueur. Un signal calculé : la vue, redessinée au dixième avec la
+   * pendule, ne le change pas tant que le tour ne passe pas.
+   */
+  private readonly aSonTour = computed(() => this.cote().actions !== null);
+
+  /** Le choix ouvert se referme quand le tour passe, et seulement alors. */
   protected readonly choix = linkedSignal<boolean, Choix | null>({
-    source: () => this.cote().actions !== null,
+    source: this.aSonTour,
     computation: () => null,
   });
 
+  protected readonly consigne = consigneDuTour();
   protected readonly nomDeLaPiece = nomDeLaPiece;
   protected readonly texteSecret = texteSecret;
   protected readonly libelleAccuser = libelleAccuser;
