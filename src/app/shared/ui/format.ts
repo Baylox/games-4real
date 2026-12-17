@@ -43,13 +43,14 @@ export function detaillerTablee(
 }
 
 /**
- * « de L’intrus », « de La bombe », « du Complice » : le titre d'un jeu précédé de « de », contracté
- * devant les articles « Le » et « Les ». Le titre garde sa majuscule.
+ * « de L’intrus », « de La bombe », « du Complice », « d’Échec et paire » : le titre d'un jeu
+ * précédé de « de », contracté devant les articles « Le » et « Les », élidé devant une voyelle. Le
+ * titre garde sa majuscule.
  */
 export function deJeu(titre: string): string {
   const contraction = /^(Les?) (.+)$/.exec(titre.trim());
   if (contraction === null) {
-    return `de ${titre.trim()}`;
+    return dePrenom(titre);
   }
   const [, article, suite] = contraction;
   const mot = suite.charAt(0).toLocaleUpperCase('fr') + suite.slice(1);

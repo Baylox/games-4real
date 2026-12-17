@@ -102,6 +102,10 @@ describe('deJeu', () => {
     assert.equal(deJeu('Les devinettes'), 'des Devinettes');
     assert.equal(deJeu('Longueur d’onde'), 'de Longueur d’onde');
   });
+
+  it('élide « de » devant une voyelle : « d’Échec et paire »', () => {
+    assert.equal(deJeu('Échec et paire'), 'd’Échec et paire');
+  });
 });
 
 describe('aJeu', () => {

@@ -1,4 +1,10 @@
 import { inverserLesCouleurs, validerConfiguration } from '../domaine/configuration';
+import {
+  adversaire,
+  avecRestant,
+  restantApresRechargement,
+  restantsPendantLeTour,
+} from '../domaine/horloge';
 import type { Configuration, Joueur } from '../domaine/types';
 import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
@@ -11,8 +17,6 @@ import { VERSION_SESSION, type Declaration, type Instant, type SessionPendule } 
 
 const MS_PAR_MINUTE = 60_000;
 const MS_PAR_SECONDE = 1_000;
-
-const adversaire = (joueur: Joueur): Joueur => (joueur === 0 ? 1 : 0);
 
 export function demarrerSession(configuration: Configuration): SessionPendule {
   validerConfiguration(configuration);
@@ -30,21 +34,15 @@ export function demarrerSession(configuration: Configuration): SessionPendule {
 }
 
 /**
- * Les temps restants à cet instant : seul celui du joueur au trait s'écoule. L'horloge monotone
- * s'arrête quand le téléphone se met en veille : le temps écoulé est donc le plus grand des deux
- * écarts, monotone et mural, pour que les minutes de veille comptent aussi.
+ * Les temps restants à cet instant : seul celui du joueur au trait s'écoule, veille du téléphone
+ * comprise (`restantsPendantLeTour`).
  */
 export function restantsA(session: SessionPendule, instant: Instant): number[] {
   const { etape, restants } = session;
   if (etape.phase !== 'tour') {
     return [...restants];
   }
-  const ecoule = Math.max(
-    0,
-    instant.monotone - etape.debut.monotone,
-    instant.murale - etape.debut.murale,
-  );
-  return avecRestant(restants, etape.joueur, restants[etape.joueur] - ecoule);
+  return restantsPendantLeTour(restants, etape.joueur, etape.debut, instant);
 }
 
 /** « Commencer » : les blancs ont le trait. */
@@ -115,7 +113,7 @@ export function interrompre(session: SessionPendule, murale: number): SessionPen
   if (etape.phase !== 'tour') {
     return session;
   }
-  const restant = restants[etape.joueur] - Math.max(0, murale - etape.debut.murale);
+  const restant = restantApresRechargement(restants[etape.joueur], etape.debut, murale);
   if (restant <= 0) {
     return perduAuTemps(session, etape.joueur);
   }
@@ -154,8 +152,4 @@ function perduAuTemps(session: SessionPendule, joueur: Joueur): SessionPendule {
     restants: avecRestant(session.restants, joueur, 0),
     etape: { phase: 'fin', issue: { comment: 'temps', gagnant: adversaire(joueur) } },
   };
-}
-
-function avecRestant(restants: readonly number[], joueur: Joueur, restant: number): number[] {
-  return restants.map((valeur, id) => (id === joueur ? Math.max(0, restant) : valeur));
 }

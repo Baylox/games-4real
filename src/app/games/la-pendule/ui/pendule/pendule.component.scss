@@ -8,6 +8,16 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--espace-4));
 }
 
+// La moitié d'un joueur, et ce qu'un jeu y ajoute : les deux côtés se partagent l'écran à parts
+// égales. Quand ce qu'un jeu ajoute change de côté (au passage du tour), seules les moitiés se
+// redimensionnent, de leur bord extérieur : rien ne bouge sous le doigt qui vient de toucher.
+.pendule__cote {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
 .moitie {
   display: flex;
   flex: 1;
@@ -36,6 +46,11 @@
 // Le joueur d'en face lit sa moitié à l'endroit.
 .moitie--retournee {
   transform: rotate(180deg);
+}
+
+// Ce qu'un jeu ajoute sous la moitié d'un joueur : sa taille, la moitié prend le reste.
+.moitie__complement {
+  flex: none;
 }
 
 // La moitié de celui dont le temps s'écoule.
@@ -103,4 +118,23 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--espace-2);
+}
+
+// Avec ce qu'un jeu ajoute sous chaque moitié, la pendule se resserre pour tenir dans l'écran.
+:host(.pendule--compacte) {
+  gap: var(--espace-2);
+
+  .pendule__cote {
+    gap: var(--espace-2);
+  }
+
+  .moitie {
+    gap: var(--espace-1);
+    min-height: 5rem;
+    padding: var(--espace-2) var(--espace-3);
+  }
+
+  .moitie__temps {
+    font-size: calc(clamp(2.5rem, 1.5rem + 5vw, 3.5rem) * var(--echelle-titre));
+  }
 }

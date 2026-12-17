@@ -1,0 +1,112 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { figer } from '../domaine/aides-test';
+import { apres, auTourDePapi, commencee, DEBUT, demarrer, LEA, MINUTE, prete } from './aides-test';
+import {
+  accuser,
+  constaterChute,
+  declarerFin,
+  declarerPrise,
+  interrompre,
+  mettreEnPause,
+  prendreEnMain,
+} from './session';
+import type { SessionPaire } from './types';
+import { estSessionPaire } from './validation';
+
+const AVEC_PENDULE = { avecPendule: true, minutes: [15, 5] } as const;
+
+/** Copie modifiable d'une session, pour l'abîmer. */
+const copie = (session: SessionPaire): Record<string, unknown> =>
+  JSON.parse(JSON.stringify(session)) as Record<string, unknown>;
+
+describe('estSessionPaire', () => {
+  it('accepte une session à chaque étape de la partie, relue telle qu’enregistrée', () => {
+    for (const session of [
+      demarrer(),
+      figer(prendreEnMain(demarrer())),
+      prete(),
+      commencee(),
+      auTourDePapi(AVEC_PENDULE),
+      figer(declarerPrise(commencee(), LEA, 'cavalier', apres(1_000))),
+      figer(accuser(commencee(), LEA, 'fou', apres(1_000))),
+      figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))),
+      figer(interrompre(auTourDePapi(AVEC_PENDULE), DEBUT.murale + 40_000)),
+      figer(constaterChute(auTourDePapi(AVEC_PENDULE), apres(6 * MINUTE))),
+      figer(declarerFin(auTourDePapi(), apres(25_000), { comment: 'mat', gagnant: 1 })),
+      figer(declarerFin(commencee(), apres(1_000), { comment: 'nulle' })),
+    ]) {
+      assert.equal(estSessionPaire(copie(session)), true, JSON.stringify(session.etape));
+    }
+  });
+
+  it('accepte la partie gagnée par la paire', () => {
+    let session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
+    session = figer(declarerPrise(session, LEA, 'fou', apres(2_000)));
+
+    assert.equal(estSessionPaire(copie(session)), true);
+  });
+
+  it('refuse ce qui n’est pas une session', () => {
+    for (const valeur of [null, undefined, 42, 'session', [], {}]) {
+      assert.equal(estSessionPaire(valeur), false, String(valeur));
+    }
+  });
+
+  it('refuse une autre version ou une configuration invalide', () => {
+    assert.equal(estSessionPaire({ ...copie(demarrer()), version: 2 }), false);
+    const session = copie(demarrer());
+    session['configuration'] = { ...(session['configuration'] as object), avecPendule: 'oui' };
+    assert.equal(estSessionPaire(session), false);
+  });
+
+  it('refuse des paires, des prises ou des accusations illisibles', () => {
+    for (const duel of [
+      { paires: ['tour', 'dame'] },
+      { paires: ['tour'] },
+      {
+        prises: [
+          { tour: 3, fou: 0, cavalier: 0 },
+          { tour: 0, fou: 0, cavalier: 0 },
+        ],
+      },
+      {
+        prises: [
+          { tour: 0, fou: 0 },
+          { tour: 0, fou: 0, cavalier: 0 },
+        ],
+      },
+      { accusations: [1, -1] },
+      { accusations: [3, 1] },
+      { accusations: [2, 1] },
+      { fragiles: [false, 'oui'] },
+      { devinees: [false] },
+    ]) {
+      const session = copie(commencee());
+      session['duel'] = { ...(session['duel'] as object), ...duel };
+      assert.equal(estSessionPaire(session), false, JSON.stringify(duel));
+    }
+  });
+
+  it('refuse une annonce, des temps ou une étape abîmés', () => {
+    for (const abime of [
+      { annonce: { effet: 'bravo', joueur: 0 } },
+      { annonce: { effet: 'rate', joueur: 2 } },
+      { restants: [1_000, -1] },
+      { etape: { phase: 'decouverte', joueur: 0 } },
+      { etape: { phase: 'tour', joueur: 0, debut: { murale: 'hier', monotone: 1 } } },
+      { etape: { phase: 'pause', joueur: 1 } },
+      { etape: { phase: 'tour', joueur: 0, debut: DEBUT } },
+      { etape: { phase: 'pause', joueur: 1, apresRechargement: false } },
+      { etape: { phase: 'fin', issue: { comment: 'paire' } } },
+      { etape: { phase: 'fin', issue: { comment: 'pat', gagnant: 0 } } },
+      { etape: { phase: 'revanche' } },
+    ]) {
+      assert.equal(
+        estSessionPaire({ ...copie(commencee()), ...abime }),
+        false,
+        JSON.stringify(abime),
+      );
+    }
+  });
+});
