@@ -1,17 +1,27 @@
-import { Component, computed, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, output, type TemplateRef } from '@angular/core';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { Joueur } from '../../domaine/types';
 import { consignePret, libelleCamp, messagePause } from '../libelles';
 import type { MoitieAffichee } from '../vue-partie';
 
+/** Ce qu'un jeu ajoute à la moitié d'un joueur, sous sa pendule : le joueur dont c'est la moitié. */
+export interface ContexteMoitie {
+  readonly $implicit: Joueur;
+}
+
 /**
  * La pendule : deux grandes moitiés tactiles, les noirs en haut, tournés vers le joueur d'en face,
  * les blancs en bas. Au centre, « Commencer », puis « Pause » ou « Reprendre », et « Fin de partie ».
  * Chaque moitié se touche à tout moment : la session ignore celle dont ce n'est pas le tour.
+ *
+ * Partagée par les jeux d'échecs : un jeu peut cacher les temps (partie sans limite de temps), ne
+ * pas proposer la pause, et ajouter sous chaque moitié son propre contenu (`complement`), tourné
+ * avec elle vers son joueur.
  */
 @Component({
   selector: 'app-pendule',
-  imports: [PapilloteComponent],
+  imports: [NgTemplateOutlet, PapilloteComponent],
   template: `
     @for (moitie of ordre(); track moitie.id) {
       @if (moitie.camp === 'blancs') {
@@ -27,13 +37,15 @@ import type { MoitieAffichee } from '../vue-partie';
                 </button>
               }
               @case ('tour') {
-                <button
-                  type="button"
-                  class="bouton bouton--secondaire"
-                  (click)="mettreEnPause.emit()"
-                >
-                  Pause
-                </button>
+                @if (pauseProposee()) {
+                  <button
+                    type="button"
+                    class="bouton bouton--secondaire"
+                    (click)="mettreEnPause.emit()"
+                  >
+                    Pause
+                  </button>
+                }
               }
               @case ('pause') {
                 <button type="button" class="bouton bouton--principal" (click)="reprendre.emit()">
@@ -45,6 +57,11 @@ import type { MoitieAffichee } from '../vue-partie';
               Fin de partie
             </button>
           </div>
+        </div>
+      }
+      @if (moitie.camp === 'noirs' && complement(); as gabarit) {
+        <div class="moitie__complement moitie--retournee" data-retournee="true">
+          <ng-container *ngTemplateOutlet="gabarit; context: { $implicit: moitie.id }" />
         </div>
       }
       <button
@@ -64,10 +81,17 @@ import type { MoitieAffichee } from '../vue-partie';
           <span class="moitie__prenom">{{ moitie.prenom }}</span>
           <span class="moitie__camp">{{ libelleCamp(moitie.camp) }}</span>
         </span>
-        <span class="moitie__temps" [attr.data-testid]="'temps-' + moitie.camp">{{
-          moitie.affichage
-        }}</span>
+        @if (afficherTemps()) {
+          <span class="moitie__temps" [attr.data-testid]="'temps-' + moitie.camp">{{
+            moitie.affichage
+          }}</span>
+        }
       </button>
+      @if (moitie.camp === 'blancs' && complement(); as gabarit) {
+        <div class="moitie__complement" data-retournee="false">
+          <ng-container *ngTemplateOutlet="gabarit; context: { $implicit: moitie.id }" />
+        </div>
+      }
     }
   `,
   styleUrl: './pendule.component.scss',
@@ -77,6 +101,12 @@ export class PenduleComponent {
   readonly moities = input.required<readonly MoitieAffichee[]>();
   readonly etat = input.required<'pret' | 'tour' | 'pause'>();
   readonly apresRechargement = input.required<boolean>();
+  /** Faux pour une partie sans limite de temps : les moitiés ne montrent pas de temps. */
+  readonly afficherTemps = input(true);
+  /** Faux quand aucun temps ne s'écoule : la pause n'aurait rien à arrêter. */
+  readonly pauseProposee = input(true);
+  /** Le contenu qu'un jeu ajoute à chaque moitié, tourné avec elle vers son joueur. */
+  readonly complement = input<TemplateRef<ContexteMoitie> | null>(null);
 
   readonly toucher = output<Joueur>();
   readonly commencer = output<void>();

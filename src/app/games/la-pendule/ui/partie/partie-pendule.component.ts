@@ -19,9 +19,9 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
-import { secondeDuBip } from '../../domaine/temps';
 import type { Joueur } from '../../domaine/types';
 import { restantsA } from '../../session/session';
+import { SuiviDesBips } from '../bips';
 import { DeclarationComponent } from '../declaration/declaration.component';
 import { cleDeLEcran } from '../ecran';
 import { FinPenduleComponent } from '../fin/fin-pendule.component';
@@ -106,12 +106,8 @@ export class PartiePenduleComponent {
     return vue === null ? null : cleDeLEcran(vue, this.declaration());
   });
 
-  /**
-   * Le dernier bip joué : le joueur au trait et la seconde, pour ne biper qu'une fois par seconde,
-   * même après « Pause » puis « Reprendre ». Réarmé à chaque changement de tour.
-   */
-  private dernierBip: string | null = null;
-  private dernierAuTrait: Joueur | null = null;
+  /** Un bip par seconde, même après « Pause » puis « Reprendre ». */
+  private readonly bips = new SuiviDesBips();
 
   constructor() {
     revenirEnHautAChaqueEcran(this.ecran);
@@ -179,7 +175,7 @@ export class PartiePenduleComponent {
 
   protected revanche(): void {
     this.declaration.set(false);
-    this.dernierBip = null;
+    this.bips.rearmer();
     this.store.revanche();
     this.rafraichir();
   }
@@ -201,14 +197,7 @@ export class PartiePenduleComponent {
       return;
     }
     const { joueur } = session.etape;
-    if (joueur !== this.dernierAuTrait) {
-      this.dernierAuTrait = joueur;
-      this.dernierBip = null;
-    }
-    const seconde = secondeDuBip(restantsA(session, instant)[joueur]);
-    const bip = seconde === null ? null : `${joueur}:${seconde}`;
-    if (bip !== null && bip !== this.dernierBip) {
-      this.dernierBip = bip;
+    if (this.bips.aBiper(joueur, restantsA(session, instant)[joueur])) {
       const son = sonDuMoment('bip', this.preferences.sons());
       if (son !== null) {
         this.son.jouer(son);

@@ -38,6 +38,11 @@
   transform: rotate(180deg);
 }
 
+// Ce qu'un jeu ajoute sous la moitié d'un joueur : sa taille, la moitié prend le reste.
+.moitie__complement {
+  flex: none;
+}
+
 // La moitié de celui dont le temps s'écoule.
 .moitie--active {
   border-color: var(--action);

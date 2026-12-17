@@ -1,14 +1,7 @@
+import type { Instant } from '../domaine/horloge';
 import type { Configuration, Joueur } from '../domaine/types';
 
-/**
- * Un instant lu sur les deux horloges, en millisecondes. La monotone mesure le temps dans la page,
- * sans sauter quand l'heure de l'appareil change ; la murale seule a encore un sens après un
- * rechargement de la page.
- */
-export interface Instant {
-  readonly murale: number;
-  readonly monotone: number;
-}
+export type { Instant } from '../domaine/horloge';
 
 /** Comment la partie s'est finie : temps tombé, mat ou abandon, ou nulle. */
 export type Issue =
