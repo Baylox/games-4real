@@ -1,0 +1,196 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { figer } from '../domaine/aides-test';
+import {
+  apres,
+  auTourDePapi,
+  commencee,
+  DEBUT,
+  demarrer,
+  LEA,
+  MINUTE,
+  PAPI,
+  prete,
+} from '../session/aides-test';
+import {
+  accuser,
+  declarerFin,
+  declarerPrise,
+  mettreEnPause,
+  prendreEnMain,
+} from '../session/session';
+import type { SessionPaire } from '../session/types';
+import { vueDeLaPartie, type VuePartie } from './vue-partie';
+
+const NBSP = ' ';
+const AVEC_PENDULE = { avecPendule: true, minutes: [15, 5] } as const;
+
+const vue = (session: SessionPaire, instant = apres(1_000)): VuePartie =>
+  vueDeLaPartie(session, instant, (prenom) => (prenom === 'Léa' ? 'or' : 'sapin'));
+
+function pendule(session: SessionPaire, instant = apres(1_000)) {
+  const resultat = vue(session, instant);
+  assert.equal(resultat.phase, 'pendule');
+  return resultat;
+}
+
+describe('vueDeLaPartie', () => {
+  describe('la découverte des paires', () => {
+    it('fait passer le téléphone, sans rien dire de la paire', () => {
+      assert.deepEqual(vue(demarrer()), {
+        phase: 'decouverte',
+        id: LEA,
+        prenom: 'Léa',
+        teinte: 'or',
+        enMain: false,
+        paire: null,
+      });
+    });
+
+    it('donne sa paire au seul joueur qui tient le téléphone', () => {
+      assert.deepEqual(vue(figer(prendreEnMain(demarrer()))), {
+        phase: 'decouverte',
+        id: LEA,
+        prenom: 'Léa',
+        teinte: 'or',
+        enMain: true,
+        paire: 'tour',
+      });
+    });
+  });
+
+  describe('la pendule', () => {
+    it('avant « Commencer » : les deux moitiés, sans temps ni actions, paires secrètes', () => {
+      const resultat = pendule(prete());
+
+      assert.equal(resultat.etat, 'pret');
+      assert.equal(resultat.avecPendule, false);
+      assert.deepEqual(
+        resultat.moities.map(({ prenom, camp, auTrait }) => ({ prenom, camp, auTrait })),
+        [
+          { prenom: 'Léa', camp: 'blancs', auTrait: true },
+          { prenom: 'Papi', camp: 'noirs', auTrait: false },
+        ],
+      );
+      assert.deepEqual(resultat.cotes, [
+        { id: LEA, etat: 'Paire secrète', actions: null },
+        { id: PAPI, etat: 'Paire secrète', actions: null },
+      ]);
+      assert.equal(resultat.annonce, null);
+    });
+
+    it('ne propose « J’ai pris… » et « J’accuse » qu’au joueur au trait, pendant son tour', () => {
+      const resultat = pendule(auTourDePapi());
+
+      assert.equal(resultat.cotes[LEA].actions, null);
+      assert.deepEqual(resultat.cotes[PAPI].actions, {
+        prises: [
+          { piece: 'tour', possible: true },
+          { piece: 'fou', possible: true },
+          { piece: 'cavalier', possible: true },
+        ],
+        accusations: 1,
+        accuserPossible: true,
+      });
+
+      const enPause = pendule(figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))));
+      assert.equal(enPause.cotes[PAPI].actions, null);
+    });
+
+    it('montre les temps avec la pendule', () => {
+      const resultat = pendule(auTourDePapi(AVEC_PENDULE), apres(30_000));
+
+      assert.equal(resultat.avecPendule, true);
+      assert.deepEqual(
+        resultat.moities.map((moitie) => moitie.affichage),
+        ['14:40', '4:50'],
+      );
+    });
+
+    it('annonce sur les deux moitiés, et grise « J’accuse » sans accusation', () => {
+      const session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
+      const resultat = pendule(session);
+
+      assert.equal(resultat.annonce, `Raté${NBSP}! Ta paire devient fragile`);
+      assert.equal(resultat.cotes[LEA].etat, 'Paire fragile');
+      assert.equal(resultat.cotes[PAPI].etat, 'Paire secrète');
+      assert.equal(resultat.cotes[LEA].actions?.accusations, 0);
+      assert.equal(resultat.cotes[LEA].actions?.accuserPossible, false);
+    });
+
+    it('nomme une paire touchée, connue de tous, et grise alors « J’accuse »', () => {
+      let session = figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000)));
+      const resultat = pendule(session);
+
+      assert.equal(resultat.annonce, `Touché${NBSP}! Plus qu’une`);
+      assert.equal(resultat.cotes[PAPI].etat, `Touché${NBSP}: les fous`);
+      assert.equal(resultat.cotes[LEA].etat, 'Paire secrète');
+      assert.equal(resultat.cotes[LEA].actions?.accuserPossible, false);
+      assert.deepEqual(resultat.cotes[LEA].actions?.prises[1], { piece: 'fou', possible: true });
+
+      session = figer(declarerPrise(session, LEA, 'cavalier', apres(2_000)));
+      session = figer(declarerPrise(session, LEA, 'cavalier', apres(3_000)));
+      assert.deepEqual(pendule(session).cotes[LEA].actions?.prises[2], {
+        piece: 'cavalier',
+        possible: false,
+      });
+    });
+
+    it('ne nomme jamais une paire encore secrète, même fragile après une accusation juste', () => {
+      const session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
+      const { moities, cotes, annonce } = pendule(session);
+      // Les boutons de « J’ai pris… » nomment toutes les pièces : tout le reste se tait.
+      const texte = JSON.stringify({ moities, annonce, etats: cotes.map((cote) => cote.etat) });
+
+      assert.equal(cotes[PAPI].etat, 'Paire fragile');
+      assert.doesNotMatch(texte, /tour|fou|cavalier/i);
+    });
+  });
+
+  describe('la fin', () => {
+    it('révèle les deux paires, le vainqueur et ses points', () => {
+      let session = figer(accuser(commencee(AVEC_PENDULE), LEA, 'fou', apres(1_000)));
+      session = figer(declarerPrise(session, LEA, 'fou', apres(4_000)));
+
+      assert.deepEqual(vue(session), {
+        phase: 'fin',
+        comment: 'paire',
+        gagnant: 'Léa',
+        perdant: 'Papi',
+        avecPendule: true,
+        joueurs: [
+          {
+            id: LEA,
+            prenom: 'Léa',
+            teinte: 'or',
+            camp: 'blancs',
+            paire: 'Les tours',
+            affichage: '14:56',
+            points: 3,
+          },
+          {
+            id: PAPI,
+            prenom: 'Papi',
+            teinte: 'sapin',
+            camp: 'noirs',
+            paire: 'Les fous',
+            affichage: '5:00',
+            points: 0,
+          },
+        ],
+      });
+    });
+
+    it('une nulle : ni vainqueur, ni perdant', () => {
+      const resultat = vue(figer(declarerFin(commencee(), apres(MINUTE), { comment: 'nulle' })));
+
+      assert.equal(resultat.phase, 'fin');
+      assert.equal(resultat.phase === 'fin' && resultat.gagnant, null);
+      assert.equal(resultat.phase === 'fin' && resultat.perdant, null);
+    });
+  });
+
+  it('se lit à l’instant donné', () => {
+    assert.equal(pendule(commencee(AVEC_PENDULE), DEBUT).moities[0].affichage, '15:00');
+  });
+});

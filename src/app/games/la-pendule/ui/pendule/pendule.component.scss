@@ -8,6 +8,16 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--espace-4));
 }
 
+// La moitié d'un joueur, et ce qu'un jeu y ajoute : les deux côtés se partagent l'écran à parts
+// égales. Quand ce qu'un jeu ajoute change de côté (au passage du tour), seules les moitiés se
+// redimensionnent, de leur bord extérieur : rien ne bouge sous le doigt qui vient de toucher.
+.pendule__cote {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
 .moitie {
   display: flex;
   flex: 1;

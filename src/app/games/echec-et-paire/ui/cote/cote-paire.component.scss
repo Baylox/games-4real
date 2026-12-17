@@ -1,0 +1,67 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.cote__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+}
+
+// L'état de la paire : une petite étiquette, la même place sur les deux moitiés.
+.cote__etat {
+  margin: 0;
+  padding: 0 var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+// L'annonce du téléphone : bien visible, sur les deux moitiés.
+.cote__annonce {
+  margin: 0;
+  padding: var(--espace-1) var(--espace-3);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  font-family: var(--police-titre);
+  font-size: calc(1.15rem * var(--echelle-titre));
+  text-align: center;
+}
+
+.cote__choix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.cote__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  font-weight: 650;
+
+  .bouton {
+    min-height: auto;
+    padding-block: 0;
+  }
+}
+
+// Les pièces côte à côte, chacune une bonne cible pour le doigt.
+.cote__pieces {
+  display: flex;
+  gap: var(--espace-2);
+
+  .bouton {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--espace-2);
+  }
+}

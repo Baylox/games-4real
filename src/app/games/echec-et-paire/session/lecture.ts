@@ -4,6 +4,7 @@ import type { Joueur, Piece } from '../domaine/types';
 import { exigerPhase } from './phase';
 import type { Issue, SessionPaire } from './types';
 
+export { CAMPS };
 export type { Camp };
 
 export interface JoueurVisible {

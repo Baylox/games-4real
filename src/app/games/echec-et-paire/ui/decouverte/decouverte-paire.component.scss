@@ -1,0 +1,75 @@
+// Un prénom ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+.decouverte__titre {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.decouverte__scene {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 6rem;
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
+
+.bouton-geant {
+  min-height: 5rem;
+  border-radius: var(--rayon-grand);
+  font-family: var(--police-titre);
+  font-size: calc(1.6rem * var(--echelle-titre));
+  font-weight: 400;
+}
+
+// La papillote ne fait qu'afficher la paire : l'appui se fait sur le bouton en dessous.
+.decouverte__zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(90% 70% at 50% 40%, rgb(226 176 74 / 12%), transparent 70%),
+    var(--surface-creuse);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// Bouton d'appui sous la papillote : le doigt ne couvre jamais la paire.
+.decouverte__appui {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--espace-3) var(--espace-5);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon-grand);
+  background: transparent;
+  color: var(--texte);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+  // Le doigt reste posé : ni défilement, ni sélection, ni loupe, ni menu contextuel.
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  // Écart net avec « J’ai vu ma paire » : le pouce qui lâche ne doit pas tomber dessus.
+  margin-bottom: var(--espace-4);
+
+  &[aria-pressed='true'] {
+    background: var(--surface);
+  }
+}
+
+// Les boutons suivent la papillote : la paire s'ouvre toujours juste au-dessus du doigt.
+.decouverte__pouce {
+  position: static;
+  background: none;
+}

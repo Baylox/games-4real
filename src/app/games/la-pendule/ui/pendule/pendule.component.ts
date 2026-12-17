@@ -59,39 +59,45 @@ export interface ContexteMoitie {
           </div>
         </div>
       }
-      @if (moitie.camp === 'noirs' && complement(); as gabarit) {
-        <div class="moitie__complement moitie--retournee" data-retournee="true">
-          <ng-container *ngTemplateOutlet="gabarit; context: { $implicit: moitie.id }" />
-        </div>
-      }
-      <button
-        type="button"
-        class="moitie"
-        [class.moitie--retournee]="moitie.camp === 'noirs'"
-        [class.moitie--active]="moitie.auTrait && etat() === 'tour'"
-        [class.moitie--alerte]="moitie.alerte"
-        [attr.data-testid]="'moitie-' + moitie.camp"
-        [attr.data-retournee]="moitie.camp === 'noirs'"
-        [attr.data-au-trait]="moitie.auTrait"
-        [attr.data-alerte]="moitie.alerte"
-        (click)="toucher.emit(moitie.id)"
-      >
-        <span class="moitie__joueur">
-          <app-papillote taille="mini" [teinte]="moitie.teinte" />
-          <span class="moitie__prenom">{{ moitie.prenom }}</span>
-          <span class="moitie__camp">{{ libelleCamp(moitie.camp) }}</span>
-        </span>
-        @if (afficherTemps()) {
-          <span class="moitie__temps" [attr.data-testid]="'temps-' + moitie.camp">{{
-            moitie.affichage
-          }}</span>
+      <div class="pendule__cote">
+        @if (moitie.camp === 'noirs' && complement(); as gabarit) {
+          <div
+            class="moitie__complement moitie--retournee"
+            data-testid="complement-noirs"
+            data-retournee="true"
+          >
+            <ng-container *ngTemplateOutlet="gabarit; context: { $implicit: moitie.id }" />
+          </div>
         }
-      </button>
-      @if (moitie.camp === 'blancs' && complement(); as gabarit) {
-        <div class="moitie__complement" data-retournee="false">
-          <ng-container *ngTemplateOutlet="gabarit; context: { $implicit: moitie.id }" />
-        </div>
-      }
+        <button
+          type="button"
+          class="moitie"
+          [class.moitie--retournee]="moitie.camp === 'noirs'"
+          [class.moitie--active]="moitie.auTrait && etat() === 'tour'"
+          [class.moitie--alerte]="moitie.alerte"
+          [attr.data-testid]="'moitie-' + moitie.camp"
+          [attr.data-retournee]="moitie.camp === 'noirs'"
+          [attr.data-au-trait]="moitie.auTrait"
+          [attr.data-alerte]="moitie.alerte"
+          (click)="toucher.emit(moitie.id)"
+        >
+          <span class="moitie__joueur">
+            <app-papillote taille="mini" [teinte]="moitie.teinte" />
+            <span class="moitie__prenom">{{ moitie.prenom }}</span>
+            <span class="moitie__camp">{{ libelleCamp(moitie.camp) }}</span>
+          </span>
+          @if (afficherTemps()) {
+            <span class="moitie__temps" [attr.data-testid]="'temps-' + moitie.camp">{{
+              moitie.affichage
+            }}</span>
+          }
+        </button>
+        @if (moitie.camp === 'blancs' && complement(); as gabarit) {
+          <div class="moitie__complement" data-testid="complement-blancs" data-retournee="false">
+            <ng-container *ngTemplateOutlet="gabarit; context: { $implicit: moitie.id }" />
+          </div>
+        }
+      </div>
     }
   `,
   styleUrl: './pendule.component.scss',

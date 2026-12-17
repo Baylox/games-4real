@@ -27,6 +27,13 @@ import {
 import { CLE_SESSION_PENDULE } from './la-pendule/session/cles';
 import { configurationRetenue as configurationDePenduleRetenue } from './la-pendule/session/reglages';
 import { partieAReprendre as partieDePenduleAReprendre } from './la-pendule/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_PAIRE,
+  JOUEURS_MINIMUM as MINIMUM_PAIRE,
+} from './echec-et-paire/domaine/configuration';
+import { CLE_SESSION_PAIRE } from './echec-et-paire/session/cles';
+import { configurationRetenue as configurationDePaireRetenue } from './echec-et-paire/session/reglages';
+import { partieAReprendre as partieDePaireAReprendre } from './echec-et-paire/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { configurationRetenue as configurationDuCompliceRetenue } from './le-complice/session/reglages';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
@@ -139,6 +146,20 @@ export const JEUX: readonly Jeu[] = [
     cleSession: CLE_SESSION_PENDULE,
     partieAReprendre: partieDePenduleAReprendre,
     configurationRetenue: configurationDePenduleRetenue,
+  },
+  {
+    id: 'echec-et-paire',
+    titre: 'Échec et paire',
+    accroche:
+      'Une vraie partie d’échecs, et une paire secrète\u00a0: le premier qui prend les deux pièces de la paire adverse gagne.',
+    joueursMin: MINIMUM_PAIRE,
+    joueursMax: MAXIMUM_PAIRE,
+    disponible: true,
+    routes: () =>
+      import('./echec-et-paire/echec-et-paire.routes').then((module) => module.ROUTES_PAIRE),
+    cleSession: CLE_SESSION_PAIRE,
+    partieAReprendre: partieDePaireAReprendre,
+    configurationRetenue: configurationDePaireRetenue,
   },
 ];
 
