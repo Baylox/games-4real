@@ -106,6 +106,30 @@ describe('tirerQuestions', () => {
     });
   });
 
+  it('en repartant pour un tour, garde l’historique des questions hors de la liste', () => {
+    pourChaqueGraine((alea, graine) => {
+      // Les questions d'une autre famille, non cochée, et une liste presque épuisée.
+      const autreFamille = ['Une question d’une autre famille ?', 'Une autre encore ?'];
+      const dejaPosees = [autreFamille[0], ...enonces(QUESTIONS.slice(0, 10)), autreFamille[1]];
+      const { questions, questionsPosees } = tirerQuestions(QUESTIONS, dejaPosees, alea);
+      const tirees = enonces(questions);
+
+      assert.equal(new Set(tirees).size, QUESTIONS_PAR_MANCHE, `graine ${graine}`);
+      assert.deepEqual(questionsPosees, [...autreFamille, ...tirees], `graine ${graine}`);
+    });
+  });
+
+  it('en repartant pour un tour, ne reprend pas la manche d’avant de la liste, même suivie d’autres familles', () => {
+    pourChaqueGraine((alea, graine) => {
+      const autreFamille = Array.from({ length: 5 }, (_, i) => `Autre famille ${i} ?`);
+      const dejaPosees = [...enonces(QUESTIONS.slice(0, 10)), ...autreFamille];
+      const tirees = enonces(tirerQuestions(QUESTIONS, dejaPosees, alea).questions);
+      for (const recente of enonces(QUESTIONS.slice(5, 10))) {
+        assert.ok(!tirees.includes(recente), `graine ${graine} : ${recente} reposée`);
+      }
+    });
+  });
+
   it('ignore dans l’historique les questions qui ne sont plus dans la liste', () => {
     pourChaqueGraine((alea) => {
       const dejaPosees = ['Une question retirée ?', ...enonces(QUESTIONS.slice(0, 7))];
