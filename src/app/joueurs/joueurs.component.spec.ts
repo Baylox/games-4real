@@ -232,8 +232,9 @@ describe('JoueursComponent', () => {
     });
 
     function boutonDeConfirmation(libelle: string): HTMLButtonElement {
+      // La page compte plusieurs confirmations : seule celle qui est ouverte est visée.
       const trouve = Array.from(
-        racine.querySelectorAll<HTMLButtonElement>('app-confirmation button'),
+        racine.querySelectorAll<HTMLButtonElement>('app-confirmation dialog[open] button'),
       ).find((candidat) => texte(candidat) === libelle);
       if (trouve === undefined) {
         throw new Error(`Bouton « ${libelle} » de la confirmation introuvable`);
