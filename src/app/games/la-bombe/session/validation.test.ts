@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { prenoms } from '../domaine/aides-test';
+import { DUREE_MAXIMALE_MECHE } from '../domaine/meche';
 import { allumer, demarrer, exploser, jouerJusquALaFin, suivante } from './aides-test';
 import type { SessionBombe } from './types';
 import { estSessionBombe } from './validation';
@@ -97,6 +98,41 @@ describe('estSessionBombe', () => {
         estSessionBombe({ ...copie(MECHE), etape: { phase: 'meche', heureExplosion } }),
         false,
         String(heureExplosion),
+      );
+    }
+  });
+
+  const mecheQuiExploseA = (heureExplosion: number): Record<string, unknown> => ({
+    ...copie(MECHE),
+    etape: { phase: 'meche', heureExplosion },
+  });
+
+  it('refuse une mèche qui explose au plus tard à l’heure du dernier geste', () => {
+    for (const ecart of [0, -1, -60_000]) {
+      assert.equal(
+        estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + ecart)),
+        false,
+        String(ecart),
+      );
+    }
+  });
+
+  it('refuse une mèche qui brûlerait plus longtemps que la durée maximale', () => {
+    for (const ecart of [DUREE_MAXIMALE_MECHE + 1, 3_600_000]) {
+      assert.equal(
+        estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + ecart)),
+        false,
+        String(ecart),
+      );
+    }
+  });
+
+  it('accepte une mèche aux bornes de sa durée', () => {
+    for (const ecart of [1, DUREE_MAXIMALE_MECHE]) {
+      assert.equal(
+        estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + ecart)),
+        true,
+        String(ecart),
       );
     }
   });

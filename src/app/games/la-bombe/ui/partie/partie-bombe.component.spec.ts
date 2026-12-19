@@ -420,13 +420,15 @@ describe('PartieBombeComponent', () => {
     });
 
     it('fait vibrer le téléphone une fois, d’une vibration marquée', async () => {
-      const { vibrations } = await monter(explosee(), { horloge: a(ALLUMAGE + 40_000) });
+      const { vibrations } = await monter(mecheAllumee(30_000), {
+        horloge: a(ALLUMAGE + 40_000),
+      });
 
       expect(vibrations).toEqual([motifDeVibration('explosion', true)]);
     });
 
     it('ne fait pas vibrer le téléphone quand le réglage « Vibrations » est coupé', async () => {
-      const { vibrations } = await monter(explosee(), {
+      const { vibrations } = await monter(mecheAllumee(30_000), {
         horloge: a(ALLUMAGE + 40_000),
         vibrationsActives: false,
       });
@@ -567,13 +569,57 @@ describe('PartieBombeComponent', () => {
     });
 
     it('fait vibrer le téléphone à l’explosion même quand les sons sont coupés', async () => {
-      const { sons, vibrations } = await monter(explosee(), {
+      const { sons, vibrations } = await monter(mecheAllumee(30_000), {
         horloge: a(ALLUMAGE + 40_000),
         sonsActifs: false,
       });
 
       expect(sons).toEqual([]);
       expect(vibrations).toEqual([motifDeVibration('explosion', true)]);
+    });
+
+    it('ne rejoue ni « boum » ni vibration en réaffichant une explosion déjà annoncée', async () => {
+      const { racine, sons, vibrations } = await monter(explosee(), {
+        horloge: a(ALLUMAGE + 40_000),
+      });
+
+      expect(texte(racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(sons).toEqual([]);
+      expect(vibrations).toEqual([]);
+    });
+
+    it('fait « boum » et vibrer une seule fois quand la bombe explose pendant la mèche', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+
+      maintenant = ALLUMAGE + 30_000;
+      await attendre(montage, 1_000);
+
+      expect(montage.sons).toEqual([TIC, BOUM]);
+      expect(montage.vibrations).toEqual([motifDeVibration('explosion', true)]);
+    });
+
+    it('fait « boum » et vibrer une seule fois quand le rechargement trouve la mèche périmée', async () => {
+      const montage = await monter(mecheAllumee(30_000), { horloge: a(ALLUMAGE + 40_000) });
+      await montage.fixture.whenStable();
+
+      expect(texte(montage.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(montage.sons).toEqual([BOUM]);
+      expect(montage.vibrations).toEqual([motifDeVibration('explosion', true)]);
+    });
+
+    it('reste silencieux quand on revient sur l’explosion par « Reprendre la partie »', async () => {
+      const montage = await monter(mecheAllumee(30_000), { horloge: a(ALLUMAGE + 40_000) });
+      montage.fixture.destroy();
+
+      const retour = TestBed.createComponent(PartieBombeComponent);
+      retour.autoDetectChanges();
+      await retour.whenStable();
+
+      expect(texte(retour.nativeElement as HTMLElement, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(montage.sons).toEqual([BOUM]);
+      expect(montage.vibrations).toEqual([motifDeVibration('explosion', true)]);
     });
 
     it('arrête le tic-tac quand on quitte la partie', async () => {
