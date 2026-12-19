@@ -247,17 +247,17 @@ describe('libellés de L’intrus', () => {
     assert.equal(resumeModeAffichage('toucher'), 'Toucher pour afficher');
   });
 
-  it('décrit le joueur sans mot : ce qu’il reçoit et comment il gagne', () => {
+  it('décrit le joueur sans mot : ce qu’il reçoit, son camp et comment il gagne', () => {
     assert.equal(
       descriptionRoleEnOption('sans-mot'),
-      'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.',
+      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. S’il est éliminé, il gagne seul en devinant le mot des civils.',
     );
   });
 
-  it('décrit le dindon : ce qu’il sait et comment il marque', () => {
+  it('décrit le dindon : ce qu’il sait et comment il marque, sans promettre que la partie continue', () => {
     assert.equal(
       descriptionRoleEnOption('dindon'),
-      'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.',
+      'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.',
     );
   });
 
@@ -276,7 +276,7 @@ describe('libellés de L’intrus', () => {
   it('ajoute au rappel une ligne par rôle en option, le joueur sans mot d’abord', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: true, dindon: true }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-      'Un joueur n’a aucun mot et doit bluffer.',
+      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
       'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
   });
@@ -427,7 +427,7 @@ describe('inséparables', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Un joueur n’a aucun mot et doit bluffer.',
+        'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
         'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
         'Deux civils sont inséparables : si l’un est éliminé, l’autre sort avec lui.',
         'Avant chaque vote, vous avez 2 minutes pour discuter.',

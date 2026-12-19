@@ -251,9 +251,9 @@ export function resumeModeAffichage(mode: ModeAffichageMot): string {
 export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon' | 'inseparables'): string {
   switch (role) {
     case 'sans-mot':
-      return 'Il ne reçoit aucun mot et doit bluffer. S’il est éliminé, il gagne seul en devinant le mot des civils.';
+      return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. S’il est éliminé, il gagne seul en devinant le mot des civils.';
     case 'dindon':
-      return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points et la partie continue.';
+      return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.';
     case 'inseparables':
       return 'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent et marquent avec les civils.';
   }
@@ -343,7 +343,7 @@ export function rappelDeLaPartie({
       : 'sauf l’intrus, qui ne sait pas qu’il l’est.';
   return [
     `Tout le monde a le même mot, ${exception}`,
-    ...(joueurSansMot ? ['Un joueur n’a aucun mot et doit bluffer.'] : []),
+    ...(joueurSansMot ? ['Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.'] : []),
     ...(dindon
       ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
       : []),
