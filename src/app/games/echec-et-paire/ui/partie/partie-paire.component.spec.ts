@@ -367,12 +367,15 @@ describe('PartiePaireComponent', () => {
       expect(texte(montage.racine, 'titre-fin')).toBe('Échec et paire ! Léa gagne');
     });
 
-    it('accusation fausse : « Raté ! Ta paire devient fragile », sans révéler la paire', async () => {
+    it('accusation fausse : « Raté ! La paire de Léa devient fragile », sur les deux moitiés, sans révéler la paire', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await accuser(montage, 'Les cavaliers');
 
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté ! Ta paire devient fragile');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe(
+        'Raté ! La paire de Léa devient fragile',
+      );
+      expect(texte(montage.racine, 'annonce-noirs')).toBe('Raté ! La paire de Léa devient fragile');
       expect(texte(montage.racine, 'etat-paire-blancs')).toBe('Paire fragile');
       expect(propre(element(montage.racine, 'cote-noirs').textContent)).not.toMatch(PAIRES);
       expect(montage.sons).toEqual([sonDuMoment('erreur', true)]);

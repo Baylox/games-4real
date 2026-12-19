@@ -137,7 +137,10 @@ export function legendeSecret(): string {
   return 'Ta paire';
 }
 
-/** La dernière annonce du téléphone, sur les deux moitiés. `prenoms` : les blancs, puis les noirs. */
+/**
+ * La dernière annonce du téléphone, sur les deux moitiés : elle nomme le joueur, pour se lire de
+ * la même façon des deux côtés. `prenoms` : les blancs, puis les noirs.
+ */
 export function texteAnnonce(annonce: Annonce, prenoms: readonly string[]): string {
   switch (annonce.effet) {
     case 'rate':
@@ -147,7 +150,7 @@ export function texteAnnonce(annonce: Annonce, prenoms: readonly string[]): stri
     case 'bien-vu':
       return `Bien vu${INS}! La paire ${dePrenom(prenoms[adversaire(annonce.joueur)])} est fragile`;
     case 'fausse-accusation':
-      return `Raté${INS}! Ta paire devient fragile`;
+      return `Raté${INS}! La paire ${dePrenom(prenoms[annonce.joueur])} devient fragile`;
   }
 }
 

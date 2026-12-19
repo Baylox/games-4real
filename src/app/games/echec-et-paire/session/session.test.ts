@@ -239,7 +239,7 @@ describe('les accusations', () => {
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'paire', gagnant: LEA } });
   });
 
-  it('fausse : « Raté ! Ta paire devient fragile »', () => {
+  it('fausse : « Raté ! La paire de Léa devient fragile »', () => {
     const session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
 
     assert.deepEqual(session.annonce, { effet: 'fausse-accusation', joueur: LEA });

@@ -113,7 +113,7 @@ describe('vueDeLaPartie', () => {
       const session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
       const resultat = pendule(session);
 
-      assert.equal(resultat.annonce, `Raté${NBSP}! Ta paire devient fragile`);
+      assert.equal(resultat.annonce, `Raté${NBSP}! La paire de Léa devient fragile`);
       assert.equal(resultat.cotes[LEA].etat, 'Paire fragile');
       assert.equal(resultat.cotes[PAPI].etat, 'Paire secrète');
       assert.equal(resultat.cotes[LEA].actions?.accusations, 0);

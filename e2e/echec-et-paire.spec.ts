@@ -255,7 +255,7 @@ test('accusation fausse, puis juste : les paires deviennent fragiles', async ({ 
 
   // Léa accuse faux : c'est sa paire qui devient fragile, sans être nommée.
   await accuser(page, 'blancs', autreQue(paireDePapi));
-  await annonce(page, 'Raté ! Ta paire devient fragile');
+  await annonce(page, 'Raté ! La paire de Léa devient fragile');
   await expect(page.getByTestId('etat-paire-blancs')).toHaveText('Paire fragile');
   await expect(page.getByTestId('etat-paire-noirs')).toHaveText('Paire secrète');
   await expect(cote(page, 'blancs').getByRole('button', { name: 'J’accuse (0)' })).toBeDisabled();
