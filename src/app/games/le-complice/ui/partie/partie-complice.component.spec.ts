@@ -222,6 +222,15 @@ function lu(element: HTMLElement): string {
   return morceaux.join(' ');
 }
 
+/** Ce qu'un lecteur d'écran lit après le nom de l'élément : les textes de son `aria-describedby`. */
+function descriptionLue(element: HTMLElement): string {
+  return (element.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/)
+    .filter((id) => id !== '')
+    .map((id) => propre(document.getElementById(id)?.textContent))
+    .join(' ');
+}
+
 async function declencher(montage: Montage, cible: HTMLElement, type: string): Promise<void> {
   cible.dispatchEvent(new Event(type, { bubbles: true }));
   await montage.fixture.whenStable();
@@ -392,6 +401,29 @@ describe('PartieCompliceComponent', () => {
       expect(sessionEnregistree(montage.stockage).reponses[0]).toEqual([0, 1, 2, 0, 1]);
       expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
       expect(absent(montage.racine, 'question')).toBe(true);
+    });
+
+    it('met le focus sur l’énoncé de la première question, lu avec son numéro', async () => {
+      const montage = await monter(auQuiz());
+      await toucher(montage, bouton(montage.racine, 'Je suis Alice, je commence'));
+
+      const enonce = element(montage.racine, 'question');
+      expect(document.activeElement).toBe(enonce);
+      expect(descriptionLue(enonce)).toBe('Question 1 sur 5');
+    });
+
+    it('annonce la question suivante : le focus quitte le choix touché pour le nouvel énoncé', async () => {
+      const session = auQuiz();
+      const montage = await monter(session);
+      await toucher(montage, bouton(montage.racine, 'Je suis Alice, je commence'));
+      const choix = elements(montage.racine, 'choix')[0];
+      choix.focus();
+      await toucher(montage, choix);
+
+      const enonce = element(montage.racine, 'question');
+      expect(propre(enonce.textContent)).toBe(session.questions[1].question);
+      expect(document.activeElement).toBe(enonce);
+      expect(descriptionLue(enonce)).toBe('Question 2 sur 5');
     });
 
     it('ignore un toucher trop rapproché de l’arrivée de la question : un double toucher ne répond pas deux fois', async () => {

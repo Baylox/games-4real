@@ -1,11 +1,21 @@
 <header class="ecran__entete">
   <p class="question__reperes">
-    <span class="question__etiquette" data-testid="numero-question">{{ numero() }}</span>
+    <span id="numero-question" class="question__etiquette" data-testid="numero-question">{{
+      numero()
+    }}</span>
     <span class="question__etiquette question__joueur" data-testid="joueur-quiz">{{
       joueur().prenom
     }}</span>
   </p>
-  <h1 class="question__enonce" data-testid="question">{{ question().enonce }}</h1>
+  <h1
+    #enonce
+    class="question__enonce"
+    data-testid="question"
+    tabindex="-1"
+    aria-describedby="numero-question"
+  >
+    {{ question().enonce }}
+  </h1>
   @if (question().bonne !== null) {
     <p class="question__aide" data-testid="aide-complice">{{ aideComplice }}</p>
   }
