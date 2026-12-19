@@ -83,7 +83,7 @@ export function messageConfiguration(code: CodeErreur): string {
 }
 
 export function descriptionSons(): string {
-  return 'Chaque papillote a sa note, et une papillote fausse sonne autrement.';
+  return 'Chaque papillote a sa note, une papillote fausse sonne autrement, et une fanfare salue la fin de la partie.';
 }
 
 export function descriptionVibrations(): string {

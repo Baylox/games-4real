@@ -115,7 +115,7 @@ describe('configuration', () => {
   it('décrit les sons et les vibrations du jeu', () => {
     assert.equal(
       descriptionSons(),
-      'Chaque papillote a sa note, et une papillote fausse sonne autrement.',
+      'Chaque papillote a sa note, une papillote fausse sonne autrement, et une fanfare salue la fin de la partie.',
     );
     assert.equal(descriptionVibrations(), 'Le téléphone vibre quand une papillote est fausse.');
   });

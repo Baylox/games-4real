@@ -73,7 +73,6 @@ export class PartieGuirlandeComponent {
       teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
-  private readonly partieFinie = computed(() => this.vue()?.phase === 'fin');
   protected readonly abandonDemande = signal(false);
 
   private readonly ecran = computed(() => {
@@ -95,13 +94,6 @@ export class PartieGuirlandeComponent {
       this.ecran();
       untracked(() => this.eclat.set(null));
     });
-
-    // La fanfare salue l'arrivée de l'écran de fin.
-    effect(() => {
-      if (this.partieFinie()) {
-        untracked(() => this.jouer('fanfare'));
-      }
-    });
   }
 
   protected toucher(couleur: Couleur): void {
@@ -120,6 +112,18 @@ export class PartieGuirlandeComponent {
       this.retenir(avant);
     }
     this.eclat.set({ couleur, numero: ++this.numeroDEclat });
+  }
+
+  /**
+   * La fanfare salue le passage du bilan à l'écran de fin, une seule fois : réafficher une partie
+   * déjà finie (rechargement, retour sur l'écran) ne la rejoue pas.
+   */
+  protected suiteDuBilan(): void {
+    const avant = this.vueCourante()?.phase;
+    this.store.mancheSuivante();
+    if (avant !== 'fin' && this.vueCourante()?.phase === 'fin') {
+      this.jouer('fanfare');
+    }
   }
 
   /** Garde l'écran du tour, papillote accrochée allumée, puis montre le passage du téléphone. */
