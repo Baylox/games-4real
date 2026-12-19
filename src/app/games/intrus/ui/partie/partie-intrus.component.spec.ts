@@ -22,6 +22,7 @@ import { DONNEES_INTRUS } from '../../session/donnees';
 import { contrainteDuTour } from '../../session/lecture';
 import {
   continuerApresRevelation,
+  DELAI_ENTRE_DEUX_TOUCHERS,
   demarrerSession,
   eliminer,
   passerAuJoueurSuivant,
@@ -112,6 +113,8 @@ interface Montage {
   /** Les sons joués, dans l'ordre. */
   readonly sons: readonly Son[];
   readonly stockage: Stockage;
+  /** Fait passer le temps sur l'horloge du téléphone. */
+  avancer(ms: number): void;
 }
 
 /** Le joueur à la devinette écrit le mot des civils s’il le trouve, celui des intrus sinon, puis on valide. */
@@ -143,6 +146,8 @@ async function monter(
       sons.push(son);
     },
   };
+  let decalage = 0;
+  const horlogeDuTest: Horloge = () => horloge() + decalage;
   const vibrations: (readonly number[])[] = [];
   const doublureVibration: Pick<VibrationService, 'disponible' | 'vibrer'> = {
     disponible: true,
@@ -155,7 +160,7 @@ async function monter(
       provideRouter([]),
       { provide: StockageService, useValue: stockage },
       { provide: ALEA, useValue: alea(3) },
-      { provide: HORLOGE, useValue: horloge },
+      { provide: HORLOGE, useValue: horlogeDuTest },
       { provide: VibrationService, useValue: doublureVibration },
       { provide: SonService, useValue: doublureSon },
       SessionIntrusStore,
@@ -171,6 +176,9 @@ async function monter(
     vibrations,
     sons,
     stockage,
+    avancer: (ms) => {
+      decalage += ms;
+    },
   };
 }
 
@@ -197,12 +205,44 @@ function suit(premier: Element, second: Element): boolean {
   return (premier.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+/** Un geste du pouce, assez longtemps après le précédent pour ne pas passer pour un double toucher. */
+async function appuyer(montage: Montage, libelle: string): Promise<void> {
+  montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+  bouton(montage.racine, libelle).click();
+  await montage.fixture.whenStable();
+}
+
 async function declencher(montage: Montage, cible: HTMLElement, type: string): Promise<void> {
   cible.dispatchEvent(new Event(type, { bubbles: true }));
   await montage.fixture.whenStable();
 }
 
 describe('PartieIntrusComponent', () => {
+  describe('double toucher', () => {
+    it('garde l’écran des indices après « Passer aux indices » puis « Passer au vote » au même instant', async () => {
+      const dernier = auTourDe(
+        nouvelleSession(1, AVEC_CONTRAINTE),
+        CONFIGURATION.prenoms.length - 1,
+      );
+      const montage = await monter(voirMot(dernier), 'maintenir', horlogeFigee(DEBUT_DU_VOTE));
+      const { racine } = montage;
+
+      bouton(racine, 'Passer aux indices').click();
+      await montage.fixture.whenStable();
+      bouton(racine, 'Passer au vote').click();
+      await montage.fixture.whenStable();
+
+      expect(racine.querySelector('h1')?.textContent).toContain('Les indices du tour 1');
+      expect(element(racine, 'contrainte-du-tour')).toBeTruthy();
+
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+      bouton(racine, 'Passer au vote').click();
+      await montage.fixture.whenStable();
+
+      expect(racine.querySelector('h1')?.textContent).toContain('Le vote du tour 1');
+    });
+  });
+
   afterEach(() => {
     TestBed.resetTestingModule();
   });
@@ -639,11 +679,6 @@ describe('PartieIntrusComponent', () => {
     const SON_ELIMINATION = sonDuMoment('elimination', true);
     const FANFARE = sonDuMoment('fanfare', true);
 
-    async function appuyer(montage: Montage, libelle: string): Promise<void> {
-      bouton(montage.racine, libelle).click();
-      await montage.fixture.whenStable();
-    }
-
     function finDePartie(): SessionIntrus {
       const vote = enVote(nouvelleSession());
       return deviner(
@@ -1015,11 +1050,6 @@ describe('PartieIntrusComponent', () => {
       return { montage, prenom: vote.partie.joueurs[idIntrus].prenom };
     }
 
-    async function appuyer(montage: Montage, libelle: string): Promise<void> {
-      bouton(montage.racine, libelle).click();
-      await montage.fixture.whenStable();
-    }
-
     it('annonce à l’intrus éliminé sa dernière chance au lieu de finir la partie', async () => {
       const { montage, prenom } = await intrusElimine();
 
@@ -1130,7 +1160,12 @@ describe('PartieIntrusComponent', () => {
       TestBed.resetTestingModule();
       const { motCivil } = session.partie.paire;
 
-      const reprise = await monter(proposerMot(session, motCivil));
+      // Le rechargement a lieu une minute plus tard.
+      const reprise = await monter(
+        proposerMot(session, motCivil),
+        'maintenir',
+        horlogeFigee(60_000),
+      );
 
       expect(element(reprise.racine, 'verdict-devinette').textContent).toContain(
         'C’est le bon mot',
@@ -1408,6 +1443,7 @@ describe('PartieIntrusComponent', () => {
       const { montage, session } = await devinetteDeLIntrus();
 
       montage.store.proposerMot('Cornichon');
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       montage.store.validerDevinette();
 
       expect(partiesEnregistrees(montage.stockage)).toEqual([
@@ -1426,6 +1462,7 @@ describe('PartieIntrusComponent', () => {
     it('n’enregistre la partie qu’une fois, même après un rechargement sur l’écran de fin', async () => {
       const { montage, session } = await devinetteDeLIntrus();
       montage.store.proposerMot(session.partie.paire.motCivil);
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       montage.store.validerDevinette();
       const fin = montage.store.session();
       if (fin === null) {
@@ -1445,7 +1482,9 @@ describe('PartieIntrusComponent', () => {
     it('ne réenregistre pas la partie finie quand on rejoue', async () => {
       const { montage } = await devinetteDeLIntrus();
       montage.store.proposerMot('Cornichon');
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       montage.store.validerDevinette();
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       montage.store.rejouer();
 
       expect(partiesEnregistrees(montage.stockage)).toHaveLength(1);

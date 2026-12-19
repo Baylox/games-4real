@@ -176,7 +176,10 @@ Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, e
 session après chacune d'elles et, en fin de partie, ajoute les points au classement et la partie
 à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
 Une fanfare salue le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne
-la rejoue pas.
+la rejoue pas. La session retient l'instant d'arrivée de chaque écran (`arriveeEcran`) : « Joueur
+suivant », « Passer aux indices », « Passer au vote », « Continuer » et la fin de la devinette sont
+ignorés s'ils suivent cette arrivée de moins d'une demi-seconde, pour qu'un double toucher ne saute
+pas l'écran des indices.
 
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
 à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
