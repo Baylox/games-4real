@@ -225,8 +225,61 @@ describe('ConfigurationBombeComponent', () => {
       boutonLancer(montage.racine)?.click();
       await montage.fixture.whenStable();
 
-      expect(lireReglages(montage.stockage)).toEqual({ manches: 3 });
+      expect(lireReglages(montage.stockage)).toEqual({ manches: 3, meche: 'normale' });
       expect(lireDernierJeu(montage.stockage)).toBe('la-bombe');
+    });
+  });
+
+  describe('mèche', () => {
+    it('propose la mèche normale, cochée par défaut, ou la courte', async () => {
+      const { racine } = await monter();
+
+      const titres = Array.from(racine.querySelectorAll('h2')).map((h2) => propre(h2.textContent));
+      expect(titres).toContain('La mèche');
+      expect(champ(racine, 'Normale').checked).toBe(true);
+      expect(champ(racine, 'Courte').checked).toBe(false);
+      expect(propre(element(racine, 'aide-manches').textContent)).toBe(
+        'Une manche dure de 20 à 60 secondes, le temps que la mèche brûle.',
+      );
+    });
+
+    it('dit ce que dure une manche avec la mèche courte, dès qu’on la choisit', async () => {
+      const montage = await monter();
+
+      await choisir(montage, 'Courte');
+
+      expect(propre(element(montage.racine, 'aide-manches').textContent)).toBe(
+        'Une manche dure de 10 à 30 secondes, le temps que la mèche brûle.',
+      );
+    });
+
+    it('lance une partie avec la mèche courte, et la retient pour la suivante', async () => {
+      const montage = await monter();
+
+      await choisir(montage, 'Courte');
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.meche).toBe('courte');
+      expect(lireReglages(montage.stockage)).toEqual({ manches: 5, meche: 'courte' });
+    });
+
+    it('reprend la mèche de la partie précédente', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, meche: 'courte' },
+      });
+
+      expect(champ(racine, 'Courte').checked).toBe(true);
+      expect(champ(racine, 'Normale').checked).toBe(false);
+    });
+
+    it('retombe sur la mèche normale devant un réglage retenu illisible', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, meche: 'longue' },
+      });
+
+      expect(champ(racine, 'Normale').checked).toBe(true);
+      expect(champ(racine, '3 manches').checked).toBe(true);
     });
   });
 
@@ -297,6 +350,7 @@ describe('ConfigurationBombeComponent', () => {
       expect(session?.configuration).toEqual({
         prenoms: QUATRE_JOUEURS,
         manches: 5,
+        meche: 'normale',
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
       expect(session?.manche).toBe(1);
@@ -521,7 +575,7 @@ describe('ConfigurationBombeComponent', () => {
       const { racine } = await monter(QUATRE_JOUEURS, { saitSonner: false, saitVibrer: false });
 
       const titres = Array.from(racine.querySelectorAll('h2')).map((h2) => h2.textContent?.trim());
-      expect(titres).toEqual(['Les joueurs', 'Le nombre de manches', 'Les thèmes']);
+      expect(titres).toEqual(['Les joueurs', 'Le nombre de manches', 'La mèche', 'Les thèmes']);
     });
   });
 

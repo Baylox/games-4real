@@ -5,10 +5,15 @@ export type Horloge = () => number;
 
 export type NombreDeManches = 3 | 5 | 10;
 
+/** Normale : de 20 à 60 secondes. Courte : de 10 à 30 secondes. */
+export type Meche = 'normale' | 'courte';
+
 export interface Configuration {
   /** Les joueurs présents, dans l'ordre de la tablée : le téléphone passe de l'un au suivant. */
   readonly prenoms: readonly string[];
   readonly manches: NombreDeManches;
+  /** Absent des sessions enregistrées avant le choix de la mèche : la mèche normale. */
+  readonly meche?: Meche;
   /** Les familles de thèmes cochées. Absent des sessions enregistrées avant les familles : toutes. */
   readonly familles?: readonly string[];
 }
@@ -20,4 +25,5 @@ export type CodeErreur =
   | 'PRENOM_EN_DOUBLE'
   | 'NOMBRE_DE_MANCHES_INVALIDE'
   | 'AUCUN_THEME'
-  | 'AUCUNE_FAMILLE';
+  | 'AUCUNE_FAMILLE'
+  | 'MECHE_INVALIDE';

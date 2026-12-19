@@ -86,7 +86,9 @@ export function vueDeLaPartie(session: SessionChrono, teinteDe: TeinteDuPrenom):
         joueurs: resultat.joueurs.map(avecTeinte).sort((a, b) => a.rang - b.rang || a.id - b.id),
         premiers: resultat.premiers.map((joueur) => joueur.prenom),
         derniere: resultat.derniere,
-        cibleSuivante: resultat.derniere ? null : cibleDeLaManche(manche + 1),
+        cibleSuivante: resultat.derniere
+          ? null
+          : cibleDeLaManche(manche + 1, session.configuration.cibles),
       };
     }
     case 'fin': {

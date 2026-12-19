@@ -7,6 +7,7 @@ import {
   JOUEURS_MINIMUM,
   MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
+  mecheDe,
   validerConfiguration,
 } from './configuration';
 
@@ -89,5 +90,28 @@ describe('configuration de La bombe', () => {
       () => validerConfiguration(configuration({ familles: [] })),
       erreurDeCode('AUCUNE_FAMILLE'),
     );
+  });
+
+  it('accepte la mèche normale ou la courte, et une configuration sans mèche', () => {
+    for (const meche of ['normale', 'courte'] as const) {
+      assert.doesNotThrow(() => validerConfiguration(configuration({ meche })));
+    }
+    assert.doesNotThrow(() => validerConfiguration({ prenoms: prenoms(4), manches: 5 }));
+  });
+
+  it('refuse une mèche qui n’est pas proposée', () => {
+    for (const meche of ['longue', '', 30]) {
+      assert.throws(
+        () => validerConfiguration(configuration({ meche: meche as never })),
+        erreurDeCode('MECHE_INVALIDE'),
+        String(meche),
+      );
+    }
+  });
+
+  it('joue la mèche normale quand la configuration n’en dit rien', () => {
+    assert.equal(mecheDe({ prenoms: prenoms(4), manches: 5 }), 'normale');
+    assert.equal(mecheDe(configuration({ meche: 'courte' })), 'courte');
+    assert.equal(mecheDe(configuration({ meche: 'normale' })), 'normale');
   });
 });
