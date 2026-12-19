@@ -288,6 +288,25 @@ describe('PartiePaireComponent', () => {
       expect(element(montage.racine, 'moitie-noirs').dataset['auTrait']).toBe('true');
     });
 
+    it('dit aux lecteurs d’écran à qui c’est de jouer', async () => {
+      const montage = await monter(prete());
+      const annonce = (camp: 'blancs' | 'noirs'): string | null =>
+        propre(
+          element(montage.racine, `moitie-${camp}`).querySelector(
+            '[data-testid="annonce-au-trait"]',
+          )?.textContent,
+        ) || null;
+      expect(annonce('blancs')).toBeNull();
+
+      await toucherLeBouton(montage, 'Commencer');
+      expect(annonce('blancs')).toBe(', à toi de jouer');
+      expect(annonce('noirs')).toBeNull();
+
+      await toucherLaMoitie(montage, 'blancs');
+      expect(annonce('blancs')).toBeNull();
+      expect(annonce('noirs')).toBe(', à toi de jouer');
+    });
+
     it('ne propose « J’ai pris… » et « J’accuse » que sur la moitié du joueur au trait', async () => {
       const montage = await monter(prete());
       expect(boutons(montage.racine, 'J’ai pris…')).toHaveLength(0);

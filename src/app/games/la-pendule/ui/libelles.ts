@@ -107,6 +107,14 @@ export function descriptionVibrations(): string {
   return 'Le téléphone vibre quand un temps tombe à zéro.';
 }
 
+/**
+ * Lu par les lecteurs d'écran à la suite du prénom et du camp, sur la moitié du joueur dont le
+ * temps s'écoule : à l'écran, seule son apparence le montre.
+ */
+export function annonceAuTrait(): string {
+  return ', à toi de jouer';
+}
+
 /** `blancs` : le prénom de celui qui a les blancs. */
 export function consignePret(blancs: string): string {
   return `Pose le téléphone à côté de l’échiquier, chaque moitié face à son joueur. ${blancs} a les blancs et commence.`;

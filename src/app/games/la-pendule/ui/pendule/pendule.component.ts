@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output, type TemplateRef } from '@angular/core';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { Joueur } from '../../domaine/types';
-import { consignePret, libelleCamp, messagePause } from '../libelles';
+import { annonceAuTrait, consignePret, libelleCamp, messagePause } from '../libelles';
 import type { MoitieAffichee } from '../vue-partie';
 
 /** Ce qu'un jeu ajoute à la moitié d'un joueur, sous sa pendule : le joueur dont c'est la moitié. */
@@ -85,6 +85,11 @@ export interface ContexteMoitie {
             <app-papillote taille="mini" [teinte]="moitie.teinte" />
             <span class="moitie__prenom">{{ moitie.prenom }}</span>
             <span class="moitie__camp">{{ libelleCamp(moitie.camp) }}</span>
+            @if (moitie.auTrait && etat() === 'tour') {
+              <span class="visuellement-cache" data-testid="annonce-au-trait">{{
+                annonceAuTrait()
+              }}</span>
+            }
           </span>
           @if (afficherTemps()) {
             <span class="moitie__temps" [attr.data-testid]="'temps-' + moitie.camp">{{
@@ -139,4 +144,5 @@ export class PenduleComponent {
   });
 
   protected readonly libelleCamp = libelleCamp;
+  protected readonly annonceAuTrait = annonceAuTrait;
 }

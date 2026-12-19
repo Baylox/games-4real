@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CodeErreur } from '../domaine/types';
 import {
+  annonceAuTrait,
   bilanFin,
   consignePret,
   descriptionSons,
@@ -106,5 +107,11 @@ describe('libellés de La pendule d’échecs', () => {
     assert.equal(bilanFin('temps', 'Émile'), 'Le temps d’Émile est tombé à zéro.');
     assert.equal(bilanFin('mat', 'Léa'), 'Mat ou abandon, sur l’échiquier.');
     assert.equal(bilanFin('nulle', null), 'Personne ne gagne.');
+  });
+});
+
+describe('le joueur au trait, pour les lecteurs d’écran', () => {
+  it('dit « à toi de jouer », à la suite du prénom et du camp', () => {
+    assert.equal(annonceAuTrait(), ', à toi de jouer');
   });
 });

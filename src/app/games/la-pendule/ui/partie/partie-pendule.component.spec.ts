@@ -173,6 +173,14 @@ const temps = (montage: Montage, camp: 'blancs' | 'noirs'): string =>
 const auTrait = (montage: Montage, camp: 'blancs' | 'noirs'): boolean =>
   element(montage.racine, `moitie-${camp}`).dataset['auTrait'] === 'true';
 
+/** Le texte réservé aux lecteurs d'écran dans la moitié d'un camp : `null` s'il n'y en a pas. */
+function annonceAuTrait(montage: Montage, camp: 'blancs' | 'noirs'): string | null {
+  const annonce = element(montage.racine, `moitie-${camp}`).querySelector(
+    '[data-testid="annonce-au-trait"]',
+  );
+  return annonce === null ? null : (annonce.textContent ?? '').replace(/\u00a0/g, ' ');
+}
+
 function sessionEnregistree(stockage: Stockage): SessionPendule {
   const session = stockage.lire<SessionPendule | null>(
     CLE_SESSION_PENDULE,
@@ -261,6 +269,27 @@ describe('PartiePenduleComponent', () => {
       await toucherLaMoitie(montage, 'blancs');
       await toucherLaMoitie(montage, 'blancs');
       expect(auTrait(montage, 'noirs')).toBe(true);
+    });
+
+    it('dit aux lecteurs d’écran à qui c’est de jouer, sans rien changer à l’écran', async () => {
+      const montage = await monter(auDebut());
+      expect(annonceAuTrait(montage, 'blancs')).toBeNull();
+      expect(annonceAuTrait(montage, 'noirs')).toBeNull();
+
+      await toucherLeBouton(montage, 'Commencer');
+      expect(annonceAuTrait(montage, 'blancs')).toBe(', à toi de jouer');
+      expect(annonceAuTrait(montage, 'noirs')).toBeNull();
+      expect(
+        element(montage.racine, 'annonce-au-trait').classList.contains('visuellement-cache'),
+      ).toBe(true);
+
+      await toucherLaMoitie(montage, 'blancs');
+      expect(annonceAuTrait(montage, 'blancs')).toBeNull();
+      expect(annonceAuTrait(montage, 'noirs')).toBe(', à toi de jouer');
+
+      await toucherLeBouton(montage, 'Pause');
+      expect(annonceAuTrait(montage, 'blancs')).toBeNull();
+      expect(annonceAuTrait(montage, 'noirs')).toBeNull();
     });
   });
 
