@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import {
   consigneApresExplosion,
   libelleManche,
@@ -23,8 +23,6 @@ export class ExplosionComponent {
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
 
-  /** Émis une seule fois, quand l'écran apparaît : c'est le moment du « boum » et de la vibration. */
-  readonly explose = output<void>();
   readonly suite = output<void>();
 
   protected readonly titre = titreExplosion();
@@ -37,8 +35,4 @@ export class ExplosionComponent {
   );
   protected readonly libelleSuite = computed(() => libelleSuiteExplosion(this.derniere()));
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
-
-  constructor() {
-    afterNextRender(() => this.explose.emit());
-  }
 }
