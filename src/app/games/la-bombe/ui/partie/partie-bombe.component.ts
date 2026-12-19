@@ -99,12 +99,19 @@ export class PartieBombeComponent {
       const ticTac = setInterval(battre, PERIODE_DU_TIC_TAC_EN_MS);
       nettoyer(() => clearInterval(ticTac));
     });
-  }
 
-  /** La bombe explose : le « boum » et la vibration partent ensemble, chacun selon son réglage. */
-  protected exploser(): void {
-    this.jouer('explosion');
-    this.vibrer();
+    // La bombe explose : le « boum » et la vibration partent ensemble, chacun selon son réglage,
+    // une seule fois par explosion.
+    effect(() => {
+      if (!this.store.explosionAAnnoncer()) {
+        return;
+      }
+      untracked(() => {
+        this.store.explosionAnnoncee();
+        this.jouer('explosion');
+        this.vibrer();
+      });
+    });
   }
 
   private jouer(moment: MomentDeSon): void {
