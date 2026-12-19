@@ -67,7 +67,11 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
         etape['touchee'] !== etape['attendue']
       );
     case 'bilan':
-      return manchesJouees.length === manche && nombreEnLice(enLice) === 1;
+      return (
+        manchesJouees.length === manche &&
+        nombreEnLice(enLice) === 1 &&
+        manchesJouees[manche - 1]['dernier'] === enLice.indexOf(true)
+      );
     case 'fin':
       return manche === configuration.manches && manchesJouees.length === manche;
     default:
