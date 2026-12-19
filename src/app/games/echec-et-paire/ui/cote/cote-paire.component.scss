@@ -35,19 +35,6 @@
   text-align: center;
 }
 
-// Sans annonce, la zone lue par les lecteurs d'écran reste dans la page mais ne pèse rien : ses
-// styles d'annonce (bord, retrait, marge) ne doivent pas l'emporter sur le masque, et elle reste
-// contenue dans l'en-tête. Sinon, ouvrir « J’ai pris… » décale le centre d'une fraction de pixel.
-.cote__entete {
-  position: relative;
-}
-
-.cote__annonce.visuellement-cache {
-  margin: -1px;
-  padding: 0;
-  border: 0;
-}
-
 .cote__actions,
 .cote__choix {
   display: flex;
