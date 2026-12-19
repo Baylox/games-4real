@@ -10,8 +10,10 @@ Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qu
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
-60 secondes : celui qui tient le téléphone quand la bombe explose perd la manche, tous les autres
-marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
+60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour les
+plus jeunes ou les petites tablées : celui qui tient le téléphone quand la bombe explose perd la
+manche, tous les autres marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour
+les petits ».
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
 choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
@@ -176,8 +178,8 @@ Une fanfare salue le passage à l'écran de fin, une seule fois : réafficher un
 la rejoue pas.
 
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
-à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche
-et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
+à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
+dans les bornes de la mèche choisie, et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
 bombe a explosé dans les mains du joueur en cours. Cette heure ne quitte jamais la session : la
 vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps, et l'étincelle de
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
@@ -353,7 +355,9 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
-lancé (`dernier-jeu`). Elle ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
+lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Le
+téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. L'écran de configuration reprend ces
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,

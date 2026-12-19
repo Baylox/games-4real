@@ -1,5 +1,5 @@
-import { validerConfiguration } from '../domaine/configuration';
-import { DUREE_MAXIMALE_MECHE } from '../domaine/meche';
+import { mecheDe, validerConfiguration } from '../domaine/configuration';
+import { DUREES_DE_MECHE } from '../domaine/meche';
 import type { Configuration } from '../domaine/types';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
@@ -66,7 +66,8 @@ function estEtapeCoherente(
       return explosions.length === manche - 1;
     case 'meche':
       return (
-        explosions.length === manche - 1 && estHeureDeMeche(valeur['heureExplosion'], dernierGeste)
+        explosions.length === manche - 1 &&
+        estHeureDeMeche(valeur['heureExplosion'], dernierGeste, configuration)
       );
     case 'explosion':
       return explosions.length === manche && explosions[manche - 1] === joueur;
@@ -79,13 +80,18 @@ function estEtapeCoherente(
 
 /**
  * Chaque geste pendant la mèche a lieu avant l'explosion, et la mèche ne brûle jamais plus que
- * `DUREE_MAXIMALE_MECHE` : une heure hors de cet intervalle ferait tourner le tic-tac sans fin.
+ * la durée maximale de la mèche choisie : une heure hors de cet intervalle ferait tourner le
+ * tic-tac sans fin.
  */
-function estHeureDeMeche(valeur: unknown, dernierGeste: number): boolean {
+function estHeureDeMeche(
+  valeur: unknown,
+  dernierGeste: number,
+  configuration: Configuration,
+): boolean {
   return (
     typeof valeur === 'number' &&
     valeur > dernierGeste &&
-    valeur <= dernierGeste + DUREE_MAXIMALE_MECHE
+    valeur <= dernierGeste + DUREES_DE_MECHE[mecheDe(configuration)].maximum
   );
 }
 
