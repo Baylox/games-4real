@@ -400,6 +400,10 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await verifier(page, 'annonce', info);
     await moitie(page, 'blancs').click();
     await moitie(page, 'noirs').click();
+    // On mesure une fois le tour des blancs affiché : avant, l'écran montre encore le tour des
+    // noirs et l'annonce « Raté, Marie-Christine », qui passe à la ligne en 360 px et fait
+    // déborder la page d'une fraction de pixel.
+    await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
     // Ouvrir un choix ou passer le tour ne déplace rien sous le doigt.
     const centre = () => page.getByRole('button', { name: 'Fin de partie' }).boundingBox();
     const centreAvant = await centre();
