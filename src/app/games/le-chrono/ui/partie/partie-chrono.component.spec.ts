@@ -399,5 +399,34 @@ describe('PartieChronoComponent', () => {
         'Alice aucun « pile » +3 points',
       ]);
     });
+
+    it('sonne la fanfare de fin une seule fois, quand la partie se termine', async () => {
+      const montage = await monter(auDernierBilan());
+      expect(montage.sons).toEqual([]);
+
+      await toucher(montage, 'Voir les résultats');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
+      expect(montage.sons).toEqual([sonDuMoment('fanfare', true)]);
+    });
+
+    it('ne rejoue pas la fanfare en réaffichant une partie déjà finie', async () => {
+      const premier = await monter(auDernierBilan());
+      await toucher(premier, 'Voir les résultats');
+      const partieFinie = sessionEnregistree(premier.stockage);
+      premier.fixture.destroy();
+      TestBed.resetTestingModule();
+
+      const second = await monter(partieFinie);
+      expect(texte(second.racine, 'titre-fin')).toBe('Chloé gagne la partie');
+      expect(second.sons).toEqual([]);
+    });
+
+    it('reste silencieux à la fin quand les sons sont coupés', async () => {
+      const montage = await monter(auDernierBilan(), { sonsActifs: false });
+      await toucher(montage, 'Voir les résultats');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
+      expect(montage.sons).toEqual([]);
+    });
   });
 });

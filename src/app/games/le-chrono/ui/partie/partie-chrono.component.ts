@@ -64,7 +64,6 @@ export class PartieChronoComponent {
       teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
-  private readonly partieFinie = computed(() => this.vue()?.phase === 'fin');
   protected readonly abandonDemande = signal(false);
 
   private readonly ecran = computed(() => {
@@ -106,13 +105,6 @@ export class PartieChronoComponent {
       }, RAFRAICHISSEMENT_EN_MS);
       nettoyer(() => clearInterval(minuterie));
     });
-
-    // La fanfare salue l'arrivée de l'écran de fin.
-    effect(() => {
-      if (this.partieFinie()) {
-        untracked(() => this.jouer('fanfare'));
-      }
-    });
   }
 
   /** « Stop » : claquement et secousse ; après le dernier essai, la révélation a sa fanfare. */
@@ -125,6 +117,18 @@ export class PartieChronoComponent {
     if (this.vue()?.phase === 'revelation') {
       this.jouer('fanfare');
       this.vibrer('revelation');
+    }
+  }
+
+  /**
+   * La fanfare salue le passage de la dernière révélation à l'écran de fin, une seule fois :
+   * réafficher une partie déjà finie (rechargement, retour sur l'écran) ne la rejoue pas.
+   */
+  protected suiteDeLaRevelation(): void {
+    const avant = untracked(this.vue)?.phase;
+    this.store.mancheSuivante();
+    if (avant !== 'fin' && untracked(this.vue)?.phase === 'fin') {
+      this.jouer('fanfare');
     }
   }
 

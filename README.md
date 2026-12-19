@@ -212,7 +212,8 @@ aucun temps avant la révélation. Le chrono s'affiche pendant `DUREE_VISIBLE_EN
 puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractère, sans animation.
 « Partir » est en haut de l'écran et « Stop » dans la zone du pouce, pour qu'un double toucher
 n'arrête rien ; un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré, sauf
-« Stop », jamais bloqué.
+« Stop », jamais bloqué. Une fanfare salue la révélation de chaque manche, et une autre le passage à
+l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
 
 La session de La pendule d’échecs passe par les états `pret` (avant « Commencer »), `tour` (le
 temps du joueur au trait s'écoule), `pause` et `fin` (temps tombé, mat ou abandon, nulle). Elle
