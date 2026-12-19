@@ -1,10 +1,12 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { CLE_JOUEURS, estListeDePrenoms } from '../joueurs/joueurs';
 import { StockageService } from '../stockage/stockage.service';
 import {
   ajouterPartie,
   CLE_HISTORIQUE,
   estHistorique,
   HISTORIQUE_VIDE,
+  partieDesInscrits,
   renommerDansHistorique,
   retirerDeHistorique,
   type Historique,
@@ -22,8 +24,20 @@ export class HistoriqueService {
   readonly parties = this.etat.asReadonly();
   readonly titres = computed(() => titresDeLaSoiree(this.etat()));
 
+  /**
+   * Retient une partie finie, sans les joueurs renommés ou retirés en cours de route : la liste
+   * des joueurs est relue ici, sans passer par `JoueursService` qui dépend de ce service.
+   */
   ajouter(partie: PartieJouee): void {
-    this.enregistrer(ajouterPartie(this.etat(), partie));
+    const inscrits = this.stockage.lire<readonly string[] | null>(
+      CLE_JOUEURS,
+      null,
+      estListeDePrenoms,
+    );
+    const retenue = partieDesInscrits(partie, inscrits);
+    if (retenue !== null) {
+      this.enregistrer(ajouterPartie(this.etat(), retenue));
+    }
   }
 
   renommer(ancien: string, nouveau: string): void {

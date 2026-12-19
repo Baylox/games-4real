@@ -1,9 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { CLE_JOUEURS, estListeDePrenoms } from '../joueurs/joueurs';
 import { StockageService } from '../stockage/stockage.service';
 import {
   ajouterPoints,
   classement,
   estScores,
+  gainsDesInscrits,
   renommerDansScores,
   retirerDesScores,
   SCORES_VIDES,
@@ -21,8 +23,18 @@ export class ScoresService {
   readonly scores = this.etat.asReadonly();
   readonly classement = computed(() => classement(this.etat()));
 
+  /**
+   * Crédite les gains d'une partie finie. La liste des joueurs est relue ici, sans passer par
+   * `JoueursService` qui dépend de ce service : un joueur renommé ou retiré en pleine partie
+   * n'est plus inscrit, ses points de cette partie-là sont perdus plutôt qu'attribués à un fantôme.
+   */
   ajouter(gains: readonly ScoreJoueur[]): void {
-    this.enregistrer(ajouterPoints(this.etat(), gains));
+    const inscrits = this.stockage.lire<readonly string[] | null>(
+      CLE_JOUEURS,
+      null,
+      estListeDePrenoms,
+    );
+    this.enregistrer(ajouterPoints(this.etat(), gainsDesInscrits(gains, inscrits)));
   }
 
   renommer(ancien: string, nouveau: string): void {

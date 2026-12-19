@@ -33,6 +33,28 @@ export function ajouterPartie(historique: Historique, partie: PartieJouee): Part
 }
 
 /**
+ * Ne garde que les lignes des joueurs encore inscrits, pour qu'un prénom renommé ou retiré
+ * pendant la partie ne revienne pas dans l'historique. `null` si plus aucun n'est inscrit.
+ * `inscrits` vaut `null` quand la liste des joueurs n'a jamais été enregistrée : la partie est
+ * alors gardée telle quelle.
+ */
+export function partieDesInscrits(
+  partie: PartieJouee,
+  inscrits: readonly string[] | null,
+): PartieJouee | null {
+  if (inscrits === null) {
+    return partie;
+  }
+  const joueurs = partie.joueurs.filter((joueur) =>
+    inscrits.some((prenom) => memePrenom(prenom, joueur.prenom)),
+  );
+  if (joueurs.length === 0) {
+    return null;
+  }
+  return joueurs.length === partie.joueurs.length ? partie : { ...partie, joueurs };
+}
+
+/**
  * Répercute un renommage. Si le nouveau prénom figure déjà dans l'historique, les deux joueurs
  * n'en font plus qu'un, sous l'écriture déjà connue, comme pour les scores.
  */
