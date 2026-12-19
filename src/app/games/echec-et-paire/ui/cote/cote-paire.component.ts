@@ -1,4 +1,16 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  output,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import type { Camp } from '../../session/lecture';
 import type { Piece } from '../../domaine/types';
 import { consigneDuTour, libelleAccuser, nomDeLaPiece, texteSecret } from '../libelles';
@@ -16,7 +28,13 @@ type Choix = 'prise' | 'accusation';
   selector: 'app-cote-paire',
   template: `
     <div class="cote__entete">
-      <p class="cote__etat" [attr.data-testid]="'etat-paire-' + camp()">{{ cote().etat }}</p>
+      <!--
+        Toujours là, pendant comme hors du tour : le focus s'y pose quand un choix se referme et
+        qu'aucune action ne reste possible.
+      -->
+      <p #etat class="cote__etat" tabindex="-1" [attr.data-testid]="'etat-paire-' + camp()">
+        {{ cote().etat }}
+      </p>
       <!--
         Côté blancs, l'annonce est aussi la zone lue par les lecteurs d'écran : elle reste dans la
         page, vide et cachée sans annonce, pour que chaque nouveau texte y soit lu.
@@ -51,6 +69,7 @@ type Choix = 'prise' | 'accusation';
               <div class="cote__ligne">
                 @for (prise of actions.prises; track prise.piece) {
                   <button
+                    #piece
                     type="button"
                     class="bouton bouton--secondaire"
                     [disabled]="!prise.possible"
@@ -62,7 +81,7 @@ type Choix = 'prise' | 'accusation';
               </div>
               <div class="cote__ligne cote__question">
                 <span [id]="'question-prise-' + camp()">J’ai pris…</span>
-                <button type="button" class="bouton bouton--discret" (click)="choix.set(null)">
+                <button type="button" class="bouton bouton--discret" (click)="fermer()">
                   Annuler
                 </button>
               </div>
@@ -77,6 +96,7 @@ type Choix = 'prise' | 'accusation';
               <div class="cote__ligne">
                 @for (prise of actions.prises; track prise.piece) {
                   <button
+                    #piece
                     type="button"
                     class="bouton bouton--secondaire"
                     (click)="accuser(prise.piece)"
@@ -87,7 +107,7 @@ type Choix = 'prise' | 'accusation';
               </div>
               <div class="cote__ligne cote__question">
                 <span [id]="'question-accusation-' + camp()">J’accuse…</span>
-                <button type="button" class="bouton bouton--discret" (click)="choix.set(null)">
+                <button type="button" class="bouton bouton--discret" (click)="fermer()">
                   Annuler
                 </button>
               </div>
@@ -97,18 +117,20 @@ type Choix = 'prise' | 'accusation';
             <p class="cote__ligne cote__consigne">{{ consigne }}</p>
             <div class="cote__ligne">
               <button
+                #ouvrirPrise
                 type="button"
                 class="bouton bouton--secondaire"
                 [disabled]="!actions.prendrePossible"
-                (click)="choix.set('prise')"
+                (click)="ouvrir('prise')"
               >
                 J’ai pris…
               </button>
               <button
+                #ouvrirAccusation
                 type="button"
                 class="bouton bouton--secondaire"
                 [disabled]="!actions.accuserPossible"
-                (click)="choix.set('accusation')"
+                (click)="ouvrir('accusation')"
               >
                 {{ libelleAccuser(actions.accusations) }}
               </button>
@@ -147,18 +169,57 @@ export class CotePaireComponent {
     computation: () => null,
   });
 
+  private readonly injector = inject(Injector);
+  private readonly etat = viewChild.required<ElementRef<HTMLElement>>('etat');
+  private readonly pieces = viewChildren<ElementRef<HTMLButtonElement>>('piece');
+  private readonly ouvrirPrise = viewChild<ElementRef<HTMLButtonElement>>('ouvrirPrise');
+  private readonly ouvrirAccusation = viewChild<ElementRef<HTMLButtonElement>>('ouvrirAccusation');
+
   protected readonly consigne = consigneDuTour();
   protected readonly nomDeLaPiece = nomDeLaPiece;
   protected readonly texteSecret = texteSecret;
   protected readonly libelleAccuser = libelleAccuser;
 
-  protected prendre(piece: Piece): void {
+  /**
+   * Le bouton touché disparaît sous le choix de pièce : sans cela, le focus retomberait sur la
+   * page et un lecteur d'écran repartirait du haut, chez l'adversaire.
+   */
+  protected ouvrir(choix: Choix): void {
+    this.choix.set(choix);
+    this.apresAffichage(() => premierActif(this.pieces())?.focus());
+  }
+
+  protected fermer(): void {
+    const ouvert = this.choix();
     this.choix.set(null);
+    // Après le geste, la partie a pu griser le bouton qui avait ouvert le choix, ou passer le tour.
+    this.apresAffichage(() => {
+      const prise = this.ouvrirPrise();
+      const accusation = this.ouvrirAccusation();
+      const ordre = ouvert === 'accusation' ? [accusation, prise] : [prise, accusation];
+      (premierActif(ordre) ?? this.etat().nativeElement).focus();
+    });
+  }
+
+  protected prendre(piece: Piece): void {
+    this.fermer();
     this.prise.emit(piece);
   }
 
   protected accuser(piece: Piece): void {
-    this.choix.set(null);
+    this.fermer();
     this.accusation.emit(piece);
   }
+
+  private apresAffichage(action: () => void): void {
+    afterNextRender({ write: action }, { injector: this.injector });
+  }
+}
+
+function premierActif(
+  boutons: readonly (ElementRef<HTMLButtonElement> | undefined)[],
+): HTMLButtonElement | undefined {
+  return boutons
+    .map((bouton) => bouton?.nativeElement)
+    .find((bouton) => bouton?.disabled === false);
 }
