@@ -13,7 +13,7 @@
     >
       {{ libelleConfirmer() }}
     </button>
-    <button type="button" class="bouton bouton--secondaire" (click)="annule.emit()">
+    <button #boutonAnnuler type="button" class="bouton bouton--secondaire" (click)="annule.emit()">
       {{ libelleAnnuler() }}
     </button>
   </div>

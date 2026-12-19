@@ -20,6 +20,8 @@ export class ConfirmationComponent {
 
   protected readonly idTitre = `confirmation-${++compteur}`;
   private readonly dialogue = viewChild.required<ElementRef<HTMLDialogElement>>('dialogue');
+  private readonly boutonAnnuler =
+    viewChild.required<ElementRef<HTMLButtonElement>>('boutonAnnuler');
 
   constructor() {
     // Après le rendu : l'élément <dialog> doit exister pour être ouvert ou fermé.
@@ -27,6 +29,11 @@ export class ConfirmationComponent {
       const element = this.dialogue().nativeElement;
       if (this.ouverte() && !element.open) {
         element.showModal();
+        // Le navigateur donne le focus au premier bouton, l'action. Quand elle est irréversible,
+        // on le pose sur « Annuler » : une double frappe d'Entrée ne doit rien détruire.
+        if (this.danger()) {
+          this.boutonAnnuler().nativeElement.focus();
+        }
       } else if (!this.ouverte() && element.open) {
         element.close();
       }
