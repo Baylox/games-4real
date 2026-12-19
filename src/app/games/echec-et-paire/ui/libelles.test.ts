@@ -50,7 +50,7 @@ describe('règles d’Échec et paire', () => {
     assert.equal(exemple.intro, 'Papi joue contre Léa, qui a les blancs.');
     assert.deepEqual(exemple.etapes, [
       `Papi a les fous comme paire, Léa a les tours. Chacun le voit en secret sur le téléphone.`,
-      `Au 4ᵉ coup, Léa prend un cavalier et le déclare${NBSP}: ${cite('Raté')}.`,
+      `Au 4ᵉ coup, Léa prend un cavalier et le déclare${NBSP}: ${cite('Raté, Léa')}.`,
       `Au 9ᵉ coup, Papi garde ses fous collés à son roi. Léa touche ${cite('J’accuse : les fous').replace(' :', `${NBSP}:`)}.`,
       `Le téléphone répond${NBSP}: ${cite(`Bien vu${NBSP}! La paire de Papi est fragile`)}${NBSP}: une seule prise suffira.`,
       `Au 12ᵉ coup, Papi prend une tour à Léa${NBSP}: ${cite(`Touché${NBSP}! Plus qu’une`)}.`,
@@ -107,7 +107,8 @@ describe('libellés d’Échec et paire', () => {
 
   it('annonce chaque prise et chaque accusation', () => {
     const prenoms = ['Léa', 'Papi'];
-    assert.equal(texteAnnonce({ effet: 'rate', joueur: 0 }, prenoms), 'Raté');
+    assert.equal(texteAnnonce({ effet: 'rate', joueur: 0 }, prenoms), 'Raté, Léa');
+    assert.equal(texteAnnonce({ effet: 'rate', joueur: 1 }, prenoms), 'Raté, Papi');
     assert.equal(
       texteAnnonce({ effet: 'touche', joueur: 1 }, prenoms),
       `Touché${NBSP}! Plus qu’une`,

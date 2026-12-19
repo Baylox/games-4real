@@ -70,7 +70,7 @@ export function exempleDePartie(): Exemple {
     intro: 'Papi joue contre Léa, qui a les blancs.',
     etapes: [
       'Papi a les fous comme paire, Léa a les tours. Chacun le voit en secret sur le téléphone.',
-      `Au 4ᵉ coup, Léa prend un cavalier et le déclare${INS}: ${cite('Raté')}.`,
+      `Au 4ᵉ coup, Léa prend un cavalier et le déclare${INS}: ${cite('Raté, Léa')}.`,
       `Au 9ᵉ coup, Papi garde ses fous collés à son roi. Léa touche ${cite(`J’accuse${INS}: les fous`)}.`,
       `Le téléphone répond${INS}: ${cite(`Bien vu${INS}! La paire de Papi est fragile`)}${INS}: une seule prise suffira.`,
       `Au 12ᵉ coup, Papi prend une tour à Léa${INS}: ${cite(TOUCHE)}.`,
@@ -144,7 +144,7 @@ export function legendeSecret(): string {
 export function texteAnnonce(annonce: Annonce, prenoms: readonly string[]): string {
   switch (annonce.effet) {
     case 'rate':
-      return 'Raté';
+      return `Raté, ${prenoms[annonce.joueur]}`;
     case 'touche':
       return TOUCHE;
     case 'bien-vu':

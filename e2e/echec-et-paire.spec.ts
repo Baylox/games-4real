@@ -194,9 +194,9 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
   await expect(cote(page, 'noirs').getByRole('button', { name: 'J’ai pris…' })).toHaveCount(0);
 
-  // Léa prend une pièce qui n'est pas de la paire de Papi : « Raté ».
+  // Léa prend une pièce qui n'est pas de la paire de Papi : « Raté, Léa ».
   await prendre(page, 'blancs', PIECE[autreQue(paireDePapi)]);
-  await annonce(page, 'Raté');
+  await annonce(page, 'Raté, Léa');
   // Une seule prise déclarée par tour : on ne sonde pas la paire adverse.
   await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
   // Elle touche sa moitié (deux fois, par maladresse) : c'est à Papi.
