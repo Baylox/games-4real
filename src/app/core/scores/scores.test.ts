@@ -5,6 +5,7 @@ import {
   classement,
   desPointsSontMarques,
   estScores,
+  gainsDesInscrits,
   renommerDansScores,
   retirerDesScores,
   SCORES_VIDES,
@@ -17,6 +18,38 @@ const SCORES: Scores = Object.freeze([
 ]);
 
 describe('scores', () => {
+  describe('gainsDesInscrits', () => {
+    it('garde les gains des joueurs inscrits, dans leur ordre', () => {
+      assert.deepEqual(
+        gainsDesInscrits(
+          [
+            { prenom: 'Léa', points: 2 },
+            { prenom: 'Tom', points: 1 },
+            { prenom: 'Zoé', points: 1 },
+          ],
+          ['Lou', 'Tom'],
+        ),
+        [{ prenom: 'Tom', points: 1 }],
+      );
+    });
+
+    it('reconnaît un inscrit quelle que soit la casse ou les espaces', () => {
+      assert.deepEqual(gainsDesInscrits([{ prenom: 'tom ', points: 3 }], ['Tom']), [
+        { prenom: 'tom ', points: 3 },
+      ]);
+    });
+
+    it('ne garde rien quand la liste des joueurs a été vidée', () => {
+      assert.deepEqual(gainsDesInscrits([{ prenom: 'Tom', points: 3 }], []), []);
+    });
+
+    it('garde tout quand la liste des joueurs n’a jamais été enregistrée', () => {
+      assert.deepEqual(gainsDesInscrits([{ prenom: 'Tom', points: 3 }], null), [
+        { prenom: 'Tom', points: 3 },
+      ]);
+    });
+  });
+
   describe('ajouterPoints', () => {
     it('part de scores vides', () => {
       assert.deepEqual(SCORES_VIDES, []);

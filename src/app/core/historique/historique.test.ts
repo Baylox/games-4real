@@ -5,6 +5,7 @@ import {
   estHistorique,
   HISTORIQUE_VIDE,
   MAXIMUM_PARTIES,
+  partieDesInscrits,
   renommerDansHistorique,
   retirerDeHistorique,
   type Historique,
@@ -28,6 +29,41 @@ const partieNumero = (numero: number): PartieJouee => ({
 });
 
 describe('historique', () => {
+  describe('partieDesInscrits', () => {
+    const partie: PartieJouee = {
+      jeu: 'intrus',
+      vainqueur: 'civils',
+      joueurs: [
+        { prenom: 'Léa', role: 'civil', tourElimination: null },
+        { prenom: 'Tom', role: 'intrus', tourElimination: 1 },
+        { prenom: 'Zoé', role: 'civil', tourElimination: null },
+      ],
+    };
+
+    it('ne garde que les lignes des joueurs inscrits', () => {
+      assert.deepEqual(partieDesInscrits(partie, ['lou', 'Zoé', 'tom']), {
+        ...partie,
+        joueurs: [
+          { prenom: 'Tom', role: 'intrus', tourElimination: 1 },
+          { prenom: 'Zoé', role: 'civil', tourElimination: null },
+        ],
+      });
+    });
+
+    it('rend la partie telle quelle quand tous sont inscrits', () => {
+      assert.equal(partieDesInscrits(partie, ['Zoé', 'Tom', 'Léa']), partie);
+    });
+
+    it('oublie la partie quand plus aucun de ses joueurs n’est inscrit', () => {
+      assert.equal(partieDesInscrits(partie, ['Lou']), null);
+      assert.equal(partieDesInscrits(partie, []), null);
+    });
+
+    it('garde la partie quand la liste des joueurs n’a jamais été enregistrée', () => {
+      assert.equal(partieDesInscrits(partie, null), partie);
+    });
+  });
+
   describe('ajouterPartie', () => {
     it('part d’un historique vide', () => {
       assert.deepEqual(HISTORIQUE_VIDE, []);

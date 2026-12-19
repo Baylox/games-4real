@@ -344,7 +344,9 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
    à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
    joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)
-   en sont tirés.
+   en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
+   renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
+   l'historique, et ne reçoit pas les points de cette partie-là.
 
 ## Réglages retenus et « Rejouer »
 
