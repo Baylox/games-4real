@@ -53,7 +53,7 @@
       [total]="vue.total"
       [manche]="vue.manche"
       [manches]="vue.manches"
-      (vote)="store.voter($event)"
+      (vote)="voter($event)"
     />
   } @else if (vue.phase === 'revelation') {
     <app-revelation
@@ -66,8 +66,7 @@
       [derniere]="vue.derniere"
       [manche]="vue.manche"
       [manches]="vue.manches"
-      (revele)="reveler()"
-      (suite)="store.mancheSuivante()"
+      (suite)="suiteDeLaRevelation()"
     />
   } @else if (vue.phase === 'fin') {
     <app-fin-complice
