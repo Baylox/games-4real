@@ -1,7 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { DEPART, demarrer, essayer, jouerJusquALaFin, mancheDeLExemple } from './aides-test';
+import {
+  DEPART,
+  demarrer,
+  essayer,
+  jouerJusquALaFin,
+  jouerLaManche,
+  mancheDeLExemple,
+} from './aides-test';
 import { cEstMoi, interrompre, partir } from './session';
 import type { SessionChrono } from './types';
 import { estSessionChrono } from './validation';
@@ -27,6 +34,30 @@ describe('estSessionChrono', () => {
       jouerJusquALaFin(demarrer({ manches: 5 })),
     ]) {
       assert.equal(estSessionChrono(copie(session)), true, session.etape.phase);
+    }
+  });
+
+  it('accepte une partie aux cibles pour les petits, à chaque étape', () => {
+    for (const session of [
+      demarrer({ cibles: 'petits' }),
+      jouerLaManche(demarrer({ cibles: 'petits' }), 6_400, 5_100, 7_200),
+      jouerJusquALaFin(demarrer({ cibles: 'petits' })),
+    ]) {
+      assert.equal(estSessionChrono(copie(session)), true, session.etape.phase);
+    }
+  });
+
+  it('relit une session enregistrée avant le choix des cibles, sans série de cibles', () => {
+    const ancienne = copie(mancheDeLExemple());
+    ancienne['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3 };
+    assert.equal(estSessionChrono(ancienne), true);
+  });
+
+  it('refuse une série de cibles inconnue', () => {
+    const session = copie(demarrer());
+    for (const cibles of ['grands', 6, null]) {
+      session['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3, cibles };
+      assert.equal(estSessionChrono(session), false, String(cibles));
     }
   });
 

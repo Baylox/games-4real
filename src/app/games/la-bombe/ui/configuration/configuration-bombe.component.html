@@ -72,7 +72,24 @@
         </label>
       }
     </div>
-    <p class="option__aide" data-testid="aide-manches">{{ aideManches }}</p>
+    <p class="option__aide" data-testid="aide-manches">{{ aideManches() }}</p>
+  </fieldset>
+
+  <fieldset class="section configuration__section">
+    <legend><h2>La mèche</h2></legend>
+    <div class="segments">
+      @for (choix of choixMeches; track choix) {
+        <label class="segment">
+          <input
+            type="radio"
+            name="meche"
+            [checked]="meche() === choix"
+            (change)="meche.set(choix)"
+          />
+          {{ libelleMeche(choix) }}
+        </label>
+      }
+    </div>
   </fieldset>
 
   <details class="volet" data-testid="volet-themes">

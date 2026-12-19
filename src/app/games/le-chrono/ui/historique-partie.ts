@@ -18,7 +18,11 @@ const ROLE_JOUEUR = 'joueur';
 export function partiePourHistorique(session: SessionChrono): PartieJouee {
   const { joueurs } = resultatDeLaPartie(session);
   const rangs = session.manchesJouees.map((temps, rang) =>
-    classerLaManche(temps.map((valeur) => ecartALaCible(valeur, cibleDeLaManche(rang + 1)))),
+    classerLaManche(
+      temps.map((valeur) =>
+        ecartALaCible(valeur, cibleDeLaManche(rang + 1, session.configuration.cibles)),
+      ),
+    ),
   );
   return {
     jeu: JEU_CHRONO,

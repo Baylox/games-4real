@@ -94,6 +94,21 @@ describe('vueDeLaPartie', () => {
     assert.doesNotMatch(vue, /\d{6,}/);
   });
 
+  it('ne dit rien de la mèche choisie : même vue avec la mèche courte ou la normale', () => {
+    for (const fabriquer of [
+      (session: SessionBombe) => session,
+      allumer,
+      (session: SessionBombe) => exploser(allumer(session)),
+    ]) {
+      const courte = fabriquer(demarrer({ meche: 'courte' }));
+      const normale = fabriquer(demarrer({ meche: 'normale' }));
+      const vue = JSON.stringify(vueDeLaPartie(courte));
+
+      assert.deepEqual(vueDeLaPartie(courte), vueDeLaPartie(normale));
+      assert.doesNotMatch(vue, /courte|normale|"meche":|\d{6,}/);
+    }
+  });
+
   it('à l’explosion, désigne le perdant, ceux qui marquent et la suite', () => {
     const session = exploser(passer(allumer(demarrer({ prenoms: prenoms(3), manches: 3 }))));
 

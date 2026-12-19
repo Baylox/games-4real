@@ -108,13 +108,14 @@ describe('registre des jeux', () => {
       assert.equal(bombe?.cleSession, CLE_SESSION_BOMBE);
     });
 
-    it('relance une partie avec le nombre de manches retenu', () => {
+    it('relance une partie avec le nombre de manches et la mèche retenus', () => {
       const stockage = creerStockageEnMemoire();
-      stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3 });
+      stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3, meche: 'courte' });
 
       assert.deepEqual(bombe?.configurationRetenue(stockage, ['Alice', 'Bruno', 'Chloé']), {
         prenoms: ['Alice', 'Bruno', 'Chloé'],
         manches: 3,
+        meche: 'courte',
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
     });

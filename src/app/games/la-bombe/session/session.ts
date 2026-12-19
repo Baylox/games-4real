@@ -1,4 +1,4 @@
-import { validerConfiguration } from '../domaine/configuration';
+import { mecheDe, validerConfiguration } from '../domaine/configuration';
 import { aExplose, heureDExplosion } from '../domaine/meche';
 import { joueurSuivant, toucherTropRapproche } from '../domaine/passage';
 import { tirerTheme } from '../domaine/themes';
@@ -34,7 +34,10 @@ export function demarrerSession(
   };
 }
 
-/** La durée de la mèche est tirée ici ; la session n'en garde que l'heure de l'explosion. */
+/**
+ * La durée est tirée ici, dans les bornes de la mèche choisie ; la session n'en garde que l'heure
+ * de l'explosion.
+ */
 export function allumerLaMeche(session: SessionBombe, alea: Alea, horloge: Horloge): SessionBombe {
   exigerPhase(session, 'passage');
   if (toucherTropRapproche(session.dernierGeste, horloge)) {
@@ -43,7 +46,10 @@ export function allumerLaMeche(session: SessionBombe, alea: Alea, horloge: Horlo
   return {
     ...session,
     dernierGeste: horloge(),
-    etape: { phase: 'meche', heureExplosion: heureDExplosion(alea, horloge) },
+    etape: {
+      phase: 'meche',
+      heureExplosion: heureDExplosion(alea, horloge, mecheDe(session.configuration)),
+    },
   };
 }
 

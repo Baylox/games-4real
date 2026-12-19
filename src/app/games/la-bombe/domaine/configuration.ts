@@ -1,5 +1,6 @@
 import { ErreurJeu } from './erreurs';
-import type { Configuration, NombreDeManches } from './types';
+import { estMeche, MECHE_PAR_DEFAUT } from './meche';
+import type { Configuration, Meche, NombreDeManches } from './types';
 
 export const JOUEURS_MINIMUM = 3;
 export const JOUEURS_MAXIMUM = 12;
@@ -11,10 +12,15 @@ export function estNombreDeManches(valeur: unknown): valeur is NombreDeManches {
   return MANCHES_POSSIBLES.includes(valeur as NombreDeManches);
 }
 
+/** La mèche que la partie tire, la normale si la configuration n'en dit rien. */
+export function mecheDe(configuration: Configuration): Meche {
+  return configuration.meche ?? MECHE_PAR_DEFAUT;
+}
+
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches, familles } = configuration;
+  const { prenoms, manches, meche, familles } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -30,6 +36,9 @@ export function validerConfiguration(configuration: Configuration): void {
   }
   if (!estNombreDeManches(manches)) {
     throw new ErreurJeu('NOMBRE_DE_MANCHES_INVALIDE');
+  }
+  if (meche !== undefined && !estMeche(meche)) {
+    throw new ErreurJeu('MECHE_INVALIDE');
   }
   if (familles !== undefined && familles.length === 0) {
     throw new ErreurJeu('AUCUNE_FAMILLE');
