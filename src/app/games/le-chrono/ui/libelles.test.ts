@@ -6,11 +6,12 @@ import {
   MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
 } from '../domaine/configuration';
-import { CIBLES_EN_SECONDES } from '../domaine/cible';
+import { CIBLES_PAR_SERIE } from '../domaine/cible';
 import { POINTS_DU_PILE, POINTS_PAR_RANG } from '../domaine/points';
 import { DUREE_VISIBLE_EN_MS } from '../domaine/temps';
 import type { CodeErreur } from '../domaine/types';
 import {
+  aideCibles,
   bilanFin,
   consigneChrono,
   consigneEssai,
@@ -25,6 +26,7 @@ import {
   libelleManche,
   libellePiles,
   libelleRang,
+  libelleSerieDeCibles,
   libelleSuiteRevelation,
   messageConfiguration,
   messageInterrompu,
@@ -46,7 +48,7 @@ describe('règles du Chrono à l’aveugle', () => {
     assert.deepEqual(regles, [
       'Arrête le chrono le plus près possible de la cible, sans le voir.',
       'De 2 à 12 joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. 3 ou 5 manches (3 par défaut).',
-      `La cible change à chaque manche${NBSP}: 10, 15, 20 secondes, puis on recommence (10, 15…).`,
+      `La cible change à chaque manche${NBSP}: 10, 15, 20 secondes, puis on recommence (10, 15…). Avec les cibles «${NBSP}Pour les petits${NBSP}»${NBSP}: 6, 8, 10 secondes.`,
       `Chaque joueur a un essai par manche${NBSP}: il touche «${NBSP}Partir${NBSP}», le chrono s’affiche puis disparaît au bout de 3 secondes${NBSP}; il compte dans sa tête et touche «${NBSP}Stop${NBSP}».`,
       `Compter à voix haute, taper du pied ou regarder une autre horloge est interdit${NBSP}: la table y veille.`,
       `Classement de la manche par écart à la cible${NBSP}: 3 points au plus proche, 2 au deuxième, 1 au troisième${NBSP}; des ex æquo au centième marquent autant (et le rang suivant est sauté). «${NBSP}Pile${NBSP}» (moins de 0,01${NBSP}s d’écart)${NBSP}: 3 points de plus.`,
@@ -60,7 +62,7 @@ describe('règles du Chrono à l’aveugle', () => {
     assert.equal(JOUEURS_MAXIMUM, 12);
     assert.deepEqual(MANCHES_POSSIBLES, [3, 5]);
     assert.equal(MANCHES_PAR_DEFAUT, 3);
-    assert.deepEqual(CIBLES_EN_SECONDES, [10, 15, 20]);
+    assert.deepEqual(CIBLES_PAR_SERIE, { habituelles: [10, 15, 20], petits: [6, 8, 10] });
     assert.deepEqual(POINTS_PAR_RANG, [3, 2, 1]);
     assert.equal(POINTS_DU_PILE, 3);
     assert.equal(DUREE_VISIBLE_EN_MS, 3_000);
@@ -165,6 +167,18 @@ describe('libellés de la partie', () => {
   });
 });
 
+describe('choix des cibles', () => {
+  it('nomme chaque série de cibles', () => {
+    assert.equal(libelleSerieDeCibles('habituelles'), 'Habituelles');
+    assert.equal(libelleSerieDeCibles('petits'), 'Pour les petits');
+  });
+
+  it('rappelle les secondes de la série choisie', () => {
+    assert.equal(aideCibles('habituelles'), `Cibles${NBSP}: 10, 15, 20 secondes.`);
+    assert.equal(aideCibles('petits'), `Cibles${NBSP}: 6, 8, 10 secondes.`);
+  });
+});
+
 describe('messages de configuration', () => {
   it('explique chaque refus', () => {
     const attendus: Record<CodeErreur, string> = {
@@ -173,6 +187,7 @@ describe('messages de configuration', () => {
       PRENOM_VIDE: 'Un joueur n’a pas de prénom.',
       PRENOM_EN_DOUBLE: 'Deux joueurs portent le même prénom.',
       NOMBRE_DE_MANCHES_INVALIDE: 'Choisis 3 ou 5 manches.',
+      SERIE_DE_CIBLES_INVALIDE: `Choisis les cibles «${NBSP}Habituelles${NBSP}» ou «${NBSP}Pour les petits${NBSP}».`,
     };
     for (const [code, message] of Object.entries(attendus)) {
       assert.equal(messageConfiguration(code as CodeErreur), message);
