@@ -135,6 +135,27 @@ describe('reponseJuste, comparaison du mot écrit avec le mot des civils', () =>
     assert.equal(reponseJuste('père\u00a0noël', 'Père Noël'), true);
   });
 
+  it('accepte l’apostrophe droite pour un mot à apostrophe typographique', () => {
+    assert.equal(reponseJuste("Boucle d'or", 'Boucle d’or'), true);
+    assert.equal(reponseJuste("l'empire", 'L’Empire'), true);
+  });
+
+  it('accepte l’apostrophe typographique pour un mot à apostrophe droite', () => {
+    assert.equal(reponseJuste('Calendrier de l’Avent', "Calendrier de l'Avent"), true);
+    assert.equal(reponseJuste('rubik’s cube', "Rubik's Cube"), true);
+  });
+
+  it('accepte l’apostrophe modificative « ʼ » comme les deux autres', () => {
+    assert.equal(reponseJuste('Jeu de lʼoie', "Jeu de l'oie"), true);
+    assert.equal(reponseJuste('Boucle dʼor', 'Boucle d’or'), true);
+  });
+
+  it('refuse toujours un mot à apostrophe mal écrit ou sans son accent', () => {
+    assert.equal(reponseJuste('Carte d’identite', "Carte d'identité"), false);
+    assert.equal(reponseJuste('Boucle d’ort', 'Boucle d’or'), false);
+    assert.equal(reponseJuste('Boucle dor', 'Boucle d’or'), false);
+  });
+
   it('refuse un mot mal écrit : faute, pluriel, accent oublié', () => {
     assert.equal(reponseJuste('sapain', 'Sapin'), false);
     assert.equal(reponseJuste('sapins', 'Sapin'), false);
