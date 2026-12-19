@@ -1,4 +1,5 @@
 import { validerConfiguration } from '../domaine/configuration';
+import { DUREE_MAXIMALE_MECHE } from '../domaine/meche';
 import type { Configuration } from '../domaine/types';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
@@ -24,8 +25,8 @@ export function estSessionBombe(valeur: unknown): valeur is SessionBombe {
     estListeDeTextes(themesJoues) &&
     Array.isArray(explosions) &&
     explosions.every((perdant) => estPosition(perdant, nombreJoueurs)) &&
-    Number.isFinite(dernierGeste) &&
-    estEtapeCoherente(valeur['etape'], manche, joueur, explosions, configuration)
+    estNombreFini(dernierGeste) &&
+    estEtapeCoherente(valeur['etape'], manche, joueur, explosions, dernierGeste, configuration)
   );
 }
 
@@ -54,6 +55,7 @@ function estEtapeCoherente(
   manche: number,
   joueur: number,
   explosions: readonly number[],
+  dernierGeste: number,
   configuration: Configuration,
 ): boolean {
   if (!estObjet(valeur)) {
@@ -63,7 +65,9 @@ function estEtapeCoherente(
     case 'passage':
       return explosions.length === manche - 1;
     case 'meche':
-      return explosions.length === manche - 1 && Number.isFinite(valeur['heureExplosion']);
+      return (
+        explosions.length === manche - 1 && estHeureDeMeche(valeur['heureExplosion'], dernierGeste)
+      );
     case 'explosion':
       return explosions.length === manche && explosions[manche - 1] === joueur;
     case 'fin':
@@ -73,12 +77,28 @@ function estEtapeCoherente(
   }
 }
 
+/**
+ * Chaque geste pendant la mèche a lieu avant l'explosion, et la mèche ne brûle jamais plus que
+ * `DUREE_MAXIMALE_MECHE` : une heure hors de cet intervalle ferait tourner le tic-tac sans fin.
+ */
+function estHeureDeMeche(valeur: unknown, dernierGeste: number): boolean {
+  return (
+    typeof valeur === 'number' &&
+    valeur > dernierGeste &&
+    valeur <= dernierGeste + DUREE_MAXIMALE_MECHE
+  );
+}
+
 function estObjet(valeur: unknown): valeur is Objet {
   return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 }
 
 function estListeDeTextes(valeur: unknown): valeur is string[] {
   return Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
+}
+
+function estNombreFini(valeur: unknown): valeur is number {
+  return Number.isFinite(valeur);
 }
 
 function estEntier(valeur: unknown): valeur is number {
