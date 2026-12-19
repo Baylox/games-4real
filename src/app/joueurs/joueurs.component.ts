@@ -1,4 +1,14 @@
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ALEA } from '../core/alea.token';
 import {
@@ -27,7 +37,11 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 export class JoueursComponent {
   private readonly joueurs = inject(JoueursService);
   private readonly alea = inject(ALEA);
+  private readonly injector = inject(Injector);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
+  private readonly champEdition = viewChild<ElementRef<HTMLInputElement>>('champEdition');
+  /** Un bouton « Modifier » par ligne qui n'est pas en édition, dans l'ordre de la liste. */
+  private readonly boutonsModifier = viewChildren<ElementRef<HTMLButtonElement>>('modifier');
 
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly complet = this.joueurs.complet;
@@ -110,6 +124,14 @@ export class JoueursComponent {
     this.brouillon.set(this.prenoms()[index] ?? '');
     this.enregistrementTente.set(false);
     this.enEdition.set(index);
+    // Le bouton cliqué disparaît : sans cela, le focus retomberait sur la page.
+    this.apresAffichage(() => this.champEdition()?.nativeElement.focus());
+  }
+
+  /** Referme l'édition et rend le focus au bouton « Modifier » de la même ligne. */
+  protected fermerEdition(index: number): void {
+    this.enEdition.set(null);
+    this.apresAffichage(() => this.boutonsModifier()[index]?.nativeElement.focus());
   }
 
   protected surBrouillon(evenement: Event): void {
@@ -121,7 +143,7 @@ export class JoueursComponent {
     evenement.preventDefault();
     this.enregistrementTente.set(true);
     if (this.joueurs.renommer(index, this.brouillon()) === null) {
-      this.enEdition.set(null);
+      this.fermerEdition(index);
     }
   }
 
@@ -137,6 +159,10 @@ export class JoueursComponent {
     if (index !== null) {
       this.joueurs.retirer(index);
     }
+  }
+
+  private apresAffichage(action: () => void): void {
+    afterNextRender({ write: action }, { injector: this.injector });
   }
 
   private message(code: CodeErreurJoueurs, saisie: string, indexIgnore?: number): string {
