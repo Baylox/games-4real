@@ -76,6 +76,17 @@ describe('estSessionGuirlande', () => {
     assert.equal(estSessionGuirlande(fin), false);
   });
 
+  it('refuse un bilan dont le dernier en lice n’est pas le joueur resté en lice', () => {
+    const bilan = copie(jusquAuBilan());
+    const enLice = bilan['enLice'] as boolean[];
+    const manchesJouees = bilan['manchesJouees'] as { dernier: number }[];
+    const resteEnLice = enLice.indexOf(true);
+    assert.equal(manchesJouees[manchesJouees.length - 1].dernier, resteEnLice);
+    assert.equal(estSessionGuirlande(bilan), true);
+    manchesJouees[manchesJouees.length - 1].dernier = (resteEnLice + 1) % enLice.length;
+    assert.equal(estSessionGuirlande(bilan), false);
+  });
+
   it('refuse des comptes de papillotes qui ne vont pas avec la tablée', () => {
     const session = copie(enCoursDeTour());
     session['justes'] = [0, 1];

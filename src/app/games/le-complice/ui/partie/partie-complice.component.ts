@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -20,7 +20,7 @@ import { RoleComponent } from '../role/role.component';
 import { ScoresComponent } from '../scores/scores.component';
 import { SessionCompliceStore } from '../session-complice.store';
 import { VoteComponent } from '../vote/vote.component';
-import { vueDeLaPartie } from '../vue-partie';
+import { vueDeLaPartie, type VuePartie } from '../vue-partie';
 
 @Component({
   selector: 'app-partie-complice',
@@ -61,7 +61,6 @@ export class PartieCompliceComponent {
       teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
     })),
   );
-  private readonly partieFinie = computed(() => this.vueCourante()?.phase === 'fin');
   protected readonly abandonDemande = signal(false);
 
   private readonly ecran = computed(() => {
@@ -74,19 +73,35 @@ export class PartieCompliceComponent {
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());
-
-    // La fanfare salue l'arrivée de l'écran de fin.
-    effect(() => {
-      if (this.partieFinie()) {
-        untracked(() => this.jouer('fanfare'));
-      }
-    });
   }
 
-  /** Le complice est dévoilé : le son et la vibration partent ensemble, chacun selon son réglage. */
-  protected reveler(): void {
-    this.jouer('elimination');
-    this.vibrer('revelation');
+  /**
+   * Le dernier vote dévoile le complice : le son et la vibration partent ensemble, chacun selon son
+   * réglage, une seule fois. Réafficher une révélation déjà vue (rechargement, reprise) ne les
+   * rejoue pas.
+   */
+  protected voter(suspect: number): void {
+    if (this.arriveA('revelation', () => this.store.voter(suspect))) {
+      this.jouer('elimination');
+      this.vibrer('revelation');
+    }
+  }
+
+  /**
+   * La fanfare salue le passage de la dernière révélation à l'écran de fin, une seule fois :
+   * réafficher une partie déjà finie ne la rejoue pas.
+   */
+  protected suiteDeLaRevelation(): void {
+    if (this.arriveA('fin', () => this.store.mancheSuivante())) {
+      this.jouer('fanfare');
+    }
+  }
+
+  /** Vrai si le geste fait arriver la partie à cette phase depuis une autre. */
+  private arriveA(phase: VuePartie['phase'], geste: () => void): boolean {
+    const avant = untracked(this.vueCourante)?.phase;
+    geste();
+    return avant !== phase && untracked(this.vueCourante)?.phase === phase;
   }
 
   private jouer(moment: MomentDeSon): void {
