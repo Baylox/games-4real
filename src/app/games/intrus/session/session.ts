@@ -18,6 +18,46 @@ import { VERSION_SESSION, type SessionIntrus } from './types';
 
 export type SuiteRevelation = 'devinette' | 'fin' | 'tour-suivant';
 
+/** Délai, en millisecondes, pendant lequel un toucher sur un écran qui vient d'arriver est pris pour une maladresse. */
+export const DELAI_ENTRE_DEUX_TOUCHERS = 500;
+
+/** Retient l'instant où l'écran de la session apparaît. */
+export function arriverSurLEcran(session: SessionIntrus, horloge: Horloge): SessionIntrus {
+  return { ...session, arriveeEcran: horloge() };
+}
+
+/** Applique une transition et, si l'écran change, retient l'instant d'arrivée du nouvel écran. */
+export function changerDEcran(
+  session: SessionIntrus,
+  transition: (session: SessionIntrus) => SessionIntrus,
+  horloge: Horloge,
+): SessionIntrus {
+  const suivante = transition(session);
+  return suivante === session ? session : arriverSurLEcran(suivante, horloge);
+}
+
+/**
+ * Un geste du pouce (« Joueur suivant », « Passer aux indices », « Passer au vote », « Continuer »,
+ * la fin de la devinette) est ignoré s'il arrive moins de 500 ms après l'apparition de l'écran :
+ * ces boutons se succèdent au même endroit, et un double toucher ne doit pas sauter l'écran des
+ * indices. Sans instant d'arrivée (session d'une version précédente), ou si l'horloge a reculé,
+ * rien n'est bloqué.
+ */
+export function toucherDuPouce(
+  session: SessionIntrus,
+  transition: (session: SessionIntrus) => SessionIntrus,
+  horloge: Horloge,
+): SessionIntrus {
+  const { arriveeEcran } = session;
+  if (arriveeEcran !== undefined) {
+    const ecart = horloge() - arriveeEcran;
+    if (ecart >= 0 && ecart < DELAI_ENTRE_DEUX_TOUCHERS) {
+      return session;
+    }
+  }
+  return changerDEcran(session, transition, horloge);
+}
+
 export function demarrerSession(
   configuration: Configuration,
   donnees: DonneesPaires,

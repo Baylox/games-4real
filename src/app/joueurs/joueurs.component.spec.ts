@@ -285,6 +285,54 @@ describe('JoueursComponent', () => {
       expect(retirer.isConnected).toBe(true);
       expect(document.activeElement).toBe(retirer);
     });
+
+    describe('déplacer un joueur', () => {
+      it('garde le focus sur « Monter » de la ligne déplacée', async () => {
+        await monterAvec(TROIS);
+        await ouvrirEdition('Chloé');
+
+        await appuyer(bouton('Monter'));
+
+        expect(TestBed.inject(JoueursService).prenoms()).toEqual(['Alice', 'Chloé', 'Bruno']);
+        expect(document.activeElement).toBe(bouton('Monter'));
+        expect(champEdition('Chloé')).toBeTruthy();
+      });
+
+      it('passe le focus sur « Descendre » quand le joueur arrive en tête', async () => {
+        await monterAvec(TROIS);
+        await ouvrirEdition('Chloé');
+
+        await appuyer(bouton('Monter'));
+        await appuyer(bouton('Monter'));
+
+        expect(TestBed.inject(JoueursService).prenoms()).toEqual(['Chloé', 'Alice', 'Bruno']);
+        expect(bouton('Monter').disabled).toBe(true);
+        expect(document.activeElement).toBe(bouton('Descendre'));
+      });
+
+      it('garde le focus sur « Descendre » de la ligne déplacée', async () => {
+        await monterAvec(TROIS);
+        await ouvrirEdition('Alice');
+
+        await appuyer(bouton('Descendre'));
+
+        expect(TestBed.inject(JoueursService).prenoms()).toEqual(['Bruno', 'Alice', 'Chloé']);
+        expect(document.activeElement).toBe(bouton('Descendre'));
+        expect(champEdition('Alice')).toBeTruthy();
+      });
+
+      it('passe le focus sur « Monter » quand le joueur arrive en queue', async () => {
+        await monterAvec(TROIS);
+        await ouvrirEdition('Alice');
+
+        await appuyer(bouton('Descendre'));
+        await appuyer(bouton('Descendre'));
+
+        expect(TestBed.inject(JoueursService).prenoms()).toEqual(['Bruno', 'Chloé', 'Alice']);
+        expect(bouton('Descendre').disabled).toBe(true);
+        expect(document.activeElement).toBe(bouton('Monter'));
+      });
+    });
   });
 
   describe('changer de téléphone', () => {

@@ -22,7 +22,8 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { version, configuration, partie, pairesJouees, tour, etape, contraintes } = valeur;
+  const { version, configuration, partie, pairesJouees, tour, etape, contraintes, arriveeEcran } =
+    valeur;
   return (
     version === VERSION_SESSION &&
     estConfiguration(configuration) &&
@@ -33,7 +34,8 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
     estEntier(tour) &&
     tour >= 1 &&
     estEtapeCoherente(etape, partie, configuration) &&
-    sontContraintesCoherentes(contraintes, configuration, etape)
+    sontContraintesCoherentes(contraintes, configuration, etape) &&
+    (arriveeEcran === undefined || estEntier(arriveeEcran))
   );
 }
 
