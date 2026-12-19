@@ -124,7 +124,7 @@ describe('vueDeLaPartie', () => {
       const session = figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000)));
       const resultat = pendule(session);
 
-      assert.equal(resultat.annonce, `Touché${NBSP}! Plus qu’une`);
+      assert.equal(resultat.annonce, `Touché, Léa${NBSP}! Plus qu’une`);
       assert.equal(resultat.cotes[PAPI].etat, `Touché${NBSP}: les fous`);
       assert.equal(resultat.cotes[LEA].etat, 'Paire secrète');
       assert.equal(resultat.cotes[LEA].actions?.accuserPossible, false);

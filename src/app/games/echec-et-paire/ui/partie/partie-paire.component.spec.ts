@@ -327,14 +327,48 @@ describe('PartiePaireComponent', () => {
   });
 
   describe('les prises et les accusations', () => {
-    it('« Raté » sur les deux moitiés, sans son', async () => {
+    it('« Raté, Léa » sur les deux moitiés, sans son', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Cavalier');
 
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté');
-      expect(texte(montage.racine, 'annonce-noirs')).toBe('Raté');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté, Léa');
+      expect(texte(montage.racine, 'annonce-noirs')).toBe('Raté, Léa');
       expect(montage.sons).toEqual([]);
+    });
+
+    it('une seule zone d’annonces pour les lecteurs d’écran, là et vide avant toute annonce', async () => {
+      const montage = await monter(prete());
+      await toucherLeBouton(montage, 'Commencer');
+
+      const zones = montage.racine.querySelectorAll('[role="status"]');
+      expect(zones).toHaveLength(1);
+      expect(propre(zones[0].textContent)).toBe('');
+    });
+
+    it('la zone d’annonces reste la même et change de texte à chaque prise ratée', async () => {
+      const montage = await monter(prete());
+      await toucherLeBouton(montage, 'Commencer');
+      const zone = montage.racine.querySelector('[role="status"]');
+
+      await prendre(montage, 'Cavalier');
+      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      const premiere = propre(zone?.textContent);
+      expect(premiere).toBe('Raté, Léa');
+
+      await toucherLaMoitie(montage, 'blancs');
+      await prendre(montage, 'Cavalier');
+      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(propre(zone?.textContent)).toBe('Raté, Papi');
+      expect(propre(zone?.textContent)).not.toBe(premiere);
+
+      // L'annonce de Papi reste pendant le tour de Léa, puis s'efface quand le trait lui revient :
+      // la zone reste là, vide.
+      await toucherLaMoitie(montage, 'noirs');
+      expect(propre(zone?.textContent)).toBe('Raté, Papi');
+      await toucherLaMoitie(montage, 'blancs');
+      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(propre(zone?.textContent)).toBe('');
     });
 
     it('« Annuler » referme le choix sans rien déclarer', async () => {
@@ -407,10 +441,29 @@ describe('PartiePaireComponent', () => {
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Tour');
 
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Touché ! Plus qu’une');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Touché, Papi ! Plus qu’une');
       expect(texte(montage.racine, 'etat-paire-blancs')).toBe('Touché : les tours');
       expect(bouton(montage.racine, 'J’accuse (1)').disabled).toBe(true);
       expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
+    });
+
+    it('la zone d’annonces change de texte quand Léa touche à son tour, l’annonce de Papi encore là', async () => {
+      const montage = await monter(prete());
+      await toucherLeBouton(montage, 'Commencer');
+      const zone = montage.racine.querySelector('[role="status"]');
+
+      await toucherLaMoitie(montage, 'blancs');
+      await prendre(montage, 'Tour');
+      const premiere = propre(zone?.textContent);
+      expect(premiere).toBe('Touché, Papi ! Plus qu’une');
+
+      // Pendant le tour de Léa, l'annonce de Papi est encore affichée quand elle touche.
+      await toucherLaMoitie(montage, 'noirs');
+      expect(propre(zone?.textContent)).toBe(premiere);
+      await prendre(montage, 'Fou');
+      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(propre(zone?.textContent)).toBe('Touché, Léa ! Plus qu’une');
+      expect(propre(zone?.textContent)).not.toBe(premiere);
     });
   });
 
@@ -512,7 +565,7 @@ describe('PartiePaireComponent', () => {
 
       expect(bouton(montage.racine, 'Tour')).toBe(tour);
       await toucherLeBouton(montage, 'Tour');
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté, Léa');
     });
 
     it('après un rechargement en plein tour : le temps est décompté, la partie revient en pause', async () => {
