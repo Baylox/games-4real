@@ -37,9 +37,9 @@
       (eliminer)="store.eliminer($event)"
     />
   } @else if (vue.phase === 'revelation') {
-    <app-revelation [joueur]="vue.joueur" (revele)="reveler()" (continuer)="store.continuer()" />
+    <app-revelation [joueur]="vue.joueur" (revele)="reveler()" (continuer)="continuer()" />
   } @else if (vue.phase === 'devinette') {
-    <app-devinette [devinette]="vue.devinette" (resultat)="store.validerDevinette($event)" />
+    <app-devinette [devinette]="vue.devinette" (resultat)="validerDevinette($event)" />
   } @else if (vue.phase === 'fin') {
     <app-fin
       [resultat]="vue.resultat"

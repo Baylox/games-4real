@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -58,7 +58,6 @@ export class PartieIntrusComponent {
     })),
   );
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
-  private readonly partieFinie = computed(() => this.vueCourante()?.phase === 'fin');
   protected readonly abandonDemande = signal(false);
 
   private readonly ecran = computed(() => {
@@ -71,13 +70,29 @@ export class PartieIntrusComponent {
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());
+  }
 
-    // La fanfare salue l'arrivée de l'écran de fin, la même quel que soit le camp qui gagne.
-    effect(() => {
-      if (this.partieFinie()) {
-        untracked(() => this.jouer('fanfare'));
-      }
-    });
+  /** « Continuer » après une révélation : la dernière mène à l'écran de fin. */
+  protected continuer(): void {
+    this.versLaFin(() => this.store.continuer());
+  }
+
+  /** La devinette du dernier intrus tranche la partie, quel que soit son résultat. */
+  protected validerDevinette(motTrouve: boolean): void {
+    this.versLaFin(() => this.store.validerDevinette(motTrouve));
+  }
+
+  /**
+   * La fanfare salue le passage à l'écran de fin, la même quel que soit le camp qui gagne, et
+   * une seule fois : réafficher une partie déjà finie (rechargement, retour sur l'écran) ne la
+   * rejoue pas.
+   */
+  private versLaFin(transition: () => void): void {
+    const avant = untracked(this.vueCourante)?.phase;
+    transition();
+    if (avant !== 'fin' && untracked(this.vueCourante)?.phase === 'fin') {
+      this.jouer('fanfare');
+    }
   }
 
   /** Un rôle est révélé : le son et la vibration partent ensemble, chacun selon son réglage. */
