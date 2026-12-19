@@ -40,6 +40,8 @@ export class JoueursComponent {
   private readonly injector = inject(Injector);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
   private readonly champEdition = viewChild<ElementRef<HTMLInputElement>>('champEdition');
+  private readonly boutonMonter = viewChild<ElementRef<HTMLButtonElement>>('monter');
+  private readonly boutonDescendre = viewChild<ElementRef<HTMLButtonElement>>('descendre');
   /** Un bouton « Modifier » par ligne qui n'est pas en édition, dans l'ordre de la liste. */
   private readonly boutonsModifier = viewChildren<ElementRef<HTMLButtonElement>>('modifier');
 
@@ -150,6 +152,14 @@ export class JoueursComponent {
   protected deplacer(index: number, decalage: number): void {
     this.joueurs.deplacer(index, index + decalage);
     this.enEdition.set(index + decalage);
+    // La ligne bouge dans le DOM et le bouton peut devenir inactif en tête ou en queue : on rend
+    // le focus au même bouton, ou à l’autre s’il ne peut plus servir.
+    this.apresAffichage(() => {
+      const meme = decalage < 0 ? this.boutonMonter() : this.boutonDescendre();
+      const autre = decalage < 0 ? this.boutonDescendre() : this.boutonMonter();
+      const cible = meme?.nativeElement.disabled ? autre : meme;
+      cible?.nativeElement.focus();
+    });
   }
 
   protected confirmerRetrait(): void {
