@@ -172,6 +172,8 @@ qui lève une `ErreurSession` (ou une `ErreurJeu` du domaine) si elle est interd
 Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, enregistre la
 session après chacune d'elles et, en fin de partie, ajoute les points au classement et la partie
 à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
+Une fanfare salue le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne
+la rejoue pas.
 
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
 à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche

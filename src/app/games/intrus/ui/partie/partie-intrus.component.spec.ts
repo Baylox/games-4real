@@ -704,26 +704,92 @@ describe('PartieIntrusComponent', () => {
       expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
     });
 
-    it('joue la même fanfare quel que soit le camp qui gagne', async () => {
-      const civils = await monter(finDePartie());
+    /** Le seul intrus sort et se trompe (ou trouve) à la devinette : la partie s’arrête là. */
+    async function terminerParLaDevinette(montage: Montage, motTrouve: boolean): Promise<void> {
+      const motCivil = montage.store.session()?.partie.paire.motCivil ?? '';
+      const champ = element<HTMLInputElement>(montage.racine, 'saisie-devinette');
+      champ.value = motTrouve ? motCivil : `${motCivil}s`;
+      await declencher(montage, champ, 'input');
+      await appuyer(montage, 'Valider ma réponse');
+      await appuyer(montage, motTrouve ? 'Voir les résultats' : 'Continuer');
+    }
+
+    function aLaDevinette(): SessionIntrus {
+      const vote = enVote(nouvelleSession());
+      return continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5));
+    }
+
+    /** Les civils sortent un à un : la dernière révélation donne la partie à l’intrus. */
+    function aLaDerniereRevelation(): SessionIntrus {
+      let session = enVote(nouvelleSession());
+      for (;;) {
+        session = eliminer(session, idDeRole(session, 'civil'));
+        if (session.partie.statut === 'terminee') {
+          return session;
+        }
+        session = passerAuVote(continuerApresRevelation(session, alea(5)), horlogeFigee());
+      }
+    }
+
+    it('joue la même fanfare quel que soit le camp qui gagne, en terminant la partie', async () => {
+      const civils = await monter(aLaDevinette());
+      expect(civils.sons).toEqual([]);
+      await terminerParLaDevinette(civils, false);
       expect(element(civils.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
       expect(civils.sons).toEqual([FANFARE]);
       TestBed.resetTestingModule();
 
-      const vote = enVote(nouvelleSession());
-      const intrus = await monter(
-        validerDevinette(
-          continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
-          true,
-          alea(5),
-        ),
-      );
+      const intrus = await monter(aLaDevinette());
+      await terminerParLaDevinette(intrus, true);
       expect(element(intrus.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
       expect(intrus.sons).toEqual([FANFARE]);
     });
 
-    it('rejoue la fanfare à la fin de la partie suivante, pas en relançant une partie', async () => {
+    it('joue la fanfare une fois quand la dernière révélation mène à l’écran de fin', async () => {
+      const montage = await monter(aLaDerniereRevelation());
+      expect(montage.sons).toEqual([SON_ELIMINATION]);
+
+      await appuyer(montage, 'Voir les résultats');
+      expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
+      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+
+      montage.fixture.detectChanges();
+      await montage.fixture.whenStable();
+      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+    });
+
+    it('ne joue pas la fanfare en affichant une partie déjà finie', async () => {
       const montage = await monter(finDePartie());
+
+      expect(element(montage.racine, 'titre-fin')).toBeTruthy();
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('ne rejoue pas la fanfare en réaffichant l’écran de fin d’une partie déjà saluée', async () => {
+      const premier = await monter(aLaDevinette());
+      await terminerParLaDevinette(premier, false);
+      expect(premier.sons).toEqual([FANFARE]);
+      const partieFinie = premier.store.session();
+      if (partieFinie === null) {
+        throw new Error('Session introuvable');
+      }
+      premier.fixture.destroy();
+      TestBed.resetTestingModule();
+
+      const second = await monter(
+        partieFinie,
+        'maintenir',
+        horlogeFigee(),
+        undefined,
+        premier.stockage,
+      );
+      expect(element(second.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+      expect(second.sons).toEqual([]);
+    });
+
+    it('ne rejoue pas la fanfare en relançant une partie', async () => {
+      const montage = await monter(aLaDevinette());
+      await terminerParLaDevinette(montage, false);
       expect(montage.sons).toEqual([FANFARE]);
 
       await appuyer(montage, 'Rejouer');
@@ -748,13 +814,14 @@ describe('PartieIntrusComponent', () => {
       TestBed.resetTestingModule();
 
       const fin = await monter(
-        finDePartie(),
+        aLaDevinette(),
         'maintenir',
         horlogeFigee(),
         undefined,
         creerStockageEnMemoire(),
         false,
       );
+      await terminerParLaDevinette(fin, false);
       expect(element(fin.racine, 'titre-fin')).toBeTruthy();
       expect(fin.sons).toEqual([]);
     });
