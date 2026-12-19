@@ -428,7 +428,7 @@ describe('ConfigurationComponent', () => {
 
   describe('explication des rôles en option', () => {
     const ROLES = [
-      ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot')],
+      ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot').replace('\u00a0', ' ')],
       ['Ajouter un dindon', descriptionRoleEnOption('dindon')],
       ['Ajouter des inséparables', descriptionRoleEnOption('inseparables')],
     ] as const;
@@ -501,6 +501,15 @@ describe('ConfigurationComponent', () => {
       expect(etapes[4]).toContain('Les civils gagnent');
     });
 
+    it('dit que les civils doivent aussi éliminer le joueur sans mot, qui joue avec les intrus', async () => {
+      const { racine } = await monter();
+
+      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
+      expect(etapes[4]).toBe(
+        'Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un. Les intrus gagnent s’il ne reste plus qu’un civil.',
+      );
+    });
+
     it('interdit de donner son mot ou un mot de la même famille en indice', async () => {
       const { racine } = await monter();
 
@@ -523,7 +532,9 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       const options = texte(element(racine, 'regles-options'));
-      expect(options).toContain(`Le joueur sans mot : ${descriptionRoleEnOption('sans-mot')}`);
+      expect(options).toContain(
+        `Le joueur sans mot : ${descriptionRoleEnOption('sans-mot').replace('\u00a0', ' ')}`,
+      );
       expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
       expect(options).toContain(`Les inséparables : ${descriptionRoleEnOption('inseparables')}`);
     });
@@ -565,7 +576,7 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       expect(texte(element(racine, 'regles-points'))).toBe(
-        '2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne, 6 pour le dindon s’il se fait éliminer.',
+        '2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le dindon s’il se fait éliminer.',
       );
     });
 
