@@ -1,4 +1,5 @@
 import type { IdContrainte } from '../domaine/contraintes';
+import { reponseJuste } from '../domaine/devinette';
 import { calculerPoints } from '../domaine/points';
 import type { Joueur, Role, Vainqueur } from '../domaine/types';
 import { ErreurSession } from './erreurs';
@@ -37,6 +38,13 @@ export interface DevinetteEnCours extends JoueurVisible {
   readonly motCivil: string;
   /** Rôle de celui qui devine : il décide de qui gagne si le mot est trouvé. */
   readonly role: 'intrus' | 'sans-mot';
+  /** La réponse proposée et son verdict, ou `null` tant que rien n'a été proposé. */
+  readonly verdict: VerdictDevinette | null;
+}
+
+export interface VerdictDevinette {
+  readonly reponse: string;
+  readonly juste: boolean;
 }
 
 export interface ResultatJoueur extends JoueurVisible {
@@ -109,6 +117,13 @@ export function devinetteEnCours(session: SessionIntrus): DevinetteEnCours {
     ...visible(joueur),
     motCivil: session.partie.paire.motCivil,
     role: joueur.role === 'intrus' ? 'intrus' : 'sans-mot',
+    verdict:
+      etape.reponse === undefined
+        ? null
+        : {
+            reponse: etape.reponse,
+            juste: reponseJuste(etape.reponse, session.partie.paire.motCivil),
+          },
   };
 }
 

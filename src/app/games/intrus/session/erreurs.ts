@@ -1,4 +1,8 @@
-export type CodeErreurSession = 'PHASE_INCORRECTE' | 'MOT_NON_VU' | 'SESSION_INVALIDE';
+export type CodeErreurSession =
+  | 'PHASE_INCORRECTE'
+  | 'MOT_NON_VU'
+  | 'REPONSE_MANQUANTE'
+  | 'SESSION_INVALIDE';
 
 export class ErreurSession extends Error {
   readonly code: CodeErreurSession;

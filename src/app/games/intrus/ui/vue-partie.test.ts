@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import {
   demarrer,
+  deviner,
   distribuerTout,
   eliminerRole,
   enVote,
@@ -10,12 +11,7 @@ import {
 } from '../session/aides-test';
 import { accorderCouleurs } from '../../../core/joueurs/couleurs';
 import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
-import {
-  continuerApresRevelation,
-  eliminer,
-  passerAuVote,
-  validerDevinette,
-} from '../session/session';
+import { continuerApresRevelation, eliminer, passerAuVote } from '../session/session';
 import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
 import { texteContrainte } from './libelles';
@@ -192,7 +188,7 @@ describe('vueDeLaPartie', () => {
       assert.equal(vueDevinette.devinette.teinte, teinteDe(vueDevinette.devinette.prenom));
     }
 
-    const vue = vueDeLaPartie(validerDevinette(devinette, true, alea));
+    const vue = vueDeLaPartie(deviner(devinette, true, alea));
     assert.equal(vue.phase, 'fin');
     if (vue.phase === 'fin') {
       assert.equal(vue.resultat.vainqueur, 'sans-mot');
@@ -244,7 +240,7 @@ describe('vueDeLaPartie', () => {
         eliminerRole(passerAuVote(tour3, horlogeFigee()), 'sans-mot'),
         alea,
       );
-      const fin = vueDeLaPartie(validerDevinette(devinette, false, alea));
+      const fin = vueDeLaPartie(deviner(devinette, false, alea));
       assert.equal(fin.phase, 'fin');
       if (fin.phase === 'fin') {
         assert.equal(fin.resultat.vainqueur, 'civils');

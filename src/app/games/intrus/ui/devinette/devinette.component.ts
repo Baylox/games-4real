@@ -2,15 +2,9 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import { dePrenom } from '../../../../shared/ui/format';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
-import { reponseJuste } from '../../domaine/devinette';
 import type { DevinetteEnCours } from '../../session/lecture';
 import { enjeuDevinette } from '../libelles';
 import type { AvecTeinte } from '../vue-partie';
-
-interface Verdict {
-  readonly reponse: string;
-  readonly juste: boolean;
-}
 
 @Component({
   selector: 'app-devinette',
@@ -22,12 +16,13 @@ interface Verdict {
 export class DevinetteComponent {
   readonly devinette = input.required<AvecTeinte<DevinetteEnCours>>();
 
-  /** Vrai si le mot des civils a été écrit correctement. */
-  readonly resultat = output<boolean>();
+  /** Le mot écrit, à retenir dans la session : le verdict revient ensuite par `devinette`. */
+  readonly proposition = output<string>();
+  readonly continuer = output<void>();
 
   protected readonly dePrenom = dePrenom;
   protected readonly reponse = signal('');
-  protected readonly verdict = signal<Verdict | null>(null);
+  protected readonly verdict = computed(() => this.devinette().verdict);
   protected readonly reponseVide = computed(() => this.reponse().trim() === '');
   protected readonly enjeu = computed(() =>
     enjeuDevinette(this.devinette().prenom, this.devinette().role),
@@ -43,7 +38,6 @@ export class DevinetteComponent {
     if (this.reponseVide()) {
       return;
     }
-    const reponse = this.reponse().trim();
-    this.verdict.set({ reponse, juste: reponseJuste(reponse, this.devinette().motCivil) });
+    this.proposition.emit(this.reponse().trim());
   }
 }

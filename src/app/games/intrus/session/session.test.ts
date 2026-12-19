@@ -30,12 +30,14 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  proposerMot,
   rejouer,
   validerDevinette,
   voirMot,
 } from './session';
 import {
   demarrer,
+  deviner,
   distribuerTout,
   eliminerRole,
   enVote,
@@ -43,6 +45,7 @@ import {
   raterLaDevinette,
 } from './aides-test';
 import type { SessionIntrus } from './types';
+import { estSessionIntrus } from './validation';
 
 const erreurSession =
   (code: CodeErreurSession) =>
@@ -319,6 +322,7 @@ describe('session de L’intrus', () => {
         prenom: revelation.partie.joueurs[idSansMot].prenom,
         motCivil: revelation.partie.paire.motCivil,
         role: 'sans-mot',
+        verdict: null,
       });
     });
 
@@ -334,6 +338,7 @@ describe('session de L’intrus', () => {
         prenom: revelation.partie.joueurs[idIntrus].prenom,
         motCivil: revelation.partie.paire.motCivil,
         role: 'intrus',
+        verdict: null,
       });
     });
 
@@ -353,15 +358,64 @@ describe('session de L’intrus', () => {
       return figer(continuerApresRevelation(revelation, alea));
     }
 
+    it('retient la réponse proposée et son verdict, juste comme faux', () => {
+      const devinette = enDevinette();
+      const motCivil = devinette.partie.paire.motCivil;
+
+      const juste = figer(proposerMot(devinette, `  ${motCivil.toUpperCase()} `));
+      assert.deepEqual(juste.etape, {
+        phase: 'devinette',
+        joueur: devinette.etape.phase === 'devinette' ? devinette.etape.joueur : -1,
+        reponse: motCivil.toUpperCase(),
+      });
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(juste))), true);
+      assert.deepEqual(devinetteEnCours(juste).verdict, {
+        reponse: motCivil.toUpperCase(),
+        juste: true,
+      });
+
+      const faux = figer(proposerMot(devinette, 'Cornichon'));
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(faux))), true);
+      assert.deepEqual(devinetteEnCours(faux).verdict, { reponse: 'Cornichon', juste: false });
+    });
+
+    it('ne laisse qu’une seule proposition par devinette', () => {
+      const proposee = figer(proposerMot(enDevinette(), 'Cornichon'));
+      const seconde = proposerMot(proposee, proposee.partie.paire.motCivil);
+      assert.equal(seconde, proposee);
+      assert.deepEqual(devinetteEnCours(seconde).verdict, { reponse: 'Cornichon', juste: false });
+    });
+
+    it('ignore une proposition vide', () => {
+      const devinette = enDevinette();
+      assert.equal(proposerMot(devinette, '   '), devinette);
+      assert.equal(devinetteEnCours(devinette).verdict, null);
+    });
+
+    it('refuse de valider une devinette sans réponse proposée', () => {
+      assert.throws(
+        () => validerDevinette(enDevinette(), mulberry32(1)),
+        erreurSession('REPONSE_MANQUANTE'),
+      );
+    });
+
+    it('tranche d’après la réponse retenue', () => {
+      const devinette = enDevinette();
+      const juste = proposerMot(devinette, devinette.partie.paire.motCivil);
+      assert.equal(validerDevinette(juste, mulberry32(1)).partie.vainqueur, 'sans-mot');
+      const fausse = validerDevinette(proposerMot(devinette, 'Cornichon'), mulberry32(1));
+      assert.equal(fausse.etape.phase, 'indices');
+    });
+
     it('fait gagner le joueur sans mot s’il a trouvé le mot des civils', () => {
-      const fin = validerDevinette(enDevinette(), true, mulberry32(1));
+      const fin = deviner(enDevinette(), true, mulberry32(1));
       assert.deepEqual(fin.etape, { phase: 'fin' });
       assert.equal(fin.partie.vainqueur, 'sans-mot');
     });
 
     it('lance un nouveau tour en cas d’échec s’il reste un intrus', () => {
       const session = enDevinette();
-      const suivante = validerDevinette(session, false, mulberry32(1));
+      const suivante = deviner(session, false, mulberry32(1));
       assert.equal(suivante.etape.phase, 'indices');
       assert.equal(suivante.tour, session.tour + 1);
     });
@@ -369,7 +423,7 @@ describe('session de L’intrus', () => {
     it('fait gagner les intrus si l’intrus éliminé a trouvé le mot des civils', () => {
       const alea = mulberry32(15);
       const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
-      const fin = validerDevinette(devinette, true, mulberry32(1));
+      const fin = deviner(devinette, true, mulberry32(1));
       assert.deepEqual(fin.etape, { phase: 'fin' });
       assert.equal(fin.partie.vainqueur, 'intrus');
     });
@@ -377,7 +431,7 @@ describe('session de L’intrus', () => {
     it('fait gagner les civils si le dernier intrus éliminé s’est trompé', () => {
       const alea = mulberry32(15);
       const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
-      const fin = validerDevinette(devinette, false, mulberry32(1));
+      const fin = deviner(devinette, false, mulberry32(1));
       assert.deepEqual(fin.etape, { phase: 'fin' });
       assert.equal(fin.partie.vainqueur, 'civils');
     });
@@ -386,16 +440,17 @@ describe('session de L’intrus', () => {
       const alea = mulberry32(16);
       const vote = enVote({ prenoms: prenoms(7), nombreIntrus: 2 }, alea);
       const devinette = continuerApresRevelation(eliminerRole(vote, 'intrus'), alea);
-      const suivante = validerDevinette(devinette, false, mulberry32(1));
+      const suivante = deviner(devinette, false, mulberry32(1));
       assert.equal(suivante.etape.phase, 'indices');
       assert.equal(suivante.tour, devinette.tour + 1);
     });
 
     it('refuse de valider une devinette hors de cette phase', () => {
       assert.throws(
-        () => validerDevinette(enVote(), true, mulberry32(1)),
+        () => validerDevinette(enVote(), mulberry32(1)),
         erreurSession('PHASE_INCORRECTE'),
       );
+      assert.throws(() => proposerMot(enVote(), 'Cornichon'), erreurSession('PHASE_INCORRECTE'));
       assert.throws(() => devinetteEnCours(enVote()), erreurSession('PHASE_INCORRECTE'));
     });
   });
@@ -594,7 +649,7 @@ describe('session de L’intrus', () => {
             session = figer(continuerApresRevelation(session, alea));
             break;
           case 'devinette':
-            session = figer(validerDevinette(session, false, alea));
+            session = figer(deviner(session, false, alea));
             break;
         }
       }
@@ -636,7 +691,7 @@ describe('session de L’intrus', () => {
             session = figer(continuerApresRevelation(session, alea));
             break;
           case 'devinette':
-            session = figer(validerDevinette(session, alea() < 0.5, alea));
+            session = figer(deviner(session, alea() < 0.5, alea));
             break;
         }
       }
@@ -710,7 +765,7 @@ describe('contrainte du tour', () => {
     const intrus = vote.partie.joueurs.find((joueur) => joueur.role === 'intrus');
     assert.ok(intrus);
     const devinette = continuerApresRevelation(eliminer(vote, intrus.id), alea);
-    const tour2 = validerDevinette(devinette, false, alea);
+    const tour2 = deviner(devinette, false, alea);
 
     assert.equal(tour2.etape.phase, 'indices');
     assert.equal(tour2.contraintes?.length, 2);
@@ -725,11 +780,7 @@ describe('contrainte du tour', () => {
     );
     const intrus = vote.partie.joueurs.find((joueur) => joueur.role === 'intrus');
     assert.ok(intrus);
-    const fin = validerDevinette(
-      continuerApresRevelation(eliminer(vote, intrus.id), alea),
-      false,
-      alea,
-    );
+    const fin = deviner(continuerApresRevelation(eliminer(vote, intrus.id), alea), false, alea);
     assert.equal(fin.etape.phase, 'fin');
 
     const nouvelle = rejouer(fin, DONNEES, alea);
@@ -919,7 +970,7 @@ describe('session de L’intrus avec les inséparables', () => {
     assert.equal(joueurRevele(revelation).inseparable, null);
     const devinette = continuerApresRevelation(revelation, alea);
     assert.equal(devinetteEnCours(devinette).role, 'intrus');
-    assert.equal(resultatDeLaPartie(validerDevinette(devinette, false, alea)).vainqueur, 'civils');
+    assert.equal(resultatDeLaPartie(deviner(devinette, false, alea)).vainqueur, 'civils');
   });
 
   it('dit en fin de partie qui étaient les inséparables, et leur donne les points des civils', () => {
@@ -999,7 +1050,7 @@ describe('session de L’intrus avec les inséparables', () => {
             break;
           }
           case 'devinette':
-            session = figer(validerDevinette(session, alea() < 0.5, alea));
+            session = figer(deviner(session, alea() < 0.5, alea));
             break;
         }
       }

@@ -157,13 +157,19 @@ function estEtapeCoherente(valeur: unknown, partie: Partie, configuration: Confi
       return (
         partie.statut === 'attente-devinette' &&
         (derniereElimination?.role === 'sans-mot' || derniereElimination?.role === 'intrus') &&
-        valeur['joueur'] === derniereElimination.joueur
+        valeur['joueur'] === derniereElimination.joueur &&
+        estReponseCoherente(valeur['reponse'])
       );
     case 'fin':
       return partie.statut === 'terminee';
     default:
       return false;
   }
+}
+
+/** Une devinette n'a pas encore de réponse, ou elle a le mot proposé, jamais vide. */
+function estReponseCoherente(valeur: unknown): boolean {
+  return valeur === undefined || (typeof valeur === 'string' && valeur.trim() !== '');
 }
 
 /** Un vote a son heure de fin de discussion si, et seulement si, le minuteur est choisi. */
