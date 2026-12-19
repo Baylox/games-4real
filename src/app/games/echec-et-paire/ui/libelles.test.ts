@@ -122,7 +122,11 @@ describe('libellés d’Échec et paire', () => {
     );
     assert.equal(
       texteAnnonce({ effet: 'fausse-accusation', joueur: 0 }, prenoms),
-      `Raté${NBSP}! Ta paire devient fragile`,
+      `Raté${NBSP}! La paire de Léa devient fragile`,
+    );
+    assert.equal(
+      texteAnnonce({ effet: 'fausse-accusation', joueur: 1 }, ['Léa', 'Anne']),
+      `Raté${NBSP}! La paire d’Anne devient fragile`,
     );
   });
 
