@@ -20,7 +20,15 @@ describe('l’affichage de la pendule', () => {
     assert.equal(formaterPendule(9_999), '9,9');
     assert.equal(formaterPendule(9_000), '9,0');
     assert.equal(formaterPendule(3_450), '3,4');
-    assert.equal(formaterPendule(99), '0,0');
+    assert.equal(formaterPendule(100), '0,1');
+    assert.equal(formaterPendule(0), '0,0');
+  });
+
+  it('« 0,0 » n’apparaît jamais tant qu’il reste du temps : « 0,1 » jusqu’à la chute', () => {
+    assert.equal(formaterPendule(199), '0,1');
+    assert.equal(formaterPendule(99), '0,1');
+    assert.equal(formaterPendule(50), '0,1');
+    assert.equal(formaterPendule(1), '0,1');
     assert.equal(formaterPendule(0), '0,0');
   });
 

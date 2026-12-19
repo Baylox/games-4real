@@ -7,12 +7,13 @@ export function enAlerte(restantEnMs: number): boolean {
 
 /**
  * Le temps restant tel que la pendule l'affiche : « 4:59 », arrondi à la seconde du dessus pour
- * que « 0:00 » ne s'affiche jamais avant la chute ; sous 10 secondes, « 9,9 », au dixième du dessous.
+ * que « 0:00 » ne s'affiche jamais avant la chute ; sous 10 secondes, « 9,9 », au dixième du
+ * dessous, mais jamais moins de « 0,1 » tant qu'il reste du temps : « 0,0 », c'est la chute.
  */
 export function formaterPendule(restantEnMs: number): string {
   const restant = Math.max(0, restantEnMs);
   if (enAlerte(restant)) {
-    const dixiemes = Math.floor(restant / 100);
+    const dixiemes = restant > 0 ? Math.max(1, Math.floor(restant / 100)) : 0;
     return `${Math.floor(dixiemes / 10)},${dixiemes % 10}`;
   }
   const secondes = Math.ceil(restant / 1_000);
