@@ -6,6 +6,7 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  proposerMot,
   validerDevinette,
   voirMot,
 } from './session';
@@ -52,5 +53,11 @@ export function raterLaDevinette(
   revelation: SessionIntrus,
   alea: Alea = mulberry32(4),
 ): SessionIntrus {
-  return figer(validerDevinette(continuerApresRevelation(revelation, alea), false, alea));
+  return figer(deviner(continuerApresRevelation(revelation, alea), false, alea));
+}
+
+/** Le joueur à la devinette écrit le mot des civils s'il le trouve, celui des intrus sinon, puis on valide. */
+export function deviner(devinette: SessionIntrus, motTrouve: boolean, alea: Alea): SessionIntrus {
+  const { motCivil, motIntrus } = devinette.partie.paire;
+  return validerDevinette(proposerMot(devinette, motTrouve ? motCivil : motIntrus), alea);
 }

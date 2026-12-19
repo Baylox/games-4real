@@ -107,6 +107,29 @@ describe('allumerLaMeche', () => {
     });
   });
 
+  it('tire la mèche courte entre 10 et 30 secondes quand la partie l’a choisie', () => {
+    pourChaqueGraine((alea, graine) => {
+      const passage = demarrer({ meche: 'courte' });
+      const allumage = passage.dernierGeste + PLUS_TARD;
+      const session = allumerLaMeche(passage, alea, horlogeFigee(allumage));
+
+      const duree = heureExplosion(session) - allumage;
+      assert.ok(duree >= 10_000 && duree <= 30_000, `graine ${graine} : ${duree}`);
+    });
+  });
+
+  it('tire la mèche normale pour une session enregistrée avant le choix de la mèche', () => {
+    const durees: number[] = [];
+    pourChaqueGraine((alea) => {
+      const passage = demarrer();
+      assert.equal(passage.configuration.meche, undefined);
+      const allumage = passage.dernierGeste + PLUS_TARD;
+      durees.push(heureExplosion(allumerLaMeche(passage, alea, horlogeFigee(allumage))) - allumage);
+    });
+    assert.ok(durees.every((duree) => duree >= 20_000 && duree <= 60_000));
+    assert.ok(durees.some((duree) => duree > 30_000));
+  });
+
   it('ne change ni de joueur, ni de manche, ni de thème', () => {
     const passage = demarrer();
     const session = allumer(passage);
@@ -450,6 +473,18 @@ describe('rejouer', () => {
       assert.ok(!fin.themesJoues.includes(session.theme), `graine ${graine}`);
       assert.deepEqual(session.themesJoues, [...fin.themesJoues, session.theme]);
     });
+  });
+
+  it('garde la mèche choisie pour la partie suivante', () => {
+    const fin = jouerJusquALaFin(demarrer({ meche: 'courte' }));
+    const nouvelle = rejouer(
+      fin,
+      THEMES,
+      mulberry32(9),
+      horlogeFigee(fin.dernierGeste + PLUS_TARD),
+    );
+
+    assert.equal(nouvelle.configuration.meche, 'courte');
   });
 
   it('ignore un toucher trop rapproché de « Voir les résultats »', () => {

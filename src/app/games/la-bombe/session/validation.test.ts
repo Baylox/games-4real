@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { prenoms } from '../domaine/aides-test';
-import { DUREE_MAXIMALE_MECHE } from '../domaine/meche';
+import { DUREES_DE_MECHE } from '../domaine/meche';
 import { allumer, demarrer, exploser, jouerJusquALaFin, suivante } from './aides-test';
 import type { SessionBombe } from './types';
 import { estSessionBombe } from './validation';
@@ -118,7 +118,7 @@ describe('estSessionBombe', () => {
   });
 
   it('refuse une mèche qui brûlerait plus longtemps que la durée maximale', () => {
-    for (const ecart of [DUREE_MAXIMALE_MECHE + 1, 3_600_000]) {
+    for (const ecart of [DUREES_DE_MECHE.normale.maximum + 1, 3_600_000]) {
       assert.equal(
         estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + ecart)),
         false,
@@ -128,11 +128,43 @@ describe('estSessionBombe', () => {
   });
 
   it('accepte une mèche aux bornes de sa durée', () => {
-    for (const ecart of [1, DUREE_MAXIMALE_MECHE]) {
+    for (const ecart of [1, DUREES_DE_MECHE.normale.maximum]) {
       assert.equal(
         estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + ecart)),
         true,
         String(ecart),
+      );
+    }
+  });
+
+  it('relit une session sans mèche, enregistrée avant son choix, comme une mèche normale', () => {
+    assert.equal(MECHE.configuration.meche, undefined);
+    assert.equal(estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + 60_000)), true);
+  });
+
+  it('accepte une mèche courte jusqu’à 30 secondes, pas au-delà', () => {
+    const courte = allumer(demarrer({ prenoms: prenoms(4), manches: 3, meche: 'courte' }));
+    const qui = (ecart: number): Record<string, unknown> => ({
+      ...copie(courte),
+      etape: { phase: 'meche', heureExplosion: courte.dernierGeste + ecart },
+    });
+
+    assert.equal(estSessionBombe(copie(courte)), true);
+    for (const ecart of [1, 30_000]) {
+      assert.equal(estSessionBombe(qui(ecart)), true, String(ecart));
+    }
+    for (const ecart of [30_001, 60_000]) {
+      assert.equal(estSessionBombe(qui(ecart)), false, String(ecart));
+    }
+  });
+
+  it('refuse une mèche inconnue dans la configuration', () => {
+    for (const meche of ['longue', '', 3, null]) {
+      const configuration = { prenoms: prenoms(4), manches: 3, meche };
+      assert.equal(
+        estSessionBombe({ ...copie(PASSAGE), configuration }),
+        false,
+        JSON.stringify(meche),
       );
     }
   });

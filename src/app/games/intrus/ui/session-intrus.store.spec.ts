@@ -61,7 +61,8 @@ function finirLaPartie(store: SessionIntrusStore): void {
         store.continuer();
         break;
       case 'devinette':
-        store.validerDevinette(false);
+        store.proposerMot('Cornichon');
+        store.validerDevinette();
         break;
     }
   }

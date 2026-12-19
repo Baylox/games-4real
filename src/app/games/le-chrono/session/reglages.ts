@@ -1,16 +1,19 @@
 import type { Stockage } from '../../../core/stockage/stockage';
 import {
   estNombreDeManches,
+  estSerieDeCibles,
   MANCHES_PAR_DEFAUT,
+  SERIE_DE_CIBLES_PAR_DEFAUT,
   validerConfiguration,
 } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
-import type { Configuration, NombreDeManches } from '../domaine/types';
+import type { Configuration, NombreDeManches, SerieDeCibles } from '../domaine/types';
 import { CLE_REGLAGES_CHRONO } from './cles';
 
 /** Ce que l'appareil retient d'une partie lancée. */
 export interface ReglagesChrono {
   readonly manches: NombreDeManches;
+  readonly cibles: SerieDeCibles;
 }
 
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
@@ -19,11 +22,17 @@ const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
 /** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
 export function lireReglages(stockage: Stockage): ReglagesChrono {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_CHRONO, {}, estObjet);
-  return { manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT };
+  return {
+    manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT,
+    cibles: estSerieDeCibles(brut['cibles']) ? brut['cibles'] : SERIE_DE_CIBLES_PAR_DEFAUT,
+  };
 }
 
 export function enregistrerReglages(stockage: Stockage, configuration: Configuration): void {
-  const reglages: ReglagesChrono = { manches: configuration.manches };
+  const reglages: ReglagesChrono = {
+    manches: configuration.manches,
+    cibles: configuration.cibles ?? SERIE_DE_CIBLES_PAR_DEFAUT,
+  };
   stockage.ecrire(CLE_REGLAGES_CHRONO, reglages);
 }
 
@@ -35,7 +44,7 @@ export function configurationRetenue(
   stockage: Stockage,
   prenoms: readonly string[],
 ): Configuration | null {
-  const configuration: Configuration = { prenoms, manches: lireReglages(stockage).manches };
+  const configuration: Configuration = { prenoms, ...lireReglages(stockage) };
   try {
     validerConfiguration(configuration);
     return configuration;

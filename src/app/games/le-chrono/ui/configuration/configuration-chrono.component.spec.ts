@@ -8,10 +8,17 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_REGLAGES_CHRONO, CLE_SESSION_CHRONO } from '../../session/cles';
+import { cibleEnCours } from '../../session/lecture';
 import { lireReglages } from '../../session/reglages';
 import type { SessionChrono } from '../../session/types';
 import { estSessionChrono } from '../../session/validation';
-import { descriptionSons, descriptionVibrations, exempleDeManche, reglesDuJeu } from '../libelles';
+import {
+  aideCibles,
+  descriptionSons,
+  descriptionVibrations,
+  exempleDeManche,
+  reglesDuJeu,
+} from '../libelles';
 import { SessionChronoStore } from '../session-chrono.store';
 import { ConfigurationChronoComponent } from './configuration-chrono.component';
 
@@ -159,9 +166,36 @@ describe('ConfigurationChronoComponent', () => {
       await fixture.whenStable();
 
       const session = sessionEnregistree(stockage);
-      expect(session?.configuration).toEqual({ prenoms: ['Alice', 'Chloé', 'David'], manches: 5 });
+      expect(session?.configuration).toEqual({
+        prenoms: ['Alice', 'Chloé', 'David'],
+        manches: 5,
+        cibles: 'habituelles',
+      });
       expect(session?.etape).toEqual({ phase: 'passage' });
       expect(naviguer).toHaveBeenCalledWith(['/le-chrono/partie']);
+    });
+
+    it('propose les cibles habituelles ou pour les petits, habituelles par défaut', async () => {
+      const { racine } = await monter();
+
+      expect(champ(racine, 'Habituelles').checked).toBe(true);
+      expect(champ(racine, 'Pour les petits').checked).toBe(false);
+      expect(propre(element(racine, 'aide-cibles').textContent)).toBe(aideCibles('habituelles'));
+    });
+
+    it('lance avec les cibles pour les petits : 6 secondes à la première manche', async () => {
+      const { fixture, racine, stockage } = await monter();
+      champ(racine, 'Pour les petits').click();
+      await fixture.whenStable();
+
+      expect(propre(element(racine, 'aide-cibles').textContent)).toBe(aideCibles('petits'));
+
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      const session = sessionEnregistree(stockage);
+      expect(session?.configuration.cibles).toBe('petits');
+      expect(session !== null && cibleEnCours(session)).toBe(6);
     });
 
     it('se joue à deux', async () => {
@@ -226,6 +260,15 @@ describe('ConfigurationChronoComponent', () => {
       expect(champ(racine, '3 manches').checked).toBe(false);
     });
 
+    it('reprend les cibles de la partie précédente', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, {
+        reglages: { manches: 3, cibles: 'petits' },
+      });
+
+      expect(champ(racine, 'Pour les petits').checked).toBe(true);
+      expect(champ(racine, 'Habituelles').checked).toBe(false);
+    });
+
     it('retombe sur 3 manches devant un réglage retenu illisible', async () => {
       const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 10 } });
 
@@ -242,7 +285,7 @@ describe('ConfigurationChronoComponent', () => {
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
-      expect(lireReglages(stockage)).toEqual({ manches: 5 });
+      expect(lireReglages(stockage)).toEqual({ manches: 5, cibles: 'habituelles' });
       expect(lireDernierJeu(stockage)).toBe('le-chrono');
     });
   });

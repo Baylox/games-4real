@@ -2,10 +2,12 @@ import type { Stockage } from '../../../core/stockage/stockage';
 import {
   estNombreDeManches,
   MANCHES_PAR_DEFAUT,
+  mecheDe,
   validerConfiguration,
 } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
-import type { Configuration, NombreDeManches } from '../domaine/types';
+import { estMeche, MECHE_PAR_DEFAUT } from '../domaine/meche';
+import type { Configuration, Meche, NombreDeManches } from '../domaine/types';
 import { CLE_REGLAGES_BOMBE } from './cles';
 import { FAMILLES_BOMBE } from './donnees';
 import { lireFamillesCochees } from './familles-choisies';
@@ -13,6 +15,7 @@ import { lireFamillesCochees } from './familles-choisies';
 /** Ce que l'appareil retient d'une partie lancée. Les familles de thèmes ont leur propre clé. */
 export interface ReglagesBombe {
   readonly manches: NombreDeManches;
+  readonly meche: Meche;
 }
 
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
@@ -21,11 +24,17 @@ const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
 /** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
 export function lireReglages(stockage: Stockage): ReglagesBombe {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_BOMBE, {}, estObjet);
-  return { manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT };
+  return {
+    manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT,
+    meche: estMeche(brut['meche']) ? brut['meche'] : MECHE_PAR_DEFAUT,
+  };
 }
 
 export function enregistrerReglages(stockage: Stockage, configuration: Configuration): void {
-  const reglages: ReglagesBombe = { manches: configuration.manches };
+  const reglages: ReglagesBombe = {
+    manches: configuration.manches,
+    meche: mecheDe(configuration),
+  };
   stockage.ecrire(CLE_REGLAGES_BOMBE, reglages);
 }
 
@@ -38,9 +47,11 @@ export function configurationRetenue(
   prenoms: readonly string[],
 ): Configuration | null {
   const cochees = lireFamillesCochees(stockage);
+  const { manches, meche } = lireReglages(stockage);
   const configuration: Configuration = {
     prenoms,
-    manches: lireReglages(stockage).manches,
+    manches,
+    meche,
     familles: cochees.length > 0 ? cochees : FAMILLES_BOMBE.map((famille) => famille.id),
   };
   try {

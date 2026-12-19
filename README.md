@@ -10,8 +10,10 @@ Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qu
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
-60 secondes : celui qui tient le téléphone quand la bombe explose perd la manche, tous les autres
-marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
+60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour les
+plus jeunes ou les petites tablées : celui qui tient le téléphone quand la bombe explose perd la
+manche, tous les autres marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour
+les petits ».
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
 choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
@@ -26,8 +28,9 @@ papillote rejouée juste, 3 de plus pour le dernier en lice.
 
 Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
 puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
-selon la manche) en comptant dans sa tête. 3, 2 et 1 points aux trois plus proches, ex æquo au
-centième compris, et 3 de plus pour un « pile » (moins de 0,01 s d’écart).
+selon la manche ; 6, 8 puis 10 secondes avec les cibles « Pour les petits ») en comptant dans sa
+tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
+« pile » (moins de 0,01 s d’écart).
 
 Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -176,8 +179,8 @@ Une fanfare salue le passage à l'écran de fin, une seule fois : réafficher un
 la rejoue pas.
 
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
-à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche
-et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
+à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
+dans les bornes de la mèche choisie, et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
 bombe a explosé dans les mains du joueur en cours. Cette heure ne quitte jamais la session : la
 vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps, et l'étincelle de
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
@@ -353,13 +356,17 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
-lancé (`dernier-jeu`). Elle ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
+lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Le
+téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. L'écran de configuration reprend ces
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
-n'en reste aucune, ce sont les mots du jeu.
+n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches et
+les cibles (« Habituelles » ou « Pour les petits ») ; une partie enregistrée avant le choix des
+cibles se reprend avec les cibles habituelles.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche

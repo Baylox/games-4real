@@ -26,10 +26,12 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  proposerMot,
   validerDevinette,
   voirMot,
 } from '../../session/session';
 import type { SessionIntrus } from '../../session/types';
+import { estSessionIntrus } from '../../session/validation';
 import { texteContrainte } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { PartieIntrusComponent } from './partie-intrus.component';
@@ -110,6 +112,12 @@ interface Montage {
   /** Les sons joués, dans l'ordre. */
   readonly sons: readonly Son[];
   readonly stockage: Stockage;
+}
+
+/** Le joueur à la devinette écrit le mot des civils s’il le trouve, celui des intrus sinon, puis on valide. */
+function deviner(devinette: SessionIntrus, motTrouve: boolean, aleatoire: Alea): SessionIntrus {
+  const { motCivil, motIntrus } = devinette.partie.paire;
+  return validerDevinette(proposerMot(devinette, motTrouve ? motCivil : motIntrus), aleatoire);
 }
 
 async function monter(
@@ -638,7 +646,7 @@ describe('PartieIntrusComponent', () => {
 
     function finDePartie(): SessionIntrus {
       const vote = enVote(nouvelleSession());
-      return validerDevinette(
+      return deviner(
         continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
         false,
         alea(5),
@@ -1080,6 +1088,59 @@ describe('PartieIntrusComponent', () => {
       expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
     });
 
+    /** Recharge la page : un nouvel écran relit la session enregistrée sur le téléphone. */
+    async function recharger(montage: Montage): Promise<Montage> {
+      const enregistree = montage.stockage.lire<SessionIntrus | null>(
+        CLE_SESSION_INTRUS,
+        null,
+        (valeur): valeur is SessionIntrus | null => valeur === null || estSessionIntrus(valeur),
+      );
+      if (enregistree === null) {
+        throw new Error('Session introuvable');
+      }
+      montage.fixture.destroy();
+      TestBed.resetTestingModule();
+      return monter(enregistree, 'maintenir', horlogeFigee(), undefined, montage.stockage);
+    }
+
+    it('ne redonne pas de seconde chance quand on recharge la page après avoir validé', async () => {
+      const { montage, motCivil } = await enDevinette();
+      await ecrire(montage, 'Cornichon');
+      await appuyer(montage, 'Valider ma réponse');
+
+      const recharge = await recharger(montage);
+
+      const verdict = element(recharge.racine, 'verdict-devinette').textContent ?? '';
+      expect(verdict).toContain('«\u00a0Cornichon\u00a0»');
+      expect(verdict).toContain('Ce n’est pas le mot des civils');
+      expect(recharge.racine.querySelector('[data-testid="saisie-devinette"]')).toBeNull();
+      expect(recharge.racine.textContent).not.toContain(motCivil);
+      await appuyer(recharge, 'Continuer');
+      expect(element(recharge.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+    });
+
+    it('remontre une réponse juste déjà donnée, avec le mot des civils', async () => {
+      const { montage } = await intrusElimine();
+      await appuyer(montage, 'Passer à la devinette');
+      const session = montage.store.session();
+      if (session === null) {
+        throw new Error('Session introuvable');
+      }
+      montage.fixture.destroy();
+      TestBed.resetTestingModule();
+      const { motCivil } = session.partie.paire;
+
+      const reprise = await monter(proposerMot(session, motCivil));
+
+      expect(element(reprise.racine, 'verdict-devinette').textContent).toContain(
+        'C’est le bon mot',
+      );
+      expect(element(reprise.racine, 'mot-civils').textContent?.trim()).toBe(motCivil);
+      expect(reprise.racine.querySelector('[data-testid="saisie-devinette"]')).toBeNull();
+      await appuyer(reprise, 'Voir les résultats');
+      expect(element(reprise.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
+    });
+
     it('ne valide pas une réponse vide', async () => {
       const { montage } = await enDevinette();
       await ecrire(montage, '   ');
@@ -1232,7 +1293,7 @@ describe('PartieIntrusComponent', () => {
     it('annonce le camp gagnant et l’intrus, puis donne les deux mots et les points de chacun', async () => {
       const vote = enVote(nouvelleSession());
       const idIntrus = idDeRole(vote, 'intrus');
-      const fin = validerDevinette(
+      const fin = deviner(
         continuerApresRevelation(eliminer(vote, idIntrus), alea(5)),
         false,
         alea(5),
@@ -1264,7 +1325,7 @@ describe('PartieIntrusComponent', () => {
       const tour2 = continuerApresRevelation(eliminer(vote, idDindon), alea(6));
       const secondVote = passerAuVote(tour2, horlogeFigee());
       const idIntrus = idDeRole(secondVote, 'intrus');
-      const fin = validerDevinette(
+      const fin = deviner(
         continuerApresRevelation(eliminer(secondVote, idIntrus), alea(7)),
         false,
         alea(7),
@@ -1290,7 +1351,7 @@ describe('PartieIntrusComponent', () => {
     });
     it('dit qui étaient les inséparables, qui marquent comme les civils', async () => {
       const vote = enVote(nouvelleSession(1, AVEC_INSEPARABLES));
-      const fin = validerDevinette(
+      const fin = deviner(
         continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
         false,
         alea(5),
@@ -1315,7 +1376,7 @@ describe('PartieIntrusComponent', () => {
 
     it('n’annonce aucun inséparable quand la partie n’en avait pas', async () => {
       const vote = enVote(nouvelleSession());
-      const fin = validerDevinette(
+      const fin = deviner(
         continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
         false,
         alea(5),
@@ -1346,7 +1407,8 @@ describe('PartieIntrusComponent', () => {
     it('enregistre la partie finie : rôle de chacun, tour d’élimination et vainqueur', async () => {
       const { montage, session } = await devinetteDeLIntrus();
 
-      montage.store.validerDevinette(false);
+      montage.store.proposerMot('Cornichon');
+      montage.store.validerDevinette();
 
       expect(partiesEnregistrees(montage.stockage)).toEqual([
         {
@@ -1362,8 +1424,9 @@ describe('PartieIntrusComponent', () => {
     });
 
     it('n’enregistre la partie qu’une fois, même après un rechargement sur l’écran de fin', async () => {
-      const { montage } = await devinetteDeLIntrus();
-      montage.store.validerDevinette(true);
+      const { montage, session } = await devinetteDeLIntrus();
+      montage.store.proposerMot(session.partie.paire.motCivil);
+      montage.store.validerDevinette();
       const fin = montage.store.session();
       if (fin === null) {
         throw new Error('Session introuvable');
@@ -1381,7 +1444,8 @@ describe('PartieIntrusComponent', () => {
 
     it('ne réenregistre pas la partie finie quand on rejoue', async () => {
       const { montage } = await devinetteDeLIntrus();
-      montage.store.validerDevinette(false);
+      montage.store.proposerMot('Cornichon');
+      montage.store.validerDevinette();
       montage.store.rejouer();
 
       expect(partiesEnregistrees(montage.stockage)).toHaveLength(1);

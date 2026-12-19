@@ -3,18 +3,65 @@ import assert from 'node:assert/strict';
 import { horlogeFigee, pourChaqueGraine } from './aides-test';
 import {
   aExplose,
-  DUREE_MAXIMALE_MECHE,
-  DUREE_MINIMALE_MECHE,
+  DUREES_DE_MECHE,
+  estMeche,
   heureDExplosion,
+  MECHE_PAR_DEFAUT,
+  MECHES_POSSIBLES,
   tirerDureeDeMeche,
 } from './meche';
+
+const NORMALE = DUREES_DE_MECHE.normale;
 
 describe('mèche de la bombe', () => {
   const ALLUMAGE = 1_700_000_000_000;
 
   it('brûle entre 20 et 60 secondes', () => {
-    assert.equal(DUREE_MINIMALE_MECHE, 20_000);
-    assert.equal(DUREE_MAXIMALE_MECHE, 60_000);
+    assert.deepEqual(NORMALE, { minimum: 20_000, maximum: 60_000 });
+  });
+
+  it('propose une mèche normale, par défaut, et une courte de 10 à 30 secondes', () => {
+    assert.deepEqual([...MECHES_POSSIBLES], ['normale', 'courte']);
+    assert.equal(MECHE_PAR_DEFAUT, 'normale');
+    assert.deepEqual(DUREES_DE_MECHE.courte, { minimum: 10_000, maximum: 30_000 });
+  });
+
+  it('reconnaît ses mèches et refuse le reste', () => {
+    for (const meche of MECHES_POSSIBLES) {
+      assert.equal(estMeche(meche), true, meche);
+    }
+    for (const autre of ['longue', 'Courte', '', 0, null, undefined, {}]) {
+      assert.equal(estMeche(autre), false, String(autre));
+    }
+  });
+
+  it('tire la mèche courte entre 10 et 30 secondes, quelle que soit la graine', () => {
+    const durees: number[] = [];
+    pourChaqueGraine((alea, graine) => {
+      for (let tirage = 0; tirage < 20; tirage++) {
+        const duree = tirerDureeDeMeche(alea, 'courte');
+        assert.ok(Number.isInteger(duree), `graine ${graine} : ${duree}`);
+        assert.ok(duree >= 10_000 && duree <= 30_000, `graine ${graine} : ${duree}`);
+        durees.push(duree);
+      }
+    });
+    assert.ok(durees.some((duree) => duree < 15_000));
+    assert.ok(durees.some((duree) => duree > 25_000));
+    assert.equal(
+      tirerDureeDeMeche(() => 0, 'courte'),
+      10_000,
+    );
+    assert.equal(
+      tirerDureeDeMeche(() => 0.999_999_999, 'courte'),
+      30_000,
+    );
+  });
+
+  it('tire la mèche normale entre 20 et 60 secondes quand on la demande', () => {
+    pourChaqueGraine((alea, graine) => {
+      const duree = tirerDureeDeMeche(alea, 'normale');
+      assert.ok(duree >= 20_000 && duree <= 60_000, `graine ${graine} : ${duree}`);
+    });
   });
 
   it('tire une durée entière entre les deux bornes, quelle que soit la graine', () => {
@@ -22,8 +69,8 @@ describe('mèche de la bombe', () => {
       for (let tirage = 0; tirage < 20; tirage++) {
         const duree = tirerDureeDeMeche(alea);
         assert.ok(Number.isInteger(duree), `graine ${graine} : ${duree}`);
-        assert.ok(duree >= DUREE_MINIMALE_MECHE, `graine ${graine} : ${duree}`);
-        assert.ok(duree <= DUREE_MAXIMALE_MECHE, `graine ${graine} : ${duree}`);
+        assert.ok(duree >= NORMALE.minimum, `graine ${graine} : ${duree}`);
+        assert.ok(duree <= NORMALE.maximum, `graine ${graine} : ${duree}`);
       }
     });
   });
@@ -31,11 +78,11 @@ describe('mèche de la bombe', () => {
   it('atteint les deux bornes aux extrêmes du hasard', () => {
     assert.equal(
       tirerDureeDeMeche(() => 0),
-      DUREE_MINIMALE_MECHE,
+      NORMALE.minimum,
     );
     assert.equal(
       tirerDureeDeMeche(() => 0.999_999_999),
-      DUREE_MAXIMALE_MECHE,
+      NORMALE.maximum,
     );
   });
 
@@ -56,6 +103,13 @@ describe('mèche de la bombe', () => {
     pourChaqueGraine((alea, graine) => {
       const heure = heureDExplosion(alea, horlogeFigee(ALLUMAGE));
       assert.ok(heure >= ALLUMAGE + 20_000 && heure <= ALLUMAGE + 60_000, `graine ${graine}`);
+    });
+  });
+
+  it('fixe l’heure de l’explosion dans les bornes de la mèche courte', () => {
+    pourChaqueGraine((alea, graine) => {
+      const heure = heureDExplosion(alea, horlogeFigee(ALLUMAGE), 'courte');
+      assert.ok(heure >= ALLUMAGE + 10_000 && heure <= ALLUMAGE + 30_000, `graine ${graine}`);
     });
   });
 
