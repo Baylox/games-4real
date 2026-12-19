@@ -408,6 +408,46 @@ describe('PodiumComponent', () => {
       );
     });
 
+    describe('focus pendant les tirages', () => {
+      async function toucherAuClavier(libelle: string): Promise<void> {
+        const cible = bouton(libelle);
+        cible.focus();
+        cible.click();
+        await banc.fixture.whenStable();
+      }
+
+      it('garde le focus sur le bouton de tirage, devenu « Un autre gage », après le premier tirage', async () => {
+        await ouvrirLePodium(CINQ_JOUEURS);
+
+        await toucherAuClavier('Tirer un gage pour Emma');
+
+        expect(document.activeElement).toBe(bouton('Un autre gage'));
+      });
+
+      it('garde le focus sur « Un autre gage » entre deux tirages', async () => {
+        await ouvrirLePodium(CINQ_JOUEURS);
+
+        await toucherAuClavier('Tirer un gage pour Emma');
+        await toucherAuClavier('Un autre gage');
+
+        expect(document.activeElement).toBe(bouton('Un autre gage'));
+      });
+
+      it('place le focus sur « Tous les gages sont sortis ! » après le dernier gage', async () => {
+        await ouvrirLePodium(CINQ_JOUEURS);
+
+        await toucherAuClavier('Tirer un gage pour Emma');
+        for (let tirage = 1; tirage < GAGES.length; tirage++) {
+          await toucherAuClavier('Un autre gage');
+        }
+
+        const fin = racine.querySelector('[data-testid="gages-epuises"]');
+        expect(document.activeElement).not.toBe(document.body);
+        expect(document.activeElement).toBe(fin);
+        expect(section()?.contains(document.activeElement)).toBe(true);
+      });
+    });
+
     it('ne propose aucun gage quand tout le monde est à égalité', async () => {
       await ouvrirLePodium([
         { prenom: 'Alice', points: 5 },

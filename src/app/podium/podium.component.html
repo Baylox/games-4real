@@ -62,16 +62,15 @@
         </div>
       }
       @if (gage() !== null && !resteDesGages()) {
-        <p class="gage__fin" data-testid="gages-epuises">Tous les gages sont sortis&#8239;!</p>
+        <p class="gage__fin" data-testid="gages-epuises" tabindex="-1" #finDesGages>
+          Tous les gages sont sortis&#8239;!
+        </p>
       }
     </div>
-    @if (gage() === null) {
+    <!-- Un seul bouton dont seul le libellé change : le focus reste dessus d'un tirage à l'autre. -->
+    @if (resteDesGages()) {
       <button type="button" class="bouton bouton--secondaire" (click)="tirerUnGage()">
-        {{ libelleDuTirage() }}
-      </button>
-    } @else if (resteDesGages()) {
-      <button type="button" class="bouton bouton--secondaire" (click)="tirerUnGage()">
-        Un autre gage
+        {{ gage() === null ? libelleDuTirage() : 'Un autre gage' }}
       </button>
     }
   </section>

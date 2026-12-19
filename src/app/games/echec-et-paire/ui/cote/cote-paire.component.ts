@@ -17,14 +17,21 @@ type Choix = 'prise' | 'accusation';
   template: `
     <div class="cote__entete">
       <p class="cote__etat" [attr.data-testid]="'etat-paire-' + camp()">{{ cote().etat }}</p>
-      @if (annonce(); as texte) {
+      <!--
+        Côté blancs, l'annonce est aussi la zone lue par les lecteurs d'écran : elle reste dans la
+        page, vide et cachée sans annonce, pour que chaque nouveau texte y soit lu.
+      -->
+      @if (camp() === 'blancs') {
         <p
           class="cote__annonce"
+          role="status"
+          [class.visuellement-cache]="annonce() === null"
           [attr.data-testid]="'annonce-' + camp()"
-          [attr.role]="camp() === 'blancs' ? 'status' : null"
         >
-          {{ texte }}
+          {{ annonce() }}
         </p>
+      } @else if (annonce(); as texte) {
+        <p class="cote__annonce" [attr.data-testid]="'annonce-' + camp()">{{ texte }}</p>
       }
     </div>
     <!--
