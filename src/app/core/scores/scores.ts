@@ -28,6 +28,21 @@ export function ajouterPoints(scores: Scores, gains: readonly ScoreJoueur[]): Sc
   );
 }
 
+/**
+ * Ne garde que les gains des joueurs encore inscrits : un prénom renommé ou retiré pendant la
+ * partie ne doit pas revenir au classement sous les traits d'un joueur fantôme. `inscrits` vaut
+ * `null` quand la liste des joueurs n'a jamais été enregistrée : il n'y a alors rien à comparer.
+ */
+export function gainsDesInscrits(
+  gains: readonly ScoreJoueur[],
+  inscrits: readonly string[] | null,
+): ScoreJoueur[] {
+  if (inscrits === null) {
+    return [...gains];
+  }
+  return gains.filter((gain) => inscrits.some((prenom) => memePrenom(prenom, gain.prenom)));
+}
+
 export function classement(scores: Scores): LigneClassement[] {
   const tries = [...scores].sort(
     (a, b) => b.points - a.points || a.prenom.localeCompare(b.prenom, 'fr'),
