@@ -7,7 +7,8 @@ export type Etape =
   /** `finDiscussion` : heure de fin du minuteur de discussion, en millisecondes. Absent sans la variante. */
   | { readonly phase: 'vote'; readonly finDiscussion?: number }
   | { readonly phase: 'revelation'; readonly joueur: number }
-  | { readonly phase: 'devinette'; readonly joueur: number }
+  /** `reponse` : le mot proposé, retenu dès qu'il est validé pour qu'on ne puisse pas en proposer un autre. */
+  | { readonly phase: 'devinette'; readonly joueur: number; readonly reponse?: string }
   | { readonly phase: 'fin' };
 
 export type Phase = Etape['phase'];

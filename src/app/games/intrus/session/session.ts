@@ -1,5 +1,5 @@
 import { tirerContrainte } from '../domaine/contraintes';
-import { resoudreDevinette } from '../domaine/devinette';
+import { reponseJuste, resoudreDevinette } from '../domaine/devinette';
 import { eliminerJoueur } from '../domaine/elimination';
 import { finDeDiscussion } from '../domaine/minuteur';
 import { ordreDeParole } from '../domaine/ordre-de-parole';
@@ -95,12 +95,26 @@ export function continuerApresRevelation(session: SessionIntrus, alea: Alea): Se
   }
 }
 
-export function validerDevinette(
-  session: SessionIntrus,
-  motTrouve: boolean,
-  alea: Alea,
-): SessionIntrus {
-  exigerPhase(session, 'devinette');
+/**
+ * Une seule proposition par devinette : la réponse est retenue dans la session, si bien qu'un
+ * rechargement de la page ne donne pas de seconde chance. Une proposition vide est ignorée.
+ */
+export function proposerMot(session: SessionIntrus, reponse: string): SessionIntrus {
+  const etape = exigerPhase(session, 'devinette');
+  const mot = reponse.trim();
+  if (etape.reponse !== undefined || mot === '') {
+    return session;
+  }
+  return { ...session, etape: { ...etape, reponse: mot } };
+}
+
+/** Tranche la devinette d'après la réponse retenue par `proposerMot`. */
+export function validerDevinette(session: SessionIntrus, alea: Alea): SessionIntrus {
+  const { reponse } = exigerPhase(session, 'devinette');
+  if (reponse === undefined) {
+    throw new ErreurSession('REPONSE_MANQUANTE');
+  }
+  const motTrouve = reponseJuste(reponse, session.partie.paire.motCivil);
   const partie = resoudreDevinette(session.partie, motTrouve);
   return partie.statut === 'terminee'
     ? { ...session, partie, etape: { phase: 'fin' } }

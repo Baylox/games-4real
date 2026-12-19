@@ -78,8 +78,8 @@ export class PartieIntrusComponent {
   }
 
   /** La devinette du dernier intrus tranche la partie, quel que soit son résultat. */
-  protected validerDevinette(motTrouve: boolean): void {
-    this.versLaFin(() => this.store.validerDevinette(motTrouve));
+  protected validerDevinette(): void {
+    this.versLaFin(() => this.store.validerDevinette());
   }
 
   /**

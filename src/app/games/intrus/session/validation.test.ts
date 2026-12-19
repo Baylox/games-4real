@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cleStockee, creerStockage, creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import { CLE_SESSION_INTRUS } from './cles';
-import { continuerApresRevelation, eliminer, voirMot } from './session';
+import { continuerApresRevelation, eliminer, proposerMot, voirMot } from './session';
 import { estSessionIntrus } from './validation';
 import { demarrer, distribuerTout, eliminerRole, enVote, raterLaDevinette } from './aides-test';
 import type { SessionIntrus } from './types';
@@ -186,6 +186,21 @@ describe('persistance de la session', () => {
       etape: { phase: 'devinette', joueur: civil.partie.eliminations[0].joueur },
     };
     assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(fausse))), false);
+  });
+
+  it('accepte une devinette avec sa réponse enregistrée, et refuse une réponse qui n’est pas un mot', () => {
+    const alea = mulberry32(23);
+    const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+    const proposee = proposerMot(devinette, 'Cornichon');
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(proposee))), true);
+
+    for (const reponse of [42, null, true, ['Cornichon'], '', '   ']) {
+      assert.equal(
+        estSessionIntrus(alterer(proposee, ['etape', 'reponse'], reponse)),
+        false,
+        JSON.stringify(reponse),
+      );
+    }
   });
 });
 

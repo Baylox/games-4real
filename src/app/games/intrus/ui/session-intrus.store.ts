@@ -18,6 +18,7 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  proposerMot,
   validerDevinette,
   voirMot,
 } from '../session/session';
@@ -87,8 +88,13 @@ export class SessionIntrusStore {
     this.appliquer((session) => continuerApresRevelation(session, this.alea));
   }
 
-  validerDevinette(motTrouve: boolean): void {
-    this.appliquer((session) => validerDevinette(session, motTrouve, this.alea));
+  /** La réponse est enregistrée aussitôt : recharger la page ne permet pas d'en proposer une autre. */
+  proposerMot(reponse: string): void {
+    this.appliquer((session) => proposerMot(session, reponse));
+  }
+
+  validerDevinette(): void {
+    this.appliquer((session) => validerDevinette(session, this.alea));
   }
 
   rejouer(): void {
