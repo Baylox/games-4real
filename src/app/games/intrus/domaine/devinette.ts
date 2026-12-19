@@ -17,12 +17,20 @@ function campDuDevineur(partie: Partie): Vainqueur {
   return partie.eliminations.at(-1)?.role === 'intrus' ? 'intrus' : 'sans-mot';
 }
 
-/** Le mot doit être écrit sans faute ; seuls les majuscules et les espaces ne comptent pas. */
+/**
+ * Le mot doit être écrit sans faute ; seuls les majuscules et les espaces ne comptent pas.
+ * Les apostrophes « ' », « ’ » et « ʼ » valent le même caractère : le clavier tape l’une ou
+ * l’autre selon le téléphone.
+ */
 export function reponseJuste(reponse: string, motCivil: string): boolean {
-  const ecrit = sansCasseNiEspaces(reponse);
-  return ecrit !== '' && ecrit === sansCasseNiEspaces(motCivil);
+  const ecrit = formeComparable(reponse);
+  return ecrit !== '' && ecrit === formeComparable(motCivil);
 }
 
-function sansCasseNiEspaces(mot: string): string {
-  return mot.normalize('NFC').replace(/\s+/g, '').toLocaleLowerCase('fr');
+function formeComparable(mot: string): string {
+  return mot
+    .normalize('NFC')
+    .replace(/\s+/g, '')
+    .replace(/[\u2019\u02bc]/g, "'")
+    .toLocaleLowerCase('fr');
 }
