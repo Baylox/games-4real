@@ -98,7 +98,7 @@ export function messageConfiguration(code: CodeErreur): string {
 }
 
 export function descriptionSons(): string {
-  return `Un claquement au ${cite('Stop')}, une fanfare à la révélation de la manche.`;
+  return `Un claquement au ${cite('Stop')}, une fanfare à la révélation de chaque manche, et une autre à la fin de la partie.`;
 }
 
 export function descriptionVibrations(): string {

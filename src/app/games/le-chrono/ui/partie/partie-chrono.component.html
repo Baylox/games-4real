@@ -43,7 +43,7 @@
       [cibleSuivante]="vue.cibleSuivante"
       [manche]="vue.manche"
       [manches]="vue.manches"
-      (suite)="store.mancheSuivante()"
+      (suite)="suiteDeLaRevelation()"
     />
   } @else if (vue.phase === 'fin') {
     <app-fin-chrono
