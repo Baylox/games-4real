@@ -1,4 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ALEA } from '../core/alea.token';
 import { HistoriqueService } from '../core/historique/historique.service';
@@ -35,6 +44,7 @@ const GAGES: readonly string[] = donnees.gages;
 })
 export class PodiumComponent {
   private readonly alea = inject(ALEA);
+  private readonly injector = inject(Injector);
   private readonly historique = inject(HistoriqueService);
   private readonly joueurs = inject(JoueursService);
   private readonly palmares = inject(PalmaresService);
@@ -67,11 +77,19 @@ export class PodiumComponent {
   private readonly gagesSortis = signal<readonly string[]>([]);
   protected readonly gage = computed(() => this.gagesSortis().at(-1) ?? null);
   protected readonly resteDesGages = computed(() => this.gagesSortis().length < GAGES.length);
+  private readonly finDesGages = viewChild<ElementRef<HTMLElement>>('finDesGages');
 
   protected tirerUnGage(): void {
     const gage = tirerUnGage(GAGES, this.gagesSortis(), this.alea);
     if (gage !== null) {
       this.gagesSortis.update((sortis) => [...sortis, gage]);
+      if (!this.resteDesGages()) {
+        // Le bouton de tirage disparaît : sans cela, le focus retomberait sur la page.
+        afterNextRender(
+          { write: () => this.finDesGages()?.nativeElement.focus() },
+          { injector: this.injector },
+        );
+      }
     }
   }
 
