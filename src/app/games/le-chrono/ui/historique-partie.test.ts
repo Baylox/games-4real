@@ -4,7 +4,7 @@ import { estHistorique } from '../../../core/historique/historique';
 import { titresDeLaSoiree } from '../../../core/historique/titres';
 import { JEUX } from '../../registre';
 import { figer } from '../domaine/aides-test';
-import { demarrer, jouerJusquALaFin, mancheDeLExemple } from '../session/aides-test';
+import { demarrer, jouerJusquALaFin, jouerLaManche, mancheDeLExemple } from '../session/aides-test';
 import { mancheSuivante } from '../session/session';
 import { JEU_CHRONO, partiePourHistorique } from './historique-partie';
 
@@ -27,6 +27,29 @@ describe('partiePourHistorique', () => {
         { prenom: 'Chloé', role: 'gagnant', tourElimination: null },
       ],
     });
+  });
+
+  it('classe chaque manche avec les cibles de la partie, pour les petits aussi', () => {
+    // Cibles 6, 8, 10 : Alice pile aux deux premières, Bruno pile à la troisième.
+    let session = demarrer({ cibles: 'petits' });
+    for (const [alice, bruno] of [
+      [6_000, 9_000],
+      [8_000, 11_000],
+      [5_000, 10_000],
+    ]) {
+      session = figer(mancheSuivante(jouerLaManche(session, alice, bruno, 1_000)));
+    }
+    assert.deepEqual(
+      partiePourHistorique(session).joueurs.map(({ prenom, tourElimination }) => ({
+        prenom,
+        tourElimination,
+      })),
+      [
+        { prenom: 'Alice', tourElimination: 3 },
+        { prenom: 'Bruno', tourElimination: 1 },
+        { prenom: 'Chloé', tourElimination: 1 },
+      ],
+    );
   });
 
   it('donne une partie que l’historique de la soirée accepte, sans fausser ses titres', () => {

@@ -47,7 +47,7 @@ export function joueurEnCours(session: SessionChrono): JoueurVisible {
 }
 
 export function cibleEnCours(session: SessionChrono): number {
-  return cibleDeLaManche(session.manche);
+  return cibleDeLaManche(session.manche, session.configuration.cibles);
 }
 
 export function resultatDeLaManche(session: SessionChrono): ResultatManche {
@@ -72,9 +72,9 @@ export function resultatDeLaManche(session: SessionChrono): ResultatManche {
 
 export function resultatDeLaPartie(session: SessionChrono): ResultatPartie {
   exigerPhase(session, 'fin');
-  const { prenoms } = session.configuration;
+  const { prenoms, cibles } = session.configuration;
   const ecartsDesManches = session.manchesJouees.map((temps, rang) =>
-    temps.map((valeur) => ecartALaCible(valeur, cibleDeLaManche(rang + 1))),
+    temps.map((valeur) => ecartALaCible(valeur, cibleDeLaManche(rang + 1, cibles))),
   );
   const points = pointsDeLaPartie(prenoms.length, ecartsDesManches);
   const meilleur = Math.max(...points);

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer, prenoms } from '../domaine/aides-test';
 import { demarrer, jouerJusquALaFin, jouerLaManche, mancheDeLExemple } from './aides-test';
-import { resultatDeLaManche, resultatDeLaPartie } from './lecture';
+import { cibleEnCours, resultatDeLaManche, resultatDeLaPartie } from './lecture';
 import { mancheSuivante } from './session';
 
 describe('resultatDeLaManche', () => {
@@ -45,6 +45,35 @@ describe('resultatDeLaManche', () => {
     assert.equal(resultatDeLaManche(session).joueurs[0].pile, true);
   });
 
+  it('suit les cibles pour les petits : 6 secondes, Léo le plus proche, comme dans l’issue', () => {
+    const session = jouerLaManche(
+      demarrer({ prenoms: ['Léo', 'Alice', 'Bruno'], cibles: 'petits' }),
+      6_400,
+      5_100,
+      7_200,
+    );
+    const resultat = resultatDeLaManche(session);
+
+    assert.equal(cibleEnCours(session), 6);
+    assert.equal(resultat.cible, 6);
+    assert.deepEqual(
+      resultat.joueurs.map(({ prenom, ecart, points }) => ({ prenom, ecart, points })),
+      [
+        { prenom: 'Léo', ecart: 40, points: 3 },
+        { prenom: 'Alice', ecart: 90, points: 2 },
+        { prenom: 'Bruno', ecart: 120, points: 1 },
+      ],
+    );
+  });
+
+  it('pour les petits, la cible de la deuxième manche est 8 secondes', () => {
+    let session = demarrer({ cibles: 'petits' });
+    session = figer(mancheSuivante(jouerLaManche(session, 1_000, 2_000, 3_000)));
+    session = jouerLaManche(session, 8_000, 1_000, 2_000);
+    assert.equal(resultatDeLaManche(session).cible, 8);
+    assert.equal(resultatDeLaManche(session).joueurs[0].pile, true);
+  });
+
   it('ne se lit que sur l’écran de la révélation', () => {
     assert.throws(() => resultatDeLaManche(demarrer()));
   });
@@ -61,6 +90,23 @@ describe('resultatDeLaPartie', () => {
       { id: 1, prenom: 'Bruno', points: 5, piles: 0, gagnant: false },
       { id: 2, prenom: 'Chloé', points: 9, piles: 0, gagnant: true },
     ]);
+  });
+
+  it('compte chaque manche avec les cibles de la partie, pour les petits aussi', () => {
+    // Cibles 6, 8, 10 : Chloé pile à chaque manche, Alice à 1 s, Bruno à 2 s.
+    let session = demarrer({ cibles: 'petits' });
+    for (const cible of [6_000, 8_000, 10_000]) {
+      session = jouerLaManche(session, cible - 1_000, cible + 2_000, cible);
+      session = figer(mancheSuivante(session));
+    }
+    assert.deepEqual(
+      resultatDeLaPartie(session).joueurs.map(({ points, piles }) => ({ points, piles })),
+      [
+        { points: 6, piles: 0 },
+        { points: 3, piles: 0 },
+        { points: 18, piles: 3 },
+      ],
+    );
   });
 
   it('ne se lit qu’à la fin de la partie', () => {

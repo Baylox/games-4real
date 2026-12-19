@@ -118,6 +118,20 @@ describe('vueDeLaPartie', () => {
     );
   });
 
+  it('pour les petits : la cible de la manche et la suivante, 6 puis 8 secondes', () => {
+    const passage = vueDeLaPartie(demarrer({ cibles: 'petits' }), teinteDe);
+    assert.ok(passage.phase === 'passage');
+    assert.equal(passage.cible, 6);
+
+    const vue = vueDeLaPartie(
+      jouerLaManche(demarrer({ cibles: 'petits' }), 6_000, 5_000, 7_000),
+      teinteDe,
+    );
+    assert.ok(vue.phase === 'revelation');
+    assert.equal(vue.cible, 6);
+    assert.equal(vue.cibleSuivante, 8);
+  });
+
   it('à la révélation de la dernière manche : plus de cible suivante', () => {
     let session = figer(mancheSuivante(mancheDeLExemple()));
     session = figer(mancheSuivante(jouerLaManche(session, 1_000, 2_000, 3_000)));
