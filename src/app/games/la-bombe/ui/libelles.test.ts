@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
-import { DUREE_MAXIMALE_MECHE, DUREE_MINIMALE_MECHE } from '../domaine/meche';
+import { DUREES_DE_MECHE } from '../domaine/meche';
 import { POINTS_PAR_EXPLOSION_EVITEE } from '../domaine/points';
 import type { CodeErreur } from '../domaine/types';
 import {
@@ -14,6 +14,7 @@ import {
   descriptionVibrations,
   libelleExplosions,
   libelleManche,
+  libelleMeche,
   libelleNombreDeManches,
   libelleSuiteExplosion,
   messageConfiguration,
@@ -37,7 +38,7 @@ describe('règles de La bombe', () => {
       'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
       'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
       'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des thèmes simples, dès 5 ans.',
-      'La mèche brûle un temps secret, entre 20 et 60 secondes. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
+      'La mèche brûle un temps secret, entre 20 et 60 secondes, ou entre 10 et 30 secondes si l’on a choisi la mèche courte. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
       'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
       'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
       'Le perdant commence la manche suivante.',
@@ -46,12 +47,15 @@ describe('règles de La bombe', () => {
     ]);
   });
 
-  it('annonce la durée de la mèche que le jeu tire vraiment', () => {
+  it('annonce la durée des deux mèches que le jeu tire vraiment', () => {
+    const { normale, courte } = DUREES_DE_MECHE;
     assert.ok(
-      texte.includes(
-        `entre ${DUREE_MINIMALE_MECHE / 1000} et ${DUREE_MAXIMALE_MECHE / 1000} secondes`,
-      ),
+      texte.includes(`entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes`),
     );
+    assert.ok(
+      texte.includes(`entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes`),
+    );
+    assert.ok(texte.includes('la mèche courte'));
   });
 
   it('annonce les points que le jeu donne vraiment', () => {
@@ -110,11 +114,20 @@ describe('libellés de la configuration', () => {
     assert.equal(libelleNombreDeManches(10), '10 manches');
   });
 
-  it('dit ce que dure une manche, comme la mèche que le jeu tire', () => {
+  it('dit ce que dure une manche, selon la mèche choisie', () => {
     assert.equal(
-      aideManches(),
+      aideManches('normale'),
       'Une manche dure de 20 à 60 secondes, le temps que la mèche brûle.',
     );
+    assert.equal(
+      aideManches('courte'),
+      'Une manche dure de 10 à 30 secondes, le temps que la mèche brûle.',
+    );
+  });
+
+  it('nomme les deux mèches', () => {
+    assert.equal(libelleMeche('normale'), 'Normale');
+    assert.equal(libelleMeche('courte'), 'Courte');
   });
 
   it('dit combien de joueurs il faut quand il en manque', () => {
@@ -133,12 +146,14 @@ describe('libellés de la configuration', () => {
       'NOMBRE_DE_MANCHES_INVALIDE',
       'AUCUN_THEME',
       'AUCUNE_FAMILLE',
+      'MECHE_INVALIDE',
     ];
     const messages = codes.map(messageConfiguration);
 
     assert.equal(messages[0], 'Il faut au moins 3 joueurs pour jouer à La bombe.');
     assert.equal(messages[1], 'La bombe se joue à 12 joueurs au plus.');
     assert.equal(messages[6], 'Coche au moins une famille de thèmes pour lancer la partie.');
+    assert.equal(messages[7], 'Choisis la mèche normale ou la courte.');
     for (const message of messages) {
       assert.ok(message.length > 0);
       assert.doesNotMatch(message, /[A-Z]{2,}_/);

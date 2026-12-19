@@ -1,8 +1,8 @@
 import { dePrenom, formaterPoints, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
-import { DUREE_MAXIMALE_MECHE, DUREE_MINIMALE_MECHE } from '../domaine/meche';
+import { DUREES_DE_MECHE } from '../domaine/meche';
 import { POINTS_PAR_EXPLOSION_EVITEE } from '../domaine/points';
-import type { CodeErreur } from '../domaine/types';
+import type { CodeErreur, Meche } from '../domaine/types';
 
 const NOM_DU_JEU = 'La bombe';
 
@@ -16,7 +16,8 @@ function enumerer(nombres: readonly number[]): string {
  * qui change dans le jeu change ici aussi.
  */
 export function reglesDuJeu(): readonly string[] {
-  const secondes = `entre ${DUREE_MINIMALE_MECHE / 1000} et ${DUREE_MAXIMALE_MECHE / 1000} secondes`;
+  const { normale, courte } = DUREES_DE_MECHE;
+  const secondes = `entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes, ou entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes si l’on a choisi la mèche courte`;
   return [
     'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
@@ -34,9 +35,14 @@ export function libelleNombreDeManches(manches: number): string {
   return `${manches} ${manches >= 2 ? 'manches' : 'manche'}`;
 }
 
-/** Sous le choix du nombre de manches : ce que dure une manche. */
-export function aideManches(): string {
-  return `Une manche dure de ${DUREE_MINIMALE_MECHE / 1000} à ${DUREE_MAXIMALE_MECHE / 1000} secondes, le temps que la mèche brûle.`;
+/** Sous le choix du nombre de manches : ce que dure une manche avec la mèche choisie. */
+export function aideManches(meche: Meche): string {
+  const { minimum, maximum } = DUREES_DE_MECHE[meche];
+  return `Une manche dure de ${minimum / 1000} à ${maximum / 1000} secondes, le temps que la mèche brûle.`;
+}
+
+export function libelleMeche(meche: Meche): string {
+  return meche === 'courte' ? 'Courte' : 'Normale';
 }
 
 export function messageJoueursManquants(): string {
@@ -59,6 +65,8 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Il n’y a aucun thème à jouer.';
     case 'AUCUNE_FAMILLE':
       return 'Coche au moins une famille de thèmes pour lancer la partie.';
+    case 'MECHE_INVALIDE':
+      return 'Choisis la mèche normale ou la courte.';
   }
 }
 

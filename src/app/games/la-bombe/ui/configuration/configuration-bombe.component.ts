@@ -12,7 +12,8 @@ import {
   validerConfiguration,
 } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
-import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
+import { MECHES_POSSIBLES } from '../../domaine/meche';
+import type { CodeErreur, Configuration, Meche, NombreDeManches } from '../../domaine/types';
 import { FAMILLES_BOMBE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { lireReglages } from '../../session/reglages';
@@ -20,6 +21,7 @@ import {
   aideManches,
   descriptionSons,
   descriptionVibrations,
+  libelleMeche,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
@@ -48,10 +50,13 @@ export class ConfigurationBombeComponent {
 
   protected readonly regles = reglesDuJeu();
   protected readonly choixManches = MANCHES_POSSIBLES;
-  protected readonly aideManches = aideManches();
-  protected readonly manches = signal<NombreDeManches>(
-    lireReglages(inject(StockageService)).manches,
-  );
+  private readonly reglages = lireReglages(inject(StockageService));
+  protected readonly manches = signal<NombreDeManches>(this.reglages.manches);
+  protected readonly choixMeches = MECHES_POSSIBLES;
+  protected readonly libelleMeche = libelleMeche;
+  protected readonly meche = signal<Meche>(this.reglages.meche);
+  /** Sous le nombre de manches : la durée d'une manche avec la mèche choisie. */
+  protected readonly aideManches = computed(() => aideManches(this.meche()));
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
@@ -83,6 +88,7 @@ export class ConfigurationBombeComponent {
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
     manches: this.manches(),
+    meche: this.meche(),
     familles: this.famillesCochees(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
