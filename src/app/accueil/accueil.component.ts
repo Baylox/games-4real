@@ -1,4 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HistoriqueService } from '../core/historique/historique.service';
 import { JoueursService } from '../core/joueurs/joueurs.service';
@@ -43,6 +52,8 @@ export class AccueilComponent {
   private readonly historique = inject(HistoriqueService);
   private readonly scores = inject(ScoresService);
   private readonly stockage = inject(StockageService);
+  private readonly injector = inject(Injector);
+  private readonly titreJeux = viewChild.required<ElementRef<HTMLElement>>('titreJeux');
 
   protected readonly jeuxDisponibles = JEUX_DISPONIBLES;
   protected readonly deJeu = deJeu;
@@ -82,5 +93,12 @@ export class AccueilComponent {
     this.scores.remettreAZero();
     this.historique.effacer();
     this.remiseAZeroDemandee.set(false);
+    // La section du classement, et son bouton, disparaissent : le focus va au titre « Les jeux ».
+    // Phase de lecture : la modale se ferme pendant la phase mixte, et tant qu'elle est ouverte,
+    // le reste de la page ne peut pas prendre le focus.
+    afterNextRender(
+      { read: () => this.titreJeux().nativeElement.focus() },
+      { injector: this.injector },
+    );
   }
 }

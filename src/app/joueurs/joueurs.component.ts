@@ -158,11 +158,22 @@ export class JoueursComponent {
     this.enEdition.set(null);
     if (index !== null) {
       this.joueurs.retirer(index);
+      // La ligne en édition, et son bouton « Retirer », disparaissent : le focus va au champ
+      // d'ajout, toujours affiché puisque la liste n'est plus pleine.
+      this.apresFermetureDeLaModale(() => this.champ()?.nativeElement.focus());
     }
   }
 
   private apresAffichage(action: () => void): void {
     afterNextRender({ write: action }, { injector: this.injector });
+  }
+
+  /**
+   * Après le rendu, une fois la modale de confirmation refermée : elle se ferme pendant la phase
+   * mixte et, tant qu'elle est ouverte, le reste de la page ne peut pas prendre le focus.
+   */
+  private apresFermetureDeLaModale(action: () => void): void {
+    afterNextRender({ read: action }, { injector: this.injector });
   }
 
   private message(code: CodeErreurJoueurs, saisie: string, indexIgnore?: number): string {

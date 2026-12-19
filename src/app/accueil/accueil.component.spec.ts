@@ -313,6 +313,48 @@ describe('AccueilComponent, titres de la soirée', () => {
     const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
     expect(stockage.lire<unknown>(CLE_HISTORIQUE, null, estQuelconque)).toEqual([]);
   });
+
+  describe('focus autour de la remise à zéro', () => {
+    function boutonDeConfirmation(libelle: string): HTMLButtonElement {
+      const trouve = Array.from(
+        racine.querySelectorAll<HTMLButtonElement>('app-confirmation button'),
+      ).find((candidat) => candidat.textContent?.trim() === libelle);
+      if (trouve === undefined) {
+        throw new Error(`Bouton « ${libelle} » de la confirmation introuvable`);
+      }
+      return trouve;
+    }
+
+    async function appuyer(element: HTMLButtonElement): Promise<void> {
+      element.focus();
+      element.click();
+      await fixture.whenStable();
+    }
+
+    it('place le focus sur le titre « Les jeux » après une remise à zéro confirmée', async () => {
+      await afficherAccueil([BRUNO_GAGNE]);
+      await appuyer(bouton('Remettre les scores à zéro'));
+
+      await appuyer(boutonDeConfirmation('Remettre les scores à zéro'));
+
+      expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(0);
+      const titreJeux = racine.querySelector<HTMLElement>('#titre-jeux');
+      expect(texte(titreJeux)).toBe('Les jeux');
+      expect(titreJeux?.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(titreJeux);
+    });
+
+    it('rend le focus à « Remettre les scores à zéro » quand on annule', async () => {
+      await afficherAccueil([BRUNO_GAGNE]);
+      const remettre = bouton('Remettre les scores à zéro');
+      await appuyer(remettre);
+
+      await appuyer(boutonDeConfirmation('Annuler'));
+
+      expect(racine.querySelectorAll('[data-testid="ligne-classement"]')).toHaveLength(3);
+      expect(document.activeElement).toBe(remettre);
+    });
+  });
 });
 
 describe('AccueilComponent, reprise de partie', () => {
