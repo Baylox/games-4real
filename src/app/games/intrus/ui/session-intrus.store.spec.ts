@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ALEA } from '../../../core/alea.token';
+import { HORLOGE } from '../../../core/horloge.token';
 import { creerStockageEnMemoire, type Stockage } from '../../../core/stockage/stockage';
 import { StockageService } from '../../../core/stockage/stockage.service';
 import type { Configuration } from '../domaine/types';
 import { CLE_HISTORIQUE_INTRUS, CLE_MOTS_FAMILLE_INTRUS } from '../session/cles';
 import { ID_CATEGORIE_FAMILLE } from '../session/mots-famille';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../session/session';
 import { MotsFamilleService } from './mots-famille.service';
 import { SessionIntrusStore } from './session-intrus.store';
 
@@ -21,6 +23,13 @@ const MOTS_DE_LA_FAMILLE_SEULS: Configuration = {
   categories: [ID_CATEGORIE_FAMILLE],
 };
 
+/** L'heure du téléphone, qu'on avance entre deux gestes comme le ferait une vraie tablée. */
+let instant = 0;
+
+function plusTard(): void {
+  instant += DELAI_ENTRE_DEUX_TOUCHERS;
+}
+
 const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 /** Un nouveau store sur le même appareil, comme après un rechargement de la page. */
@@ -30,6 +39,7 @@ function ouvrir(stockage: Stockage): SessionIntrusStore {
     providers: [
       { provide: StockageService, useValue: stockage },
       { provide: ALEA, useValue: () => 0 },
+      { provide: HORLOGE, useValue: () => instant },
       SessionIntrusStore,
     ],
   });
@@ -46,9 +56,11 @@ function appareilAvec(...paires: string[][]): Stockage {
 function finirLaPartie(store: SessionIntrusStore): void {
   while (store.session()?.etape.phase === 'distribution') {
     store.voirMot();
+    plusTard();
     store.joueurSuivant();
   }
   for (let garde = 0; garde < 50 && store.session()?.etape.phase !== 'fin'; garde++) {
+    plusTard();
     const session = store.session();
     switch (session?.etape.phase) {
       case 'indices':
@@ -62,6 +74,7 @@ function finirLaPartie(store: SessionIntrusStore): void {
         break;
       case 'devinette':
         store.proposerMot('Cornichon');
+        plusTard();
         store.validerDevinette();
         break;
     }

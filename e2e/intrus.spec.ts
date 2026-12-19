@@ -5,6 +5,23 @@ const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 /** Les inséparables ne se jouent qu'à partir de 6 joueurs. */
 const SIX_PRENOMS = [...PRENOMS, 'Fanny'];
 
+/** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
+const UN_INSTANT = 600;
+
+// L'horloge de la page avance d'elle-même ; `toucher` la fait aussi sauter d'un instant.
+test.beforeEach(async ({ page }) => {
+  await page.clock.install();
+});
+
+/**
+ * Touche un bouton de la zone du pouce, une fois passé le délai anti double toucher : sans quoi
+ * le jeu le prendrait pour le second toucher d'un double toucher, et l'ignorerait.
+ */
+async function toucher(page: Page, libelle: string): Promise<void> {
+  await page.clock.fastForward(UN_INSTANT);
+  await page.getByRole('button', { name: libelle }).click();
+}
+
 /** Ouvre un volet de l'écran de configuration en touchant son titre. */
 async function ouvrirVolet(page: Page, titre: string): Promise<void> {
   await page.getByRole('heading', { name: titre, exact: true }).click();
@@ -83,9 +100,7 @@ async function lireSonMot(page: Page): Promise<string> {
 async function passerLeTelephone(page: Page, dernier: boolean): Promise<void> {
   const titre = page.getByRole('heading', { level: 1 });
   const avant = (await titre.textContent()) ?? '';
-  await page
-    .getByRole('button', { name: dernier ? 'Passer aux indices' : 'Joueur suivant' })
-    .click();
+  await toucher(page, dernier ? 'Passer aux indices' : 'Joueur suivant');
   await expect(titre).not.toHaveText(avant);
 }
 
@@ -137,17 +152,17 @@ async function raterLaDevinette(page: Page, prenom: string): Promise<void> {
   await expect(
     page.getByText(`Dernière chance pour ${prenom}\u00a0: deviner le mot des civils.`),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Passer à la devinette' }).click();
+  await toucher(page, 'Passer à la devinette');
   await expect(
     page.getByRole('heading', { name: new RegExp(`^La devinette (de |d’)${prenom}$`) }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Valider ma réponse' })).toBeDisabled();
   await page.getByTestId('saisie-devinette').fill('Mot inventé');
-  await page.getByRole('button', { name: 'Valider ma réponse' }).click();
+  await toucher(page, 'Valider ma réponse');
   await expect(page.getByTestId('verdict-devinette')).toContainText(
     'Ce n’est pas le mot des civils',
   );
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await toucher(page, 'Continuer');
 }
 
 test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) => {
@@ -161,7 +176,7 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
   await expect(page.getByTestId('ordre-joueur')).toHaveCount(5);
   await expect(page.getByTestId('ordre-joueur').first()).toContainText('commence');
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await expect(page.getByText('En cas d’égalité, revotez entre les ex æquo.')).toBeVisible();
 
   await eliminer(page, civils[0]);
@@ -169,11 +184,11 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
     page.getByRole('heading', { name: `${civils[0]} avait le mot des civils` }),
   ).toBeVisible();
   await expect(page.getByTestId('role-revele')).toHaveText('Civil');
-  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+  await toucher(page, 'Commencer le tour suivant');
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
   await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await expect(page.getByTestId('choix-vote')).toHaveCount(4);
 
   await eliminer(page, intrus);
@@ -220,18 +235,18 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   const vraisCivils = civils.filter((prenom) => prenom !== dindon);
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await eliminer(page, dindon);
   await expect(page.getByRole('heading', { name: `${dindon} était le dindon` })).toBeVisible();
   await expect(page.getByTestId('role-revele')).toHaveText('Dindon');
   await expect(
     page.getByText('Le dindon a réussi son coup\u00a0: 6 points. La partie continue.'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+  await toucher(page, 'Commencer le tour suivant');
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
   await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await expect(page.getByTestId('choix-vote')).toHaveCount(4);
   await expect(page.getByTestId('choix-vote').filter({ hasText: dindon })).toHaveCount(0);
 
@@ -284,7 +299,7 @@ test('partie avec des inséparables, qui sortent ensemble au premier vote', asyn
   await expect(page.getByTestId('rappel-regles')).toContainText(
     'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
   );
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await expect(page.getByTestId('choix-vote')).toHaveCount(6);
 
   await eliminer(page, premier);
@@ -301,11 +316,11 @@ test('partie avec des inséparables, qui sortent ensemble au premier vote', asyn
 
   await page.reload();
   await expect(titre).toBeVisible();
-  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+  await toucher(page, 'Commencer le tour suivant');
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
   await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await expect(page.getByTestId('choix-vote')).toHaveCount(4);
   for (const sorti of [premier, second]) {
     await expect(page.getByTestId('choix-vote').filter({ hasText: sorti })).toHaveCount(0);
@@ -345,9 +360,9 @@ test('partie avec la contrainte du tour, qui change à chaque tour', async ({ pa
   await page.reload();
   await expect(consigne).toHaveText(premiere);
 
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   await eliminer(page, civils[0]);
-  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+  await toucher(page, 'Commencer le tour suivant');
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
   await expect(consigne).toHaveText(/^Votre indice .+\.$/);
@@ -357,7 +372,6 @@ test('partie avec la contrainte du tour, qui change à chaque tour', async ({ pa
 test('partie avec le minuteur de discussion, qui reprend après un rechargement', async ({
   page,
 }) => {
-  await page.clock.install();
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
   await ouvrirVolet(page, 'Les variantes');
@@ -371,7 +385,7 @@ test('partie avec le minuteur de discussion, qui reprend après un rechargement'
     'Avant chaque vote, vous avez 2 minutes pour discuter.',
   );
 
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Passer au vote');
   const temps = page.getByTestId('temps-restant');
   await expect(temps).toHaveText(/^(2:00|1:5\d)$/);
 
@@ -388,8 +402,8 @@ test('partie avec le minuteur de discussion, qui reprend après un rechargement'
   await expect(temps).toHaveCount(0);
 
   await eliminer(page, civils[0]);
-  await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
-  await page.getByRole('button', { name: 'Passer au vote' }).click();
+  await toucher(page, 'Commencer le tour suivant');
+  await toucher(page, 'Passer au vote');
   await expect(temps).toHaveText(/^(2:00|1:5\d)$/);
 
   await eliminer(page, civils[1]);
@@ -522,7 +536,7 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
     await verifierLeHautDePage('les indices du tour 1');
     await quitterDepuisLeBas('indices');
-    await page.getByRole('button', { name: 'Passer au vote' }).click();
+    await toucher(page, 'Passer au vote');
 
     await expect(page.getByTestId('choix-vote')).toHaveCount(6);
     await verifierLeHautDePage('le vote du tour 1');
@@ -532,12 +546,12 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     await expect(page.getByTestId('titre-revelation')).toBeVisible();
     await verifierLeHautDePage('la révélation du tour 1');
     await quitterDepuisLeBas('revelation');
-    await page.getByRole('button', { name: 'Commencer le tour suivant' }).click();
+    await toucher(page, 'Commencer le tour suivant');
 
     await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
     await verifierLeHautDePage('les indices du tour 2');
     await quitterDepuisLeBas('indices');
-    await page.getByRole('button', { name: 'Passer au vote' }).click();
+    await toucher(page, 'Passer au vote');
 
     await expect(page.getByTestId('choix-vote')).toHaveCount(5);
     await verifierLeHautDePage('le vote du tour 2');
@@ -547,15 +561,15 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     await expect(page.getByTestId('titre-revelation')).toBeVisible();
     await verifierLeHautDePage('la révélation du tour 2');
     await quitterDepuisLeBas('revelation');
-    await page.getByRole('button', { name: 'Passer à la devinette' }).click();
+    await toucher(page, 'Passer à la devinette');
 
     await expect(page.getByTestId('saisie-devinette')).toBeVisible();
     await verifierLeHautDePage('la devinette');
     await page.getByTestId('saisie-devinette').fill('Mot inventé');
-    await page.getByRole('button', { name: 'Valider ma réponse' }).click();
+    await toucher(page, 'Valider ma réponse');
     await expect(page.getByTestId('verdict-devinette')).toBeVisible();
     await quitterDepuisLeBas('devinette');
-    await page.getByRole('button', { name: 'Continuer' }).click();
+    await toucher(page, 'Continuer');
 
     await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
     await verifierLeHautDePage('la fin de la partie');

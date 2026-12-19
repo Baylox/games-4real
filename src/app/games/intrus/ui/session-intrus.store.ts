@@ -13,12 +13,15 @@ import { rejouerAvecFamille } from '../session/mots-famille';
 import { enregistrerReglages } from '../session/reglages';
 import { partieAReprendre } from '../session/reprise';
 import {
+  arriverSurLEcran,
+  changerDEcran,
   continuerApresRevelation,
   demarrerSession,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
   proposerMot,
+  toucherDuPouce,
   validerDevinette,
   voirMot,
 } from '../session/session';
@@ -64,41 +67,49 @@ export class SessionIntrusStore {
       estListeDeTextes,
     );
     this.enregistrer(
-      demarrerSession(configuration, this.motsFamille.donnees(), historique, this.alea),
+      arriverSurLEcran(
+        demarrerSession(configuration, this.motsFamille.donnees(), historique, this.alea),
+        this.horloge,
+      ),
     );
   }
 
+  /** Voir son mot ne change pas d'écran : l'instant d'arrivée reste celui de la distribution. */
   voirMot(): void {
     this.appliquer(voirMot);
   }
 
+  /** Comme « Passer au vote », « Continuer » et la fin de la devinette : ignoré juste après l'arrivée de l'écran. */
   joueurSuivant(): void {
-    this.appliquer((session) => passerAuJoueurSuivant(session, this.alea));
+    this.appliquerDuPouce((session) => passerAuJoueurSuivant(session, this.alea));
   }
 
   passerAuVote(): void {
-    this.appliquer((session) => passerAuVote(session, this.horloge));
+    this.appliquerDuPouce((session) => passerAuVote(session, this.horloge));
   }
 
   eliminer(idJoueur: number): void {
-    this.appliquer((session) => eliminer(session, idJoueur));
+    this.appliquerEtArriver((session) => eliminer(session, idJoueur));
   }
 
   continuer(): void {
-    this.appliquer((session) => continuerApresRevelation(session, this.alea));
+    this.appliquerDuPouce((session) => continuerApresRevelation(session, this.alea));
   }
 
-  /** La réponse est enregistrée aussitôt : recharger la page ne permet pas d'en proposer une autre. */
+  /**
+   * La réponse est enregistrée aussitôt : recharger la page ne permet pas d'en proposer une autre.
+   * Le verdict remplace le formulaire, et son bouton prend la place de « Valider ma réponse ».
+   */
   proposerMot(reponse: string): void {
-    this.appliquer((session) => proposerMot(session, reponse));
+    this.appliquerEtArriver((session) => proposerMot(session, reponse));
   }
 
   validerDevinette(): void {
-    this.appliquer((session) => validerDevinette(session, this.alea));
+    this.appliquerDuPouce((session) => validerDevinette(session, this.alea));
   }
 
   rejouer(): void {
-    this.appliquer((session) =>
+    this.appliquerEtArriver((session) =>
       rejouerAvecFamille(session, DONNEES_INTRUS, this.motsFamille.paires(), this.alea),
     );
   }
@@ -106,6 +117,14 @@ export class SessionIntrusStore {
   quitter(): void {
     this.etat.set(null);
     this.stockage.supprimer(CLE_SESSION_INTRUS);
+  }
+
+  private appliquerDuPouce(transition: (session: SessionIntrus) => SessionIntrus): void {
+    this.appliquer((session) => toucherDuPouce(session, transition, this.horloge));
+  }
+
+  private appliquerEtArriver(transition: (session: SessionIntrus) => SessionIntrus): void {
+    this.appliquer((session) => changerDEcran(session, transition, this.horloge));
   }
 
   private appliquer(transition: (session: SessionIntrus) => SessionIntrus): void {
