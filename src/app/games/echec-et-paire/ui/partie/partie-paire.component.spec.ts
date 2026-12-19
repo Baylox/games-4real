@@ -441,10 +441,29 @@ describe('PartiePaireComponent', () => {
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Tour');
 
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Touché ! Plus qu’une');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Touché, Papi ! Plus qu’une');
       expect(texte(montage.racine, 'etat-paire-blancs')).toBe('Touché : les tours');
       expect(bouton(montage.racine, 'J’accuse (1)').disabled).toBe(true);
       expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
+    });
+
+    it('la zone d’annonces change de texte quand Léa touche à son tour, l’annonce de Papi encore là', async () => {
+      const montage = await monter(prete());
+      await toucherLeBouton(montage, 'Commencer');
+      const zone = montage.racine.querySelector('[role="status"]');
+
+      await toucherLaMoitie(montage, 'blancs');
+      await prendre(montage, 'Tour');
+      const premiere = propre(zone?.textContent);
+      expect(premiere).toBe('Touché, Papi ! Plus qu’une');
+
+      // Pendant le tour de Léa, l'annonce de Papi est encore affichée quand elle touche.
+      await toucherLaMoitie(montage, 'noirs');
+      expect(propre(zone?.textContent)).toBe(premiere);
+      await prendre(montage, 'Fou');
+      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(propre(zone?.textContent)).toBe('Touché, Léa ! Plus qu’une');
+      expect(propre(zone?.textContent)).not.toBe(premiere);
     });
   });
 

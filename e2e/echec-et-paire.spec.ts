@@ -204,9 +204,9 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');
   await expect(cote(page, 'noirs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
 
-  // Papi prend une pièce de la paire de Léa : « Touché ! Plus qu’une », sa paire est connue.
+  // Papi prend une pièce de la paire de Léa : « Touché, Papi ! Plus qu’une », sa paire est connue.
   await prendre(page, 'noirs', PIECE[paireDeLea]);
-  await annonce(page, 'Touché ! Plus qu’une');
+  await annonce(page, 'Touché, Papi ! Plus qu’une');
   await expect(page.getByTestId('etat-paire-blancs')).toHaveText(
     `Touché : ${paireDeLea.toLowerCase()}`,
   );
@@ -217,7 +217,7 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
 
   // Léa prend les deux pièces de la paire de Papi : « Échec et paire ! Léa gagne ».
   await prendre(page, 'blancs', PIECE[paireDePapi]);
-  await annonce(page, 'Touché ! Plus qu’une');
+  await annonce(page, 'Touché, Léa ! Plus qu’une');
   await moitie(page, 'blancs').click();
   await moitie(page, 'noirs').click();
   await prendre(page, 'blancs', PIECE[paireDePapi]);
@@ -291,7 +291,7 @@ test('avec la pendule, reprise après un rechargement : paires, prises et temps 
   await page.clock.runFor(20_500);
   await expect(page.getByTestId('temps-blancs')).toHaveText('14:40');
   await prendre(page, 'blancs', PIECE[paireDePapi], true);
-  await annonce(page, 'Touché ! Plus qu’une');
+  await annonce(page, 'Touché, Léa ! Plus qu’une');
 
   // La page est rechargée pendant le tour de Léa, 60 secondes plus tard à l'heure de l'appareil.
   const maintenant = await page.evaluate(() => Date.now());

@@ -34,7 +34,7 @@ describe('règles d’Échec et paire', () => {
       `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${NBSP}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé.`,
       `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${NBSP}; on touche sa moitié de l’écran pour finir son tour.`,
       `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${NBSP}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
-      `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}! Plus qu’une`)} et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire${NBSP}!`)} Le mat gagne aussi, comme aux échecs.`,
+      `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}! Plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire${NBSP}!`)} Le mat gagne aussi, comme aux échecs.`,
       `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${NBSP}: la paire adverse devient fragile, une seule prise suffit. Faux${NBSP}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
       `Pour accuser, ta paire doit être intacte${NBSP}: ni fragile, ni touchée.`,
       'Un pion qui arrive au bout devient toujours une dame.',
@@ -53,7 +53,7 @@ describe('règles d’Échec et paire', () => {
       `Au 4ᵉ coup, Léa prend un cavalier et le déclare${NBSP}: ${cite('Raté, Léa')}.`,
       `Au 9ᵉ coup, Papi garde ses fous collés à son roi. Léa touche ${cite('J’accuse : les fous').replace(' :', `${NBSP}:`)}.`,
       `Le téléphone répond${NBSP}: ${cite(`Bien vu${NBSP}! La paire de Papi est fragile`)}${NBSP}: une seule prise suffira.`,
-      `Au 12ᵉ coup, Papi prend une tour à Léa${NBSP}: ${cite(`Touché${NBSP}! Plus qu’une`)}.`,
+      `Au 12ᵉ coup, Papi prend une tour à Léa${NBSP}: ${cite(`Touché, Papi${NBSP}! Plus qu’une`)}.`,
       'Léa cache sa dernière tour derrière ses pions.',
       `Au 15ᵉ coup, Léa prend un fou${NBSP}: ${cite(`Échec et paire${NBSP}! Léa gagne`)}.`,
     ]);
@@ -111,7 +111,11 @@ describe('libellés d’Échec et paire', () => {
     assert.equal(texteAnnonce({ effet: 'rate', joueur: 1 }, prenoms), 'Raté, Papi');
     assert.equal(
       texteAnnonce({ effet: 'touche', joueur: 1 }, prenoms),
-      `Touché${NBSP}! Plus qu’une`,
+      `Touché, Papi${NBSP}! Plus qu’une`,
+    );
+    assert.equal(
+      texteAnnonce({ effet: 'touche', joueur: 0 }, prenoms),
+      `Touché, Léa${NBSP}! Plus qu’une`,
     );
     assert.equal(
       texteAnnonce({ effet: 'bien-vu', joueur: 0 }, prenoms),
