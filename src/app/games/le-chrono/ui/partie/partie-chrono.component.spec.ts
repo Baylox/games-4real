@@ -317,6 +317,29 @@ describe('PartieChronoComponent', () => {
       await toucherTout(montage, 'Stop');
       expect(sessionEnregistree(montage.stockage).temps).toEqual([962, 1_000, null]);
     });
+
+    it('annule aussi l’essai coupé en quittant l’écran sans recharger la page', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      await montage.attendre(3_000);
+      montage.fixture.destroy();
+
+      // Le store survit à la navigation : l’écran repris le retrouve tel quel.
+      const reprise = TestBed.createComponent(PartieChronoComponent);
+      reprise.autoDetectChanges();
+      await reprise.whenStable();
+      const racine = reprise.nativeElement as HTMLElement;
+
+      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(texte(racine, 'essai-interrompu')).toBe(
+        'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.',
+      );
+      expect(aUnBouton(racine, 'Stop')).toBe(false);
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({
+        phase: 'essai',
+        interrompu: true,
+      });
+    });
   });
 
   describe('révélation et fin', () => {

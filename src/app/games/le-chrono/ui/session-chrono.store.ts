@@ -34,7 +34,8 @@ const ecranDe = (session: SessionChrono): string => cleDeLEcran(vueDeLaPartie(se
 /**
  * Fourni au niveau de la route du jeu : persiste la session à chaque geste. Le temps vient d'une
  * horloge monotone, dont les heures ne valent que dans la page qui les a lues : un essai trouvé en
- * cours à la création du store (page rechargée, écran quitté puis repris) est donc annulé.
+ * cours à la création du store (page rechargée) est donc annulé. Le store survit aux navigations :
+ * l'écran de partie annule aussi l'essai en cours quand on le quitte.
  */
 @Injectable()
 export class SessionChronoStore {
@@ -61,6 +62,11 @@ export class SessionChronoStore {
   });
 
   constructor() {
+    this.interrompreLEssai();
+  }
+
+  /** Un essai coupé avant « Stop » est annulé : le joueur le recommence depuis le début. */
+  interrompreLEssai(): void {
     const session = this.etat();
     if (session !== null && session.etape.phase === 'chrono') {
       this.enregistrer(interrompre(session));

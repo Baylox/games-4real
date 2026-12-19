@@ -76,7 +76,11 @@ export class PartieChronoComponent {
     revenirEnHautAChaqueEcran(this.ecran);
     const veille = inject(VeilleService);
     veille.activer();
-    inject(DestroyRef).onDestroy(() => veille.desactiver());
+    inject(DestroyRef).onDestroy(() => {
+      veille.desactiver();
+      // Quitter l'écran pendant un essai l'annule, comme un rechargement : le store, lui, reste.
+      this.store.interrompreLEssai();
+    });
 
     // Le chrono s'affiche quelques secondes après « Partir », puis se cache : la minuterie
     // s'arrête alors, et plus rien à l'écran ne dépend du temps qui passe.
