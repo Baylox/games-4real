@@ -48,7 +48,7 @@
       [ouvreur]="vue.ouvreur?.prenom ?? null"
       [manche]="vue.manche"
       [manches]="vue.manches"
-      (suite)="store.mancheSuivante()"
+      (suite)="suiteDuBilan()"
     />
   } @else if (vue.phase === 'fin') {
     <app-fin-guirlande

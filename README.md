@@ -198,7 +198,8 @@ longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaî
 erreur. Les six papillotes se distinguent sans la couleur (un symbole et un nom chacune) et ont
 chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papillote accrochée au
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
-toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré.
+toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Une fanfare salue
+le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
 
 La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
 `chrono`, `revelation` et `fin`. Le temps est lu sur une horloge monotone injectée
