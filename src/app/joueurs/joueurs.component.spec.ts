@@ -230,6 +230,60 @@ describe('JoueursComponent', () => {
 
       expect(document.activeElement).toBe(champEdition('Bruno'));
     });
+
+    function boutonDeConfirmation(libelle: string): HTMLButtonElement {
+      const trouve = Array.from(
+        racine.querySelectorAll<HTMLButtonElement>('app-confirmation button'),
+      ).find((candidat) => texte(candidat) === libelle);
+      if (trouve === undefined) {
+        throw new Error(`Bouton « ${libelle} » de la confirmation introuvable`);
+      }
+      return trouve;
+    }
+
+    async function appuyer(element: HTMLButtonElement): Promise<void> {
+      element.focus();
+      element.click();
+      await fixture.whenStable();
+    }
+
+    async function demanderRetrait(prenom: string): Promise<HTMLButtonElement> {
+      await ouvrirEdition(prenom);
+      const retirer = bouton(`Retirer ${prenom}`);
+      await appuyer(retirer);
+      return retirer;
+    }
+
+    it('place le focus dans le champ d’ajout après un retrait confirmé', async () => {
+      await monterAvec(TROIS);
+      await demanderRetrait('Bruno');
+
+      await appuyer(boutonDeConfirmation('Retirer Bruno'));
+
+      expect(joueursInscrits()).toEqual(['Alice', 'Chloé']);
+      expect(document.activeElement).toBe(racine.querySelector('#nouveau-prenom'));
+    });
+
+    it('place le focus dans le champ d’ajout réapparu après un retrait dans une liste pleine', async () => {
+      const douze = Array.from({ length: 12 }, (_, index) => `Joueur ${index + 1}`);
+      await monterAvec(douze);
+      expect(racine.querySelector('#nouveau-prenom')).toBeNull();
+      await demanderRetrait('Joueur 5');
+
+      await appuyer(boutonDeConfirmation('Retirer Joueur 5'));
+
+      expect(document.activeElement).toBe(racine.querySelector('#nouveau-prenom'));
+    });
+
+    it('rend le focus à « Retirer » quand on annule le retrait', async () => {
+      await monterAvec(TROIS);
+      const retirer = await demanderRetrait('Bruno');
+
+      await appuyer(boutonDeConfirmation('Annuler'));
+
+      expect(retirer.isConnected).toBe(true);
+      expect(document.activeElement).toBe(retirer);
+    });
   });
 
   describe('changer de téléphone', () => {
