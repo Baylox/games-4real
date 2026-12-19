@@ -25,13 +25,17 @@ import {
   resultatDeLaPartie,
 } from './lecture';
 import {
+  arriverSurLEcran,
+  changerDEcran,
   continuerApresRevelation,
+  DELAI_ENTRE_DEUX_TOUCHERS,
   demarrerSession,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
   proposerMot,
   rejouer,
+  toucherDuPouce,
   validerDevinette,
   voirMot,
 } from './session';
@@ -1058,5 +1062,134 @@ describe('session de L’intrus avec les inséparables', () => {
       assert.deepEqual(JSON.parse(JSON.stringify(session)), session);
     });
     assert.ok(doublesSorties > 50, `seulement ${doublesSorties} doubles sorties`);
+  });
+});
+
+describe('double toucher', () => {
+  const ARRIVEE = 10_000;
+  const alea = mulberry32(31);
+
+  interface Geste {
+    readonly nom: string;
+    readonly session: SessionIntrus;
+    readonly transition: (session: SessionIntrus) => SessionIntrus;
+  }
+
+  /** Chaque geste du pouce, depuis l'écran où il se fait, arrivé à l'instant `ARRIVEE`. */
+  function gestes(): Geste[] {
+    const indices = distribuerTout(demarrer({ contrainteDuTour: true }, mulberry32(3)));
+    const revelation = eliminerRole(enVote({}, mulberry32(3)), 'civil');
+    const devinette = continuerApresRevelation(
+      eliminerRole(enVote({ joueurSansMot: true }, mulberry32(3)), 'sans-mot'),
+      alea,
+    );
+    const { motIntrus } = devinette.partie.paire;
+    const depuisChaqueEcran: Geste[] = [
+      {
+        nom: 'Joueur suivant',
+        session: voirMot(demarrer()),
+        transition: (session) => passerAuJoueurSuivant(session, alea),
+      },
+      {
+        nom: 'Passer au vote',
+        session: indices,
+        transition: (session) => passerAuVote(session, horlogeFigee()),
+      },
+      {
+        nom: 'Continuer',
+        session: revelation,
+        transition: (session) => continuerApresRevelation(session, alea),
+      },
+      {
+        nom: 'la validation de la devinette',
+        session: proposerMot(devinette, motIntrus),
+        transition: (session) => validerDevinette(session, alea),
+      },
+    ];
+    return depuisChaqueEcran.map((geste) => ({
+      ...geste,
+      session: figer(arriverSurLEcran(geste.session, horlogeFigee(ARRIVEE))),
+    }));
+  }
+
+  it('ignore un geste qui arrive moins de 500 ms après l’arrivée de l’écran', () => {
+    assert.equal(DELAI_ENTRE_DEUX_TOUCHERS, 500);
+    for (const { nom, session, transition } of gestes()) {
+      for (const ecart of [0, 1, 250, 499]) {
+        assert.equal(
+          toucherDuPouce(session, transition, horlogeFigee(ARRIVEE + ecart)),
+          session,
+          `${nom} à ${ecart} ms`,
+        );
+      }
+    }
+  });
+
+  it('applique le geste à 500 ms ou plus, et retient l’arrivée du nouvel écran', () => {
+    for (const { nom, session, transition } of gestes()) {
+      for (const ecart of [500, 501, 5_000]) {
+        const suivante = toucherDuPouce(session, transition, horlogeFigee(ARRIVEE + ecart));
+        assert.notEqual(suivante.etape, session.etape, `${nom} à ${ecart} ms`);
+        assert.equal(suivante.arriveeEcran, ARRIVEE + ecart, nom);
+      }
+    }
+  });
+
+  it('ne bloque rien sur une session enregistrée sans l’instant d’arrivée, ni quand l’horloge a reculé', () => {
+    for (const { nom, session, transition } of gestes()) {
+      const ancienne: SessionIntrus = { ...session, arriveeEcran: undefined };
+      assert.notEqual(
+        toucherDuPouce(figer(ancienne), transition, horlogeFigee(0)).etape,
+        session.etape,
+        nom,
+      );
+      assert.notEqual(
+        toucherDuPouce(session, transition, horlogeFigee(ARRIVEE - 1)).etape,
+        session.etape,
+        nom,
+      );
+    }
+  });
+
+  it('empêche « Passer aux indices » puis « Passer au vote » d’un même double toucher', () => {
+    let distribution = demarrer();
+    while (distribution.etape.phase === 'distribution' && distribution.etape.joueur < 4) {
+      distribution = passerAuJoueurSuivant(voirMot(distribution), alea);
+    }
+    const avantIndices = figer(arriverSurLEcran(voirMot(distribution), horlogeFigee(0)));
+    const indices = toucherDuPouce(
+      avantIndices,
+      (session) => passerAuJoueurSuivant(session, alea),
+      horlogeFigee(1_000),
+    );
+    assert.equal(indices.etape.phase, 'indices');
+    const second = toucherDuPouce(
+      indices,
+      (session) => passerAuVote(session, horlogeFigee()),
+      horlogeFigee(1_100),
+    );
+    assert.equal(second, indices);
+    const vote = toucherDuPouce(
+      indices,
+      (session) => passerAuVote(session, horlogeFigee()),
+      horlogeFigee(1_500),
+    );
+    assert.equal(vote.etape.phase, 'vote');
+  });
+
+  it('retient l’arrivée de chaque nouvel écran, sans garde pour un geste qui n’est pas du pouce', () => {
+    const vote = figer(arriverSurLEcran(enVote(), horlogeFigee(ARRIVEE)));
+    const cible = joueursEnJeu(vote)[0].id;
+    const revelation = changerDEcran(
+      vote,
+      (session) => eliminer(session, cible),
+      horlogeFigee(ARRIVEE + 1),
+    );
+    assert.equal(revelation.etape.phase, 'revelation');
+    assert.equal(revelation.arriveeEcran, ARRIVEE + 1);
+    assert.equal(
+      changerDEcran(revelation, (session) => session, horlogeFigee(ARRIVEE + 2)),
+      revelation,
+    );
   });
 });

@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { cleStockee, creerStockage, creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import { CLE_SESSION_INTRUS } from './cles';
-import { continuerApresRevelation, eliminer, proposerMot, voirMot } from './session';
+import {
+  arriverSurLEcran,
+  continuerApresRevelation,
+  eliminer,
+  proposerMot,
+  voirMot,
+} from './session';
 import { estSessionIntrus } from './validation';
 import { demarrer, distribuerTout, eliminerRole, enVote, raterLaDevinette } from './aides-test';
 import type { SessionIntrus } from './types';
@@ -465,5 +471,34 @@ describe('persistance des inséparables', () => {
       estSessionIntrus(alterer(sansLien, ['partie', 'eliminations', 0, 'emporte'], lies(vote)[0])),
       false,
     );
+  });
+});
+
+describe('persistance de l’arrivée sur l’écran', () => {
+  it('se restaure avec l’instant d’arrivée sur l’écran, à chaque phase', () => {
+    for (const session of sessionsDeChaquePhase()) {
+      const marquee = arriverSurLEcran(session, horlogeFigee(1_734_567_890_123));
+      const relue: unknown = JSON.parse(JSON.stringify(marquee));
+      assert.equal(estSessionIntrus(relue), true, session.etape.phase);
+      assert.deepEqual(relue, marquee);
+    }
+  });
+
+  it('relit une session enregistrée avant la garde du double toucher, sans l’instant d’arrivée', () => {
+    for (const session of sessionsDeChaquePhase()) {
+      assert.equal('arriveeEcran' in session, false);
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(session))), true);
+    }
+  });
+
+  it('refuse un instant d’arrivée qui n’est pas un nombre entier', () => {
+    const session = arriverSurLEcran(enVote(), horlogeFigee(1_000));
+    for (const valeur of ['1000', 1.5, null, true, {}]) {
+      assert.equal(
+        estSessionIntrus(alterer(session, ['arriveeEcran'], valeur)),
+        false,
+        JSON.stringify(valeur),
+      );
+    }
   });
 });
