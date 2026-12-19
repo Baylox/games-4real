@@ -152,6 +152,86 @@ describe('JoueursComponent', () => {
     }
   });
 
+  describe('focus pendant l’édition d’un prénom', () => {
+    function bouton(libelle: string): HTMLButtonElement {
+      const trouve = Array.from(racine.querySelectorAll<HTMLButtonElement>('button')).find(
+        (candidat) => (candidat.getAttribute('aria-label') ?? texte(candidat)) === libelle,
+      );
+      if (trouve === undefined) {
+        throw new Error(`Bouton « ${libelle} » introuvable`);
+      }
+      return trouve;
+    }
+
+    function champEdition(prenom: string): HTMLInputElement {
+      const champ = racine.querySelector<HTMLInputElement>(
+        `input[aria-label="Nouveau prénom pour ${prenom}"]`,
+      );
+      if (champ === null) {
+        throw new Error(`Champ d’édition de ${prenom} introuvable`);
+      }
+      return champ;
+    }
+
+    async function ouvrirEdition(prenom: string): Promise<void> {
+      const modifier = bouton(`Modifier ${prenom}`);
+      modifier.focus();
+      modifier.click();
+      await fixture.whenStable();
+    }
+
+    it('place le focus dans le champ du prénom quand l’édition s’ouvre', async () => {
+      await monterAvec(TROIS);
+
+      await ouvrirEdition('Bruno');
+
+      expect(document.activeElement).toBe(champEdition('Bruno'));
+    });
+
+    it('rend le focus au bouton « Modifier » de la même ligne après « Annuler »', async () => {
+      await monterAvec(TROIS);
+      await ouvrirEdition('Bruno');
+
+      const annuler = bouton('Annuler');
+      annuler.focus();
+      annuler.click();
+      await fixture.whenStable();
+
+      expect(document.activeElement).toBe(bouton('Modifier Bruno'));
+    });
+
+    it('rend le focus au bouton « Modifier » du prénom renommé après « Enregistrer »', async () => {
+      await monterAvec(TROIS);
+      await ouvrirEdition('Bruno');
+      const champ = champEdition('Bruno');
+
+      champ.value = 'Bernard';
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      champ
+        .closest('form')
+        ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+
+      expect(joueursInscrits()).toEqual(['Alice', 'Bernard', 'Chloé']);
+      expect(document.activeElement).toBe(bouton('Modifier Bernard'));
+    });
+
+    it('garde le focus dans le champ quand l’enregistrement est refusé', async () => {
+      await monterAvec(TROIS);
+      await ouvrirEdition('Bruno');
+      const champ = champEdition('Bruno');
+
+      champ.value = 'alice';
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      champ
+        .closest('form')
+        ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+
+      expect(document.activeElement).toBe(champEdition('Bruno'));
+    });
+  });
+
   describe('changer de téléphone', () => {
     it('propose le volet « Changer de téléphone », même sans joueur inscrit', async () => {
       await monter();

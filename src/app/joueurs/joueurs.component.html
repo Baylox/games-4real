@@ -70,6 +70,7 @@
             <div class="joueurs__ligne">
               <app-papillote taille="mini" [teinte]="teinteDuPrenom(couleurs(), prenom)" />
               <input
+                #champEdition
                 class="saisie"
                 type="text"
                 autocomplete="off"
@@ -135,7 +136,7 @@
               >
                 Retirer {{ prenom }}
               </button>
-              <button type="button" class="bouton bouton--discret" (click)="enEdition.set(null)">
+              <button type="button" class="bouton bouton--discret" (click)="fermerEdition(index)">
                 Annuler
               </button>
             </div>
@@ -144,6 +145,7 @@
           @let pause = estEnPause(prenom);
           <div class="rangee joueurs__entree">
             <button
+              #modifier
               type="button"
               class="joueurs__rangee"
               [attr.aria-label]="'Modifier ' + prenom + (pause ? ', en pause' : '')"
