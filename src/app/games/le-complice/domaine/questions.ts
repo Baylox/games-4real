@@ -30,7 +30,8 @@ export function poserQuestion(question: Question, alea: Alea): QuestionPosee {
 /**
  * Tire les questions d'une manche, jamais posées tant qu'il en reste assez. Quand il n'en reste
  * plus assez, les dernières nouvelles sont posées, complétées par d'anciennes qui n'étaient pas de
- * la manche d'avant, et l'historique repart de ces questions-là.
+ * la manche d'avant, et l'historique de la liste repart de ces questions-là. Les énoncés de
+ * l'historique absents de la liste (autres familles, questions retirées) y restent.
  */
 export function tirerQuestions(
   questions: readonly Question[],
@@ -49,14 +50,18 @@ export function tirerQuestions(
     };
   }
   const manquantes = QUESTIONS_PAR_MANCHE - nouvelles.length;
-  const recentes = dejaPosees.slice(-QUESTIONS_PAR_MANCHE);
+  const enoncesDeLaListe = new Set(questions.map((question) => question.question));
+  const horsListe = dejaPosees.filter((enonce) => !enoncesDeLaListe.has(enonce));
+  const recentes = dejaPosees
+    .filter((enonce) => enoncesDeLaListe.has(enonce))
+    .slice(-QUESTIONS_PAR_MANCHE);
   const anciennes = questions.filter((question) => !nouvelles.includes(question));
   const pasRecentes = anciennes.filter((question) => !recentes.includes(question.question));
   const reserve = pasRecentes.length >= manquantes ? pasRecentes : anciennes;
   const tirees = melanger([...nouvelles, ...melanger(reserve, alea).slice(0, manquantes)], alea);
   return {
     questions: tirees.map((question) => poserQuestion(question, alea)),
-    questionsPosees: tirees.map((question) => question.question),
+    questionsPosees: [...horsListe, ...tirees.map((question) => question.question)],
   };
 }
 
