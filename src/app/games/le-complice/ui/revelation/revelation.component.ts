@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { formaterPoints } from '../../../../shared/ui/format';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { JoueurDevoile } from '../../session/lecture';
@@ -30,8 +30,6 @@ export class RevelationComponent {
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
 
-  /** Émis une seule fois, quand l'écran apparaît : c'est le moment du son et de la vibration. */
-  readonly revele = output<void>();
   readonly suite = output<void>();
 
   protected readonly titre = computed(() => titreRevelation(this.complice().prenom));
@@ -42,10 +40,6 @@ export class RevelationComponent {
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
 
   protected readonly formaterPoints = formaterPoints;
-
-  constructor() {
-    afterNextRender(() => this.revele.emit());
-  }
 
   protected detail(joueur: JoueurDevoile): string {
     return detailDesPoints(joueur, joueur.suspect.prenom, this.total());

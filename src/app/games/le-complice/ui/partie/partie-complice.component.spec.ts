@@ -82,6 +82,15 @@ function aLaRevelation(session = auxScores()): SessionComplice {
   return courante;
 }
 
+/** Alice, Bruno et Chloé ont voté : il ne manque que le vote de David. */
+function auDernierVote(session = auxScores()): SessionComplice {
+  let courante = passerAuVote(session);
+  for (const suspect of [2, 3, 0]) {
+    courante = voter(courante, suspect);
+  }
+  return courante;
+}
+
 function aLaDerniereRevelation(): SessionComplice {
   let session = aLaRevelation();
   session = aLaRevelation(auxScores(auQuiz2(mancheSuivante(session, QUESTIONS_COMPLICE, alea(2)))));
@@ -232,6 +241,18 @@ async function lireSonRole(montage: Montage): Promise<string> {
   const role = texte(montage.racine, 'role');
   await declencher(montage, boutonRole, 'pointerup');
   return role;
+}
+
+/** Le votant désigne son suspect, puis confirme. */
+async function voterPour(montage: Montage, prenom: string): Promise<void> {
+  const suspect = elements(montage.racine, 'suspect').find((candidat) =>
+    lu(candidat).startsWith(prenom),
+  );
+  if (suspect === undefined) {
+    throw new Error(`Suspect ${prenom} introuvable`);
+  }
+  await toucher(montage, suspect);
+  await toucher(montage, bouton(montage.racine, `Désigner ${prenom}`));
 }
 
 function sessionEnregistree(stockage: Stockage): SessionComplice {
@@ -445,17 +466,39 @@ describe('PartieCompliceComponent', () => {
       ]);
     });
 
-    it('sonne et vibre une seule fois, à l’arrivée de la révélation', async () => {
-      const montage = await monter(aLaRevelation());
+    it('sonne et vibre une seule fois, au dernier vote qui mène à la révélation', async () => {
+      const montage = await monter(auDernierVote());
+      expect(montage.sons).toEqual([]);
+      expect(montage.vibrations).toEqual([]);
 
+      await voterPour(montage, 'Chloé');
+
+      expect(titre(montage.racine)).toBe('Chloé était complice');
       expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
       expect(montage.vibrations).toEqual([motifDeVibration('revelation', true)]);
     });
 
-    it('se tait quand les sons sont coupés', async () => {
-      const montage = await monter(aLaRevelation(), { sonsActifs: false });
+    it('ne rejoue ni le son ni la vibration en réaffichant une révélation déjà vue', async () => {
+      const premier = await monter(auDernierVote());
+      await voterPour(premier, 'Chloé');
+      const revelation = sessionEnregistree(premier.stockage);
+      premier.fixture.destroy();
+      TestBed.resetTestingModule();
 
+      const second = await monter(revelation);
+
+      expect(titre(second.racine)).toBe('Chloé était complice');
+      expect(second.sons).toEqual([]);
+      expect(second.vibrations).toEqual([]);
+    });
+
+    it('se tait quand les sons sont coupés', async () => {
+      const montage = await monter(auDernierVote(), { sonsActifs: false });
+      await voterPour(montage, 'Chloé');
+
+      expect(titre(montage.racine)).toBe('Chloé était complice');
       expect(montage.sons).toEqual([]);
+      expect(montage.vibrations).toEqual([motifDeVibration('revelation', true)]);
     });
 
     it('mène à la manche suivante, avec un nouveau tour des rôles', async () => {
@@ -515,7 +558,37 @@ describe('PartieCompliceComponent', () => {
       ]);
       const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
       expect(historique.map((partie) => partie.jeu)).toEqual(['le-complice']);
-      expect(montage.sons.at(-1)).toEqual(sonDuMoment('fanfare', true));
+    });
+
+    it('sonne la fanfare une seule fois, quand la partie se termine', async () => {
+      const montage = await monter(aLaDerniereRevelation());
+      expect(montage.sons).toEqual([]);
+
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Alice et David gagnent la partie');
+      expect(montage.sons).toEqual([sonDuMoment('fanfare', true)]);
+    });
+
+    it('ne rejoue pas la fanfare en réaffichant une partie déjà finie', async () => {
+      const premier = await monter(aLaDerniereRevelation());
+      await toucher(premier, bouton(premier.racine, 'Voir les résultats'));
+      const partieFinie = sessionEnregistree(premier.stockage);
+      premier.fixture.destroy();
+      TestBed.resetTestingModule();
+
+      const second = await monter(partieFinie);
+
+      expect(texte(second.racine, 'titre-fin')).toBe('Alice et David gagnent la partie');
+      expect(second.sons).toEqual([]);
+    });
+
+    it('ne sonne pas la fanfare en passant à la manche suivante', async () => {
+      const montage = await monter(aLaRevelation());
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(texte(montage.racine, 'manche')).toBe('Manche 2 sur 3');
+      expect(montage.sons).toEqual([]);
     });
 
     it('rejoue avec les mêmes joueurs, sans toucher au classement', async () => {
