@@ -22,7 +22,11 @@ export function estSessionEchecsAuDe(valeur: unknown): valeur is SessionEchecsAu
   }
   switch (etape['phase']) {
     case 'tour':
-      return estJoueur(etape['joueur']) && estTirage(etape['piece'], etape['lanceA']);
+      return (
+        estJoueur(etape['joueur']) &&
+        estTirage(etape['piece'], etape['lanceA']) &&
+        sontEcartees(etape['ecartees'], etape['piece'])
+      );
     case 'fin':
       return estIssue(etape['issue']);
     default:
@@ -36,6 +40,22 @@ function estTirage(piece: unknown, lanceA: unknown): boolean {
     return lanceA === null;
   }
   return estPiece(piece) && typeof lanceA === 'number' && Number.isFinite(lanceA);
+}
+
+/**
+ * Absentes (partie enregistrée avant cette liste), ou des pièces distinctes, écartées après un
+ * lancer : ni la pièce tirée, ni une liste sans pièce tirée.
+ */
+function sontEcartees(ecartees: unknown, piece: unknown): boolean {
+  if (ecartees === undefined) {
+    return true;
+  }
+  return (
+    Array.isArray(ecartees) &&
+    ecartees.every(estPiece) &&
+    new Set(ecartees).size === ecartees.length &&
+    (ecartees.length === 0 || (estPiece(piece) && !ecartees.includes(piece)))
+  );
 }
 
 function estIssue(valeur: unknown): boolean {

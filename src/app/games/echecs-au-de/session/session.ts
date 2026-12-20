@@ -40,8 +40,9 @@ export function lancerLeDe(
 
 /**
  * « Relancer » : aucune pièce du type tiré ne peut bouger (le téléphone ne voit pas l'échiquier,
- * le joueur le lui dit). Le dé est relancé et tire une autre pièce ; le même joueur garde le trait
- * et aucun tour n'est compté. Ignoré comme « Coup joué » (voir `toucherAccepte`).
+ * le joueur le lui dit). La pièce tirée rejoint les pièces écartées de ce tour, et le dé tire une
+ * pièce pas encore écartée ; le même joueur garde le trait et aucun tour n'est compté. Ignoré
+ * comme « Coup joué » (voir `toucherAccepte`), et quand les six pièces sont écartées.
  */
 export function relancer(
   session: SessionEchecsAuDe,
@@ -52,10 +53,12 @@ export function relancer(
   if (etape.phase !== 'tour' || etape.piece === null || !toucherAccepte(session, maintenant)) {
     return session;
   }
-  return {
-    ...session,
-    etape: { ...etape, piece: tirerUneAutrePiece(alea, etape.piece), lanceA: maintenant },
-  };
+  const ecartees = [...(etape.ecartees ?? []), etape.piece];
+  const piece = tirerUneAutrePiece(alea, ecartees);
+  if (piece === null) {
+    return session;
+  }
+  return { ...session, etape: { ...etape, piece, lanceA: maintenant, ecartees } };
 }
 
 /** « Coup joué » : le joueur a joué la pièce tirée, le trait passe à l'adversaire. */
