@@ -137,6 +137,30 @@ describe('estSessionBombe', () => {
     }
   });
 
+  const mecheEnPause = (tempsRestant: unknown): Record<string, unknown> => ({
+    ...copie(MECHE),
+    etape: { ...(copie(MECHE)['etape'] as object), tempsRestant },
+  });
+
+  it('accepte une mèche en pause, jusqu’à la durée maximale restante', () => {
+    for (const tempsRestant of [1, 12_345.5, DUREES_DE_MECHE.normale.maximum]) {
+      assert.equal(estSessionBombe(mecheEnPause(tempsRestant)), true, String(tempsRestant));
+    }
+  });
+
+  it('refuse un temps restant abîmé, nul ou plus long que la mèche', () => {
+    for (const tempsRestant of [
+      null,
+      '12',
+      Number.NaN,
+      0,
+      -1,
+      DUREES_DE_MECHE.normale.maximum + 1,
+    ]) {
+      assert.equal(estSessionBombe(mecheEnPause(tempsRestant)), false, String(tempsRestant));
+    }
+  });
+
   it('relit une session sans mèche, enregistrée avant son choix, comme une mèche normale', () => {
     assert.equal(MECHE.configuration.meche, undefined);
     assert.equal(estSessionBombe(mecheQuiExploseA(MECHE.dernierGeste + 60_000)), true);

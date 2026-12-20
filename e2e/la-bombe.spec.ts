@@ -202,12 +202,13 @@ test('avec la seule famille « Pour les petits », les manches ne tirent que ses
   expect(deuxiemeTheme).not.toBe(premierTheme);
 });
 
-test('la manche reprend après un rechargement, et la bombe explose si l’heure est passée', async ({
+test('la manche reprend après un rechargement, et la mèche attend la table quand la page est quittée', async ({
   page,
 }) => {
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaBombe(page);
+  await expect(page.getByTestId('regles')).toContainText('la mèche se met en pause');
   await lancerUnePartie(page, 5);
   const theme = await allumerLaMeche(page);
   await passer(page, 'Bruno');
@@ -217,20 +218,54 @@ test('la manche reprend après un rechargement, et la bombe explose si l’heure
   await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 5');
 
-  // Le téléphone est posé, la page quittée : l'heure de l'explosion passe pendant ce temps.
+  // Le téléphone est posé, la page quittée : la mèche est en pause pendant ce temps.
   await page.goto('./');
   await expect(page.getByText('Une partie de La bombe est en cours.')).toBeVisible();
   await avancer(page, MECHE_ENTIERE);
   await page.reload();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
 
-  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
-  await expect(page.getByTestId('texte-explosion')).toHaveText(
-    'La bombe a explosé dans les mains de Bruno.',
-  );
+  await expect(page.getByTestId('theme')).toHaveText(theme);
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('titre-explosion')).toHaveCount(0);
+
+  // Au retour, la mèche repart avec le temps qui lui restait : elle finit par exploser.
+  await attendreLExplosion(page, 'Bruno');
   await toucher(page, 'Manche suivante');
   await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
   await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 5');
+});
+
+test('geste de retour pendant la mèche : la bombe n’explose pas hors de la vue de la table', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 3);
+  await allumerLaMeche(page);
+  await passer(page, 'Bruno');
+
+  await page.goBack();
+  await expect(page.getByTestId('partie-en-cours')).toBeVisible();
+  await avancer(page, MECHE_ENTIERE);
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('titre-explosion')).toHaveCount(0);
+
+  // Téléphone verrouillé : la page est cachée, puis de nouveau visible.
+  const changerDeVisibilite = (visibilite: 'hidden' | 'visible') =>
+    page.evaluate((valeur) => {
+      Object.defineProperty(document, 'visibilityState', { value: valeur, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, visibilite);
+  await changerDeVisibilite('hidden');
+  await avancer(page, MECHE_ENTIERE);
+  await changerDeVisibilite('visible');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('titre-explosion')).toHaveCount(0);
+
+  await attendreLExplosion(page, 'Bruno');
 });
 
 interface AnimationObservee {
