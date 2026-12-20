@@ -445,3 +445,58 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await verifier(page, 'fin', info);
   });
 });
+
+test('rechargement pendant la découverte, retour arrière, « Annuler », puis mat et nulle', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLeJeu(page);
+  await reglerLExemple(page);
+  await lancerLaPartie(page);
+
+  // Léa voit sa paire ; recharger la page ne la change pas, et ne montre pas celle de Papi.
+  await toucher(page, 'C’est moi');
+  const paireDeLea = await lireSaPaire(page);
+  await page.reload();
+  await expect(titre(page)).toHaveText('Léa, ta paire secrète');
+  expect(await lireSaPaire(page)).toBe(paireDeLea);
+  await toucher(page, 'J’ai vu ma paire');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Papi');
+  await toucher(page, 'C’est moi');
+  const paireDePapi = await lireSaPaire(page);
+  await toucher(page, 'J’ai vu ma paire');
+  await toucher(page, 'Commencer');
+
+  // Léa déclare une prise ratée, puis le navigateur revient en arrière : tout est gardé.
+  await prendre(page, 'blancs', PIECE[autreQue(paireDePapi)]);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Échec et paire', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(moitie(page, 'blancs')).toHaveAttribute('data-au-trait', 'true');
+  await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
+  await moitie(page, 'blancs').click();
+
+  // « Fin de partie », puis « Annuler » : c'est toujours à Papi.
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Annuler');
+  await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');
+
+  // Papi fait mat : il gagne, les paires sont révélées.
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Papi');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await expect(page.getByTestId('bilan-fin')).toHaveText('Mat ou abandon, sur l’échiquier.');
+  await expect(page.getByTestId('paire-revelee')).toHaveText([paireDeLea, paireDePapi]);
+  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+
+  // La revanche se finit en nulle : les points ne bougent pas, même après un rechargement.
+  await toucher(page, 'Revanche');
+  await decouvrirLesPaires(page, 'Papi', 'Léa');
+  await toucher(page, 'Commencer');
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Nulle');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
+  await page.reload();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
+  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+});

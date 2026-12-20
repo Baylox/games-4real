@@ -23,7 +23,7 @@ import type { MoitieAffichee } from '../vue-partie';
 
     <section class="section" aria-labelledby="question-vainqueur">
       <h2 id="question-vainqueur" data-testid="question-vainqueur">
-        Mat ou abandon&nbsp;: qui gagne&nbsp;?
+        {{ victoire() }}&nbsp;: qui gagne&nbsp;?
       </h2>
       @for (joueur of joueurs(); track joueur.id) {
         <button
@@ -64,6 +64,8 @@ export class DeclarationComponent {
   readonly joueurs = input.required<readonly MoitieAffichee[]>();
   /** Faux pour une partie sans limite de temps : il n'y a pas de temps à arrêter. */
   readonly avecTemps = input(true);
+  /** Comment on gagne sur l'échiquier : sans mat à Échecs au dé, on y prend le roi. */
+  readonly victoire = input('Mat ou abandon');
 
   readonly gagnant = output<Joueur>();
   readonly nulle = output<void>();

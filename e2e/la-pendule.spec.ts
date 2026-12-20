@@ -356,3 +356,73 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await verifier(page, 'fin', info);
   });
 });
+
+test('Armageddon : la nulle fait gagner les noirs ; « Fin de partie » avant « Commencer »', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLaPendule(page);
+  await reglerLExemple(page, 5);
+  await page.getByTestId('option-armageddon').getByRole('checkbox').check();
+  await arreterLHorloge(page);
+  await lancerLaPartie(page);
+
+  // Avant « Commencer », on peut déjà annuler ou finir : le temps ne bouge pas.
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Annuler');
+  await expect(temps(page, 'blancs')).toHaveText('15:00');
+  await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
+
+  await toucher(page, 'Commencer');
+  await avancer(page, 4_000);
+  await toucherLaMoitie(page, 'blancs');
+  await avancer(page, 2_000);
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Nulle');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await expect(page.getByTestId('bilan-fin')).toHaveText(
+    'Nulle avec l’option « Armageddon » : les noirs gagnent.',
+  );
+  await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+3 points');
+  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+});
+
+test('retour arrière en plein tour, puis temps tombé page fermée : la défaite au temps est constatée', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLaPendule(page);
+  await reglerLExemple(page, 1);
+  await arreterLHorloge(page);
+  await lancerLaPartie(page);
+  await toucher(page, 'Commencer');
+  await toucherLaMoitie(page, 'blancs');
+  await avancer(page, 10_000 - UN_RIEN);
+
+  // Le retour arrière du navigateur en plein tour met la partie en pause.
+  await page.goBack();
+  await avancer(page, UN_RIEN);
+  await expect(page.getByRole('heading', { name: 'La pendule d’échecs', level: 1 })).toBeVisible();
+  await avancer(page, 30_000);
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await avancer(page, UN_RIEN);
+  await expect(temps(page, 'noirs')).toHaveText('0:50');
+  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+  await toucher(page, 'Reprendre');
+  await avancer(page, 5_000);
+
+  // La page est fermée pendant le tour de Papi, et rouverte 2 minutes plus tard : son temps est
+  // tombé entre-temps, Léa gagne au temps, une seule fois.
+  const maintenant = await page.evaluate(() => Date.now());
+  await page.clock.setSystemTime(maintenant + 120_000);
+  await page.reload();
+  await avancerJusquA(page, page.getByTestId('titre-fin'));
+  await expect(page.getByTestId('titre-fin')).toHaveText('Léa gagne au temps');
+  await expect(temps(page, 'noirs')).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Papi0point']);
+  await page.reload();
+  await avancerJusquA(page, page.getByTestId('titre-fin'));
+  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Papi0point']);
+});

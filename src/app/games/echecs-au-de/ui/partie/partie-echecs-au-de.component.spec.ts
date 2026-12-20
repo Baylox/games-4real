@@ -201,6 +201,9 @@ describe('PartieEchecsAuDeComponent', () => {
       const montage = await monter();
       await toucher(montage, 'Fin de partie');
 
+      // Il n'y a pas de mat à Échecs au dé : on gagne en prenant le roi, ou sur abandon.
+      expect(texte(montage.racine, 'question-vainqueur')).toBe('Roi pris ou abandon : qui gagne ?');
+
       expect(bouton(montage.racine, 'Léa')).toBeDefined();
       expect(bouton(montage.racine, 'Papi')).toBeDefined();
       expect(bouton(montage.racine, 'Nulle')).toBeDefined();
