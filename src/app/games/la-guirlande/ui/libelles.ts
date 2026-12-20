@@ -11,6 +11,9 @@ import type { CodeErreur } from '../domaine/types';
 
 const NOM_DU_JEU = 'La guirlande';
 
+/** Le nom de l'option, tel qu'affiché dans l'écran de configuration. */
+export const OPTION_DEUX_PAPILLOTES = 'Deux papillotes à la fois';
+
 /** Espace insécable, avant « : », « ; », « ! », « ? » et à l'intérieur des guillemets. */
 const INS = ' ';
 
@@ -41,12 +44,15 @@ export function reglesDuJeu(): readonly string[] {
     `Quand il ne reste qu’un joueur, la manche s’arrête${INS}: il marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus. ${points(POINTS_PAR_PAPILLOTE_JUSTE)} par papillote rejouée juste, pour tout le monde.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
     `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${INS}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
+    `Pour corser le jeu, l’option ${cite(OPTION_DEUX_PAPILLOTES)}${INS}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième papillote${INS}; les points ne changent pas.`,
   ];
 }
 
 export interface Exemple {
   readonly intro: string;
   readonly etapes: readonly string[];
+  /** Le début de la même manche, joué avec « Deux papillotes à la fois ». */
+  readonly deuxPapillotes: string;
 }
 
 /** La manche de l'issue, racontée pas à pas sous les règles. */
@@ -60,6 +66,7 @@ export function exempleDeManche(): Exemple {
       `Alice touche ${cite('rouge, or')}${INS}: erreur. Le téléphone le dit tout de suite et Alice est éliminée de la manche.`,
       `On continue jusqu’à ce qu’il ne reste qu’un joueur. Chaque papillote rejouée juste rapporte ${points(POINTS_PAR_PAPILLOTE_JUSTE)}${INS}; le dernier en lice marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus.`,
     ],
+    deuxPapillotes: `Avec ${cite(OPTION_DEUX_PAPILLOTES)}, Alice ouvre et accroche ${cite('rouge, vert')}. Bruno rejoue ${cite('rouge, vert')}, juste, puis accroche ${cite('or, bleu')}. Chloé doit rejouer ${cite('rouge, vert, or, bleu')}, puis en accroche deux.`,
   };
 }
 
@@ -82,6 +89,10 @@ export function messageConfiguration(code: CodeErreur): string {
   }
 }
 
+export function descriptionDeuxPapillotes(): string {
+  return 'Chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une. Les points ne changent pas.';
+}
+
 export function descriptionSons(): string {
   return 'Chaque papillote a sa note, une papillote fausse sonne autrement, et une fanfare salue la fin de la partie.';
 }
@@ -98,28 +109,45 @@ export function libelleManche(manche: number, manches: number): string {
   return `Manche ${manche} sur ${manches}`;
 }
 
-/** `longueur` : nombre de papillotes de la guirlande à rejouer. */
-export function consignePassage(prenom: string, longueur: number): string {
+/**
+ * `longueur` : nombre de papillotes de la guirlande à rejouer. `parTour` : papillotes à accrocher
+ * ensuite, deux avec « Deux papillotes à la fois ».
+ */
+export function consignePassage(prenom: string, longueur: number, parTour: 1 | 2 = 1): string {
   if (longueur === 0) {
-    return `${prenom}, tu ouvres la manche${INS}: touche ${cite('C’est moi')}, puis accroche la première papillote.`;
+    const aAccrocher = parTour === 2 ? 'les deux premières papillotes' : 'la première papillote';
+    return `${prenom}, tu ouvres la manche${INS}: touche ${cite('C’est moi')}, puis accroche ${aAccrocher}.`;
   }
   const aRejouer = longueur === 1 ? 'la papillote' : `les ${longueur} papillotes`;
-  return `${prenom}, touche ${cite('C’est moi')} quand tu tiens le téléphone${INS}: rejoue ${aRejouer} de la guirlande, puis ajoutes-en une.`;
+  return `${prenom}, touche ${cite('C’est moi')} quand tu tiens le téléphone${INS}: rejoue ${aRejouer} de la guirlande, puis ajoutes-en ${parTour === 2 ? 'deux' : 'une'}.`;
 }
 
 export function tourDe(prenom: string): string {
   return `À toi, ${prenom}${INS}!`;
 }
 
-/** Ce que le joueur doit faire, d'après sa seule progression : rien de la guirlande elle-même. */
-export function consigneJeu(rejouees: number, longueur: number): string {
-  if (longueur === 0) {
-    return 'Touche une papillote pour commencer la guirlande.';
-  }
+/**
+ * Ce que le joueur doit faire, d'après sa seule progression : rien de la guirlande elle-même.
+ * `longueur` : papillotes à rejouer ; `ajoutees` : papillotes déjà accrochées pendant ce tour ;
+ * `parTour` : papillotes à accrocher, deux avec « Deux papillotes à la fois ».
+ */
+export function consigneJeu(
+  rejouees: number,
+  longueur: number,
+  ajoutees = 0,
+  parTour: 1 | 2 = 1,
+): string {
   if (rejouees < longueur) {
     return `Rejoue la guirlande de mémoire, papillote ${rejouees + 1} sur ${longueur}.`;
   }
-  return `Bravo${INS}! Ajoute une papillote au bout de la guirlande.`;
+  if (ajoutees > 0) {
+    return 'Ajoute encore une papillote.';
+  }
+  const nombre = parTour === 2 ? 'deux papillotes' : 'une papillote';
+  if (longueur === 0) {
+    return `Touche ${nombre} pour commencer la guirlande.`;
+  }
+  return `Bravo${INS}! Ajoute ${nombre} au bout de la guirlande.`;
 }
 
 export function titreErreur(prenom: string): string {

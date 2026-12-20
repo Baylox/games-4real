@@ -4,6 +4,11 @@ export interface Configuration {
   /** Les joueurs présents, dans l'ordre de la tablée : le téléphone passe de l'un au suivant. */
   readonly prenoms: readonly string[];
   readonly manches: NombreDeManches;
+  /**
+   * « Deux papillotes à la fois » : chacun accroche deux papillotes au lieu d'une. Absent dans une
+   * partie enregistrée avant l'option : une seule papillote.
+   */
+  readonly deuxPapillotes?: boolean;
 }
 
 export type CodeErreur =

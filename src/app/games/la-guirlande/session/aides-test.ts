@@ -1,4 +1,5 @@
 import { configuration, figer } from '../domaine/aides-test';
+import { papillotesParTour } from '../domaine/configuration';
 import type { Couleur } from '../domaine/couleurs';
 import type { Configuration } from '../domaine/types';
 import { cEstMoi, continuer, demarrerSession, mancheSuivante, toucher } from './session';
@@ -38,11 +39,16 @@ export function jusquAuBilan(): SessionGuirlande {
 }
 
 /**
- * Joue la manche en cours : le joueur qui ouvre accroche « rouge », puis chacun se trompe d'emblée,
+ * Joue la manche en cours : le joueur qui ouvre accroche « rouge » (deux fois avec « Deux
+ * papillotes à la fois »), puis chacun se trompe d'emblée,
  * jusqu'au dernier. Rend l'écran du bilan.
  */
 export function mancheEclair(session: SessionGuirlande): SessionGuirlande {
-  let courante = jouer(session, 'rouge');
+  const ouverture = Array.from(
+    { length: papillotesParTour(session.configuration) },
+    (): Couleur => 'rouge',
+  );
+  let courante = jouer(session, ...ouverture);
   while (courante.etape.phase !== 'bilan') {
     courante =
       courante.etape.phase === 'erreur' ? figer(continuer(courante)) : jouer(courante, 'vert');

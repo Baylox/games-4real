@@ -33,6 +33,7 @@
           <li>{{ etape }}</li>
         }
       </ol>
+      <p data-testid="exemple-deux-papillotes">{{ exemple.deuxPapillotes }}</p>
     </div>
     <ul class="configuration__papillotes" role="list" aria-label="Les six papillotes">
       @for (papillote of papillotes; track papillote.couleur) {
@@ -95,6 +96,22 @@
       }
     </div>
   </fieldset>
+
+  <section class="section configuration__section" aria-labelledby="titre-difficulte">
+    <h2 id="titre-difficulte">Pour corser le jeu</h2>
+    <label class="option" data-testid="option-deux-papillotes">
+      <input
+        type="checkbox"
+        role="switch"
+        [checked]="deuxPapillotes()"
+        (change)="deuxPapillotes.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>{{ optionDeuxPapillotes }}</span>
+        <span class="option__aide">{{ descriptionDeuxPapillotes }}</span>
+      </span>
+    </label>
+  </section>
 
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
