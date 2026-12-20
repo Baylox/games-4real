@@ -345,6 +345,22 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.querySelector('h1')?.textContent).toContain('Bruno');
     });
 
+    it('met le focus sur le titre du joueur suivant, et non sur « Joueur suivant » désactivé', async () => {
+      const montage = await monter(nouvelleSession());
+      const zone = element(montage.racine, 'bouton-mot');
+      await declencher(montage, zone, 'pointerdown');
+      await declencher(montage, zone, 'pointerup');
+
+      const suivant = bouton(montage.racine, 'Joueur suivant');
+      suivant.focus();
+      suivant.click();
+      await montage.fixture.whenStable();
+
+      const titre = montage.racine.querySelector('h1');
+      expect(titre?.textContent).toContain('Bruno');
+      expect(document.activeElement).toBe(titre);
+    });
+
     it('affiche exactement le même écran à un civil et à un intrus, hormis le mot', async () => {
       let session = nouvelleSession();
       for (let graine = 2; idDeRole(session, 'intrus') === 4; graine++) {

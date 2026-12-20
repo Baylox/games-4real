@@ -1,4 +1,13 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  linkedSignal,
+  output,
+  viewChild,
+} from '@angular/core';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import {
@@ -45,6 +54,24 @@ export class VoteComponent {
     libelleConfirmationVote(this.selection()?.prenom ?? ''),
   );
   protected readonly libelleScore = libelleScore;
+
+  private readonly titreEcran = viewChild.required<ElementRef<HTMLElement>>('titreEcran');
+
+  constructor() {
+    // À la fermeture de la confirmation, le navigateur rend le focus au suspect touché, souvent
+    // encore dans la liste du votant suivant : rien n'annoncerait le nouveau votant. Le focus va
+    // donc sur le titre à chaque changement de votant, une fois la modale fermée (phase de lecture).
+    let precedent: number | null = null;
+    afterRenderEffect({
+      read: () => {
+        const votant = this.votant().id;
+        if (precedent !== null && votant !== precedent) {
+          this.titreEcran().nativeElement.focus();
+        }
+        precedent = votant;
+      },
+    });
+  }
 
   protected confirmer(): void {
     const suspect = this.selection();
