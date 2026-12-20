@@ -1,7 +1,10 @@
 name: CI
 
+# Une PR lance la CI une fois (pull_request) ; un push sur main la relance avant publication.
+# Un push sur une autre branche ne lance rien : le run pull_request suffit, sans minutes en double.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # Le dépôt utilise des identifiants de commit SHA-256 : sans cette variable, actions/checkout
@@ -57,9 +60,9 @@ jobs:
 
   deploiement:
     name: Déploiement sur GitHub Pages
-    # Pas de publication si le site ne se recharge plus hors ligne : un service worker cassé
-    # resterait dans les téléphones.
-    needs: [verification, hors-ligne]
+    # Pas de publication si le site ne se recharge plus hors ligne (un service worker cassé
+    # resterait dans les téléphones), ni si un scénario de bout en bout échoue.
+    needs: [verification, hors-ligne, e2e]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
@@ -113,13 +116,16 @@ jobs:
       - name: Rechargement sans réseau
         run: bash scripts/ci-etape.sh "Rechargement sans réseau" npm run hors-ligne
 
+  # Sur une PR : les scénarios des jeux touchés, ou toute la suite si un fichier commun change
+  # (scripts/e2e-cibles.ts). Sur main : toute la suite, avant la publication.
   e2e:
     name: Scénarios de bout en bout
-    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
       - name: Récupération du code
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Installation de Node
         uses: actions/setup-node@v5
@@ -130,8 +136,26 @@ jobs:
       - name: Installation des dépendances
         run: bash scripts/ci-etape.sh "Installation des dépendances" npm ci
 
+      - name: Choix des scénarios
+        id: choix
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TETE: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENEMENT" = pull_request ]; then
+            git diff --name-only "$BASE...$TETE" | npx tsx scripts/e2e-cibles-ci.ts >> "$GITHUB_OUTPUT"
+          else
+            printf 'mode=complet\nspecs=\n' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Installation de Chromium
+        if: ${{ steps.choix.outputs.mode != 'aucun' }}
         run: bash scripts/ci-etape.sh "Installation de Chromium" npx playwright install --with-deps chromium
 
       - name: Scénarios Playwright
-        run: bash scripts/ci-etape.sh "Scénarios Playwright" npm run e2e
+        if: ${{ steps.choix.outputs.mode != 'aucun' }}
+        env:
+          SPECS: ${{ steps.choix.outputs.specs }}
+        # $SPECS sans guillemets : une liste de fichiers séparés par des espaces, vide pour toute la suite.
+        run: bash scripts/ci-etape.sh "Scénarios Playwright" npx playwright test $SPECS

@@ -304,6 +304,7 @@ et sans navigateur :
   paires, sérialisation), stockage tolérant, joueurs, scores, libellés. Le hasard est toujours
   injecté (`alea`) : les tests rejouent des centaines de graines. L'heure l'est aussi (`horloge`),
   pour le minuteur de discussion.
+  Ils couvrent aussi `scripts/e2e-cibles.ts`, qui choisit les scénarios e2e d'une pull request.
 - **`*.spec.ts` avec Vitest** (`npm run test:composants`) : peu de tests, centrés sur ce qui
   gâcherait une partie. Le mot n'existe dans le DOM que pendant l'appui (ou, en mode toucher, entre
   deux touchers, et disparaît au passage du téléphone), « Joueur suivant » reste
@@ -534,8 +535,12 @@ version est refusé plutôt que mal lu.
 
 ## Déploiement
 
-Chaque push sur `main` lance la CI (`.github/workflows/ci.yml`). Si toutes les vérifications
-passent, le job de déploiement construit l'application avec `--base-href /games-4real/` et la
+La CI (`.github/workflows/ci.yml`) tourne une fois par pull request et à chaque push sur `main`.
+Sur une pull request, les scénarios de bout en bout se limitent aux jeux touchés
+(`e2e/<jeu>.spec.ts`) ; un fichier commun ou inconnu (registre, `core`, `shared`, dépendances,
+réglages) lance toute la suite, et la documentation seule n'en lance aucun
+(`scripts/e2e-cibles.ts`). Sur `main`, toute la suite tourne. Si toutes les vérifications
+passent, scénarios de bout en bout compris, le job de déploiement construit l'application avec `--base-href /games-4real/` et la
 publie sur la branche `gh-pages`. Une seule fois, dans les réglages du dépôt sur GitHub :
 **Settings > Pages > Build and deployment**, source « Deploy from a branch », branche `gh-pages`,
 dossier `/ (root)`. Le site est alors servi sur https://baylox.github.io/games-4real/.
