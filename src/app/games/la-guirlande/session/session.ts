@@ -1,4 +1,8 @@
-import { papillotesParTour, validerConfiguration } from '../domaine/configuration';
+import {
+  guirlandeARejouer,
+  papillotesParTour,
+  validerConfiguration,
+} from '../domaine/configuration';
 import { estCouleur, type Couleur } from '../domaine/couleurs';
 import { joueurQuiOuvre, joueurSuivantEnLice, nombreEnLice } from '../domaine/tablee';
 import type { Configuration } from '../domaine/types';
@@ -30,8 +34,8 @@ export function cEstMoi(session: SessionGuirlande): SessionGuirlande {
 }
 
 /**
- * Une papillote touchée. Tant que le joueur rejoue la guirlande, elle doit être la bonne : sinon il
- * est éliminé. Une fois toute la guirlande rejouée, elle est accrochée au bout ; le téléphone passe
+ * Une papillote touchée. Tant que le joueur rejoue la guirlande (dans l'ordre, ou de la fin au
+ * début avec « À rebours »), elle doit être la bonne : sinon il est éliminé. Une fois toute la guirlande rejouée, elle est accrochée au bout ; le téléphone passe
  * au joueur suivant encore en lice dès qu'il a accroché ses papillotes (une, ou deux avec « Deux
  * papillotes à la fois »).
  */
@@ -56,7 +60,7 @@ export function toucher(session: SessionGuirlande, couleur: Couleur): SessionGui
       etape: { phase: 'passage' },
     };
   }
-  const attendue = guirlande[rejouees];
+  const attendue = guirlandeARejouer(session.configuration, guirlande)[rejouees];
   if (couleur === attendue) {
     return {
       ...session,

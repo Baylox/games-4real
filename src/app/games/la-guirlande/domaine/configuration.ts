@@ -15,6 +15,14 @@ export function papillotesParTour(configuration: Configuration): 1 | 2 {
   return configuration.deuxPapillotes === true ? 2 : 1;
 }
 
+/**
+ * La guirlande dans l'ordre où le joueur doit la rejouer : du début à la fin, ou de la dernière
+ * papillote à la première avec « À rebours ». La guirlande reçue n'est pas modifiée.
+ */
+export function guirlandeARejouer<T>(configuration: Configuration, guirlande: readonly T[]): T[] {
+  return configuration.aRebours === true ? [...guirlande].reverse() : [...guirlande];
+}
+
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {

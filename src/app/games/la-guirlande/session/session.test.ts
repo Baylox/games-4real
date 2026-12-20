@@ -269,3 +269,58 @@ describe('« Deux papillotes à la fois »', () => {
     assert.equal(session.configuration.deuxPapillotes, true);
   });
 });
+
+describe('« À rebours »', () => {
+  const aRebours = (surcharge = {}): ReturnType<typeof demarrer> =>
+    demarrer({ aRebours: true, ...surcharge });
+
+  it('déroule l’exemple de l’issue : rejouer de la dernière papillote à la première', () => {
+    let session = jouer(aRebours(), 'rouge');
+    session = jouer(session, 'rouge', 'vert');
+    session = jouer(session, 'vert', 'rouge', 'bleu');
+    assert.deepEqual(session.guirlande, ['rouge', 'vert', 'bleu']);
+    assert.equal(session.joueur, ALICE);
+
+    session = jouer(session, 'bleu', 'vert', 'rouge', 'or');
+    assert.deepEqual(session.guirlande, ['rouge', 'vert', 'bleu', 'or']);
+    assert.equal(session.joueur, BRUNO);
+    assert.deepEqual(session.justes, [3, 1, 2]);
+  });
+
+  it('élimine qui rejoue la guirlande dans l’ordre habituel', () => {
+    let session = jouer(aRebours(), 'rouge');
+    session = jouer(session, 'rouge', 'vert');
+    session = jouer(session, 'rouge');
+
+    assert.deepEqual(session.etape, { phase: 'erreur', touchee: 'rouge', attendue: 'vert' });
+    assert.deepEqual(session.enLice, [true, true, false]);
+    assert.deepEqual(session.justes, [0, 1, 0]);
+  });
+
+  it('sans l’option, rejouer à rebours est une erreur', () => {
+    let session = jouer(demarrer({ aRebours: false }), 'rouge');
+    session = jouer(session, 'rouge', 'vert');
+    session = jouer(session, 'vert');
+
+    assert.deepEqual(session.etape, { phase: 'erreur', touchee: 'vert', attendue: 'rouge' });
+  });
+
+  it('avec « Deux papillotes à la fois », fait rejouer d’abord les deux dernières, la dernière accrochée en tête', () => {
+    let session = jouer(aRebours({ deuxPapillotes: true }), 'rouge', 'vert');
+    session = jouer(session, 'vert', 'rouge', 'or', 'bleu');
+    assert.deepEqual(session.guirlande, ['rouge', 'vert', 'or', 'bleu']);
+    assert.equal(session.joueur, CHLOE);
+
+    session = jouer(session, 'bleu', 'or', 'vert', 'rouge', 'violet', 'orange');
+    assert.equal(session.joueur, ALICE);
+    assert.deepEqual(session.justes, [0, 2, 4]);
+
+    const fausse = jouer(session, 'violet');
+    assert.deepEqual(fausse.etape, { phase: 'erreur', touchee: 'violet', attendue: 'orange' });
+  });
+
+  it('garde l’option pour « Rejouer »', () => {
+    const session = figer(rejouer(jouerJusquALaFin(aRebours())));
+    assert.equal(session.configuration.aRebours, true);
+  });
+});

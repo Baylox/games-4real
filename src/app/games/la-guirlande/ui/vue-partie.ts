@@ -1,5 +1,5 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { papillotesParTour } from '../domaine/configuration';
+import { guirlandeARejouer, papillotesParTour } from '../domaine/configuration';
 import { papilloteDe, type Papillote } from '../domaine/couleurs';
 import { joueurQuiOuvre, joueurSuivantEnLice, nombreEnLice } from '../domaine/tablee';
 import {
@@ -34,6 +34,8 @@ export type VuePartie =
       readonly longueur: number;
       /** Papillotes à accrocher à son tour, deux avec « Deux papillotes à la fois ». */
       readonly parTour: 1 | 2;
+      /** « À rebours » : la guirlande se rejoue de la dernière papillote à la première. */
+      readonly aRebours: boolean;
     }
   | {
       readonly phase: 'jeu';
@@ -47,6 +49,7 @@ export type VuePartie =
       /** Papillotes déjà accrochées pendant ce tour. */
       readonly ajoutees: number;
       readonly parTour: 1 | 2;
+      readonly aRebours: boolean;
     }
   | {
       readonly phase: 'erreur';
@@ -54,14 +57,16 @@ export type VuePartie =
       readonly manches: number;
       /** Le joueur éliminé. */
       readonly joueur: JoueurAffiche;
-      /** La bonne guirlande, en entier. */
+      /** La bonne guirlande, en entier, dans l'ordre où elle se rejoue. */
       readonly guirlande: readonly Papillote[];
-      /** Position, à partir de 0, de la papillote manquée. */
+      /** Position, à partir de 0, de la papillote manquée, dans cet ordre. */
       readonly rang: number;
       readonly touchee: Papillote;
       readonly attendue: Papillote;
       /** Celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */
       readonly suivant: JoueurAffiche | null;
+      /** Vrai quand la guirlande montrée est à rebours. */
+      readonly aRebours: boolean;
     }
   | {
       readonly phase: 'bilan';
@@ -92,6 +97,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
   const avecTeinte = habiller(teinteDe);
   const { manche, guirlande, etape } = session;
   const { manches, prenoms } = session.configuration;
+  const aRebours = session.configuration.aRebours === true;
   const joueur = (id: number): JoueurAffiche => avecTeinte({ id, prenom: prenoms[id] });
   switch (etape.phase) {
     case 'passage':
@@ -102,6 +108,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         joueur: avecTeinte(joueurEnCours(session)),
         longueur: guirlande.length,
         parTour: papillotesParTour(session.configuration),
+        aRebours,
       };
     case 'jeu': {
       const ajoutees = session.ajoutees ?? 0;
@@ -114,6 +121,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         rejouees: session.rejouees,
         ajoutees,
         parTour: papillotesParTour(session.configuration),
+        aRebours,
       };
     }
     case 'erreur':
@@ -122,7 +130,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         manche,
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
-        guirlande: guirlande.map(papilloteDe),
+        guirlande: guirlandeARejouer(session.configuration, guirlande).map(papilloteDe),
         rang: session.rejouees,
         touchee: papilloteDe(etape.touchee),
         attendue: papilloteDe(etape.attendue),
@@ -130,6 +138,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
           nombreEnLice(session.enLice) >= 2
             ? joueur(joueurSuivantEnLice(session.joueur, session.enLice))
             : null,
+        aRebours,
       };
     case 'bilan': {
       const resultat = resultatDeLaManche(session);

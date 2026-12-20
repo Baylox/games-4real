@@ -12,6 +12,7 @@ import { CLE_REGLAGES_GUIRLANDE } from './cles';
 export interface ReglagesGuirlande {
   readonly manches: NombreDeManches;
   readonly deuxPapillotes: boolean;
+  readonly aRebours: boolean;
 }
 
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
@@ -22,9 +23,11 @@ export function lireReglages(stockage: Stockage): ReglagesGuirlande {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_GUIRLANDE, {}, estObjet);
   const manches = brut['manches'];
   const deuxPapillotes = brut['deuxPapillotes'];
+  const aRebours = brut['aRebours'];
   return {
     manches: estNombreDeManches(manches) ? manches : MANCHES_PAR_DEFAUT,
     deuxPapillotes: typeof deuxPapillotes === 'boolean' ? deuxPapillotes : false,
+    aRebours: typeof aRebours === 'boolean' ? aRebours : false,
   };
 }
 
@@ -32,6 +35,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
   const reglages: ReglagesGuirlande = {
     manches: configuration.manches,
     deuxPapillotes: configuration.deuxPapillotes === true,
+    aRebours: configuration.aRebours === true,
   };
   stockage.ecrire(CLE_REGLAGES_GUIRLANDE, reglages);
 }
