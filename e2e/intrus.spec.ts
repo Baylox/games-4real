@@ -578,3 +578,264 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     expect(ecransDefiles, 'écrans plus hauts que le téléphone').not.toEqual([]);
   });
 });
+
+test.describe('cas limites d’une partie', () => {
+  /** Lance une partie à 5 joueurs et distribue les mots : on arrive sur les indices du tour 1. */
+  async function jusquAuxIndices(page: Page): Promise<{
+    mots: Map<string, string>;
+    intrus: string;
+    civils: string[];
+  }> {
+    await inscrireLesJoueurs(page);
+    await lancerUnePartie(page);
+    const mots = await distribuerLesMots(page);
+    await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
+    return { mots, ...trouverLIntrus(mots) };
+  }
+
+  /** Le classement de l'écran de fin, prénom par prénom. */
+  async function pointsAuClassement(page: Page): Promise<Map<string, string>> {
+    const lignes = page.getByTestId('ligne-classement');
+    const points = new Map<string, string>();
+    for (const prenom of PRENOMS) {
+      const texte = (await lignes.filter({ hasText: prenom }).textContent()) ?? '';
+      points.set(prenom, /(\d+) points?/.exec(texte)?.[1] ?? '?');
+    }
+    return points;
+  }
+
+  test('l’intrus survit jusqu’à ce qu’il ne reste qu’un civil, et les civils ex æquo partagent le rang', async ({
+    page,
+  }) => {
+    const { intrus, civils } = await jusquAuxIndices(page);
+
+    for (let tour = 1; tour <= 3; tour++) {
+      await expect(
+        page.getByRole('heading', { name: `Les indices du tour ${tour}` }),
+      ).toBeVisible();
+      await toucher(page, 'Passer au vote');
+      await expect(page.getByTestId('choix-vote')).toHaveCount(6 - tour);
+      await eliminer(page, civils[tour - 1]);
+      await expect(
+        page.getByRole('heading', { name: `${civils[tour - 1]} avait le mot des civils` }),
+      ).toBeVisible();
+      await toucher(page, tour < 3 ? 'Commencer le tour suivant' : 'Voir les résultats');
+    }
+
+    // Règle affichée : « Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils. »
+    await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
+    const ligneIntrus = page.getByTestId('resultat-joueur').filter({ hasText: intrus });
+    await expect(ligneIntrus).toContainText('Intrus');
+    await expect(ligneIntrus).toContainText('+6 points');
+    for (const civil of civils) {
+      await expect(page.getByTestId('resultat-joueur').filter({ hasText: civil })).toContainText(
+        '0 point',
+      );
+    }
+    const classement = page.getByTestId('ligne-classement');
+    await expect(classement.first()).toContainText(intrus);
+    await expect(classement.first()).toContainText('6 points');
+    // Les quatre civils, ex æquo à 0, partagent la deuxième place.
+    for (const civil of civils) {
+      await expect(classement.filter({ hasText: civil })).toContainText(/^\s*2\D/);
+    }
+  });
+
+  test('la devinette juste renverse la partie, sans seconde chance ni points doublés au rechargement', async ({
+    page,
+  }) => {
+    const { mots, intrus, civils } = await jusquAuxIndices(page);
+    const motCivil = mots.get(civils[0]) ?? '';
+
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, intrus);
+    await toucher(page, 'Passer à la devinette');
+    await page.getByTestId('saisie-devinette').fill(`  ${motCivil.toUpperCase()} `);
+    await toucher(page, 'Valider ma réponse');
+    const verdict = page.getByTestId('verdict-devinette');
+    await expect(verdict).toContainText(`C’est le bon mot\u00a0! ${intrus} a renversé la partie.`);
+
+    // Recharger sur le verdict ne rouvre pas la saisie.
+    await page.reload();
+    await expect(verdict).toContainText('C’est le bon mot');
+    await expect(page.getByTestId('saisie-devinette')).toHaveCount(0);
+    await toucher(page, 'Voir les résultats');
+
+    await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
+    const avant = await pointsAuClassement(page);
+    expect(avant.get(intrus)).toBe('6');
+    for (const civil of civils) {
+      expect(avant.get(civil)).toBe('0');
+    }
+
+    await page.reload();
+    await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
+    expect(await pointsAuClassement(page)).toEqual(avant);
+
+    // Retour arrière puis avant depuis l'écran de fin : rien n'est recompté.
+    await page.goBack();
+    await expect(page).toHaveTitle('L’intrus – Papillotes');
+    await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
+    await page.goForward();
+    await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
+    expect(await pointsAuClassement(page)).toEqual(avant);
+  });
+
+  test('abandonner en pleine partie ne compte aucun point, et « Continuer la partie » ne change rien', async ({
+    page,
+  }) => {
+    const { civils } = await jusquAuxIndices(page);
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, civils[0]);
+    await toucher(page, 'Commencer le tour suivant');
+    await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+    const dialogue = page.getByRole('dialog');
+    await expect(dialogue).toContainText('personne ne marque de points');
+    await dialogue.getByRole('button', { name: 'Continuer la partie' }).click();
+    await expect(dialogue).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+    await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
+
+    await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+    await dialogue.getByRole('button', { name: 'Abandonner la partie' }).click();
+    await expect(page).toHaveTitle('Papillotes');
+    await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
+    await expect(page.getByText('Le classement de la soirée')).toHaveCount(0);
+
+    // La partie abandonnée ne se rouvre pas par son adresse.
+    await page.goto('./#/intrus/partie');
+    await expect(page).toHaveTitle('L’intrus – Papillotes');
+    await expect(page.getByText('Une partie est déjà en cours.')).toHaveCount(0);
+  });
+
+  test('le retour arrière du navigateur en plein vote laisse reprendre la partie au même point', async ({
+    page,
+  }) => {
+    const { civils } = await jusquAuxIndices(page);
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, civils[0]);
+    await toucher(page, 'Commencer le tour suivant');
+    await toucher(page, 'Passer au vote');
+    await expect(page.getByTestId('choix-vote')).toHaveCount(4);
+
+    await page.goBack();
+    await expect(page).toHaveTitle('L’intrus – Papillotes');
+    await expect(page.getByText('Une partie est déjà en cours.')).toBeVisible();
+    await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+
+    await expect(page.getByTestId('choix-vote')).toHaveCount(4);
+    await expect(page.getByTestId('choix-vote').filter({ hasText: civils[0] })).toHaveCount(0);
+  });
+
+  test('la revanche tire une nouvelle paire et cumule les points au classement', async ({
+    page,
+  }) => {
+    const premiere = await jusquAuxIndices(page);
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, premiere.intrus);
+    await raterLaDevinette(page, premiere.intrus);
+    await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+
+    await toucher(page, 'Rejouer');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Passe le téléphone à /);
+    const mots = await distribuerLesMots(page);
+    const seconde = trouverLIntrus(mots);
+    expect(mots.get(seconde.civils[0])).not.toBe(premiere.mots.get(premiere.civils[0]));
+
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, seconde.intrus);
+    await raterLaDevinette(page, seconde.intrus);
+    await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+
+    const points = await pointsAuClassement(page);
+    for (const prenom of PRENOMS) {
+      const attendu =
+        (premiere.civils.includes(prenom) ? 2 : 0) + (seconde.civils.includes(prenom) ? 2 : 0);
+      expect(points.get(prenom), prenom).toBe(String(attendu));
+    }
+  });
+
+  test('le joueur sans mot éliminé gagne seul en devinant le mot des civils', async ({ page }) => {
+    await inscrireLesJoueurs(page);
+    await ouvrirLIntrus(page);
+    await ouvrirVolet(page, 'Les rôles');
+    await page.getByLabel('Ajouter un joueur sans mot').check();
+    await page.getByRole('button', { name: 'Lancer la partie' }).click();
+    await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+    const mots = await distribuerLesMots(page);
+    const sansMot = [...mots].find(([, mot]) => mot.startsWith('Tu n’as pas de mot'))?.[0];
+    expect(sansMot).toBeDefined();
+    const autres = new Map([...mots].filter(([prenom]) => prenom !== sansMot));
+    const { intrus, civils } = trouverLIntrus(autres);
+    const motCivil = mots.get(civils[0]) ?? '';
+
+    await expect(page.getByTestId('rappel-regles')).toContainText(
+      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
+    );
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, sansMot ?? '');
+    await expect(page.getByTestId('role-revele')).toHaveText('Sans mot');
+    await toucher(page, 'Passer à la devinette');
+    await expect(page.getByTestId('enjeu-devinette')).toHaveText(
+      `Si c’est le bon mot, ${sansMot} gagne la partie.`,
+    );
+    await page.getByTestId('saisie-devinette').fill(motCivil);
+    await toucher(page, 'Valider ma réponse');
+    await toucher(page, 'Voir les résultats');
+
+    await expect(page.getByTestId('titre-fin')).toHaveText(`${sansMot} gagne la partie`);
+    await expect(page.getByTestId('annonce-sans-mot')).toHaveText(
+      `Le joueur sans mot était ${sansMot}, qui a deviné le mot des civils`,
+    );
+    const points = await pointsAuClassement(page);
+    expect(points.get(sansMot ?? '')).toBe('8');
+    for (const prenom of [intrus, ...civils]) {
+      expect(points.get(prenom), prenom).toBe('0');
+    }
+  });
+
+  test('le dindon compte parmi les civils restants : la partie continue tant qu’il reste avec un civil', async ({
+    page,
+  }) => {
+    await inscrireLesJoueurs(page);
+    await ouvrirLIntrus(page);
+    await ouvrirVolet(page, 'Les rôles');
+    await page.getByLabel('Ajouter un dindon').check();
+    await page.getByRole('button', { name: 'Lancer la partie' }).click();
+
+    const papiers = await distribuerLesPapiers(page);
+    const dindon = [...papiers].find(([, papier]) => papier.dindon)?.[0] ?? '';
+    const { intrus, civils } = trouverLIntrus(
+      new Map([...papiers].map(([prenom, papier]) => [prenom, papier.mot])),
+    );
+    const vraisCivils = civils.filter((prenom) => prenom !== dindon);
+
+    for (const [rang, civil] of vraisCivils.slice(0, 2).entries()) {
+      await toucher(page, 'Passer au vote');
+      await eliminer(page, civil);
+      await expect(page.getByTestId('role-revele')).toHaveText('Civil');
+      await toucher(page, 'Commencer le tour suivant');
+      await expect(
+        page.getByRole('heading', { name: `Les indices du tour ${rang + 2}` }),
+      ).toBeVisible();
+    }
+
+    // Restent l’intrus, le dindon et un civil : deux joueurs ont encore le mot des civils.
+    await expect(page.getByTestId('ordre-joueur')).toHaveCount(3);
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, dindon);
+    await expect(page.getByRole('heading', { name: `${dindon} était le dindon` })).toBeVisible();
+    await toucher(page, 'Voir les résultats');
+
+    await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
+    const points = await pointsAuClassement(page);
+    expect(points.get(intrus)).toBe('6');
+    expect(points.get(dindon)).toBe('6');
+    for (const civil of vraisCivils) {
+      expect(points.get(civil), civil).toBe('0');
+    }
+  });
+});
