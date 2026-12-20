@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { revenirEnHautAChaqueEcran } from './haut-de-page';
@@ -44,5 +44,59 @@ describe('revenirEnHautAChaqueEcran', () => {
     ecran.set(null);
     TestBed.tick();
     expect(defiler).not.toHaveBeenCalled();
+  });
+});
+
+describe('revenirEnHautAChaqueEcran, focus', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  function afficher(html: string): void {
+    document.body.innerHTML = html;
+  }
+
+  function suivre(depart: string | null): WritableSignal<string | null> {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const ecran = signal<string | null>(depart);
+    TestBed.runInInjectionContext(() => revenirEnHautAChaqueEcran(ecran));
+    TestBed.tick();
+    return ecran;
+  }
+
+  async function changer(ecran: WritableSignal<string | null>, cle: string) {
+    ecran.set(cle);
+    TestBed.tick();
+    await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  it('met le focus perdu sur le titre du nouvel écran, focalisable par programme', async () => {
+    afficher('<button>C’est moi</button>');
+    const bouton = document.querySelector('button')!;
+    bouton.focus();
+    const ecran = suivre('passage:0');
+    afficher('<h1>Allume la mèche</h1><button>Allumer</button>');
+    await changer(ecran, 'meche:0');
+    const titre = document.querySelector('h1')!;
+    expect(document.activeElement).toBe(titre);
+    expect(titre.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('ne déplace pas le focus déjà posé sur un élément de la page', async () => {
+    const ecran = suivre('question:0');
+    afficher('<h1>La question</h1><p tabindex="-1">Qui a…</p>');
+    const question = document.querySelector('p')!;
+    question.focus();
+    await changer(ecran, 'question:1');
+    expect(document.activeElement).toBe(question);
+  });
+
+  it('ne déplace pas le focus au premier affichage', async () => {
+    afficher('<h1>Passe le téléphone</h1>');
+    suivre('passage:0');
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(document.activeElement).toBe(document.body);
+    expect(document.querySelector('h1')!.hasAttribute('tabindex')).toBe(false);
   });
 });
