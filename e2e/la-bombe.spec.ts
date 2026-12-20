@@ -911,6 +911,7 @@ test('abandon en pleine partie : « Continuer la partie » ne change rien, aband
   const dialogue = page.getByRole('dialog');
   await expect(dialogue).toContainText('personne ne marque de points');
   await dialogue.getByRole('button', { name: 'Continuer la partie' }).click();
+  await expect(dialogue).toBeHidden();
   await expect(page.getByTestId('theme')).toHaveText(theme);
   await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 3');
 
