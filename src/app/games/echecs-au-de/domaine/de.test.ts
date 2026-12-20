@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { toujours } from './aides-test';
-import { estPiece, PIECES, tirerPiece } from './de';
+import { estPiece, PIECES, tirerPiece, tirerUneAutrePiece } from './de';
 
 describe('le dé des pièces', () => {
   it('a six faces : pion, cavalier, fou, tour, dame et roi', () => {
@@ -23,6 +23,20 @@ describe('le dé des pièces', () => {
     }
     for (let i = 0; i < 200; i += 1) {
       assert.ok(PIECES.includes(tirerPiece(Math.random)));
+    }
+  });
+
+  it('relancé, tire une autre pièce que celle qui ne pouvait pas bouger, une chance sur cinq chacune', () => {
+    assert.equal(tirerUneAutrePiece(toujours(0), 'pion'), 'cavalier');
+    assert.equal(tirerUneAutrePiece(toujours(0), 'tour'), 'pion');
+    assert.equal(tirerUneAutrePiece(toujours(0.5), 'tour'), 'fou');
+    assert.equal(tirerUneAutrePiece(toujours(0.999_999), 'roi'), 'dame');
+    for (const exclue of PIECES) {
+      for (const valeur of [-0.5, 0, 0.2, 0.4, 0.6, 0.8, 0.999_999, 1, Number.NaN]) {
+        const piece = tirerUneAutrePiece(toujours(valeur), exclue);
+        assert.ok(PIECES.includes(piece), `${exclue} ${valeur}`);
+        assert.notEqual(piece, exclue, `${exclue} ${valeur}`);
+      }
     }
   });
 

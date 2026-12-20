@@ -8,7 +8,8 @@ export type Issue =
 export type Etape =
   /**
    * `joueur` a le trait. Avant « Lancer le dé », `piece` et `lanceA` valent `null` ; après, la
-   * pièce tirée et l'heure du lancer, en millisecondes, gardées jusqu'à la fin du tour.
+   * pièce tirée et l'heure du lancer, en millisecondes, gardées jusqu'à la fin du tour. « Relancer »
+   * les remplace par la pièce relancée et l'heure de la relance.
    */
   | {
       readonly phase: 'tour';
@@ -25,7 +26,11 @@ export const VERSION_SESSION = 1;
 export interface SessionEchecsAuDe {
   readonly version: typeof VERSION_SESSION;
   readonly configuration: Configuration;
-  /** Les tours finis, « Coup joué » ou « Je ne peux pas la jouer », des deux joueurs. */
+  /**
+   * Les tours finis par « Coup joué », des deux joueurs. « Relancer » n'en compte pas. Les parties
+   * enregistrées avant « Relancer » comptaient aussi les tours passés : elles se relisent telles
+   * quelles.
+   */
   readonly tours: number;
   readonly etape: Etape;
 }

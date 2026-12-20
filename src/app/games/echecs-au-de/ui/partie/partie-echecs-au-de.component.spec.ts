@@ -95,16 +95,12 @@ async function toucher(montage: Montage, libelle: string): Promise<void> {
   await montage.fixture.whenStable();
 }
 
-/** Le joueur au trait lance le dé (`valeur` du hasard), puis finit son tour une seconde après. */
-async function jouerUnTour(
-  montage: Montage,
-  valeur: number,
-  fin: 'Coup joué' | 'Je ne peux pas la jouer' = 'Coup joué',
-): Promise<void> {
+/** Le joueur au trait lance le dé (`valeur` du hasard), puis joue la pièce une seconde après. */
+async function jouerUnTour(montage: Montage, valeur: number): Promise<void> {
   montage.tirer(valeur);
   await toucher(montage, 'Lancer le dé');
   montage.avancer(1_000);
-  await toucher(montage, fin);
+  await toucher(montage, 'Coup joué');
 }
 
 function sessionEnregistree(stockage: Stockage): SessionEchecsAuDe | null {
@@ -128,7 +124,7 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(racine, 'camp-au-trait')).toBe('Blancs');
       expect(bouton(racine, 'Lancer le dé')).toBeDefined();
       expect(bouton(racine, 'Coup joué')).toBeUndefined();
-      expect(bouton(racine, 'Je ne peux pas la jouer')).toBeUndefined();
+      expect(bouton(racine, 'Relancer')).toBeUndefined();
       expect(bouton(racine, 'Fin de partie')).toBeDefined();
       expect(absent(racine, 'piece-tiree')).toBe(true);
     });
@@ -145,7 +141,8 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(propre(annonce.textContent)).toBe('Léa doit jouer un cavalier.');
       expect(bouton(montage.racine, 'Lancer le dé')).toBeUndefined();
       expect(bouton(montage.racine, 'Coup joué')).toBeDefined();
-      expect(bouton(montage.racine, 'Je ne peux pas la jouer')).toBeDefined();
+      expect(bouton(montage.racine, 'Relancer')).toBeDefined();
+      expect(bouton(montage.racine, 'Je ne peux pas la jouer')).toBeUndefined();
       expect(bouton(montage.racine, 'Fin de partie')).toBeDefined();
     });
 
@@ -162,11 +159,44 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'symbole-piece')).toBe('♛\uFE0E');
     });
 
-    it('« Je ne peux pas la jouer » passe aussi le trait', async () => {
+    it('« Relancer » tire une autre pièce : Léa garde le trait, aucun tour n’est compté', async () => {
       const montage = await monter();
-      await jouerUnTour(montage, HASARD.tour, 'Je ne peux pas la jouer');
+      montage.tirer(HASARD.tour);
+      await toucher(montage, 'Lancer le dé');
+      montage.avancer(1_000);
+      montage.tirer(HASARD.roi);
+      await toucher(montage, 'Relancer');
 
+      expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
+      expect(texte(montage.racine, 'symbole-piece')).toBe('♔\uFE0E');
+      expect(texte(montage.racine, 'annonce-piece')).toBe('Léa doit jouer son roi.');
+      expect(texte(montage.racine, 'tours-joues')).toBe('0 tour joué');
+      expect(sessionEnregistree(montage.stockage)?.etape).toEqual({
+        phase: 'tour',
+        joueur: 0,
+        piece: 'roi',
+        lanceA: MURALE + 1_000,
+      });
+
+      montage.avancer(1_000);
+      await toucher(montage, 'Coup joué');
       expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(montage.racine, 'tours-joues')).toBe('1 tour joué');
+    });
+
+    it('un double toucher sur « Relancer » ne relance pas deux fois', async () => {
+      const montage = await monter();
+      montage.tirer(HASARD.tour);
+      await toucher(montage, 'Lancer le dé');
+      montage.avancer(1_000);
+      montage.tirer(HASARD.roi);
+      await toucher(montage, 'Relancer');
+      montage.avancer(200);
+      montage.tirer(HASARD.pion);
+      await toucher(montage, 'Relancer');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
     });
 
     it('un double toucher ne fait pas sauter le tour', async () => {

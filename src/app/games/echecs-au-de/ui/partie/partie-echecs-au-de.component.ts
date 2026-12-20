@@ -24,7 +24,8 @@ import { vueDeLaPartie } from '../vue-partie';
 
 /**
  * L'écran de la partie, à l'endroit : le téléphone est posé à côté de l'échiquier. Il montre qui a
- * le trait, tire la pièce à jouer, puis attend « Coup joué » ou « Je ne peux pas la jouer ».
+ * le trait, tire la pièce à jouer, puis attend « Coup joué », ou « Relancer » si elle ne peut pas
+ * bouger.
  */
 @Component({
   selector: 'app-partie-echecs-au-de',
@@ -87,16 +88,12 @@ import { vueDeLaPartie } from '../vue-partie';
               #coupJoue
               type="button"
               class="bouton bouton--principal"
-              (click)="finirLeTour('joue')"
+              (click)="jouerLeCoup()"
             >
               Coup joué
             </button>
-            <button
-              type="button"
-              class="bouton bouton--secondaire"
-              (click)="finirLeTour('impossible')"
-            >
-              Je ne peux pas la jouer
+            <button type="button" class="bouton bouton--secondaire" (click)="relancer()">
+              Relancer
             </button>
           }
           <button
@@ -218,11 +215,15 @@ export class PartieEchecsAuDeComponent {
   }
 
   /** Le trait passe : le focus revient sur « Lancer le dé », pour l'adversaire. */
-  protected finirLeTour(comment: 'joue' | 'impossible'): void {
-    const passe = comment === 'joue' ? this.store.coupJoue() : this.store.pasJouable();
-    if (passe) {
+  protected jouerLeCoup(): void {
+    if (this.store.coupJoue()) {
       this.placerLeFocus(() => this.boutonLancer());
     }
+  }
+
+  /** Une autre pièce est tirée ; « Relancer » garde le focus, si elle non plus ne bouge pas. */
+  protected relancer(): void {
+    this.store.relancer();
   }
 
   /** Retour au dé : le focus revient sur « Fin de partie », qui avait ouvert l'écran. */

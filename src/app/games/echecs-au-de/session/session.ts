@@ -1,5 +1,5 @@
 import { inverserLesCouleurs, validerConfiguration } from '../domaine/configuration';
-import { tirerPiece } from '../domaine/de';
+import { tirerPiece, tirerUneAutrePiece } from '../domaine/de';
 import { toucherTropRapproche } from '../domaine/toucher';
 import type { Configuration, Joueur } from '../domaine/types';
 import { ErreurSession } from './erreurs';
@@ -38,28 +38,30 @@ export function lancerLeDe(
   return { ...session, etape: { ...etape, piece: tirerPiece(alea), lanceA: maintenant } };
 }
 
+/**
+ * « Relancer » : aucune pièce du type tiré ne peut bouger (le téléphone ne voit pas l'échiquier,
+ * le joueur le lui dit). Le dé est relancé et tire une autre pièce ; le même joueur garde le trait
+ * et aucun tour n'est compté. Ignoré comme « Coup joué » (voir `toucherAccepte`).
+ */
+export function relancer(
+  session: SessionEchecsAuDe,
+  alea: () => number,
+  maintenant: number,
+): SessionEchecsAuDe {
+  const { etape } = session;
+  if (etape.phase !== 'tour' || etape.piece === null || !toucherAccepte(session, maintenant)) {
+    return session;
+  }
+  return {
+    ...session,
+    etape: { ...etape, piece: tirerUneAutrePiece(alea, etape.piece), lanceA: maintenant },
+  };
+}
+
 /** « Coup joué » : le joueur a joué la pièce tirée, le trait passe à l'adversaire. */
 export function coupJoue(session: SessionEchecsAuDe, maintenant: number): SessionEchecsAuDe {
-  return finirLeTour(session, maintenant);
-}
-
-/** « Je ne peux pas la jouer » : aucune pièce de ce type ne peut bouger, le tour passe. */
-export function pasJouable(session: SessionEchecsAuDe, maintenant: number): SessionEchecsAuDe {
-  return finirLeTour(session, maintenant);
-}
-
-/**
- * Le tour s'achève et le trait passe à l'adversaire. Ignoré sans pièce tirée, et moins d'une
- * demi-seconde après le lancer : un double toucher ne fait pas sauter un tour.
- */
-function finirLeTour(session: SessionEchecsAuDe, maintenant: number): SessionEchecsAuDe {
   const { etape } = session;
-  if (
-    etape.phase !== 'tour' ||
-    etape.piece === null ||
-    etape.lanceA === null ||
-    toucherTropRapproche(etape.lanceA, maintenant)
-  ) {
+  if (etape.phase !== 'tour' || !toucherAccepte(session, maintenant)) {
     return session;
   }
   return {
@@ -67,6 +69,20 @@ function finirLeTour(session: SessionEchecsAuDe, maintenant: number): SessionEch
     tours: session.tours + 1,
     etape: { phase: 'tour', joueur: adversaire(etape.joueur), piece: null, lanceA: null },
   };
+}
+
+/**
+ * Faux sans pièce tirée, et moins d'une demi-seconde après le dernier lancer ou la dernière
+ * relance : un double toucher ne fait ni sauter un tour, ni relancer deux fois.
+ */
+function toucherAccepte(session: SessionEchecsAuDe, maintenant: number): boolean {
+  const { etape } = session;
+  return (
+    etape.phase === 'tour' &&
+    etape.piece !== null &&
+    etape.lanceA !== null &&
+    !toucherTropRapproche(etape.lanceA, maintenant)
+  );
 }
 
 /** « Fin de partie » : roi pris, abandon ou nulle, vus sur l'échiquier. */
