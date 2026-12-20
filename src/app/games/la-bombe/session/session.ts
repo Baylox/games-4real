@@ -1,13 +1,14 @@
 import { demiTourDe, mecheDe, validerConfiguration } from '../domaine/configuration';
 import { aExplose, heureDExplosion } from '../domaine/meche';
 import {
-  joueurSuivant,
+  joueurSuivantParmi,
   SENS_PAR_DEFAUT,
   sensApresPassage,
   toucherTropRapproche,
 } from '../domaine/passage';
 import { tirerTheme } from '../domaine/themes';
 import type { Alea, Configuration, Horloge } from '../domaine/types';
+import { enTeteDeLaPartie, joueursEnLice } from './lecture';
 import { exigerPhase } from './phase';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
@@ -84,7 +85,12 @@ export function passerLeTelephone(
   const nouveauSens = sensApresPassage(sens, demiTourDe(session.configuration), alea);
   return {
     ...session,
-    joueur: joueurSuivant(session.joueur, session.configuration.prenoms.length, sens),
+    joueur: joueurSuivantParmi(
+      session.joueur,
+      session.configuration.prenoms.length,
+      sens,
+      joueursEnLice(session),
+    ),
     sens: nouveauSens,
     demiTour: nouveauSens !== sens,
     dernierGeste: horloge(),
@@ -138,7 +144,11 @@ export function reprendreLaMeche(session: SessionBombe, horloge: Horloge): Sessi
   };
 }
 
-/** Après la dernière manche, l'écran de fin ; sinon le perdant commence la manche suivante. */
+/**
+ * Le perdant commence la manche suivante. Après la dernière manche prévue, s'il y a plusieurs ex
+ * æquo en tête, une manche de départage se joue entre eux seuls, et ainsi de suite tant qu'il en
+ * reste plus d'un ; sinon, l'écran de fin.
+ */
 export function mancheSuivante(
   session: SessionBombe,
   themes: readonly string[],
@@ -149,13 +159,60 @@ export function mancheSuivante(
   if (toucherTropRapproche(session.dernierGeste, horloge)) {
     return session;
   }
-  if (session.manche >= session.configuration.manches) {
+  if (session.departage !== undefined) {
+    return apresUnDepartage(session, themes, alea, horloge);
+  }
+  if (session.manche < session.configuration.manches) {
+    return nouvelleManche(
+      { ...session, manche: session.manche + 1 },
+      session.joueur,
+      themes,
+      alea,
+      horloge,
+    );
+  }
+  if (enTeteDeLaPartie(session).length >= 2) {
+    return nouvelleManche({ ...session, departage: [] }, session.joueur, themes, alea, horloge);
+  }
+  return { ...session, dernierGeste: horloge(), etape: { phase: 'fin' } };
+}
+
+/** Celui qui vient d'exploser sort du départage ; le dernier en lice gagne la partie. */
+function apresUnDepartage(
+  session: SessionBombe,
+  themes: readonly string[],
+  alea: Alea,
+  horloge: Horloge,
+): SessionBombe {
+  if (joueursEnLice(session).length <= 1) {
     return { ...session, dernierGeste: horloge(), etape: { phase: 'fin' } };
   }
+  return nouvelleManche(session, session.joueur, themes, alea, horloge);
+}
+
+/**
+ * Nouveau thème, sens de la tablée. Commence le dernier perdant s'il est en lice, sinon le
+ * premier joueur en lice qui le suit à la table.
+ */
+function nouvelleManche(
+  session: SessionBombe,
+  dernierPerdant: number,
+  themes: readonly string[],
+  alea: Alea,
+  horloge: Horloge,
+): SessionBombe {
+  const enLice = joueursEnLice(session);
   const tirage = tirerTheme(themes, session.themesJoues, alea);
   return {
     ...session,
-    manche: session.manche + 1,
+    joueur: enLice.includes(dernierPerdant)
+      ? dernierPerdant
+      : joueurSuivantParmi(
+          dernierPerdant,
+          session.configuration.prenoms.length,
+          SENS_PAR_DEFAUT,
+          enLice,
+        ),
     theme: tirage.theme,
     themesJoues: tirage.themesJoues,
     sens: SENS_PAR_DEFAUT,
@@ -178,7 +235,17 @@ export function rejouer(
   return demarrerSession(session.configuration, themes, session.themesJoues, alea, horloge);
 }
 
+/** Pendant un départage, l'explosion sort le joueur du départage au lieu de compter une manche. */
 function exploser(session: SessionBombe, horloge: Horloge): SessionBombe {
+  const { departage } = session;
+  if (departage !== undefined) {
+    return {
+      ...session,
+      departage: [...departage, session.joueur],
+      dernierGeste: horloge(),
+      etape: { phase: 'explosion' },
+    };
+  }
   return {
     ...session,
     explosions: [...session.explosions, session.joueur],

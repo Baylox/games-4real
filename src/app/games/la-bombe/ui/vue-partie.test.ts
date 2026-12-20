@@ -142,27 +142,82 @@ describe('vueDeLaPartie', () => {
   });
 
   it('signale la dernière manche à l’explosion', () => {
+    // Alice, puis Bruno, puis Chloé : David finit seul en tête.
     let session = demarrer({ manches: 3 });
     session = suivante(exploser(allumer(session)));
-    session = suivante(exploser(allumer(session)));
-    const vue = vueDeLaPartie(exploser(allumer(session)));
+    session = suivante(exploser(passer(allumer(session))));
+    const vue = vueDeLaPartie(exploser(passer(allumer(session))));
 
     assert.equal(vue.phase === 'explosion' && vue.derniere, true);
   });
 
   it('à la fin, classe les joueurs par points, puis dans l’ordre de la tablée', () => {
-    // Alice garde la bombe à chaque manche : Bruno et Chloé gagnent ensemble.
+    // Alice garde la bombe à chaque manche, puis Bruno au départage : Chloé gagne.
     const vue = vueDeLaPartie(jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 })));
 
     assert.deepEqual(vue, {
       phase: 'fin',
       manches: 3,
+      departages: 1,
       joueurs: [
-        { id: 1, prenom: 'Bruno', teinte: 'griotte', explosions: 0, points: 3, gagnant: true },
+        { id: 1, prenom: 'Bruno', teinte: 'griotte', explosions: 0, points: 3, gagnant: false },
         { id: 2, prenom: 'Chloé', teinte: 'sapin', explosions: 0, points: 3, gagnant: true },
         { id: 0, prenom: 'Alice', teinte: 'or', explosions: 3, points: 0, gagnant: false },
       ],
-      gagnants: ['Bruno', 'Chloé'],
+      gagnants: ['Chloé'],
+    });
+  });
+
+  describe('départage', () => {
+    /** Alice garde la bombe aux trois manches : Bruno, Chloé et David finissent ex æquo. */
+    function derniereManche(): SessionBombe {
+      let session = demarrer({ prenoms: prenoms(4), manches: 3 });
+      for (let manche = 1; manche < 3; manche++) {
+        session = suivante(exploser(allumer(session)));
+      }
+      return exploser(allumer(session));
+    }
+
+    it('annonce les ex æquo à l’explosion de la dernière manche', () => {
+      const vue = vueDeLaPartie(derniereManche());
+
+      assert.equal(vue.phase, 'explosion');
+      assert.ok(vue.phase === 'explosion');
+      assert.deepEqual(vue.exAequo, ['Bruno', 'Chloé', 'David']);
+      assert.equal(vue.derniere, false);
+      assert.equal(vue.departage, undefined);
+    });
+
+    it('nomme les joueurs du départage au passage et pendant la mèche', () => {
+      const passage = suivante(derniereManche());
+      const vuePassage = vueDeLaPartie(passage);
+      const vueMeche = vueDeLaPartie(passer(allumer(passage)));
+
+      assert.ok(vuePassage.phase === 'passage');
+      assert.deepEqual(vuePassage.departage, ['Bruno', 'Chloé', 'David']);
+      assert.equal(vuePassage.joueur.prenom, 'Bruno');
+      assert.ok(vueMeche.phase === 'meche');
+      assert.deepEqual(vueMeche.departage, ['Bruno', 'Chloé', 'David']);
+      assert.equal(vueMeche.joueur.prenom, 'Chloé');
+      assert.equal(vueMeche.suivant.prenom, 'David');
+    });
+
+    it('à l’explosion du départage, dit qui reste en lice, sans points', () => {
+      const vue = vueDeLaPartie(exploser(passer(allumer(suivante(derniereManche())))));
+
+      assert.ok(vue.phase === 'explosion');
+      assert.equal(vue.perdant.prenom, 'Chloé');
+      assert.deepEqual(vue.departage, ['Bruno', 'David']);
+      assert.equal(vue.points, 0);
+      assert.equal(vue.derniere, false);
+      assert.equal(vue.exAequo, undefined);
+    });
+
+    it('n’ajoute rien aux écrans d’une partie sans départage', () => {
+      const vue = vueDeLaPartie(demarrer({ prenoms: prenoms(4), manches: 3 }));
+
+      assert.ok(vue.phase === 'passage');
+      assert.equal('departage' in vue, false);
     });
   });
 
@@ -170,7 +225,7 @@ describe('vueDeLaPartie', () => {
     const passages = (derniereMancheExplosive: boolean): boolean[] => {
       let session = demarrer({ manches: 3, derniereMancheExplosive });
       const annonces: boolean[] = [];
-      while (session.etape.phase !== 'fin') {
+      while (session.etape.phase !== 'fin' && session.departage === undefined) {
         const vue = vueDeLaPartie(session);
         annonces.push(vue.phase === 'passage' && vue.explosive);
         session = suivante(exploser(allumer(session)));

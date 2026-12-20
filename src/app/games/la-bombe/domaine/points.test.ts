@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  enTete,
   explosionsParJoueur,
   POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE,
   pointsDeLaManche,
@@ -79,5 +80,16 @@ describe('points de La bombe', () => {
       assert.deepEqual(pointsDeLaPartie(3, [1, 0, 2], { manches: 3 }), [2, 2, 2]);
       assert.deepEqual(pointsDeLaPartie(3, [1, 0, 2]), [2, 2, 2]);
     });
+  });
+});
+
+describe('joueurs en tête', () => {
+  it('désigne celui qui a le plus de points', () => {
+    assert.deepEqual(enTete([2, 3, 1]), [1]);
+  });
+
+  it('désigne tous les ex æquo en tête, dans l’ordre de la tablée', () => {
+    assert.deepEqual(enTete([3, 1, 3, 2, 3]), [0, 2, 4]);
+    assert.deepEqual(enTete([2, 2, 2]), [0, 1, 2]);
   });
 });

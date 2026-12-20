@@ -13,7 +13,9 @@ import {
   aideDerniereMancheExplosive,
   annonceDemiTour,
   aideManches,
+  annonceDepartage,
   annonceDerniereMancheExplosive,
+  annonceExAequo,
   annonceSuivant,
   bilanFin,
   consigneApresExplosion,
@@ -30,6 +32,8 @@ import {
   pointsDeLaManche,
   reglesDuJeu,
   resumeFamilles,
+  sortieDuDepartage,
+  suiteDuDepartage,
   texteExplosion,
   titreExplosion,
   titreFin,
@@ -55,6 +59,7 @@ describe('règles de La bombe', () => {
       'Avec l’option «\u00a0Demi-tour\u00a0», à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
       'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
+      'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point.',
     ]);
   });
 
@@ -138,6 +143,13 @@ describe('règles de La bombe', () => {
   it('dit que la mèche se met en pause quand l’écran est quitté, et reprend sans trahir le temps restant', () => {
     assert.ok(texte.includes('la mèche se met en pause'));
     assert.ok(texte.includes('elle repart avec le temps qui lui restait, toujours secret'));
+  });
+
+  it('dit comment se départagent les ex æquo, sans changer les points', () => {
+    assert.ok(texte.includes('une manche de départage se joue entre les ex æquo seuls'));
+    assert.ok(texte.includes('sort du départage'));
+    assert.ok(texte.includes('jusqu’à ce qu’il n’en reste qu’un'));
+    assert.ok(texte.includes('le départage ne rapporte aucun point'));
   });
 
   it('dit que les thèmes viennent des familles cochées, et parle de la famille pour les petits', () => {
@@ -264,6 +276,17 @@ describe('libellés de la manche', () => {
     assert.equal(libelleManche(10, 10), 'Manche 10 sur 10');
   });
 
+  it('nomme la manche de départage', () => {
+    assert.equal(libelleManche(3, 3, true), 'Manche de départage');
+  });
+
+  it('annonce le départage au passage du téléphone, et qui le joue', () => {
+    assert.equal(
+      annonceDepartage(['Bruno', 'Chloé']),
+      'Départage entre Bruno et Chloé\u00a0: le dernier qui reste gagne la partie.',
+    );
+  });
+
   it('dit à qui c’est le tour et à qui passer le téléphone', () => {
     assert.equal(tourDe('Marie-Christine'), 'À toi, Marie-Christine\u00a0!');
     assert.equal(annonceSuivant('Chloé'), 'Puis passe le téléphone à Chloé.');
@@ -299,6 +322,23 @@ describe('libellés de l’explosion', () => {
     assert.equal(consigneApresExplosion('Bruno', false), 'Bruno commence la manche suivante.');
     assert.equal(consigneApresExplosion('Bruno', true), 'C’était la dernière manche.');
   });
+
+  it('annonce le départage des ex æquo après la dernière manche', () => {
+    assert.equal(
+      annonceExAequo(['Bruno', 'Chloé', 'David']),
+      'Bruno, Chloé et David sont ex æquo en tête\u00a0: place au départage\u00a0!',
+    );
+  });
+
+  it('dit qui sort du départage, et qui reste ou gagne', () => {
+    assert.equal(sortieDuDepartage('Chloé'), 'Chloé sort du départage.');
+    assert.equal(sortieDuDepartage('Emma'), 'Emma sort du départage.');
+    assert.equal(
+      suiteDuDepartage(['Bruno', 'David']),
+      'Le départage continue entre Bruno et David.',
+    );
+    assert.equal(suiteDuDepartage(['Bruno']), 'Bruno gagne le départage.');
+  });
 });
 
 describe('libellés de la fin', () => {
@@ -314,6 +354,18 @@ describe('libellés de la fin', () => {
   it('rappelle le nombre de manches jouées', () => {
     assert.equal(bilanFin(3), '3 manches jouées, autant d’explosions.');
     assert.equal(bilanFin(10), '10 manches jouées, autant d’explosions.');
+  });
+
+  it('compte les manches de départage jouées', () => {
+    assert.equal(
+      bilanFin(3, 1),
+      '3 manches jouées, autant d’explosions, et 1 manche de départage.',
+    );
+    assert.equal(
+      bilanFin(5, 2),
+      '5 manches jouées, autant d’explosions, et 2 manches de départage.',
+    );
+    assert.equal(bilanFin(5, 0), '5 manches jouées, autant d’explosions.');
   });
 
   it('compte les explosions de chacun', () => {

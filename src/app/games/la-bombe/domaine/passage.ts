@@ -23,6 +23,23 @@ export function joueurSuivant(
 }
 
 /**
+ * Le voisin suivant parmi les seuls joueurs `enLice` (pendant un départage) : on saute les
+ * autres, dans le sens du passage. Sans personne en lice, le simple voisin.
+ */
+export function joueurSuivantParmi(
+  joueur: number,
+  nombreJoueurs: number,
+  sens: Sens,
+  enLice: readonly number[],
+): number {
+  let suivant = joueurSuivant(joueur, nombreJoueurs, sens);
+  for (let tour = 1; tour < nombreJoueurs && !enLice.includes(suivant); tour++) {
+    suivant = joueurSuivant(suivant, nombreJoueurs, sens);
+  }
+  return enLice.includes(suivant) ? suivant : joueurSuivant(joueur, nombreJoueurs, sens);
+}
+
+/**
  * Le sens après un « Passé ! ». Sans l'option, il ne change jamais et rien n'est tiré ; avec,
  * un tirage sous `CHANCE_DE_DEMI_TOUR` l'inverse.
  */

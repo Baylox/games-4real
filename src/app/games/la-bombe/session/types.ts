@@ -42,6 +42,12 @@ export interface SessionBombe {
    * Absent des sessions enregistrées avant « Demi-tour » : pas de demi-tour.
    */
   readonly demiTour?: boolean;
+  /**
+   * Présent quand la partie s'est finie sur plusieurs ex æquo en tête : les perdants des manches
+   * de départage, dans l'ordre. Les ex æquo encore en lice sont ceux qui n'y figurent pas.
+   * Absent hors départage, et des sessions enregistrées avant lui.
+   */
+  readonly departage?: readonly number[];
   /** Heure du dernier geste pris en compte, en millisecondes : sert à ignorer un double toucher. */
   readonly dernierGeste: number;
   readonly etape: Etape;

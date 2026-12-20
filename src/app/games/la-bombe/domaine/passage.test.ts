@@ -6,6 +6,7 @@ import {
   DELAI_ENTRE_DEUX_TOUCHERS,
   estSens,
   joueurSuivant,
+  joueurSuivantParmi,
   SENS_PAR_DEFAUT,
   sensApresPassage,
   toucherTropRapproche,
@@ -139,5 +140,27 @@ describe('anti double toucher', () => {
   it('ne bloque pas la partie si l’horloge de l’appareil a reculé', () => {
     assert.equal(toucherTropRapproche(GESTE, horlogeFigee(GESTE - 1)), false);
     assert.equal(toucherTropRapproche(GESTE, horlogeFigee(GESTE - 3_600_000)), false);
+  });
+});
+
+describe('passage du téléphone entre les seuls joueurs en lice', () => {
+  it('saute ceux qui ne sont pas en lice, dans l’ordre de la tablée', () => {
+    assert.equal(joueurSuivantParmi(1, 6, 'tablee', [1, 3, 4]), 3);
+    assert.equal(joueurSuivantParmi(3, 6, 'tablee', [1, 3, 4]), 4);
+    assert.equal(joueurSuivantParmi(4, 6, 'tablee', [1, 3, 4]), 1);
+  });
+
+  it('saute ceux qui ne sont pas en lice, à rebours après un demi-tour', () => {
+    assert.equal(joueurSuivantParmi(1, 6, 'inverse', [1, 3, 4]), 4);
+    assert.equal(joueurSuivantParmi(4, 6, 'inverse', [1, 3, 4]), 3);
+  });
+
+  it('trouve le prochain en lice même depuis un joueur qui ne l’est pas', () => {
+    assert.equal(joueurSuivantParmi(0, 6, 'tablee', [2, 5]), 2);
+    assert.equal(joueurSuivantParmi(5, 6, 'tablee', [0, 2]), 0);
+  });
+
+  it('revient au même joueur quand il est seul en lice', () => {
+    assert.equal(joueurSuivantParmi(2, 4, 'tablee', [2]), 2);
   });
 });

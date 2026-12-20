@@ -54,3 +54,9 @@ export function pointsDeLaPartie(
   });
   return totaux;
 }
+
+/** Les joueurs qui ont le plus de points, dans l'ordre de la tablée. */
+export function enTete(points: readonly number[]): number[] {
+  const meilleur = Math.max(...points);
+  return points.flatMap((total, joueur) => (total === meilleur ? [joueur] : []));
+}

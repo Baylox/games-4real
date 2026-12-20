@@ -1,6 +1,9 @@
 <header class="ecran__entete">
   <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
   <h1 data-testid="titre-passage">{{ titre() }}</h1>
+  @if (annonceDepartage(); as annonce) {
+    <p class="passage__annonce" data-testid="annonce-departage">{{ annonce }}</p>
+  }
   @if (explosive()) {
     <p class="passage__annonce" data-testid="annonce-explosive">{{ annonceExplosive }}</p>
   }

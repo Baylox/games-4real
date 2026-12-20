@@ -80,12 +80,20 @@ function apresExplosion(session: SessionBombe): SessionBombe {
   return mancheSuivante(session, THEMES_BOMBE, alea(3), a(session.dernierGeste + PLUS_TARD));
 }
 
-/** Dernière manche, bombe explosée : Alice a perdu les deux premières, Bruno la dernière. */
-function derniereExplosion(): SessionBombe {
-  let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage())));
-  session = apresExplosion(explosee(mecheAllumee(30_000, session)));
+/** Le perdant de la manche précédente allume la mèche et passe le téléphone à son voisin. */
+function passeAuVoisin(session: SessionBombe): SessionBombe {
   const meche = mecheAllumee(30_000, session);
-  return explosee(passerLeTelephone(meche, alea(5), a(meche.dernierGeste + PLUS_TARD)));
+  return passerLeTelephone(meche, alea(5), a(meche.dernierGeste + PLUS_TARD));
+}
+
+/**
+ * Dernière manche, bombe explosée : Alice, Bruno puis Chloé ont perdu une manche chacun, Emma
+ * finit seule en tête, sans départage.
+ */
+function derniereExplosion(configuration = CONFIGURATION): SessionBombe {
+  let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage(configuration))));
+  session = apresExplosion(explosee(passeAuVoisin(session)));
+  return explosee(passeAuVoisin(session));
 }
 
 interface Montage {
@@ -270,11 +278,10 @@ describe('PartieBombeComponent', () => {
   describe('dernière manche explosive', () => {
     const EXPLOSIVE: Configuration = { ...CONFIGURATION, derniereMancheExplosive: true };
 
-    /** Les deux premières manches jouées : Alice garde la bombe à chaque fois. */
+    /** Les deux premières manches jouées : Alice perd la première, Bruno la deuxième. */
     function avantLaDerniere(configuration: Configuration): SessionBombe {
-      let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage(configuration))));
-      session = apresExplosion(explosee(mecheAllumee(30_000, session)));
-      return session;
+      const session = apresExplosion(explosee(mecheAllumee(30_000, auPassage(configuration))));
+      return apresExplosion(explosee(passeAuVoisin(session)));
     }
 
     it('annonce au passage de la dernière manche qu’elle rapporte 2 points', async () => {
@@ -297,23 +304,24 @@ describe('PartieBombeComponent', () => {
     });
 
     it('donne 2 points à chaque épargné de la dernière manche, et 0 au perdant', async () => {
-      const explosion = explosee(mecheAllumee(30_000, avantLaDerniere(EXPLOSIVE)));
+      // Chloé perd la dernière manche : Emma finit seule en tête.
+      const explosion = explosee(passeAuVoisin(avantLaDerniere(EXPLOSIVE)));
       const montage = await monter(explosion, {
         horloge: a(explosion.dernierGeste + PLUS_TARD),
       });
 
-      expect(texte(montage.racine, 'points-manche')).toBe('2 points pour Bruno, Chloé et Emma.');
+      expect(texte(montage.racine, 'points-manche')).toBe('2 points pour Alice, Bruno et Emma.');
       await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
       expect(TestBed.inject(ScoresService).scores()).toEqual([
-        { prenom: 'Alice', points: 0 },
-        { prenom: 'Bruno', points: 4 },
-        { prenom: 'Chloé', points: 4 },
+        { prenom: 'Alice', points: 3 },
+        { prenom: 'Bruno', points: 3 },
+        { prenom: 'Chloé', points: 2 },
         { prenom: 'Emma', points: 4 },
       ]);
     });
 
     it('garde l’option pour « Rejouer »', async () => {
-      const explosion = explosee(mecheAllumee(30_000, avantLaDerniere(EXPLOSIVE)));
+      const explosion = explosee(passeAuVoisin(avantLaDerniere(EXPLOSIVE)));
       let maintenant = explosion.dernierGeste + PLUS_TARD;
       const montage = await monter(explosion, { horloge: () => maintenant });
       await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
@@ -456,9 +464,7 @@ describe('PartieBombeComponent', () => {
     });
 
     it('garde l’option pour « Rejouer »', async () => {
-      let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage(DEMI_TOUR))));
-      session = apresExplosion(explosee(mecheAllumee(30_000, session)));
-      const explosion = explosee(mecheAllumee(30_000, session));
+      const explosion = derniereExplosion(DEMI_TOUR);
       let maintenant = explosion.dernierGeste + PLUS_TARD;
       const montage = await monter(explosion, { horloge: () => maintenant });
       await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
@@ -894,6 +900,78 @@ describe('PartieBombeComponent', () => {
     });
   });
 
+  describe('départage des ex æquo', () => {
+    /** Alice perd les deux premières manches, Bruno la dernière : Chloé et Emma sont ex æquo. */
+    function exAequo(): SessionBombe {
+      let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage())));
+      session = apresExplosion(explosee(mecheAllumee(30_000, session)));
+      const meche = mecheAllumee(30_000, session);
+      return explosee(passerLeTelephone(meche, alea(5), a(meche.dernierGeste + PLUS_TARD)));
+    }
+
+    it('annonce le départage à l’explosion de la dernière manche, puis le joue entre les ex æquo', async () => {
+      const explosion = exAequo();
+      const montage = await monter(explosion, {
+        horloge: a(explosion.dernierGeste + PLUS_TARD),
+      });
+
+      expect(texte(montage.racine, 'suite-explosion')).toBe(
+        'Chloé et Emma sont ex æquo en tête\u00a0: place au départage\u00a0!',
+      );
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(texte(montage.racine, 'manche')).toBe('Manche de départage');
+      expect(texte(montage.racine, 'annonce-departage')).toBe(
+        'Départage entre Chloé et Emma\u00a0: le dernier qui reste gagne la partie.',
+      );
+      expect(texte(montage.racine, 'titre-passage')).toBe('Passe le téléphone à Chloé');
+      expect(TestBed.inject(ScoresService).scores()).toEqual([]);
+    });
+
+    it('ne passe le téléphone qu’entre les ex æquo pendant la mèche du départage', async () => {
+      const departage = apresExplosion(exAequo());
+      let maintenant = departage.dernierGeste + PLUS_TARD;
+      const montage = await monter(departage, { horloge: () => maintenant });
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+
+      expect(texte(montage.racine, 'manche')).toBe('Manche de départage');
+      expect(texte(montage.racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Emma.');
+      maintenant += PLUS_TARD;
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Emma\u00a0!');
+      expect(texte(montage.racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Chloé.');
+    });
+
+    it('sort du départage celui qui a la bombe, et donne la partie au dernier, sans changer les points', async () => {
+      const departage = apresExplosion(exAequo());
+      const explosion = explosee(mecheAllumee(30_000, departage));
+      let maintenant = explosion.dernierGeste + PLUS_TARD;
+      const montage = await monter(explosion, { horloge: () => maintenant });
+
+      expect(texte(montage.racine, 'texte-explosion')).toBe(
+        'La bombe a explosé dans les mains de Chloé.',
+      );
+      expect(texte(montage.racine, 'manche')).toBe('Manche de départage');
+      expect(texte(montage.racine, 'points-manche')).toBe('Chloé sort du départage.');
+      expect(texte(montage.racine, 'suite-explosion')).toBe('Emma gagne le départage.');
+
+      maintenant += PLUS_TARD;
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Emma gagne la partie');
+      expect(montage.racine.textContent).toContain(
+        '3 manches jouées, autant d’explosions, et 1 manche de départage.',
+      );
+      expect(TestBed.inject(ScoresService).scores()).toEqual([
+        { prenom: 'Alice', points: 1 },
+        { prenom: 'Bruno', points: 2 },
+        { prenom: 'Chloé', points: 3 },
+        { prenom: 'Emma', points: 3 },
+      ]);
+      expect(montage.vibrations).toEqual([]);
+    });
+  });
+
   describe('fin de partie', () => {
     async function jusquALaFin(stockage = creerStockageEnMemoire()): Promise<Montage> {
       const explosion = derniereExplosion();
@@ -918,12 +996,12 @@ describe('PartieBombeComponent', () => {
     it('annonce les gagnants, les explosions de chacun et les points gagnés', async () => {
       const { racine } = await jusquALaFin();
 
-      expect(texte(racine, 'titre-fin')).toBe('Chloé et Emma gagnent la partie');
+      expect(texte(racine, 'titre-fin')).toBe('Emma gagne la partie');
       expect(resultats(racine)).toEqual([
-        ['Chloé', 'aucune explosion', '+3 points'],
         ['Emma', 'aucune explosion', '+3 points'],
+        ['Alice', '1 explosion', '+2 points'],
         ['Bruno', '1 explosion', '+2 points'],
-        ['Alice', '2 explosions', '+1 point'],
+        ['Chloé', '1 explosion', '+2 points'],
       ]);
     });
 
@@ -931,16 +1009,16 @@ describe('PartieBombeComponent', () => {
       const { racine } = await jusquALaFin();
 
       expect(TestBed.inject(ScoresService).scores()).toEqual([
-        { prenom: 'Alice', points: 1 },
+        { prenom: 'Alice', points: 2 },
         { prenom: 'Bruno', points: 2 },
-        { prenom: 'Chloé', points: 3 },
+        { prenom: 'Chloé', points: 2 },
         { prenom: 'Emma', points: 3 },
       ]);
       // Rang, prénom et points de chaque ligne du classement, sans les espaces de mise en page.
       const lignes = Array.from(racine.querySelectorAll('[data-testid="ligne-classement"]')).map(
         (ligne) => ligne.textContent?.replace(/\s+/g, '') ?? '',
       );
-      expect(lignes).toEqual(['1Chloé3points', '1Emma3points', '3Bruno2points', '4Alice1point']);
+      expect(lignes).toEqual(['1Emma3points', '2Alice2points', '2Bruno2points', '2Chloé2points']);
     });
 
     it('ne compte les points qu’une fois, même après un rechargement sur l’écran de fin', async () => {
@@ -952,7 +1030,7 @@ describe('PartieBombeComponent', () => {
         TestBed.resetTestingModule();
         const { racine } = await monter(null, { horloge: a(DEBUT + 3_600_000), stockage });
 
-        expect(texte(racine, 'titre-fin')).toBe('Chloé et Emma gagnent la partie');
+        expect(texte(racine, 'titre-fin')).toBe('Emma gagne la partie');
         expect(TestBed.inject(ScoresService).scores()).toEqual(attendus);
       }
       const historique = stockage.lire(CLE_HISTORIQUE, [], estHistorique);
@@ -968,8 +1046,8 @@ describe('PartieBombeComponent', () => {
           vainqueur: 'gagnant',
           joueurs: [
             { prenom: 'Alice', role: 'joueur', tourElimination: 1 },
-            { prenom: 'Bruno', role: 'joueur', tourElimination: 3 },
-            { prenom: 'Chloé', role: 'gagnant', tourElimination: null },
+            { prenom: 'Bruno', role: 'joueur', tourElimination: 2 },
+            { prenom: 'Chloé', role: 'joueur', tourElimination: 3 },
             { prenom: 'Emma', role: 'gagnant', tourElimination: null },
           ],
         },
@@ -1018,7 +1096,7 @@ describe('PartieBombeComponent', () => {
       // Le second toucher d'un double toucher tombe sur le bouton du dessous, au même instant.
       await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Chloé et Emma gagnent la partie');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Emma gagne la partie');
       expect(naviguer).not.toHaveBeenCalled();
       expect(sessionEnregistree(montage.stockage).etape.phase).toBe('fin');
 
