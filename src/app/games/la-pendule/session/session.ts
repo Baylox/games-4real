@@ -1,4 +1,4 @@
-import { inverserLesCouleurs, validerConfiguration } from '../domaine/configuration';
+import { configurationDeRevanche, validerConfiguration } from '../domaine/configuration';
 import {
   adversaire,
   avecRestant,
@@ -140,10 +140,13 @@ export function declarerFin(
   };
 }
 
-/** « Revanche » : les mêmes joueurs, couleurs inversées, chacun avec son temps. */
+/**
+ * « Revanche » : les mêmes joueurs, couleurs inversées, chacun avec son temps ; avec Armageddon,
+ * les temps restent aux couleurs (`configurationDeRevanche`).
+ */
 export function revanche(session: SessionPendule): SessionPendule {
   exigerPhase(session, 'fin');
-  return demarrerSession(inverserLesCouleurs(session.configuration));
+  return demarrerSession(configurationDeRevanche(session.configuration));
 }
 
 function perduAuTemps(session: SessionPendule, joueur: Joueur): SessionPendule {

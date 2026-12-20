@@ -53,7 +53,7 @@ perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 
 après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
 partie » ; la victoire rapporte 3 points, une nulle rien. Avec l’option « Armageddon », décochée par
 défaut, il n’y a pas de nulle : une nulle fait gagner les noirs (3 points), et les règles conseillent
-de donner plus de temps aux blancs.
+de donner plus de temps aux blancs ; à la revanche, les temps restent aux couleurs.
 
 Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé
 à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
@@ -258,7 +258,8 @@ La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la 
 gardée dans la session, et le temps de chacun y est retenu en centièmes, arrondi au plus près : c'est
 lui qui est affiché et qui compte. Ces heures ne valent que dans la page qui les a lues : un essai
 trouvé en cours à la création du store (page rechargée, écran quitté puis repris) est annulé et
-recommence à « Partir », et l'écran le dit. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient
+recommence à « Partir », et l'écran le dit ; de même quand la page passe en arrière-plan pendant
+l'essai (`visibilitychange`, téléphone verrouillé, appel, autre appli). La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient
 aucun temps avant la révélation. Le chrono s'affiche pendant `DUREE_VISIBLE_EN_MS` après « Partir »,
 puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractère, sans animation.
 « Partir » est en haut de l'écran et « Stop » dans la zone du pouce, pour qu'un double toucher
