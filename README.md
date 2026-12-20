@@ -549,7 +549,9 @@ Après une première visite avec du réseau, le site se recharge et se joue enti
   (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, quelques
   secondes après l'affichage de l'application, il télécharge tout le site (page, scripts, styles,
   polices, icônes, manifeste, moins de 1 Mo) et le garde dans le cache du navigateur. Ensuite il
-  répond lui-même, avec ou sans réseau. Avant de partir sans réseau, laisser donc le site ouvert
+  répond lui-même, avec ou sans réseau. Les polices `.woff`, repli que `@fontsource` place
+  derrière le `.woff2`, restent dans le build mais ne sont pas mises en cache : un navigateur
+  qui fait tourner un service worker lit toujours le `.woff2` (`src/ngsw-config.test.ts`). Avant de partir sans réseau, laisser donc le site ouvert
   une dizaine de secondes.
 - **Où** : il est enregistré dans `src/app/app.config.ts` par un chemin relatif
   (`ngsw-worker.js`), résolu depuis `<base href>` : en ligne, sa portée est `/games-4real/`,

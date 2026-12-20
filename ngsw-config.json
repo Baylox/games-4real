@@ -14,7 +14,8 @@
           "/*.png",
           "/*.css",
           "/*.js",
-          "/media/**"
+          "/media/**",
+          "!/media/**/*.woff"
         ]
       }
     }
