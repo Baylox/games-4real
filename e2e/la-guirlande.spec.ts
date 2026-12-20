@@ -484,6 +484,8 @@ test('rechargements pendant l’accrochage, sur l’erreur et sur le bilan : rie
   await toucher(page, 'Manche suivante');
   await jouerUneMancheEclair(page, tableeDeLaManche(3));
   await page.reload();
+  // Attendre l'écran rechargé : un toucher trop tôt après son arrivée serait ignoré.
+  await expect(titre(page)).toHaveText('Chloé remporte la manche');
   await toucher(page, 'Voir les résultats');
 
   // Chloé 4 + 3, Bruno 3, Alice 0.
