@@ -140,6 +140,8 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   await expect(page.getByTestId('nom-piece')).toHaveText(piece ?? '');
   await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
   await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
+  // L'heure du lancer est gardée aussi : rechargée vite, la page ignore encore un double toucher.
+  await page.waitForTimeout(APRES_LE_LANCER);
   await toucher(page, 'Coup joué');
   await expect(trait).toHaveText('À Jean-Baptiste de jouer');
 
