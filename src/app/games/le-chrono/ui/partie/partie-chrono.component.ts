@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -75,7 +84,18 @@ export class PartieChronoComponent {
     revenirEnHautAChaqueEcran(this.ecran);
     const veille = inject(VeilleService);
     veille.activer();
+    // Téléphone verrouillé, appel reçu, autre appli ouverte : le joueur a pu voir une autre
+    // horloge et le temps de son absence compterait. L'essai en cours est annulé, comme un
+    // rechargement ; avant « Partir » ou après « Stop », rien ne change.
+    const document = inject(DOCUMENT);
+    const enArrierePlan = (): void => {
+      if (document.visibilityState === 'hidden') {
+        this.store.interrompreLEssai();
+      }
+    };
+    document.addEventListener('visibilitychange', enArrierePlan);
     inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', enArrierePlan);
       veille.desactiver();
       // Quitter l'écran pendant un essai l'annule, comme un rechargement : le store, lui, reste.
       this.store.interrompreLEssai();

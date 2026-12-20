@@ -58,7 +58,7 @@ describe('règles du Chrono à l’aveugle', () => {
       `Option «${NBSP}Sans dépasser${NBSP}»${NBSP}: qui touche «${NBSP}Stop${NBSP}» après la cible ne marque rien dans la manche et n’est pas classé${NBSP}; les points vont aux plus proches restés sous la cible. Un «${NBSP}pile${NBSP}» n’a pas dépassé.`,
       `Option «${NBSP}Sans repère${NBSP}»${NBSP}: le chrono reste caché dès que le joueur touche «${NBSP}Partir${NBSP}», et il compte seul depuis zéro.`,
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
-      'Un essai coupé avant « Stop » (page rechargée, écran quitté) est annulé et recommence.',
+      'Un essai coupé avant « Stop » (page rechargée, écran quitté, téléphone verrouillé, appel reçu, autre appli ouverte) est annulé et recommence.',
     ]);
   });
 
