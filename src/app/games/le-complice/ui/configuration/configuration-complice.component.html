@@ -82,6 +82,24 @@
     </div>
   </fieldset>
 
+  <section class="section configuration__section" aria-labelledby="titre-pimenter">
+    <h2 id="titre-pimenter">Pour pimenter</h2>
+    <label class="option" data-testid="option-complice-ruine">
+      <input
+        type="checkbox"
+        aria-describedby="aide-complice-ruine"
+        [checked]="compliceDemasqueRuine()"
+        (change)="compliceDemasqueRuine.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Complice démasqué, complice ruiné</span>
+        <span class="option__aide" id="aide-complice-ruine" data-testid="aide-complice-ruine">{{
+          aideCompliceDemasqueRuine
+        }}</span>
+      </span>
+    </label>
+  </section>
+
   <details class="volet" data-testid="volet-questions">
     <summary class="volet__entete">
       <span class="volet__textes">

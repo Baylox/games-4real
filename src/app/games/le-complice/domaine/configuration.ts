@@ -10,10 +10,15 @@ export function estNombreDeManches(valeur: unknown): valeur is NombreDeManches {
   return MANCHES_POSSIBLES.includes(valeur as NombreDeManches);
 }
 
+/** Vrai seulement si la configuration coche « Complice démasqué, complice ruiné ». */
+export function compliceDemasqueRuineDe(configuration: Configuration): boolean {
+  return configuration.compliceDemasqueRuine ?? false;
+}
+
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches, familles } = configuration;
+  const { prenoms, manches, familles, compliceDemasqueRuine } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -32,5 +37,8 @@ export function validerConfiguration(configuration: Configuration): void {
   }
   if (familles !== undefined && familles.length === 0) {
     throw new ErreurJeu('AUCUNE_FAMILLE');
+  }
+  if (compliceDemasqueRuine !== undefined && typeof compliceDemasqueRuine !== 'boolean') {
+    throw new ErreurJeu('COMPLICE_RUINE_INVALIDE');
   }
 }
