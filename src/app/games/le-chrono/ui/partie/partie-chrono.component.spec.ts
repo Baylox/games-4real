@@ -363,6 +363,105 @@ describe('PartieChronoComponent', () => {
     });
   });
 
+  describe('écran caché pendant un essai', () => {
+    const MESSAGE =
+      'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.';
+
+    /** Le téléphone verrouillé, un appel ou une autre appli : la page passe à `hidden`. */
+    async function cacherLaPage(
+      montage: Montage,
+      etat: 'hidden' | 'visible' = 'hidden',
+    ): Promise<void> {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => etat });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await montage.fixture.whenStable();
+    }
+
+    afterEach(() => {
+      // Rend au document sa propre visibilité.
+      Reflect.deleteProperty(document, 'visibilityState');
+    });
+
+    it('annule l’essai quand la page passe en arrière-plan, le dit au retour et le fait recommencer', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      const { racine } = montage;
+      await toucher(montage, 'Partir');
+      await montage.attendre(4_000);
+      expect(texte(racine, 'cadran')).toBe('Chrono caché');
+
+      await cacherLaPage(montage);
+      await montage.attendre(30_000);
+      await cacherLaPage(montage, 'visible');
+
+      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(texte(racine, 'essai-interrompu')).toBe(MESSAGE);
+      expect(aUnBouton(racine, 'Stop')).toBe(false);
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({
+        phase: 'essai',
+        interrompu: true,
+      });
+
+      await toucher(montage, 'Partir');
+      await montage.attendre(10_000);
+      await toucherTout(montage, 'Stop');
+      expect(sessionEnregistree(montage.stockage).temps).toEqual([962, 1_000, null]);
+    });
+
+    it('ne change rien quand la page redevient visible pendant un essai', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      const avant = sessionEnregistree(montage.stockage);
+
+      await cacherLaPage(montage, 'visible');
+
+      expect(sessionEnregistree(montage.stockage)).toEqual(avant);
+      expect(aUnBouton(montage.racine, 'Stop')).toBe(true);
+    });
+
+    it('ne change rien avant « Partir »', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      const avant = sessionEnregistree(montage.stockage);
+
+      await cacherLaPage(montage);
+
+      expect(sessionEnregistree(montage.stockage)).toEqual(avant);
+      expect(absent(montage.racine, 'essai-interrompu')).toBe(true);
+      expect(aUnBouton(montage.racine, 'Partir')).toBe(true);
+    });
+
+    it('ne change rien après « Stop »', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      await toucher(montage, 'Stop');
+      const avant = sessionEnregistree(montage.stockage);
+
+      await cacherLaPage(montage);
+
+      expect(sessionEnregistree(montage.stockage)).toEqual(avant);
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Chloé');
+    });
+
+    it('n’écoute plus la page une fois l’écran détruit', async () => {
+      const ajoutes: EventListenerOrEventListenerObject[] = [];
+      const retires: EventListenerOrEventListenerObject[] = [];
+      const ajouter = vi.spyOn(document, 'addEventListener');
+      const retirer = vi.spyOn(document, 'removeEventListener');
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      for (const [type, ecouteur] of ajouter.mock.calls) {
+        if (type === 'visibilitychange' && ecouteur !== null) ajoutes.push(ecouteur);
+      }
+      montage.fixture.destroy();
+      for (const [type, ecouteur] of retirer.mock.calls) {
+        if (type === 'visibilitychange' && ecouteur !== null) retires.push(ecouteur);
+      }
+      ajouter.mockRestore();
+      retirer.mockRestore();
+
+      expect(ajoutes.length).toBeGreaterThan(0);
+      expect(retires).toEqual(expect.arrayContaining(ajoutes));
+    });
+  });
+
   describe('révélation et fin', () => {
     it('révèle la manche après le dernier essai, avec la fanfare et une vibration', async () => {
       const montage = await monter(cEstMoi(auTourDeChloe()));
