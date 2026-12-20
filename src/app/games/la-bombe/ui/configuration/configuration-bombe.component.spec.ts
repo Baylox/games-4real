@@ -17,7 +17,12 @@ import { lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionBombe } from '../../session/types';
 import { estSessionBombe } from '../../session/validation';
-import { aideDerniereMancheExplosive, descriptionSons, reglesDuJeu } from '../libelles';
+import {
+  aideDemiTour,
+  aideDerniereMancheExplosive,
+  descriptionSons,
+  reglesDuJeu,
+} from '../libelles';
 import { SessionBombeStore } from '../session-bombe.store';
 import { ConfigurationBombeComponent } from './configuration-bombe.component';
 
@@ -229,6 +234,7 @@ describe('ConfigurationBombeComponent', () => {
         manches: 3,
         meche: 'normale',
         derniereMancheExplosive: false,
+        demiTour: false,
       });
       expect(lireDernierJeu(montage.stockage)).toBe('la-bombe');
     });
@@ -269,6 +275,7 @@ describe('ConfigurationBombeComponent', () => {
         manches: 5,
         meche: 'courte',
         derniereMancheExplosive: false,
+        demiTour: false,
       });
     });
 
@@ -367,6 +374,65 @@ describe('ConfigurationBombeComponent', () => {
     });
   });
 
+  describe('demi-tour', () => {
+    const caseOption = (racine: HTMLElement): HTMLInputElement => {
+      const trouve = element(racine, 'option-demi-tour').querySelector('input');
+      if (trouve === null) {
+        throw new Error('Case « Demi-tour » introuvable');
+      }
+      return trouve;
+    };
+
+    async function cocher(montage: Montage, coche: boolean): Promise<void> {
+      const option = caseOption(montage.racine);
+      option.checked = coche;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      await montage.fixture.whenStable();
+    }
+
+    it('propose l’option décochée par défaut, avec son aide sous la case', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-demi-tour');
+
+      expect(caseOption(racine).type).toBe('checkbox');
+      expect(caseOption(racine).checked).toBe(false);
+      expect(propre(option.textContent)).toContain('Demi-tour');
+      expect(caseOption(racine).getAttribute('aria-describedby')).toBe('aide-demi-tour');
+      expect(propre(element(racine, 'aide-demi-tour').textContent)).toBe(aideDemiTour());
+    });
+
+    it('lance la partie avec l’option cochée, et la retient pour la suivante', async () => {
+      const montage = await monter();
+
+      await cocher(montage, true);
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.demiTour).toBe(true);
+      expect(lireReglages(montage.stockage).demiTour).toBe(true);
+    });
+
+    it('lance la partie sans l’option quand on la décoche', async () => {
+      const montage = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, demiTour: true },
+      });
+
+      await cocher(montage, false);
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.demiTour).toBe(false);
+    });
+
+    it('reprend l’option de la partie précédente', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, demiTour: true },
+      });
+
+      expect(caseOption(racine).checked).toBe(true);
+    });
+  });
+
   describe('joueurs', () => {
     it('affiche la tablée des joueurs présents', async () => {
       const { racine } = await monter();
@@ -436,6 +502,7 @@ describe('ConfigurationBombeComponent', () => {
         manches: 5,
         meche: 'normale',
         derniereMancheExplosive: false,
+        demiTour: false,
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
       expect(session?.manche).toBe(1);

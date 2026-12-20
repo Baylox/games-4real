@@ -1,6 +1,11 @@
-import { mecheDe, validerConfiguration } from '../domaine/configuration';
+import { demiTourDe, mecheDe, validerConfiguration } from '../domaine/configuration';
 import { aExplose, heureDExplosion } from '../domaine/meche';
-import { joueurSuivant, toucherTropRapproche } from '../domaine/passage';
+import {
+  joueurSuivant,
+  SENS_PAR_DEFAUT,
+  sensApresPassage,
+  toucherTropRapproche,
+} from '../domaine/passage';
 import { tirerTheme } from '../domaine/themes';
 import type { Alea, Configuration, Horloge } from '../domaine/types';
 import { exigerPhase } from './phase';
@@ -29,6 +34,8 @@ export function demarrerSession(
     theme: tirage.theme,
     themesJoues: tirage.themesJoues,
     explosions: [],
+    sens: SENS_PAR_DEFAUT,
+    demiTour: false,
     dernierGeste: horloge(),
     etape: { phase: 'passage' },
   };
@@ -53,8 +60,16 @@ export function allumerLaMeche(session: SessionBombe, alea: Alea, horloge: Horlo
   };
 }
 
-/** « Passé ! » : au joueur suivant de la tablée. Trop tard si l'heure de l'explosion est passée. */
-export function passerLeTelephone(session: SessionBombe, horloge: Horloge): SessionBombe {
+/**
+ * « Passé ! » : au voisin, dans le sens du passage. Avec « Demi-tour », le hasard peut ensuite
+ * inverser ce sens : le nouveau tenant rendra le téléphone à celui qui vient de le lui donner.
+ * Trop tard si l'heure de l'explosion est passée.
+ */
+export function passerLeTelephone(
+  session: SessionBombe,
+  alea: Alea,
+  horloge: Horloge,
+): SessionBombe {
   const etape = exigerPhase(session, 'meche');
   if (aExplose(etape.heureExplosion, horloge)) {
     return exploser(session, horloge);
@@ -62,9 +77,13 @@ export function passerLeTelephone(session: SessionBombe, horloge: Horloge): Sess
   if (toucherTropRapproche(session.dernierGeste, horloge)) {
     return session;
   }
+  const sens = session.sens ?? SENS_PAR_DEFAUT;
+  const nouveauSens = sensApresPassage(sens, demiTourDe(session.configuration), alea);
   return {
     ...session,
-    joueur: joueurSuivant(session.joueur, session.configuration.prenoms.length),
+    joueur: joueurSuivant(session.joueur, session.configuration.prenoms.length, sens),
+    sens: nouveauSens,
+    demiTour: nouveauSens !== sens,
     dernierGeste: horloge(),
   };
 }
@@ -100,6 +119,8 @@ export function mancheSuivante(
     manche: session.manche + 1,
     theme: tirage.theme,
     themesJoues: tirage.themesJoues,
+    sens: SENS_PAR_DEFAUT,
+    demiTour: false,
     dernierGeste: horloge(),
     etape: { phase: 'passage' },
   };

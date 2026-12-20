@@ -67,6 +67,15 @@
   padding-block: var(--espace-3);
 }
 
+// « Demi-tour ! » : juste au-dessus de celui à qui rendre le téléphone, là où l'œil le cherche.
+.meche__demi-tour {
+  @include commun.mots-entiers;
+
+  color: var(--action);
+  font-weight: 650;
+  text-align: center;
+}
+
 .zone-pouce__aide {
   @include commun.mots-entiers;
 }

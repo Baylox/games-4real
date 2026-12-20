@@ -117,6 +117,7 @@ describe('registre des jeux', () => {
         manches: 3,
         meche: 'courte',
         derniereMancheExplosive: false,
+        demiTour: false,
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
     });

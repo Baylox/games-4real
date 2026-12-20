@@ -84,7 +84,7 @@ export class SessionBombeStore {
   }
 
   passerLeTelephone(): void {
-    this.appliquer((session) => passerLeTelephone(session, this.horloge));
+    this.appliquer((session) => passerLeTelephone(session, this.alea, this.horloge));
   }
 
   /** À appeler régulièrement pendant que la mèche brûle : constate l'explosion à l'heure gardée. */

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { accorderCouleurs } from '../../../core/joueurs/couleurs';
 import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { figer, horlogeFigee, prenoms } from '../domaine/aides-test';
+import { figer, horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import {
   allumer,
   demarrer,
@@ -21,7 +21,7 @@ const teinteDe: TeinteDuPrenom = (prenom) => teinteDuPrenom(COULEURS, prenom);
 const vueDeLaPartie = (session: SessionBombe): VuePartie => vueAvecLesTeintes(session, teinteDe);
 
 function passer(session: SessionBombe): SessionBombe {
-  return figer(passerLeTelephone(session, horlogeFigee(session.dernierGeste + 600)));
+  return figer(passerLeTelephone(session, mulberry32(5), horlogeFigee(session.dernierGeste + 600)));
 }
 
 /** La même manche, avec une autre heure d'explosion et un autre dernier geste. */
@@ -54,7 +54,21 @@ describe('vueDeLaPartie', () => {
       theme: session.theme,
       joueur: { id: 1, prenom: 'Bruno', teinte: 'griotte' },
       suivant: { id: 2, prenom: 'Chloé', teinte: 'sapin' },
+      demiTour: false,
     });
+  });
+
+  it('pendant la mèche, annonce le demi-tour et celui à qui rendre le téléphone', () => {
+    const meche = allumer(demarrer({ prenoms: prenoms(4), manches: 5, demiTour: true }));
+    const session = figer(
+      passerLeTelephone(meche, () => 0, horlogeFigee(meche.dernierGeste + 600)),
+    );
+
+    const vue = vueDeLaPartie(session);
+    assert.equal(vue.phase, 'meche');
+    assert.equal(vue.phase === 'meche' && vue.demiTour, true);
+    assert.equal(vue.phase === 'meche' && vue.joueur.prenom, 'Bruno');
+    assert.equal(vue.phase === 'meche' && vue.suivant.prenom, 'Alice');
   });
 
   it('donne à chacun la teinte de son prénom, et non de sa place dans la partie', () => {

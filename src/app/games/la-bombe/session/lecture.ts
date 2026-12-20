@@ -1,6 +1,6 @@
 import { derniereMancheExplosiveDe } from '../domaine/configuration';
 import { explosionsParJoueur, pointsDeLaPartie, pointsParEpargne } from '../domaine/points';
-import { joueurSuivant } from '../domaine/passage';
+import { joueurSuivant, SENS_PAR_DEFAUT } from '../domaine/passage';
 import { exigerPhase } from './phase';
 import type { SessionBombe } from './types';
 
@@ -35,9 +35,21 @@ export function joueurEnCours(session: SessionBombe): JoueurVisible {
   return visible(session, session.joueur);
 }
 
-/** Celui à qui le joueur en cours donnera le téléphone. */
+/** Celui à qui le joueur en cours donnera le téléphone, dans le sens du passage. */
 export function joueurAVenir(session: SessionBombe): JoueurVisible {
-  return visible(session, joueurSuivant(session.joueur, session.configuration.prenoms.length));
+  return visible(
+    session,
+    joueurSuivant(
+      session.joueur,
+      session.configuration.prenoms.length,
+      session.sens ?? SENS_PAR_DEFAUT,
+    ),
+  );
+}
+
+/** Vrai quand le « Passé ! » qui a amené le téléphone au joueur en cours a inversé le sens. */
+export function demiTourAnnonce(session: SessionBombe): boolean {
+  return session.demiTour ?? false;
 }
 
 /** Le thème ne se lit qu'une fois la mèche allumée : personne n'y réfléchit en avance. */

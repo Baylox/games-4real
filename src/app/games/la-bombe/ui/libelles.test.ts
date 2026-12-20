@@ -2,13 +2,16 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
+import { CHANCE_DE_DEMI_TOUR } from '../domaine/passage';
 import {
   POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE,
   POINTS_PAR_EXPLOSION_EVITEE,
 } from '../domaine/points';
 import type { CodeErreur } from '../domaine/types';
 import {
+  aideDemiTour,
   aideDerniereMancheExplosive,
+  annonceDemiTour,
   aideManches,
   annonceDerniereMancheExplosive,
   annonceSuivant,
@@ -48,6 +51,7 @@ describe('règles de La bombe', () => {
       'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
       'Le perdant commence la manche suivante.',
       'Avec l’option «\u00a0Dernière manche explosive\u00a0», la dernière manche rapporte 2 points à chaque joueur épargné au lieu de 1.',
+      'Avec l’option «\u00a0Demi-tour\u00a0», à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
       'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
     ]);
@@ -91,6 +95,26 @@ describe('règles de La bombe', () => {
       annonceDerniereMancheExplosive(),
       'Dernière manche\u00a0: 2 points pour chaque épargné',
     );
+  });
+
+  it('annonce la chance de demi-tour que le jeu tire vraiment', () => {
+    assert.equal(CHANCE_DE_DEMI_TOUR, 1 / 5);
+    assert.ok(texte.includes('«\u00a0Demi-tour\u00a0»'));
+    assert.ok(texte.includes('une fois sur cinq, inverser le sens du passage'));
+    assert.ok(texte.includes('chaque manche repart dans le sens de la tablée'));
+  });
+
+  it('explique « Demi-tour » sous sa case, comme dans les règles', () => {
+    const aide = aideDemiTour();
+    assert.equal(
+      aide,
+      'À chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage.',
+    );
+    assert.ok(texte.toLocaleLowerCase('fr').includes(aide.slice(0, -1).toLocaleLowerCase('fr')));
+  });
+
+  it('annonce le demi-tour à l’écran de la mèche', () => {
+    assert.equal(annonceDemiTour(), 'Demi-tour\u00a0!');
   });
 
   it('annonce le nombre de joueurs et de manches que le jeu accepte vraiment', () => {
@@ -178,6 +202,7 @@ describe('libellés de la configuration', () => {
       'AUCUNE_FAMILLE',
       'MECHE_INVALIDE',
       'DERNIERE_MANCHE_INVALIDE',
+      'DEMI_TOUR_INVALIDE',
     ];
     const messages = codes.map(messageConfiguration);
 
@@ -186,6 +211,7 @@ describe('libellés de la configuration', () => {
     assert.equal(messages[6], 'Coche au moins une famille de thèmes pour lancer la partie.');
     assert.equal(messages[7], 'Choisis la mèche normale ou la courte.');
     assert.equal(messages[8], 'Coche ou décoche «\u00a0Dernière manche explosive\u00a0».');
+    assert.equal(messages[9], 'Coche ou décoche «\u00a0Demi-tour\u00a0».');
     for (const message of messages) {
       assert.ok(message.length > 0);
       assert.doesNotMatch(message, /[A-Z]{2,}_/);
