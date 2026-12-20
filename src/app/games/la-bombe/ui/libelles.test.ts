@@ -44,7 +44,7 @@ describe('règles de La bombe', () => {
   it('affiche exactement ces règles', () => {
     assert.deepEqual(regles, [
       'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
-      'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient.',
+      'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient\u00a0: si elle refuse ton mot, garde le téléphone et trouve-en un autre.',
       'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des thèmes simples, dès 5 ans.',
       'La mèche brûle un temps secret, entre 20 et 60 secondes, ou entre 10 et 30 secondes si l’on a choisi la mèche courte. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
       'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
@@ -128,6 +128,10 @@ describe('règles de La bombe', () => {
     assert.ok(texte.includes('Le perdant commence la manche suivante'));
     assert.ok(texte.includes('C’est la table qui juge'));
     assert.ok(texte.includes('Un mot déjà dit dans la manche ne compte pas'));
+  });
+
+  it('dit que le joueur dont le mot est refusé garde le téléphone', () => {
+    assert.ok(texte.includes('si elle refuse ton mot, garde le téléphone et trouve-en un autre'));
   });
 
   it('dit que les thèmes viennent des familles cochées, et parle de la famille pour les petits', () => {
