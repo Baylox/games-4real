@@ -166,14 +166,18 @@ async function verifierLesScores(page: Page, scores: ReadonlyMap<string, number>
   }
 }
 
-/** Le téléphone fait le tour : chacun désigne en secret son suspect, et confirme. */
+/**
+ * Le téléphone fait le tour : chacun désigne en secret son suspect, et confirme. `votants` : ceux
+ * qui votent maintenant, toute la tablée par défaut.
+ */
 async function voterTous(
   page: Page,
   prenoms: readonly string[],
   designer: (votant: string) => string,
   verifier: Verification = rienAVerifier,
+  votants: readonly string[] = prenoms,
 ): Promise<void> {
-  for (const votant of prenoms) {
+  for (const votant of votants) {
     await expect(page.getByTestId('chapeau-vote')).toHaveText(
       `${votant}, désigne en secret ton suspect.`,
     );
@@ -553,4 +557,205 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms et les p
       await verifier('fin');
     });
   }
+});
+
+/**
+ * Une manche où chacun marque 2 points, quel que soit le complice : il répond juste à 2
+ * questions ; deux autres le désignent sans rien savoir (0 + 2) ; le dernier répond juste à 2
+ * questions et désigne un de ces deux-là.
+ */
+async function jouerUneMancheAEgalite(page: Page, prenoms: readonly string[]): Promise<void> {
+  const complice = await faireLireLesRoles(page, prenoms);
+  const autres = prenoms.filter((prenom) => prenom !== complice);
+  const [premier, second, dernier] = autres;
+  const justes = (prenom: string): number => (prenom === complice || prenom === dernier ? 2 : 0);
+  await repondreAuQuiz(page, prenoms, complice, justes);
+  await toucher(page, 'Passer au vote');
+  await voterTous(page, prenoms, (votant) =>
+    votant === premier || votant === second ? complice : votant === dernier ? premier : premier,
+  );
+  await expect(page.getByTestId('texte-revelation')).toHaveText(
+    `Bien vu : 2 joueurs sur 3 ont désigné ${complice}.`,
+  );
+  const lignes = page.getByTestId('points-joueur');
+  for (const rang of prenoms.keys()) {
+    await expect(lignes.nth(rang)).toContainText('+2 points');
+  }
+}
+
+test('égalité parfaite sur 3 manches, puis une revanche qui ajoute ses points une seule fois', async ({
+  page,
+}) => {
+  // Six manches de suite.
+  test.setTimeout(180_000);
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLeComplice(page);
+  await lancerUnePartie(page, 3);
+  for (let manche = 1; manche <= 3; manche++) {
+    await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche} sur 3`);
+    await jouerUneMancheAEgalite(page, PRENOMS);
+    await toucher(page, manche === 3 ? 'Voir les résultats' : 'Manche suivante');
+  }
+  await expect(page.getByTestId('titre-fin')).toHaveText('Égalité parfaite');
+  const resultats = page.getByTestId('resultat-joueur');
+  for (const [rang, prenom] of PRENOMS.entries()) {
+    await expect(resultats.nth(rang)).toContainText(prenom);
+    await expect(resultats.nth(rang)).toContainText('+6 points');
+  }
+  const avant = await lignesDuClassement(page);
+  expect(avant).toHaveLength(4);
+  for (const ligne of avant) {
+    expect(ligne).toContain('6');
+  }
+
+  // La revanche : mêmes joueurs, nouvelle partie, nouveaux complices.
+  await toucher(page, 'Rejouer');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
+  const totaux = new Map(PRENOMS.map((prenom) => [prenom, 6]));
+  for (const [rang, demasque] of [false, true, false].entries()) {
+    const { points } = await jouerUneManche(page, PRENOMS, demasque);
+    for (const [prenom, gagnes] of points) {
+      totaux.set(prenom, (totaux.get(prenom) ?? 0) + gagnes);
+    }
+    await toucher(page, rang === 2 ? 'Voir les résultats' : 'Manche suivante');
+  }
+  await expect(page.getByTestId('titre-fin')).toBeVisible();
+
+  // Le classement de la soirée cumule les deux parties, chacune une fois.
+  await page.goto('./');
+  const classement = await lignesDuClassement(page);
+  expect(classement).toHaveLength(4);
+  const attendus = [...totaux.values()].sort((a, b) => b - a);
+  const lus = classement.map((ligne) => Number(/(\d+)points?$/.exec(ligne)?.[1] ?? NaN));
+  expect([...lus].sort((a, b) => b - a)).toEqual(attendus);
+});
+
+test('abandonner en plein vote : « Continuer » ne change rien, « Abandonner » ne compte aucun point', async ({
+  page,
+}) => {
+  test.slow();
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLeComplice(page);
+  await lancerUnePartie(page, 3);
+  const premiere = await jouerUneManche(page, PRENOMS, true);
+  await toucher(page, 'Manche suivante');
+  const complice = await faireLireLesRoles(page, PRENOMS);
+  await repondreAuQuiz(page, PRENOMS, complice, () => 5);
+  await toucher(page, 'Passer au vote');
+  await voterTous(
+    page,
+    PRENOMS,
+    personneNeTrouve(PRENOMS, complice),
+    rienAVerifier,
+    PRENOMS.slice(0, 2),
+  );
+  await expect(page.getByTestId('chapeau-vote')).toHaveText(
+    'Chloé, désigne en secret ton suspect.',
+  );
+
+  await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+  const dialogue = page.getByRole('dialog');
+  await expect(dialogue).toContainText('personne ne marque de points');
+  await dialogue.getByRole('button', { name: 'Continuer la partie' }).click();
+  await expect(dialogue).toBeHidden();
+  await expect(page.getByTestId('chapeau-vote')).toHaveText(
+    'Chloé, désigne en secret ton suspect.',
+  );
+
+  await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
+  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByText('Une partie du Complice est en cours.')).toHaveCount(0);
+  // Même la manche déjà jouée ne rapporte rien.
+  expect(premiere.points.size).toBe(4);
+  expect(await lignesDuClassement(page)).toEqual([]);
+
+  // La partie abandonnée ne se rouvre pas par son adresse.
+  await page.goto('./#/le-complice/partie');
+  await expect(page.getByRole('heading', { name: 'Le complice', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toHaveCount(0);
+});
+
+test('retour arrière du navigateur en plein quiz : la partie reprend à la même question', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLeComplice(page);
+  await lancerUnePartie(page, 3);
+  await faireLireLesRoles(page, PRENOMS);
+  await toucher(page, 'Je suis Alice, je commence');
+  await page.clock.fastForward(UN_INSTANT);
+  await page.getByTestId('choix').first().click();
+  await expect(page.getByTestId('numero-question')).toHaveText('Question 2 sur 5');
+  const enonce = (await page.getByTestId('question').textContent()) ?? '';
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Le complice', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toBeVisible();
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(page.getByTestId('numero-question')).toHaveText('Question 2 sur 5');
+  await expect(page.getByTestId('question')).toHaveText(enonce);
+  await expect(page.getByTestId('joueur-quiz')).toHaveText('Alice');
+});
+
+test('rechargement en plein vote puis sur la révélation : votes gardés, points comptés une fois', async ({
+  page,
+}) => {
+  test.slow();
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLeComplice(page);
+  await lancerUnePartie(page, 3);
+  const totaux = new Map(PRENOMS.map((prenom) => [prenom, 0]));
+  for (let manche = 1; manche <= 3; manche++) {
+    if (manche < 3) {
+      const { points } = await jouerUneManche(page, PRENOMS, manche === 1);
+      for (const [prenom, gagnes] of points) {
+        totaux.set(prenom, (totaux.get(prenom) ?? 0) + gagnes);
+      }
+      await toucher(page, 'Manche suivante');
+      continue;
+    }
+    // Dernière manche : tout le monde répond juste, Alice et Bruno votent, puis on recharge.
+    const complice = await faireLireLesRoles(page, PRENOMS);
+    await repondreAuQuiz(page, PRENOMS, complice, () => 5);
+    await toucher(page, 'Passer au vote');
+    const designer = toutLeMondeTrouve(PRENOMS, complice);
+    await voterTous(page, PRENOMS, designer, rienAVerifier, PRENOMS.slice(0, 2));
+    await page.reload();
+    await expect(page.getByTestId('chapeau-vote')).toHaveText(
+      'Chloé, désigne en secret ton suspect.',
+    );
+    await voterTous(page, PRENOMS, designer, rienAVerifier, PRENOMS.slice(2));
+    for (const prenom of PRENOMS) {
+      const bonus = prenom !== complice ? 2 : 0;
+      totaux.set(prenom, (totaux.get(prenom) ?? 0) + 5 + bonus);
+    }
+    // Les votes d'avant le rechargement comptent : tout le monde a trouvé.
+    await expect(page.getByTestId('texte-revelation')).toHaveText(
+      `Bien vu : 3 joueurs sur 3 ont désigné ${complice}.`,
+    );
+    await page.reload();
+    await expect(page.getByTestId('titre-revelation')).toHaveText(`${complice} était complice`);
+    await toucher(page, 'Voir les résultats');
+  }
+  const resultats = page.getByTestId('resultat-joueur');
+  await expect(resultats).toHaveCount(4);
+  for (const prenom of PRENOMS) {
+    await expect(resultats.filter({ hasText: prenom })).toContainText(
+      `+${totaux.get(prenom)} points`,
+    );
+  }
+
+  // Retour arrière puis avant depuis l'écran de fin : ni nouvelle partie ni points redonnés.
+  const classement = await lignesDuClassement(page);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Le complice', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toHaveCount(0);
+  await page.goForward();
+  await expect(page.getByTestId('titre-fin')).toBeVisible();
+  expect(await lignesDuClassement(page)).toEqual(classement);
 });
