@@ -152,6 +152,26 @@ describe('vueDeLaPartie', () => {
   });
 
   it('à la fin, classe les joueurs par points, puis dans l’ordre de la tablée', () => {
+    // Alice, Bruno puis Chloé gardent chacun la bombe une fois : David gagne sans départage.
+    let session = demarrer({ prenoms: prenoms(4), manches: 3 });
+    session = suivante(exploser(allumer(session)));
+    session = suivante(exploser(passer(allumer(session))));
+    const vue = vueDeLaPartie(suivante(exploser(passer(allumer(session)))));
+
+    assert.ok(vue.phase === 'fin');
+    assert.equal(vue.departages, 0);
+    assert.deepEqual(
+      vue.joueurs.map((joueur) => [joueur.prenom, joueur.points]),
+      [
+        ['David', 3],
+        ['Alice', 2],
+        ['Bruno', 2],
+        ['Chloé', 2],
+      ],
+    );
+  });
+
+  it('à la fin, décrit chaque joueur et nomme le gagnant du départage en tête', () => {
     // Alice garde la bombe à chaque manche, puis Bruno au départage : Chloé gagne.
     const vue = vueDeLaPartie(jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 })));
 
@@ -160,12 +180,33 @@ describe('vueDeLaPartie', () => {
       manches: 3,
       departages: 1,
       joueurs: [
-        { id: 1, prenom: 'Bruno', teinte: 'griotte', explosions: 0, points: 3, gagnant: false },
         { id: 2, prenom: 'Chloé', teinte: 'sapin', explosions: 0, points: 3, gagnant: true },
+        { id: 1, prenom: 'Bruno', teinte: 'griotte', explosions: 0, points: 3, gagnant: false },
         { id: 0, prenom: 'Alice', teinte: 'or', explosions: 3, points: 0, gagnant: false },
       ],
       gagnants: ['Chloé'],
     });
+  });
+
+  it('à la fin, place le gagnant du départage avant les autres ex æquo', () => {
+    // Chloé garde la bombe aux trois manches ; au départage, elle explose chez Alice : Bruno gagne.
+    let session = demarrer({ prenoms: prenoms(3), manches: 3 });
+    session = suivante(exploser(passer(passer(allumer(session)))));
+    session = suivante(exploser(allumer(session)));
+    session = suivante(exploser(allumer(session)));
+    const vue = vueDeLaPartie(suivante(exploser(allumer(session))));
+
+    assert.ok(vue.phase === 'fin');
+    assert.equal(vue.departages, 1);
+    assert.deepEqual(vue.gagnants, ['Bruno']);
+    assert.deepEqual(
+      vue.joueurs.map((joueur) => [joueur.prenom, joueur.points]),
+      [
+        ['Bruno', 3],
+        ['Alice', 3],
+        ['Chloé', 0],
+      ],
+    );
   });
 
   describe('départage', () => {
