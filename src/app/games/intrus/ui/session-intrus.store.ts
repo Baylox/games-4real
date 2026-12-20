@@ -9,8 +9,9 @@ import type { Configuration } from '../domaine/types';
 import { CLE_HISTORIQUE_INTRUS, CLE_SESSION_INTRUS } from '../session/cles';
 import { DONNEES_INTRUS } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
-import { donneesAvecFamille, rejouerAvecFamille } from '../session/mots-famille';
+import { donneesAvecFamille } from '../session/mots-famille';
 import { enregistrerReglages } from '../session/reglages';
+import { rejouerAvecFamille } from '../session/rejouer-avec-famille';
 import { partieAReprendre } from '../session/reprise';
 import {
   arriverSurLEcran,
