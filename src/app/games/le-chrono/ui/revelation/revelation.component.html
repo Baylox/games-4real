@@ -13,7 +13,11 @@
         <span class="revelation__joueur">
           <span class="revelation__entete">
             <span class="revelation__prenom">{{ joueur.prenom }}</span>
-            <span class="revelation__rang">{{ libelleRang(joueur.rang) }}</span>
+            @if (joueur.rang === null) {
+              <span class="revelation__depasse" data-testid="depasse">{{ libelleDepasse }}</span>
+            } @else {
+              <span class="revelation__rang">{{ libelleRang(joueur.rang) }}</span>
+            }
             @if (joueur.pile) {
               <span class="revelation__pile" data-testid="pile">Pile&nbsp;!</span>
             }

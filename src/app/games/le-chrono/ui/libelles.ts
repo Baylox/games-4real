@@ -6,7 +6,7 @@ import {
   MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
 } from '../domaine/configuration';
-import { classerLaManche, POINTS_DU_PILE, POINTS_PAR_RANG } from '../domaine/points';
+import { classerLesTemps, POINTS_DU_PILE, POINTS_PAR_RANG } from '../domaine/points';
 import { DUREE_VISIBLE_EN_MS, ecartALaCible } from '../domaine/temps';
 import type { CodeErreur, SerieDeCibles } from '../domaine/types';
 
@@ -49,6 +49,7 @@ export function reglesDuJeu(): readonly string[] {
     `Chaque joueur a un essai par manche${INS}: il touche ${cite('Partir')}, le chrono s’affiche puis disparaît au bout de ${SECONDES_VISIBLES} secondes${INS}; il compte dans sa tête et touche ${cite('Stop')}.`,
     `Compter à voix haute, taper du pied ou regarder une autre horloge est interdit${INS}: la table y veille.`,
     `Classement de la manche par écart à la cible${INS}: ${premier} points au plus proche, ${deuxieme} au deuxième, ${troisieme} au troisième${INS}; des ex æquo au centième marquent autant (et le rang suivant est sauté). ${cite('Pile')} (moins de ${formaterTemps(1)} d’écart)${INS}: ${POINTS_DU_PILE} points de plus.`,
+    `Option ${cite('Sans dépasser')}${INS}: qui touche ${cite('Stop')} après la cible ne marque rien dans la manche et n’est pas classé${INS}; les points vont aux plus proches restés sous la cible. Un ${cite('pile')} n’a pas dépassé.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
     `Un essai coupé avant ${cite('Stop')} (page rechargée, écran quitté) est annulé et recommence.`,
   ];
@@ -63,10 +64,16 @@ export interface Exemple {
 export function exempleDeManche(): Exemple {
   const cible = CIBLES_PAR_SERIE.habituelles[0];
   const [alice, bruno, chloe] = [962, 1_041, 1_008];
-  const ecarts = [alice, bruno, chloe].map((temps) => ecartALaCible(temps, cible));
-  const [pointsAlice, pointsBruno, pointsChloe] = classerLaManche(ecarts).map(
+  const temps = [alice, bruno, chloe];
+  const ecarts = temps.map((valeur) => ecartALaCible(valeur, cible));
+  const [pointsAlice, pointsBruno, pointsChloe] = classerLesTemps(temps, cible).map(
     (place) => place.points,
   );
+  const sansDepasser = classerLesTemps(temps, cible, true);
+  const prenoms = ['Alice', 'Bruno', 'Chloé'];
+  const depasses = prenoms.filter((_, joueur) => sansDepasser[joueur].rang === null);
+  const [gagnant] = prenoms.filter((_, joueur) => sansDepasser[joueur].rang === 1);
+  const pointsGagnant = sansDepasser[prenoms.indexOf(gagnant)].points;
   return {
     intro: `Alice, Bruno et Chloé jouent${INS}; la cible est ${cible} secondes.`,
     etapes: [
@@ -75,6 +82,7 @@ export function exempleDeManche(): Exemple {
       `Bruno fait de même${INS}: ${formaterTemps(bruno)}. Chloé${INS}: ${formaterTemps(chloe)}.`,
       `Au plus près de ${cible} secondes${INS}: Chloé (${enSecondes(ecarts[2])} d’écart) marque ${formaterPoints(pointsChloe)}, Alice (${enSecondes(ecarts[0])}) ${formaterPoints(pointsAlice)}, Bruno (${enSecondes(ecarts[1])}) ${formaterPoints(pointsBruno)}.`,
       `Un ${cite('pile')} (moins de ${formaterTemps(1)} d’écart) rapporte ${POINTS_DU_PILE} points de plus.`,
+      `Avec l’option ${cite('Sans dépasser')}, ${listerPrenoms(depasses)} ont dépassé ${cible} secondes${INS}: ils ne marquent rien. ${gagnant} marque ${formaterPoints(pointsGagnant)}.`,
     ],
   };
 }
@@ -87,6 +95,11 @@ export function libelleSerieDeCibles(serie: SerieDeCibles): string {
 /** Le rappel, sous le choix, des secondes de la série choisie. */
 export function aideCibles(serie: SerieDeCibles): string {
   return `Cibles${INS}: ${CIBLES_PAR_SERIE[serie].join(', ')} secondes.`;
+}
+
+/** L'aide sous la case « Sans dépasser », sur l'écran de configuration. */
+export function descriptionSansDepasser(): string {
+  return `Qui touche ${cite('Stop')} après la cible ne marque rien dans la manche. Un ${cite('pile')} compte toujours.`;
 }
 
 export function messageJoueursManquants(): string {
@@ -138,8 +151,9 @@ export function libelleCible(cible: number): string {
   return `Cible${INS}: ${cible} secondes`;
 }
 
-export function consigneEssai(cible: number): string {
-  return `Touche ${cite('Partir')}${INS}: le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Compte dans ta tête, en silence, et touche ${cite('Stop')} à ${cible} secondes.`;
+/** `sansDepasser` : l'option « Sans dépasser » de la partie. */
+export function consigneEssai(cible: number, sansDepasser = false): string {
+  return `Touche ${cite('Partir')}${INS}: le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Compte dans ta tête, en silence, et touche ${cite('Stop')} à ${cible} secondes${sansDepasser ? ', sans dépasser' : ''}.`;
 }
 
 export function messageInterrompu(): string {
@@ -153,13 +167,16 @@ export function consigneChrono(visible: boolean): string {
     : 'Compte dans ta tête, en silence.';
 }
 
-/** `premiers` : les plus proches de la cible, ex æquo compris. */
+/** `premiers` : les plus proches de la cible, ex æquo compris. Vide si tout le monde a dépassé. */
 export function titreRevelation(premiers: readonly string[]): string {
+  if (premiers.length === 0) {
+    return 'Personne ne remporte la manche';
+  }
   return `${listerPrenoms(premiers)} ${premiers.length >= 2 ? 'remportent' : 'remporte'} la manche`;
 }
 
-export function texteRevelation(cible: number): string {
-  return `Au plus près de ${cible} secondes.`;
+export function texteRevelation(cible: number, sansDepasser = false): string {
+  return `Au plus près de ${cible} secondes${sansDepasser ? ', sans dépasser' : ''}.`;
 }
 
 /** Le temps d'un joueur et son écart à la cible, en centièmes. */
@@ -171,6 +188,11 @@ export function detailDuTemps(temps: number, ecart: number): string {
 
 export function libelleRang(rang: number): string {
   return `Rang ${rang}`;
+}
+
+/** À la place du rang, pour qui a dépassé la cible avec « Sans dépasser ». */
+export function libelleDepasse(): string {
+  return 'Dépassé';
 }
 
 /** `cibleSuivante` : `null` après la dernière manche. */

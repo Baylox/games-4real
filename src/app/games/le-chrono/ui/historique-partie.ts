@@ -1,8 +1,7 @@
 import type { PartieJouee } from '../../../core/historique/historique';
 import { cibleDeLaManche } from '../domaine/cible';
-import { classerLaManche } from '../domaine/points';
-import { ecartALaCible } from '../domaine/temps';
-import { resultatDeLaPartie } from '../session/lecture';
+import { classerLesTemps } from '../domaine/points';
+import { resultatDeLaPartie, sansDepasser } from '../session/lecture';
 import type { SessionChrono } from '../session/types';
 
 /** Identifiant du jeu dans l'historique : celui du registre. */
@@ -18,10 +17,10 @@ const ROLE_JOUEUR = 'joueur';
 export function partiePourHistorique(session: SessionChrono): PartieJouee {
   const { joueurs } = resultatDeLaPartie(session);
   const rangs = session.manchesJouees.map((temps, rang) =>
-    classerLaManche(
-      temps.map((valeur) =>
-        ecartALaCible(valeur, cibleDeLaManche(rang + 1, session.configuration.cibles)),
-      ),
+    classerLesTemps(
+      temps,
+      cibleDeLaManche(rang + 1, session.configuration.cibles),
+      sansDepasser(session),
     ),
   );
   return {

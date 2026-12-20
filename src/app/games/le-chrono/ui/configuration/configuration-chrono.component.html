@@ -99,6 +99,19 @@
       }
     </div>
     <p id="aide-cibles" class="option__aide" data-testid="aide-cibles">{{ aideCibles() }}</p>
+    <label class="option" data-testid="option-sans-depasser">
+      <input
+        type="checkbox"
+        [checked]="sansDepasser()"
+        (change)="sansDepasser.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Sans dépasser</span>
+        <span class="option__aide" data-testid="aide-sans-depasser">{{
+          descriptionSansDepasser
+        }}</span>
+      </span>
+    </label>
   </fieldset>
 
   @if (sonsProposes || vibrationsProposees) {

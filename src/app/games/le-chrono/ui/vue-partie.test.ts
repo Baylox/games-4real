@@ -36,6 +36,7 @@ describe('vueDeLaPartie', () => {
       cible: 10,
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
       interrompu: false,
+      sansDepasser: false,
     });
     const reprise = figer(interrompre(figer(partir(essai, DEPART))));
     assert.equal(vueDeLaPartie(reprise, teinteDe).phase, 'essai');
@@ -101,7 +102,28 @@ describe('vueDeLaPartie', () => {
       premiers: ['Chloé'],
       derniere: false,
       cibleSuivante: 15,
+      sansDepasser: false,
     });
+  });
+
+  it('avec « Sans dépasser » : l’essai le rappelle, et les dépassés viennent en dernier', () => {
+    const essai = vueDeLaPartie(figer(cEstMoi(demarrer({ sansDepasser: true }))), teinteDe);
+    assert.ok(essai.phase === 'essai');
+    assert.equal(essai.sansDepasser, true);
+
+    const session = jouerLaManche(demarrer({ sansDepasser: true }), 10_100, 10_050, 9_500);
+    const vue = vueDeLaPartie(session, teinteDe);
+    assert.ok(vue.phase === 'revelation');
+    assert.equal(vue.sansDepasser, true);
+    assert.deepEqual(
+      vue.joueurs.map(({ prenom, rang, points }) => ({ prenom, rang, points })),
+      [
+        { prenom: 'Chloé', rang: 1, points: 3 },
+        { prenom: 'Alice', rang: null, points: 0 },
+        { prenom: 'Bruno', rang: null, points: 0 },
+      ],
+    );
+    assert.deepEqual(vue.premiers, ['Chloé']);
   });
 
   it('à la révélation : les ex æquo dans l’ordre de la tablée', () => {

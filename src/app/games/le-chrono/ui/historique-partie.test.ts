@@ -52,6 +52,23 @@ describe('partiePourHistorique', () => {
     );
   });
 
+  it('avec « Sans dépasser », compte une manche dépassée comme non remportée', () => {
+    // Manche 1, cible 10 : Chloé dépasse, Alice la remporte. Ensuite, Chloé au plus près.
+    let session = jouerLaManche(demarrer({ sansDepasser: true }), 9_800, 9_000, 10_010);
+    session = jouerJusquALaFin(figer(mancheSuivante(session)));
+    assert.deepEqual(
+      partiePourHistorique(session).joueurs.map(({ prenom, tourElimination }) => ({
+        prenom,
+        tourElimination,
+      })),
+      [
+        { prenom: 'Alice', tourElimination: 2 },
+        { prenom: 'Bruno', tourElimination: 1 },
+        { prenom: 'Chloé', tourElimination: 1 },
+      ],
+    );
+  });
+
   it('donne une partie que l’historique de la soirée accepte, sans fausser ses titres', () => {
     const parties = [
       partiePourHistorique(partie()),

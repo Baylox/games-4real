@@ -12,6 +12,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), {
       manches: 3,
       cibles: 'habituelles',
+      sansDepasser: false,
     });
   });
 
@@ -19,10 +20,15 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 5 });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 5, cibles: 'habituelles' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 5,
+      cibles: 'habituelles',
+      sansDepasser: false,
+    });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_CHRONO, null, quelconque), {
       manches: 5,
       cibles: 'habituelles',
+      sansDepasser: false,
     });
   });
 
@@ -30,7 +36,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, cibles: 'petits' });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 3, cibles: 'petits' });
+    assert.deepEqual(lireReglages(stockage), { manches: 3, cibles: 'petits', sansDepasser: false });
   });
 
   it('retombe sur 3 manches et les cibles habituelles devant une valeur abîmée', () => {
@@ -48,7 +54,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 3, cibles: 'habituelles' },
+        { manches: 3, cibles: 'habituelles', sansDepasser: false },
         JSON.stringify(valeur),
       );
     }
@@ -58,7 +64,35 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
     const stockage = creerStockageEnMemoire();
     stockage.ecrire(CLE_REGLAGES_CHRONO, { manches: 5, cibles: 'grands' });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 5, cibles: 'habituelles' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 5,
+      cibles: 'habituelles',
+      sansDepasser: false,
+    });
+  });
+
+  it('retient l’option « Sans dépasser », décochée par défaut', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, sansDepasser: true });
+
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 3,
+      cibles: 'habituelles',
+      sansDepasser: true,
+    });
+  });
+
+  it('retombe sur l’option décochée quand elle est illisible, sans perdre le reste', () => {
+    for (const sansDepasser of ['oui', 1, null]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_CHRONO, { manches: 5, cibles: 'petits', sansDepasser });
+
+      assert.deepEqual(
+        lireReglages(stockage),
+        { manches: 5, cibles: 'petits', sansDepasser: false },
+        String(sansDepasser),
+      );
+    }
   });
 
   describe('configuration d’une nouvelle partie', () => {
@@ -74,6 +108,19 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
         prenoms: JOUEURS,
         manches: 5,
         cibles: 'petits',
+        sansDepasser: false,
+      });
+    });
+
+    it('reprend l’option « Sans dépasser » retenue, pour « Rejouer »', () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, sansDepasser: true });
+
+      assert.deepEqual(configurationRetenue(stockage, JOUEURS), {
+        prenoms: JOUEURS,
+        manches: 3,
+        cibles: 'habituelles',
+        sansDepasser: true,
       });
     });
 
@@ -82,6 +129,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
         prenoms: JOUEURS,
         manches: 3,
         cibles: 'habituelles',
+        sansDepasser: false,
       });
     });
 

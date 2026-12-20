@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DUREE_VISIBLE_EN_MS, ecartALaCible, estPile, mesurer } from './temps';
+import { aDepasseLaCible, DUREE_VISIBLE_EN_MS, ecartALaCible, estPile, mesurer } from './temps';
 
 describe('le chrono', () => {
   const DEPART = 123_456.789;
@@ -34,5 +34,12 @@ describe('l’écart à la cible', () => {
     assert.equal(estPile(0), true);
     assert.equal(estPile(1), false);
     assert.equal(estPile(38), false);
+  });
+
+  it('dit si un temps a dépassé la cible : pile sur la cible, ce n’est pas dépasser', () => {
+    assert.equal(aDepasseLaCible(1_005, 10), true);
+    assert.equal(aDepasseLaCible(1_001, 10), true);
+    assert.equal(aDepasseLaCible(1_000, 10), false);
+    assert.equal(aDepasseLaCible(980, 10), false);
   });
 });
