@@ -29,9 +29,7 @@ import { TableeComponent } from '../shared/ui/tablee/tablee.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { TitresSoireeComponent } from '../shared/ui/titres-soiree/titres-soiree.component';
 import { dernierJeuARejouer, jeuARejouer, type ConfigurationRetenue } from './rejouer';
-
-const estPresent = (valeur: unknown): valeur is object =>
-  typeof valeur === 'object' && valeur !== null;
+import { partieEnCours } from './reprise';
 
 @Component({
   selector: 'app-accueil',
@@ -64,9 +62,7 @@ export class AccueilComponent {
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
   protected readonly couleurs = this.joueurs.couleurs;
-  protected readonly partieEnCours = JEUX_DISPONIBLES.find((jeu) =>
-    jeu.partieAReprendre(this.stockage.lire<object | null>(jeu.cleSession, null, estPresent)),
-  );
+  protected readonly partieEnCours = partieEnCours(JEUX_DISPONIBLES, this.stockage);
   private readonly dernierJeu = dernierJeuARejouer(
     JEUX_DISPONIBLES,
     this.stockage,

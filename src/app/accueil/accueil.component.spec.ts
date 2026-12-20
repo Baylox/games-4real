@@ -358,12 +358,17 @@ describe('AccueilComponent, titres de la soirée', () => {
 });
 
 describe('AccueilComponent, reprise de partie', () => {
-  async function afficherAvecSession(
-    session: unknown,
-    cle = 'intrus:session',
+  async function afficherAvecSessions(
+    sessions: Readonly<Record<string, unknown>>,
+    dernierJeu?: string,
   ): Promise<HTMLElement> {
     const stockage = creerStockageEnMemoire();
-    stockage.ecrire(cle, session);
+    for (const [cle, session] of Object.entries(sessions)) {
+      stockage.ecrire(cle, session);
+    }
+    if (dernierJeu !== undefined) {
+      stockage.ecrire(CLE_DERNIER_JEU, dernierJeu);
+    }
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
     });
@@ -372,6 +377,9 @@ describe('AccueilComponent, reprise de partie', () => {
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
+
+  const afficherAvecSession = (session: unknown, cle = 'intrus:session'): Promise<HTMLElement> =>
+    afficherAvecSessions({ [cle]: session });
 
   const lienReprendre = (racine: HTMLElement): HTMLAnchorElement | undefined =>
     Array.from(racine.querySelectorAll('a')).find(
@@ -390,6 +398,30 @@ describe('AccueilComponent, reprise de partie', () => {
 
     expect(lienReprendre(racine)?.getAttribute('href')).toBe('/le-complice/partie');
     expect(racine.textContent).toContain('Une partie du Complice est en cours.');
+  });
+
+  it('propose la partie du dernier jeu lancé quand deux parties sont en cours', async () => {
+    const racine = await afficherAvecSessions(
+      {
+        'intrus:session': { etape: { phase: 'vote' } },
+        'le-chrono:session': { etape: { phase: 'manche' } },
+      },
+      'le-chrono',
+    );
+
+    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/le-chrono/partie');
+    expect(racine.textContent).toContain('Une partie du Chrono à l’aveugle est en cours.');
+    expect(racine.textContent).not.toContain('L’intrus est en cours');
+  });
+
+  it('garde la seule partie en cours, même si un autre jeu a été lancé depuis', async () => {
+    const racine = await afficherAvecSessions(
+      { 'intrus:session': { etape: { phase: 'vote' } } },
+      'le-chrono',
+    );
+
+    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/intrus/partie');
+    expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
   });
 
   it('ne parle plus de partie en cours une fois la partie terminée', async () => {
