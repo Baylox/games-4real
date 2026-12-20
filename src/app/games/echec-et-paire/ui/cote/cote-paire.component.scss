@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--espace-2);
+  gap: var(--espace-1);
 }
 
 .cote__entete {
@@ -9,7 +9,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--espace-2);
+  // Sur un petit téléphone, une longue annonce passe sous l'état : les deux rangées restent
+  // serrées pour que la moitié tienne dans l'écran.
+  gap: var(--espace-1) var(--espace-2);
 }
 
 // L'état de la paire : une petite étiquette, la même place sur les deux moitiés.
@@ -21,6 +23,7 @@
   color: var(--texte-doux);
   font-size: var(--taille-detail);
   font-weight: 650;
+  line-height: 1.2;
 }
 
 // L'annonce du téléphone : bien visible, sur les deux moitiés.
@@ -32,6 +35,7 @@
   color: var(--texte);
   font-family: var(--police-titre);
   font-size: calc(1.1rem * var(--echelle-titre));
+  line-height: 1.15;
   text-align: center;
 }
 
