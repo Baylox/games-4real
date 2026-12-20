@@ -624,3 +624,215 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
     });
   }
 });
+
+test('égalité parfaite : chacun perd une manche, chacun marque autant au classement', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 3);
+
+  // Manche 1 : Alice garde la bombe. Manche 2 : elle la passe à Bruno. Manche 3 : Bruno à Chloé.
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Alice');
+  await expect(page.getByTestId('points-manche')).toHaveText('1 point pour Bruno et Chloé.');
+  await toucher(page, 'Manche suivante');
+  await allumerLaMeche(page);
+  await passer(page, 'Bruno');
+  await attendreLExplosion(page, 'Bruno');
+  await toucher(page, 'Manche suivante');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+  await allumerLaMeche(page);
+  await passer(page, 'Chloé');
+  await attendreLExplosion(page, 'Chloé');
+  await toucher(page, 'Voir les résultats');
+
+  await expect(page.getByTestId('titre-fin')).toHaveText('Égalité parfaite');
+  await expect(page.getByTestId('resultat-explosions')).toHaveText([
+    '1 explosion',
+    '1 explosion',
+    '1 explosion',
+  ]);
+  await expect(page.getByTestId('resultat-points')).toHaveText([
+    '+2 points',
+    '+2 points',
+    '+2 points',
+  ]);
+  // Les ex æquo partagent la première place, dans l'ordre de la tablée.
+  expect(await lignesDuClassement(page)).toEqual([
+    '1Alice2points',
+    '1Bruno2points',
+    '1Chloé2points',
+  ]);
+});
+
+test('« Dernière manche explosive » : annoncée, comptée double, et deux gagnants ex æquo', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, [...PRENOMS, 'Dorian']);
+  await ouvrirLaBombe(page);
+  await expect(page.getByTestId('regles')).toContainText(
+    'la dernière manche rapporte 2\u00a0points à chaque joueur épargné au lieu de 1',
+  );
+  await page.getByRole('checkbox', { name: /^Dernière manche explosive/ }).check();
+  await lancerUnePartie(page, 3);
+
+  // Seule la dernière manche est annoncée explosive.
+  await expect(page.getByTestId('annonce-explosive')).toHaveCount(0);
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Alice');
+  await expect(page.getByTestId('points-manche')).toHaveText(
+    '1 point pour Bruno, Chloé et Dorian.',
+  );
+  await toucher(page, 'Manche suivante');
+  await expect(page.getByTestId('annonce-explosive')).toHaveCount(0);
+  await allumerLaMeche(page);
+  await passer(page, 'Bruno');
+  await attendreLExplosion(page, 'Bruno');
+  await toucher(page, 'Manche suivante');
+
+  await expect(page.getByTestId('manche')).toHaveText('Manche 3 sur 3');
+  await expect(page.getByTestId('annonce-explosive')).toHaveText(
+    'Dernière manche\u00a0: 2\u00a0points pour chaque épargné',
+  );
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Bruno');
+  await expect(page.getByTestId('points-manche')).toHaveText(
+    '2\u00a0points pour Alice, Chloé et Dorian.',
+  );
+  await toucher(page, 'Voir les résultats');
+
+  // Alice 1 + 2, Bruno 1, Chloé et Dorian 1 + 1 + 2.
+  await expect(page.getByTestId('titre-fin')).toHaveText('Chloé et Dorian gagnent la partie');
+  expect(await lignesDuClassement(page)).toEqual([
+    '1Chloé4points',
+    '1Dorian4points',
+    '3Alice3points',
+    '4Bruno1point',
+  ]);
+});
+
+test('« Demi-tour » : l’écran annonce l’inversion et à qui rendre le téléphone, chaque manche repart dans le sens de la tablée', async ({
+  page,
+}) => {
+  // Hasard figé sous la chance de demi-tour : chaque « Passé ! » inverse le sens.
+  await page.addInitScript(() => {
+    Math.random = () => 0.1;
+  });
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await page.getByRole('checkbox', { name: /^Demi-tour/ }).check();
+  await lancerUnePartie(page, 3);
+
+  await allumerLaMeche(page);
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveCount(0);
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
+  await passer(page, 'Bruno');
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour\u00a0!');
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Alice.');
+
+  // Le sens inversé survit à un rechargement.
+  await page.reload();
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour\u00a0!');
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Alice.');
+
+  await passer(page, 'Alice');
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour\u00a0!');
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
+  await attendreLExplosion(page, 'Alice');
+
+  await toucher(page, 'Manche suivante');
+  await allumerLaMeche(page);
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveCount(0);
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
+});
+
+test('retour arrière pendant la mèche puis en avant : même manche, même thème, mêmes points', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 3);
+  const theme = await allumerLaMeche(page);
+  await passer(page, 'Bruno');
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toBeVisible();
+  await page.goForward();
+  await expect(page.getByTestId('theme')).toHaveText(theme);
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
+
+  // « Reprendre la partie » depuis l'écran de configuration ramène au même point.
+  await page.goBack();
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await attendreLExplosion(page, 'Bruno');
+
+  // Recharger l'explosion ne la compte pas deux fois.
+  await page.reload();
+  await expect(page.getByTestId('texte-explosion')).toHaveText(
+    'La bombe a explosé dans les mains de Bruno.',
+  );
+  await toucher(page, 'Manche suivante');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 3');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+
+  // Recharger l'écran de passage ne change ni la manche ni le joueur.
+  await page.reload();
+  await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 3');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Bruno');
+  await toucher(page, 'Manche suivante');
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Bruno');
+  await toucher(page, 'Voir les résultats');
+  const classement = ['1Alice3points', '1Chloé3points', '3Bruno0point'];
+  await expect(page.getByTestId('titre-fin')).toHaveText('Alice et Chloé gagnent la partie');
+  expect(await lignesDuClassement(page)).toEqual(classement);
+
+  // Retour arrière puis en avant depuis l'écran de fin : ni reprise proposée, ni points redonnés.
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toHaveCount(0);
+  await page.goForward();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Alice et Chloé gagnent la partie');
+  expect(await lignesDuClassement(page)).toEqual(classement);
+});
+
+test('abandon en pleine partie : « Continuer la partie » ne change rien, abandonner ne donne aucun point', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLaBombe(page);
+  await lancerUnePartie(page, 3);
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Alice');
+  await toucher(page, 'Manche suivante');
+  const theme = await allumerLaMeche(page);
+
+  await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+  const dialogue = page.getByRole('dialog');
+  await expect(dialogue).toContainText('personne ne marque de points');
+  await dialogue.getByRole('button', { name: 'Continuer la partie' }).click();
+  await expect(page.getByTestId('theme')).toHaveText(theme);
+  await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 3');
+
+  await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+  await dialogue.getByRole('button', { name: 'Abandonner la partie' }).click();
+  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
+  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+
+  // L'adresse de la partie ne la rouvre pas : retour à la configuration.
+  await page.goto('./#/la-bombe/partie');
+  await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toHaveCount(0);
+});

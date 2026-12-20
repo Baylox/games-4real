@@ -387,7 +387,10 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    monte la configuration d'une nouvelle partie à partir des réglages retenus et des joueurs
    présents, ou rend `null` si ces joueurs ne permettent pas le jeu. Jamais d'import statique d'un
    module de jeu qui tire ses données (questions, paires, thèmes) depuis le registre ou
-   `app.config.ts` : elles entreraient dans le chargement initial du site. Ajouter dans les routes du jeu la route `rejouer`, gardée par
+   `app.config.ts` : elles entreraient dans le chargement initial du site. Le registre n'importe
+   statiquement d'un jeu que `session/cles.ts`, `session/reprise.ts` et, pour les bornes de joueurs,
+   `domaine/joueurs.ts` (réexporté par `domaine/configuration.ts`) : des modules légers
+   (vérifié par `src/app/games/chargement-initial.test.ts`). Ajouter dans les routes du jeu la route `rejouer`, gardée par
    `rejouerGuard('<id>', <Store>, configurationRetenue)` (`src/app/games/rejouer.guard.ts`), et
    faire enregistrer par le `demarrer` du store les réglages (`enregistrerReglages` : sans les
    joueurs, sauf pour les jeux à deux joueurs choisis, qui retiennent les deux et leurs couleurs)
@@ -549,7 +552,9 @@ Après une première visite avec du réseau, le site se recharge et se joue enti
   (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, quelques
   secondes après l'affichage de l'application, il télécharge tout le site (page, scripts, styles,
   polices, icônes, manifeste, moins de 1 Mo) et le garde dans le cache du navigateur. Ensuite il
-  répond lui-même, avec ou sans réseau. Avant de partir sans réseau, laisser donc le site ouvert
+  répond lui-même, avec ou sans réseau. Les polices `.woff`, repli que `@fontsource` place
+  derrière le `.woff2`, restent dans le build mais ne sont pas mises en cache : un navigateur
+  qui fait tourner un service worker lit toujours le `.woff2` (`src/ngsw-config.test.ts`). Avant de partir sans réseau, laisser donc le site ouvert
   une dizaine de secondes.
 - **Où** : il est enregistré dans `src/app/app.config.ts` par un chemin relatif
   (`ngsw-worker.js`), résolu depuis `<base href>` : en ligne, sa portée est `/games-4real/`,
