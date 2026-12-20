@@ -38,10 +38,12 @@ describe('les règles d’Échecs au dé', () => {
     assert.match(regles[1], /« Coup joué »/);
   });
 
-  it('3. si elle ne peut pas bouger, « Je ne peux pas la jouer » et le tour passe', () => {
+  it('3. si elle ne peut pas bouger, « Relancer » tire une autre pièce, autant de fois qu’il faut', () => {
     assert.match(regles[2], /ne peut bouger/);
-    assert.match(regles[2], /« Je ne peux pas la jouer »/);
-    assert.match(regles[2], /le tour passe à l’adversaire/);
+    assert.match(regles[2], /« Relancer »/);
+    assert.match(regles[2], /une autre pièce/);
+    assert.match(regles[2], /autant de fois qu’il le faut/);
+    assert.doesNotMatch(regles[2], /Je ne peux pas la jouer|le tour passe/);
   });
 
   it('4. ni échec ni mat : on gagne en prenant le roi adverse', () => {
@@ -79,7 +81,9 @@ describe('l’exemple de partie', () => {
     assert.equal(etapes.length, 9);
     assert.match(etapes[0], /Léa a les blancs, Papi les noirs/);
     assert.match(etapes[0], /« Cavalier »/);
-    assert.match(etapes[2], /« Je ne peux pas la jouer »/);
+    assert.match(etapes[2], /« Relancer »/);
+    assert.match(etapes[2], /« Pion »/);
+    assert.doesNotMatch(etapes.join(' '), /Je ne peux pas la jouer|son tour passe/);
     assert.match(etapes[3], /Personne n’annonce « échec »/);
     assert.match(etapes[7], /Il prend le roi de Léa/);
     assert.match(etapes[8], /Papi gagne et marque 3 points/);

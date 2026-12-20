@@ -6,7 +6,10 @@ const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
 const LARGEUR = 360;
 const HAUTEUR = 740;
 
-/** « Coup joué » est ignoré moins d'une demi-seconde après le lancer : on laisse passer ce délai. */
+/**
+ * « Coup joué » et « Relancer » sont ignorés moins d'une demi-seconde après le lancer : on laisse
+ * passer ce délai.
+ */
 const APRES_LE_LANCER = 600;
 
 const PIECES = ['Pion', 'Cavalier', 'Fou', 'Tour', 'Dame', 'Roi'];
@@ -26,16 +29,13 @@ async function toucher(page: Page, libelle: string): Promise<void> {
   await page.getByRole('button', { name: libelle, exact: true }).click();
 }
 
-/** Le joueur au trait lance le dé, voit la pièce tirée, puis finit son tour. */
-async function jouerUnTour(
-  page: Page,
-  fin: 'Coup joué' | 'Je ne peux pas la jouer' = 'Coup joué',
-): Promise<void> {
+/** Le joueur au trait lance le dé, voit la pièce tirée, puis la joue. */
+async function jouerUnTour(page: Page): Promise<void> {
   await toucher(page, 'Lancer le dé');
   await expect(page.getByTestId('nom-piece')).toBeVisible();
   expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
   await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, fin);
+  await toucher(page, 'Coup joué');
 }
 
 async function lignesDuClassement(page: Page): Promise<string[]> {
@@ -128,7 +128,20 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
 
   await expect(trait).toHaveText('À Jean-Baptiste de jouer');
   await expect(page.getByTestId('camp-au-trait')).toHaveText('Noirs');
-  await jouerUnTour(page, 'Je ne peux pas la jouer');
+
+  // La pièce tirée ne peut pas bouger : « Relancer » en tire une autre, Jean-Baptiste garde le trait.
+  await toucher(page, 'Lancer le dé');
+  const premiere = (await page.getByTestId('nom-piece').textContent())?.trim() ?? '';
+  await expect(page.getByRole('button', { name: 'Je ne peux pas la jouer' })).toHaveCount(0);
+  await page.waitForTimeout(APRES_LE_LANCER);
+  await toucher(page, 'Relancer');
+  await expect(page.getByTestId('nom-piece')).not.toHaveText(premiere);
+  expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
+  await expect(trait).toHaveText('À Jean-Baptiste de jouer');
+  await expect(page.getByTestId('tours-joues')).toHaveText('1\u00a0tour joué');
+  await verifier(page, 'piece-relancee');
+  await page.waitForTimeout(APRES_LE_LANCER);
+  await toucher(page, 'Coup joué');
   await expect(trait).toHaveText('À Marie-Christine de jouer');
   await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
 

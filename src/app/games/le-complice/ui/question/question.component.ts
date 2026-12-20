@@ -7,7 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { aideComplice, libelleQuestion } from '../libelles';
+import { aideComplice, conseilComplice, libelleQuestion } from '../libelles';
 import type { JoueurAffiche, QuestionAffichee } from '../vue-partie';
 
 /** Une question du quiz, pour le seul joueur qui tient le téléphone. */
@@ -28,6 +28,7 @@ export class QuestionComponent {
     libelleQuestion(this.question().rang, this.question().total),
   );
   protected readonly aideComplice = aideComplice();
+  protected readonly conseilComplice = conseilComplice();
 
   private readonly enonce = viewChild.required<ElementRef<HTMLElement>>('enonce');
   /** Change à chaque nouvelle question, même quand Angular garde le composant et ses boutons. */

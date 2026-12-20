@@ -15,7 +15,7 @@ import {
   declarerFin,
   demarrerSession,
   lancerLeDe,
-  pasJouable,
+  relancer,
   revanche,
 } from '../session/session';
 import type { Issue, SessionEchecsAuDe } from '../session/types';
@@ -62,9 +62,9 @@ export class SessionEchecsAuDeStore {
     return this.appliquer((session) => coupJoue(session, this.horloge()));
   }
 
-  /** Vrai si le tour est passé : faux pour un toucher ignoré (double toucher). */
-  pasJouable(): boolean {
-    return this.appliquer((session) => pasJouable(session, this.horloge()));
+  /** Vrai si le dé est relancé : faux pour un toucher ignoré (double toucher). */
+  relancer(): boolean {
+    return this.appliquer((session) => relancer(session, this.alea, this.horloge()));
   }
 
   declarer(issue: Issue): void {

@@ -133,8 +133,12 @@ async function repondreAuQuiz(
         await expect(page.getByTestId('choix').nth(bonne).getByTestId('bonne-reponse')).toHaveCount(
           1,
         );
+        await expect(page.getByTestId('conseil-complice')).toContainText(
+          'Rate exprès une ou deux questions pour passer inaperçu',
+        );
       } else {
         await expect(page.getByTestId('bonne-reponse')).toHaveCount(0);
+        await expect(page.getByTestId('conseil-complice')).toHaveCount(0);
       }
       if (rang === 0) {
         await verifier(`question-${prenom}`);
