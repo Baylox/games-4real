@@ -181,6 +181,11 @@ export function aideComplice(): string {
   return 'Toi seul vois la bonne réponse, surlignée.';
 }
 
+/** Sous l'aide du complice, au quiz : ce qu'il gagne à ne pas tout réussir. */
+export function conseilComplice(): string {
+  return `Rate exprès une ou deux questions pour passer inaperçu\u00a0: ${formaterPoints(POINTS_DU_COMPLICE_INAPERCU)} de plus si moins de la moitié des autres te désignent.`;
+}
+
 export function titreScores(): string {
   return 'Les scores de la manche';
 }
