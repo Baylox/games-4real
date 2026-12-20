@@ -3,14 +3,18 @@ import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lireDernierJeu } from '../../../../core/dernier-jeu/dernier-jeu';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
+import { lireSons } from '../../../../core/preferences/sons';
+import { lireVibrations } from '../../../../core/preferences/vibrations';
+import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_REGLAGES_ECHECS_AU_DE, CLE_SESSION_ECHECS_AU_DE } from '../../session/cles';
 import { lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionEchecsAuDe } from '../../session/types';
 import { estSessionEchecsAuDe } from '../../session/validation';
-import { exempleDePartie, reglesDuJeu } from '../libelles';
+import { descriptionSons, descriptionVibrations, exempleDePartie, reglesDuJeu } from '../libelles';
 import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { ConfigurationEchecsAuDeComponent } from './configuration-echecs-au-de.component';
 
@@ -26,11 +30,13 @@ interface Appareil {
   readonly enPause?: readonly string[];
   readonly session?: unknown;
   readonly reglages?: unknown;
+  /** Faux : le navigateur ne sait ni jouer de son, ni vibrer. */
+  readonly sonEtVibration?: boolean;
 }
 
 async function monter(
   prenoms: readonly string[] = FAMILLE,
-  { enPause = [], session, reglages }: Appareil = {},
+  { enPause = [], session, reglages, sonEtVibration = true }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
@@ -45,6 +51,11 @@ async function monter(
     providers: [
       provideRouter([{ path: 'echecs-au-de/partie', children: [] }]),
       { provide: StockageService, useValue: stockage },
+      { provide: SonService, useValue: { disponible: sonEtVibration, jouer: () => undefined } },
+      {
+        provide: VibrationService,
+        useValue: { disponible: sonEtVibration, vibrer: () => undefined },
+      },
       SessionEchecsAuDeStore,
     ],
   });
@@ -205,6 +216,38 @@ describe('ConfigurationEchecsAuDeComponent', () => {
       const { racine } = await monter();
 
       expect(absent(racine, 'partie-en-cours')).toBe(true);
+    });
+  });
+
+  describe('le téléphone', () => {
+    it('propose les sons et les vibrations, et dit quand ils se font entendre et sentir', async () => {
+      const { racine } = await monter();
+
+      expect(propre(element(racine, 'reglage-sons').textContent)).toContain(
+        propre(descriptionSons()),
+      );
+      expect(propre(element(racine, 'reglage-vibrations').textContent)).toContain(
+        propre(descriptionVibrations()),
+      );
+    });
+
+    it('retient les sons et les vibrations coupés', async () => {
+      const montage = await monter();
+      element<HTMLInputElement>(montage.racine, 'reglage-sons').querySelector('input')?.click();
+      element<HTMLInputElement>(montage.racine, 'reglage-vibrations')
+        .querySelector('input')
+        ?.click();
+      await montage.fixture.whenStable();
+
+      expect(lireSons(montage.stockage)).toBe(false);
+      expect(lireVibrations(montage.stockage)).toBe(false);
+    });
+
+    it('ne propose ni sons ni vibrations à un appareil qui n’en a pas', async () => {
+      const { racine } = await monter(FAMILLE, { sonEtVibration: false });
+
+      expect(absent(racine, 'reglage-sons')).toBe(true);
+      expect(absent(racine, 'reglage-vibrations')).toBe(true);
     });
   });
 });

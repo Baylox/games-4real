@@ -53,8 +53,9 @@ export class SessionEchecsAuDeStore {
     this.enregistrer(demarrerSession(configuration));
   }
 
-  lancerLeDe(): void {
-    this.appliquer((session) => lancerLeDe(session, this.alea, this.horloge()));
+  /** Vrai si le dé est lancé : faux pour un toucher ignoré. */
+  lancerLeDe(): boolean {
+    return this.appliquer((session) => lancerLeDe(session, this.alea, this.horloge()));
   }
 
   /** Vrai si le tour est passé : faux pour un toucher ignoré (double toucher). */

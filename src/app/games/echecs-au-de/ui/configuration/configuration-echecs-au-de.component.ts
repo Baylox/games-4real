@@ -1,12 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
+import { PreferencesService } from '../../../../core/preferences/preferences.service';
+import { SonService } from '../../../../core/son/son.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration } from '../../domaine/types';
 import { configurationRetenue } from '../../session/reglages';
 import {
+  descriptionSons,
+  descriptionVibrations,
   exempleDePartie,
   messageConfiguration,
   messageJoueursManquants,
@@ -23,6 +28,7 @@ import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 })
 export class ConfigurationEchecsAuDeComponent {
   protected readonly store = inject(SessionEchecsAuDeStore);
+  protected readonly preferences = inject(PreferencesService);
   private readonly router = inject(Router);
 
   private readonly joueurs = inject(JoueursService);
@@ -33,6 +39,13 @@ export class ConfigurationEchecsAuDeComponent {
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDePartie();
   protected readonly messageJoueursManquants = messageJoueursManquants();
+
+  protected readonly sonsProposes = inject(SonService).disponible;
+  protected readonly sons = this.preferences.sons;
+  protected readonly descriptionSons = descriptionSons();
+  protected readonly vibrationsProposees = inject(VibrationService).disponible;
+  protected readonly vibrations = this.preferences.vibrations;
+  protected readonly descriptionVibrations = descriptionVibrations();
 
   private readonly retenue = this.configurationDeDepart();
   protected readonly blancs = signal<string>(this.retenue.prenoms[0] ?? '');
@@ -58,6 +71,10 @@ export class ConfigurationEchecsAuDeComponent {
     const code = this.erreur();
     return code === null ? null : messageConfiguration(code);
   });
+
+  protected estCochee(evenement: Event): boolean {
+    return (evenement.target as HTMLInputElement).checked;
+  }
 
   protected valeurChoisie(evenement: Event): string {
     return (evenement.target as HTMLSelectElement).value;

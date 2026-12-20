@@ -2,6 +2,8 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
+  DOCUMENT,
   type ElementRef,
   inject,
   Injector,
@@ -10,7 +12,10 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
+import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
@@ -18,6 +23,7 @@ import { DeclarationComponent } from '../../../la-pendule/ui/declaration/declara
 import type { Joueur } from '../../domaine/types';
 import { cleDeLEcran } from '../ecran';
 import { FinEchecsAuDeComponent } from '../fin/fin-echecs-au-de.component';
+import { dureeDuRoulement, motifDuLancer, mouvementReduit, sonDuLancer } from '../lancer-du-de';
 import { libelleCamp, libelleTours } from '../libelles';
 import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { vueDeLaPartie } from '../vue-partie';
@@ -62,11 +68,19 @@ import { vueDeLaPartie } from '../vue-partie';
         </header>
 
         <p class="visuellement-cache" aria-live="polite" data-testid="annonce-piece">
-          {{ vue.piece?.annonce ?? '' }}
+          {{ roule() ? '' : (vue.piece?.annonce ?? '') }}
         </p>
 
         <section class="de" aria-label="Le dé">
-          @if (vue.piece; as piece) {
+          @if (vue.piece !== null && roule()) {
+            <span
+              class="de__roulement"
+              aria-hidden="true"
+              data-testid="de-qui-roule"
+              [style.animation-duration.ms]="dureeDuRoulement"
+              >{{ faceDuDe }}</span
+            >
+          } @else if (vue.piece; as piece) {
             <div class="de__piece" data-testid="piece-tiree">
               <span class="de__symbole" aria-hidden="true" data-testid="symbole-piece">{{
                 piece.symbole
@@ -161,6 +175,34 @@ import { vueDeLaPartie } from '../vue-partie';
       font-weight: 700;
     }
 
+    .de__roulement {
+      font-size: 6rem;
+      line-height: 1;
+      animation-name: roulement;
+      animation-timing-function: ease-out;
+    }
+
+    @keyframes roulement {
+      0% {
+        transform: translate(-40%, -20%) rotate(0deg);
+      }
+      35% {
+        transform: translate(25%, 10%) rotate(220deg);
+      }
+      70% {
+        transform: translate(-10%, -5%) rotate(330deg);
+      }
+      100% {
+        transform: translate(0, 0) rotate(360deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .de__roulement {
+        animation: none;
+      }
+    }
+
     .de__consigne {
       margin: 0;
       color: var(--texte-doux);
@@ -174,6 +216,19 @@ export class PartieEchecsAuDeComponent {
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly preferences = inject(PreferencesService);
+  private readonly son = inject(SonService);
+  private readonly vibration = inject(VibrationService);
+
+  /** Zéro si le joueur demande moins d'animations : la pièce s'affiche aussitôt. */
+  protected readonly dureeDuRoulement = dureeDuRoulement(
+    mouvementReduit(inject(DOCUMENT).defaultView),
+  );
+  /** Vrai le temps que le dé roule, juste après un lancer ou une relance. */
+  protected readonly roule = signal(false);
+  /** Une face de dé, en texte et non en émoji. */
+  protected readonly faceDuDe = '\u2684\uFE0E';
+  private finDuRoulement: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly vue = computed(() => {
     const session = this.store.session();
@@ -206,11 +261,14 @@ export class PartieEchecsAuDeComponent {
 
   constructor() {
     revenirEnHautAChaqueEcran(this.ecran);
+    inject(DestroyRef).onDestroy(() => this.arreterLeRoulement());
   }
 
   /** Le bouton touché disparaît : le focus passe à « Coup joué ». */
   protected lancerLeDe(): void {
-    this.store.lancerLeDe();
+    if (this.store.lancerLeDe()) {
+      this.faireRoulerLeDe();
+    }
     this.placerLeFocus(() => this.boutonCoupJoue());
   }
 
@@ -223,7 +281,34 @@ export class PartieEchecsAuDeComponent {
 
   /** Une autre pièce est tirée ; « Relancer » garde le focus, si elle non plus ne bouge pas. */
   protected relancer(): void {
-    this.store.relancer();
+    if (this.store.relancer()) {
+      this.faireRoulerLeDe();
+    }
+  }
+
+  /** Le dé roule, à l'écran, à l'oreille et au doigt, selon les réglages du téléphone. */
+  private faireRoulerLeDe(): void {
+    const son = sonDuLancer(this.preferences.sons());
+    if (son !== null) {
+      this.son.jouer(son);
+    }
+    const motif = motifDuLancer(this.preferences.vibrations());
+    if (motif !== null) {
+      this.vibration.vibrer(motif);
+    }
+    this.arreterLeRoulement();
+    if (this.dureeDuRoulement > 0) {
+      this.roule.set(true);
+      this.finDuRoulement = setTimeout(() => this.arreterLeRoulement(), this.dureeDuRoulement);
+    }
+  }
+
+  private arreterLeRoulement(): void {
+    if (this.finDuRoulement !== null) {
+      clearTimeout(this.finDuRoulement);
+      this.finDuRoulement = null;
+    }
+    this.roule.set(false);
   }
 
   /** Retour au dé : le focus revient sur « Fin de partie », qui avait ouvert l'écran. */
