@@ -11,7 +11,11 @@ import {
   POINTS_PAR_BONNE_REPONSE,
   POINTS_POUR_LE_COMPLICE_DESIGNE,
 } from '../domaine/points';
-import { QUESTIONS_PAR_MANCHE } from '../domaine/questions';
+import {
+  JOUEURS_D_UNE_GRANDE_TABLE,
+  QUESTIONS_PAR_MANCHE,
+  QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE,
+} from '../domaine/questions';
 import type { CodeErreur } from '../domaine/types';
 import {
   aideComplice,
@@ -55,7 +59,7 @@ describe('règles du Complice', () => {
       'Chacun répond en secret à un petit quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
       'De 4 à 10 joueurs présents (les joueurs en pause ne jouent pas), en 3 ou 5 manches. Un seul complice par manche, tiré au hasard à chaque manche.',
       'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
-      'Les 5 questions sont les mêmes pour toute la table dans une manche. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.',
+      'Une manche compte 5 questions, 3 à partir de 7 joueurs, les mêmes pour toute la table. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.',
       'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
       'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
       'Points : 1 point par bonne réponse ; 2 points de plus pour chaque joueur qui a désigné le complice ; 3 points de plus pour le complice si moins de la moitié des autres l’ont désigné.',
@@ -69,9 +73,11 @@ describe('règles du Complice', () => {
     assert.equal(JOUEURS_MAXIMUM, 10);
     assert.deepEqual(MANCHES_POSSIBLES, [3, 5]);
     assert.equal(QUESTIONS_PAR_MANCHE, 5);
+    assert.equal(QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE, 3);
+    assert.equal(JOUEURS_D_UNE_GRANDE_TABLE, 7);
     assert.ok(texte.includes('De 4 à 10 joueurs'));
     assert.ok(texte.includes('en 3 ou 5 manches'));
-    assert.ok(texte.includes('Les 5 questions'));
+    assert.ok(texte.includes('Une manche compte 5 questions, 3 à partir de 7 joueurs'));
   });
 
   it('annonce les points que le jeu donne vraiment', () => {
@@ -214,8 +220,12 @@ describe('tour des rôles', () => {
 describe('tour du quiz', () => {
   it('fait passer le téléphone avant les questions', () => {
     assert.equal(
-      chapeauPassageQuiz('David'),
+      chapeauPassageQuiz('David', 5),
       'David, réponds seul aux 5 questions, sans montrer l’écran.',
+    );
+    assert.equal(
+      chapeauPassageQuiz('Gaston', 3),
+      'Gaston, réponds seul aux 3 questions, sans montrer l’écran.',
     );
     assert.equal(libelleCommencerLeQuiz('David'), 'Je suis David, je commence');
   });

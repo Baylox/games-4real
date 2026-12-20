@@ -6,7 +6,10 @@ import {
   melanger,
   NOMBRE_DE_CHOIX,
   poserQuestion,
+  JOUEURS_D_UNE_GRANDE_TABLE,
   QUESTIONS_PAR_MANCHE,
+  QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE,
+  questionsParManche,
   tirerQuestions,
 } from './questions';
 
@@ -17,6 +20,12 @@ describe('questions du quiz', () => {
   it('pose 5 questions à trois choix par manche', () => {
     assert.equal(QUESTIONS_PAR_MANCHE, 5);
     assert.equal(NOMBRE_DE_CHOIX, 3);
+  });
+
+  it('pose 3 questions par manche à partir de 7 joueurs, pour que la table attende moins', () => {
+    assert.equal(JOUEURS_D_UNE_GRANDE_TABLE, 7);
+    assert.equal(QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE, 3);
+    assert.deepEqual([4, 5, 6, 7, 8, 9, 10].map(questionsParManche), [5, 5, 5, 3, 3, 3, 3]);
   });
 });
 
@@ -62,6 +71,35 @@ describe('tirerQuestions', () => {
         assert.equal(posee.choix[posee.bonne], origine.reponse, `graine ${graine}`);
       }
     });
+  });
+
+  it('tire le nombre de questions demandé, 3 pour une grande table', () => {
+    pourChaqueGraine((alea, graine) => {
+      const { questions, questionsPosees } = tirerQuestions(QUESTIONS, [], alea, 3);
+      assert.equal(questions.length, 3, `graine ${graine}`);
+      assert.equal(new Set(enonces(questions)).size, 3, `graine ${graine}`);
+      assert.deepEqual(questionsPosees, enonces(questions));
+    });
+  });
+
+  it('à 3 questions, repart pour un tour sans reprendre les 3 de la manche d’avant', () => {
+    pourChaqueGraine((alea, graine) => {
+      // Onze questions déjà posées : il n'en reste qu'une de nouvelle.
+      const dejaPosees = enonces(QUESTIONS.slice(0, 11));
+      const tirees = enonces(tirerQuestions(QUESTIONS, dejaPosees, alea, 3).questions);
+      assert.equal(new Set(tirees).size, 3, `graine ${graine}`);
+      assert.ok(tirees.includes(QUESTIONS[11].question), `graine ${graine}`);
+      for (const recente of dejaPosees.slice(-3)) {
+        assert.ok(!tirees.includes(recente), `graine ${graine} : ${recente} reposée`);
+      }
+    });
+  });
+
+  it('refuse de tirer plus de questions que la liste n’en compte', () => {
+    assert.throws(
+      () => tirerQuestions(QUESTIONS.slice(0, 2), [], mulberry32(1), 3),
+      erreurDeCode('PAS_ASSEZ_DE_QUESTIONS'),
+    );
   });
 
   it('peut tirer chacune des questions', () => {
