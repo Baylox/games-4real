@@ -6,6 +6,7 @@ import {
   ACCUSATIONS_PAR_JOUEUR,
   nouveauDuel,
   paireAdverseConnue,
+  paireConnueDeTous,
   paireTouchee,
   peutAccuser,
   peutPrendre,
@@ -62,7 +63,13 @@ describe('le tirage des paires', () => {
       accusations: [1, 1],
       fragiles: [false, false],
       devinees: [false, false],
+      enSilence: false,
     });
+  });
+
+  it('retient l’option « Touché en silence » quand elle est choisie', () => {
+    assert.equal(nouveauDuel(['tour', 'fou'], true).enSilence, true);
+    assert.equal(nouveauDuel(['tour', 'fou']).enSilence, false);
   });
 });
 
@@ -82,6 +89,7 @@ describe('les prises déclarées', () => {
     assert.equal(paireTouchee(duel, LEA), true);
     assert.equal(paireTouchee(duel, PAPI), false);
     assert.equal(paireAdverseConnue(duel, PAPI), true);
+    assert.equal(paireConnueDeTous(duel, LEA), true);
   });
 
   it('la deuxième pièce de la paire fait gagner le preneur', () => {
@@ -158,5 +166,58 @@ describe('les accusations', () => {
     const fragile = figer({ ...exemple(), fragiles: [true, false] });
     assert.equal(peutAccuser(fragile, LEA), false);
     assert.throws(() => accuser(fragile, LEA, 'cavalier'), erreurDeCode('PAIRE_PAS_INTACTE'));
+  });
+});
+
+describe('l’option « Touché en silence »', () => {
+  /** L'exemple des règles, avec l'option : Léa a les tours, Papi les fous. */
+  const enSilence = (): Duel => figer(nouveauDuel(['tour', 'fou'], true));
+
+  it('annonce de la même façon une prise ratée et une première pièce de la paire', () => {
+    const rate = prendre(enSilence(), LEA, 'cavalier');
+    const touche = prendre(enSilence(), LEA, 'fou');
+
+    assert.equal(rate.effet, 'prise-notee');
+    assert.equal(touche.effet, 'prise-notee');
+  });
+
+  it('ne rend pas la paire connue à la première prise : elle reste secrète pour tous', () => {
+    const { duel } = prendre(enSilence(), LEA, 'fou');
+
+    assert.equal(paireTouchee(duel, PAPI), true);
+    assert.equal(paireConnueDeTous(duel, PAPI), false);
+    assert.equal(paireAdverseConnue(duel, LEA), false);
+  });
+
+  it('laisse accuser le joueur touché, et le preneur qui ne sait pas qu’il a touché', () => {
+    const duel = figer(prendre(enSilence(), LEA, 'fou').duel);
+
+    assert.equal(peutAccuser(duel, PAPI), true);
+    assert.equal(peutAccuser(duel, LEA), true);
+    assert.equal(accuser(duel, PAPI, 'tour').effet, 'bien-vu');
+  });
+
+  it('une accusation juste après un « Touché » silencieux fait gagner à la prise suivante', () => {
+    let duel = figer(prendre(enSilence(), LEA, 'fou').duel);
+    const accusation = accuser(duel, LEA, 'fou');
+    duel = figer(accusation.duel);
+
+    assert.equal(accusation.effet, 'bien-vu');
+    assert.deepEqual(duel.fragiles, [false, true]);
+    assert.equal(prendre(duel, LEA, 'fou').effet, 'paire-prise');
+  });
+
+  it('ne change ni la victoire à la deuxième pièce, ni la paire fragile prise d’un coup', () => {
+    const touche = figer(prendre(enSilence(), LEA, 'fou').duel);
+    assert.equal(prendre(touche, LEA, 'fou').effet, 'paire-prise');
+
+    const fragile = figer(accuser(enSilence(), PAPI, 'cavalier').duel);
+    assert.equal(prendre(fragile, LEA, 'fou').effet, 'paire-prise');
+  });
+
+  it('garde une fausse accusation coûteuse : une paire fragile ne peut plus accuser', () => {
+    const fragile = figer(accuser(enSilence(), LEA, 'cavalier').duel);
+
+    assert.equal(peutAccuser(fragile, LEA), false);
   });
 });

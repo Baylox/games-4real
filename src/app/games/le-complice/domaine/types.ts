@@ -8,6 +8,11 @@ export interface Configuration {
   readonly manches: NombreDeManches;
   /** Les familles de questions cochées. Absent des sessions enregistrées avant les familles : toutes. */
   readonly familles?: readonly string[];
+  /**
+   * Avec cette option, le complice démasqué ne marque rien de la manche.
+   * Absent des sessions enregistrées avant l'option : désactivée.
+   */
+  readonly compliceDemasqueRuine?: boolean;
 }
 
 /** Une question du fichier de données : trois choix, dont la bonne réponse. */
@@ -43,4 +48,5 @@ export type CodeErreur =
   | 'PAS_ASSEZ_DE_QUESTIONS'
   | 'CHOIX_INVALIDE'
   | 'SUSPECT_INVALIDE'
-  | 'AUCUNE_FAMILLE';
+  | 'AUCUNE_FAMILLE'
+  | 'COMPLICE_RUINE_INVALIDE';

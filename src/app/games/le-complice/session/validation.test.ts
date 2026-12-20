@@ -193,4 +193,30 @@ describe('estSessionComplice', () => {
       );
     }
   });
+
+  it('reprend une session enregistrée avant « Complice démasqué, complice ruiné »', () => {
+    const ancienne = copie(FIN);
+    assert.equal('compliceDemasqueRuine' in (ancienne['configuration'] as object), false);
+    assert.equal(estSessionComplice(ancienne), true);
+  });
+
+  it('accepte une session avec « Complice démasqué, complice ruiné », cochée ou non', () => {
+    for (const compliceDemasqueRuine of [true, false]) {
+      const session = demarrer({ prenoms: prenoms(4), manches: 3, compliceDemasqueRuine });
+      assert.equal(estSessionComplice(copie(jouerJusquALaFin(session))), true);
+    }
+  });
+
+  it('refuse une valeur abîmée de « Complice démasqué, complice ruiné »', () => {
+    for (const compliceDemasqueRuine of ['oui', 1, null]) {
+      assert.equal(
+        estSessionComplice({
+          ...copie(PASSAGE),
+          configuration: { prenoms: prenoms(4), manches: 3, compliceDemasqueRuine },
+        }),
+        false,
+        JSON.stringify(compliceDemasqueRuine),
+      );
+    }
+  });
 });
