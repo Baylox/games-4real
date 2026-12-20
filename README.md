@@ -22,7 +22,8 @@ Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de c
 choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
 les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le vote) : 1 point par
 bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
-moitié des autres l’ont désigné.
+moitié des autres l’ont désigné. Avec l’option « Complice démasqué, complice ruiné », le complice
+démasqué ne marque rien de la manche, pas même ses bonnes réponses : de quoi l’inciter à bluffer.
 
 Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de papillotes, puis en
 ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
@@ -35,7 +36,8 @@ puis se cache, et il faut toucher « Stop » le plus près possible de la cible 
 selon la manche ; 6, 8 puis 10 secondes avec les cibles « Pour les petits ») en comptant dans sa
 tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
 « pile » (moins de 0,01 s d’écart). Avec l’option « Sans dépasser », qui touche « Stop » après la
-cible ne marque rien dans la manche et n’est pas classé.
+cible ne marque rien dans la manche et n’est pas classé. Avec l’option « Sans repère », le chrono reste caché
+dès « Partir » : chacun compte seul depuis zéro.
 
 Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -48,7 +50,9 @@ Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échi
 les deux pièces de la paire adverse, ou qui fait mat, gagne. On déclare ses prises avec « J’ai
 pris… » avant de finir son tour ; « J’accuse », une fois par partie, rend fragile la paire adverse si
 l’on a deviné juste, la sienne sinon. Avec la pendule ou sans limite de temps ; la victoire rapporte
-3 points, une nulle rien.
+3 points, une nulle rien. L’option « Touché en silence », dans les variantes, fait taire le
+« Touché » : toute prise qui ne gagne pas s’annonce « Prise notée », la paire touchée reste secrète,
+et chacun peut toujours accuser et être accusé.
 
 ## Prérequis
 
@@ -368,7 +372,9 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
 `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et l’option « Deux
-papillotes à la fois », décochée sur un appareil neuf. Le
+papillotes à la fois », décochée sur un appareil neuf. Pour Le complice, ce sont le nombre de
+manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
+enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. L'écran de configuration reprend ces
@@ -376,9 +382,9 @@ réglages la fois suivante. La lecture est validée champ par champ : une valeur
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
 n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches,
-les cibles (« Habituelles » ou « Pour les petits ») et l’option « Sans dépasser » ; une partie
-enregistrée avant le choix des cibles se reprend avec les cibles habituelles, et une partie
-enregistrée avant l’option « Sans dépasser » se joue sans elle.
+les cibles (« Habituelles » ou « Pour les petits ») et les options « Sans dépasser » et « Sans
+repère » ; une partie enregistrée avant le choix des cibles se reprend avec les cibles habituelles,
+et une partie enregistrée avant l’une de ces options se joue sans elle.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche

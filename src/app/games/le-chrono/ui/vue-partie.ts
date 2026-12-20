@@ -40,6 +40,8 @@ export type VuePartie =
       readonly interrompu: boolean;
       /** L'option « Sans dépasser » : la consigne le rappelle. */
       readonly sansDepasser: boolean;
+      /** L'option « Sans repère » : la consigne dit que le chrono restera caché. */
+      readonly sansRepere: boolean;
     })
   | (EnManche & { readonly phase: 'chrono'; readonly joueur: JoueurAffiche })
   | (EnManche & {
@@ -85,6 +87,7 @@ export function vueDeLaPartie(session: SessionChrono, teinteDe: TeinteDuPrenom):
         joueur: avecTeinte(joueurEnCours(session)),
         interrompu: etape.interrompu,
         sansDepasser: sansDepasser(session),
+        sansRepere: session.configuration.sansRepere === true,
       };
     case 'revelation': {
       const resultat = resultatDeLaManche(session);

@@ -56,10 +56,34 @@ describe('points du Complice', () => {
 
     assert.deepEqual(pointsDeLaManche(manche), [5, 2, 4, 7]);
     assert.deepEqual(detailDeLaManche(manche), [
-      { bonnesReponses: 3, aDesigneLeComplice: true, compliceInapercu: false, points: 5 },
-      { bonnesReponses: 2, aDesigneLeComplice: false, compliceInapercu: false, points: 2 },
-      { bonnesReponses: 4, aDesigneLeComplice: false, compliceInapercu: false, points: 4 },
-      { bonnesReponses: 5, aDesigneLeComplice: true, compliceInapercu: false, points: 7 },
+      {
+        bonnesReponses: 3,
+        aDesigneLeComplice: true,
+        compliceInapercu: false,
+        compliceRuine: false,
+        points: 5,
+      },
+      {
+        bonnesReponses: 2,
+        aDesigneLeComplice: false,
+        compliceInapercu: false,
+        compliceRuine: false,
+        points: 2,
+      },
+      {
+        bonnesReponses: 4,
+        aDesigneLeComplice: false,
+        compliceInapercu: false,
+        compliceRuine: false,
+        points: 4,
+      },
+      {
+        bonnesReponses: 5,
+        aDesigneLeComplice: true,
+        compliceInapercu: false,
+        compliceRuine: false,
+        points: 7,
+      },
     ]);
   });
 
@@ -82,5 +106,61 @@ describe('points du Complice', () => {
 
     assert.deepEqual(pointsDeLaPartie(4, []), [0, 0, 0, 0]);
     assert.deepEqual(pointsDeLaPartie(4, manches), [5 + 8, 2 + 1, 4 + 0, 7 + 2]);
+  });
+
+  describe('avec l’option « Complice démasqué, complice ruiné »', () => {
+    const RUINE = { compliceDemasqueRuine: true };
+
+    // L'exemple de l'issue : Chloé répond juste aux 5 questions, les autres en ont 3. Alice et
+    // Bruno désignent Chloé, David désigne Bruno, Chloé désigne Alice.
+    const DEMASQUEE: MancheJouee = {
+      complice: CHLOE,
+      bonnesReponses: [3, 3, 5, 3],
+      votes: [CHLOE, CHLOE, ALICE, BRUNO],
+    };
+    // Chloé rate exprès deux questions, et seule Alice la désigne.
+    const INAPERCUE: MancheJouee = {
+      complice: CHLOE,
+      bonnesReponses: [3, 3, 3, 3],
+      votes: [CHLOE, DAVID, ALICE, BRUNO],
+    };
+
+    it('ne donne rien au complice démasqué, et ne change rien pour les autres', () => {
+      assert.deepEqual(pointsDeLaManche(DEMASQUEE, RUINE), [5, 5, 0, 3]);
+      const detail = detailDeLaManche(DEMASQUEE, RUINE);
+      assert.deepEqual(detail[CHLOE], {
+        bonnesReponses: 5,
+        aDesigneLeComplice: false,
+        compliceInapercu: false,
+        compliceRuine: true,
+        points: 0,
+      });
+      assert.deepEqual(
+        detail.map((joueur) => joueur.compliceRuine),
+        [false, false, true, false],
+      );
+    });
+
+    it('laisse au complice démasqué ses bonnes réponses sans l’option', () => {
+      for (const regles of [undefined, {}, { compliceDemasqueRuine: false }]) {
+        assert.deepEqual(pointsDeLaManche(DEMASQUEE, regles), [5, 5, 5, 3], JSON.stringify(regles));
+        assert.equal(detailDeLaManche(DEMASQUEE, regles)[CHLOE].compliceRuine, false);
+      }
+    });
+
+    it('laisse au complice inaperçu ses bonnes réponses et son bonus, avec ou sans l’option', () => {
+      for (const regles of [RUINE, {}]) {
+        assert.deepEqual(pointsDeLaManche(INAPERCUE, regles), [5, 3, 6, 3], JSON.stringify(regles));
+        const chloe = detailDeLaManche(INAPERCUE, regles)[CHLOE];
+        assert.equal(chloe.compliceInapercu, true);
+        assert.equal(chloe.compliceRuine, false);
+      }
+    });
+
+    it('cumule les manches selon l’option', () => {
+      const manches = [DEMASQUEE, INAPERCUE];
+      assert.deepEqual(pointsDeLaPartie(4, manches, RUINE), [5 + 5, 5 + 3, 0 + 6, 3 + 3]);
+      assert.deepEqual(pointsDeLaPartie(4, manches), [5 + 5, 5 + 3, 5 + 6, 3 + 3]);
+    });
   });
 });

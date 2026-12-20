@@ -15,6 +15,7 @@ import { QUESTIONS_PAR_MANCHE } from '../domaine/questions';
 import type { CodeErreur } from '../domaine/types';
 import {
   aideComplice,
+  aideCompliceDemasqueRuine,
   bilanFin,
   chapeauPassageQuiz,
   chapeauRole,
@@ -57,6 +58,7 @@ describe('règles du Complice', () => {
       'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
       'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
       'Points : 1 point par bonne réponse ; 2 points de plus pour chaque joueur qui a désigné le complice ; 3 points de plus pour le complice si moins de la moitié des autres l’ont désigné.',
+      'Avec l’option «\u00a0Complice démasqué, complice ruiné\u00a0», le complice démasqué (désigné par au moins la moitié des autres) ne marque rien de la manche, pas même ses bonnes réponses.',
       'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
     ]);
   });
@@ -86,6 +88,21 @@ describe('règles du Complice', () => {
     assert.ok(regle.includes('ne reviennent pas tant qu’il en reste d’autres'));
     assert.ok(regle.includes('«\u00a0Pour les petits\u00a0»'));
     assert.ok(regle.includes('dès 6 ans'));
+  });
+
+  it('explique l’option « Complice démasqué, complice ruiné », dans les règles et sous la case', () => {
+    assert.equal(
+      aideCompliceDemasqueRuine(),
+      'Le complice démasqué (désigné par au moins la moitié des autres) ne marque rien de la manche, pas même ses bonnes réponses.',
+    );
+    assert.ok(
+      regles.some(
+        (regle) =>
+          regle.includes('«\u00a0Complice démasqué, complice ruiné\u00a0»') &&
+          regle.includes('ne marque rien de la manche'),
+      ),
+    );
+    assert.doesNotMatch(aideCompliceDemasqueRuine(), /['"]| [:;?!]/);
   });
 
   it('respecte la typographie française', () => {
@@ -129,6 +146,7 @@ describe('configuration', () => {
       CHOIX_INVALIDE: 'Cette réponse n’est pas l’un des trois choix.',
       SUSPECT_INVALIDE: 'Désigne un autre joueur que toi.',
       AUCUNE_FAMILLE: 'Coche au moins une famille de questions pour lancer la partie.',
+      COMPLICE_RUINE_INVALIDE: 'Coche ou décoche «\u00a0Complice démasqué, complice ruiné\u00a0».',
     };
     for (const [code, message] of Object.entries(attendus)) {
       assert.equal(messageConfiguration(code as CodeErreur), message, code);
@@ -244,7 +262,13 @@ describe('révélation', () => {
   it('détaille les points de chacun', () => {
     assert.equal(
       detailDesPoints(
-        { bonnesReponses: 3, aDesigneLeComplice: true, compliceInapercu: false, points: 5 },
+        {
+          bonnesReponses: 3,
+          aDesigneLeComplice: true,
+          compliceInapercu: false,
+          compliceRuine: false,
+          points: 5,
+        },
         'Chloé',
         5,
       ),
@@ -252,7 +276,13 @@ describe('révélation', () => {
     );
     assert.equal(
       detailDesPoints(
-        { bonnesReponses: 2, aDesigneLeComplice: false, compliceInapercu: false, points: 2 },
+        {
+          bonnesReponses: 2,
+          aDesigneLeComplice: false,
+          compliceInapercu: false,
+          compliceRuine: false,
+          points: 2,
+        },
         'David',
         5,
       ),
@@ -260,11 +290,31 @@ describe('révélation', () => {
     );
     assert.equal(
       detailDesPoints(
-        { bonnesReponses: 4, aDesigneLeComplice: false, compliceInapercu: true, points: 7 },
+        {
+          bonnesReponses: 4,
+          aDesigneLeComplice: false,
+          compliceInapercu: true,
+          compliceRuine: false,
+          points: 7,
+        },
         'Alice',
         5,
       ),
       '4/5 au quiz, a désigné Alice, bonus de complice : +3',
+    );
+    assert.equal(
+      detailDesPoints(
+        {
+          bonnesReponses: 5,
+          aDesigneLeComplice: false,
+          compliceInapercu: false,
+          compliceRuine: true,
+          points: 0,
+        },
+        'Alice',
+        5,
+      ),
+      '5/5 au quiz, a désigné Alice, points annulés par les votes\u00a0: 0',
     );
   });
 

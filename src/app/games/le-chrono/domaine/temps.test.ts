@@ -1,12 +1,26 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { aDepasseLaCible, DUREE_VISIBLE_EN_MS, ecartALaCible, estPile, mesurer } from './temps';
+import {
+  aDepasseLaCible,
+  DUREE_VISIBLE_EN_MS,
+  dureeVisibleEnMs,
+  ecartALaCible,
+  estPile,
+  mesurer,
+} from './temps';
+import { configuration } from './aides-test';
 
 describe('le chrono', () => {
   const DEPART = 123_456.789;
 
   it('reste visible 3 secondes après le départ', () => {
     assert.equal(DUREE_VISIBLE_EN_MS, 3_000);
+  });
+
+  it('reste visible 3 secondes sans l’option « Sans repère », et pas du tout avec', () => {
+    assert.equal(dureeVisibleEnMs(configuration()), 3_000);
+    assert.equal(dureeVisibleEnMs(configuration({ sansRepere: false })), 3_000);
+    assert.equal(dureeVisibleEnMs(configuration({ sansRepere: true })), 0);
   });
 
   it('mesure le temps de l’essai au centième de seconde, arrondi au plus près', () => {

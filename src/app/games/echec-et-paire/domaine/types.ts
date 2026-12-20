@@ -20,6 +20,11 @@ export interface Configuration {
   /** Le temps de chacun, en minutes, dans le même ordre que `prenoms`, s'il y a la pendule. */
   readonly minutes: readonly Minutes[];
   readonly ajout: Ajout;
+  /**
+   * « Touché en silence » : le téléphone ne dit plus « Touché », une paire touchée reste secrète.
+   * Absent des parties et réglages enregistrés avant l'option : désactivée.
+   */
+  readonly toucheEnSilence?: boolean;
 }
 
 export type CodeErreur =
@@ -29,4 +34,5 @@ export type CodeErreur =
   | 'PRISE_DEJA_DECLAREE'
   | 'PLUS_D_ACCUSATION'
   | 'PAIRE_DEJA_CONNUE'
-  | 'PAIRE_PAS_INTACTE';
+  | 'PAIRE_PAS_INTACTE'
+  | 'SILENCE_INVALIDE';

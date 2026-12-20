@@ -498,6 +498,21 @@ describe('PartieCompliceComponent', () => {
       ]);
     });
 
+    it('avec « Complice démasqué, complice ruiné », dit que le complice démasqué ne marque rien', async () => {
+      const session = aLaRevelation();
+      const { racine } = await monter({
+        ...session,
+        configuration: { ...session.configuration, compliceDemasqueRuine: true },
+      });
+
+      expect(elements(racine, 'points-joueur').map(lu)).toEqual([
+        'Alice 5/5 au quiz, a désigné Chloé : +2 +7 points',
+        'Bruno 3/5 au quiz, a désigné David +3 points',
+        'Chloé 5/5 au quiz, a désigné Alice, points annulés par les votes : 0 0 point',
+        'David 5/5 au quiz, a désigné Chloé : +2 +7 points',
+      ]);
+    });
+
     it('sonne et vibre une seule fois, au dernier vote qui mène à la révélation', async () => {
       const montage = await monter(auDernierVote());
       expect(montage.sons).toEqual([]);

@@ -18,6 +18,7 @@ import {
   consignePassage,
   consigneRevelation,
   descriptionSansDepasser,
+  descriptionSansRepere,
   descriptionSons,
   descriptionVibrations,
   detailDuTemps,
@@ -55,6 +56,7 @@ describe('règles du Chrono à l’aveugle', () => {
       `Compter à voix haute, taper du pied ou regarder une autre horloge est interdit${NBSP}: la table y veille.`,
       `Classement de la manche par écart à la cible${NBSP}: 3 points au plus proche, 2 au deuxième, 1 au troisième${NBSP}; des ex æquo au centième marquent autant (et le rang suivant est sauté). «${NBSP}Pile${NBSP}» (moins de 0,01${NBSP}s d’écart)${NBSP}: 3 points de plus.`,
       `Option «${NBSP}Sans dépasser${NBSP}»${NBSP}: qui touche «${NBSP}Stop${NBSP}» après la cible ne marque rien dans la manche et n’est pas classé${NBSP}; les points vont aux plus proches restés sous la cible. Un «${NBSP}pile${NBSP}» n’a pas dépassé.`,
+      `Option «${NBSP}Sans repère${NBSP}»${NBSP}: le chrono reste caché dès que le joueur touche «${NBSP}Partir${NBSP}», et il compte seul depuis zéro.`,
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
       'Un essai coupé avant « Stop » (page rechargée, écran quitté) est annulé et recommence.',
     ]);
@@ -132,6 +134,14 @@ describe('libellés de la partie', () => {
       `Touche «${NBSP}Partir${NBSP}»${NBSP}: le chrono s’affiche 3 secondes, puis se cache. Compte dans ta tête, en silence, et touche «${NBSP}Stop${NBSP}» à 10 secondes, sans dépasser.`,
     );
     assert.equal(
+      consigneEssai(10, false, true),
+      `Touche «${NBSP}Partir${NBSP}»${NBSP}: le chrono reste caché dès le départ. Compte dans ta tête depuis zéro, en silence, et touche «${NBSP}Stop${NBSP}» à 10 secondes.`,
+    );
+    assert.equal(
+      consigneEssai(6, true, true),
+      `Touche «${NBSP}Partir${NBSP}»${NBSP}: le chrono reste caché dès le départ. Compte dans ta tête depuis zéro, en silence, et touche «${NBSP}Stop${NBSP}» à 6 secondes, sans dépasser.`,
+    );
+    assert.equal(
       messageInterrompu(),
       `L’essai a été coupé avant «${NBSP}Stop${NBSP}»${NBSP}: il est annulé. Recommence-le depuis le début.`,
     );
@@ -195,6 +205,15 @@ describe('option « Sans dépasser »', () => {
     assert.equal(
       descriptionSansDepasser(),
       `Qui touche «${NBSP}Stop${NBSP}» après la cible ne marque rien dans la manche. Un «${NBSP}pile${NBSP}» compte toujours.`,
+    );
+  });
+});
+
+describe('option « Sans repère »', () => {
+  it('explique l’option sous la case', () => {
+    assert.equal(
+      descriptionSansRepere(),
+      `Le chrono reste caché dès «${NBSP}Partir${NBSP}»${NBSP}: tu comptes seul depuis zéro.`,
     );
   });
 });

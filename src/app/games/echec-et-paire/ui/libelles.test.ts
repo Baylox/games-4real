@@ -5,6 +5,7 @@ import {
   consigneDuTour,
   consigneLecture,
   descriptionSons,
+  descriptionToucheEnSilence,
   descriptionVibrations,
   etatDeLaPaire,
   exempleDePartie,
@@ -41,7 +42,15 @@ describe('règles d’Échec et paire', () => {
       `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${NBSP}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
       `Mat, abandon ou nulle${NBSP}: on touche ${cite('Fin de partie')}. La victoire rapporte 3 points au classement de la soirée${NBSP}; une nulle ne compte pas.`,
       `Si la page est rechargée, les paires, les prises et les accusations sont gardées${NBSP}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
+      `Option ${cite('Touché en silence')}${NBSP}: ${descriptionToucheEnSilence()}`,
     ]);
+  });
+
+  it('décrit l’option « Touché en silence » : rien ne trahit une paire touchée', () => {
+    assert.equal(
+      descriptionToucheEnSilence(),
+      `Le téléphone ne dit plus ${cite('Touché')}${NBSP}: toute prise qui ne gagne pas s’annonce ${cite('Prise notée')}, et seul le joueur touché sait qu’on a visé juste. Sa paire reste secrète${NBSP}: chacun peut toujours accuser et être accusé.`,
+    );
   });
 
   it('raconte la partie de l’exemple, coup par coup', () => {
@@ -69,6 +78,7 @@ describe('libellés d’Échec et paire', () => {
       MEME_JOUEUR: 'Choisis deux joueurs différents.',
       TEMPS_INVALIDE: 'Choisis 1, 3, 5, 10, 15 ou 30 minutes.',
       AJOUT_INVALIDE: 'Choisis aucun ajout, 2 ou 5 secondes.',
+      SILENCE_INVALIDE: `Coche ou décoche l’option ${cite('Touché en silence')}.`,
     };
     for (const [code, message] of Object.entries(attendus)) {
       assert.equal(messageConfiguration(code as CodeErreurConfiguration), message, code);
@@ -107,6 +117,8 @@ describe('libellés d’Échec et paire', () => {
 
   it('annonce chaque prise et chaque accusation', () => {
     const prenoms = ['Léa', 'Papi'];
+    assert.equal(texteAnnonce({ effet: 'prise-notee', joueur: 0 }, prenoms), 'Prise notée, Léa');
+    assert.equal(texteAnnonce({ effet: 'prise-notee', joueur: 1 }, prenoms), 'Prise notée, Papi');
     assert.equal(texteAnnonce({ effet: 'rate', joueur: 0 }, prenoms), 'Raté, Léa');
     assert.equal(texteAnnonce({ effet: 'rate', joueur: 1 }, prenoms), 'Raté, Papi');
     assert.equal(

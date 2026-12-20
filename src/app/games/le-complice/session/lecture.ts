@@ -148,7 +148,7 @@ export function voteEnCours(session: SessionComplice): VoteVisible {
 export function revelationDeLaManche(session: SessionComplice): RevelationVisible {
   exigerPhase(session, 'revelation');
   const manche: MancheJouee = session.manchesJouees[session.manchesJouees.length - 1];
-  const details = detailDeLaManche(manche);
+  const details = detailDeLaManche(manche, session.configuration);
   return {
     complice: visible(session, manche.complice),
     voix: voixContre(manche.votes, manche.complice),
@@ -166,7 +166,7 @@ export function revelationDeLaManche(session: SessionComplice): RevelationVisibl
 export function resultatDeLaPartie(session: SessionComplice): ResultatPartie {
   exigerPhase(session, 'fin');
   const { prenoms } = session.configuration;
-  const points = pointsDeLaPartie(prenoms.length, session.manchesJouees);
+  const points = pointsDeLaPartie(prenoms.length, session.manchesJouees, session.configuration);
   const meilleur = Math.max(...points);
   return {
     joueurs: prenoms.map((prenom, id) => ({
