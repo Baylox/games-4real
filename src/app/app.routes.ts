@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { AccueilComponent } from './accueil/accueil.component';
 import { JEUX_DISPONIBLES } from './games/registre';
 import { palmaresOuvert } from './palmares/palmares.garde';
 import { podiumOuvert } from './podium/podium.garde';
@@ -8,7 +9,9 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'Papillotes',
-    loadComponent: () => import('./accueil/accueil.component').then((m) => m.AccueilComponent),
+    // Importé directement : page d’arrivée de presque toutes les visites, elle
+    // s’affiche dès que main est chargé, sans attendre un autre morceau.
+    component: AccueilComponent,
   },
   {
     path: 'joueurs',
