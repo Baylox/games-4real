@@ -25,13 +25,11 @@ import {
   NOM_CATEGORIE_FAMILLE,
   nettoyerMot,
   paireEnDouble,
-  rejouerAvecFamille,
   retirerPaireFamille,
   verifierPaireFamille,
   type CodeErreurMotsFamille,
 } from './mots-famille';
 import { demarrerSession } from './session';
-import type { SessionIntrus } from './types';
 import { estSessionIntrus } from './validation';
 
 const MAMIE: Paire = ['Mamie Jeanne', 'Tata Odile'];
@@ -42,12 +40,6 @@ const refus = (code: CodeErreurMotsFamille) => (erreur: unknown) =>
 
 function centPaires(): Paire[] {
   return Array.from({ length: MAXIMUM_PAIRES_FAMILLE }, (_, i) => [`Mot ${i}`, `Autre ${i}`]);
-}
-
-/** Mène la session jusqu'à l'écran de fin, sans se soucier de qui gagne. */
-function terminer(session: SessionIntrus): SessionIntrus {
-  const partie = { ...session.partie, statut: 'terminee', vainqueur: 'civils' } as const;
-  return { ...session, partie, etape: { phase: 'fin' } };
 }
 
 describe('mots de la famille : écriture d’un mot', () => {
@@ -316,7 +308,7 @@ describe('mots de la famille : fusion avec les mots du jeu', () => {
   });
 });
 
-describe('mots de la famille : partie en cours et partie suivante', () => {
+describe('mots de la famille : partie en cours', () => {
   const reglages = configuration({ categories: [ID_CATEGORIE_FAMILLE] });
 
   it('recharge une partie en cours même si sa paire a été retirée depuis', () => {
@@ -333,47 +325,6 @@ describe('mots de la famille : partie en cours et partie suivante', () => {
     assert.deepEqual(relue, session);
     const mots = session.partie.joueurs.map((joueur) => joueur.mot);
     assert.ok(mots.every((mot) => mot !== null && MAMIE.includes(mot)));
-  });
-
-  it('rejoue avec les paires de la famille du moment', () => {
-    const finie = terminer(
-      demarrerSession(reglages, donneesAvecFamille(DONNEES, [MAMIE]), [], mulberry32(1)),
-    );
-
-    const suivante = rejouerAvecFamille(finie, DONNEES, [MAMIE, VACANCES], mulberry32(2));
-
-    assert.equal(suivante.partie.paire.identifiant, `${ID_CATEGORIE_FAMILLE}:La Baule/Arcachon`);
-    assert.deepEqual(suivante.configuration.categories, [ID_CATEGORIE_FAMILLE]);
-  });
-
-  it('rejoue sans la catégorie de la famille quand toutes ses paires ont été retirées', () => {
-    const [premiereCategorie] = DONNEES.categories;
-    const finie = terminer(
-      demarrerSession(
-        configuration({ categories: [ID_CATEGORIE_FAMILLE, premiereCategorie.id] }),
-        donneesAvecFamille(DONNEES, [MAMIE]),
-        [],
-        mulberry32(1),
-      ),
-    );
-
-    const suivante = rejouerAvecFamille(finie, DONNEES, [], mulberry32(2));
-
-    assert.deepEqual(suivante.configuration.categories, [premiereCategorie.id]);
-    assert.equal(suivante.partie.paire.idCategorie, premiereCategorie.id);
-  });
-
-  it('rejoue avec toutes les catégories du jeu quand il ne restait que les mots de la famille, retirés depuis', () => {
-    const finie = terminer(
-      demarrerSession(reglages, donneesAvecFamille(DONNEES, [MAMIE]), [], mulberry32(1)),
-    );
-
-    const suivante = rejouerAvecFamille(finie, DONNEES, [], mulberry32(2));
-
-    assert.deepEqual(
-      suivante.configuration.categories,
-      DONNEES.categories.filter((c) => c.paires.length > 0).map((c) => c.id),
-    );
   });
 });
 
