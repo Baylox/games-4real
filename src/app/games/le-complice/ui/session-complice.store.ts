@@ -116,6 +116,18 @@ export class SessionCompliceStore {
   }
 
   /**
+   * « Retour à l’accueil » de l'écran de fin, sous le doigt qui vient de toucher « Voir les
+   * résultats » : ignoré s'il suit de trop près l'arrivée de l'écran. Vrai si la partie est quittée.
+   */
+  quitterDuPouce(): boolean {
+    if (toucherTropRapproche(this.arriveeDeLEcran, this.horloge())) {
+      return false;
+    }
+    this.quitter();
+    return true;
+  }
+
+  /**
    * Geste qui change d'écran. Les réponses et les boutons se succèdent au même endroit : celui qui
    * suit de trop près l'arrivée de l'écran est un double toucher, et il est ignoré.
    */

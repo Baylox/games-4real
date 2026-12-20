@@ -124,4 +124,11 @@ export class PartieIntrusComponent {
     this.store.quitter();
     void this.router.navigate(['/']);
   }
+
+  /** Un double toucher sur « Voir les résultats » ne doit pas quitter l'écran de fin aussitôt. */
+  protected retourALAccueil(): void {
+    if (this.store.quitterDuPouce()) {
+      void this.router.navigate(['/']);
+    }
+  }
 }

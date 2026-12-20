@@ -14,6 +14,7 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../domaine/passage';
 import type { Alea, Configuration, Horloge } from '../../domaine/types';
 import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../../session/cles';
 import { FAMILLES_BOMBE, THEMES_BOMBE } from '../../session/donnees';
@@ -769,9 +770,34 @@ describe('PartieBombeComponent', () => {
     });
 
     it('revient à l’accueil en oubliant la partie finie', async () => {
-      const montage = await jusquALaFin();
+      const explosion = derniereExplosion();
+      let maintenant = explosion.dernierGeste + PLUS_TARD;
+      const montage = await monter(explosion, { horloge: () => maintenant });
       const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
 
+      maintenant += PLUS_TARD;
+      await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
+
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+      expect(montage.store.session()).toBeNull();
+    });
+
+    it('ignore « Retour à l’accueil » touché aussitôt après « Voir les résultats »', async () => {
+      const explosion = derniereExplosion();
+      let maintenant = explosion.dernierGeste + PLUS_TARD;
+      const montage = await monter(explosion, { horloge: () => maintenant });
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+
+      // Le second toucher d'un double toucher tombe sur le bouton du dessous, au même instant.
+      await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Chloé et Emma gagnent la partie');
+      expect(naviguer).not.toHaveBeenCalled();
+      expect(sessionEnregistree(montage.stockage).etape.phase).toBe('fin');
+
+      maintenant += DELAI_ENTRE_DEUX_TOUCHERS;
       await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
 
       expect(naviguer).toHaveBeenCalledWith(['/']);
