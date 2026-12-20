@@ -15,6 +15,7 @@ import { QUESTIONS_PAR_MANCHE } from '../domaine/questions';
 import type { CodeErreur } from '../domaine/types';
 import {
   aideComplice,
+  conseilComplice,
   aideCompliceDemasqueRuine,
   bilanFin,
   chapeauPassageQuiz,
@@ -226,6 +227,14 @@ describe('tour du quiz', () => {
 
   it('rappelle au complice qu’il est seul à voir la bonne réponse', () => {
     assert.equal(aideComplice(), 'Toi seul vois la bonne réponse, surlignée.');
+  });
+
+  it('conseille au complice de rater exprès quelques questions, avec le bonus du barème', () => {
+    assert.equal(POINTS_DU_COMPLICE_INAPERCU, 3);
+    assert.equal(
+      conseilComplice(),
+      'Rate exprès une ou deux questions pour passer inaperçu\u00a0: 3 points de plus si moins de la moitié des autres te désignent.',
+    );
   });
 });
 
