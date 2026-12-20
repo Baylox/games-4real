@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { figer, prenoms } from '../domaine/aides-test';
+import { figer, mulberry32, prenoms, QUESTIONS } from '../domaine/aides-test';
+import { poserQuestion } from '../domaine/questions';
 import {
   auVote,
   demarrer,
@@ -104,6 +105,47 @@ describe('estSessionComplice', () => {
     for (const questionsPosees of [null, 'Q', [3]]) {
       assert.equal(estSessionComplice({ ...copie(ROLES), questionsPosees }), false);
     }
+  });
+
+  it('à 7 joueurs, accepte 3 questions, ou 5 pour une partie commencée avant, mais pas 4', () => {
+    const grandeTable = demarrer({ prenoms: prenoms(7), manches: 3 });
+    const alea = mulberry32(2);
+    const poser = (nombre: number) =>
+      QUESTIONS.slice(0, nombre).map((question) => poserQuestion(question, alea));
+    assert.equal(estSessionComplice(copie(grandeTable)), true);
+    assert.equal(estSessionComplice({ ...copie(grandeTable), questions: poser(5) }), true);
+    assert.equal(estSessionComplice({ ...copie(grandeTable), questions: poser(4) }), false);
+    // Jusqu'à 6 joueurs, toujours 5 questions.
+    assert.equal(estSessionComplice({ ...copie(ROLES), questions: poser(3) }), false);
+  });
+
+  it('à 3 questions, refuse une quatrième réponse ou une question hors de la manche', () => {
+    const quiz = figer(commencerLeQuiz(lireLesRoles(demarrer({ prenoms: prenoms(7) }))));
+    const vides = Array.from({ length: 6 }, () => []);
+    assert.equal(
+      estSessionComplice({ ...copie(quiz), etape: { phase: 'quiz', joueur: 0, question: 3 } }),
+      false,
+    );
+    assert.equal(
+      estSessionComplice({
+        ...copie(quiz),
+        etape: { phase: 'quiz', joueur: 1, question: null },
+        reponses: [[0, 1, 2, 0], ...vides],
+      }),
+      false,
+    );
+    assert.equal(
+      estSessionComplice({
+        ...copie(quiz),
+        etape: { phase: 'quiz', joueur: 1, question: null },
+        reponses: [[0, 1, 2], ...vides],
+      }),
+      true,
+    );
+    const revelation = jouerLaManche(demarrer({ prenoms: prenoms(7) }));
+    const [jouee] = revelation.manchesJouees;
+    const quatre = { ...jouee, bonnesReponses: [4, 0, 0, 0, 0, 0, 0] };
+    assert.equal(estSessionComplice({ ...copie(revelation), manchesJouees: [quatre] }), false);
   });
 
   it('refuse des réponses abîmées ou qui ne vont pas avec l’étape', () => {

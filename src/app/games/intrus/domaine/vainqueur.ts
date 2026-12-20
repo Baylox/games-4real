@@ -7,7 +7,8 @@ export function determinerVainqueur(partie: Partie): Vainqueur | null {
     return 'civils';
   }
   if (campCivilEnJeu <= 1) {
-    return 'intrus';
+    // Les intrus tous éliminés, le joueur sans mot qui a tenu jusqu'au bout gagne seul.
+    return enJeu.some((joueur) => joueur.role === 'intrus') ? 'intrus' : 'sans-mot';
   }
   return null;
 }

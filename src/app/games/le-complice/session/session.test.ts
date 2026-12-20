@@ -10,7 +10,7 @@ import {
   QUESTIONS,
 } from '../domaine/aides-test';
 import { MANCHES_POSSIBLES } from '../domaine/configuration';
-import { QUESTIONS_PAR_MANCHE } from '../domaine/questions';
+import { poserQuestion, QUESTIONS_PAR_MANCHE } from '../domaine/questions';
 import {
   auVote,
   demarrer,
@@ -402,6 +402,61 @@ describe('la révélation', () => {
   it('ne se lit qu’une fois les votes faits', () => {
     for (const session of saufLes('revelation', 'fin')) {
       assert.throws(() => revelationDeLaManche(session), PHASE_INCORRECTE, session.etape.phase);
+    }
+  });
+});
+
+describe('à partir de 7 joueurs', () => {
+  const GRANDE_TABLE = { prenoms: prenoms(7) };
+
+  /** Une partie à 7 joueurs commencée avant les manches de 3 questions : 5 questions. */
+  function grandeTableACinqQuestions(): SessionComplice {
+    const session = demarrer(GRANDE_TABLE);
+    const alea = mulberry32(2);
+    const questions = QUESTIONS.slice(0, QUESTIONS_PAR_MANCHE).map((question) =>
+      poserQuestion(question, alea),
+    );
+    return figer({ ...session, questions });
+  }
+
+  it('pose 3 questions par manche au lieu de 5, et 5 jusqu’à 6 joueurs', () => {
+    assert.equal(demarrer({ prenoms: prenoms(6) }).questions.length, 5);
+    assert.equal(demarrer(GRANDE_TABLE).questions.length, 3);
+    assert.equal(demarrer({ prenoms: prenoms(10) }).questions.length, 3);
+  });
+
+  it('passe au joueur suivant après la troisième question', () => {
+    let session = figer(commencerLeQuiz(lireLesRoles(demarrer(GRANDE_TABLE))));
+    for (const choix of [0, 1, 2]) {
+      assert.deepEqual(session.etape, { phase: 'quiz', joueur: 0, question: choix });
+      session = figer(repondre(session, choix));
+    }
+    assert.deepEqual(session.etape, { phase: 'quiz', joueur: 1, question: null });
+    assert.equal(estSessionComplice(JSON.parse(JSON.stringify(session))), true);
+  });
+
+  it('garde 3 questions à chaque manche, puis au moment de rejouer', () => {
+    let session = demarrer({ ...GRANDE_TABLE, manches: 5 });
+    while (session.etape.phase !== 'fin') {
+      assert.equal(session.questions.length, 3, `manche ${session.manche}`);
+      session = jouerLaManche(session);
+      assert.ok(
+        session.manchesJouees.every((jouee) => jouee.bonnesReponses.every((bonnes) => bonnes <= 3)),
+      );
+      assert.equal(estSessionComplice(JSON.parse(JSON.stringify(session))), true);
+      session = suivante(session);
+    }
+    assert.equal(rejouer(session, QUESTIONS, mulberry32(5)).questions.length, 3);
+  });
+
+  it('garde 5 questions jusqu’au bout d’une partie commencée avec 5', () => {
+    let session = grandeTableACinqQuestions();
+    assert.equal(estSessionComplice(JSON.parse(JSON.stringify(session))), true);
+    while (session.etape.phase !== 'fin') {
+      assert.equal(session.questions.length, 5, `manche ${session.manche}`);
+      session = jouerLaManche(session);
+      assert.equal(estSessionComplice(JSON.parse(JSON.stringify(session))), true);
+      session = suivante(session);
     }
   });
 });

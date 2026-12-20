@@ -76,11 +76,15 @@ describe('libellés de L’intrus', () => {
     assert.equal(annonceIntrus(['Camille', 'Léa']), 'Les intrus étaient Camille et Léa');
   });
 
-  it('nomme le joueur sans mot, et dit s’il a gagné en devinant le mot des civils', () => {
-    assert.equal(annonceSansMot('Joris', false), 'Le joueur sans mot était Joris');
+  it('nomme le joueur sans mot, et dit comment il a gagné seul', () => {
+    assert.equal(annonceSansMot('Joris', null), 'Le joueur sans mot était Joris');
     assert.equal(
-      annonceSansMot('Joris', true),
+      annonceSansMot('Joris', 'devinette'),
       'Le joueur sans mot était Joris, qui a deviné le mot des civils',
+    );
+    assert.equal(
+      annonceSansMot('Joris', 'jusqu-au-bout'),
+      'Le joueur sans mot était Joris, qui a tenu jusqu’au bout',
     );
   });
 
@@ -93,7 +97,7 @@ describe('libellés de L’intrus', () => {
   it('annonce d’abord les intrus, sauf quand le joueur sans mot gagne', () => {
     const camille = { prenom: 'Camille' };
     const lea = { prenom: 'Léa' };
-    const joris = { prenom: 'Joris' };
+    const joris = { prenom: 'Joris', elimine: true };
     assert.deepEqual(annoncesDeFin({ vainqueur: 'civils', intrus: [camille], sansMot: null }), [
       { role: 'intrus', joueurs: [camille], texte: 'L’intrus était Camille' },
     ]);
@@ -111,6 +115,23 @@ describe('libellés de L’intrus', () => {
       },
       { role: 'intrus', joueurs: [camille], texte: 'L’intrus était Camille' },
     ]);
+  });
+
+  it('dit que le joueur sans mot a tenu jusqu’au bout quand il gagne seul sans avoir été éliminé', () => {
+    const camille = { prenom: 'Camille' };
+    const joris = { prenom: 'Joris', elimine: false };
+    assert.deepEqual(
+      annoncesDeFin({ vainqueur: 'sans-mot', intrus: [camille], sansMot: joris }).map(
+        (annonce) => annonce.texte,
+      ),
+      ['Le joueur sans mot était Joris, qui a tenu jusqu’au bout', 'L’intrus était Camille'],
+    );
+    assert.deepEqual(
+      annoncesDeFin({ vainqueur: 'intrus', intrus: [camille], sansMot: joris }).map(
+        (annonce) => annonce.texte,
+      ),
+      ['L’intrus était Camille', 'Le joueur sans mot était Joris'],
+    );
   });
 
   it('explique la suite de la révélation et nomme l’action suivante', () => {
@@ -183,7 +204,7 @@ describe('libellés de L’intrus', () => {
 
     it('annonce le dindon après les intrus et le joueur sans mot', () => {
       const camille = { prenom: 'Camille' };
-      const joris = { prenom: 'Joris' };
+      const joris = { prenom: 'Joris', elimine: true };
       const lea = { prenom: 'Léa', elimine: true };
       assert.deepEqual(
         annoncesDeFin({ vainqueur: 'civils', intrus: [camille], sansMot: null, dindon: lea }),
@@ -252,7 +273,7 @@ describe('libellés de L’intrus', () => {
   it('décrit le joueur sans mot : ce qu’il reçoit, son camp et comment il gagne', () => {
     assert.equal(
       descriptionRoleEnOption('sans-mot'),
-      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. S’il est éliminé, il gagne seul en devinant le mot des civils.',
+      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.',
     );
   });
 
@@ -278,7 +299,7 @@ describe('libellés de L’intrus', () => {
   it('ajoute au rappel une ligne par rôle en option, le joueur sans mot d’abord', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: true, dindon: true }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
+      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
       'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
   });
@@ -439,7 +460,7 @@ describe('L’intrus le sait', () => {
       rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: true, dindon: false, intrusLeSait: true }),
       [
         'Tout le monde a le même mot, sauf les 2 intrus, qui savent qu’ils le sont.',
-        'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
+        'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
       ],
     );
   });
@@ -482,7 +503,7 @@ describe('inséparables', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
+        'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
         'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
         'Deux civils sont inséparables : si l’un est éliminé, l’autre sort avec lui.',
         'Avant chaque vote, vous avez 2 minutes pour discuter.',

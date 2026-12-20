@@ -4,6 +4,8 @@ import { PIECES } from '../domaine/de';
 import {
   annonceDeLaPiece,
   bilanFin,
+  descriptionSons,
+  descriptionVibrations,
   exempleDePartie,
   libelleCamp,
   libelleTours,
@@ -106,6 +108,17 @@ describe('les pièces du dé', () => {
     assert.equal(annonceDeLaPiece('Léa', 'cavalier'), `Léa doit jouer un cavalier.`);
     assert.equal(annonceDeLaPiece('Papi', 'tour'), `Papi doit jouer une tour.`);
     assert.equal(annonceDeLaPiece('Papi', 'roi'), `Papi doit jouer son roi.`);
+  });
+});
+
+describe('les réglages du téléphone', () => {
+  it('disent quand le téléphone sonne et vibre : au lancer et à la relance du dé', () => {
+    assert.match(descriptionSons(), /dé qui roule/);
+    assert.match(descriptionSons(), /lancer/);
+    assert.match(descriptionSons(), /relance/);
+    assert.match(descriptionVibrations(), /vibre/);
+    assert.match(descriptionVibrations(), /lancer/);
+    assert.match(descriptionVibrations(), /relance/);
   });
 });
 

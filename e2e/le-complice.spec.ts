@@ -95,7 +95,7 @@ async function faireLireLesRoles(
 }
 
 /**
- * Chacun répond seul aux cinq questions. `justes` : le nombre de premières questions auxquelles
+ * Chacun répond seul aux `parJoueur` questions (5, ou 3 à partir de 7 joueurs). `justes` : le nombre de premières questions auxquelles
  * le joueur répond juste, les suivantes étant fausses. Rend les scores lus par le scénario.
  */
 async function repondreAuQuiz(
@@ -105,6 +105,7 @@ async function repondreAuQuiz(
   justes: (prenom: string) => number,
   verifier: Verification = rienAVerifier,
   parmi: readonly Question[] = QUESTIONS,
+  parJoueur = 5,
 ): Promise<Map<string, number>> {
   const scores = new Map<string, number>();
   let serie: string[] | null = null;
@@ -115,8 +116,10 @@ async function repondreAuQuiz(
     await toucher(page, `Je suis ${prenom}, je commence`);
     const enonces: string[] = [];
     let bonnes = 0;
-    for (let rang = 0; rang < 5; rang++) {
-      await expect(page.getByTestId('numero-question')).toHaveText(`Question ${rang + 1} sur 5`);
+    for (let rang = 0; rang < parJoueur; rang++) {
+      await expect(page.getByTestId('numero-question')).toHaveText(
+        `Question ${rang + 1} sur ${parJoueur}`,
+      );
       await expect(page.getByTestId('joueur-quiz')).toHaveText(prenom);
       const enonce = (await page.getByTestId('question').textContent())?.trim() ?? '';
       const question = parmi.find((candidate) => candidate.question === enonce);
@@ -151,7 +154,7 @@ async function repondreAuQuiz(
         .click();
       bonnes += juste ? 1 : 0;
     }
-    // Les mêmes cinq questions pour toute la table.
+    // Les mêmes questions pour toute la table.
     serie ??= enonces;
     expect(enonces).toEqual(serie);
     scores.set(prenom, bonnes);
@@ -378,6 +381,48 @@ test('la partie reprend à la même question après un rechargement, et depuis l
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
   await expect(page.getByTestId('numero-question')).toHaveText('Question 3 sur 5');
   await expect(page.getByTestId('joueur-quiz')).toHaveText('Alice');
+});
+
+test('à 7 joueurs, chacun répond à 3 questions, même après un rechargement', async ({ page }) => {
+  const prenoms = [...PRENOMS, 'Emma', 'Farid', 'Gaston'];
+  await page.clock.install();
+  await inscrireLesJoueurs(page, prenoms);
+  await ouvrirLeComplice(page);
+  await page.getByText('Les règles du jeu').click();
+  await expect(
+    page.getByText('Une manche compte 5 questions, 3 à partir de 7 joueurs'),
+  ).toBeVisible();
+  await lancerUnePartie(page, 3);
+  const complice = await faireLireLesRoles(page, prenoms);
+  await expect(page.getByText('Alice, réponds seul aux 3 questions')).toBeVisible();
+
+  await toucher(page, 'Je suis Alice, je commence');
+  await page.clock.fastForward(UN_INSTANT);
+  await page.getByTestId('choix').first().click();
+  await expect(page.getByTestId('numero-question')).toHaveText('Question 2 sur 3');
+  await page.reload();
+  await expect(page.getByTestId('numero-question')).toHaveText('Question 2 sur 3');
+  for (let rang = 1; rang < 3; rang++) {
+    await page.clock.fastForward(UN_INSTANT);
+    await page.getByTestId('choix').first().click();
+  }
+
+  const scores = await repondreAuQuiz(
+    page,
+    prenoms.slice(1),
+    complice,
+    () => 3,
+    rienAVerifier,
+    QUESTIONS,
+    3,
+  );
+  await expect(titre(page)).toHaveText('Les scores de la manche');
+  await expect(page.getByTestId('score')).toHaveCount(prenoms.length);
+  for (const [prenom, bonnes] of scores) {
+    await expect(page.getByTestId('score').filter({ hasText: prenom })).toContainText(
+      `${bonnes}/3`,
+    );
+  }
 });
 
 test.describe('sur un téléphone de 360 × 740, avec de longs prénoms et les plus longues questions', () => {
