@@ -1,9 +1,7 @@
 import { ErreurJeu } from './erreurs';
 import type { Ajout, Configuration, Minutes } from './types';
 
-/** Joueurs présents qu'il faut pour lancer une partie : deux jouent, les autres regardent. */
-export const JOUEURS_MINIMUM = 2;
-export const JOUEURS_MAXIMUM = 12;
+export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 export const MINUTES_POSSIBLES = [1, 3, 5, 10, 15, 30] as const satisfies readonly Minutes[];
 export const MINUTES_PAR_DEFAUT: Minutes = 5;
 export const AJOUTS_POSSIBLES = [0, 2, 5] as const satisfies readonly Ajout[];

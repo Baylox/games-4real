@@ -1,8 +1,8 @@
 import { ErreurJeu } from './erreurs';
+import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 import type { Configuration, NombreDeManches } from './types';
 
-export const JOUEURS_MINIMUM = 2;
-export const JOUEURS_MAXIMUM = 12;
+export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 export const MANCHES_POSSIBLES = [3, 5] as const satisfies readonly NombreDeManches[];
 export const MANCHES_PAR_DEFAUT: NombreDeManches = 3;
 
