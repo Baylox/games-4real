@@ -28,7 +28,26 @@ describe('determinerVainqueur (d’après les seuls joueurs encore en jeu)', () 
   it('renvoie "intrus" quand il ne reste qu’un civil en jeu', () => {
     assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [0, 1, 3, 5] })), 'intrus');
     assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [0, 1, 2, 3, 5] })), 'intrus');
-    assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [0, 1, 2, 3, 5, 6] })), 'intrus');
+  });
+
+  describe('quand tous les intrus sont éliminés et que le joueur sans mot tient jusqu’au dernier civil', () => {
+    it('renvoie "sans-mot" : il gagne seul', () => {
+      assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [2, 6, 0, 1, 3, 5] })), 'sans-mot');
+      assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [0, 1, 2, 3, 5, 6] })), 'sans-mot');
+    });
+
+    it('renvoie "sans-mot" même quand il ne reste plus aucun civil face à lui', () => {
+      assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [0, 1, 2, 3, 5, 6, 7] })), 'sans-mot');
+    });
+
+    it('renvoie "intrus" tant qu’un seul des intrus est encore en jeu', () => {
+      assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [2, 0, 1, 3, 5] })), 'intrus');
+    });
+
+    it('renvoie "sans-mot" quand le dindon est le dernier du camp des civils en jeu', () => {
+      const roles: readonly Role[] = ['civil', 'dindon', 'intrus', 'civil', 'sans-mot', 'civil'];
+      assert.equal(determinerVainqueur(construirePartie({ roles, elimines: [2, 0, 3, 5] })), 'sans-mot');
+    });
   });
 
   describe('avec un dindon, compté dans le camp des civils', () => {

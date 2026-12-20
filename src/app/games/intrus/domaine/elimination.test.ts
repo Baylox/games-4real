@@ -114,11 +114,24 @@ describe('eliminerJoueur', () => {
       assert.equal(partie.vainqueur, 'intrus');
     });
 
-    it('fait gagner le camp des intrus au dernier civil si le joueur sans mot est encore en jeu, même sans intrus restant', () => {
+    it('fait gagner seul le joueur sans mot au dernier civil quand tous les intrus sont éliminés', () => {
       let partie = construirePartie({ roles: AVEC_SANS_MOT, elimines: [2] });
       partie = eliminerJoueur(partie, 0);
       assert.equal(partie.statut, 'en-cours');
       partie = eliminerJoueur(partie, 1);
+      assert.equal(partie.statut, 'terminee');
+      assert.equal(partie.vainqueur, 'sans-mot');
+    });
+
+    it('fait gagner le camp des intrus au dernier civil si un intrus est encore en jeu avec le joueur sans mot', () => {
+      let partie = construirePartie({
+        roles: ['intrus', 'civil', 'civil', 'intrus', 'civil', 'sans-mot', 'civil'],
+        elimines: [0],
+      });
+      partie = eliminerJoueur(partie, 1);
+      partie = eliminerJoueur(partie, 2);
+      assert.equal(partie.statut, 'en-cours');
+      partie = eliminerJoueur(partie, 4);
       assert.equal(partie.statut, 'terminee');
       assert.equal(partie.vainqueur, 'intrus');
     });

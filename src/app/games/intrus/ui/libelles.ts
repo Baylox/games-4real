@@ -52,7 +52,7 @@ export interface AnnonceDeFin<J> {
 export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
   readonly vainqueur: Vainqueur;
   readonly intrus: readonly J[];
-  readonly sansMot: J | null;
+  readonly sansMot: (J & { readonly elimine: boolean }) | null;
   readonly dindon?: (J & { readonly elimine: boolean }) | null;
   /** Les deux joueurs liés, ou aucun. */
   readonly inseparables?: readonly J[];
@@ -65,7 +65,7 @@ export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
     const annonce: AnnonceDeFin<J> = {
       role: 'sans-mot',
       joueurs: [sansMot],
-      texte: annonceSansMot(sansMot.prenom, vainqueur === 'sans-mot'),
+      texte: annonceSansMot(sansMot.prenom, victoireSansMot(vainqueur, sansMot.elimine)),
     };
     annonces.splice(vainqueur === 'sans-mot' ? 0 : 1, 0, annonce);
   }
@@ -86,9 +86,26 @@ export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
   return annonces;
 }
 
-export function annonceSansMot(prenom: string, aDevine: boolean): string {
+/** Comment le joueur sans mot a gagné seul : éliminé, par sa devinette ; resté en jeu, en survivant aux intrus. */
+export type VictoireSansMot = 'devinette' | 'jusqu-au-bout';
+
+function victoireSansMot(vainqueur: Vainqueur, elimine: boolean): VictoireSansMot | null {
+  if (vainqueur !== 'sans-mot') {
+    return null;
+  }
+  return elimine ? 'devinette' : 'jusqu-au-bout';
+}
+
+export function annonceSansMot(prenom: string, victoire: VictoireSansMot | null): string {
   const annonce = `Le joueur sans mot était ${prenom}`;
-  return aDevine ? `${annonce}, qui a deviné le mot des civils` : annonce;
+  switch (victoire) {
+    case 'devinette':
+      return `${annonce}, qui a deviné le mot des civils`;
+    case 'jusqu-au-bout':
+      return `${annonce}, qui a tenu jusqu’au bout`;
+    case null:
+      return annonce;
+  }
 }
 
 export function annonceDindon(prenom: string, elimine: boolean): string {
@@ -251,7 +268,7 @@ export function resumeModeAffichage(mode: ModeAffichageMot): string {
 export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon' | 'inseparables'): string {
   switch (role) {
     case 'sans-mot':
-      return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. S’il est éliminé, il gagne seul en devinant le mot des civils.';
+      return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.';
     case 'dindon':
       return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.';
     case 'inseparables':
@@ -365,7 +382,11 @@ export function rappelDeLaPartie({
       : `sauf l’intrus, qui ${savoir} qu’il l’est.`;
   return [
     `Tout le monde a le même mot, ${exception}`,
-    ...(joueurSansMot ? ['Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.'] : []),
+    ...(joueurSansMot
+      ? [
+          'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
+        ]
+      : []),
     ...(dindon
       ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
       : []),
