@@ -16,12 +16,14 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
 import { lireReglages } from '../../session/reglages';
 import {
+  descriptionARebours,
   descriptionDeuxPapillotes,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
   messageConfiguration,
   messageJoueursManquants,
+  OPTION_A_REBOURS,
   OPTION_DEUX_PAPILLOTES,
   reglesDuJeu,
 } from '../libelles';
@@ -56,6 +58,9 @@ export class ConfigurationGuirlandeComponent {
   protected readonly deuxPapillotes = signal(this.reglages.deuxPapillotes);
   protected readonly optionDeuxPapillotes = OPTION_DEUX_PAPILLOTES;
   protected readonly descriptionDeuxPapillotes = descriptionDeuxPapillotes();
+  protected readonly aRebours = signal(this.reglages.aRebours);
+  protected readonly optionARebours = OPTION_A_REBOURS;
+  protected readonly descriptionARebours = descriptionARebours();
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
@@ -70,6 +75,7 @@ export class ConfigurationGuirlandeComponent {
     prenoms: this.presents(),
     manches: this.manches(),
     deuxPapillotes: this.deuxPapillotes(),
+    aRebours: this.aRebours(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {

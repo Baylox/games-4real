@@ -15,6 +15,7 @@ import { estSessionChrono } from '../../session/validation';
 import {
   aideCibles,
   descriptionSansDepasser,
+  descriptionSansRepere,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -172,6 +173,7 @@ describe('ConfigurationChronoComponent', () => {
         manches: 5,
         cibles: 'habituelles',
         sansDepasser: false,
+        sansRepere: false,
       });
       expect(session?.etape).toEqual({ phase: 'passage' });
       expect(naviguer).toHaveBeenCalledWith(['/le-chrono/partie']);
@@ -222,6 +224,30 @@ describe('ConfigurationChronoComponent', () => {
 
       expect(sessionEnregistree(stockage)?.configuration.sansDepasser).toBe(true);
       expect(lireReglages(stockage).sansDepasser).toBe(true);
+    });
+
+    it('propose l’option « Sans repère », décochée, avec son aide sous la case', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-sans-repere');
+      const caseACocher = option.querySelector('input');
+
+      expect(caseACocher?.type).toBe('checkbox');
+      expect(caseACocher?.checked).toBe(false);
+      expect(propre(option.textContent)).toContain('Sans repère');
+      expect(propre(element(racine, 'aide-sans-repere')?.textContent)).toBe(
+        propre(descriptionSansRepere()),
+      );
+    });
+
+    it('lance une partie « Sans repère » une fois la case cochée, et la retient', async () => {
+      const { fixture, racine, stockage } = await monter();
+      element(racine, 'option-sans-repere').querySelector('input')?.click();
+      await fixture.whenStable();
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(sessionEnregistree(stockage)?.configuration.sansRepere).toBe(true);
+      expect(lireReglages(stockage).sansRepere).toBe(true);
     });
 
     it('se joue à deux', async () => {
@@ -303,6 +329,14 @@ describe('ConfigurationChronoComponent', () => {
       expect(element(racine, 'option-sans-depasser').querySelector('input')?.checked).toBe(true);
     });
 
+    it('reprend l’option « Sans repère » de la partie précédente', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, {
+        reglages: { manches: 3, cibles: 'habituelles', sansDepasser: false, sansRepere: true },
+      });
+
+      expect(element(racine, 'option-sans-repere').querySelector('input')?.checked).toBe(true);
+    });
+
     it('retombe sur 3 manches devant un réglage retenu illisible', async () => {
       const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 10 } });
 
@@ -323,6 +357,7 @@ describe('ConfigurationChronoComponent', () => {
         manches: 5,
         cibles: 'habituelles',
         sansDepasser: false,
+        sansRepere: false,
       });
       expect(lireDernierJeu(stockage)).toBe('le-chrono');
     });

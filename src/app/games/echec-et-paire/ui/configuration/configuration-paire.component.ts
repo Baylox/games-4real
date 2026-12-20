@@ -17,12 +17,14 @@ import type { Ajout, Configuration, Minutes } from '../../domaine/types';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
 import {
   descriptionSons,
+  descriptionToucheEnSilence,
   descriptionVibrations,
   exempleDePartie,
   libelleTemps,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
+  resumeVariantes,
   type CodeErreurConfiguration,
 } from '../libelles';
 import { SessionPaireStore } from '../session-paire.store';
@@ -59,6 +61,9 @@ export class ConfigurationPaireComponent {
   protected readonly minutesBlancs = signal<Minutes>(this.retenue.minutes[0] ?? MINUTES_PAR_DEFAUT);
   protected readonly minutesNoirs = signal<Minutes>(this.retenue.minutes[1] ?? MINUTES_PAR_DEFAUT);
   protected readonly ajout = signal<Ajout>(this.retenue.ajout);
+  protected readonly toucheEnSilence = signal<boolean>(this.retenue.toucheEnSilence === true);
+  protected readonly descriptionToucheEnSilence = descriptionToucheEnSilence();
+  protected readonly resumeVariantes = computed(() => resumeVariantes(this.toucheEnSilence()));
 
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
@@ -75,6 +80,7 @@ export class ConfigurationPaireComponent {
     avecPendule: this.avecPendule(),
     minutes: [this.minutesBlancs(), this.minutesNoirs()],
     ajout: this.ajout(),
+    toucheEnSilence: this.toucheEnSilence(),
   }));
   private readonly erreur = computed<CodeErreurConfiguration | null>(() => {
     try {

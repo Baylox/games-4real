@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, prenoms } from './aides-test';
 import {
+  demiTourDe,
   derniereMancheExplosiveDe,
   estNombreDeManches,
   JOUEURS_MAXIMUM,
@@ -139,5 +140,27 @@ describe('configuration de La bombe', () => {
   it('joue sans dernière manche explosive quand la configuration n’en dit rien', () => {
     assert.equal(derniereMancheExplosiveDe({ prenoms: prenoms(4), manches: 5 }), false);
     assert.equal(derniereMancheExplosiveDe(configuration({ derniereMancheExplosive: true })), true);
+  });
+
+  it('accepte « Demi-tour » coché ou non, et une configuration qui n’en dit rien', () => {
+    for (const demiTour of [true, false]) {
+      assert.doesNotThrow(() => validerConfiguration(configuration({ demiTour })));
+    }
+    assert.doesNotThrow(() => validerConfiguration({ prenoms: prenoms(4), manches: 5 }));
+  });
+
+  it('refuse une valeur de « Demi-tour » qui n’est ni oui ni non', () => {
+    for (const demiTour of ['oui', 1, null]) {
+      assert.throws(
+        () => validerConfiguration(configuration({ demiTour: demiTour as never })),
+        erreurDeCode('DEMI_TOUR_INVALIDE'),
+        String(demiTour),
+      );
+    }
+  });
+
+  it('joue sans demi-tour quand la configuration n’en dit rien', () => {
+    assert.equal(demiTourDe({ prenoms: prenoms(4), manches: 5 }), false);
+    assert.equal(demiTourDe(configuration({ demiTour: true })), true);
   });
 });

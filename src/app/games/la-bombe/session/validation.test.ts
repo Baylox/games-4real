@@ -244,4 +244,46 @@ describe('estSessionBombe', () => {
       );
     }
   });
+
+  describe('demi-tour', () => {
+    const AVEC_OPTION = allumer(demarrer({ prenoms: prenoms(4), manches: 3, demiTour: true }));
+
+    it('accepte les deux sens avec l’option, et une session sans sens ni annonce', () => {
+      for (const sens of ['tablee', 'inverse']) {
+        for (const demiTour of [true, false]) {
+          assert.equal(
+            estSessionBombe({ ...copie(AVEC_OPTION), sens, demiTour }),
+            true,
+            `${sens} ${demiTour}`,
+          );
+        }
+      }
+      const ancienne = copie(MECHE);
+      delete ancienne['sens'];
+      delete ancienne['demiTour'];
+      assert.equal(estSessionBombe(ancienne), true);
+    });
+
+    it('refuse un sens invalide', () => {
+      for (const sens of ['avant', '', 1, -1, null, true]) {
+        assert.equal(estSessionBombe({ ...copie(AVEC_OPTION), sens }), false, JSON.stringify(sens));
+      }
+    });
+
+    it('refuse une annonce de demi-tour qui n’est ni oui ni non', () => {
+      for (const demiTour of ['oui', 1, null]) {
+        assert.equal(
+          estSessionBombe({ ...copie(AVEC_OPTION), demiTour }),
+          false,
+          JSON.stringify(demiTour),
+        );
+      }
+    });
+
+    it('refuse un demi-tour dans une partie lancée sans l’option', () => {
+      assert.equal(estSessionBombe({ ...copie(MECHE), sens: 'inverse' }), false);
+      assert.equal(estSessionBombe({ ...copie(MECHE), demiTour: true }), false);
+      assert.equal(estSessionBombe({ ...copie(MECHE), sens: 'tablee', demiTour: false }), true);
+    });
+  });
 });

@@ -23,6 +23,7 @@ import { lireReglages } from '../../session/reglages';
 import {
   aideCibles,
   descriptionSansDepasser,
+  descriptionSansRepere,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -65,6 +66,8 @@ export class ConfigurationChronoComponent {
   protected readonly aideCibles = computed(() => aideCibles(this.cibles()));
   protected readonly sansDepasser = signal(this.reglages.sansDepasser);
   protected readonly descriptionSansDepasser = descriptionSansDepasser();
+  protected readonly sansRepere = signal(this.reglages.sansRepere);
+  protected readonly descriptionSansRepere = descriptionSansRepere();
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
@@ -80,6 +83,7 @@ export class ConfigurationChronoComponent {
     manches: this.manches(),
     cibles: this.cibles(),
     sansDepasser: this.sansDepasser(),
+    sansRepere: this.sansRepere(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { estHistorique, type PartieJouee } from '../../../core/historique/historique';
 import { titresDeLaSoiree } from '../../../core/historique/titres';
 import { JEUX } from '../../registre';
-import { figer, horlogeFigee, prenoms } from '../domaine/aides-test';
+import { figer, horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import { allumer, demarrer, exploser, jouerJusquALaFin, suivante } from '../session/aides-test';
 import { passerLeTelephone } from '../session/session';
 import type { SessionBombe } from '../session/types';
 import { JEU_BOMBE, partiePourHistorique } from './historique-partie';
 
 function passer(session: SessionBombe): SessionBombe {
-  return figer(passerLeTelephone(session, horlogeFigee(session.dernierGeste + 600)));
+  return figer(passerLeTelephone(session, mulberry32(5), horlogeFigee(session.dernierGeste + 600)));
 }
 
 /** Manche 1 : Alice. Manche 2 : Alice passe à Bruno. Manche 3 : Bruno garde la bombe. */

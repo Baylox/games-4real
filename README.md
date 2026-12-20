@@ -13,26 +13,33 @@ convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un t
 60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour les
 plus jeunes ou les petites tablées : celui qui tient le téléphone quand la bombe explose perd la
 manche, tous les autres marquent 1 point, ou 2 à la dernière manche avec l’option « Dernière
-manche explosive ». Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
+manche explosive ». Avec l’option « Demi-tour », chaque « Passé ! » peut, une fois sur cinq,
+inverser le sens du passage : l’écran l’annonce et dit à qui rendre le téléphone, et chaque manche
+repart dans le sens de la tablée. Les thèmes sont rangés en familles à cocher, dont « Pour les
+petits ».
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
 choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
 les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le vote) : 1 point par
 bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
-moitié des autres l’ont désigné.
+moitié des autres l’ont désigné. Avec l’option « Complice démasqué, complice ruiné », le complice
+démasqué ne marque rien de la manche, pas même ses bonnes réponses : de quoi l’inciter à bluffer.
 
 Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de papillotes, puis en
 ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
 rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. 1 point par
 papillote rejouée juste, 3 de plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
-papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une.
+papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une, et l’option
+« À rebours » fait rejouer la guirlande de la dernière papillote à la première ; les deux se
+combinent.
 
 Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
 puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
 selon la manche ; 6, 8 puis 10 secondes avec les cibles « Pour les petits ») en comptant dans sa
 tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
 « pile » (moins de 0,01 s d’écart). Avec l’option « Sans dépasser », qui touche « Stop » après la
-cible ne marque rien dans la manche et n’est pas classé.
+cible ne marque rien dans la manche et n’est pas classé. Avec l’option « Sans repère », le chrono reste caché
+dès « Partir » : chacun compte seul depuis zéro.
 
 Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -47,7 +54,9 @@ Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échi
 les deux pièces de la paire adverse, ou qui fait mat, gagne. On déclare ses prises avec « J’ai
 pris… » avant de finir son tour ; « J’accuse », une fois par partie, rend fragile la paire adverse si
 l’on a deviné juste, la sienne sinon. Avec la pendule ou sans limite de temps ; la victoire rapporte
-3 points, une nulle rien.
+3 points, une nulle rien. L’option « Touché en silence », dans les variantes, fait taire le
+« Touché » : toute prise qui ne gagne pas s’annonce « Prise notée », la paire touchée reste secrète,
+et chacun peut toujours accuser et être accusé.
 
 ## Prérequis
 
@@ -212,7 +221,10 @@ chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papi
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
 toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux papillotes à la fois », la session compte les papillotes déjà accrochées pendant
 le tour (`ajoutees`) et ne passe le téléphone qu'après la deuxième ; une session enregistrée avant
-l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Une fanfare salue
+l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Avec « À rebours »,
+la papillote attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
+guirlande ; l'écran d'erreur la montre dans ce même ordre. Une session enregistrée sans cette
+option se joue dans l'ordre. Une fanfare salue
 le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
 
 La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
@@ -366,8 +378,10 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et l’option « Deux
-papillotes à la fois », décochée sur un appareil neuf. Le
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et les options « Deux
+papillotes à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
+manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
+enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
@@ -376,9 +390,9 @@ réglages la fois suivante. La lecture est validée champ par champ : une valeur
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
 n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches,
-les cibles (« Habituelles » ou « Pour les petits ») et l’option « Sans dépasser » ; une partie
-enregistrée avant le choix des cibles se reprend avec les cibles habituelles, et une partie
-enregistrée avant l’option « Sans dépasser » se joue sans elle.
+les cibles (« Habituelles » ou « Pour les petits ») et les options « Sans dépasser » et « Sans
+repère » ; une partie enregistrée avant le choix des cibles se reprend avec les cibles habituelles,
+et une partie enregistrée avant l’une de ces options se joue sans elle.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche

@@ -14,6 +14,11 @@ export interface Configuration {
    * enregistrées avant ce choix : elles se jouent sans.
    */
   readonly sansDepasser?: boolean;
+  /**
+   * Le chrono reste caché dès « Partir » : chacun compte seul depuis zéro. Absente des parties
+   * enregistrées avant ce choix : le chrono s'y affiche ses 3 premières secondes.
+   */
+  readonly sansRepere?: boolean;
 }
 
 export type CodeErreur =

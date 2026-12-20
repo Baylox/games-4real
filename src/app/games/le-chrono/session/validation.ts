@@ -62,8 +62,10 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   if (!valeur['prenoms'].every((prenom) => typeof prenom === 'string')) {
     return false;
   }
-  if (valeur['sansDepasser'] !== undefined && typeof valeur['sansDepasser'] !== 'boolean') {
-    return false;
+  for (const option of ['sansDepasser', 'sansRepere']) {
+    if (valeur[option] !== undefined && typeof valeur[option] !== 'boolean') {
+      return false;
+    }
   }
   try {
     validerConfiguration(valeur as unknown as Configuration);

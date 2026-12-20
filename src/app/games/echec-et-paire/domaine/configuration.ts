@@ -28,14 +28,21 @@ export function validerConfiguration(configuration: Configuration): void {
   if (typeof avecPendule !== 'boolean') {
     throw new ErreurJeu('TEMPS_INVALIDE');
   }
+  const { toucheEnSilence } = configuration;
+  if (toucheEnSilence !== undefined && typeof toucheEnSilence !== 'boolean') {
+    throw new ErreurJeu('SILENCE_INVALIDE');
+  }
 }
 
-/** Les mêmes joueurs, couleurs échangées : chacun garde son temps. */
+/** Les mêmes joueurs, couleurs échangées : chacun garde son temps, et les options restent. */
 export function inverserLesCouleurs(configuration: Configuration): Configuration {
   return {
     prenoms: [...configuration.prenoms].reverse(),
     avecPendule: configuration.avecPendule,
     minutes: [...configuration.minutes].reverse(),
     ajout: configuration.ajout,
+    ...(configuration.toucheEnSilence === undefined
+      ? {}
+      : { toucheEnSilence: configuration.toucheEnSilence }),
   };
 }

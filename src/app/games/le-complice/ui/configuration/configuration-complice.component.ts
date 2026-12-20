@@ -17,6 +17,7 @@ import { FAMILLES_COMPLICE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { lireReglages } from '../../session/reglages';
 import {
+  aideCompliceDemasqueRuine,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -49,9 +50,10 @@ export class ConfigurationCompliceComponent {
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDeManche();
   protected readonly choixManches = MANCHES_POSSIBLES;
-  protected readonly manches = signal<NombreDeManches>(
-    lireReglages(inject(StockageService)).manches,
-  );
+  private readonly reglagesRetenus = lireReglages(inject(StockageService));
+  protected readonly manches = signal<NombreDeManches>(this.reglagesRetenus.manches);
+  protected readonly compliceDemasqueRuine = signal(this.reglagesRetenus.compliceDemasqueRuine);
+  protected readonly aideCompliceDemasqueRuine = aideCompliceDemasqueRuine();
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
@@ -83,6 +85,7 @@ export class ConfigurationCompliceComponent {
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
     manches: this.manches(),
+    compliceDemasqueRuine: this.compliceDemasqueRuine(),
     familles: this.famillesCochees(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {

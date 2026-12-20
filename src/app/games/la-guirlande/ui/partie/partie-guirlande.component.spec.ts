@@ -360,6 +360,37 @@ describe('PartieGuirlandeComponent', () => {
     });
   });
 
+  describe('« À rebours »', () => {
+    const aRebours = (): SessionGuirlande =>
+      demarrerSession({ prenoms: PRENOMS, manches: 3, aRebours: true });
+
+    it('le rappelle pendant le tour, et montre la guirlande à rebours après une erreur', async () => {
+      const session = jouerDansLaSession(jouerDansLaSession(aRebours(), 'rouge'), 'rouge', 'vert');
+      const montage = await monter(session);
+      const { racine } = montage;
+      expect(propre(racine.querySelector('.chapeau')?.textContent)).toBe(
+        'Chloé, touche « C’est moi » quand tu tiens le téléphone : rejoue les 2 papillotes de la guirlande à rebours, de la dernière à la première, puis ajoutes-en une.',
+      );
+
+      await toucher(montage, bouton(racine, 'C’est moi'));
+      expect(texte(racine, 'consigne-jeu')).toBe(
+        'Rejoue la guirlande à rebours, de la dernière à la première, papillote 1 sur 2.',
+      );
+      await toucher(montage, papillote(racine, 'Papillote rouge'));
+
+      expect(titre(racine)).toBe('Raté, Chloé !');
+      expect(texte(racine, 'texte-erreur')).toBe(
+        'En partant de la fin, la 1re papillote était verte, pas rouge. Chloé quitte la manche.',
+      );
+      expect(propre(racine.querySelector('#titre-guirlande')?.textContent)).toBe(
+        'La bonne guirlande, à rebours',
+      );
+      expect(
+        elements(racine, 'papillote-guirlande').map((p) => p.getAttribute('data-couleur')),
+      ).toEqual(['vert', 'rouge']);
+    });
+  });
+
   describe('papillote fausse', () => {
     it('le dit tout de suite, sonne autrement, vibre, et montre la bonne guirlande', async () => {
       const montage = await monter(cEstMoi(auTourDeChloe()));

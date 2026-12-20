@@ -117,6 +117,7 @@ describe('registre des jeux', () => {
         manches: 3,
         meche: 'courte',
         derniereMancheExplosive: false,
+        demiTour: false,
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
     });
@@ -282,9 +283,15 @@ describe('registre des jeux', () => {
       assert.equal(paire?.cleSession, CLE_SESSION_PAIRE);
     });
 
-    it('relance une partie avec les joueurs et le temps retenus', () => {
+    it('relance une partie avec les joueurs, le temps et l’option retenus', () => {
       const stockage = creerStockageEnMemoire();
-      const reglages = { prenoms: ['Léa', 'Papi'], avecPendule: true, minutes: [15, 5], ajout: 2 };
+      const reglages = {
+        prenoms: ['Léa', 'Papi'],
+        avecPendule: true,
+        minutes: [15, 5],
+        ajout: 2,
+        toucheEnSilence: true,
+      };
       stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 
       assert.deepEqual(paire?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), reglages);

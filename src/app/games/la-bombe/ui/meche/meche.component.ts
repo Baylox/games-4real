@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import { BombeComponent } from '../bombe/bombe.component';
-import { annonceSuivant, libelleManche, tourDe } from '../libelles';
+import { annonceDemiTour, annonceSuivant, libelleManche, tourDe } from '../libelles';
 
 /**
  * La mèche brûle. Cet écran ne reçoit ni l'heure de l'explosion ni le temps écoulé : il affiche
@@ -22,10 +22,13 @@ export class MecheComponent {
   readonly suivant = input.required<string>();
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
+  /** Le « Passé ! » qui a amené le téléphone a inversé le sens du passage. */
+  readonly demiTour = input(false);
 
   readonly passe = output<void>();
 
   protected readonly tour = computed(() => tourDe(this.prenom()));
+  protected readonly annonceDemiTour = annonceDemiTour();
   protected readonly annonce = computed(() => annonceSuivant(this.suivant()));
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
 }

@@ -12,7 +12,13 @@ import { CLE_REGLAGES_PAIRE, CLE_SESSION_PAIRE } from '../../session/cles';
 import { lireReglages } from '../../session/reglages';
 import type { SessionPaire } from '../../session/types';
 import { estSessionPaire } from '../../session/validation';
-import { descriptionSons, descriptionVibrations, exempleDePartie, reglesDuJeu } from '../libelles';
+import {
+  descriptionSons,
+  descriptionToucheEnSilence,
+  descriptionVibrations,
+  exempleDePartie,
+  reglesDuJeu,
+} from '../libelles';
 import { SessionPaireStore } from '../session-paire.store';
 import { ConfigurationPaireComponent } from './configuration-paire.component';
 
@@ -174,6 +180,7 @@ describe('ConfigurationPaireComponent', () => {
         avecPendule: true,
         minutes: [15, 5],
         ajout: 2,
+        toucheEnSilence: false,
       });
     });
 
@@ -197,6 +204,69 @@ describe('ConfigurationPaireComponent', () => {
     });
   });
 
+  describe('option « Touché en silence »', () => {
+    const LIBELLE = 'Touché en silence';
+
+    function option(racine: HTMLElement): HTMLInputElement {
+      const trouvee = element(racine, 'option-touche-en-silence').querySelector('input');
+      if (trouvee === null) {
+        throw new Error('Option « Touché en silence » introuvable');
+      }
+      return trouvee;
+    }
+
+    async function ouvrirLesVariantes(montage: Montage): Promise<void> {
+      element<HTMLDetailsElement>(montage.racine, 'volet-variantes').open = true;
+      await montage.fixture.whenStable();
+    }
+
+    it('est rangée décochée dans le volet replié des variantes, avec sa description', async () => {
+      const { racine } = await monter();
+      const volet = element<HTMLDetailsElement>(racine, 'volet-variantes');
+
+      expect(volet.open).toBe(false);
+      expect(volet.contains(option(racine))).toBe(true);
+      expect(option(racine).checked).toBe(false);
+      expect(propre(element(racine, 'resume-variantes').textContent)).toBe('Aucune');
+      expect(propre(element(racine, 'option-touche-en-silence').textContent)).toBe(
+        propre(`${LIBELLE}${descriptionToucheEnSilence()}`),
+      );
+      const aide = option(racine).getAttribute('aria-describedby') ?? '';
+      expect(propre(racine.querySelector(`#${aide}`)?.textContent)).toBe(
+        propre(descriptionToucheEnSilence()),
+      );
+    });
+
+    it('se coche après ouverture du volet, lance la partie avec, et reste retenue', async () => {
+      const montage = await monter();
+      await ouvrirLesVariantes(montage);
+      option(montage.racine).click();
+      await montage.fixture.whenStable();
+
+      expect(propre(element(montage.racine, 'resume-variantes').textContent)).toBe(LIBELLE);
+      await lancer(montage);
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session?.configuration.toucheEnSilence).toBe(true);
+      expect(session?.duel.enSilence).toBe(true);
+      expect(lireReglages(montage.stockage).toucheEnSilence).toBe(true);
+
+      TestBed.resetTestingModule();
+      const suivante = await monter(FAMILLE, {
+        reglages: lireReglages(montage.stockage),
+      });
+      expect(option(suivante.racine).checked).toBe(true);
+    });
+
+    it('retombe sur « désactivée » quand le réglage retenu est illisible', async () => {
+      const { racine } = await monter(FAMILLE, {
+        reglages: { prenoms: ['Léa', 'Papi'], toucheEnSilence: 'oui' },
+      });
+
+      expect(option(racine).checked).toBe(false);
+    });
+  });
+
   describe('lancement', () => {
     it('lance la partie à la découverte des paires, et retient les réglages et le jeu', async () => {
       const montage = await monter();
@@ -214,6 +284,7 @@ describe('ConfigurationPaireComponent', () => {
         avecPendule: false,
         minutes: [5, 5],
         ajout: 0,
+        toucheEnSilence: false,
       });
       expect(lireDernierJeu(montage.stockage)).toBe('echec-et-paire');
     });

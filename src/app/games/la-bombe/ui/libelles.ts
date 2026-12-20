@@ -21,6 +21,16 @@ function effetDerniereMancheExplosive(): string {
   return `la dernière manche rapporte ${formaterPoints(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE)} à chaque joueur épargné au lieu de ${POINTS_PAR_EXPLOSION_EVITEE}`;
 }
 
+const OPTION_DEMI_TOUR = '«\u00a0Demi-tour\u00a0»';
+
+/**
+ * Ce que change « Demi-tour », sans majuscule : repris sous la case et dans les règles.
+ * « Une fois sur cinq » : `CHANCE_DE_DEMI_TOUR`, vérifié par les tests.
+ */
+function effetDemiTour(): string {
+  return 'à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage';
+}
+
 /**
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
  * qui change dans le jeu change ici aussi.
@@ -37,6 +47,7 @@ export function reglesDuJeu(): readonly string[] {
     `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
     'Le perdant commence la manche suivante.',
     `Avec l’option ${OPTION_DERNIERE_MANCHE}, ${effetDerniereMancheExplosive()}.`,
+    `Avec l’option ${OPTION_DEMI_TOUR}, ${effetDemiTour()}\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.`,
     `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
     'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
   ];
@@ -56,6 +67,17 @@ export function aideManches(meche: Meche): string {
 export function aideDerniereMancheExplosive(): string {
   const effet = effetDerniereMancheExplosive();
   return `${effet.charAt(0).toLocaleUpperCase('fr')}${effet.slice(1)}.`;
+}
+
+/** Sous la case « Demi-tour ». */
+export function aideDemiTour(): string {
+  const effet = effetDemiTour();
+  return `${effet.charAt(0).toLocaleUpperCase('fr')}${effet.slice(1)}.`;
+}
+
+/** À l'écran de la mèche, quand le « Passé ! » qui a amené le téléphone a inversé le sens. */
+export function annonceDemiTour(): string {
+  return 'Demi-tour\u00a0!';
 }
 
 /** Au passage du téléphone, avant la dernière manche d'une partie avec l'option. */
@@ -91,6 +113,8 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Choisis la mèche normale ou la courte.';
     case 'DERNIERE_MANCHE_INVALIDE':
       return `Coche ou décoche ${OPTION_DERNIERE_MANCHE}.`;
+    case 'DEMI_TOUR_INVALIDE':
+      return `Coche ou décoche ${OPTION_DEMI_TOUR}.`;
   }
 }
 
