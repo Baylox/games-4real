@@ -15,7 +15,13 @@ import { lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionComplice } from '../../session/types';
 import { estSessionComplice } from '../../session/validation';
-import { descriptionSons, descriptionVibrations, exempleDeManche, reglesDuJeu } from '../libelles';
+import {
+  aideCompliceDemasqueRuine,
+  descriptionSons,
+  descriptionVibrations,
+  exempleDeManche,
+  reglesDuJeu,
+} from '../libelles';
 import { SessionCompliceStore } from '../session-complice.store';
 import { ConfigurationCompliceComponent } from './configuration-complice.component';
 
@@ -215,6 +221,7 @@ describe('ConfigurationCompliceComponent', () => {
       expect(session?.configuration).toEqual({
         prenoms: QUATRE_JOUEURS,
         manches: 3,
+        compliceDemasqueRuine: false,
         familles: FAMILLES_COMPLICE.map((famille) => famille.id),
       });
       expect(session?.etape).toEqual({ phase: 'roles', joueur: 0, vu: false });
@@ -393,6 +400,56 @@ describe('ConfigurationCompliceComponent', () => {
     });
   });
 
+  describe('« Complice démasqué, complice ruiné »', () => {
+    const caseRuine = (racine: HTMLElement): HTMLInputElement =>
+      element<HTMLElement>(racine, 'option-complice-ruine').querySelector(
+        'input',
+      ) as HTMLInputElement;
+
+    it('propose l’option, décochée par défaut, avec son aide sous la case', async () => {
+      const { racine } = await monter();
+
+      const option = element(racine, 'option-complice-ruine');
+      expect(propre(option.textContent)).toContain('Complice démasqué, complice ruiné');
+      expect(caseRuine(racine).type).toBe('checkbox');
+      expect(caseRuine(racine).checked).toBe(false);
+      const aide = element(racine, 'aide-complice-ruine');
+      expect(propre(aide.textContent)).toBe(aideCompliceDemasqueRuine());
+      expect(caseRuine(racine).getAttribute('aria-describedby')).toBe(aide.id);
+    });
+
+    it('lance la partie avec l’option cochée, et la retient pour la suivante', async () => {
+      const { fixture, racine, stockage } = await monter();
+      const coche = caseRuine(racine);
+      coche.checked = true;
+      coche.dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(sessionEnregistree(stockage)?.configuration.compliceDemasqueRuine).toBe(true);
+      expect(lireReglages(stockage)).toEqual({ manches: 3, compliceDemasqueRuine: true });
+    });
+
+    it('lance la partie sans l’option quand elle reste décochée', async () => {
+      const { fixture, racine, stockage } = await monter();
+
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(sessionEnregistree(stockage)?.configuration.compliceDemasqueRuine).toBe(false);
+    });
+
+    it('reprend l’option retenue de la partie précédente', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, compliceDemasqueRuine: true },
+      });
+
+      expect(caseRuine(racine).checked).toBe(true);
+    });
+  });
+
   describe('réglages retenus', () => {
     it('reprend le nombre de manches de la partie précédente', async () => {
       const { racine } = await monter(QUATRE_JOUEURS, { reglages: { manches: 5 } });
@@ -417,7 +474,7 @@ describe('ConfigurationCompliceComponent', () => {
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
-      expect(lireReglages(stockage)).toEqual({ manches: 5 });
+      expect(lireReglages(stockage)).toEqual({ manches: 5, compliceDemasqueRuine: false });
       expect(lireDernierJeu(stockage)).toBe('le-complice');
     });
   });

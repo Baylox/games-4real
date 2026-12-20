@@ -12,16 +12,20 @@ const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 describe('réglages du Complice retenus sur l’appareil', () => {
   it('propose 3 manches sur un appareil neuf', () => {
-    assert.deepEqual(lireReglages(creerStockageEnMemoire()), { manches: 3 });
+    assert.deepEqual(lireReglages(creerStockageEnMemoire()), {
+      manches: 3,
+      compliceDemasqueRuine: false,
+    });
   });
 
   it('retient le nombre de manches de la partie lancée, sans les joueurs', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 5 });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 5 });
+    assert.deepEqual(lireReglages(stockage), { manches: 5, compliceDemasqueRuine: false });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_COMPLICE, null, quelconque), {
       manches: 5,
+      compliceDemasqueRuine: false,
     });
   });
 
@@ -30,19 +34,52 @@ describe('réglages du Complice retenus sur l’appareil', () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_COMPLICE, valeur);
 
-      assert.deepEqual(lireReglages(stockage), { manches: 3 }, JSON.stringify(valeur));
+      assert.deepEqual(
+        lireReglages(stockage),
+        { manches: 3, compliceDemasqueRuine: false },
+        JSON.stringify(valeur),
+      );
+    }
+  });
+
+  it('retient « Complice démasqué, complice ruiné » de la partie lancée', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, compliceDemasqueRuine: true });
+
+    assert.deepEqual(lireReglages(stockage), { manches: 3, compliceDemasqueRuine: true });
+  });
+
+  it('relit sans l’option les réglages retenus avant elle, ou une valeur abîmée', () => {
+    for (const valeur of [
+      { manches: 5 },
+      { manches: 5, compliceDemasqueRuine: 'oui' },
+      { manches: 5, compliceDemasqueRuine: 1 },
+    ]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_COMPLICE, valeur);
+
+      assert.deepEqual(
+        lireReglages(stockage),
+        { manches: 5, compliceDemasqueRuine: false },
+        JSON.stringify(valeur),
+      );
     }
   });
 
   describe('configuration d’une nouvelle partie', () => {
     it('reprend les manches retenues, les familles cochées et les joueurs présents', () => {
       const stockage = creerStockageEnMemoire();
-      enregistrerReglages(stockage, { prenoms: ['Zoé', 'Yann', 'Xavier', 'Willy'], manches: 5 });
+      enregistrerReglages(stockage, {
+        prenoms: ['Zoé', 'Yann', 'Xavier', 'Willy'],
+        manches: 5,
+        compliceDemasqueRuine: true,
+      });
       enregistrerFamillesCochees(stockage, ['pour-les-petits']);
 
       assert.deepEqual(configurationRetenue(stockage, JOUEURS), {
         prenoms: JOUEURS,
         manches: 5,
+        compliceDemasqueRuine: true,
         familles: ['pour-les-petits'],
       });
     });
@@ -58,6 +95,7 @@ describe('réglages du Complice retenus sur l’appareil', () => {
       assert.deepEqual(configurationRetenue(creerStockageEnMemoire(), JOUEURS), {
         prenoms: JOUEURS,
         manches: 3,
+        compliceDemasqueRuine: false,
         familles: TOUTES,
       });
     });
