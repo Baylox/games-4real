@@ -17,7 +17,9 @@ import {
   allumerLaMeche,
   demarrerSession,
   mancheSuivante,
+  mettreLaMecheEnPause,
   passerLeTelephone,
+  reprendreLaMeche,
   rejouer,
 } from '../session/session';
 import type { SessionBombe } from '../session/types';
@@ -90,6 +92,16 @@ export class SessionBombeStore {
   /** À appeler régulièrement pendant que la mèche brûle : constate l'explosion à l'heure gardée. */
   actualiser(): void {
     this.appliquer((session) => actualiser(session, this.horloge));
+  }
+
+  /** L'écran de la partie est quitté ou caché : la mèche s'arrête, le temps restant est gardé. */
+  mettreLaMecheEnPause(): void {
+    this.appliquer((session) => mettreLaMecheEnPause(session, this.horloge));
+  }
+
+  /** Retour à l'écran de la partie : la mèche repart avec le temps qui restait. */
+  reprendreLaMeche(): void {
+    this.appliquer((session) => reprendreLaMeche(session, this.horloge));
   }
 
   mancheSuivante(): void {

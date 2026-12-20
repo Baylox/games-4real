@@ -35,7 +35,9 @@ import {
   allumerLaMeche,
   demarrerSession,
   mancheSuivante,
+  mettreLaMecheEnPause,
   passerLeTelephone,
+  reprendreLaMeche,
   rejouer,
 } from './session';
 import type { SessionBombe } from './types';
@@ -323,6 +325,87 @@ describe('actualiser', () => {
       mancheSuivante(explosion, THEMES, mulberry32(1), horlogeFigee(constat + 500)).etape.phase,
       'passage',
     );
+  });
+});
+
+describe('mèche en pause quand l’écran est quitté', () => {
+  /** Mèche allumée, téléphone passé à Bruno ; l'écran est quitté 1 seconde plus tard. */
+  const meche = passer(allumer(demarrer()));
+  const depart = meche.dernierGeste + 1_000;
+  const restant = heureExplosion(meche) - depart;
+  const enPause = figer(mettreLaMecheEnPause(meche, horlogeFigee(depart)));
+
+  it('retient le temps qui restait, sans changer de joueur, de manche ni de thème', () => {
+    assert.deepEqual(enPause.etape, {
+      phase: 'meche',
+      heureExplosion: heureExplosion(meche),
+      tempsRestant: restant,
+    });
+    assert.equal(joueurEnCours(enPause).prenom, 'Bruno');
+    assert.equal(enPause.manche, meche.manche);
+    assert.equal(themeDeLaManche(enPause), meche.theme);
+    assert.deepEqual(enPause.explosions, []);
+  });
+
+  it('n’explose pas tant qu’elle est en pause, même longtemps après l’heure prévue', () => {
+    assert.equal(actualiser(enPause, horlogeFigee(heureExplosion(meche) + 3_600_000)), enPause);
+  });
+
+  it('ignore « Passé ! » tant qu’elle est en pause', () => {
+    assert.equal(passerLeTelephone(enPause, mulberry32(5), horlogeFigee(depart + 600)), enPause);
+  });
+
+  it('reprend au retour avec le temps qui restait, quelle que soit la durée de l’absence', () => {
+    const retour = depart + 3_600_000;
+    const reprise = figer(reprendreLaMeche(enPause, horlogeFigee(retour)));
+
+    assert.deepEqual(reprise.etape, { phase: 'meche', heureExplosion: retour + restant });
+    assert.equal(joueurEnCours(reprise).prenom, 'Bruno');
+    assert.equal(actualiser(reprise, horlogeFigee(retour + restant - 1)), reprise);
+    const explosion = actualiser(reprise, horlogeFigee(retour + restant));
+    assert.equal(explosion.etape.phase, 'explosion');
+    assert.equal(resultatDeLaManche(explosion).perdant.prenom, 'Bruno');
+  });
+
+  it('ignore un toucher trop rapproché du retour à l’écran', () => {
+    const retour = depart + 60_000;
+    const reprise = reprendreLaMeche(enPause, horlogeFigee(retour));
+
+    assert.equal(reprise.dernierGeste, retour);
+    assert.equal(passerLeTelephone(reprise, mulberry32(5), horlogeFigee(retour + 100)), reprise);
+  });
+
+  it('se relit telle quelle après un rechargement, en pause comme reprise', () => {
+    const relue = JSON.parse(JSON.stringify(enPause)) as SessionBombe;
+    assert.equal(estSessionBombe(relue), true);
+    assert.deepEqual(relue, enPause);
+    const reprise = reprendreLaMeche(relue, horlogeFigee(depart + 3_600_000));
+    assert.equal(estSessionBombe(JSON.parse(JSON.stringify(reprise))), true);
+  });
+
+  it('constate l’explosion si l’heure était déjà passée quand l’écran a été quitté', () => {
+    const session = mettreLaMecheEnPause(meche, horlogeFigee(heureExplosion(meche)));
+
+    assert.equal(session.etape.phase, 'explosion');
+    assert.equal(resultatDeLaManche(session).perdant.prenom, 'Bruno');
+  });
+
+  it('ne remet pas en pause une mèche déjà en pause : le temps restant ne bouge pas', () => {
+    assert.equal(mettreLaMecheEnPause(enPause, horlogeFigee(depart + 10_000)), enPause);
+  });
+
+  it('ne reprend pas une mèche qui n’est pas en pause', () => {
+    assert.equal(reprendreLaMeche(meche, horlogeFigee(depart)), meche);
+  });
+
+  it('laisse telles quelles les autres phases', () => {
+    const passage = demarrer();
+    const explosion = exploser(allumer(passage));
+    const fin = jouerJusquALaFin(demarrer());
+    for (const session of [passage, explosion, fin]) {
+      assert.equal(mettreLaMecheEnPause(session, horlogeFigee(DEBUT + 1)), session);
+      assert.equal(reprendreLaMeche(session, horlogeFigee(DEBUT + 1)), session);
+    }
   });
 });
 
