@@ -77,22 +77,24 @@ describe('vueDeLaPartie', () => {
     );
   });
 
-  it('après une erreur : la bonne guirlande, la papillote fausse et le suivant en lice', () => {
-    assert.deepEqual(vueDeLaPartie(jusquALErreurDAlice(), teinteDe), {
+  it('après une erreur : la papillote manquée, la papillote touchée et le suivant en lice, jamais la guirlande', () => {
+    const vue = vueDeLaPartie(jusquALErreurDAlice(), teinteDe);
+    assert.deepEqual(vue, {
       phase: 'erreur',
       manche: 1,
       manches: 3,
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
-      guirlande: [papilloteDe('rouge'), papilloteDe('vert'), papilloteDe('or')],
       rang: 1,
       touchee: papilloteDe('or'),
       attendue: papilloteDe('vert'),
       suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
       aRebours: false,
     });
+    // La guirlande est « rouge, vert, or » : « rouge », déjà rejouée, n'a pas à reparaître.
+    assert.equal(JSON.stringify(vue).includes('"couleur":"rouge"'), false);
   });
 
-  it('avec « À rebours », le dit au passage et pendant le tour, et montre la guirlande à rebours après une erreur', () => {
+  it('avec « À rebours », le dit au passage et pendant le tour, et ne montre après une erreur que les deux papillotes en cause', () => {
     let session = jouer(demarrer({ aRebours: true }), 'rouge');
     session = jouer(session, 'rouge', 'vert');
     const passage = vueDeLaPartie(session, teinteDe);
@@ -107,13 +109,37 @@ describe('vueDeLaPartie', () => {
       manche: 1,
       manches: 3,
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
-      guirlande: [papilloteDe('bleu'), papilloteDe('vert'), papilloteDe('rouge')],
       rang: 1,
       touchee: papilloteDe('rouge'),
       attendue: papilloteDe('vert'),
       suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
       aRebours: true,
     });
+    assert.equal(
+      JSON.stringify(vueDeLaPartie(session, teinteDe)).includes('"couleur":"bleu"'),
+      false,
+    );
+  });
+
+  it('avec « Deux papillotes à la fois », ne montre après une erreur que les deux papillotes en cause', () => {
+    let session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'vert', 'or', 'bleu');
+    session = jouer(session, 'rouge', 'bleu');
+    const vue = vueDeLaPartie(session, teinteDe);
+
+    assert.deepEqual(vue, {
+      phase: 'erreur',
+      manche: 1,
+      manches: 3,
+      joueur: { id: 2, prenom: 'Chloé', teinte: 'prune' },
+      rang: 1,
+      touchee: papilloteDe('bleu'),
+      attendue: papilloteDe('vert'),
+      suivant: { id: 0, prenom: 'Alice', teinte: 'or' },
+      aRebours: false,
+    });
+    assert.equal(JSON.stringify(vue).includes('"couleur":"or"'), false);
+    assert.equal(JSON.stringify(vue).includes('"couleur":"rouge"'), false);
   });
 
   it('après la dernière erreur de la manche : plus de suivant', () => {

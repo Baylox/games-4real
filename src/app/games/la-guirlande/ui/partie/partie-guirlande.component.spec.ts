@@ -193,6 +193,13 @@ function sessionEnregistree(stockage: Stockage): SessionGuirlande {
   return session;
 }
 
+/** Les deux papillotes montrées après une erreur : celle qu'il fallait toucher et celle touchée. */
+function couleursEnCause(racine: HTMLElement): { attendue: string | null; touchee: string | null } {
+  const couleur = (id: string) =>
+    racine.querySelector(`[data-testid="${id}"]`)?.getAttribute('data-couleur') ?? null;
+  return { attendue: couleur('papillote-attendue'), touchee: couleur('papillote-touchee') };
+}
+
 describe('PartieGuirlandeComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -364,7 +371,7 @@ describe('PartieGuirlandeComponent', () => {
     const aRebours = (): SessionGuirlande =>
       demarrerSession({ prenoms: PRENOMS, manches: 3, aRebours: true });
 
-    it('le rappelle pendant le tour, et montre la guirlande à rebours après une erreur', async () => {
+    it('le rappelle pendant le tour, et ne montre après une erreur que les deux papillotes en cause', async () => {
       const session = jouerDansLaSession(jouerDansLaSession(aRebours(), 'rouge'), 'rouge', 'vert');
       const montage = await monter(session);
       const { racine } = montage;
@@ -382,17 +389,13 @@ describe('PartieGuirlandeComponent', () => {
       expect(texte(racine, 'texte-erreur')).toBe(
         'En partant de la fin, la 1re papillote était verte, pas rouge. Chloé quitte la manche.',
       );
-      expect(propre(racine.querySelector('#titre-guirlande')?.textContent)).toBe(
-        'La bonne guirlande, à rebours',
-      );
-      expect(
-        elements(racine, 'papillote-guirlande').map((p) => p.getAttribute('data-couleur')),
-      ).toEqual(['vert', 'rouge']);
+      expect(couleursEnCause(racine)).toEqual({ attendue: 'vert', touchee: 'rouge' });
+      expect(elements(racine, 'papillote-guirlande')).toEqual([]);
     });
   });
 
   describe('papillote fausse', () => {
-    it('le dit tout de suite, sonne autrement, vibre, et montre la bonne guirlande', async () => {
+    it('le dit tout de suite, sonne autrement, vibre, et ne montre que la papillote manquée et la papillote touchée', async () => {
       const montage = await monter(cEstMoi(auTourDeChloe()));
       const { racine } = montage;
       await toucher(montage, papillote(racine, 'Papillote rouge'));
@@ -402,9 +405,11 @@ describe('PartieGuirlandeComponent', () => {
       expect(texte(racine, 'texte-erreur')).toBe(
         'La 2e papillote était verte, pas or. Chloé quitte la manche.',
       );
-      expect(
-        elements(racine, 'papillote-guirlande').map((p) => p.getAttribute('data-couleur')),
-      ).toEqual(['rouge', 'vert']);
+      expect(couleursEnCause(racine)).toEqual({ attendue: 'vert', touchee: 'or' });
+      expect(elements(racine, 'papillote-guirlande')).toEqual([]);
+      expect(racine.textContent).not.toContain('rouge');
+      expect(texte(racine, 'papillote-attendue')).toContain('Il fallait toucher');
+      expect(texte(racine, 'papillote-touchee')).toContain('Touchée par erreur');
       expect(montage.sons).toEqual([sonDuMoment('note-1', true), sonDuMoment('erreur', true)]);
       expect(montage.vibrations).toEqual([motifDeVibration('erreur', true)]);
       expect(texte(racine, 'suite-erreur')).toBe('Alice reprend la même guirlande.');

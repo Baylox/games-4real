@@ -96,21 +96,23 @@ async function seTromper(page: Page, prenom: string, couleurs: readonly Couleur[
   await jouerUnTour(page, prenom, couleurs, rienAVerifier, true);
 }
 
-/** Le joueur se trompe : il quitte la manche, le téléphone montre la bonne guirlande. */
+/**
+ * Le joueur se trompe : il quitte la manche. Le téléphone ne montre que la papillote qu'il
+ * fallait toucher et celle qui a été touchée, jamais toute la guirlande : le joueur suivant
+ * n'a pas d'antisèche.
+ */
 async function constaterLErreur(
   page: Page,
   prenom: string,
-  bonne: readonly Couleur[],
+  [attendue, touchee]: readonly [Couleur, Couleur],
   texte: string,
   verifier: Verification = rienAVerifier,
 ): Promise<void> {
-  await expect(titre(page)).toHaveText(`Raté, ${prenom} !`);
+  await expect(titre(page)).toHaveText(`Raté, ${prenom} !`);
   await expect(page.getByTestId('texte-erreur')).toHaveText(texte);
-  const guirlande = page.getByTestId('papillote-guirlande');
-  await expect(guirlande).toHaveCount(bonne.length);
-  expect(await guirlande.evaluateAll((p) => p.map((e) => e.getAttribute('data-couleur')))).toEqual(
-    bonne,
-  );
+  await expect(page.getByTestId('papillote-attendue')).toHaveAttribute('data-couleur', attendue);
+  await expect(page.getByTestId('papillote-touchee')).toHaveAttribute('data-couleur', touchee);
+  await expect(page.getByTestId('papillote-guirlande')).toHaveCount(0);
   await verifier(`erreur-${prenom}`);
 }
 
@@ -133,7 +135,7 @@ async function jouerLaMancheDeLExemple(
   await constaterLErreur(
     page,
     alice,
-    ['rouge', 'vert', 'or'],
+    ['vert', 'or'],
     `La 2e papillote était verte, pas or. ${alice} quitte la manche.`,
     verifier,
   );
@@ -144,7 +146,7 @@ async function jouerLaMancheDeLExemple(
   await constaterLErreur(
     page,
     chloe,
-    ['rouge', 'vert', 'or', 'bleu'],
+    ['or', 'bleu'],
     `La 3e papillote était or, pas bleue. ${chloe} quitte la manche.`,
   );
   await toucher(page, 'Fin de la manche');
@@ -183,7 +185,7 @@ test('partie complète de 3 manches à 3 joueurs : éliminations, dernier en lic
   await constaterLErreur(
     page,
     'Alice',
-    ['violet', 'orange'],
+    ['violet', 'rouge'],
     'La 1re papillote était violette, pas rouge. Alice quitte la manche.',
   );
   await toucher(page, 'Joueur suivant');
@@ -192,7 +194,7 @@ test('partie complète de 3 manches à 3 joueurs : éliminations, dernier en lic
   await constaterLErreur(
     page,
     'Chloé',
-    ['violet', 'orange', 'or'],
+    ['violet', 'orange'],
     'La 1re papillote était violette, pas orange. Chloé quitte la manche.',
   );
   await toucher(page, 'Fin de la manche');
@@ -452,14 +454,14 @@ test('rechargements pendant l’accrochage, sur l’erreur et sur le bilan : rie
   await constaterLErreur(
     page,
     'Bruno',
-    ['rouge'],
+    ['rouge', 'vert'],
     'La 1re papillote était rouge, pas verte. Bruno quitte la manche.',
   );
   await page.reload();
   await constaterLErreur(
     page,
     'Bruno',
-    ['rouge'],
+    ['rouge', 'vert'],
     'La 1re papillote était rouge, pas verte. Bruno quitte la manche.',
   );
   await toucher(page, 'Joueur suivant');
@@ -482,6 +484,8 @@ test('rechargements pendant l’accrochage, sur l’erreur et sur le bilan : rie
   await toucher(page, 'Manche suivante');
   await jouerUneMancheEclair(page, tableeDeLaManche(3));
   await page.reload();
+  // Attendre l'écran rechargé : un toucher trop tôt après son arrivée serait ignoré.
+  await expect(titre(page)).toHaveText('Chloé remporte la manche');
   await toucher(page, 'Voir les résultats');
 
   // Chloé 4 + 3, Bruno 3, Alice 0.
@@ -544,10 +548,10 @@ test('« Deux papillotes à la fois » et « À rebours » : rechargé entre les
   await constaterLErreur(
     page,
     'Chloé',
-    ['bleu', 'or', 'vert', 'rouge'],
+    ['vert', 'rouge'],
     'En partant de la fin, la 3e papillote était verte, pas rouge. Chloé quitte la manche.',
   );
-  await expect(page.getByRole('heading', { name: 'La bonne guirlande, à rebours' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /La bonne guirlande/ })).toHaveCount(0);
   await toucher(page, 'Joueur suivant');
   await seTromper(page, 'Alice', ['rouge']);
   await toucher(page, 'Fin de la manche');

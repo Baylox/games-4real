@@ -46,7 +46,7 @@ export function reglesDuJeu(): readonly string[] {
     `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. ${enumerer(MANCHES_POSSIBLES)} manches (${MANCHES_PAR_DEFAUT} par défaut).`,
     `Chaque manche commence par une guirlande vide${INS}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée.`,
     `À son tour, le joueur rejoue toute la guirlande dans l’ordre, puis ajoute une papillote au bout. L’écran ne montre jamais la guirlande à rejouer${INS}: chaque papillote touchée s’illumine en grand, c’est ainsi que la table la mémorise.`,
-    `Une papillote fausse élimine le joueur pour la manche${INS}; le téléphone montre alors la bonne guirlande. Les autres continuent avec la même guirlande.`,
+    `Une papillote fausse élimine le joueur pour la manche${INS}; le téléphone montre alors la papillote qu’il fallait toucher et celle qui a été touchée, jamais toute la guirlande. Les autres continuent avec la même guirlande.`,
     `Quand il ne reste qu’un joueur, la manche s’arrête${INS}: il marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus. ${points(POINTS_PAR_PAPILLOTE_JUSTE)} par papillote rejouée juste, pour tout le monde.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
     `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${INS}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
@@ -198,9 +198,14 @@ export function texteErreur(
   return `${debut} ${ordinal(rang + 1)} papillote était ${attendue.libelle}, pas ${touchee.libelle}. ${prenom} quitte la manche.`;
 }
 
-/** Titre de la guirlande montrée après une erreur, dans l'ordre où elle se rejoue. */
-export function titreGuirlandeErreur(aRebours: boolean): string {
-  return aRebours ? 'La bonne guirlande, à rebours' : 'La bonne guirlande';
+/** Légende, après une erreur, de la papillote qu'il fallait toucher. */
+export function libellePapilloteAttendue(): string {
+  return 'Il fallait toucher';
+}
+
+/** Légende, après une erreur, de la papillote touchée à sa place. */
+export function libellePapilloteTouchee(): string {
+  return 'Touchée par erreur';
 }
 
 /** `suivant` : celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */
