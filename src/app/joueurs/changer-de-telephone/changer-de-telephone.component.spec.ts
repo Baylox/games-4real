@@ -1,5 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLE_HISTORIQUE, estHistorique } from '../../core/historique/historique';
+import { HistoriqueService } from '../../core/historique/historique.service';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../core/joueurs/joueurs';
 import { JoueursService } from '../../core/joueurs/joueurs.service';
 import { CLE_MODE_AFFICHAGE_MOT } from '../../core/preferences/affichage-mot';
@@ -322,6 +324,37 @@ describe('ChangerDeTelephoneComponent', () => {
         ...APPORTES.motsFamille,
       ]);
       expect(texte(parTestId('message-reprise'))).toContain('C’est repris');
+    });
+
+    it('retire de l’historique de la soirée ceux qui ne sont plus là, et garde ceux qui restent', async () => {
+      const stockage = telephoneGarni();
+      stockage.ecrire(CLE_HISTORIQUE, [
+        {
+          jeu: 'intrus',
+          vainqueur: 'intrus',
+          joueurs: [
+            { prenom: 'Alice', role: 'civil', tourElimination: 1 },
+            { prenom: 'Bruno', role: 'intrus', tourElimination: null },
+            { prenom: 'Chloé', role: 'civil', tourElimination: null },
+          ],
+        },
+      ]);
+      await monter(stockage);
+      await coller(encoderReglages({ ...APPORTES, joueurs: ['Alice', 'Zoé'], enPause: [] }));
+      await toucher('Reprendre ces réglages');
+
+      await toucher('Remplacer les joueurs');
+
+      expect(
+        TestBed.inject(HistoriqueService)
+          .parties()
+          .map((partie) => partie.joueurs.map(({ prenom }) => prenom)),
+      ).toEqual([['Alice']]);
+      expect(
+        stockage
+          .lire(CLE_HISTORIQUE, [], estHistorique)
+          .map((partie) => partie.joueurs.map(({ prenom }) => prenom)),
+      ).toEqual([['Alice']]);
     });
 
     it('refuse un texte abîmé avec un message clair, sans rien modifier', async () => {

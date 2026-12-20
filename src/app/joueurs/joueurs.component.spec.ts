@@ -705,6 +705,57 @@ describe('JoueursComponent', () => {
     });
   });
 
+  describe('classement de la soirée', () => {
+    async function monterAvecScores(): Promise<ScoresService> {
+      await monterAvec(TROIS);
+      const scores = TestBed.inject(ScoresService);
+      scores.ajouter([
+        { prenom: 'Alice', points: 2 },
+        { prenom: 'Bruno', points: 5 },
+        { prenom: 'Chloé', points: 1 },
+      ]);
+      return scores;
+    }
+
+    const lignesDuClassement = (scores: ScoresService): [string, number][] =>
+      scores.classement().map(({ prenom, points }) => [prenom, points]);
+
+    it('donne au joueur renommé les points qu’il avait sous son ancien prénom', async () => {
+      const scores = await monterAvecScores();
+
+      expect(TestBed.inject(JoueursService).renommer(1, ' Bob ')).toBeNull();
+
+      expect(lignesDuClassement(scores)).toEqual([
+        ['Bob', 5],
+        ['Alice', 2],
+        ['Chloé', 1],
+      ]);
+    });
+
+    it('ne touche pas au classement quand le renommage est refusé', async () => {
+      const scores = await monterAvecScores();
+
+      expect(TestBed.inject(JoueursService).renommer(1, 'alice')).toBe('PRENOM_EN_DOUBLE');
+
+      expect(lignesDuClassement(scores)).toEqual([
+        ['Bruno', 5],
+        ['Alice', 2],
+        ['Chloé', 1],
+      ]);
+    });
+
+    it('retire du classement un joueur retiré, les autres gardent leurs points', async () => {
+      const scores = await monterAvecScores();
+
+      TestBed.inject(JoueursService).retirer(1);
+
+      expect(lignesDuClassement(scores)).toEqual([
+        ['Alice', 2],
+        ['Chloé', 1],
+      ]);
+    });
+  });
+
   describe('historique de la soirée', () => {
     const PARTIE = {
       jeu: 'intrus',
