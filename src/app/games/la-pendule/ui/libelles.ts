@@ -45,6 +45,7 @@ export function reglesDuJeu(): readonly string[] {
     `Temps écoulé${INS}: perdu. Mat ou abandon${INS}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${INS}: personne ne gagne.`,
     `Une pause arrête les deux temps (pour une question, un goûter…).`,
     `La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée, comme dans les autres jeux${INS}; une nulle ne compte pas.`,
+    `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${INS}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs.`,
     `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
   ];
 }
@@ -66,6 +67,7 @@ export function exempleDePartie(): Exemple {
       `Quand il ne reste que ${SECONDES_D_ALERTE} secondes à Papi, son temps passe en rouge et le téléphone bipe à chaque seconde.`,
       `Le temps de Papi tombe à zéro${INS}: Léa gagne, même si Papi allait la mettre mat.`,
       `Si quelqu’un est mat, abandonne ou si les deux acceptent la nulle, on touche ${cite('Fin de partie')} et on dit comment elle s’est finie.`,
+      `Avec l’option ${cite('Armageddon')}, une nulle ferait gagner Papi, qui a les noirs${INS}: Léa, qui a plus de temps, doit jouer pour gagner.`,
     ],
   };
 }
@@ -99,6 +101,11 @@ export function libelleAjout(ajout: Ajout): string {
   return ajout === 0 ? 'Aucun' : `${ajout}${INS}s`;
 }
 
+/** Sous la case de l'option, sur l'écran de configuration. */
+export function descriptionArmageddon(): string {
+  return `Pas de nulle${INS}: une nulle fait gagner les noirs. Donne plus de temps aux blancs pour équilibrer.`;
+}
+
 export function descriptionSons(): string {
   return `Un bip à chaque seconde, sous les ${SECONDES_D_ALERTE} dernières secondes.`;
 }
@@ -126,15 +133,15 @@ export function messagePause(apresRechargement: boolean): string {
     : `Pause${INS}: les deux temps sont arrêtés.`;
 }
 
-/** `gagnant` : `null` pour une nulle. */
+/** `gagnant` : `null` pour une nulle, sauf avec l'option « Armageddon ». */
 export function titreFin(comment: Issue['comment'], gagnant: string | null): string {
-  if (comment === 'nulle' || gagnant === null) {
+  if (gagnant === null) {
     return 'Nulle';
   }
   return comment === 'temps' ? `${gagnant} gagne au temps` : `${gagnant} gagne`;
 }
 
-/** `perdant` : `null` pour une nulle. */
+/** `perdant` : `null` pour une nulle, sauf avec l'option « Armageddon ». */
 export function bilanFin(comment: Issue['comment'], perdant: string | null): string {
   switch (comment) {
     case 'temps':
@@ -142,6 +149,8 @@ export function bilanFin(comment: Issue['comment'], perdant: string | null): str
     case 'mat':
       return 'Mat ou abandon, sur l’échiquier.';
     case 'nulle':
-      return 'Personne ne gagne.';
+      return perdant === null
+        ? 'Personne ne gagne.'
+        : `Nulle avec l’option ${cite('Armageddon')}${INS}: les noirs gagnent.`;
   }
 }

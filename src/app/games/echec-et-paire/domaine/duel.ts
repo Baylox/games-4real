@@ -32,10 +32,18 @@ export interface Duel {
   readonly fragiles: readonly boolean[];
   /** Vrai pour celui qui a deviné la paire adverse par une accusation juste. */
   readonly devinees: readonly boolean[];
+  /**
+   * « Touché en silence » : une paire touchée reste secrète, et toute prise qui ne gagne pas
+   * s'annonce de la même façon. Absent des parties enregistrées avant l'option : désactivée.
+   */
+  readonly enSilence?: boolean;
 }
 
-/** Ce qu'annonce le téléphone après une prise déclarée. */
-export type EffetPrise = 'rate' | 'touche' | 'paire-prise';
+/**
+ * Ce qu'annonce le téléphone après une prise déclarée. En silence, « Prise notée » remplace
+ * « Raté » et « Touché ».
+ */
+export type EffetPrise = 'rate' | 'touche' | 'prise-notee' | 'paire-prise';
 
 /** Ce qu'annonce le téléphone après une accusation. */
 export type EffetAccusation = 'bien-vu' | 'fausse-accusation';
@@ -47,33 +55,45 @@ export function tirerLesPaires(alea: Alea): Piece[] {
   return [0, 1].map(() => PIECES[Math.min(PIECES.length - 1, Math.floor(alea() * PIECES.length))]);
 }
 
-export function nouveauDuel(paires: readonly Piece[]): Duel {
+export function nouveauDuel(paires: readonly Piece[], enSilence = false): Duel {
   return {
     paires: [...paires],
     prises: [{ ...AUCUNE_PRISE }, { ...AUCUNE_PRISE }],
     accusations: [ACCUSATIONS_PAR_JOUEUR, ACCUSATIONS_PAR_JOUEUR],
     fragiles: [false, false],
     devinees: [false, false],
+    enSilence,
   };
 }
 
-/** Vrai quand la paire de `joueur` a déjà perdu une pièce : « Touché », elle est connue de tous. */
+/** Vrai quand la paire de `joueur` a déjà perdu une pièce. */
 export function paireTouchee(duel: Duel, joueur: Joueur): boolean {
   return duel.prises[adversaire(joueur)][duel.paires[joueur]] > 0;
 }
 
+/**
+ * Vrai quand la paire de `joueur` est connue de tous : touchée, et annoncée par « Touché ». En
+ * silence, une paire touchée reste secrète.
+ */
+export function paireConnueDeTous(duel: Duel, joueur: Joueur): boolean {
+  return duel.enSilence !== true && paireTouchee(duel, joueur);
+}
+
 /** Vrai quand `joueur` connaît la paire de l'autre : après « Touché » ou une accusation juste. */
 export function paireAdverseConnue(duel: Duel, joueur: Joueur): boolean {
-  return duel.devinees[joueur] || paireTouchee(duel, adversaire(joueur));
+  return duel.devinees[joueur] || paireConnueDeTous(duel, adversaire(joueur));
 }
 
 export function peutPrendre(duel: Duel, joueur: Joueur, piece: Piece): boolean {
   return duel.prises[joueur][piece] < PRISES_PAR_TYPE_AU_PLUS;
 }
 
-/** Vrai quand la paire de `joueur` n'est ni fragile, ni touchée : il a quelque chose à perdre. */
+/**
+ * Vrai quand la paire de `joueur` n'est ni fragile, ni touchée : il a quelque chose à perdre. En
+ * silence, une paire touchée compte comme intacte : un « J’accuse » grisé trahirait le « Touché ».
+ */
 export function paireIntacte(duel: Duel, joueur: Joueur): boolean {
-  return !duel.fragiles[joueur] && !paireTouchee(duel, joueur);
+  return !duel.fragiles[joueur] && !paireConnueDeTous(duel, joueur);
 }
 
 export function peutAccuser(duel: Duel, joueur: Joueur): boolean {
@@ -84,7 +104,8 @@ export function peutAccuser(duel: Duel, joueur: Joueur): boolean {
 
 /**
  * `joueur` déclare avoir pris une pièce à l'autre. Si elle est de sa paire : à la première,
- * « Touché » ; à la deuxième, ou dès la première si la paire est fragile, la paire est prise.
+ * « Touché » ; à la deuxième, ou dès la première si la paire est fragile, la paire est prise. En
+ * silence, toute prise qui ne gagne pas donne « Prise notée ».
  */
 export function prendre(
   duel: Duel,
@@ -100,11 +121,14 @@ export function prendre(
     prises: duel.prises.map((valeur, id) => (id === joueur ? prises : valeur)),
   };
   const autre = adversaire(joueur);
-  if (piece !== duel.paires[autre]) {
-    return { duel: suivant, effet: 'rate' };
-  }
   const necessaires = duel.fragiles[autre] ? 1 : 2;
-  return { duel: suivant, effet: prises[piece] >= necessaires ? 'paire-prise' : 'touche' };
+  if (piece === duel.paires[autre] && prises[piece] >= necessaires) {
+    return { duel: suivant, effet: 'paire-prise' };
+  }
+  if (duel.enSilence === true) {
+    return { duel: suivant, effet: 'prise-notee' };
+  }
+  return { duel: suivant, effet: piece === duel.paires[autre] ? 'touche' : 'rate' };
 }
 
 /**

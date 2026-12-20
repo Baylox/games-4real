@@ -11,7 +11,7 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
-import { DUREE_VISIBLE_EN_MS, mesurer } from '../../domaine/temps';
+import { dureeVisibleEnMs, mesurer } from '../../domaine/temps';
 import { ChronoChronoComponent } from '../chrono/chrono.component';
 import { cleDeLEcran } from '../ecran';
 import { EssaiChronoComponent } from '../essai/essai.component';
@@ -85,13 +85,16 @@ export class PartieChronoComponent {
     // s'arrête alors, et plus rien à l'écran ne dépend du temps qui passe.
     effect((nettoyer) => {
       const depart = this.store.depart();
-      if (depart === null) {
+      const configuration = untracked(this.store.session)?.configuration;
+      if (depart === null || configuration === undefined) {
         untracked(() => this.ecoule.set(null));
         return;
       }
+      // Avec « Sans repère », la durée est nulle : le chrono est caché dès « Partir ».
+      const dureeVisible = dureeVisibleEnMs(configuration);
       const rafraichir = (): boolean => {
         const ecart = this.store.maintenant() - depart;
-        const visible = ecart < DUREE_VISIBLE_EN_MS;
+        const visible = ecart < dureeVisible;
         this.ecoule.set(visible ? mesurer(depart, depart + ecart) : null);
         return visible;
       };

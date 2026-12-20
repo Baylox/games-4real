@@ -167,6 +167,33 @@ describe('vueDeLaPartie', () => {
     });
   });
 
+  describe('l’option « Touché en silence »', () => {
+    const SILENCE = { toucheEnSilence: true } as const;
+
+    it('montre la même annonce et le même état pour une prise ratée et une première pièce de la paire', () => {
+      const ratee = pendule(
+        figer(declarerPrise(commencee(SILENCE), LEA, 'cavalier', apres(1_000))),
+      );
+      const touchee = pendule(figer(declarerPrise(commencee(SILENCE), LEA, 'fou', apres(1_000))));
+
+      assert.equal(ratee.annonce, 'Prise notée, Léa');
+      assert.equal(touchee.annonce, 'Prise notée, Léa');
+      assert.deepEqual(touchee.cotes, ratee.cotes);
+      assert.equal(touchee.cotes[PAPI].etat, 'Paire secrète');
+      assert.equal(touchee.cotes[LEA].actions?.accuserPossible, true);
+    });
+
+    it('laisse « J’accuse » au joueur touché, et dit « Paire fragile » après une fausse accusation', () => {
+      let session = figer(declarerPrise(auTourDePapi(SILENCE), PAPI, 'tour', apres(21_000)));
+      session = figer(toucher(session, PAPI, apres(22_000)));
+      assert.equal(pendule(session).cotes[LEA].etat, 'Paire secrète');
+      assert.equal(pendule(session).cotes[LEA].actions?.accuserPossible, true);
+
+      session = figer(accuser(session, LEA, 'cavalier', apres(23_000)));
+      assert.equal(pendule(session).cotes[LEA].etat, 'Paire fragile');
+    });
+  });
+
   describe('la fin', () => {
     it('révèle les deux paires, le vainqueur et ses points', () => {
       let session = figer(accuser(commencee(AVEC_PENDULE), LEA, 'fou', apres(1_000)));

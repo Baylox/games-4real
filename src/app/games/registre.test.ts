@@ -117,6 +117,7 @@ describe('registre des jeux', () => {
         manches: 3,
         meche: 'courte',
         derniereMancheExplosive: false,
+        demiTour: false,
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
     });
@@ -235,18 +236,20 @@ describe('registre des jeux', () => {
       assert.equal(pendule?.cleSession, CLE_SESSION_PENDULE);
     });
 
-    it('relance une partie avec les joueurs et les temps retenus', () => {
+    it('relance une partie avec les joueurs, les temps et l’option « Armageddon » retenus', () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_PENDULE, {
         prenoms: ['Léa', 'Papi'],
         minutes: [15, 5],
         ajout: 2,
+        armageddon: true,
       });
 
       assert.deepEqual(pendule?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), {
         prenoms: ['Léa', 'Papi'],
         minutes: [15, 5],
         ajout: 2,
+        armageddon: true,
       });
     });
 
@@ -280,9 +283,15 @@ describe('registre des jeux', () => {
       assert.equal(paire?.cleSession, CLE_SESSION_PAIRE);
     });
 
-    it('relance une partie avec les joueurs et le temps retenus', () => {
+    it('relance une partie avec les joueurs, le temps et l’option retenus', () => {
       const stockage = creerStockageEnMemoire();
-      const reglages = { prenoms: ['Léa', 'Papi'], avecPendule: true, minutes: [15, 5], ajout: 2 };
+      const reglages = {
+        prenoms: ['Léa', 'Papi'],
+        avecPendule: true,
+        minutes: [15, 5],
+        ajout: 2,
+        toucheEnSilence: true,
+      };
       stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 
       assert.deepEqual(paire?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), reglages);

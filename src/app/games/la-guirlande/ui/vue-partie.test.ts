@@ -26,6 +26,7 @@ describe('vueDeLaPartie', () => {
       joueur: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
       longueur: 1,
       parTour: 1,
+      aRebours: false,
     });
   });
 
@@ -44,6 +45,7 @@ describe('vueDeLaPartie', () => {
       rejouees: 1,
       ajoutees: 0,
       parTour: 1,
+      aRebours: false,
     });
     assert.equal(JSON.stringify(vue).includes('vert'), false);
   });
@@ -62,6 +64,7 @@ describe('vueDeLaPartie', () => {
       rejouees: 2,
       ajoutees: 1,
       parTour: 2,
+      aRebours: false,
     });
     assert.equal(
       vueDeLaPartie(jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert'), teinteDe).phase,
@@ -85,6 +88,31 @@ describe('vueDeLaPartie', () => {
       touchee: papilloteDe('or'),
       attendue: papilloteDe('vert'),
       suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+      aRebours: false,
+    });
+  });
+
+  it('avec « À rebours », le dit au passage et pendant le tour, et montre la guirlande à rebours après une erreur', () => {
+    let session = jouer(demarrer({ aRebours: true }), 'rouge');
+    session = jouer(session, 'rouge', 'vert');
+    const passage = vueDeLaPartie(session, teinteDe);
+    assert.equal(passage.phase === 'passage' && passage.aRebours, true);
+    const jeu = vueDeLaPartie(jouer(session, 'vert'), teinteDe);
+    assert.equal(jeu.phase === 'jeu' && jeu.aRebours, true);
+
+    session = jouer(session, 'vert', 'rouge', 'bleu');
+    session = jouer(session, 'bleu', 'rouge');
+    assert.deepEqual(vueDeLaPartie(session, teinteDe), {
+      phase: 'erreur',
+      manche: 1,
+      manches: 3,
+      joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
+      guirlande: [papilloteDe('bleu'), papilloteDe('vert'), papilloteDe('rouge')],
+      rang: 1,
+      touchee: papilloteDe('rouge'),
+      attendue: papilloteDe('vert'),
+      suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+      aRebours: true,
     });
   });
 

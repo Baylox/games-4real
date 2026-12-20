@@ -18,6 +18,7 @@ import { FAMILLES_BOMBE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { lireReglages } from '../../session/reglages';
 import {
+  aideDemiTour,
   aideDerniereMancheExplosive,
   aideManches,
   descriptionSons,
@@ -60,6 +61,8 @@ export class ConfigurationBombeComponent {
   protected readonly aideManches = computed(() => aideManches(this.meche()));
   protected readonly derniereMancheExplosive = signal(this.reglages.derniereMancheExplosive);
   protected readonly aideDerniereMancheExplosive = aideDerniereMancheExplosive();
+  protected readonly demiTour = signal(this.reglages.demiTour);
+  protected readonly aideDemiTour = aideDemiTour();
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
@@ -93,6 +96,7 @@ export class ConfigurationBombeComponent {
     manches: this.manches(),
     meche: this.meche(),
     derniereMancheExplosive: this.derniereMancheExplosive(),
+    demiTour: this.demiTour(),
     familles: this.famillesCochees(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {

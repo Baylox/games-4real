@@ -57,4 +57,13 @@ describe('evenementEntre : ce qui fait sonner et vibrer le téléphone', () => {
     );
     assert.equal(evenementEntre(avant, avant), null);
   });
+
+  it('rien pour un « Touché » silencieux : il ne doit pas se trahir', () => {
+    const avant = commencee({ toucheEnSilence: true });
+    assert.equal(evenementEntre(avant, figer(declarerPrise(avant, LEA, 'fou', apres(1)))), null);
+    assert.equal(
+      evenementEntre(avant, figer(declarerPrise(avant, LEA, 'cavalier', apres(1)))),
+      null,
+    );
+  });
 });

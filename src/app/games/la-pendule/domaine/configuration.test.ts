@@ -87,6 +87,15 @@ describe('configuration de La pendule d’échecs', () => {
     );
   });
 
+  it('accepte l’option « Armageddon », cochée ou non', () => {
+    validerConfiguration(configuration({ armageddon: true }));
+    validerConfiguration(configuration({ armageddon: false }));
+  });
+
+  it('garde l’option « Armageddon » en inversant les couleurs', () => {
+    assert.equal(inverserLesCouleurs(configuration({ armageddon: true })).armageddon, true);
+  });
+
   it('inverse les couleurs : chacun garde son temps', () => {
     assert.deepEqual(inverserLesCouleurs(configuration({ ajout: 2 })), {
       prenoms: ['Papi', 'Léa'],

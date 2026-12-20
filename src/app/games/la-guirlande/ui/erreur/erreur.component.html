@@ -5,7 +5,7 @@
 </header>
 
 <section class="section" aria-labelledby="titre-guirlande">
-  <h2 id="titre-guirlande">La bonne guirlande</h2>
+  <h2 id="titre-guirlande">{{ titreGuirlande() }}</h2>
   <ol class="erreur__guirlande" data-testid="guirlande">
     @for (papillote of guirlande(); track $index) {
       <li

@@ -111,6 +111,20 @@
         >
       </span>
     </label>
+    <label class="option" data-testid="option-demi-tour">
+      <input
+        type="checkbox"
+        aria-describedby="aide-demi-tour"
+        [checked]="demiTour()"
+        (change)="demiTour.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Demi-tour</span>
+        <span class="option__aide" id="aide-demi-tour" data-testid="aide-demi-tour">{{
+          aideDemiTour
+        }}</span>
+      </span>
+    </label>
   </section>
 
   <details class="volet" data-testid="volet-themes">

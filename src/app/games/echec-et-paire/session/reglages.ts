@@ -13,11 +13,11 @@ import { CLE_REGLAGES_PAIRE } from './cles';
 
 /**
  * Ce que l'appareil retient d'une partie lancée : les deux joueurs (les blancs, puis les noirs ;
- * aucun sur un appareil neuf), le choix du temps, le temps de chacun et l'ajout. Les réglages
- * d'avant gardaient aussi deux accusations pour un joueur : cette option n'existe plus, elle est
- * ignorée à la lecture.
+ * aucun sur un appareil neuf), le choix du temps, le temps de chacun, l'ajout et l'option
+ * « Touché en silence ». Les réglages d'avant gardaient aussi deux accusations pour un joueur :
+ * cette option n'existe plus, elle est ignorée à la lecture.
  */
-export type ReglagesPaire = Configuration;
+export type ReglagesPaire = Required<Configuration>;
 
 /** Sur un appareil neuf, la partie se joue sans limite de temps : la règle d'abord. */
 export const AVEC_PENDULE_PAR_DEFAUT = false;
@@ -35,7 +35,7 @@ const TEMPS_PAR_DEFAUT = [MINUTES_PAR_DEFAUT, MINUTES_PAR_DEFAUT] as const;
 /** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
 export function lireReglages(stockage: Stockage): ReglagesPaire {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_PAIRE, {}, estObjet);
-  const { prenoms, avecPendule, minutes, ajout } = brut;
+  const { prenoms, avecPendule, minutes, ajout, toucheEnSilence } = brut;
   return {
     prenoms: estDuo(prenoms) ? [...prenoms] : [],
     avecPendule: typeof avecPendule === 'boolean' ? avecPendule : AVEC_PENDULE_PAR_DEFAUT,
@@ -44,6 +44,7 @@ export function lireReglages(stockage: Stockage): ReglagesPaire {
         ? [...minutes]
         : [...TEMPS_PAR_DEFAUT],
     ajout: estAjout(ajout) ? ajout : AJOUT_PAR_DEFAUT,
+    toucheEnSilence: toucheEnSilence === true,
   };
 }
 
@@ -53,6 +54,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     avecPendule: configuration.avecPendule,
     minutes: [...configuration.minutes],
     ajout: configuration.ajout,
+    toucheEnSilence: configuration.toucheEnSilence === true,
   };
   stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 }
@@ -60,7 +62,8 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
 /**
  * La configuration d'une nouvelle partie parmi les joueurs présents : les deux joueurs retenus, à
  * leurs couleurs et avec leurs temps, s'ils sont tous deux présents ; sinon les deux premiers
- * présents, à 5 minutes chacun. Le choix du temps et l'ajout retenus valent dans les deux cas. `null` quand les joueurs présents ne permettent pas le jeu.
+ * présents, à 5 minutes chacun. Le choix du temps, l'ajout et l'option retenus valent dans les
+ * deux cas. `null` quand les joueurs présents ne permettent pas le jeu.
  */
 export function configurationRetenue(
   stockage: Stockage,

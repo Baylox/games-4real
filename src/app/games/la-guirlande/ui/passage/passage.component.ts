@@ -33,6 +33,8 @@ export class PassageGuirlandeComponent {
   readonly longueur = input.required<number>();
   /** Papillotes à accrocher, deux avec « Deux papillotes à la fois ». */
   readonly parTour = input<1 | 2>(1);
+  /** « À rebours » : la guirlande se rejoue de la dernière papillote à la première. */
+  readonly aRebours = input(false);
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
 
@@ -40,7 +42,7 @@ export class PassageGuirlandeComponent {
 
   protected readonly titre = computed(() => titrePassage(this.prenom()));
   protected readonly consigne = computed(() =>
-    consignePassage(this.prenom(), this.longueur(), this.parTour()),
+    consignePassage(this.prenom(), this.longueur(), this.parTour(), this.aRebours()),
   );
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
 }

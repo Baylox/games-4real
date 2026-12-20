@@ -21,7 +21,7 @@ export interface ResultatJoueur extends JoueurVisible {
 
 export interface ResultatPartie {
   readonly comment: Issue['comment'];
-  /** `null` pour une nulle. */
+  /** `null` pour une nulle, sauf avec l'option « Armageddon », où les noirs gagnent. */
   readonly gagnant: JoueurVisible | null;
   /** Les blancs, puis les noirs. */
   readonly joueurs: readonly ResultatJoueur[];
@@ -29,7 +29,7 @@ export interface ResultatPartie {
 
 export function resultatDeLaPartie(session: SessionPendule): ResultatPartie {
   const { issue } = exigerPhase(session, 'fin');
-  const gagnant = issue.comment === 'nulle' ? null : issue.gagnant;
+  const gagnant = vainqueur(issue, session.configuration.armageddon === true);
   const points = pointsDeLaPartie(gagnant);
   return {
     comment: issue.comment,
@@ -41,6 +41,14 @@ export function resultatDeLaPartie(session: SessionPendule): ResultatPartie {
       points: points[id],
     })),
   };
+}
+
+/** Le camp vainqueur : avec l'option « Armageddon », une nulle fait gagner les noirs. */
+function vainqueur(issue: Issue, armageddon: boolean): Joueur | null {
+  if (issue.comment !== 'nulle') {
+    return issue.gagnant;
+  }
+  return armageddon ? 1 : null;
 }
 
 export function joueurVisible(session: SessionPendule, id: Joueur): JoueurVisible {

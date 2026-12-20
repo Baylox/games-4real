@@ -58,6 +58,7 @@ function estInstant(valeur: unknown): boolean {
 function estConfiguration(valeur: unknown): valeur is Configuration {
   if (
     !estObjet(valeur) ||
+    !['undefined', 'boolean'].includes(typeof valeur['armageddon']) ||
     !Array.isArray(valeur['prenoms']) ||
     !Array.isArray(valeur['minutes']) ||
     !valeur['prenoms'].every((prenom) => typeof prenom === 'string')

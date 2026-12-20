@@ -16,6 +16,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       manches: 5,
       meche: 'normale',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
   });
 
@@ -32,11 +33,13 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       manches: 3,
       meche: 'courte',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_BOMBE, null, quelconque), {
       manches: 3,
       meche: 'courte',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
   });
 
@@ -48,6 +51,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       manches: 10,
       meche: 'normale',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
   });
 
@@ -58,7 +62,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 5, meche: 'normale', derniereMancheExplosive: false },
+        { manches: 5, meche: 'normale', derniereMancheExplosive: false, demiTour: false },
         JSON.stringify(valeur),
       );
     }
@@ -71,6 +75,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       manches: 3,
       meche: 'normale',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
 
     stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 'dix', meche: 'courte' });
@@ -78,6 +83,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       manches: 5,
       meche: 'courte',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
   });
 
@@ -89,6 +95,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       manches: 3,
       meche: 'normale',
       derniereMancheExplosive: false,
+      demiTour: false,
     });
   });
 
@@ -107,9 +114,27 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 3, meche: 'courte', derniereMancheExplosive: false },
+        { manches: 3, meche: 'courte', derniereMancheExplosive: false, demiTour: false },
         String(derniereMancheExplosive),
       );
+    }
+  });
+
+  it('retient « Demi-tour » de la partie lancée', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: TROIS, manches: 3, demiTour: true });
+
+    assert.equal(lireReglages(stockage).demiTour, true);
+    assert.equal(configurationRetenue(stockage, TROIS)?.demiTour, true);
+  });
+
+  it('relit sans demi-tour les réglages d’avant l’option ou abîmés', () => {
+    for (const demiTour of [undefined, 'oui', 1, null]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3, meche: 'courte', demiTour });
+
+      assert.equal(lireReglages(stockage).demiTour, false, String(demiTour));
+      assert.equal(configurationRetenue(stockage, TROIS)?.demiTour, false, String(demiTour));
     }
   });
 
@@ -128,6 +153,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         manches: 10,
         meche: 'courte',
         derniereMancheExplosive: false,
+        demiTour: false,
         familles: ['pour-les-petits'],
       });
     });
@@ -138,6 +164,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         manches: 5,
         meche: 'normale',
         derniereMancheExplosive: false,
+        demiTour: false,
         familles: TOUTES,
       });
     });

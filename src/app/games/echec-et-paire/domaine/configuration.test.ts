@@ -51,6 +51,26 @@ describe('configuration d’Échec et paire', () => {
     );
   });
 
+  it('accepte l’option « Touché en silence », cochée, décochée ou absente', () => {
+    assert.doesNotThrow(() => validerConfiguration(configuration({ toucheEnSilence: true })));
+    assert.doesNotThrow(() => validerConfiguration(configuration({ toucheEnSilence: false })));
+    assert.equal('toucheEnSilence' in configuration(), false);
+  });
+
+  it('refuse une option « Touché en silence » qui n’est pas un oui ou un non', () => {
+    assert.throws(
+      () => validerConfiguration(configuration({ toucheEnSilence: 'oui' as never })),
+      erreurDeCode('SILENCE_INVALIDE'),
+    );
+  });
+
+  it('garde l’option « Touché en silence » quand les couleurs s’inversent', () => {
+    assert.equal(
+      inverserLesCouleurs(configuration({ toucheEnSilence: true })).toucheEnSilence,
+      true,
+    );
+  });
+
   it('inverse les couleurs : chacun garde son temps', () => {
     assert.deepEqual(
       inverserLesCouleurs(configuration({ avecPendule: true, minutes: [15, 5], ajout: 2 })),

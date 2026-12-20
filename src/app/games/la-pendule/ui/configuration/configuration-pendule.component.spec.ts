@@ -11,7 +11,13 @@ import { CLE_REGLAGES_PENDULE, CLE_SESSION_PENDULE } from '../../session/cles';
 import { lireReglages } from '../../session/reglages';
 import type { SessionPendule } from '../../session/types';
 import { estSessionPendule } from '../../session/validation';
-import { descriptionSons, descriptionVibrations, exempleDePartie, reglesDuJeu } from '../libelles';
+import {
+  descriptionArmageddon,
+  descriptionSons,
+  descriptionVibrations,
+  exempleDePartie,
+  reglesDuJeu,
+} from '../libelles';
 import { SessionPenduleStore } from '../session-pendule.store';
 import { ConfigurationPenduleComponent } from './configuration-pendule.component';
 
@@ -99,6 +105,14 @@ async function choisir(montage: Montage, camp: 'blancs' | 'noirs', prenom: strin
   await montage.fixture.whenStable();
 }
 
+const caseArmageddon = (racine: HTMLElement): HTMLInputElement => {
+  const trouve = element(racine, 'option-armageddon').querySelector('input');
+  if (trouve === null) {
+    throw new Error('Case « Armageddon » introuvable');
+  }
+  return trouve;
+};
+
 async function cocher(montage: Montage, libelle: string): Promise<void> {
   champ(montage.racine, libelle).click();
   await montage.fixture.whenStable();
@@ -181,6 +195,7 @@ describe('ConfigurationPenduleComponent', () => {
         prenoms: ['Papi', 'Léa'],
         minutes: [5, 15],
         ajout: 2,
+        armageddon: false,
       });
     });
 
@@ -207,6 +222,32 @@ describe('ConfigurationPenduleComponent', () => {
     });
   });
 
+  describe('option « Armageddon »', () => {
+    it('est proposée décochée, avec sa description', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-armageddon');
+
+      expect(propre(option.textContent)).toContain('Armageddon');
+      expect(caseArmageddon(racine).checked).toBe(false);
+      expect(propre(element(racine, 'aide-armageddon').textContent)).toBe(
+        propre(descriptionArmageddon()),
+      );
+      expect(option.contains(element(racine, 'aide-armageddon'))).toBe(true);
+    });
+
+    it('se lance avec la partie et se retient pour la suivante', async () => {
+      const montage = await monter();
+      caseArmageddon(montage.racine).click();
+      await montage.fixture.whenStable();
+
+      bouton(montage.racine, 'Lancer la partie')?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.armageddon).toBe(true);
+      expect(lireReglages(montage.stockage).armageddon).toBe(true);
+    });
+  });
+
   describe('lancement', () => {
     it('lance la partie, ouvre la pendule et retient les réglages et le jeu', async () => {
       const montage = await monter();
@@ -224,6 +265,7 @@ describe('ConfigurationPenduleComponent', () => {
         prenoms: ['Léa', 'Papi'],
         minutes: [15, 5],
         ajout: 0,
+        armageddon: false,
       });
       expect(session?.etape).toEqual({ phase: 'pret' });
       expect(naviguer).toHaveBeenCalledWith(['/la-pendule/partie']);
@@ -231,6 +273,7 @@ describe('ConfigurationPenduleComponent', () => {
         prenoms: ['Léa', 'Papi'],
         minutes: [15, 5],
         ajout: 0,
+        armageddon: false,
       });
       expect(lireDernierJeu(montage.stockage)).toBe('la-pendule');
     });
@@ -245,6 +288,14 @@ describe('ConfigurationPenduleComponent', () => {
       expect(champ(racine, '15 minutes pour les blancs').checked).toBe(true);
       expect(champ(racine, '5 minutes pour les noirs').checked).toBe(true);
       expect(champ(racine, '5 s').checked).toBe(true);
+    });
+
+    it('reprend l’option « Armageddon » de la partie précédente', async () => {
+      const { racine } = await monter(FAMILLE, {
+        reglages: { prenoms: ['Léa', 'Papi'], minutes: [5, 3], ajout: 0, armageddon: true },
+      });
+
+      expect(caseArmageddon(racine).checked).toBe(true);
     });
 
     it('demande d’ajouter des joueurs quand il n’y en a qu’un de présent', async () => {

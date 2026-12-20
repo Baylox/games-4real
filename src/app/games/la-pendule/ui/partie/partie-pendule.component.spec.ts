@@ -467,6 +467,25 @@ describe('PartiePenduleComponent', () => {
       ).toBe(true);
     });
 
+    it('nulle avec l’option « Armageddon » : les noirs gagnent et marquent 3 points', async () => {
+      const montage = await monter(auDebut({ ...EXEMPLE, armageddon: true }));
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Nulle');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(texte(montage.racine, 'bilan-fin')).toBe(
+        'Nulle avec l’option « Armageddon » : les noirs gagnent.',
+      );
+      expect(
+        Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
+      ).toEqual(['Léa Blancs 15:00', 'Papi Noirs 5:00 +3 points']);
+      expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
+        rang: 1,
+        prenom: 'Papi',
+        points: 3,
+      });
+    });
+
     it('« Fin de partie » au moment de la chute : l’écran de fin, puis la revanche sur la pendule', async () => {
       const montage = await papiAUneMinute();
       // Le temps de Papi tombe entre deux rafraîchissements de la pendule.
@@ -493,6 +512,7 @@ describe('PartiePenduleComponent', () => {
         prenoms: ['Papi', 'Léa'],
         minutes: [5, 15],
         ajout: 0,
+        armageddon: false,
       });
     });
   });

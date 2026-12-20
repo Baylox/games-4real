@@ -179,6 +179,43 @@
     </fieldset>
   }
 
+  <details class="volet" data-testid="volet-variantes">
+    <summary class="volet__entete">
+      <span class="volet__textes">
+        <h2 class="volet__titre">Les variantes</h2>
+        <span class="volet__resume" data-testid="resume-variantes">{{ resumeVariantes() }}</span>
+      </span>
+      <svg
+        class="volet__chevron"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </summary>
+    <div class="volet__contenu">
+      <label class="option" data-testid="option-touche-en-silence">
+        <input
+          type="checkbox"
+          aria-describedby="aide-touche-en-silence"
+          [checked]="toucheEnSilence()"
+          (change)="toucheEnSilence.set(estCochee($event))"
+        />
+        <span class="option__texte">
+          <span>Touché en silence</span>
+          <span class="option__aide" id="aide-touche-en-silence">{{
+            descriptionToucheEnSilence
+          }}</span>
+        </span>
+      </label>
+    </div>
+  </details>
+
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages">Le téléphone</h2>

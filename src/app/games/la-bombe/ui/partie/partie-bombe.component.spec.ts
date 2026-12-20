@@ -85,7 +85,7 @@ function derniereExplosion(): SessionBombe {
   let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage())));
   session = apresExplosion(explosee(mecheAllumee(30_000, session)));
   const meche = mecheAllumee(30_000, session);
-  return explosee(passerLeTelephone(meche, a(meche.dernierGeste + PLUS_TARD)));
+  return explosee(passerLeTelephone(meche, alea(5), a(meche.dernierGeste + PLUS_TARD)));
 }
 
 interface Montage {
@@ -103,6 +103,8 @@ interface Montage {
 
 interface Appareil {
   readonly horloge?: Horloge;
+  /** Le hasard de l'appareil : mèche, thèmes et demi-tours. */
+  readonly hasard?: Alea;
   readonly vibrationsActives?: boolean;
   readonly sonsActifs?: boolean;
   readonly stockage?: Stockage;
@@ -113,6 +115,7 @@ async function monter(
   session: SessionBombe | null,
   {
     horloge = a(DEBUT),
+    hasard = alea(7),
     vibrationsActives,
     sonsActifs,
     stockage = creerStockageEnMemoire(),
@@ -150,7 +153,7 @@ async function monter(
     providers: [
       provideRouter([]),
       { provide: StockageService, useValue: stockage },
-      { provide: ALEA, useValue: alea(7) },
+      { provide: ALEA, useValue: hasard },
       { provide: HORLOGE, useValue: horloge },
       { provide: VibrationService, useValue: doublureVibration },
       { provide: SonService, useValue: doublureSon },
@@ -400,6 +403,70 @@ describe('PartieBombeComponent', () => {
       maintenant = ALLUMAGE + 500;
       await toucher(montage, element(montage.racine, 'bouton-passe'));
       expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+    });
+  });
+
+  describe('demi-tour', () => {
+    const DEMI_TOUR: Configuration = { ...CONFIGURATION, demiTour: true };
+
+    it('annonce « Demi-tour ! » et dit à qui rendre le téléphone', async () => {
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000, auPassage(DEMI_TOUR)), {
+        horloge: () => maintenant,
+        hasard: () => 0,
+      });
+      const { racine } = montage;
+      expect(absent(racine, 'annonce-demi-tour')).toBe(true);
+
+      maintenant += 1_000;
+      await toucher(montage, element(racine, 'bouton-passe'));
+
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(texte(racine, 'annonce-demi-tour')).toBe('Demi-tour\u00a0!');
+      expect(texte(racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Alice.');
+      expect(sessionEnregistree(montage.stockage).sens).toBe('inverse');
+    });
+
+    it('n’annonce rien quand le tirage ne fait pas demi-tour', async () => {
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(30_000, auPassage(DEMI_TOUR)), {
+        horloge: () => maintenant,
+        hasard: () => 0.9,
+      });
+
+      maintenant += 1_000;
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+
+      expect(absent(montage.racine, 'annonce-demi-tour')).toBe(true);
+      expect(texte(montage.racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Chloé.');
+    });
+
+    it('ne fait jamais demi-tour sans l’option', async () => {
+      let maintenant = ALLUMAGE + 1_000;
+      const montage = await monter(mecheAllumee(), {
+        horloge: () => maintenant,
+        hasard: () => 0,
+      });
+
+      maintenant += 1_000;
+      await toucher(montage, element(montage.racine, 'bouton-passe'));
+
+      expect(absent(montage.racine, 'annonce-demi-tour')).toBe(true);
+      expect(texte(montage.racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Chloé.');
+    });
+
+    it('garde l’option pour « Rejouer »', async () => {
+      let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage(DEMI_TOUR))));
+      session = apresExplosion(explosee(mecheAllumee(30_000, session)));
+      const explosion = explosee(mecheAllumee(30_000, session));
+      let maintenant = explosion.dernierGeste + PLUS_TARD;
+      const montage = await monter(explosion, { horloge: () => maintenant });
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+
+      maintenant += PLUS_TARD;
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+
+      expect(sessionEnregistree(montage.stockage).configuration).toEqual(DEMI_TOUR);
     });
   });
 

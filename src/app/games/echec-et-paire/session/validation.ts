@@ -5,7 +5,7 @@ import { VERSION_SESSION, type SessionPaire } from './types';
 
 type Objet = Record<string, unknown>;
 
-const EFFETS = ['rate', 'touche', 'bien-vu', 'fausse-accusation'];
+const EFFETS = ['rate', 'touche', 'prise-notee', 'bien-vu', 'fausse-accusation'];
 
 /** Contrôle complet d'une session relue du stockage : une session abîmée n'est pas reprise. */
 export function estSessionPaire(valeur: unknown): valeur is SessionPaire {
@@ -51,7 +51,7 @@ function estDuel(valeur: unknown): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { paires, prises, accusations, fragiles, devinees } = valeur;
+  const { paires, prises, accusations, fragiles, devinees, enSilence } = valeur;
   return (
     estDuo(paires, (paire) => PIECES.includes(paire as never)) &&
     estDuo(prises, estPrises) &&
@@ -63,7 +63,8 @@ function estDuel(valeur: unknown): boolean {
         (reste as number) <= ACCUSATIONS_PAR_JOUEUR,
     ) &&
     estDuo(fragiles, estBooleen) &&
-    estDuo(devinees, estBooleen)
+    estDuo(devinees, estBooleen) &&
+    (enSilence === undefined || estBooleen(enSilence))
   );
 }
 

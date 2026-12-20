@@ -45,6 +45,59 @@ describe('resultatDeLaPartie', () => {
     );
   });
 
+  describe('avec l’option « Armageddon »', () => {
+    it('nulle : les noirs gagnent et marquent 3 points', () => {
+      const session = figer(
+        declarerFin(commencee({ armageddon: true }), apres(1_000), { comment: 'nulle' }),
+      );
+      const resultat = resultatDeLaPartie(session);
+
+      assert.equal(resultat.comment, 'nulle');
+      assert.deepEqual(resultat.gagnant, { id: 1, prenom: 'Papi' });
+      assert.deepEqual(
+        resultat.joueurs.map((joueur) => joueur.points),
+        [0, 3],
+      );
+    });
+
+    it('sans l’option, une nulle ne rapporte toujours rien', () => {
+      const session = figer(
+        declarerFin(commencee({ armageddon: false }), apres(1_000), { comment: 'nulle' }),
+      );
+
+      assert.equal(resultatDeLaPartie(session).gagnant, null);
+      assert.deepEqual(
+        resultatDeLaPartie(session).joueurs.map((joueur) => joueur.points),
+        [0, 0],
+      );
+    });
+
+    it('le temps écoulé fait toujours perdre celui dont le temps tombe, noirs compris', () => {
+      const session = figer(
+        constaterChute(auTourDePapi({ armageddon: true }), apres(20_000 + 5 * MINUTE)),
+      );
+      const resultat = resultatDeLaPartie(session);
+
+      assert.equal(resultat.comment, 'temps');
+      assert.deepEqual(resultat.gagnant, { id: 0, prenom: 'Léa' });
+      assert.deepEqual(
+        resultat.joueurs.map((joueur) => joueur.points),
+        [3, 0],
+      );
+    });
+
+    it('mat ou abandon : le vainqueur désigné gagne, même avec les blancs', () => {
+      const session = figer(
+        declarerFin(auTourDePapi({ armageddon: true }), apres(25_000), {
+          comment: 'mat',
+          gagnant: 0,
+        }),
+      );
+
+      assert.deepEqual(resultatDeLaPartie(session).gagnant, { id: 0, prenom: 'Léa' });
+    });
+  });
+
   it('ne se lit qu’à la fin de la partie', () => {
     assert.throws(() => resultatDeLaPartie(commencee()));
   });

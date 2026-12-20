@@ -25,6 +25,13 @@ function bareme(article: 'le' | 'la'): string {
   );
 }
 
+const OPTION_COMPLICE_RUINE = '«\u00a0Complice démasqué, complice ruiné\u00a0»';
+
+/** Ce que change « Complice démasqué, complice ruiné », sans majuscule : repris sous la case et dans les règles. */
+function effetCompliceDemasqueRuine(): string {
+  return 'le complice démasqué (désigné par au moins la moitié des autres) ne marque rien de la manche, pas même ses bonnes réponses';
+}
+
 /**
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
  * qui change dans le jeu change ici aussi.
@@ -38,6 +45,7 @@ export function reglesDuJeu(): readonly string[] {
     'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
     'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
     `Points : ${bareme('le')}`,
+    `Avec l’option ${OPTION_COMPLICE_RUINE}, ${effetCompliceDemasqueRuine()}.`,
     'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
   ];
 }
@@ -60,6 +68,12 @@ export function exempleDeManche(): Exemple {
       `Révélation : ${bareme('la')}`,
     ],
   };
+}
+
+/** Sous la case « Complice démasqué, complice ruiné ». */
+export function aideCompliceDemasqueRuine(): string {
+  const effet = effetCompliceDemasqueRuine();
+  return `${effet.charAt(0).toLocaleUpperCase('fr')}${effet.slice(1)}.`;
 }
 
 export function libelleNombreDeManches(manches: number): string {
@@ -90,6 +104,8 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Désigne un autre joueur que toi.';
     case 'AUCUNE_FAMILLE':
       return 'Coche au moins une famille de questions pour lancer la partie.';
+    case 'COMPLICE_RUINE_INVALIDE':
+      return `Coche ou décoche ${OPTION_COMPLICE_RUINE}.`;
   }
 }
 
@@ -221,6 +237,9 @@ export function detailDesPoints(detail: DetailDesPoints, suspect: string, total:
   ];
   if (detail.aDesigneLeComplice) {
     return `${morceaux.join(', ')} : +${POINTS_POUR_LE_COMPLICE_DESIGNE}`;
+  }
+  if (detail.compliceRuine) {
+    return `${[...morceaux, 'points annulés par les votes'].join(', ')}\u00a0: 0`;
   }
   if (detail.compliceInapercu) {
     return `${[...morceaux, 'bonus de complice'].join(', ')}\u00a0: +${POINTS_DU_COMPLICE_INAPERCU}`;

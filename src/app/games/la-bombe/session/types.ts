@@ -1,4 +1,4 @@
-import type { Configuration } from '../domaine/types';
+import type { Configuration, Sens } from '../domaine/types';
 
 export type Etape =
   /** « Passe le téléphone à … » : la mèche ne part qu'au toucher de « Allumer la mèche ». */
@@ -28,6 +28,16 @@ export interface SessionBombe {
   readonly themesJoues: readonly string[];
   /** Le perdant de chaque manche terminée, dans l'ordre des manches. */
   readonly explosions: readonly number[];
+  /**
+   * Sens du passage dans la manche en cours. Absent des sessions enregistrées avant
+   * « Demi-tour » : le sens de la tablée.
+   */
+  readonly sens?: Sens;
+  /**
+   * Vrai quand le dernier « Passé ! » a inversé le sens : l'écran du joueur en cours l'annonce.
+   * Absent des sessions enregistrées avant « Demi-tour » : pas de demi-tour.
+   */
+  readonly demiTour?: boolean;
   /** Heure du dernier geste pris en compte, en millisecondes : sert à ignorer un double toucher. */
   readonly dernierGeste: number;
   readonly etape: Etape;

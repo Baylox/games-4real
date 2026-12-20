@@ -22,10 +22,15 @@ export function derniereMancheExplosiveDe(configuration: Configuration): boolean
   return configuration.derniereMancheExplosive ?? false;
 }
 
+/** Vrai seulement si la configuration coche « Demi-tour ». */
+export function demiTourDe(configuration: Configuration): boolean {
+  return configuration.demiTour ?? false;
+}
+
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches, meche, familles, derniereMancheExplosive } = configuration;
+  const { prenoms, manches, meche, familles, derniereMancheExplosive, demiTour } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -50,5 +55,8 @@ export function validerConfiguration(configuration: Configuration): void {
   }
   if (derniereMancheExplosive !== undefined && typeof derniereMancheExplosive !== 'boolean') {
     throw new ErreurJeu('DERNIERE_MANCHE_INVALIDE');
+  }
+  if (demiTour !== undefined && typeof demiTour !== 'boolean') {
+    throw new ErreurJeu('DEMI_TOUR_INVALIDE');
   }
 }

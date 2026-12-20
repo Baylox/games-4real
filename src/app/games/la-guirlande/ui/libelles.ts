@@ -14,6 +14,12 @@ const NOM_DU_JEU = 'La guirlande';
 /** Le nom de l'option, tel qu'affiché dans l'écran de configuration. */
 export const OPTION_DEUX_PAPILLOTES = 'Deux papillotes à la fois';
 
+/** Le nom de l'option qui fait rejouer la guirlande de la fin au début. */
+export const OPTION_A_REBOURS = 'À rebours';
+
+/** Rappel glissé dans les consignes d'une partie « À rebours ». */
+const A_REBOURS = 'à rebours, de la dernière à la première';
+
 /** Espace insécable, avant « : », « ; », « ! », « ? » et à l'intérieur des guillemets. */
 const INS = ' ';
 
@@ -45,6 +51,7 @@ export function reglesDuJeu(): readonly string[] {
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
     `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${INS}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
     `Pour corser le jeu, l’option ${cite(OPTION_DEUX_PAPILLOTES)}${INS}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième papillote${INS}; les points ne changent pas.`,
+    `Autre option, ${cite(OPTION_A_REBOURS)}${INS}: chacun rejoue la guirlande de la dernière papillote à la première, puis en ajoute une au bout comme d’habitude. Avec ${cite(OPTION_DEUX_PAPILLOTES)}, les deux dernières accrochées se rejouent donc en premier, la dernière d’abord. Les points ne changent pas.`,
   ];
 }
 
@@ -53,6 +60,8 @@ export interface Exemple {
   readonly etapes: readonly string[];
   /** Le début de la même manche, joué avec « Deux papillotes à la fois ». */
   readonly deuxPapillotes: string;
+  /** Une guirlande rejouée avec « À rebours ». */
+  readonly aRebours: string;
 }
 
 /** La manche de l'issue, racontée pas à pas sous les règles. */
@@ -67,6 +76,7 @@ export function exempleDeManche(): Exemple {
       `On continue jusqu’à ce qu’il ne reste qu’un joueur. Chaque papillote rejouée juste rapporte ${points(POINTS_PAR_PAPILLOTE_JUSTE)}${INS}; le dernier en lice marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus.`,
     ],
     deuxPapillotes: `Avec ${cite(OPTION_DEUX_PAPILLOTES)}, Alice ouvre et accroche ${cite('rouge, vert')}. Bruno rejoue ${cite('rouge, vert')}, juste, puis accroche ${cite('or, bleu')}. Chloé doit rejouer ${cite('rouge, vert, or, bleu')}, puis en accroche deux.`,
+    aRebours: `Avec ${cite(OPTION_A_REBOURS)}, la guirlande est ${cite('rouge, vert, bleu')}. Chloé touche ${cite('bleu, vert, rouge')}, juste, puis ajoute ${cite('or')}. Alice doit alors toucher ${cite('or, bleu, vert, rouge')}, puis en ajoute une.`,
   };
 }
 
@@ -93,6 +103,10 @@ export function descriptionDeuxPapillotes(): string {
   return 'Chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une. Les points ne changent pas.';
 }
 
+export function descriptionARebours(): string {
+  return 'Chacun rejoue la guirlande de la dernière papillote à la première, puis en ajoute au bout comme d’habitude. Les points ne changent pas.';
+}
+
 export function descriptionSons(): string {
   return 'Chaque papillote a sa note, une papillote fausse sonne autrement, et une fanfare salue la fin de la partie.';
 }
@@ -111,15 +125,22 @@ export function libelleManche(manche: number, manches: number): string {
 
 /**
  * `longueur` : nombre de papillotes de la guirlande à rejouer. `parTour` : papillotes à accrocher
- * ensuite, deux avec « Deux papillotes à la fois ».
+ * ensuite, deux avec « Deux papillotes à la fois ». `aRebours` : rappel de l'ordre, dès qu'il y a
+ * un ordre à respecter (deux papillotes ou plus).
  */
-export function consignePassage(prenom: string, longueur: number, parTour: 1 | 2 = 1): string {
+export function consignePassage(
+  prenom: string,
+  longueur: number,
+  parTour: 1 | 2 = 1,
+  aRebours = false,
+): string {
   if (longueur === 0) {
     const aAccrocher = parTour === 2 ? 'les deux premières papillotes' : 'la première papillote';
     return `${prenom}, tu ouvres la manche${INS}: touche ${cite('C’est moi')}, puis accroche ${aAccrocher}.`;
   }
   const aRejouer = longueur === 1 ? 'la papillote' : `les ${longueur} papillotes`;
-  return `${prenom}, touche ${cite('C’est moi')} quand tu tiens le téléphone${INS}: rejoue ${aRejouer} de la guirlande, puis ajoutes-en ${parTour === 2 ? 'deux' : 'une'}.`;
+  const ordre = aRebours && longueur >= 2 ? ` ${A_REBOURS}` : '';
+  return `${prenom}, touche ${cite('C’est moi')} quand tu tiens le téléphone${INS}: rejoue ${aRejouer} de la guirlande${ordre}, puis ajoutes-en ${parTour === 2 ? 'deux' : 'une'}.`;
 }
 
 export function tourDe(prenom: string): string {
@@ -129,16 +150,19 @@ export function tourDe(prenom: string): string {
 /**
  * Ce que le joueur doit faire, d'après sa seule progression : rien de la guirlande elle-même.
  * `longueur` : papillotes à rejouer ; `ajoutees` : papillotes déjà accrochées pendant ce tour ;
- * `parTour` : papillotes à accrocher, deux avec « Deux papillotes à la fois ».
+ * `parTour` : papillotes à accrocher, deux avec « Deux papillotes à la fois » ; `aRebours` : la
+ * guirlande se rejoue de la fin au début.
  */
 export function consigneJeu(
   rejouees: number,
   longueur: number,
   ajoutees = 0,
   parTour: 1 | 2 = 1,
+  aRebours = false,
 ): string {
   if (rejouees < longueur) {
-    return `Rejoue la guirlande de mémoire, papillote ${rejouees + 1} sur ${longueur}.`;
+    const comment = aRebours && longueur >= 2 ? A_REBOURS : 'de mémoire';
+    return `Rejoue la guirlande ${comment}, papillote ${rejouees + 1} sur ${longueur}.`;
   }
   if (ajoutees > 0) {
     return 'Ajoute encore une papillote.';
@@ -159,14 +183,24 @@ function ordinal(rang: number): string {
   return rang === 1 ? '1re' : `${rang}e`;
 }
 
-/** `rang` : position, à partir de 0, de la papillote manquée. */
+/**
+ * `rang` : position, à partir de 0, de la papillote manquée dans l'ordre où elle se rejoue ; avec
+ * `aRebours`, en partant de la fin.
+ */
 export function texteErreur(
   prenom: string,
   touchee: Papillote,
   attendue: Papillote,
   rang: number,
+  aRebours = false,
 ): string {
-  return `La ${ordinal(rang + 1)} papillote était ${attendue.libelle}, pas ${touchee.libelle}. ${prenom} quitte la manche.`;
+  const debut = aRebours ? 'En partant de la fin, la' : 'La';
+  return `${debut} ${ordinal(rang + 1)} papillote était ${attendue.libelle}, pas ${touchee.libelle}. ${prenom} quitte la manche.`;
+}
+
+/** Titre de la guirlande montrée après une erreur, dans l'ordre où elle se rejoue. */
+export function titreGuirlandeErreur(aRebours: boolean): string {
+  return aRebours ? 'La bonne guirlande, à rebours' : 'La bonne guirlande';
 }
 
 /** `suivant` : celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */

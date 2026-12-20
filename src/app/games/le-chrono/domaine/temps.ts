@@ -1,5 +1,15 @@
+import type { Configuration } from './types';
+
 /** Temps pendant lequel le chrono s'affiche après « Partir », avant de se cacher. */
 export const DUREE_VISIBLE_EN_MS = 3_000;
+
+/**
+ * Temps pendant lequel le chrono s'affiche après « Partir » dans cette partie : aucun avec
+ * l'option « Sans repère », absente des parties enregistrées avant elle.
+ */
+export function dureeVisibleEnMs(configuration: Pick<Configuration, 'sansRepere'>): number {
+  return configuration.sansRepere === true ? 0 : DUREE_VISIBLE_EN_MS;
+}
 
 /**
  * Le temps d'un essai, en centièmes de seconde, arrondi au plus près : c'est ce temps que
