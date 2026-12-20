@@ -245,6 +245,28 @@ describe('la revanche', () => {
     assert.deepEqual(session, demarrer({ prenoms: ['Papi', 'Léa'], minutes: [5, 15] }));
   });
 
+  it('sans « Armageddon », chacun garde son temps après une nulle', () => {
+    const debut = demarrer({ minutes: [10, 5], armageddon: false });
+    const finie = figer(declarerFin(commencer(debut, DEBUT), apres(1_000), { comment: 'nulle' }));
+    const session = revanche(finie);
+
+    assert.deepEqual(session.configuration.prenoms, ['Papi', 'Léa']);
+    assert.deepEqual(session.configuration.minutes, [5, 10]);
+    assert.deepEqual(session.restants, [5 * MINUTE, 10 * MINUTE]);
+  });
+
+  it('avec « Armageddon », les temps restent aux couleurs : les blancs gardent le plus long', () => {
+    const debut = demarrer({ minutes: [10, 5], armageddon: true });
+    const finie = figer(declarerFin(commencer(debut, DEBUT), apres(1_000), { comment: 'nulle' }));
+    const session = figer(revanche(finie));
+
+    assert.deepEqual(
+      session,
+      demarrer({ prenoms: ['Papi', 'Léa'], minutes: [10, 5], armageddon: true }),
+    );
+    assert.deepEqual(session.restants, [10 * MINUTE, 5 * MINUTE]);
+  });
+
   it('ne se joue qu’après la fin', () => {
     assert.throws(() => revanche(commencee()), erreurDeCode('PHASE_INCORRECTE'));
   });
