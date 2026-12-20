@@ -91,6 +91,40 @@
     </a>
   </section>
 
+  @if (sonsProposes || vibrationsProposees) {
+    <section class="section configuration__section" aria-labelledby="titre-reglages">
+      <h2 id="titre-reglages">Le téléphone</h2>
+      @if (sonsProposes) {
+        <label class="option" data-testid="reglage-sons">
+          <input
+            type="checkbox"
+            role="switch"
+            [checked]="sons()"
+            (change)="preferences.choisirSons(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Sons</span>
+            <span class="option__aide">{{ descriptionSons }}</span>
+          </span>
+        </label>
+      }
+      @if (vibrationsProposees) {
+        <label class="option" data-testid="reglage-vibrations">
+          <input
+            type="checkbox"
+            role="switch"
+            [checked]="vibrations()"
+            (change)="preferences.choisirVibrations(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Vibrations</span>
+            <span class="option__aide">{{ descriptionVibrations }}</span>
+          </span>
+        </label>
+      }
+    </section>
+  }
+
   <div class="zone-pouce">
     @if (messageErreur(); as message) {
       <p class="message-erreur" role="alert">{{ message }}</p>

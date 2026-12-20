@@ -135,6 +135,7 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   await expect(page.getByRole('button', { name: 'Je ne peux pas la jouer' })).toHaveCount(0);
   await page.waitForTimeout(APRES_LE_LANCER);
   await toucher(page, 'Relancer');
+  await expect(page.getByTestId('nom-piece')).toBeVisible();
   await expect(page.getByTestId('nom-piece')).not.toHaveText(premiere);
   expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
   await expect(trait).toHaveText('À Jean-Baptiste de jouer');
@@ -253,4 +254,52 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
   await page.goForward();
   await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
   expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+});
+
+test('le dé roule et fait vibrer le téléphone au lancer ; sans animation pour qui en demande moins', async ({
+  page,
+}) => {
+  // Les vibrations demandées au téléphone sont notées au lieu d'être jouées.
+  await page.addInitScript(() => {
+    const notees: unknown[] = [];
+    Object.defineProperty(window, 'vibrationsNotees', { value: notees });
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      value: (motif: unknown) => notees.push(motif) > 0,
+    });
+  });
+  const vibrations = (): Promise<number> =>
+    page.evaluate(
+      () => (window as unknown as { vibrationsNotees: unknown[] }).vibrationsNotees.length,
+    );
+
+  await inscrireLesJoueurs(page, ['Léa', 'Papi']);
+  await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+  await page.getByRole('link', { name: /^Échecs au dé/ }).click();
+  await expect(page.getByTestId('reglage-sons')).toContainText('Le bruit du dé qui roule');
+  await expect(page.getByTestId('reglage-vibrations')).toContainText('vibre à chaque lancer');
+  await toucher(page, 'Commencer');
+
+  // Le dé roule un instant, puis la pièce apparaît.
+  await toucher(page, 'Lancer le dé');
+  await expect(page.getByTestId('de-qui-roule')).toBeVisible();
+  await expect(page.getByTestId('piece-tiree')).toBeVisible();
+  await expect(page.getByTestId('de-qui-roule')).toHaveCount(0);
+  expect(await vibrations()).toBe(1);
+  await page.waitForTimeout(APRES_LE_LANCER);
+  await toucher(page, 'Relancer');
+  await expect(page.getByTestId('de-qui-roule')).toBeVisible();
+  await expect(page.getByTestId('piece-tiree')).toBeVisible();
+  expect(await vibrations()).toBe(2);
+  await page.waitForTimeout(APRES_LE_LANCER);
+  await toucher(page, 'Coup joué');
+
+  // Moins d'animations : la pièce s'affiche aussitôt, le téléphone vibre quand même.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.getByTestId('trait')).toHaveText('À Papi de jouer');
+  await toucher(page, 'Lancer le dé');
+  await expect(page.getByTestId('piece-tiree')).toBeVisible({ timeout: 200 });
+  await expect(page.getByTestId('de-qui-roule')).toHaveCount(0);
+  expect(await vibrations()).toBe(1);
 });

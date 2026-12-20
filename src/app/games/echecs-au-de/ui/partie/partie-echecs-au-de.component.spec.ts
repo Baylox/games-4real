@@ -4,13 +4,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_SONS } from '../../../../core/preferences/sons';
+import { CLE_VIBRATIONS } from '../../../../core/preferences/vibrations';
+import { SonService } from '../../../../core/son/son.service';
+import type { Son } from '../../../../core/son/sons';
 import { ScoresService } from '../../../../core/scores/scores.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_ECHECS_AU_DE } from '../../session/cles';
 import { demarrerSession } from '../../session/session';
 import type { SessionEchecsAuDe } from '../../session/types';
 import { estSessionEchecsAuDe } from '../../session/validation';
+import { DUREE_DU_ROULEMENT_EN_MS, motifDuLancer, sonDuLancer } from '../lancer-du-de';
 import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { PartieEchecsAuDeComponent } from './partie-echecs-au-de.component';
 
@@ -26,6 +32,9 @@ interface Montage {
   /** Fixe la prochaine valeur du hasard. */
   readonly tirer: (valeur: number) => void;
   readonly avancer: (millisecondes: number) => void;
+  /** Les sons joués et les vibrations, dans l'ordre. */
+  readonly sons: readonly Son[];
+  readonly vibrations: readonly (readonly number[])[];
 }
 
 /** Sans session (`null`), l'écran reprend celle déjà enregistrée dans le stockage. */
@@ -38,10 +47,20 @@ async function monter(
   }
   let ecoule = 0;
   let hasard: number = HASARD.cavalier;
+  const sons: Son[] = [];
+  const vibrations: (readonly number[])[] = [];
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: StockageService, useValue: stockage },
+      { provide: SonService, useValue: { disponible: true, jouer: (son: Son) => sons.push(son) } },
+      {
+        provide: VibrationService,
+        useValue: {
+          disponible: true,
+          vibrer: (motif: readonly number[]) => vibrations.push(motif),
+        },
+      },
       { provide: HORLOGE, useValue: () => MURALE + ecoule },
       { provide: ALEA, useValue: () => hasard },
       SessionEchecsAuDeStore,
@@ -60,6 +79,8 @@ async function monter(
     avancer: (millisecondes) => {
       ecoule += millisecondes;
     },
+    sons,
+    vibrations,
   };
 }
 
@@ -223,6 +244,102 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(relue.racine, 'nom-piece')).toBe('Fou');
       expect(texte(relue.racine, 'tours-joues')).toBe('1 tour joué');
       expect(bouton(relue.racine, 'Lancer le dé')).toBeUndefined();
+    });
+  });
+
+  describe('le lancer, à l’œil, à l’oreille et au doigt', () => {
+    /** Le navigateur dit si le joueur a demandé moins d'animations. */
+    function preferer(mouvementReduit: boolean): void {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (requete: string) => ({
+          matches: requete === '(prefers-reduced-motion: reduce)' && mouvementReduit,
+        }),
+      });
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(window, 'matchMedia');
+      vi.useRealTimers();
+    });
+
+    it('le dé roule un instant avant de montrer la pièce, puis l’annonce', async () => {
+      preferer(false);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+
+      expect(absent(montage.racine, 'de-qui-roule')).toBe(false);
+      expect(element(montage.racine, 'de-qui-roule').getAttribute('aria-hidden')).toBe('true');
+      expect(absent(montage.racine, 'piece-tiree')).toBe(true);
+      expect(texte(montage.racine, 'annonce-piece')).toBe('');
+
+      vi.advanceTimersByTime(DUREE_DU_ROULEMENT_EN_MS);
+      await montage.fixture.whenStable();
+
+      expect(absent(montage.racine, 'de-qui-roule')).toBe(true);
+      expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+      expect(texte(montage.racine, 'annonce-piece')).toBe('Léa doit jouer un cavalier.');
+    });
+
+    it('le dé roule aussi à la relance', async () => {
+      preferer(false);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+      vi.advanceTimersByTime(DUREE_DU_ROULEMENT_EN_MS);
+      montage.avancer(1_000);
+      montage.tirer(HASARD.roi);
+      await toucher(montage, 'Relancer');
+
+      expect(absent(montage.racine, 'de-qui-roule')).toBe(false);
+      vi.advanceTimersByTime(DUREE_DU_ROULEMENT_EN_MS);
+      await montage.fixture.whenStable();
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
+    });
+
+    it('sans animation quand le joueur en demande moins : la pièce s’affiche aussitôt', async () => {
+      preferer(true);
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+
+      expect(absent(montage.racine, 'de-qui-roule')).toBe(true);
+      expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+    });
+
+    it('un roulement de dé et une vibration au lancer et à la relance, pas à un toucher ignoré', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+
+      expect(montage.sons).toEqual([sonDuLancer(true)]);
+      expect(montage.vibrations).toEqual([motifDuLancer(true)]);
+
+      montage.avancer(200);
+      await toucher(montage, 'Relancer');
+      expect(montage.sons).toHaveLength(1);
+      expect(montage.vibrations).toHaveLength(1);
+
+      montage.avancer(1_000);
+      await toucher(montage, 'Relancer');
+      expect(montage.sons).toHaveLength(2);
+      expect(montage.vibrations).toHaveLength(2);
+
+      montage.avancer(1_000);
+      await toucher(montage, 'Coup joué');
+      expect(montage.sons).toHaveLength(2);
+      expect(montage.vibrations).toHaveLength(2);
+    });
+
+    it('ni son ni vibration quand ils sont coupés dans les réglages', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_SONS, false);
+      stockage.ecrire(CLE_VIBRATIONS, false);
+      const montage = await monter(undefined, stockage);
+      await toucher(montage, 'Lancer le dé');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+      expect(montage.sons).toEqual([]);
+      expect(montage.vibrations).toEqual([]);
     });
   });
 
