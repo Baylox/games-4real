@@ -67,7 +67,10 @@ export type VuePartie =
       readonly manches: number;
       /** Nombre de manches de départage jouées après les manches prévues. */
       readonly departages: number;
-      /** Du plus de points au moins de points, puis dans l'ordre de la tablée. */
+      /**
+       * Du plus de points au moins de points ; à égalité, le gagnant du départage d'abord, puis
+       * l'ordre de la tablée.
+       */
       readonly joueurs: readonly ResultatJoueurAffiche[];
       /** Prénoms de ceux qui ont le plus de points, dans l'ordre de la tablée. */
       readonly gagnants: readonly string[];
@@ -122,7 +125,9 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
         phase: 'fin',
         manches,
         departages: session.departage?.length ?? 0,
-        joueurs: [...joueurs].sort((a, b) => b.points - a.points || a.id - b.id),
+        joueurs: [...joueurs].sort(
+          (a, b) => b.points - a.points || Number(b.gagnant) - Number(a.gagnant) || a.id - b.id,
+        ),
         gagnants: joueurs.filter((joueur) => joueur.gagnant).map((joueur) => joueur.prenom),
       };
     }
