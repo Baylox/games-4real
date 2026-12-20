@@ -45,6 +45,7 @@ describe('les règles d’Échecs au dé', () => {
     assert.match(regles[2], /« Relancer »/);
     assert.match(regles[2], /une autre pièce/);
     assert.match(regles[2], /autant de fois qu’il le faut/);
+    assert.match(regles[2], /pas encore écartée ce tour-ci/);
     assert.doesNotMatch(regles[2], /Je ne peux pas la jouer|le tour passe/);
   });
 

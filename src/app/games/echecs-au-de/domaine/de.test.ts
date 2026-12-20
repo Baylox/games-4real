@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { toujours } from './aides-test';
 import { estPiece, PIECES, tirerPiece, tirerUneAutrePiece } from './de';
+import type { Piece } from './types';
 
 describe('le dé des pièces', () => {
   it('a six faces : pion, cavalier, fou, tour, dame et roi', () => {
@@ -27,17 +28,42 @@ describe('le dé des pièces', () => {
   });
 
   it('relancé, tire une autre pièce que celle qui ne pouvait pas bouger, une chance sur cinq chacune', () => {
-    assert.equal(tirerUneAutrePiece(toujours(0), 'pion'), 'cavalier');
-    assert.equal(tirerUneAutrePiece(toujours(0), 'tour'), 'pion');
-    assert.equal(tirerUneAutrePiece(toujours(0.5), 'tour'), 'fou');
-    assert.equal(tirerUneAutrePiece(toujours(0.999_999), 'roi'), 'dame');
+    assert.equal(tirerUneAutrePiece(toujours(0), ['pion']), 'cavalier');
+    assert.equal(tirerUneAutrePiece(toujours(0), ['tour']), 'pion');
+    assert.equal(tirerUneAutrePiece(toujours(0.5), ['tour']), 'fou');
+    assert.equal(tirerUneAutrePiece(toujours(0.999_999), ['roi']), 'dame');
     for (const exclue of PIECES) {
       for (const valeur of [-0.5, 0, 0.2, 0.4, 0.6, 0.8, 0.999_999, 1, Number.NaN]) {
-        const piece = tirerUneAutrePiece(toujours(valeur), exclue);
-        assert.ok(PIECES.includes(piece), `${exclue} ${valeur}`);
+        const piece = tirerUneAutrePiece(toujours(valeur), [exclue]);
+        assert.ok(estPiece(piece), `${exclue} ${valeur}`);
         assert.notEqual(piece, exclue, `${exclue} ${valeur}`);
       }
     }
+  });
+
+  it('relancé encore, ne redonne aucune des pièces déjà écartées', () => {
+    const ecartees: readonly Piece[] = ['tour', 'fou'];
+    assert.equal(tirerUneAutrePiece(toujours(0), ecartees), 'pion');
+    assert.equal(tirerUneAutrePiece(toujours(0.5), ecartees), 'dame');
+    assert.equal(tirerUneAutrePiece(toujours(0.999_999), ecartees), 'roi');
+    for (const valeur of [-0.5, 0, 0.1, 0.3, 0.5, 0.7, 0.9, 0.999_999, 1, Number.NaN]) {
+      const piece = tirerUneAutrePiece(toujours(valeur), ecartees);
+      assert.ok(estPiece(piece), String(valeur));
+      assert.ok(!ecartees.includes(piece), String(valeur));
+    }
+  });
+
+  it('cinq pièces écartées : la relance donne d’office la sixième', () => {
+    for (const restante of PIECES) {
+      const ecartees = PIECES.filter((piece) => piece !== restante);
+      for (const valeur of [0, 0.5, 0.999_999]) {
+        assert.equal(tirerUneAutrePiece(toujours(valeur), ecartees), restante);
+      }
+    }
+  });
+
+  it('les six pièces écartées : plus rien à tirer', () => {
+    assert.equal(tirerUneAutrePiece(toujours(0.5), PIECES), null);
   });
 
   it('reconnaît ses pièces, et refuse le reste', () => {

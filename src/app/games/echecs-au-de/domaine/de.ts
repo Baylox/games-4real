@@ -23,14 +23,13 @@ export function tirerPiece(alea: () => number): Piece {
 }
 
 /**
- * Relance le dé quand la pièce tirée ne peut pas bouger : l'une des cinq autres pièces, une chance
- * sur cinq chacune. Relancer jusqu'à tomber sur une autre pièce revient au même.
+ * Relance le dé quand la pièce tirée ne peut pas bouger : l'une des pièces pas encore écartées,
+ * à chances égales (une sur cinq après le premier lancer). Relancer jusqu'à tomber sur une pièce
+ * non écartée revient au même. Cinq pièces écartées donnent d'office la sixième ; les six, `null`.
  */
-export function tirerUneAutrePiece(alea: () => number, exclue: Piece): Piece {
-  return parmi(
-    PIECES.filter((piece) => piece !== exclue),
-    alea,
-  );
+export function tirerUneAutrePiece(alea: () => number, ecartees: readonly Piece[]): Piece | null {
+  const restantes = PIECES.filter((piece) => !ecartees.includes(piece));
+  return restantes.length === 0 ? null : parmi(restantes, alea);
 }
 
 function parmi(pieces: readonly Piece[], alea: () => number): Piece {

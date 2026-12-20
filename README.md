@@ -67,7 +67,7 @@ et chacun peut toujours accuser et être accusé.
 Huitième jeu : **Échecs au dé**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé à
 côté : à chaque tour, « Lancer le dé » tire une pièce (pion, cavalier, fou, tour, dame ou roi, une
 chance sur six chacune) et l’on doit jouer une pièce de ce type, puis toucher « Coup joué ». Si
-aucune ne peut bouger, « Relancer » tire une autre pièce, autant de fois qu’il le faut. Il n’y a ni échec ni mat : on
+aucune ne peut bouger, « Relancer » tire une autre pièce, pas encore écartée ce tour-ci, autant de fois qu’il le faut. Il n’y a ni échec ni mat : on
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
 victoire rapporte 3 points, une nulle rien ; la revanche inverse les couleurs.
 
@@ -297,7 +297,9 @@ La session d’Échecs au dé n'a que deux états : `tour` (le joueur au trait, 
 compte les tours joués. Un second lancer dans le même tour est ignoré, comme « Coup joué » et
 « Relancer » sans lancer, ou moins d'une demi-seconde après lui : un double toucher ne fait
 pas sauter un tour. La pièce tirée est enregistrée aussitôt, relance comprise : recharger la page ne la retire pas.
-« Relancer » tire une autre pièce que celle qui ne pouvait pas bouger, sans passer le trait.
+« Relancer » tire une autre pièce que celles déclarées bloquées pendant ce tour, sans passer le trait :
+l'étape garde la liste des pièces écartées (`ecartees`), vidée à « Coup joué ». Cinq pièces écartées
+donnent d'office la sixième. Une partie enregistrée sans cette liste se reprend sans pièce écartée.
 
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
