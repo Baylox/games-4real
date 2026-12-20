@@ -21,3 +21,11 @@
   min-height: 6rem;
   padding-block: var(--espace-3);
 }
+
+// « Dernière manche : 2 points pour chaque épargné » : l'enjeu se voit avant d'allumer la mèche.
+.passage__annonce {
+  @include commun.mots-entiers;
+
+  color: var(--action);
+  font-weight: 650;
+}

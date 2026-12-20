@@ -1,8 +1,5 @@
-import {
-  explosionsParJoueur,
-  POINTS_PAR_EXPLOSION_EVITEE,
-  pointsDeLaPartie,
-} from '../domaine/points';
+import { derniereMancheExplosiveDe } from '../domaine/configuration';
+import { explosionsParJoueur, pointsDeLaPartie, pointsParEpargne } from '../domaine/points';
 import { joueurSuivant } from '../domaine/passage';
 import { exigerPhase } from './phase';
 import type { SessionBombe } from './types';
@@ -49,6 +46,14 @@ export function themeDeLaManche(session: SessionBombe): string {
   return session.theme;
 }
 
+/** Vrai pendant la dernière manche d'une partie lancée avec « Dernière manche explosive ». */
+export function mancheExplosive(session: SessionBombe): boolean {
+  return (
+    derniereMancheExplosiveDe(session.configuration) &&
+    session.manche === session.configuration.manches
+  );
+}
+
 export function resultatDeLaManche(session: SessionBombe): ResultatManche {
   exigerPhase(session, 'explosion');
   const { prenoms, manches } = session.configuration;
@@ -57,7 +62,7 @@ export function resultatDeLaManche(session: SessionBombe): ResultatManche {
     gagnants: prenoms
       .map((_, id) => visible(session, id))
       .filter((joueur) => joueur.id !== session.joueur),
-    points: POINTS_PAR_EXPLOSION_EVITEE,
+    points: pointsParEpargne(session.manche, session.configuration),
     derniere: session.manche >= manches,
   };
 }
@@ -66,7 +71,7 @@ export function resultatDeLaPartie(session: SessionBombe): ResultatPartie {
   exigerPhase(session, 'fin');
   const nombre = session.configuration.prenoms.length;
   const explosions = explosionsParJoueur(nombre, session.explosions);
-  const points = pointsDeLaPartie(nombre, session.explosions);
+  const points = pointsDeLaPartie(nombre, session.explosions, session.configuration);
   const meilleur = Math.max(...points);
   return {
     joueurs: session.configuration.prenoms.map((prenom, id) => ({

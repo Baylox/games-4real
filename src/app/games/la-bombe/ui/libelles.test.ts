@@ -2,10 +2,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
-import { POINTS_PAR_EXPLOSION_EVITEE } from '../domaine/points';
+import {
+  POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE,
+  POINTS_PAR_EXPLOSION_EVITEE,
+} from '../domaine/points';
 import type { CodeErreur } from '../domaine/types';
 import {
+  aideDerniereMancheExplosive,
   aideManches,
+  annonceDerniereMancheExplosive,
   annonceSuivant,
   bilanFin,
   consigneApresExplosion,
@@ -42,6 +47,7 @@ describe('règles de La bombe', () => {
       'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
       'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
       'Le perdant commence la manche suivante.',
+      'Avec l’option «\u00a0Dernière manche explosive\u00a0», la dernière manche rapporte 2 points à chaque joueur épargné au lieu de 1.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
       'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
     ]);
@@ -61,6 +67,30 @@ describe('règles de La bombe', () => {
   it('annonce les points que le jeu donne vraiment', () => {
     assert.equal(POINTS_PAR_EXPLOSION_EVITEE, 1);
     assert.ok(texte.includes('tous les autres marquent 1 point'));
+  });
+
+  it('annonce les points de la dernière manche explosive que le jeu donne vraiment', () => {
+    assert.equal(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE, 2);
+    assert.ok(texte.includes('«\u00a0Dernière manche explosive\u00a0»'));
+    assert.ok(
+      texte.includes('la dernière manche rapporte 2 points à chaque joueur épargné au lieu de 1'),
+    );
+  });
+
+  it('explique « Dernière manche explosive » sous sa case, comme dans les règles', () => {
+    const aide = aideDerniereMancheExplosive();
+    assert.equal(
+      aide,
+      'La dernière manche rapporte 2 points à chaque joueur épargné au lieu de 1.',
+    );
+    assert.ok(texte.toLocaleLowerCase('fr').includes(aide.toLocaleLowerCase('fr')));
+  });
+
+  it('annonce la dernière manche explosive au passage du téléphone', () => {
+    assert.equal(
+      annonceDerniereMancheExplosive(),
+      'Dernière manche\u00a0: 2 points pour chaque épargné',
+    );
   });
 
   it('annonce le nombre de joueurs et de manches que le jeu accepte vraiment', () => {
@@ -147,6 +177,7 @@ describe('libellés de la configuration', () => {
       'AUCUN_THEME',
       'AUCUNE_FAMILLE',
       'MECHE_INVALIDE',
+      'DERNIERE_MANCHE_INVALIDE',
     ];
     const messages = codes.map(messageConfiguration);
 
@@ -154,6 +185,7 @@ describe('libellés de la configuration', () => {
     assert.equal(messages[1], 'La bombe se joue à 12 joueurs au plus.');
     assert.equal(messages[6], 'Coche au moins une famille de thèmes pour lancer la partie.');
     assert.equal(messages[7], 'Choisis la mèche normale ou la courte.');
+    assert.equal(messages[8], 'Coche ou décoche «\u00a0Dernière manche explosive\u00a0».');
     for (const message of messages) {
       assert.ok(message.length > 0);
       assert.doesNotMatch(message, /[A-Z]{2,}_/);

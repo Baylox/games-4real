@@ -16,6 +16,11 @@ export interface Configuration {
   readonly meche?: Meche;
   /** Les familles de thèmes cochées. Absent des sessions enregistrées avant les familles : toutes. */
   readonly familles?: readonly string[];
+  /**
+   * Avec cette option, la dernière manche rapporte 2 points à chaque épargné au lieu de 1.
+   * Absent des sessions enregistrées avant l'option : désactivée.
+   */
+  readonly derniereMancheExplosive?: boolean;
 }
 
 export type CodeErreur =
@@ -26,4 +31,5 @@ export type CodeErreur =
   | 'NOMBRE_DE_MANCHES_INVALIDE'
   | 'AUCUN_THEME'
   | 'AUCUNE_FAMILLE'
-  | 'MECHE_INVALIDE';
+  | 'MECHE_INVALIDE'
+  | 'DERNIERE_MANCHE_INVALIDE';

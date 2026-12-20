@@ -92,6 +92,27 @@
     </div>
   </fieldset>
 
+  <section class="section configuration__section" aria-labelledby="titre-pimenter">
+    <h2 id="titre-pimenter">Pour pimenter</h2>
+    <label class="option" data-testid="option-derniere-manche-explosive">
+      <input
+        type="checkbox"
+        aria-describedby="aide-derniere-manche-explosive"
+        [checked]="derniereMancheExplosive()"
+        (change)="derniereMancheExplosive.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Dernière manche explosive</span>
+        <span
+          class="option__aide"
+          id="aide-derniere-manche-explosive"
+          data-testid="aide-derniere-manche-explosive"
+          >{{ aideDerniereMancheExplosive }}</span
+        >
+      </span>
+    </label>
+  </section>
+
   <details class="volet" data-testid="volet-themes">
     <summary class="volet__entete">
       <span class="volet__textes">

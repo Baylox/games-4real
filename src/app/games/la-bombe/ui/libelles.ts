@@ -1,7 +1,10 @@
 import { dePrenom, formaterPoints, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
-import { POINTS_PAR_EXPLOSION_EVITEE } from '../domaine/points';
+import {
+  POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE,
+  POINTS_PAR_EXPLOSION_EVITEE,
+} from '../domaine/points';
 import type { CodeErreur, Meche } from '../domaine/types';
 
 const NOM_DU_JEU = 'La bombe';
@@ -9,6 +12,13 @@ const NOM_DU_JEU = 'La bombe';
 /** « 3, 5 ou 10 » */
 function enumerer(nombres: readonly number[]): string {
   return `${nombres.slice(0, -1).join(', ')} ou ${nombres[nombres.length - 1]}`;
+}
+
+const OPTION_DERNIERE_MANCHE = '«\u00a0Dernière manche explosive\u00a0»';
+
+/** Ce que change « Dernière manche explosive », sans majuscule : repris sous la case et dans les règles. */
+function effetDerniereMancheExplosive(): string {
+  return `la dernière manche rapporte ${formaterPoints(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE)} à chaque joueur épargné au lieu de ${POINTS_PAR_EXPLOSION_EVITEE}`;
 }
 
 /**
@@ -26,6 +36,7 @@ export function reglesDuJeu(): readonly string[] {
     'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
     `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
     'Le perdant commence la manche suivante.',
+    `Avec l’option ${OPTION_DERNIERE_MANCHE}, ${effetDerniereMancheExplosive()}.`,
     `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
     'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
   ];
@@ -39,6 +50,17 @@ export function libelleNombreDeManches(manches: number): string {
 export function aideManches(meche: Meche): string {
   const { minimum, maximum } = DUREES_DE_MECHE[meche];
   return `Une manche dure de ${minimum / 1000} à ${maximum / 1000} secondes, le temps que la mèche brûle.`;
+}
+
+/** Sous la case « Dernière manche explosive ». */
+export function aideDerniereMancheExplosive(): string {
+  const effet = effetDerniereMancheExplosive();
+  return `${effet.charAt(0).toLocaleUpperCase('fr')}${effet.slice(1)}.`;
+}
+
+/** Au passage du téléphone, avant la dernière manche d'une partie avec l'option. */
+export function annonceDerniereMancheExplosive(): string {
+  return `Dernière manche\u00a0: ${formaterPoints(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE)} pour chaque épargné`;
 }
 
 export function libelleMeche(meche: Meche): string {
@@ -67,6 +89,8 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Coche au moins une famille de thèmes pour lancer la partie.';
     case 'MECHE_INVALIDE':
       return 'Choisis la mèche normale ou la courte.';
+    case 'DERNIERE_MANCHE_INVALIDE':
+      return `Coche ou décoche ${OPTION_DERNIERE_MANCHE}.`;
   }
 }
 

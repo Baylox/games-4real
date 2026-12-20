@@ -39,6 +39,7 @@ describe('vueDeLaPartie', () => {
       manche: 1,
       manches: 5,
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
+      explosive: false,
     });
     assert.ok(!JSON.stringify(vue).includes(session.theme));
   });
@@ -149,5 +150,30 @@ describe('vueDeLaPartie', () => {
       ],
       gagnants: ['Bruno', 'Chloé'],
     });
+  });
+
+  it('au passage de la dernière manche, annonce qu’elle est explosive si l’option est cochée', () => {
+    const passages = (derniereMancheExplosive: boolean): boolean[] => {
+      let session = demarrer({ manches: 3, derniereMancheExplosive });
+      const annonces: boolean[] = [];
+      while (session.etape.phase !== 'fin') {
+        const vue = vueDeLaPartie(session);
+        annonces.push(vue.phase === 'passage' && vue.explosive);
+        session = suivante(exploser(allumer(session)));
+      }
+      return annonces;
+    };
+
+    assert.deepEqual(passages(true), [false, false, true]);
+    assert.deepEqual(passages(false), [false, false, false]);
+  });
+
+  it('à l’explosion de la dernière manche explosive, donne 2 points à chaque épargné', () => {
+    let session = demarrer({ manches: 3, derniereMancheExplosive: true });
+    session = suivante(exploser(allumer(session)));
+    session = suivante(exploser(allumer(session)));
+    const vue = vueDeLaPartie(exploser(allumer(session)));
+
+    assert.equal(vue.phase === 'explosion' && vue.points, 2);
   });
 });

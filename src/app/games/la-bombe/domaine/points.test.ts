@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { explosionsParJoueur, pointsDeLaManche, pointsDeLaPartie } from './points';
+import {
+  explosionsParJoueur,
+  POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE,
+  pointsDeLaManche,
+  pointsDeLaPartie,
+  pointsParEpargne,
+} from './points';
 
 describe('points de La bombe', () => {
   it('donne 1 point à tous les joueurs, sauf à celui qui tenait le téléphone', () => {
@@ -41,6 +47,37 @@ describe('points de La bombe', () => {
 
     points.forEach((valeur, joueur) => {
       assert.equal(valeur, explosions.length - comptes[joueur]);
+    });
+  });
+
+  describe('dernière manche explosive', () => {
+    const EXPLOSIVE = { manches: 3, derniereMancheExplosive: true };
+
+    it('donne 2 points à chaque épargné de la dernière manche, et 1 aux autres manches', () => {
+      assert.equal(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE, 2);
+      assert.equal(pointsParEpargne(1, EXPLOSIVE), 1);
+      assert.equal(pointsParEpargne(2, EXPLOSIVE), 1);
+      assert.equal(pointsParEpargne(3, EXPLOSIVE), 2);
+    });
+
+    it('garde 1 point par épargné à la dernière manche sans l’option', () => {
+      assert.equal(pointsParEpargne(3, { manches: 3 }), 1);
+      assert.equal(pointsParEpargne(3, { manches: 3, derniereMancheExplosive: false }), 1);
+      assert.equal(pointsParEpargne(3), 1);
+    });
+
+    it('compte 2 points par épargné, 0 au perdant, dans les points de la dernière manche', () => {
+      assert.deepEqual(pointsDeLaManche(3, 2, 3, EXPLOSIVE), [2, 2, 0]);
+      assert.deepEqual(pointsDeLaManche(3, 2, 2, EXPLOSIVE), [1, 1, 0]);
+      assert.deepEqual(pointsDeLaManche(3, 2, 3, { manches: 3 }), [1, 1, 0]);
+    });
+
+    it('suit l’exemple des règles : Bruno, Alice puis Chloé sautent', () => {
+      // Alice, Bruno, Chloé : Bruno saute à la manche 1, Alice à la 2, Chloé à la dernière.
+      assert.deepEqual(pointsDeLaPartie(3, [1, 0], EXPLOSIVE), [1, 1, 2]);
+      assert.deepEqual(pointsDeLaPartie(3, [1, 0, 2], EXPLOSIVE), [3, 3, 2]);
+      assert.deepEqual(pointsDeLaPartie(3, [1, 0, 2], { manches: 3 }), [2, 2, 2]);
+      assert.deepEqual(pointsDeLaPartie(3, [1, 0, 2]), [2, 2, 2]);
     });
   });
 });

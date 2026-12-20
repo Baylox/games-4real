@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, prenoms } from './aides-test';
 import {
+  derniereMancheExplosiveDe,
   estNombreDeManches,
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -113,5 +114,30 @@ describe('configuration de La bombe', () => {
     assert.equal(mecheDe({ prenoms: prenoms(4), manches: 5 }), 'normale');
     assert.equal(mecheDe(configuration({ meche: 'courte' })), 'courte');
     assert.equal(mecheDe(configuration({ meche: 'normale' })), 'normale');
+  });
+
+  it('accepte « Dernière manche explosive » cochée ou non, et une configuration qui n’en dit rien', () => {
+    for (const derniereMancheExplosive of [true, false]) {
+      assert.doesNotThrow(() => validerConfiguration(configuration({ derniereMancheExplosive })));
+    }
+    assert.doesNotThrow(() => validerConfiguration({ prenoms: prenoms(4), manches: 5 }));
+  });
+
+  it('refuse une valeur de « Dernière manche explosive » qui n’est ni oui ni non', () => {
+    for (const derniereMancheExplosive of ['oui', 1, null]) {
+      assert.throws(
+        () =>
+          validerConfiguration(
+            configuration({ derniereMancheExplosive: derniereMancheExplosive as never }),
+          ),
+        erreurDeCode('DERNIERE_MANCHE_INVALIDE'),
+        String(derniereMancheExplosive),
+      );
+    }
+  });
+
+  it('joue sans dernière manche explosive quand la configuration n’en dit rien', () => {
+    assert.equal(derniereMancheExplosiveDe({ prenoms: prenoms(4), manches: 5 }), false);
+    assert.equal(derniereMancheExplosiveDe(configuration({ derniereMancheExplosive: true })), true);
   });
 });

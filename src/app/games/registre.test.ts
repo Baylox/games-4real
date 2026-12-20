@@ -116,6 +116,7 @@ describe('registre des jeux', () => {
         prenoms: ['Alice', 'Bruno', 'Chloé'],
         manches: 3,
         meche: 'courte',
+        derniereMancheExplosive: false,
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
     });

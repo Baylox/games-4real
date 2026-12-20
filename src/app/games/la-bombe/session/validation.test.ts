@@ -218,4 +218,30 @@ describe('estSessionBombe', () => {
       );
     }
   });
+
+  it('reprend une session enregistrée avant « Dernière manche explosive »', () => {
+    const ancienne = copie(FIN);
+    assert.equal('derniereMancheExplosive' in (ancienne['configuration'] as object), false);
+    assert.equal(estSessionBombe(ancienne), true);
+  });
+
+  it('accepte une session avec « Dernière manche explosive », cochée ou non', () => {
+    for (const derniereMancheExplosive of [true, false]) {
+      const session = demarrer({ prenoms: prenoms(4), manches: 3, derniereMancheExplosive });
+      assert.equal(estSessionBombe(copie(jouerJusquALaFin(session))), true);
+    }
+  });
+
+  it('refuse une valeur abîmée de « Dernière manche explosive »', () => {
+    for (const derniereMancheExplosive of ['oui', 1, null]) {
+      assert.equal(
+        estSessionBombe({
+          ...copie(PASSAGE),
+          configuration: { prenoms: prenoms(4), manches: 3, derniereMancheExplosive },
+        }),
+        false,
+        JSON.stringify(derniereMancheExplosive),
+      );
+    }
+  });
 });

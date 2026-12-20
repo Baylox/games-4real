@@ -12,7 +12,11 @@ const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 describe('réglages de La bombe retenus sur l’appareil', () => {
   it('propose 5 manches et la mèche normale sur un appareil neuf', () => {
-    assert.deepEqual(lireReglages(creerStockageEnMemoire()), { manches: 5, meche: 'normale' });
+    assert.deepEqual(lireReglages(creerStockageEnMemoire()), {
+      manches: 5,
+      meche: 'normale',
+      derniereMancheExplosive: false,
+    });
   });
 
   it('retient le nombre de manches et la mèche de la partie lancée, sans les joueurs', () => {
@@ -24,10 +28,15 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
       familles: ['voyages'],
     });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 3, meche: 'courte' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 3,
+      meche: 'courte',
+      derniereMancheExplosive: false,
+    });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_BOMBE, null, quelconque), {
       manches: 3,
       meche: 'courte',
+      derniereMancheExplosive: false,
     });
   });
 
@@ -35,7 +44,11 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, { prenoms: TROIS, manches: 10 });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 10, meche: 'normale' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 10,
+      meche: 'normale',
+      derniereMancheExplosive: false,
+    });
   });
 
   it('retombe sur 5 manches et la mèche normale devant une valeur abîmée', () => {
@@ -45,7 +58,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 5, meche: 'normale' },
+        { manches: 5, meche: 'normale', derniereMancheExplosive: false },
         JSON.stringify(valeur),
       );
     }
@@ -54,17 +67,50 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
   it('garde chaque valeur lisible quand l’autre est abîmée', () => {
     const stockage = creerStockageEnMemoire();
     stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3, meche: 12 });
-    assert.deepEqual(lireReglages(stockage), { manches: 3, meche: 'normale' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 3,
+      meche: 'normale',
+      derniereMancheExplosive: false,
+    });
 
     stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 'dix', meche: 'courte' });
-    assert.deepEqual(lireReglages(stockage), { manches: 5, meche: 'courte' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 5,
+      meche: 'courte',
+      derniereMancheExplosive: false,
+    });
   });
 
   it('relit les réglages enregistrés avant la mèche avec la mèche normale', () => {
     const stockage = creerStockageEnMemoire();
     stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3 });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 3, meche: 'normale' });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 3,
+      meche: 'normale',
+      derniereMancheExplosive: false,
+    });
+  });
+
+  it('retient « Dernière manche explosive » de la partie lancée', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: TROIS, manches: 3, derniereMancheExplosive: true });
+
+    assert.equal(lireReglages(stockage).derniereMancheExplosive, true);
+    assert.equal(configurationRetenue(stockage, TROIS)?.derniereMancheExplosive, true);
+  });
+
+  it('relit sans dernière manche explosive les réglages d’avant l’option ou abîmés', () => {
+    for (const derniereMancheExplosive of [undefined, 'oui', 1, null]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3, meche: 'courte', derniereMancheExplosive });
+
+      assert.deepEqual(
+        lireReglages(stockage),
+        { manches: 3, meche: 'courte', derniereMancheExplosive: false },
+        String(derniereMancheExplosive),
+      );
+    }
   });
 
   describe('configuration d’une nouvelle partie', () => {
@@ -81,6 +127,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         prenoms: TROIS,
         manches: 10,
         meche: 'courte',
+        derniereMancheExplosive: false,
         familles: ['pour-les-petits'],
       });
     });
@@ -90,6 +137,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         prenoms: TROIS,
         manches: 5,
         meche: 'normale',
+        derniereMancheExplosive: false,
         familles: TOUTES,
       });
     });

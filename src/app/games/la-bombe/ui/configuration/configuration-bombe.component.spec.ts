@@ -17,7 +17,7 @@ import { lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionBombe } from '../../session/types';
 import { estSessionBombe } from '../../session/validation';
-import { descriptionSons, reglesDuJeu } from '../libelles';
+import { aideDerniereMancheExplosive, descriptionSons, reglesDuJeu } from '../libelles';
 import { SessionBombeStore } from '../session-bombe.store';
 import { ConfigurationBombeComponent } from './configuration-bombe.component';
 
@@ -225,7 +225,11 @@ describe('ConfigurationBombeComponent', () => {
       boutonLancer(montage.racine)?.click();
       await montage.fixture.whenStable();
 
-      expect(lireReglages(montage.stockage)).toEqual({ manches: 3, meche: 'normale' });
+      expect(lireReglages(montage.stockage)).toEqual({
+        manches: 3,
+        meche: 'normale',
+        derniereMancheExplosive: false,
+      });
       expect(lireDernierJeu(montage.stockage)).toBe('la-bombe');
     });
   });
@@ -261,7 +265,11 @@ describe('ConfigurationBombeComponent', () => {
       await montage.fixture.whenStable();
 
       expect(sessionEnregistree(montage.stockage)?.configuration.meche).toBe('courte');
-      expect(lireReglages(montage.stockage)).toEqual({ manches: 5, meche: 'courte' });
+      expect(lireReglages(montage.stockage)).toEqual({
+        manches: 5,
+        meche: 'courte',
+        derniereMancheExplosive: false,
+      });
     });
 
     it('reprend la mèche de la partie précédente', async () => {
@@ -280,6 +288,82 @@ describe('ConfigurationBombeComponent', () => {
 
       expect(champ(racine, 'Normale').checked).toBe(true);
       expect(champ(racine, '3 manches').checked).toBe(true);
+    });
+  });
+
+  describe('dernière manche explosive', () => {
+    const caseOption = (racine: HTMLElement): HTMLInputElement => {
+      const trouve = element(racine, 'option-derniere-manche-explosive').querySelector('input');
+      if (trouve === null) {
+        throw new Error('Case « Dernière manche explosive » introuvable');
+      }
+      return trouve;
+    };
+
+    async function cocher(montage: Montage, coche: boolean): Promise<void> {
+      const option = caseOption(montage.racine);
+      option.checked = coche;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      await montage.fixture.whenStable();
+    }
+
+    it('propose l’option décochée par défaut, avec son aide sous la case', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-derniere-manche-explosive');
+
+      expect(caseOption(racine).type).toBe('checkbox');
+      expect(caseOption(racine).checked).toBe(false);
+      expect(propre(option.textContent)).toContain('Dernière manche explosive');
+      expect(propre(element(racine, 'aide-derniere-manche-explosive').textContent)).toBe(
+        aideDerniereMancheExplosive(),
+      );
+      expect(aideDerniereMancheExplosive()).toBe(
+        'La dernière manche rapporte 2 points à chaque joueur épargné au lieu de 1.',
+      );
+    });
+
+    it('lance la partie avec l’option cochée, et la retient pour la suivante', async () => {
+      const montage = await monter();
+
+      await cocher(montage, true);
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.derniereMancheExplosive).toBe(
+        true,
+      );
+      expect(lireReglages(montage.stockage).derniereMancheExplosive).toBe(true);
+    });
+
+    it('lance la partie sans l’option quand on la décoche', async () => {
+      const montage = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, derniereMancheExplosive: true },
+      });
+
+      await cocher(montage, false);
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      expect(sessionEnregistree(montage.stockage)?.configuration.derniereMancheExplosive).toBe(
+        false,
+      );
+    });
+
+    it('reprend l’option de la partie précédente', async () => {
+      const { racine } = await monter(QUATRE_JOUEURS, {
+        reglages: { manches: 3, derniereMancheExplosive: true },
+      });
+
+      expect(caseOption(racine).checked).toBe(true);
+    });
+
+    it('la laisse décochée devant un réglage retenu d’avant l’option ou illisible', async () => {
+      for (const reglages of [{ manches: 3 }, { manches: 3, derniereMancheExplosive: 'oui' }]) {
+        const { racine } = await monter(QUATRE_JOUEURS, { reglages });
+
+        expect(caseOption(racine).checked).toBe(false);
+        TestBed.resetTestingModule();
+      }
     });
   });
 
@@ -351,6 +435,7 @@ describe('ConfigurationBombeComponent', () => {
         prenoms: QUATRE_JOUEURS,
         manches: 5,
         meche: 'normale',
+        derniereMancheExplosive: false,
         familles: FAMILLES_BOMBE.map((famille) => famille.id),
       });
       expect(session?.manche).toBe(1);
@@ -575,7 +660,13 @@ describe('ConfigurationBombeComponent', () => {
       const { racine } = await monter(QUATRE_JOUEURS, { saitSonner: false, saitVibrer: false });
 
       const titres = Array.from(racine.querySelectorAll('h2')).map((h2) => h2.textContent?.trim());
-      expect(titres).toEqual(['Les joueurs', 'Le nombre de manches', 'La mèche', 'Les thèmes']);
+      expect(titres).toEqual([
+        'Les joueurs',
+        'Le nombre de manches',
+        'La mèche',
+        'Pour pimenter',
+        'Les thèmes',
+      ]);
     });
   });
 
