@@ -211,7 +211,7 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
   await expect(classement.last()).toContainText(intrus);
 
-  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
+  await toucher(page, 'Retour à l’accueil');
   await expect(page.getByRole('heading', { name: 'Le classement de la soirée' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
 });

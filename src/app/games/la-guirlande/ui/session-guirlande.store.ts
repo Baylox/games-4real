@@ -94,6 +94,18 @@ export class SessionGuirlandeStore {
   }
 
   /**
+   * « Retour à l’accueil » de l'écran de fin, sous le doigt qui vient de toucher « Voir les
+   * résultats » : ignoré s'il suit de trop près l'arrivée de l'écran. Vrai si la partie est quittée.
+   */
+  quitterDuPouce(): boolean {
+    if (toucherTropRapproche(this.arriveeDeLEcran, this.horloge())) {
+      return false;
+    }
+    this.quitter();
+    return true;
+  }
+
+  /**
    * Un geste qui suit de trop près l'arrivée de l'écran est un double toucher : il est ignoré. Les
    * papillotes touchées pendant un tour ne changent pas d'écran : on peut les enchaîner vite.
    */

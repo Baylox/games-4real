@@ -22,6 +22,7 @@ import {
   passerAuVote,
   proposerMot,
   toucherDuPouce,
+  toucherTropTot,
   validerDevinette,
   voirMot,
 } from '../session/session';
@@ -117,6 +118,19 @@ export class SessionIntrusStore {
   quitter(): void {
     this.etat.set(null);
     this.stockage.supprimer(CLE_SESSION_INTRUS);
+  }
+
+  /**
+   * « Retour à l’accueil » de l'écran de fin, sous le doigt qui vient de toucher « Voir les
+   * résultats » : ignoré s'il suit de trop près l'arrivée de l'écran. Vrai si la partie est quittée.
+   */
+  quitterDuPouce(): boolean {
+    const actuelle = this.etat();
+    if (actuelle !== null && toucherTropTot(actuelle, this.horloge)) {
+      return false;
+    }
+    this.quitter();
+    return true;
   }
 
   private appliquerDuPouce(transition: (session: SessionIntrus) => SessionIntrus): void {

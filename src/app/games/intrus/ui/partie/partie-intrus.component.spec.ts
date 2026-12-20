@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
@@ -799,6 +799,30 @@ describe('PartieIntrusComponent', () => {
       montage.fixture.detectChanges();
       await montage.fixture.whenStable();
       expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+    });
+
+    it('ignore « Retour à l’accueil » touché aussitôt après « Voir les résultats »', async () => {
+      const montage = await monter(aLaDerniereRevelation());
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await appuyer(montage, 'Voir les résultats');
+
+      // Le second toucher d'un double toucher tombe sur le bouton du dessous, au même instant.
+      bouton(montage.racine, 'Retour à l’accueil').click();
+      await montage.fixture.whenStable();
+
+      expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
+      expect(naviguer).not.toHaveBeenCalled();
+      const enregistree = montage.stockage.lire<SessionIntrus | null>(
+        CLE_SESSION_INTRUS,
+        null,
+        (valeur): valeur is SessionIntrus | null => valeur === null || estSessionIntrus(valeur),
+      );
+      expect(enregistree?.etape.phase).toBe('fin');
+
+      await appuyer(montage, 'Retour à l’accueil');
+
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+      expect(montage.store.session()).toBeNull();
     });
 
     it('ne joue pas la fanfare en affichant une partie déjà finie', async () => {

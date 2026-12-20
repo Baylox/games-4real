@@ -48,14 +48,21 @@ export function toucherDuPouce(
   transition: (session: SessionIntrus) => SessionIntrus,
   horloge: Horloge,
 ): SessionIntrus {
+  return toucherTropTot(session, horloge) ? session : changerDEcran(session, transition, horloge);
+}
+
+/**
+ * Vrai si un toucher arrive moins de 500 ms après l'apparition de l'écran : c'est le second toucher
+ * d'un double toucher. Sert aussi aux gestes qui ne changent pas la session, comme « Retour à
+ * l’accueil ».
+ */
+export function toucherTropTot(session: SessionIntrus, horloge: Horloge): boolean {
   const { arriveeEcran } = session;
-  if (arriveeEcran !== undefined) {
-    const ecart = horloge() - arriveeEcran;
-    if (ecart >= 0 && ecart < DELAI_ENTRE_DEUX_TOUCHERS) {
-      return session;
-    }
+  if (arriveeEcran === undefined) {
+    return false;
   }
-  return changerDEcran(session, transition, horloge);
+  const ecart = horloge() - arriveeEcran;
+  return ecart >= 0 && ecart < DELAI_ENTRE_DEUX_TOUCHERS;
 }
 
 export function demarrerSession(

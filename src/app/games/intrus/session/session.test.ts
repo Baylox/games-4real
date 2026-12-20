@@ -36,6 +36,7 @@ import {
   proposerMot,
   rejouer,
   toucherDuPouce,
+  toucherTropTot,
   validerDevinette,
   voirMot,
 } from './session';
@@ -1149,6 +1150,15 @@ describe('double toucher', () => {
         nom,
       );
     }
+  });
+
+  it('dit si un toucher arrive trop tôt, sans changer d’écran : c’est la garde de « Retour à l’accueil »', () => {
+    const [{ session }] = gestes();
+    assert.equal(toucherTropTot(session, horlogeFigee(ARRIVEE)), true);
+    assert.equal(toucherTropTot(session, horlogeFigee(ARRIVEE + 499)), true);
+    assert.equal(toucherTropTot(session, horlogeFigee(ARRIVEE + 500)), false);
+    assert.equal(toucherTropTot(session, horlogeFigee(ARRIVEE - 1)), false);
+    assert.equal(toucherTropTot({ ...session, arriveeEcran: undefined }, horlogeFigee(0)), false);
   });
 
   it('empêche « Passer aux indices » puis « Passer au vote » d’un même double toucher', () => {

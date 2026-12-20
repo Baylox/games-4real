@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
@@ -427,6 +427,24 @@ describe('PartieChronoComponent', () => {
 
       expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
       expect(montage.sons).toEqual([]);
+    });
+
+    it('ignore « Retour à l’accueil » touché aussitôt après « Voir les résultats »', async () => {
+      const montage = await monter(auDernierBilan());
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await toucher(montage, 'Voir les résultats');
+
+      // Le second toucher d'un double toucher tombe sur le bouton du dessous, au même instant.
+      await toucherTout(montage, 'Retour à l’accueil');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
+      expect(naviguer).not.toHaveBeenCalled();
+      expect(sessionEnregistree(montage.stockage).etape.phase).toBe('fin');
+
+      await toucher(montage, 'Retour à l’accueil');
+
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+      expect(() => sessionEnregistree(montage.stockage)).toThrow('Aucune session enregistrée');
     });
   });
 });
