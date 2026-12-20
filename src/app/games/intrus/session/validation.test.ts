@@ -247,6 +247,30 @@ describe('persistance de la contrainte du tour', () => {
   });
 });
 
+describe('persistance de « L’intrus le sait »', () => {
+  it('se restaure avec l’option cochée', () => {
+    const session = distribuerTout(demarrer({ intrusLeSait: true }, mulberry32(22)));
+    const relue: unknown = JSON.parse(JSON.stringify(session));
+
+    assert.equal(estSessionIntrus(relue), true);
+    assert.deepEqual(relue, session);
+  });
+
+  it('accepte une session enregistrée avant l’arrivée de l’option', () => {
+    const ancienne = demarrer();
+
+    assert.equal('intrusLeSait' in ancienne.configuration, false);
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(ancienne))), true);
+  });
+
+  it('refuse un réglage qui n’est pas un booléen', () => {
+    assert.equal(
+      estSessionIntrus(alterer(demarrer(), ['configuration', 'intrusLeSait'], 'oui')),
+      false,
+    );
+  });
+});
+
 describe('persistance du minuteur de discussion', () => {
   const DEBUT = 1_700_000_000_000;
   const vote = (): SessionIntrus =>

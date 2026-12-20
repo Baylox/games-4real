@@ -60,6 +60,14 @@ const AVEC_DINDON: Configuration = { ...CONFIGURATION, dindon: true };
 
 const AVEC_SANS_MOT: Configuration = { ...CONFIGURATION, joueurSansMot: true };
 
+const INTRUS_LE_SAIT: Configuration = {
+  ...CONFIGURATION,
+  prenoms: [...CONFIGURATION.prenoms, 'Farid', 'Gaston', 'Hugo'],
+  nombreIntrus: 2,
+  joueurSansMot: true,
+  intrusLeSait: true,
+};
+
 const AVEC_INSEPARABLES: Configuration = {
   ...CONFIGURATION,
   prenoms: [...CONFIGURATION.prenoms, 'Farid'],
@@ -360,6 +368,55 @@ describe('PartieIntrusComponent', () => {
       }
       expect(rendus[0]).toContain('MOT');
       expect(rendus[0]).toBe(rendus[1]);
+    });
+  });
+
+  describe('distribution avec « L’intrus le sait »', () => {
+    it('écrit « Tu es l’intrus » sous le mot de chaque intrus, pendant que son mot est affiché', async () => {
+      const session = nouvelleSession(1, INTRUS_LE_SAIT);
+      const intrus = session.partie.joueurs.filter((j) => j.role === 'intrus');
+      expect(intrus).toHaveLength(2);
+      for (const joueur of intrus) {
+        const montage = await monter(auTourDe(session, joueur.id));
+        const zone = element(montage.racine, 'bouton-mot');
+        expect(montage.racine.querySelector('[data-testid="intrus"]')).toBeNull();
+
+        await declencher(montage, zone, 'pointerdown');
+        expect(element(montage.racine, 'mot').textContent?.trim()).toBe(
+          session.partie.paire.motIntrus,
+        );
+        expect(element(montage.racine, 'intrus').textContent?.trim()).toBe(
+          'Tu es l’intrus\u00a0: bluffe pour ne pas te faire repérer.',
+        );
+        expect(montage.racine.textContent).not.toContain(
+          intrus.find((autre) => autre.id !== joueur.id)?.prenom,
+        );
+
+        await declencher(montage, zone, 'pointerup');
+        expect(montage.racine.querySelector('[data-testid="intrus"]')).toBeNull();
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('n’écrit rien de plus aux civils ni au joueur sans mot', async () => {
+      const session = nouvelleSession(1, INTRUS_LE_SAIT);
+      for (const joueur of session.partie.joueurs.filter((j) => j.role !== 'intrus')) {
+        const montage = await monter(auTourDe(session, joueur.id));
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+        expect(montage.racine.querySelector('[data-testid="mot"]')).not.toBeNull();
+        expect(montage.racine.querySelector('[data-testid="intrus"]')).toBeNull();
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('sans l’option, ne dit à personne qu’il est l’intrus', async () => {
+      const session = nouvelleSession(1, { ...INTRUS_LE_SAIT, intrusLeSait: false });
+      for (const joueur of session.partie.joueurs) {
+        const montage = await monter(auTourDe(session, joueur.id));
+        await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+        expect(montage.racine.querySelector('[data-testid="intrus"]')).toBeNull();
+        TestBed.resetTestingModule();
+      }
     });
   });
 

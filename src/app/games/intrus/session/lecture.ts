@@ -16,6 +16,8 @@ export interface JoueurADistribuer extends JoueurVisible {
   readonly mot: string | null;
   /** Seul rôle connu de son propriétaire : faux pour tous les autres joueurs. */
   readonly dindon: boolean;
+  /** Avec la variante « L'intrus le sait », vrai pour chaque intrus, qui ne lit que son propre rôle. */
+  readonly intrus: boolean;
   /** Prénom de son inséparable, que lui seul lit sous son mot : `null` pour tous les autres joueurs. */
   readonly inseparable: string | null;
   readonly motVu: boolean;
@@ -72,6 +74,7 @@ export function joueurADistribuer(session: SessionIntrus): JoueurADistribuer {
     prenom: joueur.prenom,
     mot: joueur.mot,
     dindon: joueur.role === 'dindon',
+    intrus: session.configuration.intrusLeSait === true && joueur.role === 'intrus',
     inseparable: inseparableDe(session, joueur)?.prenom ?? null,
     motVu: etape.motVu,
     dernier: etape.joueur === session.partie.joueurs.length - 1,

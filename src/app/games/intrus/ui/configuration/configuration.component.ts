@@ -17,6 +17,7 @@ import { categoriesRetenues, lireReglages } from '../../session/reglages';
 import { rangerParFamilles } from '../familles';
 import {
   descriptionContrainteDuTour,
+  descriptionIntrusLeSait,
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
   descriptionSons,
@@ -69,6 +70,7 @@ export class ConfigurationComponent {
   protected readonly sansMotChoisi = signal(this.retenus.joueurSansMot);
   protected readonly dindonChoisi = signal(this.retenus.dindon);
   protected readonly inseparablesChoisis = signal(this.retenus.inseparables);
+  protected readonly intrusLeSait = signal(this.retenus.intrusLeSait);
   protected readonly contrainteDuTour = signal(this.retenus.contrainteDuTour);
   protected readonly choixMinuteur = CHOIX_MINUTEUR;
   protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(
@@ -133,7 +135,7 @@ export class ConfigurationComponent {
     resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon(), this.inseparables()),
   );
   protected readonly resumeVariantes = computed(() =>
-    resumeVariantes(this.contrainteDuTour(), this.minuteurDiscussion()),
+    resumeVariantes(this.contrainteDuTour(), this.minuteurDiscussion(), this.intrusLeSait()),
   );
   protected readonly resumeCategories = computed(() => {
     const choisies = this.categoriesChoisies();
@@ -154,6 +156,7 @@ export class ConfigurationComponent {
       joueurSansMot: this.joueurSansMot(),
       dindon: this.dindon(),
       inseparables: this.inseparables(),
+      intrusLeSait: this.intrusLeSait(),
       contrainteDuTour: this.contrainteDuTour(),
       // Sans minuteur, le champ reste absent : c'est aussi la forme des anciennes sessions.
       ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),
@@ -181,6 +184,7 @@ export class ConfigurationComponent {
   protected readonly explicationIndisponible = explicationIndisponible;
   protected readonly descriptionRoleEnOption = descriptionRoleEnOption;
   protected readonly descriptionContrainteDuTour = descriptionContrainteDuTour;
+  protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
   protected readonly descriptionMinuteurDeDiscussion = descriptionMinuteurDeDiscussion;
   protected readonly libelleDureeMinuteur = libelleDureeMinuteur;
 

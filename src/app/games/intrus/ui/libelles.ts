@@ -263,6 +263,15 @@ export function descriptionContrainteDuTour(): string {
   return 'À chaque tour, le téléphone tire une contrainte que tous les indices doivent respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
 }
 
+export function descriptionIntrusLeSait(): string {
+  return 'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot, sans savoir qui sont les autres. À lui de bluffer pour ne pas se faire repérer, et d’écouter les indices pour deviner le mot des civils.';
+}
+
+/** Sous le mot de chaque intrus, avec la variante « L'intrus le sait ». */
+export function mentionIntrus(): string {
+  return 'Tu es l’intrus\u00a0: bluffe pour ne pas te faire repérer.';
+}
+
 /** Sous le réglage « Sons » : le même son pour tous, qui ne dit rien du rôle révélé. */
 export function descriptionSons(): string {
   return 'Un son court à chaque révélation, et une petite fanfare à la fin de la partie.';
@@ -277,12 +286,14 @@ export function libelleDureeMinuteur(duree: DureeMinuteur | null): string {
   return duree === null ? 'Aucun' : `${duree} min`;
 }
 
-/** Résumé du volet « Les variantes » replié, ex. « Contrainte du tour · minuteur de 2 min ». */
+/** Résumé du volet « Les variantes » replié, ex. « L'intrus le sait · contrainte du tour · minuteur de 2 min ». */
 export function resumeVariantes(
   contrainteDuTour: boolean,
   minuteurDiscussion: DureeMinuteur | null = null,
+  intrusLeSait = false,
 ): string {
   const variantes = [
+    ...(intrusLeSait ? ['l’intrus le sait'] : []),
     ...(contrainteDuTour ? ['contrainte du tour'] : []),
     ...(minuteurDiscussion === null
       ? []
@@ -325,6 +336,8 @@ export interface RolesEnJeu {
   readonly dindon: boolean;
   /** Deux civils liés qui sortent ensemble. Absent : pas d'inséparables. */
   readonly inseparables?: boolean;
+  /** Variante « L'intrus le sait ». Absent : l'intrus ne sait pas qu'il l'est. */
+  readonly intrusLeSait?: boolean;
   /** Minutes de discussion avant chaque vote, `null` ou absent sans la variante. */
   readonly minuteurDiscussion?: DureeMinuteur | null;
 }
@@ -335,12 +348,21 @@ export function rappelDeLaPartie({
   joueurSansMot,
   dindon,
   inseparables = false,
+  intrusLeSait = false,
   minuteurDiscussion = null,
 }: RolesEnJeu): string[] {
+  const savoir =
+    nombreIntrus > 1
+      ? intrusLeSait
+        ? 'savent'
+        : 'ne savent pas'
+      : intrusLeSait
+        ? 'sait'
+        : 'ne sait pas';
   const exception =
     nombreIntrus > 1
-      ? `sauf les ${nombreIntrus} intrus, qui ne savent pas qu’ils le sont.`
-      : 'sauf l’intrus, qui ne sait pas qu’il l’est.';
+      ? `sauf les ${nombreIntrus} intrus, qui ${savoir} qu’ils le sont.`
+      : `sauf l’intrus, qui ${savoir} qu’il l’est.`;
   return [
     `Tout le monde a le même mot, ${exception}`,
     ...(joueurSansMot ? ['Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.'] : []),

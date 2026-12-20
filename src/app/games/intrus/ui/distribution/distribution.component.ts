@@ -16,7 +16,7 @@ import {
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
-import { consigneAffichage, mentionInseparable } from '../libelles';
+import { consigneAffichage, mentionInseparable, mentionIntrus } from '../libelles';
 
 const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
   evenement.key === ' ' || evenement.key === 'Enter';
@@ -36,6 +36,8 @@ export class DistributionComponent {
   readonly teinte = input.required<Teinte>();
   readonly mot = input.required<string | null>();
   readonly dindon = input.required<boolean>();
+  /** Vrai pour un intrus quand la variante « L'intrus le sait » est choisie. */
+  readonly intrus = input.required<boolean>();
   /** Prénom de l'inséparable du joueur, `null` s'il n'en a pas. */
   readonly inseparable = input.required<string | null>();
   readonly motVu = input.required<boolean>();
@@ -54,6 +56,7 @@ export class DistributionComponent {
     const prenom = this.inseparable();
     return prenom === null ? null : mentionInseparable(prenom);
   });
+  protected readonly mentionIntrus = mentionIntrus();
   protected readonly consigne = computed(() => consigneAffichage(this.mode(), this.ouverte()));
 
   private minuterie: ReturnType<typeof setTimeout> | undefined;

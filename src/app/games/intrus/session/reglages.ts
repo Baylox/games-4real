@@ -14,6 +14,7 @@ export interface ReglagesIntrus {
   readonly joueurSansMot: boolean;
   readonly dindon: boolean;
   readonly inseparables: boolean;
+  readonly intrusLeSait: boolean;
   readonly contrainteDuTour: boolean;
   /** `null` : pas de minuteur de discussion. */
   readonly minuteurDiscussion: DureeMinuteur | null;
@@ -28,6 +29,7 @@ export const REGLAGES_PAR_DEFAUT: ReglagesIntrus = {
   joueurSansMot: false,
   dindon: false,
   inseparables: false,
+  intrusLeSait: false,
   contrainteDuTour: false,
   minuteurDiscussion: null,
   categories: CATEGORIES_DU_JEU,
@@ -58,6 +60,7 @@ export function lireReglages(stockage: Stockage): ReglagesIntrus {
     joueurSansMot: booleen(brut, 'joueurSansMot'),
     dindon: booleen(brut, 'dindon'),
     inseparables: booleen(brut, 'inseparables'),
+    intrusLeSait: booleen(brut, 'intrusLeSait'),
     contrainteDuTour: booleen(brut, 'contrainteDuTour'),
     minuteurDiscussion: estDureeMinuteur(minuteurDiscussion) ? minuteurDiscussion : null,
     categories: estListeDeTextes(categories) ? categories : REGLAGES_PAR_DEFAUT.categories,
@@ -70,6 +73,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     joueurSansMot: configuration.joueurSansMot,
     dindon: configuration.dindon ?? false,
     inseparables: configuration.inseparables ?? false,
+    intrusLeSait: configuration.intrusLeSait ?? false,
     contrainteDuTour: configuration.contrainteDuTour ?? false,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
     categories: configuration.categories,
@@ -131,6 +135,7 @@ export function configurationRetenue(
     joueurSansMot,
     dindon,
     inseparables,
+    intrusLeSait: reglages.intrusLeSait,
     contrainteDuTour: reglages.contrainteDuTour,
     // Sans minuteur, le champ reste absent, comme à l'écran de configuration.
     ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),

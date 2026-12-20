@@ -23,6 +23,8 @@ import {
   messageConfiguration,
   mentionInseparable,
   rappelDeLaPartie,
+  descriptionIntrusLeSait,
+  mentionIntrus,
   resumeCategories,
   resumeModeAffichage,
   resumeRoles,
@@ -405,6 +407,59 @@ describe('minuteur de discussion', () => {
       }).at(-1),
       'Avant chaque vote, vous avez 3 minutes pour discuter.',
     );
+  });
+});
+
+describe('L’intrus le sait', () => {
+  it('décrit la variante : l’intrus lit son rôle et doit bluffer', () => {
+    assert.equal(
+      descriptionIntrusLeSait(),
+      'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot, sans savoir qui sont les autres. À lui de bluffer pour ne pas se faire repérer, et d’écouter les indices pour deviner le mot des civils.',
+    );
+  });
+
+  it('écrit sous le mot de l’intrus qu’il est l’intrus', () => {
+    assert.equal(mentionIntrus(), 'Tu es l’intrus\u00a0: bluffe pour ne pas te faire repérer.');
+  });
+
+  it('rappelle à la table que l’intrus sait qu’il l’est', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        intrusLeSait: true,
+      }),
+      ['Tout le monde a le même mot, sauf l’intrus, qui sait qu’il l’est.'],
+    );
+  });
+
+  it('accorde le rappel quand plusieurs intrus savent qu’ils le sont', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: true, dindon: false, intrusLeSait: true }),
+      [
+        'Tout le monde a le même mot, sauf les 2 intrus, qui savent qu’ils le sont.',
+        'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
+      ],
+    );
+  });
+
+  it('garde le rappel habituel sans la variante', () => {
+    for (const intrusLeSait of [false, undefined]) {
+      assert.deepEqual(
+        rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: false, dindon: false, intrusLeSait }),
+        ['Tout le monde a le même mot, sauf les 2 intrus, qui ne savent pas qu’ils le sont.'],
+      );
+    }
+  });
+
+  it('résume la variante en tête du volet des variantes', () => {
+    assert.equal(resumeVariantes(false, null, true), 'L’intrus le sait');
+    assert.equal(
+      resumeVariantes(true, 2, true),
+      'L’intrus le sait · contrainte du tour · minuteur de 2 min',
+    );
+    assert.equal(resumeVariantes(true, null, false), 'Contrainte du tour');
   });
 });
 
