@@ -2,12 +2,12 @@ import { listerPrenoms } from '../../../shared/ui/format';
 import {
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
-  MANCHES_PAR_DEFAUT,
-  MANCHES_POSSIBLES,
+  TOURS_PAR_DEFAUT,
+  TOURS_POSSIBLES,
 } from '../domaine/configuration';
 import type { Papillote } from '../domaine/couleurs';
 import { POINTS_DU_DERNIER_EN_LICE, POINTS_PAR_PAPILLOTE_JUSTE } from '../domaine/points';
-import type { CodeErreur } from '../domaine/types';
+import type { CodeErreur, NombreDeTours } from '../domaine/types';
 
 const NOM_DU_JEU = 'La guirlande';
 
@@ -43,8 +43,8 @@ function cite(texte: string): string {
 export function reglesDuJeu(): readonly string[] {
   return [
     `Chacun rejoue de mémoire la guirlande de papillotes, puis en ajoute une${INS}; qui se trompe est éliminé.`,
-    `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. ${enumerer(MANCHES_POSSIBLES)} manches (${MANCHES_PAR_DEFAUT} par défaut).`,
-    `Chaque manche commence par une guirlande vide${INS}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée.`,
+    `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. ${enumerer(TOURS_POSSIBLES)} tours de table (${TOURS_PAR_DEFAUT} par défaut)${INS}: autant de manches que de joueurs, ou deux fois plus.`,
+    `Chaque manche commence par une guirlande vide${INS}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée${INS}: chacun ouvre une manche par tour de table.`,
     `À son tour, le joueur rejoue toute la guirlande dans l’ordre, puis ajoute une papillote au bout. L’écran ne montre jamais la guirlande à rejouer${INS}: chaque papillote touchée s’illumine en grand, c’est ainsi que la table la mémorise.`,
     `Une papillote fausse élimine le joueur pour la manche${INS}; le téléphone montre alors la papillote qu’il fallait toucher et celle qui a été touchée, jamais toute la guirlande. Les autres continuent avec la même guirlande.`,
     `Quand il ne reste qu’un joueur, la manche s’arrête${INS}: il marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus. ${points(POINTS_PAR_PAPILLOTE_JUSTE)} par papillote rejouée juste, pour tout le monde.`,
@@ -94,9 +94,20 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Un joueur n’a pas de prénom.';
     case 'PRENOM_EN_DOUBLE':
       return 'Deux joueurs portent le même prénom.';
-    case 'NOMBRE_DE_MANCHES_INVALIDE':
-      return `Choisis ${enumerer(MANCHES_POSSIBLES)} manches.`;
+    case 'NOMBRE_DE_TOURS_INVALIDE':
+      return `Choisis ${enumerer(TOURS_POSSIBLES)} tours de table.`;
   }
+}
+
+/** Le choix tel qu'affiché : « 1 tour », « 2 tours ». */
+export function libelleTours(tours: NombreDeTours): string {
+  return tours === 1 ? '1 tour' : `${tours} tours`;
+}
+
+/** Ce que donnent ces tours avec les joueurs présents : « 4 manches : chacun ouvre une manche. » */
+export function descriptionTours(tours: NombreDeTours, nombreJoueurs: number): string {
+  const ouvertes = tours === 1 ? 'une manche' : 'deux manches';
+  return `${tours * nombreJoueurs} manches${INS}: chacun ouvre ${ouvertes}.`;
 }
 
 export function descriptionDeuxPapillotes(): string {

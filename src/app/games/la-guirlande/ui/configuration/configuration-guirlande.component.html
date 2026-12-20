@@ -84,18 +84,19 @@
   <fieldset class="section configuration__section">
     <legend><h2>Le nombre de manches</h2></legend>
     <div class="segments">
-      @for (choix of choixManches; track choix) {
+      @for (choix of choixTours; track choix) {
         <label class="segment">
           <input
             type="radio"
-            name="nombre-de-manches"
-            [checked]="manches() === choix"
-            (change)="manches.set(choix)"
+            name="nombre-de-tours"
+            [checked]="tours() === choix"
+            (change)="tours.set(choix)"
           />
-          {{ choix }}<span class="visuellement-cache"> manches</span>
+          {{ libelleTours(choix) }}<span class="visuellement-cache"> de table</span>
         </label>
       }
     </div>
+    <p class="configuration__aide" data-testid="description-tours">{{ descriptionTours() }}</p>
   </fieldset>
 
   <section class="section configuration__section" aria-labelledby="titre-difficulte">

@@ -8,9 +8,9 @@ const JOUEURS = ['Alice', 'Bruno'];
 const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 describe('réglages de La guirlande retenus sur l’appareil', () => {
-  it('propose 3 manches, une papillote par tour, sur un appareil neuf', () => {
+  it('propose 1 tour de table, une papillote par tour, sur un appareil neuf', () => {
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), {
-      manches: 3,
+      tours: 1,
       deuxPapillotes: false,
       aRebours: false,
     });
@@ -20,15 +20,15 @@ describe('réglages de La guirlande retenus sur l’appareil', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, {
       prenoms: JOUEURS,
-      manches: 3,
+      tours: 1,
       deuxPapillotes: true,
       aRebours: false,
     });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 3, deuxPapillotes: true, aRebours: false });
+    assert.deepEqual(lireReglages(stockage), { tours: 1, deuxPapillotes: true, aRebours: false });
     assert.deepEqual(configurationRetenue(stockage, JOUEURS), {
       prenoms: JOUEURS,
-      manches: 3,
+      tours: 1,
       deuxPapillotes: true,
       aRebours: false,
     });
@@ -36,73 +36,73 @@ describe('réglages de La guirlande retenus sur l’appareil', () => {
 
   it('retient « À rebours »', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 5, aRebours: true });
+    enregistrerReglages(stockage, { prenoms: JOUEURS, tours: 2, aRebours: true });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 5, deuxPapillotes: false, aRebours: true });
+    assert.deepEqual(lireReglages(stockage), { tours: 2, deuxPapillotes: false, aRebours: true });
     assert.deepEqual(configurationRetenue(stockage, JOUEURS), {
       prenoms: JOUEURS,
-      manches: 5,
+      tours: 2,
       deuxPapillotes: false,
       aRebours: true,
     });
   });
 
-  it('lit des réglages retenus avant l’option comme une papillote par tour', () => {
+  it('lit des réglages retenus avant les tours de table comme 1 tour, options gardées', () => {
     const stockage = creerStockageEnMemoire();
-    stockage.ecrire(CLE_REGLAGES_GUIRLANDE, { manches: 5 });
+    stockage.ecrire(CLE_REGLAGES_GUIRLANDE, { manches: 5, deuxPapillotes: true, aRebours: false });
 
     assert.deepEqual(lireReglages(stockage), {
-      manches: 5,
-      deuxPapillotes: false,
+      tours: 1,
+      deuxPapillotes: true,
       aRebours: false,
     });
   });
 
-  it('retient le nombre de manches de la partie lancée, sans les joueurs', () => {
+  it('retient le nombre de tours de la partie lancée, sans les joueurs', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 5 });
+    enregistrerReglages(stockage, { prenoms: JOUEURS, tours: 2 });
 
     assert.deepEqual(lireReglages(stockage), {
-      manches: 5,
+      tours: 2,
       deuxPapillotes: false,
       aRebours: false,
     });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_GUIRLANDE, null, quelconque), {
-      manches: 5,
+      tours: 2,
       deuxPapillotes: false,
       aRebours: false,
     });
   });
 
-  it('retombe sur 3 manches devant une valeur abîmée', () => {
+  it('retombe sur 1 tour de table devant une valeur abîmée', () => {
     for (const valeur of [
       null,
-      'cinq',
-      [5],
-      { manches: 10 },
-      { manches: '5' },
-      { manches: 3, deuxPapillotes: 'oui' },
-      { manches: 3, aRebours: 'oui' },
+      'deux',
+      [2],
+      { tours: 3 },
+      { tours: '2' },
+      { tours: 1, deuxPapillotes: 'oui' },
+      { tours: 1, aRebours: 'oui' },
     ]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_GUIRLANDE, valeur);
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 3, deuxPapillotes: false, aRebours: false },
+        { tours: 1, deuxPapillotes: false, aRebours: false },
         JSON.stringify(valeur),
       );
     }
   });
 
   describe('configuration d’une nouvelle partie', () => {
-    it('reprend les manches retenues avec les joueurs présents', () => {
+    it('reprend les tours retenus avec les joueurs présents', () => {
       const stockage = creerStockageEnMemoire();
-      enregistrerReglages(stockage, { prenoms: ['Zoé', 'Yann', 'Xavier'], manches: 5 });
+      enregistrerReglages(stockage, { prenoms: ['Zoé', 'Yann', 'Xavier'], tours: 2 });
 
       assert.deepEqual(configurationRetenue(stockage, JOUEURS), {
         prenoms: JOUEURS,
-        manches: 5,
+        tours: 2,
         deuxPapillotes: false,
         aRebours: false,
       });
@@ -111,7 +111,7 @@ describe('réglages de La guirlande retenus sur l’appareil', () => {
     it('part des réglages par défaut sur un appareil neuf', () => {
       assert.deepEqual(configurationRetenue(creerStockageEnMemoire(), JOUEURS), {
         prenoms: JOUEURS,
-        manches: 3,
+        tours: 1,
         deuxPapillotes: false,
         aRebours: false,
       });

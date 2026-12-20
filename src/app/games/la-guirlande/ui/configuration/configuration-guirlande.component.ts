@@ -8,19 +8,21 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   JOUEURS_MINIMUM,
-  MANCHES_POSSIBLES,
+  TOURS_POSSIBLES,
   validerConfiguration,
 } from '../../domaine/configuration';
 import { PAPILLOTES } from '../../domaine/couleurs';
 import { ErreurJeu } from '../../domaine/erreurs';
-import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
+import type { CodeErreur, Configuration, NombreDeTours } from '../../domaine/types';
 import { lireReglages } from '../../session/reglages';
 import {
   descriptionARebours,
   descriptionDeuxPapillotes,
   descriptionSons,
+  descriptionTours,
   descriptionVibrations,
   exempleDeManche,
+  libelleTours,
   messageConfiguration,
   messageJoueursManquants,
   OPTION_A_REBOURS,
@@ -52,9 +54,14 @@ export class ConfigurationGuirlandeComponent {
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDeManche();
   protected readonly papillotes = PAPILLOTES;
-  protected readonly choixManches = MANCHES_POSSIBLES;
+  protected readonly choixTours = TOURS_POSSIBLES;
+  protected readonly libelleTours = libelleTours;
   private readonly reglages = lireReglages(inject(StockageService));
-  protected readonly manches = signal<NombreDeManches>(this.reglages.manches);
+  protected readonly tours = signal<NombreDeTours>(this.reglages.tours);
+  /** Combien de manches font les tours choisis, avec les joueurs présents. */
+  protected readonly descriptionTours = computed(() =>
+    descriptionTours(this.tours(), this.presents().length),
+  );
   protected readonly deuxPapillotes = signal(this.reglages.deuxPapillotes);
   protected readonly optionDeuxPapillotes = OPTION_DEUX_PAPILLOTES;
   protected readonly descriptionDeuxPapillotes = descriptionDeuxPapillotes();
@@ -73,7 +80,7 @@ export class ConfigurationGuirlandeComponent {
 
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
-    manches: this.manches(),
+    tours: this.tours(),
     deuxPapillotes: this.deuxPapillotes(),
     aRebours: this.aRebours(),
   }));

@@ -1,5 +1,6 @@
 import {
   guirlandeARejouer,
+  nombreDeManches,
   papillotesParTour,
   validerConfiguration,
 } from '../domaine/configuration';
@@ -20,10 +21,11 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
     return false;
   }
   const nombre = configuration.prenoms.length;
+  const manches = nombreDeManches(configuration);
   if (
     !estEntier(manche) ||
     manche < 1 ||
-    manche > configuration.manches ||
+    manche > manches ||
     !Array.isArray(guirlande) ||
     !guirlande.every(estCouleur) ||
     !Array.isArray(enLice) ||
@@ -88,7 +90,7 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
         manchesJouees[manche - 1]['dernier'] === enLice.indexOf(true)
       );
     case 'fin':
-      return manche === configuration.manches && manchesJouees.length === manche;
+      return manche === manches && manchesJouees.length === manche;
     default:
       return false;
   }

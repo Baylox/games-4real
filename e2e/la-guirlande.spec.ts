@@ -41,8 +41,11 @@ async function ouvrirLaGuirlande(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'La guirlande', level: 1 })).toBeVisible();
 }
 
-async function lancerUnePartie(page: Page, manches: 3 | 5): Promise<void> {
-  await page.getByLabel(`${manches} manches`).check();
+/** Libellé complet du choix : « 1 tour de table », « 2 tours de table ». */
+const tours = (nombre: 1 | 2): string => (nombre === 1 ? '1 tour de table' : '2 tours de table');
+
+async function lancerUnePartie(page: Page, nombreDeTours: 1 | 2): Promise<void> {
+  await page.getByLabel(tours(nombreDeTours), { exact: true }).check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await expect(page).toHaveTitle('Partie de La guirlande – Papillotes');
 }
@@ -164,8 +167,11 @@ test('partie complète de 3 manches à 3 joueurs : éliminations, dernier en lic
     'Chacun rejoue de mémoire la guirlande de papillotes, puis en ajoute une',
   );
   await expect(page.getByTestId('exemple')).toContainText('Alice est éliminée de la manche.');
-  await expect(page.getByLabel('3 manches')).toBeChecked();
-  await lancerUnePartie(page, 3);
+  await expect(page.getByLabel(tours(1), { exact: true })).toBeChecked();
+  await expect(page.getByTestId('description-tours')).toHaveText(
+    '3 manches : chacun ouvre une manche.',
+  );
+  await lancerUnePartie(page, 1);
 
   // Manche 1, ouverte par Alice : l'exemple des règles.
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
@@ -245,7 +251,7 @@ test('la partie reprend à la même papillote après un rechargement, et depuis 
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaGuirlande(page);
-  await lancerUnePartie(page, 3);
+  await lancerUnePartie(page, 1);
   await jouerUnTour(page, 'Alice', ['rouge']);
   await jouerUnTour(page, 'Bruno', ['rouge', 'vert']);
   await expect(titre(page)).toHaveText('Passe le téléphone à Chloé');
@@ -307,7 +313,7 @@ test('égalité parfaite : chacun remporte sa manche, puis revanche et podium pa
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaGuirlande(page);
-  await lancerUnePartie(page, 3);
+  await lancerUnePartie(page, 1);
 
   for (const manche of [1, 2, 3]) {
     await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche} sur 3`);
@@ -371,7 +377,7 @@ test('abandon en pleine manche : « Continuer » ne change rien, « Abandonner �
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaGuirlande(page);
-  await lancerUnePartie(page, 3);
+  await lancerUnePartie(page, 1);
   await jouerUneMancheEclair(page, PRENOMS);
   await toucher(page, 'Manche suivante');
   await jouerUnTour(page, 'Bruno', ['bleu']);
@@ -401,7 +407,7 @@ test('retour arrière du navigateur en plein tour, puis pendant l’accrochage :
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaGuirlande(page);
-  await lancerUnePartie(page, 3);
+  await lancerUnePartie(page, 1);
   await jouerUnTour(page, 'Alice', ['rouge']);
   await jouerUnTour(page, 'Bruno', ['rouge', 'vert']);
   await toucher(page, 'C’est moi');
@@ -435,7 +441,7 @@ test('rechargements pendant l’accrochage, sur l’erreur et sur le bilan : rie
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaGuirlande(page);
-  await lancerUnePartie(page, 3);
+  await lancerUnePartie(page, 1);
 
   // Rechargé pendant que la papillote accrochée reste allumée : le téléphone passe à Bruno.
   await expect(titre(page)).toHaveText('Passe le téléphone à Alice');
@@ -516,7 +522,7 @@ test('« Deux papillotes à la fois » et « À rebours » : rechargé entre les
   await ouvrirLaGuirlande(page);
   await page.getByRole('switch', { name: /^Deux papillotes à la fois/ }).check();
   await page.getByRole('switch', { name: /^À rebours/ }).check();
-  await lancerUnePartie(page, 3);
+  await lancerUnePartie(page, 1);
 
   // Alice ouvre et accroche deux papillotes ; on recharge entre les deux.
   await expect(
@@ -564,6 +570,78 @@ test('« Deux papillotes à la fois » et « À rebours » : rechargé entre les
     /2 papillotes justes, \+3 pour la manche remportée\s*\+5 points/,
     /2 papillotes justes\s*\+2 points/,
   ]);
+});
+
+test('2 tours de table à 2 joueurs : 4 manches, chacun en ouvre deux, à tour de rôle', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, ['Alice', 'Bruno']);
+  await ouvrirLaGuirlande(page);
+  await expect(page.getByTestId('regles')).toContainText(
+    '1 ou 2 tours de table (1 par défaut) : autant de manches que de joueurs, ou deux fois plus.',
+  );
+  await expect(page.getByTestId('description-tours')).toHaveText(
+    '2 manches : chacun ouvre une manche.',
+  );
+  await page.getByLabel(tours(2), { exact: true }).check();
+  await expect(page.getByTestId('description-tours')).toHaveText(
+    '4 manches : chacun ouvre deux manches.',
+  );
+  await lancerUnePartie(page, 2);
+
+  const ouvreurs = ['Alice', 'Bruno', 'Alice', 'Bruno'];
+  for (const [rang, ouvreur] of ouvreurs.entries()) {
+    await expect(page.getByTestId('manche')).toHaveText(`Manche ${rang + 1} sur 4`);
+    await jouerUneMancheEclair(page, ouvreur === 'Alice' ? ['Alice', 'Bruno'] : ['Bruno', 'Alice']);
+    await toucher(page, rang === 3 ? 'Voir les résultats' : 'Manche suivante');
+  }
+  await expect(page.getByText('4 manches jouées.')).toBeVisible();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Égalité parfaite');
+
+  // Les tours sont retenus pour la partie suivante.
+  await toucher(page, 'Retour à l’accueil');
+  await page.getByRole('link', { name: /^La guirlande/ }).click();
+  await expect(page.getByLabel(tours(2), { exact: true })).toBeChecked();
+});
+
+test('une partie enregistrée avant les tours de table, en 5 manches, reprend et se termine', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  // Telle qu'enregistrée avant les tours de table : manche 4 sur 5, Alice ouvre.
+  await page.evaluate((prenoms) => {
+    const bilan = (dernier: number) => ({ justes: [0, 0, 0], dernier });
+    localStorage.setItem(
+      'games-4real:v1:la-guirlande:session',
+      JSON.stringify({
+        version: 1,
+        configuration: { prenoms, manches: 5 },
+        manche: 4,
+        guirlande: [],
+        enLice: [true, true, true],
+        joueur: 0,
+        rejouees: 0,
+        justes: [0, 0, 0],
+        manchesJouees: [bilan(0), bilan(1), bilan(2)],
+        etape: { phase: 'passage' },
+      }),
+    );
+  }, PRENOMS);
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(page.getByTestId('manche')).toHaveText('Manche 4 sur 5');
+  await jouerUneMancheEclair(page, tableeDeLaManche(4));
+  await toucher(page, 'Manche suivante');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 5 sur 5');
+  await jouerUneMancheEclair(page, tableeDeLaManche(5));
+  await toucher(page, 'Voir les résultats');
+  await expect(page.getByText('5 manches jouées.')).toBeVisible();
+
+  // La revanche se joue en tours de table : 3 joueurs, 3 manches.
+  await toucher(page, 'Rejouer');
+  await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
 });
 
 test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => {
@@ -761,7 +839,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
 
       await verifier('configuration');
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-      await lancerUnePartie(page, 3);
+      await lancerUnePartie(page, 1);
       await jouerLaMancheDeLExemple(page, PRENOMS_LONGS, verifier);
       await toucher(page, 'Manche suivante');
       for (const [rang, manche] of [2, 3].entries()) {

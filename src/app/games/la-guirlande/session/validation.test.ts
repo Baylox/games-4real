@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { prenoms } from '../domaine/aides-test';
 import { demarrer, jouer, jouerJusquALaFin, jusquALErreurDAlice, jusquAuBilan } from './aides-test';
 import type { SessionGuirlande } from './types';
 import { estSessionGuirlande } from './validation';
@@ -36,7 +37,8 @@ describe('estSessionGuirlande', () => {
       jusquALErreurDAlice(),
       jusquAuBilan(),
       jouerJusquALaFin(demarrer()),
-      jouerJusquALaFin(demarrer({ manches: 5 })),
+      jouerJusquALaFin(demarrer({ tours: 2 })),
+      jouerJusquALaFin(demarrer({ prenoms: prenoms(4), tours: 2 })),
       demarrer({ deuxPapillotes: true }),
       enCoursDAjoutDouble(),
       jouerJusquALaFin(demarrer({ deuxPapillotes: true })),
@@ -46,6 +48,27 @@ describe('estSessionGuirlande', () => {
     ]) {
       assert.equal(estSessionGuirlande(copie(session)), true, session.etape.phase);
     }
+  });
+
+  it('reprend une partie enregistrée avant les tours de table, en 3 ou 5 manches', () => {
+    // Telle qu'enregistrée alors : `manches` dans la configuration, pas de `tours`.
+    const ancienne = (manches: 3 | 5): Record<string, unknown> => {
+      const session = copie(jouer(demarrer({ prenoms: prenoms(4) }), 'rouge'));
+      session['configuration'] = { prenoms: prenoms(4), manches };
+      return session;
+    };
+    assert.equal(estSessionGuirlande(ancienne(3)), true);
+    assert.equal(estSessionGuirlande(ancienne(5)), true);
+    const auDela = { ...ancienne(3), manche: 4, manchesJouees: [] };
+    assert.equal(estSessionGuirlande(auDela), false);
+  });
+
+  it('refuse une manche au-delà des tours de table', () => {
+    const session = copie(jouerJusquALaFin(demarrer({ prenoms: prenoms(4), tours: 1 })));
+    assert.equal(estSessionGuirlande(session), true);
+    session['configuration'] = { prenoms: prenoms(4), tours: 1 };
+    session['manche'] = 5;
+    assert.equal(estSessionGuirlande(session), false);
   });
 
   it('refuse ce qui n’est pas une session', () => {
@@ -58,8 +81,14 @@ describe('estSessionGuirlande', () => {
     const autreVersion = { ...copie(demarrer()), version: 2 };
     assert.equal(estSessionGuirlande(autreVersion), false);
     const seul = copie(demarrer());
-    seul['configuration'] = { prenoms: ['Alice'], manches: 3 };
+    seul['configuration'] = { prenoms: ['Alice'], tours: 1 };
     assert.equal(estSessionGuirlande(seul), false);
+    const sansTours = copie(demarrer());
+    sansTours['configuration'] = { prenoms: prenoms(3) };
+    assert.equal(estSessionGuirlande(sansTours), false);
+    const troisTours = copie(demarrer());
+    troisTours['configuration'] = { prenoms: prenoms(3), tours: 3 };
+    assert.equal(estSessionGuirlande(troisTours), false);
   });
 
   it('refuse une guirlande qui contient une couleur inconnue', () => {

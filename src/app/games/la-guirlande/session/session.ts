@@ -1,5 +1,7 @@
 import {
+  configurationDeRevanche,
   guirlandeARejouer,
+  nombreDeManches,
   papillotesParTour,
   validerConfiguration,
 } from '../domaine/configuration';
@@ -95,19 +97,23 @@ export function continuer(session: SessionGuirlande): SessionGuirlande {
   };
 }
 
-/** Après le bilan : la manche suivante, ou l'écran de fin après la dernière. */
+/**
+ * Après le bilan : la manche suivante, ou l'écran de fin après la dernière. Une partie compte
+ * autant de manches que de joueurs par tour de table : chacun en ouvre autant.
+ */
 export function mancheSuivante(session: SessionGuirlande): SessionGuirlande {
   exigerPhase(session, 'bilan');
-  if (session.manche >= session.configuration.manches) {
+  if (session.manche >= nombreDeManches(session.configuration)) {
     return { ...session, etape: { phase: 'fin' } };
   }
   const manche = session.manche + 1;
   return { ...session, manche, ...nouvelleManche(session.configuration, manche) };
 }
 
+/** « Rejouer » : les mêmes joueurs et réglages ; une ancienne partie repart en tours de table. */
 export function rejouer(session: SessionGuirlande): SessionGuirlande {
   exigerPhase(session, 'fin');
-  return demarrerSession(session.configuration);
+  return demarrerSession(configurationDeRevanche(session.configuration));
 }
 
 function nouvelleManche(configuration: Configuration, manche: number) {

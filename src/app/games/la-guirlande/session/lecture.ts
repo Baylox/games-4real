@@ -1,3 +1,4 @@
+import { nombreDeManches } from '../domaine/configuration';
 import {
   pointsDeLaPartie,
   POINTS_DU_DERNIER_EN_LICE,
@@ -60,7 +61,7 @@ export function resultatDeLaManche(session: SessionGuirlande): ResultatManche {
         points: nombre * POINTS_PAR_PAPILLOTE_JUSTE + bonus,
       };
     }),
-    derniere: session.manche >= session.configuration.manches,
+    derniere: session.manche >= nombreDeManches(session.configuration),
   };
 }
 

@@ -1,9 +1,19 @@
-export type NombreDeManches = 3 | 5;
+/** Tours de table : chacun ouvre autant de manches, une par tour. */
+export type NombreDeTours = 1 | 2;
+
+/** Nombre de manches fixe, quel que soit le nombre de joueurs, d'avant les tours de table. */
+export type AncienNombreDeManches = 3 | 5;
 
 export interface Configuration {
   /** Les joueurs présents, dans l'ordre de la tablée : le téléphone passe de l'un au suivant. */
   readonly prenoms: readonly string[];
-  readonly manches: NombreDeManches;
+  /** Autant de manches que de joueurs par tour de table. Absent dans une ancienne partie. */
+  readonly tours?: NombreDeTours;
+  /**
+   * Seulement dans une partie enregistrée avant les tours de table : 3 ou 5 manches. Gardé pour
+   * qu'elle se termine comme elle a commencé ; jamais avec `tours`.
+   */
+  readonly manches?: AncienNombreDeManches;
   /**
    * « Deux papillotes à la fois » : chacun accroche deux papillotes au lieu d'une. Absent dans une
    * partie enregistrée avant l'option : une seule papillote.
@@ -21,4 +31,4 @@ export type CodeErreur =
   | 'TROP_DE_JOUEURS'
   | 'PRENOM_VIDE'
   | 'PRENOM_EN_DOUBLE'
-  | 'NOMBRE_DE_MANCHES_INVALIDE';
+  | 'NOMBRE_DE_TOURS_INVALIDE';

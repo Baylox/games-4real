@@ -37,7 +37,7 @@ function jouerDansLaSession(session: SessionGuirlande, ...couleurs: Couleur[]): 
   return courante;
 }
 
-const auDebut = (): SessionGuirlande => demarrerSession({ prenoms: PRENOMS, manches: 3 });
+const auDebut = (): SessionGuirlande => demarrerSession({ prenoms: PRENOMS, tours: 1 });
 
 /** Alice a accroché « rouge », Bruno « vert » : le téléphone passe à Chloé. */
 function auTourDeChloe(): SessionGuirlande {
@@ -325,7 +325,7 @@ describe('PartieGuirlandeComponent', () => {
 
   describe('« Deux papillotes à la fois »', () => {
     const avecDeux = (): SessionGuirlande =>
-      demarrerSession({ prenoms: PRENOMS, manches: 3, deuxPapillotes: true });
+      demarrerSession({ prenoms: PRENOMS, tours: 1, deuxPapillotes: true });
 
     it('annonce deux papillotes à accrocher, et ne passe le téléphone qu’après la deuxième', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -369,7 +369,7 @@ describe('PartieGuirlandeComponent', () => {
 
   describe('« À rebours »', () => {
     const aRebours = (): SessionGuirlande =>
-      demarrerSession({ prenoms: PRENOMS, manches: 3, aRebours: true });
+      demarrerSession({ prenoms: PRENOMS, tours: 1, aRebours: true });
 
     it('le rappelle pendant le tour, et ne montre après une erreur que les deux papillotes en cause', async () => {
       const session = jouerDansLaSession(jouerDansLaSession(aRebours(), 'rouge'), 'rouge', 'vert');

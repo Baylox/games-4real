@@ -10,6 +10,13 @@
   }
 }
 
+// Combien de manches font les tours de table choisis.
+.configuration__aide {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
 .configuration__lien {
   align-self: flex-start;
   margin-block: calc(-1 * var(--espace-2));

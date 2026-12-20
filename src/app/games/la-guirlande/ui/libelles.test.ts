@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
-  MANCHES_PAR_DEFAUT,
-  MANCHES_POSSIBLES,
+  TOURS_PAR_DEFAUT,
+  TOURS_POSSIBLES,
 } from '../domaine/configuration';
 import { papilloteDe } from '../domaine/couleurs';
 import { POINTS_DU_DERNIER_EN_LICE, POINTS_PAR_PAPILLOTE_JUSTE } from '../domaine/points';
@@ -17,6 +17,7 @@ import {
   consignePassage,
   descriptionARebours,
   descriptionDeuxPapillotes,
+  descriptionTours,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -27,6 +28,7 @@ import {
   libellePapilloteTouchee,
   libelleSuiteBilan,
   libelleSuiteErreur,
+  libelleTours,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
@@ -48,8 +50,8 @@ describe('règles de La guirlande', () => {
   it('affiche exactement ces règles, celles de l’issue', () => {
     assert.deepEqual(regles, [
       `Chacun rejoue de mémoire la guirlande de papillotes, puis en ajoute une${NBSP}; qui se trompe est éliminé.`,
-      'De 2 à 12 joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. 3 ou 5 manches (3 par défaut).',
-      `Chaque manche commence par une guirlande vide${NBSP}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée.`,
+      `De 2 à 12 joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. 1 ou 2 tours de table (1 par défaut)${NBSP}: autant de manches que de joueurs, ou deux fois plus.`,
+      `Chaque manche commence par une guirlande vide${NBSP}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée${NBSP}: chacun ouvre une manche par tour de table.`,
       `À son tour, le joueur rejoue toute la guirlande dans l’ordre, puis ajoute une papillote au bout. L’écran ne montre jamais la guirlande à rejouer${NBSP}: chaque papillote touchée s’illumine en grand, c’est ainsi que la table la mémorise.`,
       `Une papillote fausse élimine le joueur pour la manche${NBSP}; le téléphone montre alors la papillote qu’il fallait toucher et celle qui a été touchée, jamais toute la guirlande. Les autres continuent avec la même guirlande.`,
       `Quand il ne reste qu’un joueur, la manche s’arrête${NBSP}: il marque 3 points de plus. 1 point par papillote rejouée juste, pour tout le monde.`,
@@ -63,12 +65,12 @@ describe('règles de La guirlande', () => {
   it('annonce le nombre de joueurs, de manches et les points que le jeu donne vraiment', () => {
     assert.equal(JOUEURS_MINIMUM, 2);
     assert.equal(JOUEURS_MAXIMUM, 12);
-    assert.deepEqual(MANCHES_POSSIBLES, [3, 5]);
-    assert.equal(MANCHES_PAR_DEFAUT, 3);
+    assert.deepEqual(TOURS_POSSIBLES, [1, 2]);
+    assert.equal(TOURS_PAR_DEFAUT, 1);
     assert.equal(POINTS_PAR_PAPILLOTE_JUSTE, 1);
     assert.equal(POINTS_DU_DERNIER_EN_LICE, 3);
     assert.ok(texte.includes('De 2 à 12 joueurs'));
-    assert.ok(texte.includes('3 ou 5 manches (3 par défaut)'));
+    assert.ok(texte.includes('1 ou 2 tours de table (1 par défaut)'));
     assert.ok(texte.includes('il marque 3 points de plus'));
     assert.ok(texte.includes('1 point par papillote rejouée juste'));
   });
@@ -120,12 +122,23 @@ describe('configuration', () => {
       'TROP_DE_JOUEURS',
       'PRENOM_VIDE',
       'PRENOM_EN_DOUBLE',
-      'NOMBRE_DE_MANCHES_INVALIDE',
+      'NOMBRE_DE_TOURS_INVALIDE',
     ];
     for (const code of codes) {
       assert.ok(messageConfiguration(code).length > 0, code);
     }
-    assert.equal(messageConfiguration('NOMBRE_DE_MANCHES_INVALIDE'), 'Choisis 3 ou 5 manches.');
+    assert.equal(
+      messageConfiguration('NOMBRE_DE_TOURS_INVALIDE'),
+      'Choisis 1 ou 2 tours de table.',
+    );
+  });
+
+  it('nomme les tours de table et dit combien de manches ils font', () => {
+    assert.equal(libelleTours(1), '1 tour');
+    assert.equal(libelleTours(2), '2 tours');
+    assert.equal(descriptionTours(1, 4), `4 manches${NBSP}: chacun ouvre une manche.`);
+    assert.equal(descriptionTours(2, 4), `8 manches${NBSP}: chacun ouvre deux manches.`);
+    assert.equal(descriptionTours(1, 2), `2 manches${NBSP}: chacun ouvre une manche.`);
   });
 
   it('décrit l’option « Deux papillotes à la fois »', () => {
