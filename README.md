@@ -30,7 +30,8 @@ Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le c
 puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
 selon la manche ; 6, 8 puis 10 secondes avec les cibles « Pour les petits ») en comptant dans sa
 tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
-« pile » (moins de 0,01 s d’écart).
+« pile » (moins de 0,01 s d’écart). Avec l’option « Sans dépasser », qui touche « Stop » après la
+cible ne marque rien dans la manche et n’est pas classé.
 
 Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -367,9 +368,10 @@ les reprend, sinon elle prend les deux premiers présents. L'écran de configura
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
-n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches et
-les cibles (« Habituelles » ou « Pour les petits ») ; une partie enregistrée avant le choix des
-cibles se reprend avec les cibles habituelles.
+n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches,
+les cibles (« Habituelles » ou « Pour les petits ») et l’option « Sans dépasser » ; une partie
+enregistrée avant le choix des cibles se reprend avec les cibles habituelles, et une partie
+enregistrée avant l’option « Sans dépasser » se joue sans elle.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche

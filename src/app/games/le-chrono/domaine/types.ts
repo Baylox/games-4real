@@ -9,6 +9,11 @@ export interface Configuration {
   readonly manches: NombreDeManches;
   /** Absente des parties enregistrées avant ce choix : elles suivent les cibles habituelles. */
   readonly cibles?: SerieDeCibles;
+  /**
+   * Qui touche « Stop » après la cible ne marque rien dans la manche. Absente des parties
+   * enregistrées avant ce choix : elles se jouent sans.
+   */
+  readonly sansDepasser?: boolean;
 }
 
 export type CodeErreur =
