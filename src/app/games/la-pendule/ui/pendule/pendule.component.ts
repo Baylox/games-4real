@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, output, type TemplateRef } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  type TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import type { Joueur } from '../../domaine/types';
 import { annonceAuTrait, consignePret, libelleCamp, messagePause } from '../libelles';
@@ -32,28 +43,44 @@ export interface ContexteMoitie {
           <div class="pendule__actions">
             @switch (etat()) {
               @case ('pret') {
-                <button type="button" class="bouton bouton--principal" (click)="commencer.emit()">
+                <button
+                  #action
+                  type="button"
+                  class="bouton bouton--principal"
+                  (click)="agir(commencer)"
+                >
                   Commencer
                 </button>
               }
               @case ('tour') {
                 @if (pauseProposee()) {
                   <button
+                    #action
                     type="button"
                     class="bouton bouton--secondaire"
-                    (click)="mettreEnPause.emit()"
+                    (click)="agir(mettreEnPause)"
                   >
                     Pause
                   </button>
                 }
               }
               @case ('pause') {
-                <button type="button" class="bouton bouton--principal" (click)="reprendre.emit()">
+                <button
+                  #action
+                  type="button"
+                  class="bouton bouton--principal"
+                  (click)="agir(reprendre)"
+                >
                   Reprendre
                 </button>
               }
             }
-            <button type="button" class="bouton bouton--discret" (click)="finDePartie.emit()">
+            <button
+              #boutonFin
+              type="button"
+              class="bouton bouton--discret"
+              (click)="finDePartie.emit()"
+            >
               Fin de partie
             </button>
           </div>
@@ -145,4 +172,29 @@ export class PenduleComponent {
 
   protected readonly libelleCamp = libelleCamp;
   protected readonly annonceAuTrait = annonceAuTrait;
+
+  private readonly injector = inject(Injector);
+  /** « Commencer », « Pause » ou « Reprendre », selon l'état : un seul à la fois, ou aucun. */
+  private readonly boutonAction = viewChild<ElementRef<HTMLButtonElement>>('action');
+  private readonly boutonFinDePartie =
+    viewChild.required<ElementRef<HTMLButtonElement>>('boutonFin');
+
+  /** Rend le focus à « Fin de partie », par exemple au retour de l'écran de déclaration. */
+  rendreLeFocusAFinDePartie(): void {
+    this.boutonFinDePartie().nativeElement.focus();
+  }
+
+  /**
+   * Le bouton touché disparaît, remplacé par celui du nouvel état : le focus passe à ce dernier,
+   * ou à « Fin de partie » s'il n'y en a pas, au lieu de retomber sur la page.
+   */
+  protected agir(action: { emit(): void }): void {
+    action.emit();
+    afterNextRender(
+      {
+        write: () => (this.boutonAction() ?? this.boutonFinDePartie()).nativeElement.focus(),
+      },
+      { injector: this.injector },
+    );
+  }
 }

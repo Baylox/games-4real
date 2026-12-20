@@ -533,6 +533,48 @@ describe('PartiePaireComponent', () => {
     });
   });
 
+  describe('le focus au clavier', () => {
+    /** Comme au clavier : le bouton a le focus quand on l'active. */
+    async function activerAuClavier(montage: Montage, libelle: string): Promise<void> {
+      const cible = bouton(montage.racine, libelle);
+      cible.focus();
+      cible.click();
+      await montage.fixture.whenStable();
+    }
+
+    it('sans limite de temps, « Commencer » passe le focus à « Fin de partie », faute de « Pause »', async () => {
+      const montage = await monter(prete());
+
+      await activerAuClavier(montage, 'Commencer');
+
+      expect(boutons(montage.racine, 'Pause')).toHaveLength(0);
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Fin de partie'));
+    });
+
+    it('avec la pendule, « Commencer », « Pause » puis « Reprendre » passent le focus au bouton qui les remplace', async () => {
+      const montage = await monter(prete(AVEC_PENDULE));
+
+      await activerAuClavier(montage, 'Commencer');
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
+
+      await activerAuClavier(montage, 'Pause');
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Reprendre'));
+
+      await activerAuClavier(montage, 'Reprendre');
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
+    });
+
+    it('« Fin de partie » puis « Annuler » rendent le focus à « Fin de partie »', async () => {
+      const montage = await monter(prete());
+      await activerAuClavier(montage, 'Commencer');
+
+      await activerAuClavier(montage, 'Fin de partie');
+      await activerAuClavier(montage, 'Annuler');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Fin de partie'));
+    });
+  });
+
   describe('avec la pendule', () => {
     it('« Fin de partie » dit que les deux temps sont arrêtés', async () => {
       const montage = await monter(prete(AVEC_PENDULE));

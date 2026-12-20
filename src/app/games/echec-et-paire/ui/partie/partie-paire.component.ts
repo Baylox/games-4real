@@ -1,12 +1,15 @@
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
   DOCUMENT,
   effect,
   inject,
+  Injector,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
@@ -152,6 +155,9 @@ export class PartiePaireComponent {
         );
   });
 
+  private readonly injector = inject(Injector);
+  private readonly pendule = viewChild(PenduleComponent);
+
   /** « Fin de partie » : on dit comment elle s'est finie. */
   protected readonly declaration = signal(false);
 
@@ -230,8 +236,13 @@ export class PartiePaireComponent {
     this.declaration.set(this.store.session()?.etape.phase !== 'fin');
   }
 
+  /** Retour à la pendule : le focus revient sur « Fin de partie », qui avait ouvert l'écran. */
   protected annulerLaDeclaration(): void {
     this.declaration.set(false);
+    afterNextRender(
+      { write: () => this.pendule()?.rendreLeFocusAFinDePartie() },
+      { injector: this.injector },
+    );
   }
 
   protected declarerMat(gagnant: Joueur): void {
