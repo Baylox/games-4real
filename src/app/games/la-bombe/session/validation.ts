@@ -1,5 +1,6 @@
-import { mecheDe, validerConfiguration } from '../domaine/configuration';
+import { demiTourDe, mecheDe, validerConfiguration } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
+import { estSens } from '../domaine/passage';
 import type { Configuration } from '../domaine/types';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
@@ -26,6 +27,7 @@ export function estSessionBombe(valeur: unknown): valeur is SessionBombe {
     Array.isArray(explosions) &&
     explosions.every((perdant) => estPosition(perdant, nombreJoueurs)) &&
     estNombreFini(dernierGeste) &&
+    estSensCoherent(valeur['sens'], valeur['demiTour'], configuration) &&
     estEtapeCoherente(valeur['etape'], manche, joueur, explosions, dernierGeste, configuration)
   );
 }
@@ -44,6 +46,20 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   } catch {
     return false;
   }
+}
+
+/**
+ * Sens et annonce sont absents des sessions enregistrées avant « Demi-tour ». Sans l'option,
+ * le téléphone tourne toujours dans le sens de la tablée.
+ */
+function estSensCoherent(sens: unknown, demiTour: unknown, configuration: Configuration): boolean {
+  if (sens !== undefined && !estSens(sens)) {
+    return false;
+  }
+  if (demiTour !== undefined && typeof demiTour !== 'boolean') {
+    return false;
+  }
+  return demiTourDe(configuration) || (sens !== 'inverse' && demiTour !== true);
 }
 
 /**

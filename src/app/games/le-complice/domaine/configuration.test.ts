@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, prenoms } from './aides-test';
 import {
+  compliceDemasqueRuineDe,
   estNombreDeManches,
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -89,5 +90,30 @@ describe('configuration du Complice', () => {
       () => validerConfiguration(configuration({ manches: 4 as never })),
       erreurDeCode('NOMBRE_DE_MANCHES_INVALIDE'),
     );
+  });
+
+  it('accepte « Complice démasqué, complice ruiné » cochée ou non, et une configuration qui n’en dit rien', () => {
+    for (const compliceDemasqueRuine of [true, false]) {
+      assert.doesNotThrow(() => validerConfiguration(configuration({ compliceDemasqueRuine })));
+    }
+    assert.doesNotThrow(() => validerConfiguration({ prenoms: prenoms(4), manches: 3 }));
+  });
+
+  it('refuse une valeur de « Complice démasqué, complice ruiné » qui n’est ni oui ni non', () => {
+    for (const compliceDemasqueRuine of ['oui', 1, null]) {
+      assert.throws(
+        () =>
+          validerConfiguration(
+            configuration({ compliceDemasqueRuine: compliceDemasqueRuine as never }),
+          ),
+        erreurDeCode('COMPLICE_RUINE_INVALIDE'),
+        String(compliceDemasqueRuine),
+      );
+    }
+  });
+
+  it('joue sans « Complice démasqué, complice ruiné » quand la configuration n’en dit rien', () => {
+    assert.equal(compliceDemasqueRuineDe({ prenoms: prenoms(4), manches: 3 }), false);
+    assert.equal(compliceDemasqueRuineDe(configuration({ compliceDemasqueRuine: true })), true);
   });
 });

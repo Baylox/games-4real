@@ -13,6 +13,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
       manches: 3,
       cibles: 'habituelles',
       sansDepasser: false,
+      sansRepere: false,
     });
   });
 
@@ -24,11 +25,13 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
       manches: 5,
       cibles: 'habituelles',
       sansDepasser: false,
+      sansRepere: false,
     });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_CHRONO, null, quelconque), {
       manches: 5,
       cibles: 'habituelles',
       sansDepasser: false,
+      sansRepere: false,
     });
   });
 
@@ -36,7 +39,12 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, cibles: 'petits' });
 
-    assert.deepEqual(lireReglages(stockage), { manches: 3, cibles: 'petits', sansDepasser: false });
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 3,
+      cibles: 'petits',
+      sansDepasser: false,
+      sansRepere: false,
+    });
   });
 
   it('retombe sur 3 manches et les cibles habituelles devant une valeur abîmée', () => {
@@ -54,7 +62,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 3, cibles: 'habituelles', sansDepasser: false },
+        { manches: 3, cibles: 'habituelles', sansDepasser: false, sansRepere: false },
         JSON.stringify(valeur),
       );
     }
@@ -68,6 +76,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
       manches: 5,
       cibles: 'habituelles',
       sansDepasser: false,
+      sansRepere: false,
     });
   });
 
@@ -79,6 +88,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
       manches: 3,
       cibles: 'habituelles',
       sansDepasser: true,
+      sansRepere: false,
     });
   });
 
@@ -89,13 +99,45 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
 
       assert.deepEqual(
         lireReglages(stockage),
-        { manches: 5, cibles: 'petits', sansDepasser: false },
+        { manches: 5, cibles: 'petits', sansDepasser: false, sansRepere: false },
         String(sansDepasser),
       );
     }
   });
 
+  it('retient l’option « Sans repère », décochée par défaut', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, sansRepere: true });
+
+    assert.deepEqual(lireReglages(stockage), {
+      manches: 3,
+      cibles: 'habituelles',
+      sansDepasser: false,
+      sansRepere: true,
+    });
+  });
+
+  it('retombe sur l’option « Sans repère » décochée quand elle est illisible', () => {
+    for (const sansRepere of ['oui', 1, null]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_CHRONO, { manches: 5, sansDepasser: true, sansRepere });
+
+      assert.deepEqual(
+        lireReglages(stockage),
+        { manches: 5, cibles: 'habituelles', sansDepasser: true, sansRepere: false },
+        String(sansRepere),
+      );
+    }
+  });
+
   describe('configuration d’une nouvelle partie', () => {
+    it('reprend l’option « Sans repère » retenue, pour « Rejouer »', () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerReglages(stockage, { prenoms: JOUEURS, manches: 3, sansRepere: true });
+
+      assert.equal(configurationRetenue(stockage, JOUEURS)?.sansRepere, true);
+    });
+
     it('reprend les manches et les cibles retenues avec les joueurs présents', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerReglages(stockage, {
@@ -109,6 +151,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
         manches: 5,
         cibles: 'petits',
         sansDepasser: false,
+        sansRepere: false,
       });
     });
 
@@ -121,6 +164,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
         manches: 3,
         cibles: 'habituelles',
         sansDepasser: true,
+        sansRepere: false,
       });
     });
 
@@ -130,6 +174,7 @@ describe('réglages du Chrono à l’aveugle retenus sur l’appareil', () => {
         manches: 3,
         cibles: 'habituelles',
         sansDepasser: false,
+        sansRepere: false,
       });
     });
 

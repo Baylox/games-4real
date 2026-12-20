@@ -1,5 +1,6 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
+  demiTourAnnonce,
   joueurAVenir,
   joueurEnCours,
   mancheExplosive,
@@ -38,6 +39,8 @@ export type VuePartie =
       readonly joueur: JoueurAffiche;
       /** Celui à qui le joueur en cours donnera le téléphone. */
       readonly suivant: JoueurAffiche;
+      /** Le « Passé ! » qui a amené le téléphone a inversé le sens : l'écran l'annonce. */
+      readonly demiTour: boolean;
     }
   | {
       readonly phase: 'explosion';
@@ -82,6 +85,7 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
         theme: themeDeLaManche(session),
         joueur: avecTeinte(joueurEnCours(session)),
         suivant: avecTeinte(joueurAVenir(session)),
+        demiTour: demiTourAnnonce(session),
       };
     case 'explosion': {
       const { perdant, gagnants, points, derniere } = resultatDeLaManche(session);

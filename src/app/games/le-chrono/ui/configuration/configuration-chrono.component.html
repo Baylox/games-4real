@@ -112,6 +112,17 @@
         }}</span>
       </span>
     </label>
+    <label class="option" data-testid="option-sans-repere">
+      <input
+        type="checkbox"
+        [checked]="sansRepere()"
+        (change)="sansRepere.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Sans repère</span>
+        <span class="option__aide" data-testid="aide-sans-repere">{{ descriptionSansRepere }}</span>
+      </span>
+    </label>
   </fieldset>
 
   @if (sonsProposes || vibrationsProposees) {

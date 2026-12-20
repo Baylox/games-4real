@@ -371,6 +371,21 @@ describe('la révélation', () => {
     assert.equal(revelation.joueurs[2].points, 8);
   });
 
+  it('avec « Complice démasqué, complice ruiné », ne donne rien au complice démasqué', () => {
+    const session = figer({ ...demarrer({ compliceDemasqueRuine: true }), complice: 2 });
+    const scores = repondreAuQuiz(lireLesRoles(session), (joueur, rang, question) =>
+      joueur === 1 && rang < 2 ? fausse(question) : question.bonne,
+    );
+    const revelation = revelationDeLaManche(voterTous(auVote(scores), (j) => [2, 3, 0, 2][j]));
+
+    assert.equal(revelation.demasque, true);
+    assert.deepEqual(
+      revelation.joueurs.map(({ points }) => points),
+      [7, 3, 0, 7],
+    );
+    assert.equal(revelation.joueurs[2].compliceRuine, true);
+  });
+
   it('garde la manche jouée, et dit si c’était la dernière', () => {
     let session = demarrer({ manches: 3 });
     const dernieres: boolean[] = [];
@@ -460,6 +475,17 @@ describe('resultatDeLaPartie', () => {
       joueurs.map((joueur) => joueur.gagnant),
       joueurs.map((joueur) => joueur.points === meilleur),
     );
+  });
+
+  it('avec « Complice démasqué, complice ruiné », ne compte rien au complice démasqué', () => {
+    // Tout le monde répond juste et désigne le complice : 7 points pour chacun, 0 pour le complice.
+    const fin = jouerJusquALaFin(demarrer({ manches: 3, compliceDemasqueRuine: true }));
+    const fois = (id: number): number =>
+      fin.manchesJouees.filter((manche) => manche.complice === id).length;
+
+    for (const joueur of resultatDeLaPartie(fin).joueurs) {
+      assert.equal(joueur.points, 21 - 7 * fois(joueur.id), joueur.prenom);
+    }
   });
 
   it('ne se lit qu’à la fin de la partie', () => {

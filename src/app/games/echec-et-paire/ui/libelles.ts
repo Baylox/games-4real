@@ -59,7 +59,18 @@ export function reglesDuJeu(): readonly string[] {
     `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${INS}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
     `Mat, abandon ou nulle${INS}: on touche ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée${INS}; une nulle ne compte pas.`,
     `Si la page est rechargée, les paires, les prises et les accusations sont gardées${INS}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
+    `Option ${cite('Touché en silence')}${INS}: ${descriptionToucheEnSilence()}`,
   ];
+}
+
+/** Sous l'option, sur l'écran de configuration, et reprise dans les règles. */
+export function descriptionToucheEnSilence(): string {
+  return `Le téléphone ne dit plus ${cite('Touché')}${INS}: toute prise qui ne gagne pas s’annonce ${cite('Prise notée')}, et seul le joueur touché sait qu’on a visé juste. Sa paire reste secrète${INS}: chacun peut toujours accuser et être accusé.`;
+}
+
+/** Le résumé du volet des variantes, replié. */
+export function resumeVariantes(toucheEnSilence: boolean): string {
+  return toucheEnSilence ? 'Touché en silence' : 'Aucune';
 }
 
 export interface Exemple {
@@ -91,6 +102,8 @@ export function messageConfiguration(code: CodeErreurConfiguration): string {
   switch (code) {
     case 'PAS_ASSEZ_DE_JOUEURS':
       return `Il faut au moins ${JOUEURS_MINIMUM} joueurs pour jouer à Échec et paire.`;
+    case 'SILENCE_INVALIDE':
+      return `Coche ou décoche l’option ${cite('Touché en silence')}.`;
     default:
       return messageDeLaPendule(code);
   }
@@ -148,6 +161,8 @@ export function texteAnnonce(annonce: Annonce, prenoms: readonly string[]): stri
   switch (annonce.effet) {
     case 'rate':
       return `Raté, ${prenoms[annonce.joueur]}`;
+    case 'prise-notee':
+      return `Prise notée, ${prenoms[annonce.joueur]}`;
     case 'touche':
       return touche(prenoms[annonce.joueur]);
     case 'bien-vu':

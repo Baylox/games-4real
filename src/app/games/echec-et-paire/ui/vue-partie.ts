@@ -2,7 +2,7 @@ import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import { adversaire } from '../../la-pendule/domaine/horloge';
 import { enAlerte, formaterPendule } from '../../la-pendule/domaine/temps';
 import type { MoitieAffichee } from '../../la-pendule/ui/vue-partie';
-import { paireTouchee, peutAccuser, peutPrendre, PIECES } from '../domaine/duel';
+import { paireConnueDeTous, peutAccuser, peutPrendre, PIECES } from '../domaine/duel';
 import type { Joueur, Piece } from '../domaine/types';
 import { CAMPS, joueurVisible, resultatDeLaPartie, type Camp } from '../session/lecture';
 import { restantsA } from '../session/session';
@@ -27,7 +27,10 @@ export interface ActionsAffichees {
 /** Ce qu'Échec et paire ajoute à la moitié d'un joueur, sous sa pendule. */
 export interface CoteAffiche {
   readonly id: Joueur;
-  /** « Paire secrète », « Paire fragile » ou « Touché : les fous » : jamais une paire secrète. */
+  /**
+   * « Paire secrète », « Paire fragile » ou « Touché : les fous » : jamais une paire secrète. En
+   * silence, une paire touchée reste « Paire secrète » ou « Paire fragile ».
+   */
   readonly etat: string;
   /** `null` hors du tour de ce joueur. */
   readonly actions: ActionsAffichees | null;
@@ -81,7 +84,8 @@ export type VuePartie =
 
 /**
  * Ce que montre l'écran de la partie à `instant`. Une paire n'y figure que pour le joueur qui
- * tient le téléphone pendant la découverte, une fois touchée (connue de tous), et à la fin.
+ * tient le téléphone pendant la découverte, une fois touchée (connue de tous, sauf en silence), et à
+ * la fin.
  */
 export function vueDeLaPartie(
   session: SessionPaire,
@@ -144,7 +148,7 @@ export function vueDeLaPartie(
       id,
       etat: etatDeLaPaire({
         fragile: duel.fragiles[id],
-        touchee: paireTouchee(duel, id) ? duel.paires[id] : null,
+        touchee: paireConnueDeTous(duel, id) ? duel.paires[id] : null,
       }),
       actions:
         etape.phase === 'tour' && etape.joueur === id

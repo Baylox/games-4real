@@ -44,7 +44,7 @@ export function demarrerSession(configuration: Configuration, alea: Alea): Sessi
   return {
     version: VERSION_SESSION,
     configuration: copie,
-    duel: nouveauDuel(tirerLesPaires(alea)),
+    duel: nouveauDuel(tirerLesPaires(alea), copie.toucheEnSilence === true),
     restants: copie.minutes.map((minutes) => minutes * MS_PAR_MINUTE),
     annonce: null,
     etape: { phase: 'decouverte', joueur: 0, enMain: false },

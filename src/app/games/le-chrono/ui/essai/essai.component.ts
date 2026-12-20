@@ -43,12 +43,16 @@ export class EssaiChronoComponent {
   readonly manches = input.required<number>();
   /** L'option « Sans dépasser » de la partie : la consigne la rappelle. */
   readonly sansDepasser = input.required<boolean>();
+  /** L'option « Sans repère » de la partie : la consigne dit que le chrono restera caché. */
+  readonly sansRepere = input.required<boolean>();
 
   readonly partir = output<void>();
 
   protected readonly messageInterrompu = messageInterrompu();
   protected readonly titre = computed(() => tourDe(this.prenom()));
   protected readonly libelleCible = computed(() => libelleCible(this.cible()));
-  protected readonly consigne = computed(() => consigneEssai(this.cible(), this.sansDepasser()));
+  protected readonly consigne = computed(() =>
+    consigneEssai(this.cible(), this.sansDepasser(), this.sansRepere()),
+  );
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
 }
