@@ -8,11 +8,11 @@
   @include commun.mots-entiers;
 }
 
-// La guirlande se lit de gauche à droite, rangée après rangée.
-.erreur__guirlande {
+// La papillote qu'il fallait toucher, puis celle touchée à sa place, côte à côte.
+.erreur__papillotes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
-  gap: var(--espace-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espace-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -22,9 +22,8 @@
   @include commun.pastille-de-papillote;
 
   gap: var(--espace-1);
-  min-height: 4rem;
-  padding: var(--espace-2) var(--espace-1);
-  font-size: var(--taille-detail);
+  min-height: 7rem;
+  padding: var(--espace-2);
 }
 
 // La papillote manquée : un cadre plus épais, et le nom souligné, visibles sans la couleur.
@@ -40,11 +39,18 @@
 }
 
 .erreur__symbole {
-  --taille-symbole: 1.75rem;
+  --taille-symbole: 2.5rem;
 
   color: var(--teinte-claire);
 }
 
 .erreur__nom {
   @include commun.mots-entiers;
+}
+
+.erreur__legende {
+  @include commun.mots-entiers;
+
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
 }

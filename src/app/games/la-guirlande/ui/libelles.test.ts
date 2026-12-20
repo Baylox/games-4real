@@ -23,6 +23,8 @@ import {
   libelleDerniersEnLice,
   libelleJustes,
   libelleManche,
+  libellePapilloteAttendue,
+  libellePapilloteTouchee,
   libelleSuiteBilan,
   libelleSuiteErreur,
   messageConfiguration,
@@ -30,7 +32,6 @@ import {
   reglesDuJeu,
   texteBilan,
   texteErreur,
-  titreGuirlandeErreur,
   titreBilan,
   titreErreur,
   titreFin,
@@ -50,7 +51,7 @@ describe('règles de La guirlande', () => {
       'De 2 à 12 joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. 3 ou 5 manches (3 par défaut).',
       `Chaque manche commence par une guirlande vide${NBSP}; le premier joueur ajoute simplement une papillote. Le joueur qui ouvre la manche change à chaque manche, en suivant la tablée.`,
       `À son tour, le joueur rejoue toute la guirlande dans l’ordre, puis ajoute une papillote au bout. L’écran ne montre jamais la guirlande à rejouer${NBSP}: chaque papillote touchée s’illumine en grand, c’est ainsi que la table la mémorise.`,
-      `Une papillote fausse élimine le joueur pour la manche${NBSP}; le téléphone montre alors la bonne guirlande. Les autres continuent avec la même guirlande.`,
+      `Une papillote fausse élimine le joueur pour la manche${NBSP}; le téléphone montre alors la papillote qu’il fallait toucher et celle qui a été touchée, jamais toute la guirlande. Les autres continuent avec la même guirlande.`,
       `Quand il ne reste qu’un joueur, la manche s’arrête${NBSP}: il marque 3 points de plus. 1 point par papillote rejouée juste, pour tout le monde.`,
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
       `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${NBSP}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
@@ -232,8 +233,6 @@ describe('écrans de la partie', () => {
       texteErreur('Alice', papilloteDe('or'), papilloteDe('vert'), 1, false),
       texteErreur('Alice', papilloteDe('or'), papilloteDe('vert'), 1),
     );
-    assert.equal(titreGuirlandeErreur(false), 'La bonne guirlande');
-    assert.equal(titreGuirlandeErreur(true), 'La bonne guirlande, à rebours');
   });
 
   it('annonce l’erreur, la bonne papillote et la suite', () => {
@@ -246,6 +245,8 @@ describe('écrans de la partie', () => {
       texteErreur('Bruno', papilloteDe('bleu'), papilloteDe('rouge'), 0),
       'La 1re papillote était rouge, pas bleue. Bruno quitte la manche.',
     );
+    assert.equal(libellePapilloteAttendue(), 'Il fallait toucher');
+    assert.equal(libellePapilloteTouchee(), 'Touchée par erreur');
     assert.equal(consigneApresErreur('Bruno'), 'Bruno reprend la même guirlande.');
     assert.equal(consigneApresErreur(null), 'Plus qu’une personne en lice.');
     assert.equal(libelleSuiteErreur(false), 'Joueur suivant');

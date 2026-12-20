@@ -1,5 +1,5 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { guirlandeARejouer, papillotesParTour } from '../domaine/configuration';
+import { papillotesParTour } from '../domaine/configuration';
 import { papilloteDe, type Papillote } from '../domaine/couleurs';
 import { joueurQuiOuvre, joueurSuivantEnLice, nombreEnLice } from '../domaine/tablee';
 import {
@@ -21,9 +21,10 @@ export type LigneDeMancheAffichee = AvecTeinte<LigneDeManche>;
 export type ResultatJoueurAffiche = AvecTeinte<ResultatJoueur>;
 
 /**
- * Tout ce que les écrans reçoivent de la session. Pendant le passage et le tour d'un joueur, la
- * guirlande n'y figure pas : seulement sa longueur et la progression du joueur. Elle n'est montrée
- * qu'après une erreur, pour que toute la table reparte de la bonne guirlande.
+ * Tout ce que les écrans reçoivent de la session. La guirlande n'y figure jamais : pendant le
+ * passage et le tour d'un joueur, seulement sa longueur et la progression du joueur ; après une
+ * erreur, seulement la papillote qu'il fallait toucher et celle qui a été touchée, pour que le
+ * joueur suivant n'ait pas d'antisèche.
  */
 export type VuePartie =
   | {
@@ -57,15 +58,13 @@ export type VuePartie =
       readonly manches: number;
       /** Le joueur éliminé. */
       readonly joueur: JoueurAffiche;
-      /** La bonne guirlande, en entier, dans l'ordre où elle se rejoue. */
-      readonly guirlande: readonly Papillote[];
-      /** Position, à partir de 0, de la papillote manquée, dans cet ordre. */
+      /** Position, à partir de 0, de la papillote manquée, dans l'ordre où la guirlande se rejoue. */
       readonly rang: number;
       readonly touchee: Papillote;
       readonly attendue: Papillote;
       /** Celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */
       readonly suivant: JoueurAffiche | null;
-      /** Vrai quand la guirlande montrée est à rebours. */
+      /** « À rebours » : le rang de la papillote manquée se compte depuis la fin. */
       readonly aRebours: boolean;
     }
   | {
@@ -130,7 +129,6 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         manche,
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
-        guirlande: guirlandeARejouer(session.configuration, guirlande).map(papilloteDe),
         rang: session.rejouees,
         touchee: papilloteDe(etape.touchee),
         attendue: papilloteDe(etape.attendue),
