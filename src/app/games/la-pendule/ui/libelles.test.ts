@@ -4,6 +4,7 @@ import type { CodeErreur } from '../domaine/types';
 import {
   annonceAuTrait,
   bilanFin,
+  descriptionArmageddon,
   consignePret,
   descriptionSons,
   descriptionVibrations,
@@ -32,11 +33,12 @@ describe('règles de La pendule d’échecs', () => {
       `Temps écoulé${NBSP}: perdu. Mat ou abandon${NBSP}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${NBSP}: personne ne gagne.`,
       `Une pause arrête les deux temps (pour une question, un goûter…).`,
       `La victoire rapporte 3 points au classement de la soirée, comme dans les autres jeux${NBSP}; une nulle ne compte pas.`,
+      `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${NBSP}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs.`,
       `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
     ]);
   });
 
-  it('raconte la partie de l’exemple en sept étapes', () => {
+  it('raconte la partie de l’exemple en huit étapes, option « Armageddon » comprise', () => {
     const exemple = exempleDePartie();
 
     assert.equal(
@@ -51,7 +53,15 @@ describe('règles de La pendule d’échecs', () => {
       'Quand il ne reste que 10 secondes à Papi, son temps passe en rouge et le téléphone bipe à chaque seconde.',
       `Le temps de Papi tombe à zéro${NBSP}: Léa gagne, même si Papi allait la mettre mat.`,
       `Si quelqu’un est mat, abandonne ou si les deux acceptent la nulle, on touche ${cite('Fin de partie')} et on dit comment elle s’est finie.`,
+      `Avec l’option ${cite('Armageddon')}, une nulle ferait gagner Papi, qui a les noirs${NBSP}: Léa, qui a plus de temps, doit jouer pour gagner.`,
     ]);
+  });
+
+  it('décrit l’option « Armageddon » sous sa case', () => {
+    assert.equal(
+      descriptionArmageddon(),
+      `Pas de nulle${NBSP}: une nulle fait gagner les noirs. Donne plus de temps aux blancs pour équilibrer.`,
+    );
   });
 });
 
@@ -107,6 +117,14 @@ describe('libellés de La pendule d’échecs', () => {
     assert.equal(bilanFin('temps', 'Émile'), 'Le temps d’Émile est tombé à zéro.');
     assert.equal(bilanFin('mat', 'Léa'), 'Mat ou abandon, sur l’échiquier.');
     assert.equal(bilanFin('nulle', null), 'Personne ne gagne.');
+  });
+
+  it('annonce la victoire des noirs après une nulle avec l’option « Armageddon »', () => {
+    assert.equal(titreFin('nulle', 'Papi'), 'Papi gagne');
+    assert.equal(
+      bilanFin('nulle', 'Léa'),
+      `Nulle avec l’option ${cite('Armageddon')}${NBSP}: les noirs gagnent.`,
+    );
   });
 });
 

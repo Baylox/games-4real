@@ -26,6 +26,25 @@ describe('estSessionPendule', () => {
     }
   });
 
+  it('relit une session enregistrée sans l’option « Armageddon » comme une partie sans elle', () => {
+    const ancienne = copie(demarrer());
+    assert.equal('armageddon' in (ancienne['configuration'] as object), false);
+    assert.equal(estSessionPendule(ancienne), true);
+    assert.equal(estSessionPendule(copie(demarrer({ armageddon: true }))), true);
+    assert.equal(estSessionPendule(copie(demarrer({ armageddon: false }))), true);
+  });
+
+  it('refuse une option « Armageddon » qui n’est pas un booléen', () => {
+    for (const armageddon of ['oui', 1, null, {}]) {
+      const session = copie(demarrer());
+      session['configuration'] = {
+        ...(session['configuration'] as object),
+        armageddon,
+      };
+      assert.equal(estSessionPendule(session), false, JSON.stringify(armageddon));
+    }
+  });
+
   it('refuse ce qui n’est pas une session', () => {
     for (const valeur of [null, undefined, 42, 'session', [], {}]) {
       assert.equal(estSessionPendule(valeur), false, String(valeur));

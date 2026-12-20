@@ -154,6 +154,24 @@
     </div>
   </fieldset>
 
+  <section class="section configuration__section" aria-labelledby="titre-pimenter">
+    <h2 id="titre-pimenter">Pour pimenter</h2>
+    <label class="option" data-testid="option-armageddon">
+      <input
+        type="checkbox"
+        aria-describedby="aide-armageddon"
+        [checked]="armageddon()"
+        (change)="armageddon.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>Armageddon</span>
+        <span class="option__aide" id="aide-armageddon" data-testid="aide-armageddon">{{
+          descriptionArmageddon
+        }}</span>
+      </span>
+    </label>
+  </section>
+
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages">Le téléphone</h2>

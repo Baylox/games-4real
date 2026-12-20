@@ -12,6 +12,11 @@ export interface Configuration {
   /** Le temps de chacun, en minutes, dans le même ordre que `prenoms`. */
   readonly minutes: readonly Minutes[];
   readonly ajout: Ajout;
+  /**
+   * Option « Armageddon » : une nulle fait gagner les noirs. Absente des sessions et des réglages
+   * enregistrés avant l'option : la partie se joue alors sans elle.
+   */
+  readonly armageddon?: boolean;
 }
 
 export type CodeErreur =
