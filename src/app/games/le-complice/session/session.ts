@@ -1,7 +1,12 @@
 import { tirerComplice } from '../domaine/complice';
 import { validerConfiguration } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
-import { bonnesReponses, NOMBRE_DE_CHOIX, tirerQuestions } from '../domaine/questions';
+import {
+  bonnesReponses,
+  NOMBRE_DE_CHOIX,
+  questionsParManche,
+  tirerQuestions,
+} from '../domaine/questions';
 import type { Alea, Configuration, Question } from '../domaine/types';
 import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
@@ -18,7 +23,14 @@ export function demarrerSession(
     version: VERSION_SESSION,
     configuration: { ...configuration, prenoms: [...configuration.prenoms] },
     manchesJouees: [],
-    ...nouvelleManche(configuration, 1, questions, questionsPosees, alea),
+    ...nouvelleManche(
+      configuration,
+      1,
+      questionsParManche(configuration.prenoms.length),
+      questions,
+      questionsPosees,
+      alea,
+    ),
   };
 }
 
@@ -103,7 +115,10 @@ export function voter(session: SessionComplice, suspect: number): SessionComplic
   };
 }
 
-/** Après la dernière manche, l'écran de fin ; sinon un nouveau complice et 5 nouvelles questions. */
+/**
+ * Après la dernière manche, l'écran de fin ; sinon un nouveau complice et de nouvelles questions,
+ * autant qu'à la manche d'avant : une partie reprise garde le nombre de questions de son début.
+ */
 export function mancheSuivante(
   session: SessionComplice,
   questions: readonly Question[],
@@ -118,6 +133,7 @@ export function mancheSuivante(
     ...nouvelleManche(
       session.configuration,
       session.manche + 1,
+      session.questions.length,
       questions,
       session.questionsPosees,
       alea,
@@ -137,11 +153,12 @@ export function rejouer(
 function nouvelleManche(
   configuration: Configuration,
   manche: number,
+  nombreDeQuestions: number,
   questions: readonly Question[],
   questionsPosees: readonly string[],
   alea: Alea,
 ): Omit<SessionComplice, 'version' | 'configuration' | 'manchesJouees'> {
-  const tirage = tirerQuestions(questions, questionsPosees, alea);
+  const tirage = tirerQuestions(questions, questionsPosees, alea, nombreDeQuestions);
   const nombre = configuration.prenoms.length;
   return {
     manche,

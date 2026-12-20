@@ -29,7 +29,10 @@ export interface SessionComplice {
   readonly manche: number;
   /** Position, dans `configuration.prenoms`, du complice de la manche en cours. */
   readonly complice: number;
-  /** Les 5 questions de la manche, les mêmes pour toute la table. */
+  /**
+   * Les questions de la manche, les mêmes pour toute la table : 5, ou 3 à partir de 7 joueurs.
+   * Leur nombre reste celui du début de la partie.
+   */
   readonly questions: readonly QuestionPosee[];
   /** Énoncés des questions posées sur l'appareil, celles de la manche en cours comprises. */
   readonly questionsPosees: readonly string[];

@@ -361,6 +361,21 @@ describe('PartieCompliceComponent', () => {
       expect(bouton(racine, 'Je suis Alice, je commence')).toBeDefined();
     });
 
+    it('à 7 joueurs, annonce 3 questions et les numérote sur 3', async () => {
+      const grandeTable: Configuration = {
+        prenoms: ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gaston'],
+        manches: 3,
+      };
+      const session = auQuiz2(demarrerSession(grandeTable, QUESTIONS_COMPLICE, [], alea(1)));
+      const montage = await monter(session);
+
+      expect(montage.racine.textContent).toContain(
+        'Alice, réponds seul aux 3 questions, sans montrer l’écran.',
+      );
+      await toucher(montage, bouton(montage.racine, 'Je suis Alice, je commence'));
+      expect(texte(montage.racine, 'numero-question')).toBe('Question 1 sur 3');
+    });
+
     it('montre la question et ses trois choix, sans bonne réponse pour qui n’est pas complice', async () => {
       const session = auQuiz(CHLOE);
       const montage = await monter(session);

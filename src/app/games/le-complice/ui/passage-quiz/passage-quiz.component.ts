@@ -21,11 +21,13 @@ export class PassageQuizComponent {
   readonly teinte = input.required<Teinte>();
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
+  /** Le nombre de questions de la manche. */
+  readonly total = input.required<number>();
 
   readonly commencer = output<void>();
 
   protected readonly titre = computed(() => titrePassage(this.prenom()));
-  protected readonly chapeau = computed(() => chapeauPassageQuiz(this.prenom()));
+  protected readonly chapeau = computed(() => chapeauPassageQuiz(this.prenom(), this.total()));
   protected readonly libelleCommencer = computed(() => libelleCommencerLeQuiz(this.prenom()));
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
 }

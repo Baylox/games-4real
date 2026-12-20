@@ -7,7 +7,11 @@ import {
   POINTS_POUR_LE_COMPLICE_DESIGNE,
   type DetailDesPoints,
 } from '../domaine/points';
-import { QUESTIONS_PAR_MANCHE } from '../domaine/questions';
+import {
+  JOUEURS_D_UNE_GRANDE_TABLE,
+  QUESTIONS_PAR_MANCHE,
+  QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE,
+} from '../domaine/questions';
 import type { CodeErreur } from '../domaine/types';
 
 /** « 3 ou 5 », « 3, 5 ou 10 » */
@@ -41,7 +45,7 @@ export function reglesDuJeu(): readonly string[] {
     'Chacun répond en secret à un petit quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
     `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), en ${enumerer(MANCHES_POSSIBLES)} manches. Un seul complice par manche, tiré au hasard à chaque manche.`,
     'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
-    `Les ${QUESTIONS_PAR_MANCHE} questions sont les mêmes pour toute la table dans une manche. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.`,
+    `Une manche compte ${QUESTIONS_PAR_MANCHE} questions, ${QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE} à partir de ${JOUEURS_D_UNE_GRANDE_TABLE} joueurs, les mêmes pour toute la table. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.`,
     'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
     'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
     `Points : ${bareme('le')}`,
@@ -164,8 +168,9 @@ export function libelleSuiteRole(dernier: boolean): string {
   return dernier ? 'Passer au quiz' : 'Joueur suivant';
 }
 
-export function chapeauPassageQuiz(prenom: string): string {
-  return `${prenom}, réponds seul aux ${QUESTIONS_PAR_MANCHE} questions, sans montrer l’écran.`;
+/** `total` : le nombre de questions de la manche. */
+export function chapeauPassageQuiz(prenom: string, total: number): string {
+  return `${prenom}, réponds seul aux ${total} questions, sans montrer l’écran.`;
 }
 
 export function libelleCommencerLeQuiz(prenom: string): string {
