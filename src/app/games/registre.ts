@@ -28,6 +28,12 @@ import {
 } from './echec-et-paire/domaine/configuration';
 import { CLE_SESSION_PAIRE } from './echec-et-paire/session/cles';
 import { partieAReprendre as partieDePaireAReprendre } from './echec-et-paire/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_ECHECS_AU_DE,
+  JOUEURS_MINIMUM as MINIMUM_ECHECS_AU_DE,
+} from './echecs-au-de/domaine/configuration';
+import { CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
+import { partieAReprendre as partieDEchecsAuDeAReprendre } from './echecs-au-de/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
@@ -164,6 +170,21 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDePaireAReprendre,
     chargerConfigurationRetenue: () =>
       import('./echec-et-paire/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'echecs-au-de',
+    titre: 'Échecs au dé',
+    accroche:
+      'Le téléphone tire la pièce que tu dois jouer. Pas d’échec ni de mat\u00a0: on gagne en prenant le roi.',
+    joueursMin: MINIMUM_ECHECS_AU_DE,
+    joueursMax: MAXIMUM_ECHECS_AU_DE,
+    disponible: true,
+    routes: () =>
+      import('./echecs-au-de/echecs-au-de.routes').then((module) => module.ROUTES_ECHECS_AU_DE),
+    cleSession: CLE_SESSION_ECHECS_AU_DE,
+    partieAReprendre: partieDEchecsAuDeAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./echecs-au-de/session/reglages').then((module) => module.configurationRetenue),
   },
 ];
 

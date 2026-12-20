@@ -1,0 +1,287 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ALEA } from '../../../../core/alea.token';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { CLE_SESSION_ECHECS_AU_DE } from '../../session/cles';
+import { demarrerSession } from '../../session/session';
+import type { SessionEchecsAuDe } from '../../session/types';
+import { estSessionEchecsAuDe } from '../../session/validation';
+import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
+import { PartieEchecsAuDeComponent } from './partie-echecs-au-de.component';
+
+const MURALE = 1_700_000_000_000;
+
+/** Les hasards qui font tirer chaque pièce. */
+const HASARD = { pion: 0, cavalier: 0.2, fou: 0.4, tour: 0.5, dame: 0.7, roi: 0.9 } as const;
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartieEchecsAuDeComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+  /** Fixe la prochaine valeur du hasard. */
+  readonly tirer: (valeur: number) => void;
+  readonly avancer: (millisecondes: number) => void;
+}
+
+/** Sans session (`null`), l'écran reprend celle déjà enregistrée dans le stockage. */
+async function monter(
+  session: SessionEchecsAuDe | null = demarrerSession({ prenoms: ['Léa', 'Papi'] }),
+  stockage: Stockage = creerStockageEnMemoire(),
+): Promise<Montage> {
+  if (session !== null) {
+    stockage.ecrire(CLE_SESSION_ECHECS_AU_DE, session);
+  }
+  let ecoule = 0;
+  let hasard: number = HASARD.cavalier;
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: HORLOGE, useValue: () => MURALE + ecoule },
+      { provide: ALEA, useValue: () => hasard },
+      SessionEchecsAuDeStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartieEchecsAuDeComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    tirer: (valeur) => {
+      hasard = valeur;
+    },
+    avancer: (millisecondes) => {
+      ecoule += millisecondes;
+    },
+  };
+}
+
+function element<T extends HTMLElement>(racine: HTMLElement, testId: string): T {
+  const trouve = racine.querySelector<T>(`[data-testid="${testId}"]`);
+  if (trouve === null) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const absent = (racine: HTMLElement, testId: string): boolean =>
+  racine.querySelector(`[data-testid="${testId}"]`) === null;
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/[ \t\r\n\u00a0]+/g, ' ').trim() ?? '';
+
+const texte = (racine: HTMLElement, testId: string): string =>
+  propre(element(racine, testId).textContent);
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement | undefined {
+  return Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+}
+
+async function toucher(montage: Montage, libelle: string): Promise<void> {
+  const cible = bouton(montage.racine, libelle);
+  if (cible === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  cible.click();
+  await montage.fixture.whenStable();
+}
+
+/** Le joueur au trait lance le dé (`valeur` du hasard), puis finit son tour une seconde après. */
+async function jouerUnTour(
+  montage: Montage,
+  valeur: number,
+  fin: 'Coup joué' | 'Je ne peux pas la jouer' = 'Coup joué',
+): Promise<void> {
+  montage.tirer(valeur);
+  await toucher(montage, 'Lancer le dé');
+  montage.avancer(1_000);
+  await toucher(montage, fin);
+}
+
+function sessionEnregistree(stockage: Stockage): SessionEchecsAuDe | null {
+  return stockage.lire<SessionEchecsAuDe | null>(
+    CLE_SESSION_ECHECS_AU_DE,
+    null,
+    (valeur): valeur is SessionEchecsAuDe | null => valeur === null || estSessionEchecsAuDe(valeur),
+  );
+}
+
+describe('PartieEchecsAuDeComponent', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  describe('le tour', () => {
+    it('montre qui a le trait et sa couleur, et propose seulement « Lancer le dé » et « Fin de partie »', async () => {
+      const { racine } = await monter();
+
+      expect(texte(racine, 'trait')).toBe('À Léa de jouer');
+      expect(texte(racine, 'camp-au-trait')).toBe('Blancs');
+      expect(bouton(racine, 'Lancer le dé')).toBeDefined();
+      expect(bouton(racine, 'Coup joué')).toBeUndefined();
+      expect(bouton(racine, 'Je ne peux pas la jouer')).toBeUndefined();
+      expect(bouton(racine, 'Fin de partie')).toBeDefined();
+      expect(absent(racine, 'piece-tiree')).toBe(true);
+    });
+
+    it('au lancer, montre la pièce tirée en grand, l’annonce, et propose les boutons du tour', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+      expect(texte(montage.racine, 'symbole-piece')).toBe('♘\uFE0E');
+      expect(element(montage.racine, 'symbole-piece').getAttribute('aria-hidden')).toBe('true');
+      const annonce = element(montage.racine, 'annonce-piece');
+      expect(annonce.getAttribute('aria-live')).toBe('polite');
+      expect(propre(annonce.textContent)).toBe('Léa doit jouer un cavalier.');
+      expect(bouton(montage.racine, 'Lancer le dé')).toBeUndefined();
+      expect(bouton(montage.racine, 'Coup joué')).toBeDefined();
+      expect(bouton(montage.racine, 'Je ne peux pas la jouer')).toBeDefined();
+      expect(bouton(montage.racine, 'Fin de partie')).toBeDefined();
+    });
+
+    it('« Coup joué » passe le trait à Papi, avec les noirs et leur symbole', async () => {
+      const montage = await monter();
+      await jouerUnTour(montage, HASARD.cavalier);
+
+      expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(montage.racine, 'camp-au-trait')).toBe('Noirs');
+      expect(texte(montage.racine, 'tours-joues')).toBe('1 tour joué');
+
+      montage.tirer(HASARD.dame);
+      await toucher(montage, 'Lancer le dé');
+      expect(texte(montage.racine, 'symbole-piece')).toBe('♛\uFE0E');
+    });
+
+    it('« Je ne peux pas la jouer » passe aussi le trait', async () => {
+      const montage = await monter();
+      await jouerUnTour(montage, HASARD.tour, 'Je ne peux pas la jouer');
+
+      expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+    });
+
+    it('un double toucher ne fait pas sauter le tour', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+      montage.avancer(200);
+      await toucher(montage, 'Coup joué');
+
+      expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
+      expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+    });
+
+    it('garde la pièce tirée après un rechargement : elle ne se retire pas', async () => {
+      const montage = await monter();
+      await jouerUnTour(montage, HASARD.pion);
+      montage.tirer(HASARD.fou);
+      await toucher(montage, 'Lancer le dé');
+
+      TestBed.resetTestingModule();
+      const relue = await monter(null, montage.stockage);
+      relue.tirer(HASARD.roi);
+
+      expect(texte(relue.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(relue.racine, 'nom-piece')).toBe('Fou');
+      expect(texte(relue.racine, 'tours-joues')).toBe('1 tour joué');
+      expect(bouton(relue.racine, 'Lancer le dé')).toBeUndefined();
+    });
+  });
+
+  describe('la fin de partie', () => {
+    it('« Fin de partie » propose le vainqueur ou la nulle, et « Annuler » revient au tour', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+
+      expect(bouton(montage.racine, 'Léa')).toBeDefined();
+      expect(bouton(montage.racine, 'Papi')).toBeDefined();
+      expect(bouton(montage.racine, 'Nulle')).toBeDefined();
+      expect(propre(montage.racine.textContent)).not.toContain('Les deux temps sont arrêtés');
+
+      await toucher(montage, 'Annuler');
+      expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
+    });
+
+    it('victoire : le vainqueur, les tours joués, et 3 points au classement et à l’historique', async () => {
+      const montage = await monter();
+      await jouerUnTour(montage, HASARD.cavalier);
+      await jouerUnTour(montage, HASARD.pion);
+      await toucher(montage, 'Fin de partie');
+      await toucher(montage, 'Papi');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(texte(montage.racine, 'bilan-fin')).toBe('Roi pris ou abandon, sur l’échiquier.');
+      expect(texte(montage.racine, 'tours-fin')).toBe('2 tours joués');
+      expect(bouton(montage.racine, 'Revanche')).toBeDefined();
+      expect(bouton(montage.racine, 'Retour à l’accueil')).toBeDefined();
+      const classement = TestBed.inject(ScoresService).classement();
+      expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
+        { prenom: 'Papi', points: 3 },
+        { prenom: 'Léa', points: 0 },
+      ]);
+      const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
+      expect(historique[0].jeu).toBe('echecs-au-de');
+    });
+
+    it('ne compte la victoire qu’une fois, même après des rechargements sur l’écran de fin', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+      await toucher(montage, 'Léa');
+      const scores = [...TestBed.inject(ScoresService).scores()];
+
+      for (let rechargement = 0; rechargement < 3; rechargement++) {
+        TestBed.resetTestingModule();
+        const { racine } = await monter(null, montage.stockage);
+        expect(texte(racine, 'titre-fin')).toBe('Léa gagne');
+        expect(TestBed.inject(ScoresService).scores()).toEqual(scores);
+      }
+      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
+    });
+
+    it('nulle : personne ne marque', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+      await toucher(montage, 'Nulle');
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Nulle');
+      expect(texte(montage.racine, 'bilan-fin')).toBe('Personne ne gagne.');
+      expect(texte(montage.racine, 'tours-fin')).toBe('0 tour joué');
+      expect(
+        TestBed.inject(ScoresService)
+          .classement()
+          .map(({ points }) => points),
+      ).toEqual([0, 0]);
+    });
+
+    it('« Revanche » relance avec les couleurs inversées', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+      await toucher(montage, 'Nulle');
+      await toucher(montage, 'Revanche');
+
+      expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(montage.racine, 'camp-au-trait')).toBe('Blancs');
+      expect(sessionEnregistree(montage.stockage)?.configuration.prenoms).toEqual(['Papi', 'Léa']);
+    });
+
+    it('« Retour à l’accueil » efface la partie', async () => {
+      const montage = await monter();
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate');
+      await toucher(montage, 'Fin de partie');
+      await toucher(montage, 'Nulle');
+      await toucher(montage, 'Retour à l’accueil');
+
+      expect(sessionEnregistree(montage.stockage)).toBeNull();
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+    });
+  });
+});
