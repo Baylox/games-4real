@@ -45,6 +45,7 @@ import { vueDeLaPartie } from '../vue-partie';
         <app-declaration-pendule
           [joueurs]="vue.joueurs"
           [avecTemps]="false"
+          victoire="Roi pris ou abandon"
           (gagnant)="declarerVictoire($event)"
           (nulle)="declarerNulle()"
           (annuler)="annulerLaDeclaration()"
