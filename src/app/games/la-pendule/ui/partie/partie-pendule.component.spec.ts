@@ -47,14 +47,18 @@ interface Montage {
 
 interface Appareil {
   readonly sonsActifs?: boolean;
+  /** Le stockage du téléphone, pour remonter l'écran comme après un rechargement. */
+  readonly stockage?: Stockage;
 }
 
+/** Sans session (`null`), l'écran reprend celle déjà enregistrée dans le stockage. */
 async function monter(
-  session: SessionPendule,
-  { sonsActifs = true }: Appareil = {},
+  session: SessionPendule | null,
+  { sonsActifs = true, stockage = creerStockageEnMemoire() }: Appareil = {},
 ): Promise<Montage> {
-  const stockage = creerStockageEnMemoire();
-  stockage.ecrire(CLE_SESSION_PENDULE, session);
+  if (session !== null) {
+    stockage.ecrire(CLE_SESSION_PENDULE, session);
+  }
   stockage.ecrire(CLE_SONS, sonsActifs);
   stockage.ecrire(CLE_VIBRATIONS, true);
   let ecoule = 0;
@@ -352,6 +356,47 @@ describe('PartiePenduleComponent', () => {
     });
   });
 
+  describe('les points', () => {
+    /** Remonte l'écran sur le même stockage, plusieurs fois, comme une page rechargée. */
+    async function recharger(stockage: Stockage, titreAttendu: string): Promise<void> {
+      const attendus = [...TestBed.inject(ScoresService).scores()];
+      for (let rechargement = 0; rechargement < 3; rechargement++) {
+        TestBed.resetTestingModule();
+        const { racine } = await monter(null, { stockage });
+
+        expect(texte(racine, 'titre-fin')).toBe(titreAttendu);
+        expect(TestBed.inject(ScoresService).scores()).toEqual(attendus);
+      }
+      expect(stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
+    }
+
+    it('victoire au temps : ne compte les points qu’une fois, même après un rechargement sur l’écran de fin', async () => {
+      const montage = await papiAUneMinute();
+      await montage.attendre(60_100);
+      expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
+        rang: 1,
+        prenom: 'Léa',
+        points: 3,
+      });
+
+      await recharger(montage.stockage, 'Léa gagne au temps');
+    });
+
+    it('victoire déclarée : ne compte les points qu’une fois, même après un rechargement sur l’écran de fin', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Papi');
+      expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
+        rang: 1,
+        prenom: 'Papi',
+        points: 3,
+      });
+
+      await recharger(montage.stockage, 'Papi gagne');
+    });
+  });
+
   describe('la pause', () => {
     it('arrête les deux temps, le dit, puis « Reprendre » relance le joueur au trait', async () => {
       const montage = await monter(auDebut());
@@ -497,6 +542,18 @@ describe('PartiePenduleComponent', () => {
 
       expect(aUnBouton(montage.racine, 'Commencer')).toBe(true);
       expect(absent(montage.racine, 'question-vainqueur')).toBe(true);
+    });
+
+    it('« Revanche » ne touche pas au classement ni à l’historique', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Papi');
+      const scores = [...TestBed.inject(ScoresService).scores()];
+
+      await toucherLeBouton(montage, 'Revanche');
+
+      expect(TestBed.inject(ScoresService).scores()).toEqual(scores);
+      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
     });
 
     it('« Revanche » : couleurs inversées, mêmes temps, la pendule attend « Commencer »', async () => {
