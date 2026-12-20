@@ -9,6 +9,7 @@ const NEUF = {
   avecPendule: false,
   minutes: [5, 5],
   ajout: 0,
+  toucheEnSilence: false,
 };
 
 const RETENUS = {
@@ -16,6 +17,7 @@ const RETENUS = {
   avecPendule: true,
   minutes: [15, 5],
   ajout: 2,
+  toucheEnSilence: true,
 } as const;
 
 describe('réglages d’Échec et paire retenus sur l’appareil', () => {
@@ -43,12 +45,25 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
       'Léa',
       { prenoms: ['Léa'], avecPendule: 'oui', minutes: [4, 5], ajout: 3 },
       { prenoms: ['Léa', 42], minutes: [5, 5, 5] },
+      { toucheEnSilence: 'oui' },
     ]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_PAIRE, valeur);
 
       assert.deepEqual(lireReglages(stockage), NEUF, JSON.stringify(valeur));
     }
+  });
+
+  it('lit l’option « Touché en silence » décochée dans les réglages d’avant l’option', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_PAIRE, {
+      prenoms: ['Léa', 'Papi'],
+      avecPendule: true,
+      minutes: [15, 5],
+      ajout: 2,
+    });
+
+    assert.deepEqual(lireReglages(stockage), { ...RETENUS, toucheEnSilence: false });
   });
 
   it('lit sans planter les réglages d’avant, qui donnaient deux accusations à un joueur', () => {
@@ -79,6 +94,7 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
         avecPendule: true,
         minutes: [5, 5],
         ajout: 2,
+        toucheEnSilence: true,
       });
     });
 

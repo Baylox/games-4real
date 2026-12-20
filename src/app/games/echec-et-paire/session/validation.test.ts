@@ -47,6 +47,22 @@ describe('estSessionPaire', () => {
     assert.equal(estSessionPaire(copie(session)), true);
   });
 
+  it('reprend une partie en cours avec l’option « Touché en silence », après un « Touché » muet', () => {
+    const silence = { toucheEnSilence: true };
+    const session = figer(declarerPrise(commencee(silence), LEA, 'fou', apres(1_000)));
+
+    assert.equal(session.duel.enSilence, true);
+    assert.deepEqual(session.annonce, { effet: 'prise-notee', joueur: LEA });
+    assert.equal(estSessionPaire(copie(session)), true);
+  });
+
+  it('reprend une partie enregistrée avant l’option : le « Touché » s’annonce comme avant', () => {
+    const session = copie(figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000))));
+    delete (session['duel'] as Record<string, unknown>)['enSilence'];
+
+    assert.equal(estSessionPaire(session), true);
+  });
+
   it('refuse ce qui n’est pas une session', () => {
     for (const valeur of [null, undefined, 42, 'session', [], {}]) {
       assert.equal(estSessionPaire(valeur), false, String(valeur));
@@ -57,6 +73,12 @@ describe('estSessionPaire', () => {
     assert.equal(estSessionPaire({ ...copie(demarrer()), version: 2 }), false);
     const session = copie(demarrer());
     session['configuration'] = { ...(session['configuration'] as object), avecPendule: 'oui' };
+    assert.equal(estSessionPaire(session), false);
+    session['configuration'] = {
+      ...(session['configuration'] as object),
+      avecPendule: false,
+      toucheEnSilence: 1,
+    };
     assert.equal(estSessionPaire(session), false);
   });
 
@@ -81,6 +103,7 @@ describe('estSessionPaire', () => {
       { accusations: [2, 1] },
       { fragiles: [false, 'oui'] },
       { devinees: [false] },
+      { enSilence: 'oui' },
     ]) {
       const session = copie(commencee());
       session['duel'] = { ...(session['duel'] as object), ...duel };

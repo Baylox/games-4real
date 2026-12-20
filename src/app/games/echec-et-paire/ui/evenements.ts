@@ -6,7 +6,8 @@ export type Evenement = 'touche' | 'bien-vu' | 'fausse-accusation' | 'victoire' 
 /**
  * Ce qui vient de se passer entre deux états de la partie : le « Touché », une accusation, la
  * victoire (par la paire ou par le mat), ou la chute du temps. `null` pour le reste : une prise
- * ratée, un tour qui passe, une nulle.
+ * ratée, une prise notée en silence (le « Touché » ne doit pas se trahir), un tour qui passe, une
+ * nulle.
  */
 export function evenementEntre(avant: SessionPaire, apres: SessionPaire): Evenement | null {
   if (apres === avant) {
@@ -28,5 +29,6 @@ export function evenementEntre(avant: SessionPaire, apres: SessionPaire): Evenem
   if (apres.annonce === null || apres.annonce === avant.annonce) {
     return null;
   }
-  return apres.annonce.effet === 'rate' ? null : apres.annonce.effet;
+  const { effet } = apres.annonce;
+  return effet === 'rate' || effet === 'prise-notee' ? null : effet;
 }
