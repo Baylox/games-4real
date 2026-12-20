@@ -45,6 +45,14 @@
   white-space: nowrap;
 }
 
+// « Dépassé » se lit en toutes lettres : la couleur n'en dit pas plus que le texte.
+.revelation__depasse {
+  color: var(--texte);
+  font-size: var(--taille-detail);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .revelation__details {
   display: flex;
   flex-wrap: wrap;

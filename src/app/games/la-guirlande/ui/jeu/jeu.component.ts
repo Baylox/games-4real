@@ -25,6 +25,10 @@ export class JeuGuirlandeComponent {
   readonly prenom = input.required<string>();
   readonly longueur = input.required<number>();
   readonly rejouees = input.required<number>();
+  /** Papillotes déjà accrochées pendant ce tour. */
+  readonly ajoutees = input(0);
+  /** Papillotes à accrocher, deux avec « Deux papillotes à la fois ». */
+  readonly parTour = input<1 | 2>(1);
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
   readonly eclat = input<Eclat | null>(null);
@@ -35,7 +39,9 @@ export class JeuGuirlandeComponent {
 
   protected readonly papillotes = PAPILLOTES;
   protected readonly titre = computed(() => tourDe(this.prenom()));
-  protected readonly consigne = computed(() => consigneJeu(this.rejouees(), this.longueur()));
+  protected readonly consigne = computed(() =>
+    consigneJeu(this.rejouees(), this.longueur(), this.ajoutees(), this.parTour()),
+  );
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
   /** Une liste d'un seul éclat, suivi par son numéro : l'animation repart à chaque toucher. */
   protected readonly eclats = computed(() => {

@@ -316,6 +316,50 @@ describe('PartieGuirlandeComponent', () => {
     });
   });
 
+  describe('« Deux papillotes à la fois »', () => {
+    const avecDeux = (): SessionGuirlande =>
+      demarrerSession({ prenoms: PRENOMS, manches: 3, deuxPapillotes: true });
+
+    it('annonce deux papillotes à accrocher, et ne passe le téléphone qu’après la deuxième', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const montage = await monter(avecDeux());
+      const { racine } = montage;
+      expect(propre(racine.querySelector('.chapeau')?.textContent)).toBe(
+        'Alice, tu ouvres la manche : touche « C’est moi », puis accroche les deux premières papillotes.',
+      );
+
+      await toucher(montage, bouton(racine, 'C’est moi'));
+      expect(texte(racine, 'consigne-jeu')).toBe(
+        'Touche deux papillotes pour commencer la guirlande.',
+      );
+      await toucher(montage, papillote(racine, 'Papillote rouge'));
+      vi.advanceTimersByTime(1_500);
+      await montage.fixture.whenStable();
+      expect(titre(racine)).toBe('À toi, Alice !');
+      expect(texte(racine, 'consigne-jeu')).toBe('Ajoute encore une papillote.');
+
+      await toucher(montage, papillote(racine, 'Papillote verte'));
+      expect(texte(racine, 'eclat')).toBe('verte');
+      vi.advanceTimersByTime(1_500);
+      await montage.fixture.whenStable();
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+      expect(sessionEnregistree(montage.stockage).guirlande).toEqual(['rouge', 'vert']);
+    });
+
+    it('reprend après un rechargement à la deuxième papillote à accrocher', async () => {
+      const session = jouerDansLaSession(
+        jouerDansLaSession(avecDeux(), 'rouge', 'vert'),
+        'rouge',
+        'vert',
+        'or',
+      );
+      const { racine } = await monter(session);
+
+      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(texte(racine, 'consigne-jeu')).toBe('Ajoute encore une papillote.');
+    });
+  });
+
   describe('papillote fausse', () => {
     it('le dit tout de suite, sonne autrement, vibre, et montre la bonne guirlande', async () => {
       const montage = await monter(cEstMoi(auTourDeChloe()));

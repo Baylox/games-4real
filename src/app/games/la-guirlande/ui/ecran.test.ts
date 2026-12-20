@@ -46,4 +46,13 @@ describe('cleDeLEcran', () => {
     session = figer(toucher(session, 'vert'));
     assert.equal(cle(session), avant);
   });
+
+  it('ne change pas entre les deux papillotes accrochées de « Deux papillotes à la fois »', () => {
+    let session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'vert');
+    const avantAjout = cle(session);
+    session = figer(toucher(session, 'or'));
+    assert.equal(cle(session), avantAjout);
+    assert.notEqual(cle(figer(toucher(session, 'bleu'))), avantAjout);
+  });
 });

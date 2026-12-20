@@ -11,7 +11,13 @@ import { CLE_REGLAGES_GUIRLANDE, CLE_SESSION_GUIRLANDE } from '../../session/cle
 import { lireReglages } from '../../session/reglages';
 import type { SessionGuirlande } from '../../session/types';
 import { estSessionGuirlande } from '../../session/validation';
-import { descriptionSons, descriptionVibrations, exempleDeManche, reglesDuJeu } from '../libelles';
+import {
+  descriptionDeuxPapillotes,
+  descriptionSons,
+  descriptionVibrations,
+  exempleDeManche,
+  reglesDuJeu,
+} from '../libelles';
 import { SessionGuirlandeStore } from '../session-guirlande.store';
 import { ConfigurationGuirlandeComponent } from './configuration-guirlande.component';
 
@@ -130,6 +136,9 @@ describe('ConfigurationGuirlandeComponent', () => {
       expect(
         Array.from(exemple.querySelectorAll('li')).map((li) => propre(li.textContent)),
       ).toEqual(attendu.etapes.map(propre));
+      expect(propre(element(exemple, 'exemple-deux-papillotes').textContent)).toBe(
+        propre(attendu.deuxPapillotes),
+      );
     });
 
     it('montre les six papillotes, chacune avec son symbole et son nom', async () => {
@@ -169,9 +178,32 @@ describe('ConfigurationGuirlandeComponent', () => {
       await fixture.whenStable();
 
       const session = sessionEnregistree(stockage);
-      expect(session?.configuration).toEqual({ prenoms: ['Alice', 'Chloé', 'David'], manches: 5 });
+      expect(session?.configuration).toEqual({
+        prenoms: ['Alice', 'Chloé', 'David'],
+        manches: 5,
+        deuxPapillotes: false,
+      });
       expect(session?.etape).toEqual({ phase: 'passage' });
       expect(naviguer).toHaveBeenCalledWith(['/la-guirlande/partie']);
+    });
+
+    it('propose « Deux papillotes à la fois », décochée par défaut, avec sa description', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-deux-papillotes');
+
+      expect(propre(option.textContent)).toContain('Deux papillotes à la fois');
+      expect(propre(option.textContent)).toContain(descriptionDeuxPapillotes());
+      expect(option.querySelector('input')?.checked).toBe(false);
+    });
+
+    it('lance une partie avec « Deux papillotes à la fois » quand elle est cochée', async () => {
+      const { fixture, racine, stockage } = await monter();
+      element(racine, 'option-deux-papillotes').querySelector('input')?.click();
+      await fixture.whenStable();
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(sessionEnregistree(stockage)?.configuration.deuxPapillotes).toBe(true);
     });
 
     it('se joue à deux', async () => {
@@ -245,6 +277,21 @@ describe('ConfigurationGuirlandeComponent', () => {
       expect(champ(racine, '3 manches').checked).toBe(true);
     });
 
+    it('reprend « Deux papillotes à la fois » de la partie précédente, et la retient', async () => {
+      const { fixture, racine, stockage } = await monter(TROIS_JOUEURS, {
+        reglages: { manches: 3, deuxPapillotes: true },
+      });
+      const case_ = element(racine, 'option-deux-papillotes').querySelector('input');
+      expect(case_?.checked).toBe(true);
+
+      case_?.click();
+      await fixture.whenStable();
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(lireReglages(stockage)).toEqual({ manches: 3, deuxPapillotes: false });
+    });
+
     it('retient les manches choisies et le jeu, au lancement', async () => {
       const { fixture, racine, stockage } = await monter();
       const cinq = champ(racine, '5 manches');
@@ -255,7 +302,7 @@ describe('ConfigurationGuirlandeComponent', () => {
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
-      expect(lireReglages(stockage)).toEqual({ manches: 5 });
+      expect(lireReglages(stockage)).toEqual({ manches: 5, deuxPapillotes: false });
       expect(lireDernierJeu(stockage)).toBe('la-guirlande');
     });
   });

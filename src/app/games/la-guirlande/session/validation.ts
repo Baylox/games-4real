@@ -1,4 +1,4 @@
-import { validerConfiguration } from '../domaine/configuration';
+import { papillotesParTour, validerConfiguration } from '../domaine/configuration';
 import { estCouleur } from '../domaine/couleurs';
 import { nombreEnLice } from '../domaine/tablee';
 import type { Configuration } from '../domaine/types';
@@ -34,6 +34,16 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
   ) {
     return false;
   }
+  // Absent dans une partie enregistrée avant « Deux papillotes à la fois » : aucune accrochée.
+  const ajoutees = valeur['ajoutees'] ?? 0;
+  if (
+    !estEntier(ajoutees) ||
+    ajoutees < 0 ||
+    ajoutees >= papillotesParTour(configuration) ||
+    (ajoutees > 0 && rejouees + ajoutees !== guirlande.length)
+  ) {
+    return false;
+  }
   const manchesJouees = valeur['manchesJouees'];
   if (
     !Array.isArray(manchesJouees) ||
@@ -54,13 +64,14 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
   const deuxEnLice = nombreEnLice(enLice) >= 2;
   switch (etape['phase']) {
     case 'passage':
-      return encore && deuxEnLice && enLice[joueur] && rejouees === 0;
+      return encore && deuxEnLice && enLice[joueur] && rejouees === 0 && ajoutees === 0;
     case 'jeu':
       return encore && deuxEnLice && enLice[joueur];
     case 'erreur':
       return (
         encore &&
         !enLice[joueur] &&
+        ajoutees === 0 &&
         rejouees < guirlande.length &&
         etape['attendue'] === guirlande[rejouees] &&
         estCouleur(etape['touchee']) &&
@@ -84,6 +95,10 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     return false;
   }
   if (!valeur['prenoms'].every((prenom) => typeof prenom === 'string')) {
+    return false;
+  }
+  const deuxPapillotes = valeur['deuxPapillotes'];
+  if (deuxPapillotes !== undefined && typeof deuxPapillotes !== 'boolean') {
     return false;
   }
   try {

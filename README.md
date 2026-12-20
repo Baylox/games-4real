@@ -24,13 +24,15 @@ moitié des autres l’ont désigné.
 Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de papillotes, puis en
 ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
 rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. 1 point par
-papillote rejouée juste, 3 de plus pour le dernier en lice.
+papillote rejouée juste, 3 de plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
+papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une.
 
 Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
 puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
 selon la manche ; 6, 8 puis 10 secondes avec les cibles « Pour les petits ») en comptant dans sa
 tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
-« pile » (moins de 0,01 s d’écart).
+« pile » (moins de 0,01 s d’écart). Avec l’option « Sans dépasser », qui touche « Stop » après la
+cible ne marque rien dans la manche et n’est pas classé.
 
 Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -206,7 +208,9 @@ longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaî
 erreur. Les six papillotes se distinguent sans la couleur (un symbole et un nom chacune) et ont
 chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papillote accrochée au
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
-toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Une fanfare salue
+toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux papillotes à la fois », la session compte les papillotes déjà accrochées pendant
+le tour (`ajoutees`) et ne passe le téléphone qu'après la deuxième ; une session enregistrée avant
+l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Une fanfare salue
 le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
 
 La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
@@ -360,16 +364,18 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Le
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et l’option « Deux
+papillotes à la fois », décochée sur un appareil neuf. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. L'écran de configuration reprend ces
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
-n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches et
-les cibles (« Habituelles » ou « Pour les petits ») ; une partie enregistrée avant le choix des
-cibles se reprend avec les cibles habituelles.
+n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches,
+les cibles (« Habituelles » ou « Pour les petits ») et l’option « Sans dépasser » ; une partie
+enregistrée avant le choix des cibles se reprend avec les cibles habituelles, et une partie
+enregistrée avant l’option « Sans dépasser » se joue sans elle.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche

@@ -10,6 +10,11 @@ export function estNombreDeManches(valeur: unknown): valeur is NombreDeManches {
   return MANCHES_POSSIBLES.includes(valeur as NombreDeManches);
 }
 
+/** Nombre de papillotes que chacun accroche au bout de la guirlande, à son tour. */
+export function papillotesParTour(configuration: Configuration): 1 | 2 {
+  return configuration.deuxPapillotes === true ? 2 : 1;
+}
+
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {

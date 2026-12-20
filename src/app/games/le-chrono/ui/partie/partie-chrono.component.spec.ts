@@ -379,6 +379,36 @@ describe('PartieChronoComponent', () => {
       expect(lu(ligne)).toBe('Chloé Rang 1 Pile ! 10,00 s, pile sur la cible +6 points');
     });
 
+    it('avec « Sans dépasser » : rappelle l’option, et signale « Dépassé » sans rang ni point', async () => {
+      const sansDepasser = (): SessionChrono =>
+        demarrerSession({ prenoms: PRENOMS, manches: 3, sansDepasser: true });
+      const auTourDeChloeSansDepasser = essai(essai(sansDepasser(), 9_800), 10_050);
+      const montage = await monter(cEstMoi(auTourDeChloeSansDepasser));
+      const { racine } = montage;
+      expect(racine.textContent).toContain('à 10 secondes, sans dépasser.');
+
+      await toucher(montage, 'Partir');
+      await montage.attendre(9_500);
+      await toucherTout(montage, 'Stop');
+
+      expect(titre(racine)).toBe('Alice remporte la manche');
+      expect(texte(racine, 'texte-revelation')).toBe('Au plus près de 10 secondes, sans dépasser.');
+      expect(elements(racine, 'resultat-manche').map(lu)).toEqual([
+        'Alice Rang 1 9,80 s, à 0,20 s de la cible +3 points',
+        'Chloé Rang 2 9,50 s, à 0,50 s de la cible +2 points',
+        'Bruno Dépassé 10,05 s, à 0,05 s de la cible 0 point',
+      ]);
+      expect(elements(racine, 'depasse')).toHaveLength(1);
+    });
+
+    it('avec « Sans dépasser », si tout le monde dépasse, personne ne remporte la manche', async () => {
+      const session = demarrerSession({ prenoms: PRENOMS, manches: 3, sansDepasser: true });
+      const montage = await monter(essai(essai(essai(session, 10_100), 10_200), 10_300));
+
+      expect(titre(montage.racine)).toBe('Personne ne remporte la manche');
+      expect(elements(montage.racine, 'depasse')).toHaveLength(3);
+    });
+
     it('donne les points au classement une seule fois, et la partie à l’historique', async () => {
       const montage = await monter(auDernierBilan());
       await toucher(montage, 'Voir les résultats');

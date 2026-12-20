@@ -5,6 +5,7 @@ import {
   joueurEnCours,
   resultatDeLaManche,
   resultatDeLaPartie,
+  sansDepasser,
   type JoueurVisible,
   type LigneDeManche,
   type ResultatJoueur,
@@ -37,17 +38,23 @@ export type VuePartie =
       readonly joueur: JoueurAffiche;
       /** L'essai précédent du joueur a été coupé : il le recommence. */
       readonly interrompu: boolean;
+      /** L'option « Sans dépasser » : la consigne le rappelle. */
+      readonly sansDepasser: boolean;
     })
   | (EnManche & { readonly phase: 'chrono'; readonly joueur: JoueurAffiche })
   | (EnManche & {
       readonly phase: 'revelation';
-      /** Du plus proche au plus loin, puis dans l'ordre de la tablée. */
+      /**
+       * Du plus proche au plus loin, puis dans l'ordre de la tablée. Ceux qui ont dépassé la cible
+       * avec « Sans dépasser » viennent après les classés.
+       */
       readonly joueurs: readonly LigneDeMancheAffichee[];
       /** Prénoms des plus proches, ex æquo compris, dans l'ordre de la tablée. */
       readonly premiers: readonly string[];
       readonly derniere: boolean;
       /** La cible de la manche suivante, `null` après la dernière. */
       readonly cibleSuivante: number | null;
+      readonly sansDepasser: boolean;
     })
   | {
       readonly phase: 'fin';
@@ -77,18 +84,22 @@ export function vueDeLaPartie(session: SessionChrono, teinteDe: TeinteDuPrenom):
         ...enManche,
         joueur: avecTeinte(joueurEnCours(session)),
         interrompu: etape.interrompu,
+        sansDepasser: sansDepasser(session),
       };
     case 'revelation': {
       const resultat = resultatDeLaManche(session);
       return {
         phase: 'revelation',
         ...enManche,
-        joueurs: resultat.joueurs.map(avecTeinte).sort((a, b) => a.rang - b.rang || a.id - b.id),
+        joueurs: resultat.joueurs
+          .map(avecTeinte)
+          .sort((a, b) => ordreDuRang(a.rang) - ordreDuRang(b.rang) || a.id - b.id),
         premiers: resultat.premiers.map((joueur) => joueur.prenom),
         derniere: resultat.derniere,
         cibleSuivante: resultat.derniere
           ? null
           : cibleDeLaManche(manche + 1, session.configuration.cibles),
+        sansDepasser: sansDepasser(session),
       };
     }
     case 'fin': {
@@ -101,6 +112,11 @@ export function vueDeLaPartie(session: SessionChrono, teinteDe: TeinteDuPrenom):
       };
     }
   }
+}
+
+/** Les joueurs non classés, qui ont dépassé la cible, après tous les classés. */
+function ordreDuRang(rang: number | null): number {
+  return rang ?? Number.MAX_SAFE_INTEGER;
 }
 
 /** Habille un joueur de la teinte de son prénom, celle qu'il a sur tous les écrans. */

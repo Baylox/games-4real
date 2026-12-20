@@ -14,6 +14,7 @@ import type { SessionChrono } from '../../session/types';
 import { estSessionChrono } from '../../session/validation';
 import {
   aideCibles,
+  descriptionSansDepasser,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -170,6 +171,7 @@ describe('ConfigurationChronoComponent', () => {
         prenoms: ['Alice', 'Chloé', 'David'],
         manches: 5,
         cibles: 'habituelles',
+        sansDepasser: false,
       });
       expect(session?.etape).toEqual({ phase: 'passage' });
       expect(naviguer).toHaveBeenCalledWith(['/le-chrono/partie']);
@@ -196,6 +198,30 @@ describe('ConfigurationChronoComponent', () => {
       const session = sessionEnregistree(stockage);
       expect(session?.configuration.cibles).toBe('petits');
       expect(session !== null && cibleEnCours(session)).toBe(6);
+    });
+
+    it('propose l’option « Sans dépasser », décochée, avec son aide sous la case', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-sans-depasser');
+      const caseACocher = option.querySelector('input');
+
+      expect(caseACocher?.type).toBe('checkbox');
+      expect(caseACocher?.checked).toBe(false);
+      expect(propre(option.textContent)).toContain('Sans dépasser');
+      expect(propre(element(racine, 'aide-sans-depasser')?.textContent)).toBe(
+        propre(descriptionSansDepasser()),
+      );
+    });
+
+    it('lance une partie « Sans dépasser » une fois la case cochée, et la retient', async () => {
+      const { fixture, racine, stockage } = await monter();
+      element(racine, 'option-sans-depasser').querySelector('input')?.click();
+      await fixture.whenStable();
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(sessionEnregistree(stockage)?.configuration.sansDepasser).toBe(true);
+      expect(lireReglages(stockage).sansDepasser).toBe(true);
     });
 
     it('se joue à deux', async () => {
@@ -269,6 +295,14 @@ describe('ConfigurationChronoComponent', () => {
       expect(champ(racine, 'Habituelles').checked).toBe(false);
     });
 
+    it('reprend l’option « Sans dépasser » de la partie précédente', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, {
+        reglages: { manches: 3, cibles: 'habituelles', sansDepasser: true },
+      });
+
+      expect(element(racine, 'option-sans-depasser').querySelector('input')?.checked).toBe(true);
+    });
+
     it('retombe sur 3 manches devant un réglage retenu illisible', async () => {
       const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 10 } });
 
@@ -285,7 +319,11 @@ describe('ConfigurationChronoComponent', () => {
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
-      expect(lireReglages(stockage)).toEqual({ manches: 5, cibles: 'habituelles' });
+      expect(lireReglages(stockage)).toEqual({
+        manches: 5,
+        cibles: 'habituelles',
+        sansDepasser: false,
+      });
       expect(lireDernierJeu(stockage)).toBe('le-chrono');
     });
   });
