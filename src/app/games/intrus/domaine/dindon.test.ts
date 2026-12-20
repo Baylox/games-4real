@@ -35,7 +35,7 @@ describe('dindon, sur des parties jouées au hasard', () => {
     });
   });
 
-  it('laisse la partie continuer après l’élimination du dindon, sauf si les intrus gagnent alors', () => {
+  it('laisse la partie continuer après l’élimination du dindon, sauf si les intrus ou le joueur sans mot gagnent alors', () => {
     let eliminations = 0;
     pourChaquePartie((etapes) => {
       for (let i = 1; i < etapes.length; i++) {
@@ -48,7 +48,8 @@ describe('dindon, sur des parties jouées au hasard', () => {
         assert.notEqual(apres.statut, 'attente-devinette');
         assert.notEqual(apres.vainqueur, 'civils');
         if (apres.statut === 'terminee') {
-          assert.equal(apres.vainqueur, 'intrus');
+          // Le joueur sans mot ne gagne seul ainsi que si plus aucun intrus n'est en jeu.
+          assert.equal(apres.vainqueur, enJeu(apres, 'intrus') > 0 ? 'intrus' : 'sans-mot');
           assert.equal(enJeu(apres, 'civil', 'dindon'), 1);
         }
       }
@@ -66,13 +67,17 @@ describe('dindon, sur des parties jouées au hasard', () => {
           assert.equal(adversaires, 0);
           break;
         case 'intrus':
-          // Soit il ne reste qu'un civil, soit un intrus éliminé a deviné le mot des civils.
+          // Soit il ne reste qu'un civil face à un intrus en jeu, soit un intrus éliminé a deviné le mot des civils.
           assert.ok(
-            (campCivil === 1 && adversaires > 0) || fin.eliminations.at(-1)?.role === 'intrus',
+            (campCivil === 1 && enJeu(fin, 'intrus') > 0) || fin.eliminations.at(-1)?.role === 'intrus',
           );
           break;
         case 'sans-mot':
-          assert.equal(fin.eliminations.at(-1)?.role, 'sans-mot');
+          // Soit il a deviné le mot des civils, soit il a tenu jusqu'au dernier civil sans intrus en jeu.
+          assert.ok(
+            fin.eliminations.at(-1)?.role === 'sans-mot' ||
+              (campCivil === 1 && enJeu(fin, 'intrus') === 0 && enJeu(fin, 'sans-mot') === 1),
+          );
           break;
         case null:
           assert.fail('partie terminée sans vainqueur');

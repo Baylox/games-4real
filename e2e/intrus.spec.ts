@@ -773,7 +773,7 @@ test.describe('cas limites d’une partie', () => {
     const motCivil = mots.get(civils[0]) ?? '';
 
     await expect(page.getByTestId('rappel-regles')).toContainText(
-      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus.',
+      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
     );
     await toucher(page, 'Passer au vote');
     await eliminer(page, sansMot ?? '');
@@ -792,6 +792,48 @@ test.describe('cas limites d’une partie', () => {
     );
     const points = await pointsAuClassement(page);
     expect(points.get(sansMot ?? '')).toBe('8');
+    for (const prenom of [intrus, ...civils]) {
+      expect(points.get(prenom), prenom).toBe('0');
+    }
+  });
+
+  test('le joueur sans mot qui tient jusqu’au bout, l’intrus éliminé, gagne seul', async ({
+    page,
+  }) => {
+    await inscrireLesJoueurs(page);
+    await ouvrirLIntrus(page);
+    await ouvrirVolet(page, 'Les rôles');
+    await page.getByLabel('Ajouter un joueur sans mot').check();
+    await page.getByRole('button', { name: 'Lancer la partie' }).click();
+
+    const mots = await distribuerLesMots(page);
+    const sansMot = [...mots].find(([, mot]) => mot.startsWith('Tu n’as pas de mot'))?.[0] ?? '';
+    expect(sansMot).not.toBe('');
+    const { intrus, civils } = trouverLIntrus(
+      new Map([...mots].filter(([prenom]) => prenom !== sansMot)),
+    );
+
+    // Tour 1 : un civil ; tour 2 : l’intrus, qui rate sa devinette ; tour 3 : un civil.
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, civils[0]);
+    await toucher(page, 'Commencer le tour suivant');
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, intrus);
+    await raterLaDevinette(page, intrus);
+    await expect(page.getByRole('heading', { name: 'Les indices du tour 3' })).toBeVisible();
+    await toucher(page, 'Passer au vote');
+    await eliminer(page, civils[1]);
+    await expect(
+      page.getByText('Il ne reste plus assez de civils : la partie est finie.'),
+    ).toBeVisible();
+    await toucher(page, 'Voir les résultats');
+
+    await expect(page.getByTestId('titre-fin')).toHaveText(`${sansMot} gagne la partie`);
+    await expect(page.getByTestId('annonce-sans-mot')).toHaveText(
+      `Le joueur sans mot était ${sansMot}, qui a tenu jusqu’au bout`,
+    );
+    const points = await pointsAuClassement(page);
+    expect(points.get(sansMot)).toBe('8');
     for (const prenom of [intrus, ...civils]) {
       expect(points.get(prenom), prenom).toBe('0');
     }
