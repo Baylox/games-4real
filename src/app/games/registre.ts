@@ -7,25 +7,25 @@ import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/
 import {
   JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
   JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
-} from './la-guirlande/domaine/configuration';
+} from './la-guirlande/domaine/joueurs';
 import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
 import { partieAReprendre as partieDeGuirlandeAReprendre } from './la-guirlande/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
   JOUEURS_MINIMUM as MINIMUM_CHRONO,
-} from './le-chrono/domaine/configuration';
+} from './le-chrono/domaine/joueurs';
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
 import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
   JOUEURS_MINIMUM as MINIMUM_PENDULE,
-} from './la-pendule/domaine/configuration';
+} from './la-pendule/domaine/joueurs';
 import { CLE_SESSION_PENDULE } from './la-pendule/session/cles';
 import { partieAReprendre as partieDePenduleAReprendre } from './la-pendule/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_PAIRE,
   JOUEURS_MINIMUM as MINIMUM_PAIRE,
-} from './echec-et-paire/domaine/configuration';
+} from './echec-et-paire/domaine/joueurs';
 import { CLE_SESSION_PAIRE } from './echec-et-paire/session/cles';
 import { partieAReprendre as partieDePaireAReprendre } from './echec-et-paire/session/reprise';
 import {
