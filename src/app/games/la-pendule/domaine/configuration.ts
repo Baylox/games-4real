@@ -45,3 +45,16 @@ export function inverserLesCouleurs(configuration: Configuration): Configuration
     minutes: [...configuration.minutes].reverse(),
   };
 }
+
+/**
+ * La configuration de la « Revanche » : les mêmes joueurs, couleurs échangées. Sans Armageddon,
+ * chacun garde son temps. Avec, les temps restent attachés à la couleur : les blancs gardent le
+ * temps le plus long, sinon les noirs cumuleraient ce temps et la nulle qui les fait gagner.
+ */
+export function configurationDeRevanche(configuration: Configuration): Configuration {
+  const inversee = inverserLesCouleurs(configuration);
+  if (configuration.armageddon !== true) {
+    return inversee;
+  }
+  return { ...inversee, minutes: [...configuration.minutes] };
+}

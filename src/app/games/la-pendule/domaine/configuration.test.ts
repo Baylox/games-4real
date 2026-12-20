@@ -6,6 +6,7 @@ import {
   AJOUTS_POSSIBLES,
   estAjout,
   estMinutes,
+  configurationDeRevanche,
   inverserLesCouleurs,
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -102,5 +103,22 @@ describe('configuration de La pendule d’échecs', () => {
       minutes: [5, 15],
       ajout: 2,
     });
+  });
+});
+
+describe('la configuration de la revanche', () => {
+  it('sans « Armageddon », inverse les couleurs : chacun garde son temps', () => {
+    assert.deepEqual(configurationDeRevanche(configuration({ minutes: [10, 5] })), {
+      prenoms: ['Papi', 'Léa'],
+      minutes: [5, 10],
+      ajout: 0,
+    });
+  });
+
+  it('avec « Armageddon », inverse les joueurs mais laisse les temps aux couleurs', () => {
+    assert.deepEqual(
+      configurationDeRevanche(configuration({ minutes: [10, 5], armageddon: true })),
+      { prenoms: ['Papi', 'Léa'], minutes: [10, 5], ajout: 0, armageddon: true },
+    );
   });
 });
