@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { auTourDePapi, cavalierTire, demarrer } from './aides-test';
-import { declarerFin } from './session';
+import { HASARD, PLUS_TARD, DEBUT } from './aides-test';
+import { declarerFin, lancerLeDe, relancer } from './session';
 import { estSessionEchecsAuDe } from './validation';
 
 const copie = (valeur: unknown): Record<string, unknown> =>
@@ -15,8 +16,29 @@ describe('la session relue du stockage', () => {
       auTourDePapi(),
       declarerFin(auTourDePapi(), { comment: 'victoire', gagnant: 0 }),
       declarerFin(demarrer(), { comment: 'nulle' }),
+      relancer(lancerLeDe(demarrer(), HASARD.tour, DEBUT), HASARD.tour, DEBUT + PLUS_TARD),
     ]) {
       assert.equal(estSessionEchecsAuDe(copie(session)), true);
+    }
+  });
+
+  it('reprend une partie enregistrée avant les pièces écartées : aucune pièce écartée', () => {
+    const ancienne = copie(cavalierTire());
+
+    assert.equal('ecartees' in (ancienne['etape'] as object), false);
+    assert.equal(estSessionEchecsAuDe(ancienne), true);
+  });
+
+  it('accepte une liste de pièces écartées valable', () => {
+    const tiree = copie(cavalierTire());
+    const etape = tiree['etape'] as Record<string, unknown>;
+
+    for (const ecartees of [[], ['tour'], ['tour', 'fou', 'dame', 'roi', 'pion']]) {
+      assert.equal(
+        estSessionEchecsAuDe({ ...tiree, etape: { ...etape, ecartees } }),
+        true,
+        JSON.stringify(ecartees),
+      );
     }
   });
 
@@ -36,6 +58,13 @@ describe('la session relue du stockage', () => {
       { ...tiree, etape: { ...etape, piece: 'reine' } },
       { ...tiree, etape: { ...etape, lanceA: null } },
       { ...tiree, etape: { ...etape, piece: null } },
+      { ...tiree, etape: { ...etape, ecartees: ['reine'] } },
+      { ...tiree, etape: { ...etape, ecartees: ['tour', 'reine'] } },
+      { ...tiree, etape: { ...etape, ecartees: 'tour' } },
+      { ...tiree, etape: { ...etape, ecartees: null } },
+      { ...tiree, etape: { ...etape, ecartees: ['tour', 'tour'] } },
+      { ...tiree, etape: { ...etape, ecartees: ['cavalier'] } },
+      { ...tiree, etape: { ...etape, piece: null, lanceA: null, ecartees: ['tour'] } },
       { ...tiree, etape: { phase: 'fin', issue: { comment: 'victoire', gagnant: 3 } } },
       { ...tiree, etape: { phase: 'fin', issue: { comment: 'mat', gagnant: 0 } } },
       { ...tiree, etape: { phase: 'pause' } },

@@ -16,6 +16,12 @@ export type Etape =
       readonly joueur: Joueur;
       readonly piece: Piece | null;
       readonly lanceA: number | null;
+      /**
+       * Les pièces déclarées bloquées par « Relancer » pendant ce tour, dans l'ordre : le dé ne les
+       * redonne plus avant « Coup joué ». Absent tant qu'on n'a pas relancé, et dans les parties
+       * enregistrées avant cette liste : aucune pièce écartée.
+       */
+      readonly ecartees?: readonly Piece[];
     }
   | { readonly phase: 'fin'; readonly issue: Issue };
 
