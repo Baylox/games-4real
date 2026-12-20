@@ -1,4 +1,8 @@
-import { papillotesParTour, validerConfiguration } from '../domaine/configuration';
+import {
+  guirlandeARejouer,
+  papillotesParTour,
+  validerConfiguration,
+} from '../domaine/configuration';
 import { estCouleur } from '../domaine/couleurs';
 import { nombreEnLice } from '../domaine/tablee';
 import type { Configuration } from '../domaine/types';
@@ -73,7 +77,7 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
         !enLice[joueur] &&
         ajoutees === 0 &&
         rejouees < guirlande.length &&
-        etape['attendue'] === guirlande[rejouees] &&
+        etape['attendue'] === guirlandeARejouer(configuration, guirlande)[rejouees] &&
         estCouleur(etape['touchee']) &&
         etape['touchee'] !== etape['attendue']
       );
@@ -97,9 +101,10 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   if (!valeur['prenoms'].every((prenom) => typeof prenom === 'string')) {
     return false;
   }
-  const deuxPapillotes = valeur['deuxPapillotes'];
-  if (deuxPapillotes !== undefined && typeof deuxPapillotes !== 'boolean') {
-    return false;
+  for (const option of ['deuxPapillotes', 'aRebours']) {
+    if (valeur[option] !== undefined && typeof valeur[option] !== 'boolean') {
+      return false;
+    }
   }
   try {
     validerConfiguration(valeur as unknown as Configuration);

@@ -9,6 +9,11 @@ export interface Configuration {
    * partie enregistrée avant l'option : une seule papillote.
    */
   readonly deuxPapillotes?: boolean;
+  /**
+   * « À rebours » : chacun rejoue la guirlande de la dernière papillote à la première. Absent dans
+   * une partie enregistrée avant l'option : dans l'ordre.
+   */
+  readonly aRebours?: boolean;
 }
 
 export type CodeErreur =

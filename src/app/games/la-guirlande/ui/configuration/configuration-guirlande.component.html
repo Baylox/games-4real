@@ -34,6 +34,7 @@
         }
       </ol>
       <p data-testid="exemple-deux-papillotes">{{ exemple.deuxPapillotes }}</p>
+      <p data-testid="exemple-a-rebours">{{ exemple.aRebours }}</p>
     </div>
     <ul class="configuration__papillotes" role="list" aria-label="Les six papillotes">
       @for (papillote of papillotes; track papillote.couleur) {
@@ -109,6 +110,18 @@
       <span class="option__texte">
         <span>{{ optionDeuxPapillotes }}</span>
         <span class="option__aide">{{ descriptionDeuxPapillotes }}</span>
+      </span>
+    </label>
+    <label class="option" data-testid="option-a-rebours">
+      <input
+        type="checkbox"
+        role="switch"
+        [checked]="aRebours()"
+        (change)="aRebours.set(estCochee($event))"
+      />
+      <span class="option__texte">
+        <span>{{ optionARebours }}</span>
+        <span class="option__aide">{{ descriptionARebours }}</span>
       </span>
     </label>
   </section>

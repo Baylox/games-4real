@@ -29,7 +29,9 @@ Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de pap
 ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
 rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. 1 point par
 papillote rejouée juste, 3 de plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
-papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une.
+papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une, et l’option
+« À rebours » fait rejouer la guirlande de la dernière papillote à la première ; les deux se
+combinent.
 
 Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
 puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
@@ -217,7 +219,10 @@ chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papi
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
 toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux papillotes à la fois », la session compte les papillotes déjà accrochées pendant
 le tour (`ajoutees`) et ne passe le téléphone qu'après la deuxième ; une session enregistrée avant
-l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Une fanfare salue
+l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Avec « À rebours »,
+la papillote attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
+guirlande ; l'écran d'erreur la montre dans ce même ordre. Une session enregistrée sans cette
+option se joue dans l'ordre. Une fanfare salue
 le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
 
 La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
@@ -371,8 +376,8 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et l’option « Deux
-papillotes à la fois », décochée sur un appareil neuf. Pour Le complice, ce sont le nombre de
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et les options « Deux
+papillotes à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
 enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,

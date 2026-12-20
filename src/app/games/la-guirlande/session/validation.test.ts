@@ -20,6 +20,13 @@ const enCoursDAjoutDouble = (): SessionGuirlande => {
   return jouer(session, 'rouge', 'vert', 'or');
 };
 
+/** « À rebours » : Chloé rejoue « rouge » en premier au lieu de « vert ». */
+const erreurARebours = (): SessionGuirlande => {
+  let session = jouer(demarrer({ aRebours: true }), 'rouge');
+  session = jouer(session, 'rouge', 'vert');
+  return jouer(session, 'rouge');
+};
+
 describe('estSessionGuirlande', () => {
   it('accepte une session à chaque étape de la partie, relue telle qu’enregistrée', () => {
     for (const session of [
@@ -33,6 +40,9 @@ describe('estSessionGuirlande', () => {
       demarrer({ deuxPapillotes: true }),
       enCoursDAjoutDouble(),
       jouerJusquALaFin(demarrer({ deuxPapillotes: true })),
+      demarrer({ aRebours: true }),
+      erreurARebours(),
+      jouerJusquALaFin(demarrer({ aRebours: true, deuxPapillotes: true })),
     ]) {
       assert.equal(estSessionGuirlande(copie(session)), true, session.etape.phase);
     }
@@ -114,6 +124,26 @@ describe('estSessionGuirlande', () => {
   it('refuse une option « Deux papillotes à la fois » qui n’est ni vraie ni fausse', () => {
     const session = copie(demarrer());
     session['configuration'] = { prenoms: ['Alice', 'Bruno'], manches: 3, deuxPapillotes: 'oui' };
+    assert.equal(estSessionGuirlande(session), false);
+  });
+
+  it('relit une partie enregistrée avant « À rebours » comme sans l’option', () => {
+    const session = copie(jusquALErreurDAlice());
+    assert.equal('aRebours' in (session['configuration'] as Record<string, unknown>), false);
+    assert.equal(estSessionGuirlande(session), true);
+  });
+
+  it('refuse une option « À rebours » qui n’est ni vraie ni fausse', () => {
+    for (const aRebours of ['oui', 1, null]) {
+      const session = copie(demarrer());
+      session['configuration'] = { prenoms: ['Alice', 'Bruno'], manches: 3, aRebours };
+      assert.equal(estSessionGuirlande(session), false, JSON.stringify(aRebours));
+    }
+  });
+
+  it('refuse une erreur dont la papillote attendue n’est pas celle de l’ordre à rebours', () => {
+    const session = copie(erreurARebours());
+    session['etape'] = { phase: 'erreur', touchee: 'vert', attendue: 'rouge' };
     assert.equal(estSessionGuirlande(session), false);
   });
 

@@ -12,6 +12,7 @@ import { lireReglages } from '../../session/reglages';
 import type { SessionGuirlande } from '../../session/types';
 import { estSessionGuirlande } from '../../session/validation';
 import {
+  descriptionARebours,
   descriptionDeuxPapillotes,
   descriptionSons,
   descriptionVibrations,
@@ -139,6 +140,9 @@ describe('ConfigurationGuirlandeComponent', () => {
       expect(propre(element(exemple, 'exemple-deux-papillotes').textContent)).toBe(
         propre(attendu.deuxPapillotes),
       );
+      expect(propre(element(exemple, 'exemple-a-rebours').textContent)).toBe(
+        propre(attendu.aRebours),
+      );
     });
 
     it('montre les six papillotes, chacune avec son symbole et son nom', async () => {
@@ -182,6 +186,7 @@ describe('ConfigurationGuirlandeComponent', () => {
         prenoms: ['Alice', 'Chloé', 'David'],
         manches: 5,
         deuxPapillotes: false,
+        aRebours: false,
       });
       expect(session?.etape).toEqual({ phase: 'passage' });
       expect(naviguer).toHaveBeenCalledWith(['/la-guirlande/partie']);
@@ -204,6 +209,26 @@ describe('ConfigurationGuirlandeComponent', () => {
       await fixture.whenStable();
 
       expect(sessionEnregistree(stockage)?.configuration.deuxPapillotes).toBe(true);
+    });
+
+    it('propose « À rebours », décochée par défaut, avec sa description', async () => {
+      const { racine } = await monter();
+      const option = element(racine, 'option-a-rebours');
+
+      expect(propre(option.textContent)).toContain('À rebours');
+      expect(propre(option.textContent)).toContain(descriptionARebours());
+      expect(option.querySelector('input')?.checked).toBe(false);
+    });
+
+    it('lance une partie « À rebours » quand elle est cochée, et la retient', async () => {
+      const { fixture, racine, stockage } = await monter();
+      element(racine, 'option-a-rebours').querySelector('input')?.click();
+      await fixture.whenStable();
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      expect(sessionEnregistree(stockage)?.configuration.aRebours).toBe(true);
+      expect(lireReglages(stockage).aRebours).toBe(true);
     });
 
     it('se joue à deux', async () => {
@@ -289,7 +314,11 @@ describe('ConfigurationGuirlandeComponent', () => {
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
-      expect(lireReglages(stockage)).toEqual({ manches: 3, deuxPapillotes: false });
+      expect(lireReglages(stockage)).toEqual({
+        manches: 3,
+        deuxPapillotes: false,
+        aRebours: false,
+      });
     });
 
     it('retient les manches choisies et le jeu, au lancement', async () => {
@@ -302,7 +331,11 @@ describe('ConfigurationGuirlandeComponent', () => {
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
-      expect(lireReglages(stockage)).toEqual({ manches: 5, deuxPapillotes: false });
+      expect(lireReglages(stockage)).toEqual({
+        manches: 5,
+        deuxPapillotes: false,
+        aRebours: false,
+      });
       expect(lireDernierJeu(stockage)).toBe('la-guirlande');
     });
   });

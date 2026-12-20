@@ -15,6 +15,7 @@ import {
   consigneBilan,
   consigneJeu,
   consignePassage,
+  descriptionARebours,
   descriptionDeuxPapillotes,
   descriptionSons,
   descriptionVibrations,
@@ -29,6 +30,7 @@ import {
   reglesDuJeu,
   texteBilan,
   texteErreur,
+  titreGuirlandeErreur,
   titreBilan,
   titreErreur,
   titreFin,
@@ -53,6 +55,7 @@ describe('règles de La guirlande', () => {
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
       `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${NBSP}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
       `Pour corser le jeu, l’option «${NBSP}Deux papillotes à la fois${NBSP}»${NBSP}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième papillote${NBSP}; les points ne changent pas.`,
+      `Autre option, «${NBSP}À rebours${NBSP}»${NBSP}: chacun rejoue la guirlande de la dernière papillote à la première, puis en ajoute une au bout comme d’habitude. Avec «${NBSP}Deux papillotes à la fois${NBSP}», les deux dernières accrochées se rejouent donc en premier, la dernière d’abord. Les points ne changent pas.`,
     ]);
   });
 
@@ -75,7 +78,9 @@ describe('règles de La guirlande', () => {
       ...regles,
       ...exemple.etapes,
       exemple.deuxPapillotes,
+      exemple.aRebours,
       descriptionDeuxPapillotes(),
+      descriptionARebours(),
     ]) {
       assert.ok(!regle.includes("'"), regle);
       assert.ok(!/ [:;!?]/.test(regle), regle);
@@ -95,6 +100,7 @@ describe('exemple de manche', () => {
         `On continue jusqu’à ce qu’il ne reste qu’un joueur. Chaque papillote rejouée juste rapporte 1 point${NBSP}; le dernier en lice marque 3 points de plus.`,
       ],
       deuxPapillotes: `Avec «${NBSP}Deux papillotes à la fois${NBSP}», Alice ouvre et accroche «${NBSP}rouge, vert${NBSP}». Bruno rejoue «${NBSP}rouge, vert${NBSP}», juste, puis accroche «${NBSP}or, bleu${NBSP}». Chloé doit rejouer «${NBSP}rouge, vert, or, bleu${NBSP}», puis en accroche deux.`,
+      aRebours: `Avec «${NBSP}À rebours${NBSP}», la guirlande est «${NBSP}rouge, vert, bleu${NBSP}». Chloé touche «${NBSP}bleu, vert, rouge${NBSP}», juste, puis ajoute «${NBSP}or${NBSP}». Alice doit alors toucher «${NBSP}or, bleu, vert, rouge${NBSP}», puis en ajoute une.`,
     });
   });
 });
@@ -125,6 +131,13 @@ describe('configuration', () => {
     assert.equal(
       descriptionDeuxPapillotes(),
       'Chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une. Les points ne changent pas.',
+    );
+  });
+
+  it('décrit l’option « À rebours »', () => {
+    assert.equal(
+      descriptionARebours(),
+      'Chacun rejoue la guirlande de la dernière papillote à la première, puis en ajoute au bout comme d’habitude. Les points ne changent pas.',
     );
   });
 
@@ -185,6 +198,42 @@ describe('écrans de la partie', () => {
     assert.equal(consigneJeu(0, 3), 'Rejoue la guirlande de mémoire, papillote 1 sur 3.');
     assert.equal(consigneJeu(2, 3), 'Rejoue la guirlande de mémoire, papillote 3 sur 3.');
     assert.equal(consigneJeu(3, 3), `Bravo${NBSP}! Ajoute une papillote au bout de la guirlande.`);
+  });
+
+  it('avec « À rebours », le rappelle au passage du téléphone et pendant le tour', () => {
+    assert.equal(
+      consignePassage('Chloé', 3, 1, true),
+      `Chloé, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: rejoue les 3 papillotes de la guirlande à rebours, de la dernière à la première, puis ajoutes-en une.`,
+    );
+    assert.equal(
+      consignePassage('Bruno', 2, 2, true),
+      `Bruno, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: rejoue les 2 papillotes de la guirlande à rebours, de la dernière à la première, puis ajoutes-en deux.`,
+    );
+    assert.equal(consignePassage('Alice', 0, 1, true), consignePassage('Alice', 0));
+    assert.equal(consignePassage('Bruno', 1, 1, true), consignePassage('Bruno', 1));
+    assert.equal(consignePassage('Chloé', 3, 1, false), consignePassage('Chloé', 3));
+
+    assert.equal(
+      consigneJeu(0, 3, 0, 1, true),
+      'Rejoue la guirlande à rebours, de la dernière à la première, papillote 1 sur 3.',
+    );
+    assert.equal(consigneJeu(1, 1, 0, 1, true), consigneJeu(1, 1));
+    assert.equal(consigneJeu(0, 1, 0, 1, true), consigneJeu(0, 1));
+    assert.equal(consigneJeu(3, 3, 0, 2, true), consigneJeu(3, 3, 0, 2));
+    assert.equal(consigneJeu(0, 3, 0, 1, false), consigneJeu(0, 3));
+  });
+
+  it('avec « À rebours », compte la papillote manquée en partant de la fin', () => {
+    assert.equal(
+      texteErreur('Chloé', papilloteDe('rouge'), papilloteDe('vert'), 0, true),
+      'En partant de la fin, la 1re papillote était verte, pas rouge. Chloé quitte la manche.',
+    );
+    assert.equal(
+      texteErreur('Alice', papilloteDe('or'), papilloteDe('vert'), 1, false),
+      texteErreur('Alice', papilloteDe('or'), papilloteDe('vert'), 1),
+    );
+    assert.equal(titreGuirlandeErreur(false), 'La bonne guirlande');
+    assert.equal(titreGuirlandeErreur(true), 'La bonne guirlande, à rebours');
   });
 
   it('annonce l’erreur, la bonne papillote et la suite', () => {

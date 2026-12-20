@@ -7,6 +7,7 @@ import {
   JOUEURS_MINIMUM,
   MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
+  guirlandeARejouer,
   papillotesParTour,
   validerConfiguration,
 } from './configuration';
@@ -79,5 +80,21 @@ describe('configuration de La guirlande', () => {
     assert.equal(papillotesParTour(configuration()), 1);
     assert.equal(papillotesParTour(configuration({ deuxPapillotes: false })), 1);
     assert.equal(papillotesParTour(configuration({ deuxPapillotes: true })), 2);
+  });
+
+  it('fait rejouer la guirlande dans l’ordre, de la dernière à la première avec « À rebours »', () => {
+    const guirlande = ['rouge', 'vert', 'bleu'] as const;
+    assert.deepEqual(guirlandeARejouer(configuration(), guirlande), ['rouge', 'vert', 'bleu']);
+    assert.deepEqual(guirlandeARejouer(configuration({ aRebours: false }), guirlande), [
+      'rouge',
+      'vert',
+      'bleu',
+    ]);
+    assert.deepEqual(guirlandeARejouer(configuration({ aRebours: true }), guirlande), [
+      'bleu',
+      'vert',
+      'rouge',
+    ]);
+    assert.deepEqual(guirlande, ['rouge', 'vert', 'bleu'], 'la guirlande elle-même ne bouge pas');
   });
 });
