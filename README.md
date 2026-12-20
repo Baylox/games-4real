@@ -17,11 +17,13 @@ plus jeunes ou les petites tablées : celui qui tient le téléphone quand la bo
 manche, tous les autres marquent 1 point, ou 2 à la dernière manche avec l’option « Dernière
 manche explosive ». Avec l’option « Demi-tour », chaque « Passé ! » peut, une fois sur cinq,
 inverser le sens du passage : l’écran l’annonce et dit à qui rendre le téléphone, et chaque manche
-repart dans le sens de la tablée. Les thèmes sont rangés en familles à cocher, dont « Pour les
-petits ».
+repart dans le sens de la tablée. Si la table refuse un mot, celui qui tient le téléphone le garde
+et en trouve un autre. Quitter l’écran (téléphone verrouillé, appel, retour arrière) met la mèche
+en pause. En cas d’égalité en tête, des manches de départage en mort subite désignent le gagnant,
+sans rapporter de points. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
-choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
+choix (trois à partir de 7 joueurs), mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
 les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le vote) : 1 point par
 bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
 moitié des autres l’ont désigné. Avec l’option « Complice démasqué, complice ruiné », le complice
@@ -29,8 +31,10 @@ démasqué ne marque rien de la manche, pas même ses bonnes réponses : de quoi
 
 Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de papillotes, puis en
 ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
-rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. 1 point par
-papillote rejouée juste, 3 de plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
+rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. Après une erreur,
+il montre seulement la papillote qu’il fallait toucher et celle qui a été touchée. La partie dure
+1 ou 2 tours de table : chacun ouvre autant de manches. 1 point par papillote rejouée juste, 3 de
+plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
 papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une, et l’option
 « À rebours » fait rejouer la guirlande de la dernière papillote à la première ; les deux se
 combinent.
@@ -63,7 +67,7 @@ et chacun peut toujours accuser et être accusé.
 Huitième jeu : **Échecs au dé**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé à
 côté : à chaque tour, « Lancer le dé » tire une pièce (pion, cavalier, fou, tour, dame ou roi, une
 chance sur six chacune) et l’on doit jouer une pièce de ce type, puis toucher « Coup joué ». Si
-aucune ne peut bouger, « Je ne peux pas la jouer » passe le tour. Il n’y a ni échec ni mat : on
+aucune ne peut bouger, « Relancer » tire une autre pièce, autant de fois qu’il le faut. Il n’y a ni échec ni mat : on
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
 victoire rapporte 3 points, une nulle rien ; la revanche inverse les couleurs.
 
@@ -212,14 +216,18 @@ pas l'écran des indices.
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
 à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
 dans les bornes de la mèche choisie, et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
-bombe a explosé dans les mains du joueur en cours. Cette heure ne quitte jamais la session : la
+bombe a explosé dans les mains du joueur en cours. Quand l'écran de la partie est quitté pendant
+la mèche (page cachée, `pagehide`, retour arrière), la session garde le temps restant à la place
+de l'heure, et la mèche repart avec ce temps au retour ; une page fermée sans événement de sortie
+retombe sur l'heure enregistrée. Le champ facultatif `departage` garde les perdants des manches de
+départage entre ex æquo ; une session enregistrée sans lui se relit comme avant. Cette heure ne quitte jamais la session : la
 vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps, et l'étincelle de
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
 La session du Complice passe par les états `roles` (chacun lit son rôle avec le bouton sous la
 papillote), `quiz` (le téléphone passe de main en main, puis le joueur répond seul aux cinq
-questions), `scores`, `vote`, `revelation` et `fin`. La vue donnée aux écrans (`ui/vue-partie.ts`)
+questions, ou trois à partir de 7 joueurs : le nombre est fixé au début de la partie), `scores`, `vote`, `revelation` et `fin`. La vue donnée aux écrans (`ui/vue-partie.ts`)
 ne contient, avant la révélation, que ce que peut voir celui qui tient le téléphone : son rôle, ses
 questions, et la bonne réponse s'il est le complice ; jamais le rôle, les réponses ou le vote d'un
 autre. Un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré : les
@@ -229,16 +237,18 @@ La session de La guirlande passe par les états `passage` (« Passe le télépho
 touche avant « C’est moi »), `jeu`, `erreur`, `bilan` et `fin`. Elle garde la guirlande, les joueurs
 encore en lice et la progression du joueur en cours : après un rechargement, il reprend à la même
 papillote. Aucun hasard : chaque manche est ouverte par le voisin de celui qui a ouvert la
-précédente. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient, pendant un tour, que la
-longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaît qu'après une
-erreur. Les six papillotes se distinguent sans la couleur (un symbole et un nom chacune) et ont
+précédente. Le nombre de manches vient des tours de table (`tours`, lu par `nombreDeManches()`) ;
+une session enregistrée avant, avec `manches: 3` ou `5`, se termine dans ses 3 ou 5 manches, et
+« Rejouer » la relance en 1 tour. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient, pendant un tour, que la
+longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaît jamais : après une
+erreur, la vue ne contient que la papillote attendue et celle qui a été touchée. Les six papillotes se distinguent sans la couleur (un symbole et un nom chacune) et ont
 chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papillote accrochée au
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
 toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux papillotes à la fois », la session compte les papillotes déjà accrochées pendant
 le tour (`ajoutees`) et ne passe le téléphone qu'après la deuxième ; une session enregistrée avant
 l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Avec « À rebours »,
 la papillote attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
-guirlande ; l'écran d'erreur la montre dans ce même ordre. Une session enregistrée sans cette
+guirlande. Une session enregistrée sans cette
 option se joue dans l'ordre. Une fanfare salue
 le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
 
@@ -284,9 +294,10 @@ déclare jamais rien.
 
 La session d’Échecs au dé n'a que deux états : `tour` (le joueur au trait, la pièce tirée avec
 `ALEA` et l'heure du lancer, ou rien avant « Lancer le dé ») et `fin` (vainqueur ou nulle). Elle
-compte les tours joués. Un second lancer dans le même tour est ignoré, comme « Coup joué » et « Je
-ne peux pas la jouer » sans lancer, ou moins d'une demi-seconde après lui : un double toucher ne fait
-pas sauter un tour. La pièce tirée est enregistrée aussitôt : recharger la page ne la retire pas.
+compte les tours joués. Un second lancer dans le même tour est ignoré, comme « Coup joué » et
+« Relancer » sans lancer, ou moins d'une demi-seconde après lui : un double toucher ne fait
+pas sauter un tour. La pièce tirée est enregistrée aussitôt, relance comprise : recharger la page ne la retire pas.
+« Relancer » tire une autre pièce que celle qui ne pouvait pas bouger, sans passer le trait.
 
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
@@ -321,8 +332,8 @@ et sans navigateur :
   au palmarès avec de longs prénoms, en affichage habituel, grand texte et fort contraste. Pour La bombe
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
   complète de 3 manches à 3 joueurs jusqu'au classement, des manches jouées avec la seule famille
-  « Pour les petits » (choix gardé après rechargement, lancement bloqué sans famille), la reprise après rechargement (et
-  l'explosion si l'heure est passée), un écran de mèche qui ne change pas d'un caractère tant que
+  « Pour les petits » (choix gardé après rechargement, lancement bloqué sans famille), la reprise après rechargement, la
+  mèche en pause quand l'écran est quitté, le départage des ex æquo, un écran de mèche qui ne change pas d'un caractère tant que
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil
@@ -361,7 +372,7 @@ et sans navigateur :
   prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
   qui ne bouge pas quand un choix s'ouvre ou que le tour passe. Pour Échecs au dé
   (`e2e/echecs-au-de.spec.ts`), à 360 × 740 avec de longs prénoms : la configuration et ses règles,
-  quelques tours dont un « Je ne peux pas la jouer », la pièce tirée gardée après un rechargement, la
+  quelques tours dont un « Relancer », la pièce tirée gardée après un rechargement, la
   victoire et ses points au classement, comptés une seule fois, puis la revanche, chaque écran sans
   débordement. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
@@ -409,7 +420,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et les options « Deux
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de tours de table (1 sur un appareil neuf, et pour des réglages retenus avant ce choix) et les options « Deux
 papillotes à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
 enregistrée avant l’option se joue sans elle. Le
