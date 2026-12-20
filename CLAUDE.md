@@ -19,11 +19,11 @@ Pour tout changement de comportement, dans cet ordre :
 
 Ne pas présenter de code qui n'est pas passé par cette boucle.
 
-| Niveau                                 | Fichiers                     | Commande                  |
-| -------------------------------------- | ---------------------------- | ------------------------- |
-| Domaine et modules purs (`node:test`)  | `src/**/*.test.ts`           | `npm run test:domaine`    |
-| Composants (Vitest, jsdom)             | `src/**/*.component.spec.ts` | `npm run test:composants` |
-| Scénarios de bout en bout (Playwright) | `e2e/*.spec.ts`              | `npm run e2e`             |
+| Niveau                                 | Fichiers                                | Commande                  |
+| -------------------------------------- | --------------------------------------- | ------------------------- |
+| Domaine et modules purs (`node:test`)  | `src/**/*.test.ts`, `scripts/*.test.ts` | `npm run test:domaine`    |
+| Composants (Vitest, jsdom)             | `src/**/*.component.spec.ts`            | `npm run test:composants` |
+| Scénarios de bout en bout (Playwright) | `e2e/*.spec.ts`                         | `npm run e2e`             |
 
 - Sortir la logique des composants vers des modules purs (`libelles.ts`, `familles.ts`, `vue-partie.ts`…) pour la tester sans Angular.
 - Dans les tests de composants, cibler les éléments par `data-testid` ou par leur libellé, pas par leurs classes CSS.

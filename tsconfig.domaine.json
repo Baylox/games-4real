@@ -10,7 +10,8 @@
     "src/**/aides-test.ts",
     "src/app/games/*/domaine/**/*.ts",
     "src/app/games/*/session/**/*.ts",
-    "src/app/core/**/*.ts"
+    "src/app/core/**/*.ts",
+    "scripts/**/*.ts"
   ],
   "exclude": ["src/app/core/**/*.service.ts", "src/app/core/**/*.token.ts"]
 }
