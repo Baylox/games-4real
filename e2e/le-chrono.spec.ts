@@ -443,3 +443,83 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     });
   }
 });
+
+test('« Sans dépasser » : personne ne remporte la manche, ex æquo, retour arrière, rechargement et abandon', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, ['Alice', 'Bruno']);
+  await ouvrirLeChrono(page);
+  await page.getByTestId('option-sans-depasser').getByRole('checkbox').check();
+  await arreterLHorloge(page);
+  await lancerUnePartie(page);
+
+  // Manche 1, cible 10 secondes : les deux dépassent, personne ne marque.
+  await jouerUnEssai(page, 'Alice', 10_500);
+  await jouerUnEssai(page, 'Bruno', 11_000);
+  await expect(titre(page)).toHaveText('Personne ne remporte la manche');
+  expect(await lignesDeLaRevelation(page)).toEqual([
+    'Alice | Dépassé | 10,50 s, à 0,50 s de la cible | 0 point',
+    'Bruno | Dépassé | 11,00 s, à 1,00 s de la cible | 0 point',
+  ]);
+  await toucher(page, 'Manche suivante');
+
+  // Manche 2, cible 15 secondes. Le retour arrière du navigateur pendant l'essai de Bruno
+  // l'annule, comme un rechargement.
+  await jouerUnEssai(page, 'Alice', 14_500);
+  await toucher(page, 'C’est moi');
+  await toucher(page, 'Partir');
+  await avancer(page, 4_000);
+  await page.goBack();
+  await avancer(page, UN_RIEN);
+  await expect(
+    page.getByRole('heading', { name: 'Le chrono à l’aveugle', level: 1 }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await avancer(page, UN_RIEN);
+  await expect(titre(page)).toHaveText('À toi, Bruno !');
+  await expect(page.getByTestId('essai-interrompu')).toBeVisible();
+  await avancer(page, UN_INSTANT);
+  await page.getByRole('button', { name: 'Partir', exact: true }).click();
+  await avancer(page, 14_500);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await avancer(page, UN_RIEN);
+
+  // Ex æquo au centième : les deux marquent les points du premier.
+  await expect(titre(page)).toHaveText('Alice et Bruno remportent la manche');
+  const revelation = await lignesDeLaRevelation(page);
+  expect(revelation).toEqual([
+    'Alice | Rang 1 | 14,50 s, à 0,50 s de la cible | +3 points',
+    'Bruno | Rang 1 | 14,50 s, à 0,50 s de la cible | +3 points',
+  ]);
+
+  // Recharger la révélation la montre telle quelle.
+  await page.clock.resume();
+  await page.reload();
+  await expect(titre(page)).toHaveText('Alice et Bruno remportent la manche');
+  expect(await lignesDeLaRevelation(page)).toEqual(revelation);
+
+  // Abandonner en pleine partie ne compte aucun point.
+  await page.getByRole('button', { name: 'Abandonner la partie' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
+  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  await expect(page.getByText(/est en cours/)).toHaveCount(0);
+});
+
+test('égalité parfaite en fin de partie : tous à égalité, personne ne gagne', async ({ page }) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, ['Alice', 'Bruno']);
+  await ouvrirLeChrono(page);
+  await arreterLHorloge(page);
+  await lancerUnePartie(page);
+  for (const cible of [10_000, 15_000, 20_000]) {
+    await jouerUnEssai(page, 'Alice', cible + 200);
+    await jouerUnEssai(page, 'Bruno', cible - 200);
+    await toucher(page, cible === 20_000 ? 'Voir les résultats' : 'Manche suivante');
+  }
+  await expect(page.getByTestId('titre-fin')).toHaveText('Égalité parfaite');
+  await expect(page.getByTestId('resultat-joueur').nth(0)).toContainText('+9 points');
+  await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+9 points');
+  expect(await lignesDuClassement(page)).toEqual(['1Alice9points', '1Bruno9points']);
+});

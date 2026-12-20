@@ -171,3 +171,73 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   await expect(trait).toHaveText('À Jean-Baptiste de jouer');
   await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
 });
+
+test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie reprend au même point', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page, ['Léa', 'Papi', 'Tom']);
+  await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+  await page.getByRole('link', { name: /^Échecs au dé/ }).click();
+  await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
+  await page.getByLabel('Joueur avec les noirs').selectOption('Papi');
+  await toucher(page, 'Commencer');
+
+  const trait = page.getByTestId('trait');
+  await jouerUnTour(page);
+  await toucher(page, 'Lancer le dé');
+  const piece = (await page.getByTestId('nom-piece').textContent())?.trim() ?? '';
+
+  // « Fin de partie », puis « Annuler » : on retrouve le dé tel quel, pièce tirée comprise.
+  await toucher(page, 'Fin de partie');
+  await expect(page.getByRole('heading', { name: 'Fin de partie', level: 1 })).toBeVisible();
+  // Pas de mat à Échecs au dé : on gagne en prenant le roi, comme le disent les règles.
+  await expect(page.getByTestId('question-vainqueur')).toHaveText(
+    'Roi pris ou abandon : qui gagne ?',
+  );
+  await toucher(page, 'Annuler');
+  await expect(trait).toHaveText('À Papi de jouer');
+  await expect(page.getByTestId('nom-piece')).toHaveText(piece);
+  await expect(page.getByRole('button', { name: 'Fin de partie' })).toBeFocused();
+
+  // Le retour arrière du navigateur ramène à la configuration, qui propose de reprendre.
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Échecs au dé', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('partie-en-cours')).toBeVisible();
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(trait).toHaveText('À Papi de jouer');
+  await expect(page.getByTestId('nom-piece')).toHaveText(piece);
+  await expect(page.getByTestId('tours-joues')).toHaveText('1\u00a0tour joué');
+
+  // Une nulle d'un commun accord : personne ne marque.
+  await page.waitForTimeout(APRES_LE_LANCER);
+  await toucher(page, 'Coup joué');
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Nulle');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
+  await expect(page.getByTestId('bilan-fin')).toHaveText('Personne ne gagne.');
+  await expect(page.getByTestId('tours-fin')).toHaveText('2\u00a0tours joués');
+  // Les deux joueurs entrent au classement, sans point.
+  expect(await lignesDuClassement(page)).toEqual(['1Léa0point', '1Papi0point']);
+
+  // Une partie finie ne se reprend pas depuis l'accueil.
+  await toucher(page, 'Retour à l’accueil');
+  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByText(/est en cours/)).toHaveCount(0);
+
+  // « Rejouer » relance Léa contre Papi ; Léa abandonne avant d'avoir lancé le dé.
+  await page.getByRole('link', { name: 'Rejouer à Échecs au dé' }).click();
+  await expect(trait).toHaveText('À Léa de jouer');
+  await expect(page.getByTestId('tours-joues')).toHaveText('0\u00a0tour joué');
+  await toucher(page, 'Fin de partie');
+  await toucher(page, 'Papi');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await expect(page.getByTestId('tours-fin')).toHaveText('0\u00a0tour joué');
+  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+
+  // Retour arrière puis avant depuis l'écran de fin : ni nouvelle partie, ni points redonnés.
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+});
