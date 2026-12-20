@@ -1,15 +1,9 @@
-import {
-  JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
-  JOUEURS_MINIMUM as MINIMUM_PENDULE,
-  validerConfiguration as validerLaPendule,
-} from '../../la-pendule/domaine/configuration';
+import { validerConfiguration as validerLaPendule } from '../../la-pendule/domaine/configuration';
 import { ErreurJeu as ErreurPendule } from '../../la-pendule/domaine/erreurs';
 import { ErreurJeu } from './erreurs';
 import type { Configuration } from './types';
 
-/** Joueurs présents qu'il faut pour lancer une partie : deux jouent, les autres regardent. */
-export const JOUEURS_MINIMUM = MINIMUM_PENDULE;
-export const JOUEURS_MAXIMUM = MAXIMUM_PENDULE;
+export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 
 /**
  * Les joueurs, les temps et l'ajout se valident comme à La pendule d’échecs, même sans la pendule :
