@@ -35,6 +35,28 @@ describe('resoudreDevinette', () => {
     assert.equal(suivante.vainqueur, 'civils');
   });
 
+  it('fait gagner seul le joueur sans mot en jeu quand le dernier intrus rate sa devinette face au dernier civil', () => {
+    const partie = construirePartie({
+      roles: ROLES,
+      elimines: [0, 1, 2],
+      statut: 'attente-devinette',
+    });
+    const suivante = resoudreDevinette(partie, false);
+    assert.equal(suivante.statut, 'terminee');
+    assert.equal(suivante.vainqueur, 'sans-mot');
+  });
+
+  it('fait gagner les intrus encore en jeu quand un autre intrus rate sa devinette face au dernier civil', () => {
+    const partie = construirePartie({
+      roles: ['civil', 'intrus', 'civil', 'intrus', 'sans-mot', 'civil'],
+      elimines: [0, 2, 1],
+      statut: 'attente-devinette',
+    });
+    const suivante = resoudreDevinette(partie, false);
+    assert.equal(suivante.statut, 'terminee');
+    assert.equal(suivante.vainqueur, 'intrus');
+  });
+
   it('laisse les joueurs et les éliminations inchangés', () => {
     const partie = enAttente([0, 4]);
     for (const devinee of [true, false]) {

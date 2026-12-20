@@ -49,17 +49,19 @@ describe('calculerPoints', () => {
       );
     });
 
-    it('donne 6 points aux intrus éliminés quand seul le joueur sans mot reste face au dernier civil', () => {
-      assert.deepEqual(
-        points({ roles: ROLES, elimines: [1, 5, 0, 2, 4, 6], statut: 'terminee', vainqueur: 'intrus' }),
-        [0, 6, 0, 8, 0, 6, 0, 0],
-      );
-    });
-
     it('donne 6 points à l’intrus dans une partie sans joueur sans mot', () => {
       assert.deepEqual(
         points({ roles: ['civil', 'intrus', 'civil'], elimines: [0], statut: 'terminee', vainqueur: 'intrus' }),
         [0, 6, 0],
+      );
+    });
+  });
+
+  describe('victoire du joueur sans mot resté en jeu face au dernier civil, les intrus éliminés', () => {
+    it('donne 8 points au joueur sans mot et rien aux intrus éliminés ni aux civils', () => {
+      assert.deepEqual(
+        points({ roles: ROLES, elimines: [1, 5, 0, 2, 4, 6], statut: 'terminee', vainqueur: 'sans-mot' }),
+        [0, 0, 0, 8, 0, 0, 0, 0],
       );
     });
   });

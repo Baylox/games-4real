@@ -504,12 +504,12 @@ describe('ConfigurationComponent', () => {
       expect(etapes[4]).toContain('Les civils gagnent');
     });
 
-    it('dit que les civils doivent aussi éliminer le joueur sans mot, et que le dindon compte parmi les civils restants', async () => {
+    it('dit que les civils doivent aussi éliminer le joueur sans mot, que le dindon compte parmi les civils restants, et que le joueur sans mot gagne seul s’il survit aux intrus', async () => {
       const { racine } = await monter();
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes[4]).toBe(
-        'Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un. Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le dindon compris.',
+        'Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un. Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le dindon compris. Si tous les intrus sont déjà éliminés à ce moment-là, le joueur sans mot gagne seul.',
       );
     });
 
