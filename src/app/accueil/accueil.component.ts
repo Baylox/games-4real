@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  PendingTasks,
   signal,
   viewChild,
 } from '@angular/core';
@@ -27,7 +28,7 @@ import { PartageClassementComponent } from '../shared/ui/partage-classement/part
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { TitresSoireeComponent } from '../shared/ui/titres-soiree/titres-soiree.component';
-import { jeuARejouer } from './rejouer';
+import { dernierJeuARejouer, jeuARejouer, type ConfigurationRetenue } from './rejouer';
 
 const estPresent = (valeur: unknown): valeur is object =>
   typeof valeur === 'object' && valeur !== null;
@@ -66,13 +67,20 @@ export class AccueilComponent {
   protected readonly partieEnCours = JEUX_DISPONIBLES.find((jeu) =>
     jeu.partieAReprendre(this.stockage.lire<object | null>(jeu.cleSession, null, estPresent)),
   );
+  private readonly dernierJeu = dernierJeuARejouer(
+    JEUX_DISPONIBLES,
+    this.stockage,
+    this.partieEnCours !== undefined,
+  );
+  /** Les réglages du seul dernier jeu lancé, chargés à la demande avec les données de ce jeu. */
+  private readonly configurationDuDernierJeu = signal<ConfigurationRetenue | null>(null);
   /** Le dernier jeu lancé, à relancer d'un geste avec ses réglages retenus et les joueurs présents. */
   protected readonly jeuARejouer = computed(() =>
     jeuARejouer(
-      JEUX_DISPONIBLES,
+      this.dernierJeu,
+      this.configurationDuDernierJeu(),
       this.stockage,
       this.joueurs.presents(),
-      this.partieEnCours !== undefined,
     ),
   );
   protected readonly classement = computed(() =>
@@ -88,6 +96,17 @@ export class AccueilComponent {
   protected readonly remiseAZeroDemandee = signal(false);
   protected readonly confort = inject(ConfortLectureService);
   protected readonly resumeConfort = computed(() => resumeDuConfort(this.confort.confort()));
+
+  constructor() {
+    const jeu = this.dernierJeu;
+    if (jeu !== null) {
+      // Tâche en attente : l'application n'est « stable » qu'une fois « Rejouer » tranché.
+      void inject(PendingTasks).run(async () => {
+        const configurationRetenue = await jeu.chargerConfigurationRetenue();
+        this.configurationDuDernierJeu.set(configurationRetenue);
+      });
+    }
+  }
 
   protected remettreAZero(): void {
     this.scores.remettreAZero();

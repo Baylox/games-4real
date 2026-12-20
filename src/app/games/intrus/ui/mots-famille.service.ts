@@ -4,10 +4,8 @@ import { MOTS_A_EMPORTER } from '../../../core/transfert/mots-a-emporter.token';
 import type { FusionDesMots, MotsAEmporter } from '../../../core/transfert/transfert';
 import type { Paire } from '../domaine/types';
 import { CLE_MOTS_FAMILLE_INTRUS } from '../session/cles';
-import { DONNEES_INTRUS } from '../session/donnees';
 import {
   ajouterPaireFamille,
-  donneesAvecFamille,
   ErreurMotsFamille,
   fusionnerMotsFamille,
   lirePairesFamille,
@@ -19,7 +17,11 @@ import {
 /** Tout ce qui est enregistré se relit : `lirePairesFamille` trie ensuite ce qui est valide. */
 const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
-/** Les paires écrites par la famille, gardées sur l'appareil. */
+/**
+ * Les paires écrites par la famille, gardées sur l'appareil. Fourni dès le démarrage pour
+ * « Changer de téléphone » : ce service ne tire donc pas les mots du jeu (`DONNEES_INTRUS`), qui
+ * restent chargés avec la route de L'intrus.
+ */
 @Injectable({ providedIn: 'root' })
 export class MotsFamilleService implements MotsAEmporter {
   private readonly stockage = inject(StockageService);
@@ -29,8 +31,6 @@ export class MotsFamilleService implements MotsAEmporter {
 
   readonly paires = this.etat.asReadonly();
   readonly complet = computed(() => this.etat().length >= MAXIMUM_PAIRES_FAMILLE);
-  /** Les mots du jeu et, dès qu'il y a une paire, la catégorie « Mots de la famille ». */
-  readonly donnees = computed(() => donneesAvecFamille(DONNEES_INTRUS, this.etat()));
 
   ajouter(premier: string, second: string): CodeErreurMotsFamille | null {
     try {

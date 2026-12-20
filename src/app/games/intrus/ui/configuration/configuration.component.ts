@@ -13,6 +13,7 @@ import { DUREES_MINUTEUR, type DureeMinuteur } from '../../domaine/minuteur';
 import type { CodeErreur, Configuration } from '../../domaine/types';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import { optionsDeConfiguration } from '../../session/options';
+import { donneesAvecFamille } from '../../session/mots-famille';
 import { categoriesRetenues, lireReglages } from '../../session/reglages';
 import { rangerParFamilles } from '../familles';
 import {
@@ -56,7 +57,11 @@ export class ConfigurationComponent {
   protected readonly couleurs = this.joueurs.couleurs;
   private readonly presents = this.joueurs.presents;
   /** Les mots du jeu, précédés de la catégorie de la famille dès qu'elle a une paire. */
-  private readonly donnees = inject(MotsFamilleService).donnees;
+  private readonly pairesFamille = inject(MotsFamilleService).paires;
+  /** Les mots du jeu et, dès qu'il y a une paire, la catégorie « Mots de la famille ». */
+  private readonly donnees = computed(() =>
+    donneesAvecFamille(DONNEES_INTRUS, this.pairesFamille()),
+  );
   private readonly toutesLesCategories = computed(() =>
     this.donnees().categories.map((categorie) => categorie.id),
   );

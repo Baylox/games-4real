@@ -9,7 +9,7 @@ import type { Configuration } from '../domaine/types';
 import { CLE_HISTORIQUE_INTRUS, CLE_SESSION_INTRUS } from '../session/cles';
 import { DONNEES_INTRUS } from '../session/donnees';
 import { resultatDeLaPartie } from '../session/lecture';
-import { rejouerAvecFamille } from '../session/mots-famille';
+import { donneesAvecFamille, rejouerAvecFamille } from '../session/mots-famille';
 import { enregistrerReglages } from '../session/reglages';
 import { partieAReprendre } from '../session/reprise';
 import {
@@ -69,7 +69,12 @@ export class SessionIntrusStore {
     );
     this.enregistrer(
       arriverSurLEcran(
-        demarrerSession(configuration, this.motsFamille.donnees(), historique, this.alea),
+        demarrerSession(
+          configuration,
+          donneesAvecFamille(DONNEES_INTRUS, this.motsFamille.paires()),
+          historique,
+          this.alea,
+        ),
         this.horloge,
       ),
     );
