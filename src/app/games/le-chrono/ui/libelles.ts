@@ -50,6 +50,7 @@ export function reglesDuJeu(): readonly string[] {
     `Compter à voix haute, taper du pied ou regarder une autre horloge est interdit${INS}: la table y veille.`,
     `Classement de la manche par écart à la cible${INS}: ${premier} points au plus proche, ${deuxieme} au deuxième, ${troisieme} au troisième${INS}; des ex æquo au centième marquent autant (et le rang suivant est sauté). ${cite('Pile')} (moins de ${formaterTemps(1)} d’écart)${INS}: ${POINTS_DU_PILE} points de plus.`,
     `Option ${cite('Sans dépasser')}${INS}: qui touche ${cite('Stop')} après la cible ne marque rien dans la manche et n’est pas classé${INS}; les points vont aux plus proches restés sous la cible. Un ${cite('pile')} n’a pas dépassé.`,
+    `Option ${cite('Sans repère')}${INS}: le chrono reste caché dès que le joueur touche ${cite('Partir')}, et il compte seul depuis zéro.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
     `Un essai coupé avant ${cite('Stop')} (page rechargée, écran quitté) est annulé et recommence.`,
   ];
@@ -102,6 +103,11 @@ export function descriptionSansDepasser(): string {
   return `Qui touche ${cite('Stop')} après la cible ne marque rien dans la manche. Un ${cite('pile')} compte toujours.`;
 }
 
+/** L'aide sous la case « Sans repère », sur l'écran de configuration. */
+export function descriptionSansRepere(): string {
+  return `Le chrono reste caché dès ${cite('Partir')}${INS}: tu comptes seul depuis zéro.`;
+}
+
 export function messageJoueursManquants(): string {
   return `${messageConfiguration('PAS_ASSEZ_DE_JOUEURS')} Ajoute ceux qui manquent.`;
 }
@@ -151,9 +157,12 @@ export function libelleCible(cible: number): string {
   return `Cible${INS}: ${cible} secondes`;
 }
 
-/** `sansDepasser` : l'option « Sans dépasser » de la partie. */
-export function consigneEssai(cible: number, sansDepasser = false): string {
-  return `Touche ${cite('Partir')}${INS}: le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Compte dans ta tête, en silence, et touche ${cite('Stop')} à ${cible} secondes${sansDepasser ? ', sans dépasser' : ''}.`;
+/** `sansDepasser` et `sansRepere` : les options « Sans dépasser » et « Sans repère » de la partie. */
+export function consigneEssai(cible: number, sansDepasser = false, sansRepere = false): string {
+  const depart = sansRepere
+    ? `le chrono reste caché dès le départ. Compte dans ta tête depuis zéro`
+    : `le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Compte dans ta tête`;
+  return `Touche ${cite('Partir')}${INS}: ${depart}, en silence, et touche ${cite('Stop')} à ${cible} secondes${sansDepasser ? ', sans dépasser' : ''}.`;
 }
 
 export function messageInterrompu(): string {

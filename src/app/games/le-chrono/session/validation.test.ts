@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
+import { dureeVisibleEnMs } from '../domaine/temps';
 import {
   DEPART,
   demarrer,
@@ -90,6 +91,33 @@ describe('estSessionChrono', () => {
       resultatDeLaManche(reprise).joueurs.map(({ points }) => points),
       [2, 3, 1],
     );
+  });
+
+  it('accepte une partie « Sans repère », à chaque étape', () => {
+    for (const session of [
+      demarrer({ sansRepere: true }),
+      jouerLaManche(demarrer({ sansRepere: true, sansDepasser: true }), 9_480, 10_710, 9_500),
+      jouerJusquALaFin(demarrer({ sansRepere: true })),
+    ]) {
+      assert.equal(estSessionChrono(copie(session)), true, session.etape.phase);
+    }
+  });
+
+  it('refuse une option « Sans repère » qui n’est ni vraie ni fausse', () => {
+    const session = copie(demarrer());
+    for (const sansRepere of ['oui', 1, null]) {
+      session['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3, sansRepere };
+      assert.equal(estSessionChrono(session), false, String(sansRepere));
+    }
+  });
+
+  it('reprend avec le chrono visible 3 secondes une partie enregistrée avant « Sans repère »', () => {
+    const ancienne = copie(cEstMoi(demarrer()));
+    ancienne['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3 };
+
+    assert.equal(estSessionChrono(ancienne), true);
+    const reprise = ancienne as unknown as SessionChrono;
+    assert.equal(dureeVisibleEnMs(reprise.configuration), 3_000);
   });
 
   it('refuse ce qui n’est pas une session', () => {
