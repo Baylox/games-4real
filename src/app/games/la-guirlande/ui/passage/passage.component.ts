@@ -31,12 +31,16 @@ export class PassageGuirlandeComponent {
   readonly prenom = input.required<string>();
   readonly teinte = input.required<Teinte>();
   readonly longueur = input.required<number>();
+  /** Papillotes à accrocher, deux avec « Deux papillotes à la fois ». */
+  readonly parTour = input<1 | 2>(1);
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
 
   readonly cEstMoi = output<void>();
 
   protected readonly titre = computed(() => titrePassage(this.prenom()));
-  protected readonly consigne = computed(() => consignePassage(this.prenom(), this.longueur()));
+  protected readonly consigne = computed(() =>
+    consignePassage(this.prenom(), this.longueur(), this.parTour()),
+  );
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
 }

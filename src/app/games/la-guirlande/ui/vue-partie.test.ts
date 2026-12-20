@@ -25,6 +25,7 @@ describe('vueDeLaPartie', () => {
       manches: 3,
       joueur: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
       longueur: 1,
+      parTour: 1,
     });
   });
 
@@ -41,8 +42,36 @@ describe('vueDeLaPartie', () => {
       joueur: { id: 2, prenom: 'Chloé', teinte: 'prune' },
       longueur: 2,
       rejouees: 1,
+      ajoutees: 0,
+      parTour: 1,
     });
     assert.equal(JSON.stringify(vue).includes('vert'), false);
+  });
+
+  it('avec « Deux papillotes à la fois », la longueur à rejouer reste celle du début du tour', () => {
+    let session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'vert', 'or');
+    const vue = vueDeLaPartie(session, teinteDe);
+
+    assert.deepEqual(vue, {
+      phase: 'jeu',
+      manche: 1,
+      manches: 3,
+      joueur: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
+      longueur: 2,
+      rejouees: 2,
+      ajoutees: 1,
+      parTour: 2,
+    });
+    assert.equal(
+      vueDeLaPartie(jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert'), teinteDe).phase,
+      'passage',
+    );
+    assert.equal(
+      (vueDeLaPartie(figer(continuer(jusquALErreurDAlice())), teinteDe) as { parTour: number })
+        .parTour,
+      1,
+    );
   });
 
   it('après une erreur : la bonne guirlande, la papillote fausse et le suivant en lice', () => {

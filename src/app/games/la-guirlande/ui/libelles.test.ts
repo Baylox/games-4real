@@ -15,6 +15,7 @@ import {
   consigneBilan,
   consigneJeu,
   consignePassage,
+  descriptionDeuxPapillotes,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -51,6 +52,7 @@ describe('règles de La guirlande', () => {
       `Quand il ne reste qu’un joueur, la manche s’arrête${NBSP}: il marque 3 points de plus. 1 point par papillote rejouée juste, pour tout le monde.`,
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
       `Les six papillotes se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${NBSP}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
+      `Pour corser le jeu, l’option «${NBSP}Deux papillotes à la fois${NBSP}»${NBSP}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième papillote${NBSP}; les points ne changent pas.`,
     ]);
   });
 
@@ -68,7 +70,13 @@ describe('règles de La guirlande', () => {
   });
 
   it('respecte la typographie française : apostrophe courbe, espace insécable avant « : » et « ; »', () => {
-    for (const regle of [...regles, ...exempleDeManche().etapes]) {
+    const exemple = exempleDeManche();
+    for (const regle of [
+      ...regles,
+      ...exemple.etapes,
+      exemple.deuxPapillotes,
+      descriptionDeuxPapillotes(),
+    ]) {
       assert.ok(!regle.includes("'"), regle);
       assert.ok(!/ [:;!?]/.test(regle), regle);
     }
@@ -86,6 +94,7 @@ describe('exemple de manche', () => {
         `Alice touche «${NBSP}rouge, or${NBSP}»${NBSP}: erreur. Le téléphone le dit tout de suite et Alice est éliminée de la manche.`,
         `On continue jusqu’à ce qu’il ne reste qu’un joueur. Chaque papillote rejouée juste rapporte 1 point${NBSP}; le dernier en lice marque 3 points de plus.`,
       ],
+      deuxPapillotes: `Avec «${NBSP}Deux papillotes à la fois${NBSP}», Alice ouvre et accroche «${NBSP}rouge, vert${NBSP}». Bruno rejoue «${NBSP}rouge, vert${NBSP}», juste, puis accroche «${NBSP}or, bleu${NBSP}». Chloé doit rejouer «${NBSP}rouge, vert, or, bleu${NBSP}», puis en accroche deux.`,
     });
   });
 });
@@ -110,6 +119,13 @@ describe('configuration', () => {
       assert.ok(messageConfiguration(code).length > 0, code);
     }
     assert.equal(messageConfiguration('NOMBRE_DE_MANCHES_INVALIDE'), 'Choisis 3 ou 5 manches.');
+  });
+
+  it('décrit l’option « Deux papillotes à la fois »', () => {
+    assert.equal(
+      descriptionDeuxPapillotes(),
+      'Chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une. Les points ne changent pas.',
+    );
   });
 
   it('décrit les sons et les vibrations du jeu', () => {
@@ -137,6 +153,30 @@ describe('écrans de la partie', () => {
       consignePassage('Chloé', 4),
       `Chloé, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: rejoue les 4 papillotes de la guirlande, puis ajoutes-en une.`,
     );
+  });
+
+  it('avec « Deux papillotes à la fois », annonce les deux papillotes à accrocher', () => {
+    assert.equal(
+      consignePassage('Alice', 0, 2),
+      `Alice, tu ouvres la manche${NBSP}: touche «${NBSP}C’est moi${NBSP}», puis accroche les deux premières papillotes.`,
+    );
+    assert.equal(
+      consignePassage('Bruno', 2, 2),
+      `Bruno, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: rejoue les 2 papillotes de la guirlande, puis ajoutes-en deux.`,
+    );
+    assert.equal(consignePassage('Bruno', 1, 1), consignePassage('Bruno', 1));
+  });
+
+  it('avec « Deux papillotes à la fois », dit combien il reste de papillotes à accrocher', () => {
+    assert.equal(consigneJeu(0, 0, 0, 2), 'Touche deux papillotes pour commencer la guirlande.');
+    assert.equal(consigneJeu(0, 0, 1, 2), 'Ajoute encore une papillote.');
+    assert.equal(consigneJeu(1, 4, 0, 2), 'Rejoue la guirlande de mémoire, papillote 2 sur 4.');
+    assert.equal(
+      consigneJeu(4, 4, 0, 2),
+      `Bravo${NBSP}! Ajoute deux papillotes au bout de la guirlande.`,
+    );
+    assert.equal(consigneJeu(4, 4, 1, 2), 'Ajoute encore une papillote.');
+    assert.equal(consigneJeu(3, 3, 0, 1), consigneJeu(3, 3));
   });
 
   it('guide le joueur pendant son tour sans jamais montrer la guirlande', () => {

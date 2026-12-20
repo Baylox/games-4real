@@ -14,6 +14,12 @@ const enCoursDeTour = (): SessionGuirlande => {
   return jouer(session, 'rouge');
 };
 
+/** « Deux papillotes à la fois » : Bruno a rejoué « rouge, vert » et accroché « or », pas encore la deuxième. */
+const enCoursDAjoutDouble = (): SessionGuirlande => {
+  const session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
+  return jouer(session, 'rouge', 'vert', 'or');
+};
+
 describe('estSessionGuirlande', () => {
   it('accepte une session à chaque étape de la partie, relue telle qu’enregistrée', () => {
     for (const session of [
@@ -24,6 +30,9 @@ describe('estSessionGuirlande', () => {
       jusquAuBilan(),
       jouerJusquALaFin(demarrer()),
       jouerJusquALaFin(demarrer({ manches: 5 })),
+      demarrer({ deuxPapillotes: true }),
+      enCoursDAjoutDouble(),
+      jouerJusquALaFin(demarrer({ deuxPapillotes: true })),
     ]) {
       assert.equal(estSessionGuirlande(copie(session)), true, session.etape.phase);
     }
@@ -93,5 +102,43 @@ describe('estSessionGuirlande', () => {
     assert.equal(estSessionGuirlande(session), false);
     session['justes'] = [0, -1, 2];
     assert.equal(estSessionGuirlande(session), false);
+  });
+
+  it('relit une partie enregistrée avant « Deux papillotes à la fois », sans l’option ni le compte des ajouts', () => {
+    const session = copie(enCoursDeTour());
+    delete session['ajoutees'];
+    (session['configuration'] as Record<string, unknown>)['deuxPapillotes'] = undefined;
+    assert.equal(estSessionGuirlande(JSON.parse(JSON.stringify(session))), true);
+  });
+
+  it('refuse une option « Deux papillotes à la fois » qui n’est ni vraie ni fausse', () => {
+    const session = copie(demarrer());
+    session['configuration'] = { prenoms: ['Alice', 'Bruno'], manches: 3, deuxPapillotes: 'oui' };
+    assert.equal(estSessionGuirlande(session), false);
+  });
+
+  it('refuse un compte de papillotes accrochées impossible', () => {
+    for (const ajoutees of [-1, 1.5, '1', 2]) {
+      const session = copie(enCoursDAjoutDouble());
+      session['ajoutees'] = ajoutees;
+      assert.equal(estSessionGuirlande(session), false, JSON.stringify(ajoutees));
+    }
+    const uneSeule = copie(enCoursDeTour());
+    uneSeule['ajoutees'] = 1;
+    assert.equal(
+      estSessionGuirlande(uneSeule),
+      false,
+      'sans l’option, on n’accroche qu’une papillote',
+    );
+  });
+
+  it('refuse un ajout en cours qui ne suit pas une guirlande rejouée en entier, ou hors du tour', () => {
+    const avant = copie(enCoursDAjoutDouble());
+    avant['rejouees'] = 1;
+    assert.equal(estSessionGuirlande(avant), false);
+    const passage = copie(enCoursDAjoutDouble());
+    passage['etape'] = { phase: 'passage' };
+    passage['rejouees'] = 0;
+    assert.equal(estSessionGuirlande(passage), false);
   });
 });

@@ -16,11 +16,13 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
 import { lireReglages } from '../../session/reglages';
 import {
+  descriptionDeuxPapillotes,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
   messageConfiguration,
   messageJoueursManquants,
+  OPTION_DEUX_PAPILLOTES,
   reglesDuJeu,
 } from '../libelles';
 import { SessionGuirlandeStore } from '../session-guirlande.store';
@@ -49,9 +51,11 @@ export class ConfigurationGuirlandeComponent {
   protected readonly exemple = exempleDeManche();
   protected readonly papillotes = PAPILLOTES;
   protected readonly choixManches = MANCHES_POSSIBLES;
-  protected readonly manches = signal<NombreDeManches>(
-    lireReglages(inject(StockageService)).manches,
-  );
+  private readonly reglages = lireReglages(inject(StockageService));
+  protected readonly manches = signal<NombreDeManches>(this.reglages.manches);
+  protected readonly deuxPapillotes = signal(this.reglages.deuxPapillotes);
+  protected readonly optionDeuxPapillotes = OPTION_DEUX_PAPILLOTES;
+  protected readonly descriptionDeuxPapillotes = descriptionDeuxPapillotes();
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
   protected readonly descriptionSons = descriptionSons();
@@ -65,6 +69,7 @@ export class ConfigurationGuirlandeComponent {
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
     manches: this.manches(),
+    deuxPapillotes: this.deuxPapillotes(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {

@@ -187,3 +187,85 @@ describe('manches suivantes', () => {
     assert.throws(() => cEstMoi(cEstMoi(demarrer())), erreurDeCode('PHASE_INCORRECTE'));
   });
 });
+
+describe('« Deux papillotes à la fois »', () => {
+  const avecDeux = (): ReturnType<typeof demarrer> => demarrer({ deuxPapillotes: true });
+
+  it('fait accrocher deux papillotes à celui qui ouvre la manche avant de passer le téléphone', () => {
+    let session = jouer(avecDeux(), 'rouge');
+    assert.deepEqual(session.guirlande, ['rouge']);
+    assert.equal(session.joueur, ALICE);
+    assert.equal(session.ajoutees, 1);
+    assert.deepEqual(session.etape, { phase: 'jeu' });
+
+    session = figer(toucher(session, 'vert'));
+    assert.deepEqual(session.guirlande, ['rouge', 'vert']);
+    assert.equal(session.joueur, BRUNO);
+    assert.equal(session.ajoutees, 0);
+    assert.equal(session.rejouees, 0);
+    assert.deepEqual(session.etape, { phase: 'passage' });
+  });
+
+  it('déroule l’exemple des règles : rejouer toute la guirlande, puis en accrocher deux', () => {
+    let session = jouer(avecDeux(), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'vert', 'or');
+    assert.equal(session.joueur, BRUNO, 'Bruno n’a accroché qu’une papillote : il garde la main');
+    assert.equal(session.ajoutees, 1);
+    session = figer(toucher(session, 'bleu'));
+    assert.deepEqual(session.guirlande, ['rouge', 'vert', 'or', 'bleu']);
+    assert.equal(session.joueur, CHLOE);
+    assert.deepEqual(session.justes, [0, 2, 0]);
+
+    session = jouer(session, 'rouge', 'vert', 'or', 'bleu', 'bleu', 'rouge');
+    assert.deepEqual(session.guirlande, ['rouge', 'vert', 'or', 'bleu', 'bleu', 'rouge']);
+    assert.equal(session.joueur, ALICE);
+    assert.deepEqual(session.justes, [0, 2, 4]);
+  });
+
+  it('élimine comme avant sur une papillote fausse pendant le rejeu', () => {
+    let session = jouer(avecDeux(), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'or');
+
+    assert.deepEqual(session.etape, { phase: 'erreur', touchee: 'or', attendue: 'vert' });
+    assert.deepEqual(session.enLice, [true, false, true]);
+    assert.deepEqual(session.justes, [0, 1, 0]);
+    session = figer(continuer(session));
+    assert.equal(session.joueur, CHLOE);
+    assert.deepEqual(session.guirlande, ['rouge', 'vert']);
+  });
+
+  it('ne compte pas les papillotes accrochées comme rejouées', () => {
+    let session = jouer(avecDeux(), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'vert', 'or', 'or');
+    assert.deepEqual(session.justes, [0, 2, 0]);
+  });
+
+  it('reprend une session relue au milieu d’un ajout double, à la deuxième papillote', () => {
+    let session = jouer(avecDeux(), 'rouge', 'vert');
+    session = jouer(session, 'rouge', 'vert', 'or');
+    const relue = figer(JSON.parse(JSON.stringify(session)) as typeof session);
+
+    const suite = figer(toucher(relue, 'bleu'));
+    assert.deepEqual(suite.guirlande, ['rouge', 'vert', 'or', 'bleu']);
+    assert.equal(suite.joueur, CHLOE);
+    assert.deepEqual(suite.etape, { phase: 'passage' });
+  });
+
+  it('reprend une partie enregistrée avant l’option : une seule papillote par tour', () => {
+    let session = jouer(demarrer(), 'rouge');
+    session = jouer(session, 'rouge');
+    const ancienne = JSON.parse(JSON.stringify(session)) as Record<string, unknown>;
+    delete ancienne['ajoutees'];
+    const relue = figer(ancienne as unknown as typeof session);
+
+    const suite = figer(toucher(relue, 'vert'));
+    assert.deepEqual(suite.guirlande, ['rouge', 'vert']);
+    assert.equal(suite.joueur, CHLOE);
+    assert.deepEqual(suite.etape, { phase: 'passage' });
+  });
+
+  it('garde l’option pour « Rejouer »', () => {
+    const session = figer(rejouer(jouerJusquALaFin(avecDeux())));
+    assert.equal(session.configuration.deuxPapillotes, true);
+  });
+});

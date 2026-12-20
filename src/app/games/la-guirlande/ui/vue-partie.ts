@@ -1,4 +1,5 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
+import { papillotesParTour } from '../domaine/configuration';
 import { papilloteDe, type Papillote } from '../domaine/couleurs';
 import { joueurQuiOuvre, joueurSuivantEnLice, nombreEnLice } from '../domaine/tablee';
 import {
@@ -31,15 +32,21 @@ export type VuePartie =
       readonly manches: number;
       readonly joueur: JoueurAffiche;
       readonly longueur: number;
+      /** Papillotes à accrocher à son tour, deux avec « Deux papillotes à la fois ». */
+      readonly parTour: 1 | 2;
     }
   | {
       readonly phase: 'jeu';
       readonly manche: number;
       readonly manches: number;
       readonly joueur: JoueurAffiche;
+      /** Papillotes à rejouer : la guirlande telle qu'au début du tour. */
       readonly longueur: number;
       /** Papillotes déjà rejouées justes pendant ce tour. */
       readonly rejouees: number;
+      /** Papillotes déjà accrochées pendant ce tour. */
+      readonly ajoutees: number;
+      readonly parTour: 1 | 2;
     }
   | {
       readonly phase: 'erreur';
@@ -94,16 +101,21 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
         longueur: guirlande.length,
+        parTour: papillotesParTour(session.configuration),
       };
-    case 'jeu':
+    case 'jeu': {
+      const ajoutees = session.ajoutees ?? 0;
       return {
         phase: 'jeu',
         manche,
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
-        longueur: guirlande.length,
+        longueur: guirlande.length - ajoutees,
         rejouees: session.rejouees,
+        ajoutees,
+        parTour: papillotesParTour(session.configuration),
       };
+    }
     case 'erreur':
       return {
         phase: 'erreur',

@@ -11,6 +11,7 @@ import { CLE_REGLAGES_GUIRLANDE } from './cles';
 /** Ce que l'appareil retient d'une partie lancée. */
 export interface ReglagesGuirlande {
   readonly manches: NombreDeManches;
+  readonly deuxPapillotes: boolean;
 }
 
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
@@ -19,11 +20,19 @@ const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
 /** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
 export function lireReglages(stockage: Stockage): ReglagesGuirlande {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_GUIRLANDE, {}, estObjet);
-  return { manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT };
+  const manches = brut['manches'];
+  const deuxPapillotes = brut['deuxPapillotes'];
+  return {
+    manches: estNombreDeManches(manches) ? manches : MANCHES_PAR_DEFAUT,
+    deuxPapillotes: typeof deuxPapillotes === 'boolean' ? deuxPapillotes : false,
+  };
 }
 
 export function enregistrerReglages(stockage: Stockage, configuration: Configuration): void {
-  const reglages: ReglagesGuirlande = { manches: configuration.manches };
+  const reglages: ReglagesGuirlande = {
+    manches: configuration.manches,
+    deuxPapillotes: configuration.deuxPapillotes === true,
+  };
   stockage.ecrire(CLE_REGLAGES_GUIRLANDE, reglages);
 }
 
@@ -35,7 +44,7 @@ export function configurationRetenue(
   stockage: Stockage,
   prenoms: readonly string[],
 ): Configuration | null {
-  const configuration: Configuration = { prenoms, manches: lireReglages(stockage).manches };
+  const configuration: Configuration = { prenoms, ...lireReglages(stockage) };
   try {
     validerConfiguration(configuration);
     return configuration;

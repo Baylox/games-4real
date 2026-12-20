@@ -7,6 +7,7 @@ import {
   JOUEURS_MINIMUM,
   MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
+  papillotesParTour,
   validerConfiguration,
 } from './configuration';
 
@@ -72,5 +73,11 @@ describe('configuration de La guirlande', () => {
       () => validerConfiguration(configuration({ manches: 10 as never })),
       erreurDeCode('NOMBRE_DE_MANCHES_INVALIDE'),
     );
+  });
+
+  it('accroche une papillote par tour, deux avec « Deux papillotes à la fois »', () => {
+    assert.equal(papillotesParTour(configuration()), 1);
+    assert.equal(papillotesParTour(configuration({ deuxPapillotes: false })), 1);
+    assert.equal(papillotesParTour(configuration({ deuxPapillotes: true })), 2);
   });
 });
