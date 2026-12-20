@@ -3,6 +3,9 @@ import type { Alea, Question, QuestionPosee } from './types';
 
 /** Les mêmes questions pour toute la table, dans une manche. */
 export const QUESTIONS_PAR_MANCHE = 5;
+/** À partir de ce nombre de joueurs, une manche compte moins de questions : la table attend moins. */
+export const JOUEURS_D_UNE_GRANDE_TABLE = 7;
+export const QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE = 3;
 export const NOMBRE_DE_CHOIX = 3;
 
 export interface TirageDeQuestions {
@@ -27,8 +30,15 @@ export function poserQuestion(question: Question, alea: Alea): QuestionPosee {
   return { question: question.question, choix, bonne: choix.indexOf(question.reponse) };
 }
 
+/** Le nombre de questions d'une manche pour ce nombre de joueurs. */
+export function questionsParManche(nombreDeJoueurs: number): number {
+  return nombreDeJoueurs >= JOUEURS_D_UNE_GRANDE_TABLE
+    ? QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE
+    : QUESTIONS_PAR_MANCHE;
+}
+
 /**
- * Tire les questions d'une manche, jamais posées tant qu'il en reste assez. Quand il n'en reste
+ * Tire les `nombre` questions d'une manche, jamais posées tant qu'il en reste assez. Quand il n'en reste
  * plus assez, les dernières nouvelles sont posées, complétées par d'anciennes qui n'étaient pas de
  * la manche d'avant, et l'historique de la liste repart de ces questions-là. Les énoncés de
  * l'historique absents de la liste (autres familles, questions retirées) y restent.
@@ -37,24 +47,23 @@ export function tirerQuestions(
   questions: readonly Question[],
   dejaPosees: readonly string[],
   alea: Alea,
+  nombre: number = QUESTIONS_PAR_MANCHE,
 ): TirageDeQuestions {
-  if (questions.length < QUESTIONS_PAR_MANCHE) {
+  if (questions.length < nombre) {
     throw new ErreurJeu('PAS_ASSEZ_DE_QUESTIONS');
   }
   const nouvelles = questions.filter((question) => !dejaPosees.includes(question.question));
-  if (nouvelles.length >= QUESTIONS_PAR_MANCHE) {
-    const tirees = melanger(nouvelles, alea).slice(0, QUESTIONS_PAR_MANCHE);
+  if (nouvelles.length >= nombre) {
+    const tirees = melanger(nouvelles, alea).slice(0, nombre);
     return {
       questions: tirees.map((question) => poserQuestion(question, alea)),
       questionsPosees: [...dejaPosees, ...tirees.map((question) => question.question)],
     };
   }
-  const manquantes = QUESTIONS_PAR_MANCHE - nouvelles.length;
+  const manquantes = nombre - nouvelles.length;
   const enoncesDeLaListe = new Set(questions.map((question) => question.question));
   const horsListe = dejaPosees.filter((enonce) => !enoncesDeLaListe.has(enonce));
-  const recentes = dejaPosees
-    .filter((enonce) => enoncesDeLaListe.has(enonce))
-    .slice(-QUESTIONS_PAR_MANCHE);
+  const recentes = dejaPosees.filter((enonce) => enoncesDeLaListe.has(enonce)).slice(-nombre);
   const anciennes = questions.filter((question) => !nouvelles.includes(question));
   const pasRecentes = anciennes.filter((question) => !recentes.includes(question.question));
   const reserve = pasRecentes.length >= manquantes ? pasRecentes : anciennes;

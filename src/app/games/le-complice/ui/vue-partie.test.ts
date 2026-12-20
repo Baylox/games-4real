@@ -87,6 +87,17 @@ describe('vueDeLaPartie : ce que voit celui qui tient le téléphone', () => {
     });
   });
 
+  it('donne le nombre de questions de la manche dès le passage du téléphone', () => {
+    for (const [nombre, total] of [
+      [4, 5],
+      [7, 3],
+    ]) {
+      const vue = vueDeLaPartie(lireLesRoles(demarrer({ prenoms: prenoms(nombre) })));
+      assert.equal(vue.phase, 'quiz');
+      assert.equal(vue.phase === 'quiz' && vue.question === null && vue.total, total);
+    }
+  });
+
   it('ne montre pas les réponses déjà données par les autres pendant le quiz', () => {
     const passage = lireLesRoles(demarrer());
     // Alice a répondu juste partout, ou faux partout : l'écran de Bruno ne change pas.

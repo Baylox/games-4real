@@ -46,6 +46,8 @@ export type VuePartie =
       readonly phase: 'quiz';
       readonly manche: number;
       readonly manches: number;
+      /** Le nombre de questions de la manche, annoncé dès le passage du téléphone. */
+      readonly total: number;
       readonly joueur: JoueurAffiche;
       /** `null` tant que le téléphone passe de main en main. */
       readonly question: QuestionAffichee | null;
@@ -105,6 +107,7 @@ export function vueDeLaPartie(session: SessionComplice, teinteDe: TeinteDuPrenom
         phase: 'quiz',
         manche,
         manches,
+        total,
         joueur: avecTeinte(quiz.joueur),
         question: quiz.passage
           ? null

@@ -1,5 +1,5 @@
 import { validerConfiguration } from '../domaine/configuration';
-import { NOMBRE_DE_CHOIX, QUESTIONS_PAR_MANCHE } from '../domaine/questions';
+import { NOMBRE_DE_CHOIX, QUESTIONS_PAR_MANCHE, questionsParManche } from '../domaine/questions';
 import type { Configuration, MancheJouee, QuestionPosee } from '../domaine/types';
 import { VERSION_SESSION, type SessionComplice } from './types';
 
@@ -21,21 +21,22 @@ export function estSessionComplice(valeur: unknown): valeur is SessionComplice {
     manche > configuration.manches ||
     !estPosition(complice, nombre) ||
     !Array.isArray(questions) ||
-    questions.length !== QUESTIONS_PAR_MANCHE ||
+    !estNombreDeQuestions(questions.length, nombre) ||
     !questions.every(estQuestionPosee) ||
     !estListeDeTextes(questionsPosees) ||
     !Array.isArray(reponses) ||
     reponses.length !== nombre ||
-    !reponses.every(estListeDeChoix) ||
+    !reponses.every((siennes) => estListeDeChoix(siennes, questions.length)) ||
     !Array.isArray(votes) ||
     !votes.every((suspect, votant) => estSuspect(suspect, votant, nombre)) ||
     !Array.isArray(manchesJouees) ||
-    !manchesJouees.every((jouee) => estMancheJouee(jouee, nombre))
+    !manchesJouees.every((jouee) => estMancheJouee(jouee, nombre, questions.length))
   ) {
     return false;
   }
   return estEtapeCoherente(etape, {
     nombre,
+    parJoueur: questions.length,
     manche,
     manches: configuration.manches,
     reponses: reponses as number[][],
@@ -46,6 +47,8 @@ export function estSessionComplice(valeur: unknown): valeur is SessionComplice {
 
 interface Etat {
   readonly nombre: number;
+  /** Le nombre de questions de la manche. */
+  readonly parJoueur: number;
   readonly manche: number;
   readonly manches: number;
   readonly reponses: readonly (readonly number[])[];
@@ -54,19 +57,18 @@ interface Etat {
 }
 
 /**
- * Chaque étape suppose ce qui la précède : au quiz, les joueurs déjà passés ont répondu aux cinq
- * questions et les suivants à aucune ; au vote, autant de votes que de votants passés. Une manche
+ * Chaque étape suppose ce qui la précède : au quiz, les joueurs déjà passés ont répondu à toutes
+ * les questions et les suivants à aucune ; au vote, autant de votes que de votants passés. Une manche
  * n'est rangée parmi les manches jouées qu'à sa révélation, et la partie ne finit qu'à la dernière.
  */
 function estEtapeCoherente(valeur: unknown, etat: Etat): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { nombre, manche, manches, reponses, votes, jouees } = etat;
+  const { nombre, parJoueur, manche, manches, reponses, votes, jouees } = etat;
   const reponduJusqua = (joueur: number, enCours: number): boolean =>
     reponses.every(
-      (siennes, id) =>
-        siennes.length === (id < joueur ? QUESTIONS_PAR_MANCHE : id === joueur ? enCours : 0),
+      (siennes, id) => siennes.length === (id < joueur ? parJoueur : id === joueur ? enCours : 0),
     );
   const toutRepondu = reponduJusqua(nombre, 0);
   const avantRevelation = jouees === manche - 1;
@@ -85,7 +87,7 @@ function estEtapeCoherente(valeur: unknown, etat: Etat): boolean {
       const enCours = question === null ? 0 : question;
       return (
         estPosition(joueur, nombre) &&
-        (question === null || estPosition(question, QUESTIONS_PAR_MANCHE)) &&
+        (question === null || estPosition(question, parJoueur)) &&
         reponduJusqua(joueur, enCours as number) &&
         votes.length === 0 &&
         avantRevelation
@@ -122,6 +124,14 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   }
 }
 
+/**
+ * 5 questions, ou 3 à partir de 7 joueurs. Une grande table peut aussi en avoir 5 : sa partie a
+ * commencé avant les manches de 3 questions, et garde son nombre de questions jusqu'au bout.
+ */
+function estNombreDeQuestions(valeur: number, nombre: number): boolean {
+  return valeur === questionsParManche(nombre) || valeur === QUESTIONS_PAR_MANCHE;
+}
+
 function estQuestionPosee(valeur: unknown): valeur is QuestionPosee {
   if (!estObjet(valeur)) {
     return false;
@@ -136,7 +146,7 @@ function estQuestionPosee(valeur: unknown): valeur is QuestionPosee {
   );
 }
 
-function estMancheJouee(valeur: unknown, nombre: number): valeur is MancheJouee {
+function estMancheJouee(valeur: unknown, nombre: number, parJoueur: number): valeur is MancheJouee {
   if (!estObjet(valeur)) {
     return false;
   }
@@ -145,17 +155,17 @@ function estMancheJouee(valeur: unknown, nombre: number): valeur is MancheJouee 
     estPosition(complice, nombre) &&
     Array.isArray(bonnesReponses) &&
     bonnesReponses.length === nombre &&
-    bonnesReponses.every((bonnes) => estPosition(bonnes, QUESTIONS_PAR_MANCHE + 1)) &&
+    bonnesReponses.every((bonnes) => estPosition(bonnes, parJoueur + 1)) &&
     Array.isArray(votes) &&
     votes.length === nombre &&
     votes.every((suspect, votant) => estSuspect(suspect, votant, nombre))
   );
 }
 
-function estListeDeChoix(valeur: unknown): valeur is number[] {
+function estListeDeChoix(valeur: unknown, parJoueur: number): valeur is number[] {
   return (
     Array.isArray(valeur) &&
-    valeur.length <= QUESTIONS_PAR_MANCHE &&
+    valeur.length <= parJoueur &&
     valeur.every((choix) => estPosition(choix, NOMBRE_DE_CHOIX))
   );
 }
