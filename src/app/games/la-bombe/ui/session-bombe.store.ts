@@ -5,6 +5,7 @@ import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
 import { StockageService } from '../../../core/stockage/stockage.service';
+import { toucherTropRapproche } from '../domaine/passage';
 import type { Configuration } from '../domaine/types';
 import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../session/cles';
 import { themesAJouer } from '../session/donnees';
@@ -112,6 +113,19 @@ export class SessionBombeStore {
     this.explosionEnAttente.set(false);
     this.etat.set(null);
     this.stockage.supprimer(CLE_SESSION_BOMBE);
+  }
+
+  /**
+   * « Retour à l’accueil » de l'écran de fin, sous le doigt qui vient de toucher « Voir les
+   * résultats » : ignoré s'il suit de trop près l'arrivée de l'écran. Vrai si la partie est quittée.
+   */
+  quitterDuPouce(): boolean {
+    const actuelle = this.etat();
+    if (actuelle !== null && toucherTropRapproche(actuelle.dernierGeste, this.horloge)) {
+      return false;
+    }
+    this.quitter();
+    return true;
   }
 
   private appliquer(transition: (session: SessionBombe) => SessionBombe): void {
