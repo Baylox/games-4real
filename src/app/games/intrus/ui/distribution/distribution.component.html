@@ -16,6 +16,9 @@
             pour gagner.
           </span>
         }
+        @if (intrus()) {
+          <span class="distribution__intrus" data-testid="intrus">{{ mentionIntrus }}</span>
+        }
         @if (mentionInseparable(); as mention) {
           <span class="distribution__inseparable" data-testid="inseparable">{{ mention }}</span>
         }

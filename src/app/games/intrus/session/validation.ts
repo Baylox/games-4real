@@ -47,6 +47,7 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     typeof valeur['joueurSansMot'] === 'boolean' &&
     (valeur['dindon'] === undefined || typeof valeur['dindon'] === 'boolean') &&
     (valeur['inseparables'] === undefined || typeof valeur['inseparables'] === 'boolean') &&
+    (valeur['intrusLeSait'] === undefined || typeof valeur['intrusLeSait'] === 'boolean') &&
     (valeur['contrainteDuTour'] === undefined || typeof valeur['contrainteDuTour'] === 'boolean') &&
     (valeur['minuteurDiscussion'] === undefined ||
       estDureeMinuteur(valeur['minuteurDiscussion'])) &&

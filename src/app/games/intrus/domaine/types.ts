@@ -23,6 +23,8 @@ export interface Configuration {
   readonly dindon?: boolean;
   /** Deux civils liés, qui sortent ensemble. Absent des sessions enregistrées avant leur arrivée : vaut `false`. */
   readonly inseparables?: boolean;
+  /** Variante : chaque intrus lit qu'il est l'intrus sous son mot. Absent des anciennes sessions : vaut `false`. */
+  readonly intrusLeSait?: boolean;
   /** Variante : une contrainte tirée à chaque tour d'indices. Absent des anciennes sessions : vaut `false`. */
   readonly contrainteDuTour?: boolean;
   /** Variante : minutes de discussion avant chaque vote. Absent : pas de minuteur, comme dans les anciennes sessions. */

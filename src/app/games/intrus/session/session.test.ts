@@ -123,9 +123,35 @@ describe('session de L’intrus', () => {
         prenom: 'Alice',
         mot: session.partie.joueurs[0].mot,
         dindon: false,
+        intrus: false,
         inseparable: null,
         motVu: false,
         dernier: false,
+      });
+    });
+
+    it('avec « L’intrus le sait », signale son rôle à chaque intrus, et à lui seul', () => {
+      pourChaqueGraine((alea) => {
+        let session = demarrer(
+          { prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, intrusLeSait: true },
+          alea,
+        );
+        while (session.etape.phase === 'distribution') {
+          const visible = joueurADistribuer(session);
+          const role = session.partie.joueurs[visible.id].role;
+          assert.equal(visible.intrus, role === 'intrus');
+          session = passerAuJoueurSuivant(voirMot(session), alea);
+        }
+      });
+    });
+
+    it('sans l’option, ne signale son rôle à aucun intrus', () => {
+      pourChaqueGraine((alea) => {
+        let session = demarrer({ prenoms: prenoms(8), nombreIntrus: 2 }, alea);
+        while (session.etape.phase === 'distribution') {
+          assert.equal(joueurADistribuer(session).intrus, false);
+          session = passerAuJoueurSuivant(voirMot(session), alea);
+        }
       });
     });
 
@@ -164,6 +190,7 @@ describe('session de L’intrus', () => {
             'dindon',
             'id',
             'inseparable',
+            'intrus',
             'mot',
             'motVu',
             'prenom',
@@ -897,6 +924,7 @@ describe('session de L’intrus avec les inséparables', () => {
         'dindon',
         'id',
         'inseparable',
+        'intrus',
         'mot',
         'motVu',
         'prenom',

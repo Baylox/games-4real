@@ -20,7 +20,7 @@
     <p data-testid="regles-principe">
       Tout le monde reçoit le même mot, sauf l’intrus, qui en reçoit un proche. Ceux qui ont le même
       mot sont les civils. Personne ne connaît son camp&nbsp;: l’intrus ne sait pas qu’il est
-      l’intrus.
+      l’intrus, sauf avec la variante «&nbsp;L’intrus le sait&nbsp;».
     </p>
     <ol data-testid="regles-etapes">
       <li>Chacun lit son mot en secret dans sa papillote, puis passe le téléphone.</li>
@@ -51,6 +51,7 @@
     </ul>
     <h2 class="configuration__regles-titre">Les variantes</h2>
     <ul data-testid="regles-variantes">
+      <li><strong>L’intrus le sait</strong>&nbsp;: {{ descriptionIntrusLeSait() }}</li>
       <li><strong>La contrainte du tour</strong>&nbsp;: {{ descriptionContrainteDuTour() }}</li>
       <li>
         <strong>Le minuteur de discussion</strong>&nbsp;: {{ descriptionMinuteurDeDiscussion() }}
@@ -232,6 +233,18 @@
         </svg>
       </summary>
       <div class="volet__contenu">
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="intrusLeSait()"
+            (change)="intrusLeSait.set(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>L’intrus le sait</span>
+            <span class="option__aide">{{ descriptionIntrusLeSait() }}</span>
+          </span>
+        </label>
+
         <label class="option">
           <input
             type="checkbox"

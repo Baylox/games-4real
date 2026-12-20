@@ -111,6 +111,7 @@ describe('vueDeLaPartie', () => {
       joueurSansMot: true,
       dindon: true,
       inseparables: false,
+      intrusLeSait: false,
       minuteurDiscussion: null,
     });
   });
@@ -123,8 +124,23 @@ describe('vueDeLaPartie', () => {
       joueurSansMot: false,
       dindon: false,
       inseparables: false,
+      intrusLeSait: false,
       minuteurDiscussion: null,
     });
+  });
+
+  it('aux indices du premier tour, rappelle que les intrus savent qu’ils le sont', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer({ intrusLeSait: true })));
+
+    assert.equal(vue.phase === 'indices' && vue.rappel?.intrusLeSait, true);
+  });
+
+  it('en distribution, avec « L’intrus le sait », signale son rôle au seul intrus', () => {
+    const session = demarrer({ prenoms: prenoms(6), intrusLeSait: true });
+    for (const joueur of session.partie.joueurs) {
+      const vue = vueDeLaPartie(sessionAuTourDe(session, joueur.id));
+      assert.equal(vue.phase === 'distribution' && vue.joueur.intrus, joueur.role === 'intrus');
+    }
   });
 
   it('aux indices des tours suivants, ne rappelle plus les règles', () => {
@@ -305,6 +321,7 @@ describe('vueDeLaPartie et le minuteur de discussion', () => {
       joueurSansMot: false,
       dindon: false,
       inseparables: false,
+      intrusLeSait: false,
       minuteurDiscussion: 3,
     });
   });
@@ -364,6 +381,7 @@ describe('vueDeLaPartie et les inséparables', () => {
       joueurSansMot: false,
       dindon: false,
       inseparables: true,
+      intrusLeSait: false,
       minuteurDiscussion: null,
     });
   });

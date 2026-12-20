@@ -24,6 +24,7 @@ import { ID_CATEGORIE_FAMILLE } from '../../session/mots-famille';
 import { lireReglages } from '../../session/reglages';
 import {
   descriptionContrainteDuTour,
+  descriptionIntrusLeSait,
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
   descriptionSons,
@@ -470,12 +471,14 @@ describe('ConfigurationComponent', () => {
       expect(texte(regles(racine).querySelector('summary') ?? racine)).toBe('Les règles du jeu');
     });
 
-    it('dit d’emblée que l’intrus ne sait pas qu’il est l’intrus', async () => {
+    it('dit d’emblée que l’intrus ne sait pas qu’il est l’intrus, sauf avec la variante', async () => {
       const { racine } = await monter();
 
       const principe = texte(element(racine, 'regles-principe'));
       expect(principe).toContain('sauf l’intrus');
-      expect(principe).toContain('ne sait pas qu’il est l’intrus');
+      expect(principe).toContain(
+        'l’intrus ne sait pas qu’il est l’intrus, sauf avec la variante « L’intrus le sait ».',
+      );
     });
 
     it('explique qui sont les civils avant de parler de leur victoire', async () => {
@@ -550,10 +553,19 @@ describe('ConfigurationComponent', () => {
       );
     });
 
+    it('présente « L’intrus le sait » parmi les variantes, avec les mêmes mots que sous l’option', async () => {
+      const { racine } = await monter();
+
+      expect(variantes(racine)).toContain(
+        `L’intrus le sait : ${descriptionIntrusLeSait().replaceAll('\u00a0', ' ')}`,
+      );
+    });
+
     it('présente le minuteur de discussion parmi les variantes, avec les mêmes mots que sous l’option', async () => {
       const { racine } = await monter();
 
       expect(variantes(racine)).toEqual([
+        `L’intrus le sait : ${descriptionIntrusLeSait().replaceAll('\u00a0', ' ')}`,
         `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
         `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replace('\u00a0', ' ')}`,
       ]);
@@ -630,6 +642,44 @@ describe('ConfigurationComponent', () => {
       expect(TestBed.inject(SessionIntrusStore).session()?.configuration.contrainteDuTour).toBe(
         true,
       );
+    });
+  });
+
+  describe('variante « L’intrus le sait »', () => {
+    const OPTION = 'L’intrus le sait';
+    const configuration = () => TestBed.inject(SessionIntrusStore).session()?.configuration;
+
+    it('se coche dans le volet des variantes, décochée par défaut et expliquée', async () => {
+      const { racine } = await monter();
+
+      expect(volet(racine, 'variantes').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).checked).toBe(false);
+      expect(rangee(racine, OPTION)).toContain(descriptionIntrusLeSait().replaceAll('\u00a0', ' '));
+    });
+
+    it('résume la variante choisie', async () => {
+      const montage = await monter();
+
+      await basculer(montage, OPTION);
+
+      expect(texte(resume(montage.racine, 'variantes'))).toBe('L’intrus le sait');
+    });
+
+    it('lance la partie sans la variante par défaut', async () => {
+      const montage = await monter();
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.intrusLeSait).toBe(false);
+    });
+
+    it('lance la partie avec la variante quand elle est cochée', async () => {
+      const montage = await monter();
+      await basculer(montage, OPTION);
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.intrusLeSait).toBe(true);
     });
   });
 
@@ -1039,6 +1089,7 @@ describe('ConfigurationComponent', () => {
       joueurSansMot: true,
       dindon: true,
       inseparables: false,
+      intrusLeSait: true,
       contrainteDuTour: true,
       minuteurDiscussion: 2,
       categories: [DEUXIEME],
@@ -1049,7 +1100,7 @@ describe('ConfigurationComponent', () => {
 
       expect(texte(resume(montage.racine, 'roles'))).toBe('2 intrus · joueur sans mot · dindon');
       expect(texte(resume(montage.racine, 'variantes'))).toBe(
-        'Contrainte du tour · minuteur de 2 min',
+        'L’intrus le sait · contrainte du tour · minuteur de 2 min',
       );
       await cliquer(montage, 'Lancer la partie');
 
@@ -1059,6 +1110,7 @@ describe('ConfigurationComponent', () => {
         joueurSansMot: true,
         dindon: true,
         inseparables: false,
+        intrusLeSait: true,
         contrainteDuTour: true,
         minuteurDiscussion: 2,
         categories: [DEUXIEME],

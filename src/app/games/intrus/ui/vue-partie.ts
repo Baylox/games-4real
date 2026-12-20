@@ -108,6 +108,7 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
     joueurSansMot: configuration.joueurSansMot === true,
     dindon: configuration.dindon === true,
     inseparables: configuration.inseparables === true,
+    intrusLeSait: configuration.intrusLeSait === true,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
   };
 }

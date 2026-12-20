@@ -27,6 +27,7 @@ const TOUT_EN_OPTION: Configuration = {
   joueurSansMot: true,
   dindon: true,
   inseparables: true,
+  intrusLeSait: true,
   contrainteDuTour: true,
   minuteurDiscussion: 2,
   categories: [DEUXIEME],
@@ -39,6 +40,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       joueurSansMot: false,
       dindon: false,
       inseparables: false,
+      intrusLeSait: false,
       contrainteDuTour: false,
       minuteurDiscussion: null,
       categories: CATEGORIES_DU_JEU,
@@ -55,12 +57,21 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       joueurSansMot: true,
       dindon: true,
       inseparables: true,
+      intrusLeSait: true,
       contrainteDuTour: true,
       minuteurDiscussion: 2,
       categories: [DEUXIEME],
     };
     assert.deepEqual(lireReglages(stockage), attendus);
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_INTRUS, null, quelconque), attendus);
+  });
+
+  it('lit « L’intrus le sait » comme décochée dans des réglages enregistrés avant l’option', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { nombreIntrus: 1, dindon: true, contrainteDuTour: true });
+
+    assert.equal(lireReglages(stockage).intrusLeSait, false);
+    assert.equal(lireReglages(stockage).dindon, true);
   });
 
   it('retient l’absence de minuteur', () => {
@@ -77,6 +88,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       joueurSansMot: 'oui',
       dindon: true,
       inseparables: 1,
+      intrusLeSait: 'oui',
       contrainteDuTour: true,
       minuteurDiscussion: 7,
       categories: [PREMIERE, 3],
@@ -147,6 +159,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         joueurSansMot: true,
         dindon: false,
         inseparables: false,
+        intrusLeSait: true,
         contrainteDuTour: true,
         minuteurDiscussion: 2,
         categories: [DEUXIEME],
@@ -161,6 +174,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         joueurSansMot: false,
         dindon: false,
         inseparables: false,
+        intrusLeSait: false,
         contrainteDuTour: false,
         categories: CATEGORIES_DU_JEU,
       });
