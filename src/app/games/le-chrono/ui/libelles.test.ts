@@ -17,12 +17,14 @@ import {
   consigneEssai,
   consignePassage,
   consigneRevelation,
+  descriptionSansDepasser,
   descriptionSons,
   descriptionVibrations,
   detailDuTemps,
   exempleDeManche,
   formaterTemps,
   libelleCible,
+  libelleDepasse,
   libelleManche,
   libellePiles,
   libelleRang,
@@ -52,6 +54,7 @@ describe('règles du Chrono à l’aveugle', () => {
       `Chaque joueur a un essai par manche${NBSP}: il touche «${NBSP}Partir${NBSP}», le chrono s’affiche puis disparaît au bout de 3 secondes${NBSP}; il compte dans sa tête et touche «${NBSP}Stop${NBSP}».`,
       `Compter à voix haute, taper du pied ou regarder une autre horloge est interdit${NBSP}: la table y veille.`,
       `Classement de la manche par écart à la cible${NBSP}: 3 points au plus proche, 2 au deuxième, 1 au troisième${NBSP}; des ex æquo au centième marquent autant (et le rang suivant est sauté). «${NBSP}Pile${NBSP}» (moins de 0,01${NBSP}s d’écart)${NBSP}: 3 points de plus.`,
+      `Option «${NBSP}Sans dépasser${NBSP}»${NBSP}: qui touche «${NBSP}Stop${NBSP}» après la cible ne marque rien dans la manche et n’est pas classé${NBSP}; les points vont aux plus proches restés sous la cible. Un «${NBSP}pile${NBSP}» n’a pas dépassé.`,
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
       'Un essai coupé avant « Stop » (page rechargée, écran quitté) est annulé et recommence.',
     ]);
@@ -88,6 +91,7 @@ describe('exemple de manche', () => {
         `Bruno fait de même${NBSP}: 10,41${NBSP}s. Chloé${NBSP}: 10,08${NBSP}s.`,
         `Au plus près de 10 secondes${NBSP}: Chloé (0,08 d’écart) marque 3 points, Alice (0,38) 2 points, Bruno (0,41) 1 point.`,
         `Un «${NBSP}pile${NBSP}» (moins de 0,01${NBSP}s d’écart) rapporte 3 points de plus.`,
+        `Avec l’option «${NBSP}Sans dépasser${NBSP}», Bruno et Chloé ont dépassé 10 secondes${NBSP}: ils ne marquent rien. Alice marque 3 points.`,
       ],
     });
   });
@@ -124,6 +128,10 @@ describe('libellés de la partie', () => {
       `Touche «${NBSP}Partir${NBSP}»${NBSP}: le chrono s’affiche 3 secondes, puis se cache. Compte dans ta tête, en silence, et touche «${NBSP}Stop${NBSP}» à 10 secondes.`,
     );
     assert.equal(
+      consigneEssai(10, true),
+      `Touche «${NBSP}Partir${NBSP}»${NBSP}: le chrono s’affiche 3 secondes, puis se cache. Compte dans ta tête, en silence, et touche «${NBSP}Stop${NBSP}» à 10 secondes, sans dépasser.`,
+    );
+    assert.equal(
       messageInterrompu(),
       `L’essai a été coupé avant «${NBSP}Stop${NBSP}»${NBSP}: il est annulé. Recommence-le depuis le début.`,
     );
@@ -138,6 +146,9 @@ describe('libellés de la partie', () => {
     assert.equal(titreRevelation(['Chloé']), 'Chloé remporte la manche');
     assert.equal(titreRevelation(['Alice', 'Chloé']), 'Alice et Chloé remportent la manche');
     assert.equal(texteRevelation(10), 'Au plus près de 10 secondes.');
+    assert.equal(texteRevelation(10, true), 'Au plus près de 10 secondes, sans dépasser.');
+    assert.equal(titreRevelation([]), 'Personne ne remporte la manche');
+    assert.equal(libelleDepasse(), 'Dépassé');
     assert.equal(libelleRang(1), 'Rang 1');
     assert.equal(consigneRevelation(15), 'Manche suivante, cible 15 secondes.');
     assert.equal(consigneRevelation(null), 'C’était la dernière manche.');
@@ -176,6 +187,15 @@ describe('choix des cibles', () => {
   it('rappelle les secondes de la série choisie', () => {
     assert.equal(aideCibles('habituelles'), `Cibles${NBSP}: 10, 15, 20 secondes.`);
     assert.equal(aideCibles('petits'), `Cibles${NBSP}: 6, 8, 10 secondes.`);
+  });
+});
+
+describe('option « Sans dépasser »', () => {
+  it('explique l’option sous la case', () => {
+    assert.equal(
+      descriptionSansDepasser(),
+      `Qui touche «${NBSP}Stop${NBSP}» après la cible ne marque rien dans la manche. Un «${NBSP}pile${NBSP}» compte toujours.`,
+    );
   });
 });
 

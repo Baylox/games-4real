@@ -9,6 +9,7 @@ import {
   jouerLaManche,
   mancheDeLExemple,
 } from './aides-test';
+import { resultatDeLaManche } from './lecture';
 import { cEstMoi, interrompre, partir } from './session';
 import type { SessionChrono } from './types';
 import { estSessionChrono } from './validation';
@@ -59,6 +60,36 @@ describe('estSessionChrono', () => {
       session['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3, cibles };
       assert.equal(estSessionChrono(session), false, String(cibles));
     }
+  });
+
+  it('accepte une partie « Sans dépasser », à chaque étape', () => {
+    for (const session of [
+      demarrer({ sansDepasser: true }),
+      jouerLaManche(demarrer({ sansDepasser: true }), 9_800, 10_050, 9_500),
+      jouerJusquALaFin(demarrer({ sansDepasser: true })),
+    ]) {
+      assert.equal(estSessionChrono(copie(session)), true, session.etape.phase);
+    }
+  });
+
+  it('refuse une option « Sans dépasser » qui n’est ni vraie ni fausse', () => {
+    const session = copie(demarrer());
+    for (const sansDepasser of ['oui', 1, null]) {
+      session['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3, sansDepasser };
+      assert.equal(estSessionChrono(session), false, String(sansDepasser));
+    }
+  });
+
+  it('relit et classe sans l’option une partie enregistrée avant « Sans dépasser »', () => {
+    const ancienne = copie(jouerLaManche(demarrer(), 9_800, 10_050, 9_500));
+    ancienne['configuration'] = { prenoms: ['Alice', 'Bruno', 'Chloé'], manches: 3 };
+
+    assert.equal(estSessionChrono(ancienne), true);
+    const reprise = ancienne as unknown as SessionChrono;
+    assert.deepEqual(
+      resultatDeLaManche(reprise).joueurs.map(({ points }) => points),
+      [2, 3, 1],
+    );
   });
 
   it('refuse ce qui n’est pas une session', () => {

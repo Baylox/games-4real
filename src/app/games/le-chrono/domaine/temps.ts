@@ -15,6 +15,14 @@ export function ecartALaCible(centiemes: number, cibleEnSecondes: number): numbe
   return Math.abs(centiemes - cibleEnSecondes * 100);
 }
 
+/**
+ * Le temps, en centièmes, a dépassé la cible, en secondes : « Stop » touché après elle. Un temps
+ * pile sur la cible ne l'a pas dépassée.
+ */
+export function aDepasseLaCible(centiemes: number, cibleEnSecondes: number): boolean {
+  return centiemes > cibleEnSecondes * 100;
+}
+
 /** Un « pile » : moins d'un centième d'écart, soit un écart affiché de 0,00 s. */
 export function estPile(ecartEnCentiemes: number): boolean {
   return ecartEnCentiemes < 1;

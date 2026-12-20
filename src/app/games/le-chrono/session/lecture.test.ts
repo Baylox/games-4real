@@ -113,3 +113,50 @@ describe('resultatDeLaPartie', () => {
     assert.throws(() => resultatDeLaPartie(demarrer()));
   });
 });
+
+describe('option « Sans dépasser »', () => {
+  it('ne classe pas qui a dépassé, comme dans l’issue : Alice 3, Chloé 2, Bruno rien', () => {
+    const session = jouerLaManche(demarrer({ sansDepasser: true }), 9_800, 10_050, 9_500);
+    const resultat = resultatDeLaManche(session);
+
+    assert.deepEqual(
+      resultat.joueurs.map(({ prenom, rang, points }) => ({ prenom, rang, points })),
+      [
+        { prenom: 'Alice', rang: 1, points: 3 },
+        { prenom: 'Bruno', rang: null, points: 0 },
+        { prenom: 'Chloé', rang: 2, points: 2 },
+      ],
+    );
+    assert.deepEqual(resultat.premiers, [{ id: 0, prenom: 'Alice' }]);
+  });
+
+  it('sans l’option, la même manche se classe comme avant : Bruno le plus proche', () => {
+    const session = jouerLaManche(demarrer(), 9_800, 10_050, 9_500);
+    assert.deepEqual(
+      resultatDeLaManche(session).joueurs.map(({ points }) => points),
+      [2, 3, 1],
+    );
+  });
+
+  it('si tout le monde dépasse, personne ne remporte la manche', () => {
+    const session = jouerLaManche(demarrer({ sansDepasser: true }), 10_010, 11_000, 10_500);
+    const resultat = resultatDeLaManche(session);
+
+    assert.deepEqual(
+      resultat.joueurs.map(({ points }) => points),
+      [0, 0, 0],
+    );
+    assert.deepEqual(resultat.premiers, []);
+  });
+
+  it('compte la partie sans les dépassements', () => {
+    let session = jouerLaManche(demarrer({ sansDepasser: true }), 9_800, 10_050, 9_500);
+    session = jouerJusquALaFin(figer(mancheSuivante(session)));
+
+    // Ensuite, chacun s'arrête à 1, 2 et 3 secondes : sous la cible, Chloé est la plus proche.
+    assert.deepEqual(
+      resultatDeLaPartie(session).joueurs.map(({ points }) => points),
+      [3 + 1 + 1, 0 + 2 + 2, 2 + 3 + 3],
+    );
+  });
+});
