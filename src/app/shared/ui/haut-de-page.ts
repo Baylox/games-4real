@@ -7,7 +7,9 @@ import { afterNextRender, effect, ElementRef, inject, Injector } from '@angular/
  *
  * Le bouton qu'on vient d'activer disparaît souvent avec l'ancien écran, et le focus retombe sur
  * `<body>` : il va alors sur le titre `h1` du nouvel écran, que le lecteur d'écran annonce et d'où
- * la tabulation repart. Un focus déjà posé sur un élément de la page (par l'écran lui-même) reste.
+ * la tabulation repart. Il en va de même quand ce bouton reste dans la page mais désactivé (« Joueur
+ * suivant » attend que le joueur suivant ait lu son rôle) : le navigateur le lâcherait aussitôt.
+ * Un focus déjà posé sur un élément actif de la page (par l'écran lui-même) reste.
  */
 export function revenirEnHautAChaqueEcran(ecran: () => string | null): void {
   const injector = inject(Injector);
@@ -26,7 +28,7 @@ export function revenirEnHautAChaqueEcran(ecran: () => string | null): void {
 
 function rattraperLeFocus(racine: HTMLElement): void {
   const actif = document.activeElement;
-  if (actif && actif !== document.body && actif.isConnected) return;
+  if (actif && actif !== document.body && actif.isConnected && !actif.matches(':disabled')) return;
   const titre = racine.querySelector<HTMLElement>('h1');
   if (!titre) return;
   if (!titre.hasAttribute('tabindex')) titre.setAttribute('tabindex', '-1');

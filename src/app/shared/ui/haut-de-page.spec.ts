@@ -83,6 +83,19 @@ describe('revenirEnHautAChaqueEcran, focus', () => {
     expect(titre.getAttribute('tabindex')).toBe('-1');
   });
 
+  it('traite un bouton désactivé qui garde le focus comme un focus perdu', async () => {
+    afficher('<h1>Passe le téléphone à Alice</h1><button>Joueur suivant</button>');
+    const bouton = document.querySelector('button')!;
+    bouton.focus();
+    const ecran = suivre('roles:1:0');
+    // Le même bouton reste dans la page pour le joueur suivant, désactivé, et garde le focus.
+    document.querySelector('h1')!.textContent = 'Passe le téléphone à Bruno';
+    bouton.disabled = true;
+    expect(document.activeElement).toBe(bouton);
+    await changer(ecran, 'roles:1:1');
+    expect(document.activeElement).toBe(document.querySelector('h1'));
+  });
+
   it('ne déplace pas le focus déjà posé sur un élément de la page', async () => {
     const ecran = suivre('question:0');
     afficher('<h1>La question</h1><p tabindex="-1">Qui a…</p>');

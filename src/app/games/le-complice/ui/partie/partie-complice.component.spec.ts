@@ -335,6 +335,18 @@ describe('PartieCompliceComponent', () => {
       expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
     });
 
+    it('met le focus sur le titre du joueur suivant, et non sur « Joueur suivant » désactivé', async () => {
+      const montage = await monter(auxRoles(CHLOE));
+      await lireSonRole(montage);
+      const suivant = bouton(montage.racine, 'Joueur suivant');
+      suivant.focus();
+      await toucher(montage, suivant);
+
+      const h1 = montage.racine.querySelector('h1');
+      expect(propre(h1?.textContent)).toBe('Passe le téléphone à Bruno');
+      expect(document.activeElement).toBe(h1);
+    });
+
     it('passe au quiz après le dernier joueur', async () => {
       const montage = await monter(auxRoles(CHLOE));
       for (const libelle of ['Joueur suivant', 'Joueur suivant', 'Joueur suivant']) {
@@ -498,6 +510,18 @@ describe('PartieCompliceComponent', () => {
 
       expect(sessionEnregistree(montage.stockage).votes).toEqual([CHLOE]);
       expect(texte(montage.racine, 'chapeau-vote')).toBe('Bruno, désigne en secret ton suspect.');
+    });
+
+    it('met le focus sur le titre du votant suivant après un vote confirmé, et non sur un suspect', async () => {
+      const montage = await monter(passerAuVote(auxScores()));
+      const suspect = elements(montage.racine, 'suspect')[1];
+      suspect.focus();
+      await toucher(montage, suspect);
+      await toucher(montage, bouton(montage.racine, 'Désigner Chloé'));
+
+      const h1 = montage.racine.querySelector('h1');
+      expect(propre(h1?.textContent)).toBe('Passe le téléphone à Bruno');
+      expect(document.activeElement).toBe(h1);
     });
   });
 
