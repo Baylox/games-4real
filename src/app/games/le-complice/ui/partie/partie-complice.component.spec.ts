@@ -373,6 +373,7 @@ describe('PartieCompliceComponent', () => {
       );
       expect(absent(montage.racine, 'bonne-reponse')).toBe(true);
       expect(absent(montage.racine, 'aide-complice')).toBe(true);
+      expect(absent(montage.racine, 'conseil-complice')).toBe(true);
     });
 
     it('surligne la bonne réponse pour le complice', async () => {
@@ -386,6 +387,9 @@ describe('PartieCompliceComponent', () => {
       expect(elements(montage.racine, 'bonne-reponse')).toHaveLength(1);
       expect(texte(montage.racine, 'aide-complice')).toBe(
         'Toi seul vois la bonne réponse, surlignée.',
+      );
+      expect(texte(montage.racine, 'conseil-complice')).toBe(
+        'Rate exprès une ou deux questions pour passer inaperçu\u00a0: 3 points de plus si moins de la moitié des autres te désignent.',
       );
     });
 
