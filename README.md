@@ -60,6 +60,13 @@ l’on a deviné juste, la sienne sinon. Avec la pendule ou sans limite de temps
 « Touché » : toute prise qui ne gagne pas s’annonce « Prise notée », la paire touchée reste secrète,
 et chacun peut toujours accuser et être accusé.
 
+Huitième jeu : **Échecs au dé**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé à
+côté : à chaque tour, « Lancer le dé » tire une pièce (pion, cavalier, fou, tour, dame ou roi, une
+chance sur six chacune) et l’on doit jouer une pièce de ce type, puis toucher « Coup joué ». Si
+aucune ne peut bouger, « Je ne peux pas la jouer » passe le tour. Il n’y a ni échec ni mat : on
+gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
+victoire rapporte 3 points, une nulle rien ; la revanche inverse les couleurs.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -169,6 +176,11 @@ src/app/
       domaine/          tirage des paires, prises déclarées, accusations (duel.ts), configuration : TypeScript pur
       session/          déroulé d'une partie (machine à états), avec ou sans la pendule, TypeScript pur
       ui/               écrans Angular et SessionPaireStore
+    echecs-au-de/
+      domaine/          le dé des pièces (hasard injecté), anti double toucher, points, configuration : TypeScript pur
+      session/          déroulé d'une partie (machine à états) : trait, pièce tirée, tours joués, TypeScript pur
+      ui/               écrans Angular et SessionEchecsAuDeStore ; reprend le choix de « Fin de
+                        partie » de La pendule d'échecs (la-pendule/ui/declaration/), sans copie
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -270,6 +282,12 @@ pris… » et « J’accuse ». Ces actions ont la même hauteur sur les deux mo
 passer le tour ou ouvrir un choix ne déplace rien sous le doigt, et la rangée sous le pouce ne
 déclare jamais rien.
 
+La session d’Échecs au dé n'a que deux états : `tour` (le joueur au trait, la pièce tirée avec
+`ALEA` et l'heure du lancer, ou rien avant « Lancer le dé ») et `fin` (vainqueur ou nulle). Elle
+compte les tours joués. Un second lancer dans le même tour est ignoré, comme « Coup joué » et « Je
+ne peux pas la jouer » sans lancer, ou moins d'une demi-seconde après lui : un double toucher ne fait
+pas sauter un tour. La pièce tirée est enregistrée aussitôt : recharger la page ne la retire pas.
+
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
 n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
@@ -340,7 +358,11 @@ et sans navigateur :
   la paire (les paires lues à l'appui maintenu, « Raté », « Touché », la revanche et « Rejouer »), une
   accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,
   prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
-  qui ne bouge pas quand un choix s'ouvre ou que le tour passe. Dans L'intrus et
+  qui ne bouge pas quand un choix s'ouvre ou que le tour passe. Pour Échecs au dé
+  (`e2e/echecs-au-de.spec.ts`), à 360 × 740 avec de longs prénoms : la configuration et ses règles,
+  quelques tours dont un « Je ne peux pas la jouer », la pièce tirée gardée après un rechargement, la
+  victoire et ses points au classement, comptés une seule fois, puis la revanche, chaque écran sans
+  débordement. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
@@ -381,13 +403,13 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
-`le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`), ainsi que le dernier jeu
+`le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
 `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de manches et les options « Deux
 papillotes à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
 enregistrée avant l’option se joue sans elle. Le
-téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
+téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
 « Armageddon » ; une session ou des réglages enregistrés avant l’option se relisent sans elle. L'écran de configuration reprend ces

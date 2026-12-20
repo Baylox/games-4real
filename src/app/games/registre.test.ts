@@ -29,6 +29,11 @@ import {
   JOUEURS_MINIMUM as MINIMUM_PAIRE,
 } from './echec-et-paire/domaine/configuration';
 import { CLE_REGLAGES_PAIRE, CLE_SESSION_PAIRE } from './echec-et-paire/session/cles';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_ECHECS_AU_DE,
+  JOUEURS_MINIMUM as MINIMUM_ECHECS_AU_DE,
+} from './echecs-au-de/domaine/configuration';
+import { CLE_REGLAGES_ECHECS_AU_DE, CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
 import { JEUX, JEUX_DISPONIBLES } from './registre';
 
 describe('registre des jeux', () => {
@@ -41,7 +46,7 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Le complice, La guirlande, Le chrono à l’aveugle, La pendule d’échecs et Échec et paire, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Le complice, La guirlande, Le chrono à l’aveugle, La pendule d’échecs, Échec et paire et Échecs au dé, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
@@ -52,6 +57,7 @@ describe('registre des jeux', () => {
         'Le chrono à l’aveugle',
         'La pendule d’échecs',
         'Échec et paire',
+        'Échecs au dé',
       ],
     );
   });
@@ -311,6 +317,46 @@ describe('registre des jeux', () => {
       assert.equal(paire?.partieAReprendre({ etape: { phase: 'decouverte' } }), true);
       assert.equal(paire?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(paire?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Échecs au dé', () => {
+    const de = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'echecs-au-de');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(de !== undefined);
+      assert.equal(typeof de.routes, 'function');
+      assert.equal(
+        de.accroche,
+        'Le téléphone tire la pièce que tu dois jouer. Pas d’échec ni de mat\u00a0: on gagne en prenant le roi.',
+      );
+    });
+
+    it('se lance de 2 à 12 joueurs présents, dont deux jouent', () => {
+      assert.equal(de?.joueursMin, MINIMUM_ECHECS_AU_DE);
+      assert.equal(de?.joueursMax, MAXIMUM_ECHECS_AU_DE);
+      assert.equal(MINIMUM_ECHECS_AU_DE, 2);
+      assert.equal(MAXIMUM_ECHECS_AU_DE, 12);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(de?.cleSession, CLE_SESSION_ECHECS_AU_DE);
+    });
+
+    it('relance une partie avec les joueurs retenus, à leurs couleurs', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, { prenoms: ['Léa', 'Papi'] });
+
+      assert.deepEqual(
+        (await de?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Papi', 'Léa']),
+        { prenoms: ['Léa', 'Papi'] },
+      );
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(de?.partieAReprendre({ etape: { phase: 'tour' } }), true);
+      assert.equal(de?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(de?.partieAReprendre(null), false);
     });
   });
 });
