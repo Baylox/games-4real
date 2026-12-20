@@ -22,6 +22,8 @@ import {
   suivante,
 } from './aides-test';
 import {
+  demiTourAnnonce,
+  joueurAVenir,
   joueurEnCours,
   mancheExplosive,
   resultatDeLaManche,
@@ -43,7 +45,7 @@ const PHASE_INCORRECTE = erreurDeCode('PHASE_INCORRECTE');
 
 /** Passe le téléphone un peu après le dernier geste, donc sans double toucher, bien avant l'explosion. */
 function passer(session: SessionBombe): SessionBombe {
-  return figer(passerLeTelephone(session, horlogeFigee(session.dernierGeste + 600)));
+  return figer(passerLeTelephone(session, mulberry32(5), horlogeFigee(session.dernierGeste + 600)));
 }
 
 describe('demarrerSession', () => {
@@ -209,29 +211,37 @@ describe('passerLeTelephone', () => {
   it('ignore un second toucher dans la même demi-seconde', () => {
     const meche = allumer(demarrer());
     const premier = meche.dernierGeste + 1_000;
-    const passe = figer(passerLeTelephone(meche, horlogeFigee(premier)));
+    const passe = figer(passerLeTelephone(meche, mulberry32(5), horlogeFigee(premier)));
     assert.equal(joueurEnCours(passe).prenom, 'Bruno');
 
     for (const ecart of [0, 50, 499]) {
-      assert.equal(passerLeTelephone(passe, horlogeFigee(premier + ecart)), passe, String(ecart));
+      assert.equal(
+        passerLeTelephone(passe, mulberry32(5), horlogeFigee(premier + ecart)),
+        passe,
+        String(ecart),
+      );
     }
-    const ensuite = passerLeTelephone(passe, horlogeFigee(premier + 500));
+    const ensuite = passerLeTelephone(passe, mulberry32(5), horlogeFigee(premier + 500));
     assert.equal(joueurEnCours(ensuite).prenom, 'Chloé');
   });
 
   it('ignore un toucher trop rapproché de « Allumer la mèche »', () => {
     const meche = allumer(demarrer());
 
-    assert.equal(passerLeTelephone(meche, horlogeFigee(meche.dernierGeste + 499)), meche);
     assert.equal(
-      joueurEnCours(passerLeTelephone(meche, horlogeFigee(meche.dernierGeste + 500))).prenom,
+      passerLeTelephone(meche, mulberry32(5), horlogeFigee(meche.dernierGeste + 499)),
+      meche,
+    );
+    assert.equal(
+      joueurEnCours(passerLeTelephone(meche, mulberry32(5), horlogeFigee(meche.dernierGeste + 500)))
+        .prenom,
       'Bruno',
     );
   });
 
   it('arrive trop tard si l’heure est passée : la bombe explose dans les mains du joueur en cours', () => {
     const meche = allumer(demarrer());
-    const session = passerLeTelephone(meche, horlogeFigee(heureExplosion(meche)));
+    const session = passerLeTelephone(meche, mulberry32(5), horlogeFigee(heureExplosion(meche)));
 
     assert.equal(session.etape.phase, 'explosion');
     assert.equal(resultatDeLaManche(session).perdant.prenom, 'Alice');
@@ -244,7 +254,7 @@ describe('passerLeTelephone', () => {
 
     for (const session of [passage, explosion, fin]) {
       assert.throws(
-        () => passerLeTelephone(session, horlogeFigee(DEBUT + 60_000)),
+        () => passerLeTelephone(session, mulberry32(5), horlogeFigee(DEBUT + 60_000)),
         PHASE_INCORRECTE,
       );
     }
@@ -422,6 +432,132 @@ describe('dernière manche explosive', () => {
     );
 
     assert.equal(nouvelle.configuration.derniereMancheExplosive, true);
+  });
+});
+
+describe('demi-tour', () => {
+  /** Hasard qui rend les valeurs données, dans l'ordre, puis la dernière indéfiniment. */
+  function tirages(...valeurs: number[]): () => number {
+    let rang = 0;
+    return () => valeurs[Math.min(rang++, valeurs.length - 1)];
+  }
+
+  function passerAvec(session: SessionBombe, alea: () => number): SessionBombe {
+    return figer(passerLeTelephone(session, alea, horlogeFigee(session.dernierGeste + 600)));
+  }
+
+  it('suit l’exemple des règles : Bruno rend le téléphone à Alice, puis le sens reste inversé', () => {
+    const alea = tirages(0.1, 0.5);
+    let session = allumer(demarrer({ prenoms: prenoms(4), demiTour: true }));
+    assert.equal(joueurAVenir(session).prenom, 'Bruno');
+
+    session = passerAvec(session, alea);
+    assert.equal(joueurEnCours(session).prenom, 'Bruno');
+    assert.equal(demiTourAnnonce(session), true);
+    assert.equal(joueurAVenir(session).prenom, 'Alice');
+
+    session = passerAvec(session, alea);
+    assert.equal(joueurEnCours(session).prenom, 'Alice');
+    assert.equal(demiTourAnnonce(session), false);
+    assert.equal(joueurAVenir(session).prenom, 'David');
+
+    session = passerAvec(session, alea);
+    assert.equal(joueurEnCours(session).prenom, 'David');
+    assert.equal(joueurAVenir(session).prenom, 'Chloé');
+  });
+
+  it('inverse de nouveau le sens au demi-tour suivant', () => {
+    const alea = tirages(0, 0);
+    let session = allumer(demarrer({ prenoms: prenoms(4), demiTour: true }));
+
+    const tenants: string[] = [];
+    for (let passage = 0; passage < 4; passage++) {
+      session = passerAvec(session, alea);
+      tenants.push(joueurEnCours(session).prenom);
+      assert.equal(demiTourAnnonce(session), true);
+    }
+
+    assert.deepEqual(tenants, ['Bruno', 'Alice', 'Bruno', 'Alice']);
+  });
+
+  it('garde le sens de la tablée quand le tirage ne tombe pas sous le seuil', () => {
+    const alea = tirages(0.2, 0.9);
+    let session = allumer(demarrer({ prenoms: prenoms(4), demiTour: true }));
+
+    const tenants: string[] = [];
+    for (let passage = 0; passage < 5; passage++) {
+      session = passerAvec(session, alea);
+      tenants.push(joueurEnCours(session).prenom);
+      assert.equal(demiTourAnnonce(session), false);
+    }
+
+    assert.deepEqual(tenants, ['Bruno', 'Chloé', 'David', 'Alice', 'Bruno']);
+  });
+
+  it('ne fait jamais demi-tour sans l’option, et ne tire rien au hasard', () => {
+    const jamais = () => {
+      throw new Error('Aucun tirage sans l’option');
+    };
+    let session = allumer(demarrer({ prenoms: prenoms(4) }));
+
+    const tenants: string[] = [];
+    for (let passage = 0; passage < 5; passage++) {
+      session = passerAvec(session, jamais);
+      tenants.push(joueurEnCours(session).prenom);
+      assert.equal(demiTourAnnonce(session), false);
+    }
+
+    assert.deepEqual(tenants, ['Bruno', 'Chloé', 'David', 'Alice', 'Bruno']);
+  });
+
+  it('garde le sens dans la session : après un rechargement, la manche reprend dans le bon sens', () => {
+    const session = passerAvec(
+      allumer(demarrer({ prenoms: prenoms(4), demiTour: true })),
+      tirages(0),
+    );
+    const relue = JSON.parse(JSON.stringify(session)) as SessionBombe;
+
+    assert.equal(estSessionBombe(relue), true);
+    assert.equal(demiTourAnnonce(relue), true);
+    assert.equal(joueurAVenir(relue).prenom, 'Alice');
+    assert.equal(joueurEnCours(passerAvec(relue, tirages(0.9))).prenom, 'Alice');
+  });
+
+  it('repart dans le sens de la tablée à chaque nouvelle manche', () => {
+    const meche = passerAvec(
+      allumer(demarrer({ prenoms: prenoms(4), demiTour: true })),
+      tirages(0),
+    );
+    const manche2 = suivante(exploser(meche));
+
+    assert.equal(joueurEnCours(manche2).prenom, 'Bruno');
+    assert.equal(demiTourAnnonce(manche2), false);
+    assert.equal(joueurAVenir(manche2).prenom, 'Chloé');
+    assert.equal(joueurAVenir(allumer(manche2)).prenom, 'Chloé');
+  });
+
+  it('relit une partie enregistrée avant l’option dans le sens de la tablée', () => {
+    const meche = passer(allumer(demarrer({ prenoms: prenoms(4) })));
+    const ancienne = JSON.parse(JSON.stringify(meche)) as Record<string, unknown>;
+    delete ancienne['sens'];
+    delete ancienne['demiTour'];
+    assert.equal(estSessionBombe(ancienne), true);
+
+    const relue = ancienne as unknown as SessionBombe;
+    assert.equal(demiTourAnnonce(relue), false);
+    assert.equal(joueurAVenir(relue).prenom, 'Chloé');
+    assert.equal(joueurEnCours(passer(relue)).prenom, 'Chloé');
+  });
+
+  it('ne change pas les points', () => {
+    const meche = passerAvec(
+      allumer(demarrer({ prenoms: prenoms(4), demiTour: true })),
+      tirages(0),
+    );
+    const resultat = resultatDeLaManche(exploser(meche));
+
+    assert.equal(resultat.perdant.prenom, 'Bruno');
+    assert.equal(resultat.points, 1);
   });
 });
 

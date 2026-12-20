@@ -1,8 +1,36 @@
-import type { Horloge } from './types';
+import type { Alea, Horloge, Sens } from './types';
 
-/** Le téléphone passe au voisin dans l'ordre de la tablée, et revient au premier après le dernier. */
-export function joueurSuivant(joueur: number, nombreJoueurs: number): number {
-  return (joueur + 1) % nombreJoueurs;
+export const SENS_PAR_DEFAUT: Sens = 'tablee';
+
+/** Avec « Demi-tour », la part des « Passé ! » qui inversent le sens du passage. */
+export const CHANCE_DE_DEMI_TOUR = 1 / 5;
+
+export function estSens(valeur: unknown): valeur is Sens {
+  return valeur === 'tablee' || valeur === 'inverse';
+}
+
+/**
+ * Le téléphone passe au voisin : dans l'ordre de la tablée, en revenant au premier après le
+ * dernier, ou à rebours dans le sens inverse, en revenant au dernier après le premier.
+ */
+export function joueurSuivant(
+  joueur: number,
+  nombreJoueurs: number,
+  sens: Sens = SENS_PAR_DEFAUT,
+): number {
+  const pas = sens === 'inverse' ? nombreJoueurs - 1 : 1;
+  return (joueur + pas) % nombreJoueurs;
+}
+
+/**
+ * Le sens après un « Passé ! ». Sans l'option, il ne change jamais et rien n'est tiré ; avec,
+ * un tirage sous `CHANCE_DE_DEMI_TOUR` l'inverse.
+ */
+export function sensApresPassage(sens: Sens, demiTour: boolean, alea: Alea): Sens {
+  if (!demiTour || alea() >= CHANCE_DE_DEMI_TOUR) {
+    return sens;
+  }
+  return sens === 'inverse' ? 'tablee' : 'inverse';
 }
 
 /** Délai, en millisecondes, pendant lequel un second toucher est pris pour une maladresse. */

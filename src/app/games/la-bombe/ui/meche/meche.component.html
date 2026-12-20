@@ -16,6 +16,9 @@
 </div>
 
 <div class="zone-pouce">
+  @if (demiTour()) {
+    <p class="meche__demi-tour" data-testid="annonce-demi-tour">{{ annonceDemiTour }}</p>
+  }
   <p class="zone-pouce__aide" data-testid="joueur-suivant">{{ annonce() }}</p>
   <button
     type="button"
