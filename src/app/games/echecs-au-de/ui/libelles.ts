@@ -77,6 +77,16 @@ export function exempleDePartie(): Exemple {
   };
 }
 
+/** Sous le réglage « Sons », sur l'écran de configuration. */
+export function descriptionSons(): string {
+  return 'Le bruit du dé qui roule, à chaque lancer et à chaque relance.';
+}
+
+/** Sous le réglage « Vibrations », sur l'écran de configuration. */
+export function descriptionVibrations(): string {
+  return 'Le téléphone vibre à chaque lancer et à chaque relance du dé.';
+}
+
 export function nomDePiece(piece: Piece): string {
   return NOMS[piece];
 }
