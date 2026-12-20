@@ -1,41 +1,34 @@
 import type { LoadChildrenCallback } from '@angular/router';
 import type { Stockage } from '../core/stockage/stockage';
 import { CLE_SESSION_INTRUS } from './intrus/session/cles';
-import { configurationRetenue } from './intrus/session/reglages';
 import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
-import { configurationRetenue as configurationDeBombeRetenue } from './la-bombe/session/reglages';
 import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
   JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
 } from './la-guirlande/domaine/configuration';
 import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
-import { configurationRetenue as configurationDeGuirlandeRetenue } from './la-guirlande/session/reglages';
 import { partieAReprendre as partieDeGuirlandeAReprendre } from './la-guirlande/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
   JOUEURS_MINIMUM as MINIMUM_CHRONO,
 } from './le-chrono/domaine/configuration';
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
-import { configurationRetenue as configurationDuChronoRetenue } from './le-chrono/session/reglages';
 import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
   JOUEURS_MINIMUM as MINIMUM_PENDULE,
 } from './la-pendule/domaine/configuration';
 import { CLE_SESSION_PENDULE } from './la-pendule/session/cles';
-import { configurationRetenue as configurationDePenduleRetenue } from './la-pendule/session/reglages';
 import { partieAReprendre as partieDePenduleAReprendre } from './la-pendule/session/reprise';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_PAIRE,
   JOUEURS_MINIMUM as MINIMUM_PAIRE,
 } from './echec-et-paire/domaine/configuration';
 import { CLE_SESSION_PAIRE } from './echec-et-paire/session/cles';
-import { configurationRetenue as configurationDePaireRetenue } from './echec-et-paire/session/reglages';
 import { partieAReprendre as partieDePaireAReprendre } from './echec-et-paire/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
-import { configurationRetenue as configurationDuCompliceRetenue } from './le-complice/session/reglages';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
 interface DescriptionJeu {
@@ -54,14 +47,18 @@ export interface JeuDisponible extends DescriptionJeu {
   /** Dit si la valeur lue sous `cleSession` est une partie arrêtée en chemin, à reprendre. */
   readonly partieAReprendre: (session: unknown) => boolean;
   /**
-   * Monte la configuration d'une nouvelle partie à partir des réglages retenus sur l'appareil et
-   * des joueurs présents, `null` quand ces joueurs ne permettent pas le jeu. La route
-   * `/<id>/rejouer` du jeu lance cette partie.
+   * Charge la fonction qui monte la configuration d'une nouvelle partie à partir des réglages
+   * retenus sur l'appareil et des joueurs présents (`null` quand ces joueurs ne permettent pas le
+   * jeu). La route `/<id>/rejouer` du jeu lance cette partie. Chargée à la demande, comme la
+   * route : les réglages tirent les données du jeu, qui n'ont pas leur place dans le chargement
+   * initial du site.
    */
-  readonly configurationRetenue: (
-    stockage: Stockage,
-    prenoms: readonly string[],
-  ) => { readonly prenoms: readonly string[] } | null;
+  readonly chargerConfigurationRetenue: () => Promise<
+    (
+      stockage: Stockage,
+      prenoms: readonly string[],
+    ) => { readonly prenoms: readonly string[] } | null
+  >;
 }
 
 export interface JeuAVenir extends DescriptionJeu {
@@ -81,7 +78,8 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./intrus/intrus.routes').then((module) => module.ROUTES_INTRUS),
     cleSession: CLE_SESSION_INTRUS,
     partieAReprendre,
-    configurationRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./intrus/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-bombe',
@@ -93,7 +91,8 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./la-bombe/la-bombe.routes').then((module) => module.ROUTES_BOMBE),
     cleSession: CLE_SESSION_BOMBE,
     partieAReprendre: partieDeBombeAReprendre,
-    configurationRetenue: configurationDeBombeRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./la-bombe/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'le-complice',
@@ -106,7 +105,8 @@ export const JEUX: readonly Jeu[] = [
       import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
     cleSession: CLE_SESSION_COMPLICE,
     partieAReprendre: partieDuCompliceAReprendre,
-    configurationRetenue: configurationDuCompliceRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./le-complice/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-guirlande',
@@ -120,7 +120,8 @@ export const JEUX: readonly Jeu[] = [
       import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
     cleSession: CLE_SESSION_GUIRLANDE,
     partieAReprendre: partieDeGuirlandeAReprendre,
-    configurationRetenue: configurationDeGuirlandeRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./la-guirlande/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'le-chrono',
@@ -132,7 +133,8 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./le-chrono/le-chrono.routes').then((module) => module.ROUTES_CHRONO),
     cleSession: CLE_SESSION_CHRONO,
     partieAReprendre: partieDeChronoAReprendre,
-    configurationRetenue: configurationDuChronoRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./le-chrono/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-pendule',
@@ -145,7 +147,8 @@ export const JEUX: readonly Jeu[] = [
     routes: () => import('./la-pendule/la-pendule.routes').then((module) => module.ROUTES_PENDULE),
     cleSession: CLE_SESSION_PENDULE,
     partieAReprendre: partieDePenduleAReprendre,
-    configurationRetenue: configurationDePenduleRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./la-pendule/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'echec-et-paire',
@@ -159,7 +162,8 @@ export const JEUX: readonly Jeu[] = [
       import('./echec-et-paire/echec-et-paire.routes').then((module) => module.ROUTES_PAIRE),
     cleSession: CLE_SESSION_PAIRE,
     partieAReprendre: partieDePaireAReprendre,
-    configurationRetenue: configurationDePaireRetenue,
+    chargerConfigurationRetenue: () =>
+      import('./echec-et-paire/session/reglages').then((module) => module.configurationRetenue),
   },
 ];
 

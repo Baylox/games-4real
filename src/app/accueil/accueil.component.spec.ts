@@ -579,4 +579,17 @@ describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
 
     expect(lienRejouer(racine)).toBeNull();
   });
+
+  it('propose « Rejouer à L’intrus » dès trois joueurs présents', async () => {
+    const racine = await afficher({ dernierJeu: 'intrus', joueurs: ['Alice', 'Bruno', 'Chloé'] });
+
+    expect(lienRejouer(racine)?.textContent?.trim()).toBe('Rejouer à L’intrus');
+    expect(lienRejouer(racine)?.getAttribute('href')).toBe('/intrus/rejouer');
+  });
+
+  it('ne propose pas L’intrus à deux joueurs présents', async () => {
+    const racine = await afficher({ dernierJeu: 'intrus', joueurs: ['Alice', 'Bruno'] });
+
+    expect(lienRejouer(racine)).toBeNull();
+  });
 });

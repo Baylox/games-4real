@@ -182,7 +182,8 @@ des fonctions pures.
 l'abstraction (une interface et son jeton) et le jeu la fournit dans `app.config.ts`. Ainsi, le
 volet « Changer de téléphone » emporte les mots de la famille par l'interface `MotsAEmporter` et
 le jeton `MOTS_A_EMPORTER` (`core/transfert/`), fournis par le `MotsFamilleService` de L'intrus
-(`fournirMotsFamilleAuTransfert()`).
+(`fournirMotsFamilleAuTransfert()`). Ce service ne tire pas les mots du jeu : seule la route de
+L'intrus les charge.
 
 La session de L'intrus est une suite d'états sérialisables (`distribution`, `indices`, `vote`,
 `revelation`, `devinette`, `fin`). Chaque action est une fonction pure `(session, …) => session`
@@ -359,10 +360,12 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    (import paresseux), la clé de stockage de sa session et `partieAReprendre`, qui dit si la
    session lue est une partie arrêtée en chemin : l'accueil l'affiche et propose
    « Reprendre la partie » tout seul, sauf pour une partie terminée.
-   Y déclarer aussi `configurationRetenue(stockage, prenoms)` (module pur
-   `session/reglages.ts`, à tester) : elle monte la configuration d'une nouvelle partie à partir
-   des réglages retenus et des joueurs présents, ou rend `null` si ces joueurs ne permettent pas le
-   jeu. Ajouter dans les routes du jeu la route `rejouer`, gardée par
+   Y déclarer aussi `chargerConfigurationRetenue`, qui importe à la demande
+   `configurationRetenue(stockage, prenoms)` (module pur `session/reglages.ts`, à tester) : elle
+   monte la configuration d'une nouvelle partie à partir des réglages retenus et des joueurs
+   présents, ou rend `null` si ces joueurs ne permettent pas le jeu. Jamais d'import statique d'un
+   module de jeu qui tire ses données (questions, paires, thèmes) depuis le registre ou
+   `app.config.ts` : elles entreraient dans le chargement initial du site. Ajouter dans les routes du jeu la route `rejouer`, gardée par
    `rejouerGuard('<id>', <Store>, configurationRetenue)` (`src/app/games/rejouer.guard.ts`), et
    faire enregistrer par le `demarrer` du store les réglages (`enregistrerReglages` : sans les
    joueurs, sauf pour les jeux à deux joueurs choisis, qui retiennent les deux et leurs couleurs)

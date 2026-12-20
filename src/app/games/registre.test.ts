@@ -70,18 +70,19 @@ describe('registre des jeux', () => {
     );
   });
 
-  it('sait lancer chaque jeu à partir des réglages retenus, quand les joueurs présents le permettent', () => {
+  it('sait lancer chaque jeu à partir des réglages retenus, quand les joueurs présents le permettent', async () => {
     for (const jeu of JEUX_DISPONIBLES) {
+      const configurationRetenue = await jeu.chargerConfigurationRetenue();
       const presents = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gaston'];
       const assez = presents.slice(0, jeu.joueursMin);
       const tropPeu = presents.slice(0, jeu.joueursMin - 1);
 
       assert.deepEqual(
-        jeu.configurationRetenue(creerStockageEnMemoire(), assez)?.prenoms,
+        configurationRetenue(creerStockageEnMemoire(), assez)?.prenoms,
         assez,
         jeu.id,
       );
-      assert.equal(jeu.configurationRetenue(creerStockageEnMemoire(), tropPeu), null, jeu.id);
+      assert.equal(configurationRetenue(creerStockageEnMemoire(), tropPeu), null, jeu.id);
     }
   });
 
@@ -108,18 +109,21 @@ describe('registre des jeux', () => {
       assert.equal(bombe?.cleSession, CLE_SESSION_BOMBE);
     });
 
-    it('relance une partie avec le nombre de manches et la mèche retenus', () => {
+    it('relance une partie avec le nombre de manches et la mèche retenus', async () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3, meche: 'courte' });
 
-      assert.deepEqual(bombe?.configurationRetenue(stockage, ['Alice', 'Bruno', 'Chloé']), {
-        prenoms: ['Alice', 'Bruno', 'Chloé'],
-        manches: 3,
-        meche: 'courte',
-        derniereMancheExplosive: false,
-        demiTour: false,
-        familles: FAMILLES_BOMBE.map((famille) => famille.id),
-      });
+      assert.deepEqual(
+        (await bombe?.chargerConfigurationRetenue())?.(stockage, ['Alice', 'Bruno', 'Chloé']),
+        {
+          prenoms: ['Alice', 'Bruno', 'Chloé'],
+          manches: 3,
+          meche: 'courte',
+          derniereMancheExplosive: false,
+          demiTour: false,
+          familles: FAMILLES_BOMBE.map((famille) => famille.id),
+        },
+      );
     });
 
     it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
@@ -236,7 +240,7 @@ describe('registre des jeux', () => {
       assert.equal(pendule?.cleSession, CLE_SESSION_PENDULE);
     });
 
-    it('relance une partie avec les joueurs, les temps et l’option « Armageddon » retenus', () => {
+    it('relance une partie avec les joueurs, les temps et l’option « Armageddon » retenus', async () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_PENDULE, {
         prenoms: ['Léa', 'Papi'],
@@ -245,12 +249,15 @@ describe('registre des jeux', () => {
         armageddon: true,
       });
 
-      assert.deepEqual(pendule?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), {
-        prenoms: ['Léa', 'Papi'],
-        minutes: [15, 5],
-        ajout: 2,
-        armageddon: true,
-      });
+      assert.deepEqual(
+        (await pendule?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Papi', 'Léa']),
+        {
+          prenoms: ['Léa', 'Papi'],
+          minutes: [15, 5],
+          ajout: 2,
+          armageddon: true,
+        },
+      );
     });
 
     it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
@@ -283,7 +290,7 @@ describe('registre des jeux', () => {
       assert.equal(paire?.cleSession, CLE_SESSION_PAIRE);
     });
 
-    it('relance une partie avec les joueurs, le temps et l’option retenus', () => {
+    it('relance une partie avec les joueurs, le temps et l’option retenus', async () => {
       const stockage = creerStockageEnMemoire();
       const reglages = {
         prenoms: ['Léa', 'Papi'],
@@ -294,7 +301,10 @@ describe('registre des jeux', () => {
       };
       stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 
-      assert.deepEqual(paire?.configurationRetenue(stockage, ['Tom', 'Papi', 'Léa']), reglages);
+      assert.deepEqual(
+        (await paire?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Papi', 'Léa']),
+        reglages,
+      );
     });
 
     it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
