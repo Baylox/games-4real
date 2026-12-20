@@ -387,7 +387,10 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    monte la configuration d'une nouvelle partie à partir des réglages retenus et des joueurs
    présents, ou rend `null` si ces joueurs ne permettent pas le jeu. Jamais d'import statique d'un
    module de jeu qui tire ses données (questions, paires, thèmes) depuis le registre ou
-   `app.config.ts` : elles entreraient dans le chargement initial du site. Ajouter dans les routes du jeu la route `rejouer`, gardée par
+   `app.config.ts` : elles entreraient dans le chargement initial du site. Le registre n'importe
+   statiquement d'un jeu que `session/cles.ts`, `session/reprise.ts` et, pour les bornes de joueurs,
+   `domaine/joueurs.ts` (réexporté par `domaine/configuration.ts`) : des modules légers
+   (vérifié par `src/app/games/chargement-initial.test.ts`). Ajouter dans les routes du jeu la route `rejouer`, gardée par
    `rejouerGuard('<id>', <Store>, configurationRetenue)` (`src/app/games/rejouer.guard.ts`), et
    faire enregistrer par le `demarrer` du store les réglages (`enregistrerReglages` : sans les
    joueurs, sauf pour les jeux à deux joueurs choisis, qui retiennent les deux et leurs couleurs)
