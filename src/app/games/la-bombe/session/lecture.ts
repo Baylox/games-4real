@@ -76,6 +76,15 @@ export function enTeteDeLaPartie(session: SessionBombe): number[] {
   );
 }
 
+/**
+ * Les ex æquo en tête qui se départagent après les manches prévues : au moins deux, mais pas tout
+ * le monde. Une égalité parfaite ne se départage pas. Vide s'il n'y a rien à départager.
+ */
+export function exAequoADepartager(session: SessionBombe): number[] {
+  const enTete = enTeteDeLaPartie(session);
+  return enTete.length >= 2 && enTete.length < session.configuration.prenoms.length ? enTete : [];
+}
+
 /** Vrai quand le « Passé ! » qui a amené le téléphone au joueur en cours a inversé le sens. */
 export function demiTourAnnonce(session: SessionBombe): boolean {
   return session.demiTour ?? false;
@@ -122,7 +131,7 @@ export function resultatDeLaManche(session: SessionBombe): ResultatManche {
       .filter((joueur) => joueur.id !== session.joueur),
     points: pointsParEpargne(session.manche, session.configuration),
     // Après la dernière manche prévue, des ex æquo en tête se départagent encore.
-    derniere: session.manche >= manches && enTeteDeLaPartie(session).length < 2,
+    derniere: session.manche >= manches && exAequoADepartager(session).length === 0,
   };
 }
 

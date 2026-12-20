@@ -814,15 +814,20 @@ describe('départage des ex æquo', () => {
     ]);
   });
 
-  it('départage aussi une égalité parfaite, entre tous les joueurs', () => {
+  it('ne départage pas une égalité parfaite : la partie finit, tout le monde gagne', () => {
     // Chacun perd une manche : Alice, puis Bruno, puis Chloé.
     let session = suivante(exploser(allumer(demarrer({ prenoms: prenoms(3), manches: 3 }))));
     session = suivante(exploser(passer(allumer(session))));
-    session = suivante(exploser(passer(allumer(session))));
+    const derniere = exploser(passer(allumer(session)));
 
-    assert.equal(departageEnCours(session), true);
-    assert.deepEqual(joueursEnLice(session), [0, 1, 2]);
-    assert.equal(joueurEnCours(session).prenom, 'Chloé');
+    assert.equal(resultatDeLaManche(derniere).derniere, true);
+    const fin = suivante(derniere);
+    assert.equal(fin.etape.phase, 'fin');
+    assert.equal(departageEnCours(fin), false);
+    assert.deepEqual(
+      resultatDeLaPartie(fin).joueurs.map((joueur) => joueur.gagnant),
+      [true, true, true],
+    );
   });
 
   it('n’annonce pas de manche explosive pendant le départage, qui ne rapporte rien', () => {
@@ -933,7 +938,13 @@ describe('resultatDeLaPartie', () => {
         `graine ${graine}`,
       );
       assert.equal(estSessionBombe(JSON.parse(JSON.stringify(session))), true, `graine ${graine}`);
-      assert.equal(joueurs.filter((joueur) => joueur.gagnant).length, 1, `graine ${graine}`);
+      // Un seul gagnant, sauf égalité parfaite, qui ne se départage pas : tout le monde gagne.
+      const egaliteParfaite = joueurs.every((joueur) => joueur.points === joueurs[0].points);
+      assert.equal(
+        joueurs.filter((joueur) => joueur.gagnant).length,
+        egaliteParfaite ? nombre : 1,
+        `graine ${graine}`,
+      );
     });
   });
 

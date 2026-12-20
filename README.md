@@ -19,8 +19,8 @@ manche explosive ». Avec l’option « Demi-tour », chaque « Passé ! » peut
 inverser le sens du passage : l’écran l’annonce et dit à qui rendre le téléphone, et chaque manche
 repart dans le sens de la tablée. Si la table refuse un mot, celui qui tient le téléphone le garde
 et en trouve un autre. Quitter l’écran (téléphone verrouillé, appel, retour arrière) met la mèche
-en pause. En cas d’égalité en tête, des manches de départage en mort subite désignent le gagnant,
-sans rapporter de points. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
+en pause. En cas d’égalité en tête entre une partie des joueurs, des manches de départage en mort subite
+désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se départage pas. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
 choix (trois à partir de 7 joueurs), mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après

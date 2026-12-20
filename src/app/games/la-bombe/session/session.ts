@@ -8,7 +8,7 @@ import {
 } from '../domaine/passage';
 import { tirerTheme } from '../domaine/themes';
 import type { Alea, Configuration, Horloge } from '../domaine/types';
-import { enTeteDeLaPartie, joueursEnLice } from './lecture';
+import { exAequoADepartager, joueursEnLice } from './lecture';
 import { exigerPhase } from './phase';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
@@ -171,7 +171,7 @@ export function mancheSuivante(
       horloge,
     );
   }
-  if (enTeteDeLaPartie(session).length >= 2) {
+  if (exAequoADepartager(session).length > 0) {
     return nouvelleManche({ ...session, departage: [] }, session.joueur, themes, alea, horloge);
   }
   return { ...session, dernierGeste: horloge(), etape: { phase: 'fin' } };
