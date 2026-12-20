@@ -2,7 +2,7 @@ import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   demiTourAnnonce,
   departageEnCours,
-  enTeteDeLaPartie,
+  exAequoADepartager,
   joueurAVenir,
   joueursEnLice,
   joueurEnCours,
@@ -143,7 +143,7 @@ function exAequo(
   if (departageEnCours(session) || derniere || manche < configuration.manches) {
     return {};
   }
-  return { exAequo: prenomsDe(session, enTeteDeLaPartie(session)) };
+  return { exAequo: prenomsDe(session, exAequoADepartager(session)) };
 }
 
 function prenomsDe(session: SessionBombe, ids: readonly number[]): string[] {

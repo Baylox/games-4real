@@ -59,7 +59,7 @@ describe('règles de La bombe', () => {
       'Avec l’option «\u00a0Demi-tour\u00a0», à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
       'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
-      'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point.',
+      'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point. Si tout le monde est à égalité, pas de départage\u00a0: c’est une égalité parfaite.',
     ]);
   });
 
@@ -150,6 +150,7 @@ describe('règles de La bombe', () => {
     assert.ok(texte.includes('sort du départage'));
     assert.ok(texte.includes('jusqu’à ce qu’il n’en reste qu’un'));
     assert.ok(texte.includes('le départage ne rapporte aucun point'));
+    assert.ok(texte.includes('Si tout le monde est à égalité, pas de départage'));
   });
 
   it('dit que les thèmes viennent des familles cochées, et parle de la famille pour les petits', () => {
