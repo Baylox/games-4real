@@ -83,7 +83,8 @@ function estEtapeCoherente(
     case 'meche':
       return (
         explosions.length === manche - 1 &&
-        estHeureDeMeche(valeur['heureExplosion'], dernierGeste, configuration)
+        estHeureDeMeche(valeur['heureExplosion'], dernierGeste, configuration) &&
+        estTempsRestant(valeur['tempsRestant'], configuration)
       );
     case 'explosion':
       return explosions.length === manche && explosions[manche - 1] === joueur;
@@ -108,6 +109,16 @@ function estHeureDeMeche(
     typeof valeur === 'number' &&
     valeur > dernierGeste &&
     valeur <= dernierGeste + DUREES_DE_MECHE[mecheDe(configuration)].maximum
+  );
+}
+
+/** Absent tant que la mèche brûle ; en pause, il reste un peu de mèche, jamais plus qu'entière. */
+function estTempsRestant(valeur: unknown, configuration: Configuration): boolean {
+  return (
+    valeur === undefined ||
+    (typeof valeur === 'number' &&
+      valeur > 0 &&
+      valeur <= DUREES_DE_MECHE[mecheDe(configuration)].maximum)
   );
 }
 

@@ -776,13 +776,14 @@ describe('PartieBombeComponent', () => {
       expect(apres.vibrations).toEqual([]);
     });
 
-    it('trouve la bombe explosée dans les mains du joueur en cours si l’heure est passée', async () => {
+    it('trouve la bombe explosée si l’heure est passée sans que l’écran ait pu mettre la mèche en pause', async () => {
+      // Page fermée d'un coup, sans « page cachée » : la session est restée sans pause.
       const stockage = creerStockageEnMemoire();
-      let maintenant = ALLUMAGE + 1_000;
-      const avant = await monter(mecheAllumee(30_000), { horloge: () => maintenant, stockage });
-      maintenant += 1_000;
-      await toucher(avant, element(avant.racine, 'bouton-passe'));
-      TestBed.resetTestingModule();
+      const meche = mecheAllumee(30_000);
+      stockage.ecrire(
+        CLE_SESSION_BOMBE,
+        passerLeTelephone(meche, alea(5), a(meche.dernierGeste + PLUS_TARD)),
+      );
 
       const apres = await monter(null, { horloge: a(ALLUMAGE + 3_600_000), stockage });
 
@@ -791,6 +792,105 @@ describe('PartieBombeComponent', () => {
         'La bombe a explosé dans les mains de Bruno.',
       );
       expect(sessionEnregistree(stockage).etape).toEqual({ phase: 'explosion' });
+    });
+  });
+
+  describe('écran quitté pendant la mèche', () => {
+    const BOUM = sonDuMoment('explosion', true);
+
+    function changerDeVisibilite(visibilite: DocumentVisibilityState): void {
+      Object.defineProperty(document, 'visibilityState', { value: visibilite, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'visibilityState');
+    });
+
+    async function attendre(montage: Montage, millisecondes: number): Promise<void> {
+      vi.advanceTimersByTime(millisecondes);
+      await montage.fixture.whenStable();
+    }
+
+    function tempsRestant(stockage: Stockage): number | undefined {
+      const { etape } = sessionEnregistree(stockage);
+      return etape.phase === 'meche' ? etape.tempsRestant : undefined;
+    }
+
+    it('met la mèche en pause quand la page est cachée, et la reprend avec le temps qui restait', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = ALLUMAGE + 10_000;
+      const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+
+      changerDeVisibilite('hidden');
+      await montage.fixture.whenStable();
+      expect(tempsRestant(montage.stockage)).toBe(20_000);
+      const sonsAvantLaPause = montage.sons.length;
+
+      // Une heure loin de l'écran : ni explosion, ni tic-tac.
+      maintenant += 3_600_000;
+      await attendre(montage, 10_000);
+      expect(montage.sons).toHaveLength(sonsAvantLaPause);
+      expect(absent(montage.racine, 'titre-explosion')).toBe(true);
+
+      changerDeVisibilite('visible');
+      await montage.fixture.whenStable();
+      expect(tempsRestant(montage.stockage)).toBeUndefined();
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice !');
+
+      maintenant += 19_999;
+      await attendre(montage, 200);
+      expect(absent(montage.racine, 'titre-explosion')).toBe(true);
+      maintenant += 1;
+      await attendre(montage, 200);
+      expect(texte(montage.racine, 'texte-explosion')).toBe(
+        'La bombe a explosé dans les mains d’Alice.',
+      );
+      expect(montage.sons.at(-1)).toEqual(BOUM);
+    });
+
+    it('met la mèche en pause quand la page est quittée', async () => {
+      const montage = await monter(mecheAllumee(30_000), { horloge: a(ALLUMAGE + 4_000) });
+
+      window.dispatchEvent(new Event('pagehide'));
+      await montage.fixture.whenStable();
+
+      expect(tempsRestant(montage.stockage)).toBe(26_000);
+    });
+
+    it('met la mèche en pause quand l’écran de la partie est quitté, et la reprend au retour', async () => {
+      const stockage = creerStockageEnMemoire();
+      const avant = await monter(mecheAllumee(30_000), {
+        horloge: a(ALLUMAGE + 5_000),
+        stockage,
+      });
+      avant.fixture.destroy();
+      expect(tempsRestant(stockage)).toBe(25_000);
+      TestBed.resetTestingModule();
+
+      const retour = ALLUMAGE + 3_600_000;
+      const apres = await monter(null, { horloge: a(retour), stockage });
+
+      expect(texte(apres.racine, 'joueur-en-cours')).toBe('À toi, Alice !');
+      expect(sessionEnregistree(stockage).etape).toEqual({
+        phase: 'meche',
+        heureExplosion: retour + 25_000,
+      });
+      expect(apres.vibrations).toEqual([]);
+    });
+
+    it('ne reprend pas la mèche si l’écran s’ouvre sur une page encore cachée', async () => {
+      const stockage = creerStockageEnMemoire();
+      const meche = mecheAllumee(30_000);
+      stockage.ecrire(CLE_SESSION_BOMBE, {
+        ...meche,
+        etape: { ...meche.etape, tempsRestant: 12_000 },
+      });
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+
+      await monter(null, { horloge: a(ALLUMAGE + 3_600_000), stockage });
+
+      expect(tempsRestant(stockage)).toBe(12_000);
     });
   });
 
