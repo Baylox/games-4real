@@ -37,6 +37,7 @@ describe('vueDeLaPartie', () => {
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
       interrompu: false,
       sansDepasser: false,
+      sansRepere: false,
     });
     const reprise = figer(interrompre(figer(partir(essai, DEPART))));
     assert.equal(vueDeLaPartie(reprise, teinteDe).phase, 'essai');
@@ -44,6 +45,11 @@ describe('vueDeLaPartie', () => {
       ...vueDeLaPartie(essai, teinteDe),
       interrompu: true,
     });
+  });
+
+  it('avant « Partir », avec « Sans repère » : la consigne le sait', () => {
+    const vue = vueDeLaPartie(figer(cEstMoi(demarrer({ sansRepere: true }))), teinteDe);
+    assert.equal(vue.phase === 'essai' && vue.sansRepere, true);
   });
 
   it('pendant le chrono : jamais l’heure du départ, ni aucun temps', () => {

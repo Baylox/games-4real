@@ -247,6 +247,27 @@ describe('PartieChronoComponent', () => {
       expect(texte(racine, 'consigne-chrono')).toBe('Compte dans ta tête, en silence.');
     });
 
+    it('avec « Sans repère » : le rappelle, puis n’affiche aucun temps dès « Partir »', async () => {
+      const session = demarrerSession({ prenoms: PRENOMS, manches: 3, sansRepere: true });
+      const montage = await monter(cEstMoi(session));
+      const { racine } = montage;
+      expect(texte(racine, 'consigne-essai')).toContain('le chrono reste caché dès le départ');
+
+      await toucher(montage, 'Partir');
+      expect(texte(racine, 'cadran')).toBe('Chrono caché');
+      expect(texte(racine, 'consigne-chrono')).toBe('Compte dans ta tête, en silence.');
+      expect(propre(racine.textContent)).not.toMatch(UN_TEMPS);
+      const ecran = racine.innerHTML;
+      for (const duree of [500, 2_000, 10_000]) {
+        await montage.attendre(duree);
+        expect(racine.innerHTML).toBe(ecran);
+      }
+      expect(vi.getTimerCount()).toBe(0);
+
+      await toucherTout(montage, 'Stop');
+      expect(sessionEnregistree(montage.stockage).temps[0]).toBe(1_250);
+    });
+
     it('ne laisse plus rien deviner du temps une fois le chrono caché', async () => {
       const montage = await monter(cEstMoi(auTourDeBruno()));
       await toucher(montage, 'Partir');

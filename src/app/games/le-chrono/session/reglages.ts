@@ -15,6 +15,7 @@ export interface ReglagesChrono {
   readonly manches: NombreDeManches;
   readonly cibles: SerieDeCibles;
   readonly sansDepasser: boolean;
+  readonly sansRepere: boolean;
 }
 
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
@@ -27,6 +28,7 @@ export function lireReglages(stockage: Stockage): ReglagesChrono {
     manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT,
     cibles: estSerieDeCibles(brut['cibles']) ? brut['cibles'] : SERIE_DE_CIBLES_PAR_DEFAUT,
     sansDepasser: brut['sansDepasser'] === true,
+    sansRepere: brut['sansRepere'] === true,
   };
 }
 
@@ -35,6 +37,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     manches: configuration.manches,
     cibles: configuration.cibles ?? SERIE_DE_CIBLES_PAR_DEFAUT,
     sansDepasser: configuration.sansDepasser ?? false,
+    sansRepere: configuration.sansRepere ?? false,
   };
   stockage.ecrire(CLE_REGLAGES_CHRONO, reglages);
 }
