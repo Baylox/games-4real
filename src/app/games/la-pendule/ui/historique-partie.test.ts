@@ -39,6 +39,21 @@ describe('partiePourHistorique', () => {
     });
   });
 
+  it('retient une nulle avec l’option « Armageddon » comme une victoire des noirs', () => {
+    const session = figer(
+      declarerFin(commencee({ armageddon: true }), apres(1_000), { comment: 'nulle' }),
+    );
+
+    assert.deepEqual(partiePourHistorique(session), {
+      jeu: 'la-pendule',
+      vainqueur: 'noirs',
+      joueurs: [
+        { prenom: 'Léa', role: 'blancs', tourElimination: 1 },
+        { prenom: 'Papi', role: 'noirs', tourElimination: null },
+      ],
+    });
+  });
+
   it('donne des parties que l’historique de la soirée accepte', () => {
     const parties = [partiePourHistorique(auTemps()), partiePourHistorique(nulle())];
     assert.equal(estHistorique(parties), true);

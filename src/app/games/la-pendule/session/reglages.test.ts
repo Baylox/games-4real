@@ -12,6 +12,7 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
       prenoms: [],
       minutes: [5, 5],
       ajout: 0,
+      armageddon: false,
     });
   });
 
@@ -23,12 +24,28 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
       prenoms: ['Léa', 'Papi'],
       minutes: [15, 5],
       ajout: 2,
+      armageddon: false,
     });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_PENDULE, null, quelconque), {
       prenoms: ['Léa', 'Papi'],
       minutes: [15, 5],
       ajout: 2,
+      armageddon: false,
     });
+  });
+
+  it('retient l’option « Armageddon » de la partie lancée', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, {
+      prenoms: ['Léa', 'Papi'],
+      minutes: [5, 3],
+      ajout: 0,
+      armageddon: true,
+    });
+
+    assert.equal(lireReglages(stockage).armageddon, true);
+    assert.equal(configurationRetenue(stockage, ['Léa', 'Papi'])?.armageddon, true);
+    assert.equal(configurationRetenue(stockage, ['Maman', 'Tom'])?.armageddon, true);
   });
 
   it('remplace chaque valeur illisible par sa valeur par défaut', () => {
@@ -39,13 +56,14 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
       { prenoms: ['Léa'], minutes: [4, 5], ajout: 3 },
       { prenoms: 'Léa', minutes: '5', ajout: '2' },
       { prenoms: ['Léa', 42], minutes: [5, 5, 5] },
+      { prenoms: ['Léa'], minutes: [5, 5], ajout: 0, armageddon: 'oui' },
     ]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_PENDULE, valeur);
 
       assert.deepEqual(
         lireReglages(stockage),
-        { prenoms: [], minutes: [5, 5], ajout: 0 },
+        { prenoms: [], minutes: [5, 5], ajout: 0, armageddon: false },
         JSON.stringify(valeur),
       );
     }
@@ -60,6 +78,7 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
         prenoms: ['Léa', 'papi'],
         minutes: [15, 5],
         ajout: 2,
+        armageddon: false,
       });
     });
 
@@ -71,6 +90,7 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
         prenoms: ['Maman', 'Tom'],
         minutes: [5, 5],
         ajout: 2,
+        armageddon: false,
       });
     });
 
@@ -79,6 +99,7 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
         prenoms: ['Léa', 'Papi'],
         minutes: [5, 5],
         ajout: 0,
+        armageddon: false,
       });
     });
 

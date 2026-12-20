@@ -16,6 +16,7 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { Ajout, CodeErreur, Configuration, Minutes } from '../../domaine/types';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
 import {
+  descriptionArmageddon,
   descriptionSons,
   descriptionVibrations,
   exempleDePartie,
@@ -55,6 +56,8 @@ export class ConfigurationPenduleComponent {
   protected readonly minutesBlancs = signal<Minutes>(this.retenue.minutes[0] ?? MINUTES_PAR_DEFAUT);
   protected readonly minutesNoirs = signal<Minutes>(this.retenue.minutes[1] ?? MINUTES_PAR_DEFAUT);
   protected readonly ajout = signal<Ajout>(this.retenue.ajout);
+  protected readonly armageddon = signal<boolean>(this.retenue.armageddon === true);
+  protected readonly descriptionArmageddon = descriptionArmageddon();
 
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
@@ -70,6 +73,7 @@ export class ConfigurationPenduleComponent {
     prenoms: [this.blancs(), this.noirs()],
     minutes: [this.minutesBlancs(), this.minutesNoirs()],
     ajout: this.ajout(),
+    armageddon: this.armageddon(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {
@@ -123,6 +127,7 @@ export class ConfigurationPenduleComponent {
         prenoms: presents.slice(0, 2),
         minutes: reglages.minutes,
         ajout: reglages.ajout,
+        armageddon: reglages.armageddon,
       }
     );
   }

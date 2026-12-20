@@ -45,7 +45,9 @@ Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour u
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
 perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 minutes) et un ajout
 après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
-partie » ; la victoire rapporte 3 points, une nulle rien.
+partie » ; la victoire rapporte 3 points, une nulle rien. Avec l’option « Armageddon », décochée par
+défaut, il n’y a pas de nulle : une nulle fait gagner les noirs (3 points), et les règles conseillent
+de donner plus de temps aux blancs.
 
 Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé
 à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
@@ -382,7 +384,8 @@ manches et l’option « Complice démasqué, complice ruiné », décochée sur
 enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs et Échec et paire,
 qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
-les reprend, sinon elle prend les deux premiers présents. L'écran de configuration reprend ces
+les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
+« Armageddon » ; une session ou des réglages enregistrés avant l’option se relisent sans elle. L'écran de configuration reprend ces
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
