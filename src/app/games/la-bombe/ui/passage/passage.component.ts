@@ -1,6 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { BombeComponent } from '../bombe/bombe.component';
 import {
+  annonceDepartage,
   annonceDerniereMancheExplosive,
   consignePassage,
   libelleManche,
@@ -21,11 +22,19 @@ export class PassageComponent {
   readonly manches = input.required<number>();
   /** Dernière manche d'une partie avec « Dernière manche explosive » : elle vaut double. */
   readonly explosive = input(false);
+  /** Manche de départage : ceux qui la jouent. */
+  readonly departage = input<readonly string[] | undefined>(undefined);
 
   readonly allumer = output<void>();
 
   protected readonly annonceExplosive = annonceDerniereMancheExplosive();
   protected readonly titre = computed(() => titrePassage(this.prenom()));
   protected readonly consigne = computed(() => consignePassage(this.prenom()));
-  protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
+  protected readonly libelleManche = computed(() =>
+    libelleManche(this.manche(), this.manches(), this.departage() !== undefined),
+  );
+  protected readonly annonceDepartage = computed(() => {
+    const departage = this.departage();
+    return departage === undefined ? null : annonceDepartage(departage);
+  });
 }

@@ -13,6 +13,7 @@
       [manche]="vue.manche"
       [manches]="vue.manches"
       [explosive]="vue.explosive"
+      [departage]="vue.departage"
       (allumer)="store.allumerLaMeche()"
     />
   } @else if (vue.phase === 'meche') {
@@ -22,6 +23,7 @@
       [teinte]="vue.joueur.teinte"
       [suivant]="vue.suivant.prenom"
       [demiTour]="vue.demiTour"
+      [departage]="vue.departage"
       [manche]="vue.manche"
       [manches]="vue.manches"
       (passe)="store.passerLeTelephone()"
@@ -32,6 +34,8 @@
       [gagnants]="prenoms(vue.gagnants)"
       [points]="vue.points"
       [derniere]="vue.derniere"
+      [departage]="vue.departage"
+      [exAequo]="vue.exAequo"
       [manche]="vue.manche"
       [manches]="vue.manches"
       (suite)="store.mancheSuivante()"
@@ -41,6 +45,7 @@
       [joueurs]="vue.joueurs"
       [gagnants]="vue.gagnants"
       [manches]="vue.manches"
+      [departages]="vue.departages"
       [classement]="classement()"
       (rejouer)="store.rejouer()"
       (accueil)="retourALAccueil()"

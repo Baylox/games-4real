@@ -586,8 +586,11 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       expect.soft(await defilement(page), `défilement à l’arrivée sur ${ecran}`).toBe(0);
     };
 
-    for (let manche = 0; manche < 3; manche++) {
-      await expect(page.getByTestId('manche')).toHaveText(`Manche ${manche + 1} sur 3`);
+    // Chacun perd une manche : les trois ex æquo se départagent ensuite, en deux manches.
+    for (let manche = 0; manche < 5; manche++) {
+      await expect(page.getByTestId('manche')).toHaveText(
+        manche < 3 ? `Manche ${manche + 1} sur 3` : 'Manche de départage',
+      );
       await expect(titre(page)).toHaveText(/^Passe le téléphone à /);
       await verifierLeHautDePage(`le passage de la manche ${manche + 1}`);
       await quitterDepuisLeBas('passage');
@@ -606,7 +609,7 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
       await verifierLeHautDePage(`l’explosion de la manche ${manche + 1}`);
       await quitterDepuisLeBas('explosion');
-      await toucher(page, manche === 2 ? 'Voir les résultats' : 'Manche suivante');
+      await toucher(page, manche === 4 ? 'Voir les résultats' : 'Manche suivante');
     }
 
     await expect(page.getByTestId('titre-fin')).toBeVisible();
@@ -660,12 +663,15 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
   }
 });
 
-test('égalité parfaite : chacun perd une manche, chacun marque autant au classement', async ({
+test('égalité parfaite : départage entre tous, mais chacun marque autant au classement', async ({
   page,
 }) => {
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaBombe(page);
+  await expect(page.getByTestId('regles')).toContainText(
+    'une manche de départage se joue entre les ex æquo seuls',
+  );
   await lancerUnePartie(page, 3);
 
   // Manche 1 : Alice garde la bombe. Manche 2 : elle la passe à Bruno. Manche 3 : Bruno à Chloé.
@@ -681,9 +687,44 @@ test('égalité parfaite : chacun perd une manche, chacun marque autant au class
   await allumerLaMeche(page);
   await passer(page, 'Chloé');
   await attendreLExplosion(page, 'Chloé');
+  await expect(page.getByTestId('suite-explosion')).toHaveText(
+    'Alice, Bruno et Chloé sont ex æquo en tête\u00a0: place au départage\u00a0!',
+  );
+
+  // Départage 1 : Chloé, la dernière perdante, commence ; la bombe explose chez Alice.
+  await toucher(page, 'Manche suivante');
+  await expect(page.getByTestId('manche')).toHaveText('Manche de départage');
+  await expect(page.getByTestId('annonce-departage')).toHaveText(
+    'Départage entre Alice, Bruno et Chloé\u00a0: le dernier qui reste gagne la partie.',
+  );
+  await expect(titre(page)).toHaveText('Passe le téléphone à Chloé');
+  await allumerLaMeche(page);
+  await passer(page, 'Alice');
+  await attendreLExplosion(page, 'Alice');
+  await expect(page.getByTestId('points-manche')).toHaveText('Alice sort du départage.');
+  await expect(page.getByTestId('suite-explosion')).toHaveText(
+    'Le départage continue entre Bruno et Chloé.',
+  );
+
+  // Départage 2 : entre Bruno et Chloé seuls, Alice n'a plus le téléphone.
+  await toucher(page, 'Manche suivante');
+  await expect(page.getByTestId('annonce-departage')).toHaveText(
+    'Départage entre Bruno et Chloé\u00a0: le dernier qui reste gagne la partie.',
+  );
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+  await allumerLaMeche(page);
+  await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Chloé.');
+  await passer(page, 'Chloé');
+  await passer(page, 'Bruno');
+  await attendreLExplosion(page, 'Bruno');
+  await expect(page.getByTestId('points-manche')).toHaveText('Bruno sort du départage.');
+  await expect(page.getByTestId('suite-explosion')).toHaveText('Chloé gagne le départage.');
   await toucher(page, 'Voir les résultats');
 
-  await expect(page.getByTestId('titre-fin')).toHaveText('Égalité parfaite');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Chloé gagne la partie');
+  await expect(
+    page.getByText('3 manches jouées, autant d’explosions, et 2 manches de départage.'),
+  ).toBeVisible();
   await expect(page.getByTestId('resultat-explosions')).toHaveText([
     '1 explosion',
     '1 explosion',
@@ -694,7 +735,7 @@ test('égalité parfaite : chacun perd une manche, chacun marque autant au class
     '+2 points',
     '+2 points',
   ]);
-  // Les ex æquo partagent la première place, dans l'ordre de la tablée.
+  // Le départage ne rapporte rien : les ex æquo partagent la première place, dans l'ordre de la tablée.
   expect(await lignesDuClassement(page)).toEqual([
     '1Alice2points',
     '1Bruno2points',
@@ -702,7 +743,7 @@ test('égalité parfaite : chacun perd une manche, chacun marque autant au class
   ]);
 });
 
-test('« Dernière manche explosive » : annoncée, comptée double, et deux gagnants ex æquo', async ({
+test('« Dernière manche explosive » : annoncée, comptée double, puis deux ex æquo départagés', async ({
   page,
 }) => {
   await page.clock.install();
@@ -737,10 +778,19 @@ test('« Dernière manche explosive » : annoncée, comptée double, et deux gag
   await expect(page.getByTestId('points-manche')).toHaveText(
     '2\u00a0points pour Alice, Chloé et Dorian.',
   );
+
+  // Alice 1 + 2, Bruno 1, Chloé et Dorian 1 + 1 + 2 : Chloé et Dorian se départagent.
+  await expect(page.getByTestId('suite-explosion')).toHaveText(
+    'Chloé et Dorian sont ex æquo en tête\u00a0: place au départage\u00a0!',
+  );
+  await toucher(page, 'Manche suivante');
+  await expect(titre(page)).toHaveText('Passe le téléphone à Chloé');
+  await expect(page.getByTestId('annonce-explosive')).toHaveCount(0);
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Chloé');
   await toucher(page, 'Voir les résultats');
 
-  // Alice 1 + 2, Bruno 1, Chloé et Dorian 1 + 1 + 2.
-  await expect(page.getByTestId('titre-fin')).toHaveText('Chloé et Dorian gagnent la partie');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Dorian gagne la partie');
   expect(await lignesDuClassement(page)).toEqual([
     '1Chloé4points',
     '1Dorian4points',
@@ -827,9 +877,13 @@ test('retour arrière pendant la mèche puis en avant : même manche, même thè
   await toucher(page, 'Manche suivante');
   await allumerLaMeche(page);
   await attendreLExplosion(page, 'Bruno');
+  // Alice et Chloé, ex æquo, se départagent : la bombe explose chez Chloé.
+  await toucher(page, 'Manche suivante');
+  await allumerLaMeche(page);
+  await attendreLExplosion(page, 'Chloé');
   await toucher(page, 'Voir les résultats');
   const classement = ['1Alice3points', '1Chloé3points', '3Bruno0point'];
-  await expect(page.getByTestId('titre-fin')).toHaveText('Alice et Chloé gagnent la partie');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Alice gagne la partie');
   expect(await lignesDuClassement(page)).toEqual(classement);
 
   // Retour arrière puis en avant depuis l'écran de fin : ni reprise proposée, ni points redonnés.
@@ -837,7 +891,7 @@ test('retour arrière pendant la mèche puis en avant : même manche, même thè
   await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
   await expect(page.getByTestId('partie-en-cours')).toHaveCount(0);
   await page.goForward();
-  await expect(page.getByTestId('titre-fin')).toHaveText('Alice et Chloé gagnent la partie');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Alice gagne la partie');
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
 

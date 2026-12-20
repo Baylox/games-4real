@@ -51,6 +51,7 @@ export function reglesDuJeu(): readonly string[] {
     `Avec l’option ${OPTION_DEMI_TOUR}, ${effetDemiTour()}\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.`,
     `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
     'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
+    'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point.',
   ];
 }
 
@@ -147,8 +148,13 @@ export function consignePassage(prenom: string): string {
   return `${prenom}, quand tout le monde est prêt, allume la mèche\u00a0: le thème apparaît et c’est à toi de jouer.`;
 }
 
-export function libelleManche(manche: number, manches: number): string {
-  return `Manche ${manche} sur ${manches}`;
+export function libelleManche(manche: number, manches: number, departage = false): string {
+  return departage ? 'Manche de départage' : `Manche ${manche} sur ${manches}`;
+}
+
+/** Au passage du téléphone, avant chaque manche de départage : ceux qui la jouent. */
+export function annonceDepartage(enLice: readonly string[]): string {
+  return `Départage entre ${listerPrenoms(enLice)}\u00a0: le dernier qui reste gagne la partie.`;
 }
 
 export function tourDe(prenom: string): string {
@@ -171,6 +177,23 @@ export function pointsDeLaManche(gagnants: readonly string[], points: number): s
   return `${formaterPoints(points)} pour ${listerPrenoms(gagnants)}.`;
 }
 
+/** À l'explosion de la dernière manche prévue, quand plusieurs joueurs finissent en tête. */
+export function annonceExAequo(exAequo: readonly string[]): string {
+  return `${listerPrenoms(exAequo)} sont ex æquo en tête\u00a0: place au départage\u00a0!`;
+}
+
+/** À l'explosion d'une manche de départage : à la place des points, qui n'en rapporte aucun. */
+export function sortieDuDepartage(prenom: string): string {
+  return `${prenom} sort du départage.`;
+}
+
+/** `enLice` : ceux qui restent après l'explosion. Le dernier gagne. */
+export function suiteDuDepartage(enLice: readonly string[]): string {
+  return enLice.length === 1
+    ? `${listerPrenoms(enLice)} gagne le départage.`
+    : `Le départage continue entre ${listerPrenoms(enLice)}.`;
+}
+
 export function libelleSuiteExplosion(derniere: boolean): string {
   return derniere ? 'Voir les résultats' : 'Manche suivante';
 }
@@ -187,8 +210,12 @@ export function titreFin(gagnants: readonly string[], nombreJoueurs: number): st
   return `${listerPrenoms(gagnants)} ${gagnants.length >= 2 ? 'gagnent' : 'gagne'} la partie`;
 }
 
-export function bilanFin(manches: number): string {
-  return `${libelleNombreDeManches(manches)} jouées, autant d’explosions.`;
+export function bilanFin(manches: number, departages = 0): string {
+  const bilan = `${libelleNombreDeManches(manches)} jouées, autant d’explosions`;
+  if (departages === 0) {
+    return `${bilan}.`;
+  }
+  return `${bilan}, et ${departages} ${departages >= 2 ? 'manches' : 'manche'} de départage.`;
 }
 
 export function libelleExplosions(nombre: number): string {

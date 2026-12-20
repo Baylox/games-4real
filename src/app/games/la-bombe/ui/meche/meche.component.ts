@@ -24,11 +24,15 @@ export class MecheComponent {
   readonly manches = input.required<number>();
   /** Le « Passé ! » qui a amené le téléphone a inversé le sens du passage. */
   readonly demiTour = input(false);
+  /** Manche de départage : ceux qui la jouent. */
+  readonly departage = input<readonly string[] | undefined>(undefined);
 
   readonly passe = output<void>();
 
   protected readonly tour = computed(() => tourDe(this.prenom()));
   protected readonly annonceDemiTour = annonceDemiTour();
   protected readonly annonce = computed(() => annonceSuivant(this.suivant()));
-  protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
+  protected readonly libelleManche = computed(() =>
+    libelleManche(this.manche(), this.manches(), this.departage() !== undefined),
+  );
 }

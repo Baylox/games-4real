@@ -19,13 +19,15 @@ export class FinBombeComponent {
   readonly joueurs = input.required<readonly ResultatJoueurAffiche[]>();
   readonly gagnants = input.required<readonly string[]>();
   readonly manches = input.required<number>();
+  /** Manches de départage jouées après les manches prévues. */
+  readonly departages = input(0);
   readonly classement = input.required<readonly LigneClassementAffichee[]>();
 
   readonly rejouer = output<void>();
   readonly accueil = output<void>();
 
   protected readonly titre = computed(() => titreFin(this.gagnants(), this.joueurs().length));
-  protected readonly bilan = computed(() => bilanFin(this.manches()));
+  protected readonly bilan = computed(() => bilanFin(this.manches(), this.departages()));
 
   protected readonly libelleExplosions = libelleExplosions;
   protected readonly formaterPoints = formaterPoints;

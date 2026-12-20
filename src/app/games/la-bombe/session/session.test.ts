@@ -23,8 +23,10 @@ import {
 } from './aides-test';
 import {
   demiTourAnnonce,
+  departageEnCours,
   joueurAVenir,
   joueurEnCours,
+  joueursEnLice,
   mancheExplosive,
   resultatDeLaManche,
   resultatDeLaPartie,
@@ -423,15 +425,24 @@ describe('resultatDeLaManche', () => {
   });
 
   it('dit si c’était la dernière manche', () => {
+    // Alice, puis Bruno, puis Chloé : David finit seul en tête.
+    const manche1 = exploser(allumer(demarrer({ manches: 3 })));
+    const manche2 = exploser(passer(allumer(suivante(manche1))));
+    const manche3 = exploser(passer(allumer(suivante(manche2))));
+
+    assert.deepEqual(
+      [manche1, manche2, manche3].map((session) => resultatDeLaManche(session).derniere),
+      [false, false, true],
+    );
+  });
+
+  it('ne dit pas que c’était la dernière manche quand des ex æquo vont se départager', () => {
     let session = demarrer({ manches: 3 });
-    const dernieres: boolean[] = [];
-    while (session.etape.phase !== 'fin') {
-      session = exploser(allumer(session));
-      dernieres.push(resultatDeLaManche(session).derniere);
-      session = suivante(session);
+    for (let manche = 1; manche < 3; manche++) {
+      session = suivante(exploser(allumer(session)));
     }
 
-    assert.deepEqual(dernieres, [false, false, true]);
+    assert.equal(resultatDeLaManche(exploser(allumer(session))).derniere, false);
   });
 
   it('ne se lit que sur l’écran de l’explosion', () => {
@@ -452,7 +463,8 @@ describe('dernière manche explosive', () => {
     const manche1 = exploser(passer(allumer(demarrer(surcharge))));
     const manche2 = exploser(passer(passer(allumer(suivante(manche1)))));
     const manche3 = exploser(passer(passer(allumer(suivante(manche2)))));
-    return { manche1, manche2, manche3, fin: suivante(manche3) };
+    // Les ex æquo se départagent ensuite : les points ne bougent plus.
+    return { manche1, manche2, manche3, fin: jouerJusquALaFin(suivante(manche3)) };
   }
 
   it('annonce la dernière manche, et elle seule, quand l’option est cochée', () => {
@@ -668,11 +680,11 @@ describe('mancheSuivante', () => {
     });
   });
 
-  it('joue le nombre de manches choisi, puis passe à l’écran de fin', () => {
+  it('joue le nombre de manches choisi avant tout départage', () => {
     for (const manches of MANCHES_POSSIBLES) {
       let session = demarrer({ manches });
       let explosions = 0;
-      while (session.etape.phase !== 'fin') {
+      while (session.etape.phase !== 'fin' && !departageEnCours(session)) {
         session = suivante(exploser(allumer(session)));
         explosions++;
       }
@@ -684,9 +696,10 @@ describe('mancheSuivante', () => {
   });
 
   it('ne tire pas de thème pour rien après la dernière manche', () => {
-    const derniere = exploser(
-      allumer(suivante(exploser(allumer(suivante(exploser(allumer(demarrer({ manches: 3 })))))))),
-    );
+    // Alice, puis Bruno, puis Chloé : David finit seul en tête, sans départage.
+    const manche1 = exploser(allumer(demarrer({ manches: 3 })));
+    const manche2 = exploser(passer(allumer(suivante(manche1))));
+    const derniere = exploser(passer(allumer(suivante(manche2))));
     const fin = suivante(derniere);
 
     assert.equal(fin.etape.phase, 'fin');
@@ -707,6 +720,158 @@ describe('mancheSuivante', () => {
   });
 });
 
+describe('départage des ex æquo', () => {
+  /** Joue les manches prévues : la bombe explose chaque fois dans les mains d'Alice. */
+  function aliceExploseAChaqueManche(nombre: number): SessionBombe {
+    let session = demarrer({ prenoms: prenoms(nombre), manches: 3 });
+    for (let manche = 1; manche < 3; manche++) {
+      session = suivante(exploser(allumer(session)));
+    }
+    return exploser(allumer(session));
+  }
+
+  it('ne départage personne quand un seul joueur finit en tête', () => {
+    // Manche 1 : Alice. Manche 2 : Alice passe à Bruno. Manche 3 : Bruno garde la bombe.
+    let session = suivante(exploser(allumer(demarrer({ prenoms: prenoms(3), manches: 3 }))));
+    session = suivante(exploser(passer(allumer(session))));
+    const fin = suivante(exploser(allumer(session)));
+
+    assert.equal(fin.etape.phase, 'fin');
+    assert.equal(fin.departage, undefined);
+    assert.equal(departageEnCours(fin), false);
+  });
+
+  it('lance une manche de départage entre les seuls ex æquo après la dernière manche', () => {
+    const derniere = aliceExploseAChaqueManche(3);
+    const departage = suivante(derniere);
+
+    assert.deepEqual(departage.etape, { phase: 'passage' });
+    assert.equal(departageEnCours(departage), true);
+    assert.deepEqual(joueursEnLice(departage), [1, 2]);
+    assert.equal(departage.manche, 3);
+    assert.notEqual(departage.theme, derniere.theme);
+    assert.equal(departage.themesJoues.length, 4);
+  });
+
+  it('fait commencer le départage par le premier ex æquo après le dernier perdant', () => {
+    assert.equal(joueurEnCours(suivante(aliceExploseAChaqueManche(4))).prenom, 'Bruno');
+  });
+
+  it('ne passe le téléphone qu’entre les joueurs du départage', () => {
+    let session = allumer(suivante(aliceExploseAChaqueManche(4)));
+    const tenants: string[] = [];
+    for (let passage = 0; passage < 4; passage++) {
+      session = passer(session);
+      tenants.push(joueurEnCours(session).prenom);
+    }
+
+    assert.deepEqual(tenants, ['Chloé', 'David', 'Bruno', 'Chloé']);
+    assert.equal(joueurAVenir(session).prenom, 'David');
+  });
+
+  it('sort du départage celui qui tient la bombe quand elle explose, sans donner de points', () => {
+    const explosion = exploser(passer(allumer(suivante(aliceExploseAChaqueManche(4)))));
+    const manche = resultatDeLaManche(explosion);
+
+    assert.deepEqual(explosion.departage, [2]);
+    assert.deepEqual(explosion.explosions, [0, 0, 0]);
+    assert.equal(manche.perdant.prenom, 'Chloé');
+    assert.deepEqual(
+      manche.gagnants.map((joueur) => joueur.prenom),
+      ['Bruno', 'David'],
+    );
+    assert.equal(manche.points, 0);
+    assert.equal(manche.derniere, false);
+  });
+
+  it('recommence tant qu’il reste plus d’un joueur, puis donne la victoire au dernier', () => {
+    // Départage 1 : Bruno, Chloé et David ; Chloé explose. Départage 2 : Bruno et David.
+    const premiere = exploser(passer(allumer(suivante(aliceExploseAChaqueManche(4)))));
+    const deuxieme = suivante(premiere);
+
+    assert.deepEqual(deuxieme.etape, { phase: 'passage' });
+    assert.deepEqual(joueursEnLice(deuxieme), [1, 3]);
+    assert.equal(joueurEnCours(deuxieme).prenom, 'David');
+    assert.notEqual(deuxieme.theme, premiere.theme);
+
+    const explosion = exploser(allumer(deuxieme));
+    const manche = resultatDeLaManche(explosion);
+    assert.equal(manche.perdant.prenom, 'David');
+    assert.deepEqual(
+      manche.gagnants.map((joueur) => joueur.prenom),
+      ['Bruno'],
+    );
+    assert.equal(manche.derniere, true);
+
+    const fin = suivante(explosion);
+    assert.equal(fin.etape.phase, 'fin');
+    assert.deepEqual(fin.departage, [2, 3]);
+    assert.deepEqual(resultatDeLaPartie(fin).joueurs, [
+      { id: 0, prenom: 'Alice', explosions: 3, points: 0, gagnant: false },
+      { id: 1, prenom: 'Bruno', explosions: 0, points: 3, gagnant: true },
+      { id: 2, prenom: 'Chloé', explosions: 0, points: 3, gagnant: false },
+      { id: 3, prenom: 'David', explosions: 0, points: 3, gagnant: false },
+    ]);
+  });
+
+  it('départage aussi une égalité parfaite, entre tous les joueurs', () => {
+    // Chacun perd une manche : Alice, puis Bruno, puis Chloé.
+    let session = suivante(exploser(allumer(demarrer({ prenoms: prenoms(3), manches: 3 }))));
+    session = suivante(exploser(passer(allumer(session))));
+    session = suivante(exploser(passer(allumer(session))));
+
+    assert.equal(departageEnCours(session), true);
+    assert.deepEqual(joueursEnLice(session), [0, 1, 2]);
+    assert.equal(joueurEnCours(session).prenom, 'Chloé');
+  });
+
+  it('n’annonce pas de manche explosive pendant le départage, qui ne rapporte rien', () => {
+    let session = demarrer({ prenoms: prenoms(4), manches: 3, derniereMancheExplosive: true });
+    for (let manche = 1; manche <= 3; manche++) {
+      session = suivante(exploser(allumer(session)));
+    }
+
+    assert.equal(departageEnCours(session), true);
+    assert.equal(mancheExplosive(session), false);
+    assert.equal(resultatDeLaManche(exploser(allumer(session))).points, 0);
+  });
+
+  it('repart dans le sens de la tablée à chaque manche de départage', () => {
+    let session = demarrer({ prenoms: prenoms(4), manches: 3, demiTour: true });
+    for (let manche = 1; manche <= 3; manche++) {
+      session = suivante(exploser(allumer(session)));
+    }
+
+    assert.equal(session.sens, 'tablee');
+    assert.equal(session.demiTour, false);
+  });
+
+  it('se relit après un rechargement, à chaque étape du départage', () => {
+    const passage = suivante(aliceExploseAChaqueManche(4));
+    const meche = passer(allumer(passage));
+    const explosion = exploser(meche);
+    for (const session of [passage, meche, explosion, suivante(explosion)]) {
+      const relue = JSON.parse(JSON.stringify(session)) as SessionBombe;
+      assert.equal(estSessionBombe(relue), true, session.etape.phase);
+      assert.deepEqual(relue, session);
+    }
+  });
+
+  it('repart sans départage pour « Rejouer »', () => {
+    const fin = jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 }));
+    const nouvelle = rejouer(
+      fin,
+      THEMES,
+      mulberry32(9),
+      horlogeFigee(fin.dernierGeste + PLUS_TARD),
+    );
+
+    assert.equal(nouvelle.departage, undefined);
+    assert.equal(departageEnCours(nouvelle), false);
+    assert.deepEqual(joueursEnLice(nouvelle), [0, 1, 2]);
+  });
+});
+
 describe('resultatDeLaPartie', () => {
   it('compte les explosions et les points de chacun', () => {
     // Manche 1 : Alice. Manche 2 : Alice passe à Bruno. Manche 3 : Bruno garde la bombe.
@@ -721,11 +886,25 @@ describe('resultatDeLaPartie', () => {
     ]);
   });
 
-  it('désigne tous les ex æquo comme gagnants', () => {
+  it('ne désigne qu’un gagnant, celui du départage, quand plusieurs finissent ex æquo', () => {
+    // Alice garde la bombe à chaque manche, puis Bruno au départage.
     const fin = jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 }));
 
     assert.deepEqual(
       resultatDeLaPartie(fin).joueurs.map((joueur) => joueur.gagnant),
+      [false, false, true],
+    );
+  });
+
+  it('désigne encore tous les ex æquo d’une partie finie avant le départage', () => {
+    const fin = jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 }));
+    const ancienne = { ...fin } as Record<string, unknown>;
+    delete ancienne['departage'];
+
+    assert.deepEqual(
+      resultatDeLaPartie(ancienne as unknown as SessionBombe).joueurs.map(
+        (joueur) => joueur.gagnant,
+      ),
       [false, true, true],
     );
   });
@@ -754,6 +933,7 @@ describe('resultatDeLaPartie', () => {
         `graine ${graine}`,
       );
       assert.equal(estSessionBombe(JSON.parse(JSON.stringify(session))), true, `graine ${graine}`);
+      assert.equal(joueurs.filter((joueur) => joueur.gagnant).length, 1, `graine ${graine}`);
     });
   });
 

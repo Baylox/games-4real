@@ -1,6 +1,7 @@
 import { demiTourDe, mecheDe, validerConfiguration } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
 import { estSens } from '../domaine/passage';
+import { enTete, pointsDeLaPartie } from '../domaine/points';
 import type { Configuration } from '../domaine/types';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
@@ -28,8 +29,70 @@ export function estSessionBombe(valeur: unknown): valeur is SessionBombe {
     explosions.every((perdant) => estPosition(perdant, nombreJoueurs)) &&
     estNombreFini(dernierGeste) &&
     estSensCoherent(valeur['sens'], valeur['demiTour'], configuration) &&
-    estEtapeCoherente(valeur['etape'], manche, joueur, explosions, dernierGeste, configuration)
+    (valeur['departage'] === undefined
+      ? estEtapeCoherente(valeur['etape'], manche, joueur, explosions, dernierGeste, configuration)
+      : estDepartageCoherent(
+          valeur['departage'],
+          valeur['etape'],
+          manche,
+          joueur,
+          explosions,
+          dernierGeste,
+          configuration,
+        ))
   );
+}
+
+/**
+ * Le départage ne commence qu'après les manches prévues, entre plusieurs ex æquo en tête ; n'en
+ * sortent que des ex æquo, chacun une fois. Tant qu'on joue, au moins deux restent en lice et le
+ * téléphone est entre les mains de l'un d'eux ; à l'explosion, le dernier sorti tenait le
+ * téléphone ; la partie ne finit qu'avec un seul joueur en lice.
+ */
+function estDepartageCoherent(
+  departage: unknown,
+  etape: unknown,
+  manche: number,
+  joueur: number,
+  explosions: readonly number[],
+  dernierGeste: number,
+  configuration: Configuration,
+): boolean {
+  if (
+    !Array.isArray(departage) ||
+    !estObjet(etape) ||
+    manche !== configuration.manches ||
+    explosions.length !== manche
+  ) {
+    return false;
+  }
+  const exAequo = enTete(pointsDeLaPartie(configuration.prenoms.length, explosions, configuration));
+  const sortis: unknown[] = departage;
+  if (
+    exAequo.length < 2 ||
+    new Set(sortis).size !== sortis.length ||
+    !sortis.every((perdant) => exAequo.includes(perdant as number))
+  ) {
+    return false;
+  }
+  const enLice = exAequo.filter((id) => !sortis.includes(id));
+  switch (etape['phase']) {
+    case 'passage':
+      return enLice.length >= 2 && enLice.includes(joueur);
+    case 'meche':
+      return (
+        enLice.length >= 2 &&
+        enLice.includes(joueur) &&
+        estHeureDeMeche(etape['heureExplosion'], dernierGeste, configuration) &&
+        estTempsRestant(etape['tempsRestant'], configuration)
+      );
+    case 'explosion':
+      return enLice.length >= 1 && sortis[sortis.length - 1] === joueur;
+    case 'fin':
+      return enLice.length === 1;
+    default:
+      return false;
+  }
 }
 
 function estConfiguration(valeur: unknown): valeur is Configuration {

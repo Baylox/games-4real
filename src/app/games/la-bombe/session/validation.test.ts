@@ -310,4 +310,85 @@ describe('estSessionBombe', () => {
       assert.equal(estSessionBombe({ ...copie(MECHE), sens: 'tablee', demiTour: false }), true);
     });
   });
+
+  describe('départage', () => {
+    /** Alice garde la bombe aux trois manches : Bruno, Chloé et David finissent ex æquo. */
+    let derniere = PASSAGE;
+    for (let manche = 1; manche < 3; manche++) {
+      derniere = suivante(exploser(allumer(derniere)));
+    }
+    derniere = exploser(allumer(derniere));
+    const DEPARTAGE = suivante(derniere);
+    const MECHE_DEPARTAGE = allumer(DEPARTAGE);
+    const EXPLOSION_DEPARTAGE = exploser(MECHE_DEPARTAGE);
+    const DEUXIEME_DEPARTAGE = suivante(EXPLOSION_DEPARTAGE);
+    const FIN_DEPARTAGE = jouerJusquALaFin(DEUXIEME_DEPARTAGE);
+
+    it('accepte un départage relu à chaque étape', () => {
+      for (const session of [
+        DEPARTAGE,
+        MECHE_DEPARTAGE,
+        EXPLOSION_DEPARTAGE,
+        DEUXIEME_DEPARTAGE,
+        FIN_DEPARTAGE,
+      ]) {
+        assert.equal(estSessionBombe(copie(session)), true, session.etape.phase);
+      }
+      assert.deepEqual(FIN_DEPARTAGE.departage, [1, 2]);
+    });
+
+    it('refuse un départage abîmé', () => {
+      for (const departage of [null, 'Bruno', [1.5], [7], [1, 1]]) {
+        assert.equal(
+          estSessionBombe({ ...copie(EXPLOSION_DEPARTAGE), departage }),
+          false,
+          JSON.stringify(departage),
+        );
+      }
+    });
+
+    it('refuse un départage avant la fin des manches prévues', () => {
+      assert.equal(estSessionBombe({ ...copie(PASSAGE), departage: [] }), false);
+      assert.equal(estSessionBombe({ ...copie(MECHE), departage: [] }), false);
+    });
+
+    it('refuse un départage sans ex æquo, ou avec un joueur qui n’était pas en tête', () => {
+      // Alice a perdu les trois manches : elle ne peut pas sortir du départage.
+      assert.equal(estSessionBombe({ ...copie(EXPLOSION_DEPARTAGE), departage: [0] }), false);
+      // Alice, Bruno puis Chloé ont perdu une manche : David finit seul en tête.
+      const unSeulEnTete: Record<string, unknown> = {
+        ...copie(EXPLOSION_DEPARTAGE),
+        explosions: [0, 1, 2],
+      };
+      delete unSeulEnTete['departage'];
+      assert.equal(estSessionBombe({ ...unSeulEnTete, etape: { phase: 'fin' } }), true);
+      assert.equal(
+        estSessionBombe({ ...unSeulEnTete, etape: { phase: 'fin' }, departage: [] }),
+        false,
+      );
+    });
+
+    it('refuse un joueur en cours qui n’est plus en lice', () => {
+      assert.equal(estSessionBombe({ ...copie(DEPARTAGE), joueur: 0 }), false);
+      assert.equal(estSessionBombe({ ...copie(DEUXIEME_DEPARTAGE), joueur: 1 }), false);
+    });
+
+    it('refuse une explosion du départage qui n’est pas dans les mains du joueur en cours', () => {
+      assert.equal(estSessionBombe({ ...copie(EXPLOSION_DEPARTAGE), joueur: 2 }), false);
+    });
+
+    it('refuse une fin de partie tant que plusieurs joueurs restent en lice', () => {
+      assert.equal(
+        estSessionBombe({ ...copie(EXPLOSION_DEPARTAGE), etape: { phase: 'fin' } }),
+        false,
+      );
+    });
+
+    it('refuse une manche de départage avec un seul joueur en lice', () => {
+      assert.equal(
+        estSessionBombe({ ...copie(FIN_DEPARTAGE), etape: { phase: 'passage' }, joueur: 3 }),
+        false,
+      );
+    });
+  });
 });

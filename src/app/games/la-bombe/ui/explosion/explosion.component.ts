@@ -1,9 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
 import {
+  annonceExAequo,
   consigneApresExplosion,
   libelleManche,
   libelleSuiteExplosion,
   pointsDeLaManche,
+  sortieDuDepartage,
+  suiteDuDepartage,
   texteExplosion,
   titreExplosion,
 } from '../libelles';
@@ -22,17 +25,34 @@ export class ExplosionComponent {
   readonly derniere = input.required<boolean>();
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
+  /** Manche de départage : ceux qui restent en lice après l'explosion. */
+  readonly departage = input<readonly string[] | undefined>(undefined);
+  /** Dernière manche prévue finie sur des ex æquo en tête, qui vont se départager. */
+  readonly exAequo = input<readonly string[] | undefined>(undefined);
 
   readonly suite = output<void>();
 
   protected readonly titre = titreExplosion();
   protected readonly texte = computed(() => texteExplosion(this.perdant()));
+  /** Une manche de départage ne rapporte aucun point : l'écran dit qui en sort. */
   protected readonly pointsDeLaManche = computed(() =>
-    pointsDeLaManche(this.gagnants(), this.points()),
+    this.departage() === undefined
+      ? pointsDeLaManche(this.gagnants(), this.points())
+      : sortieDuDepartage(this.perdant()),
   );
-  protected readonly consigne = computed(() =>
-    consigneApresExplosion(this.perdant(), this.derniere()),
-  );
+  protected readonly consigne = computed(() => {
+    const departage = this.departage();
+    const exAequo = this.exAequo();
+    if (departage !== undefined) {
+      return suiteDuDepartage(departage);
+    }
+    if (exAequo !== undefined) {
+      return annonceExAequo(exAequo);
+    }
+    return consigneApresExplosion(this.perdant(), this.derniere());
+  });
   protected readonly libelleSuite = computed(() => libelleSuiteExplosion(this.derniere()));
-  protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));
+  protected readonly libelleManche = computed(() =>
+    libelleManche(this.manche(), this.manches(), this.departage() !== undefined),
+  );
 }

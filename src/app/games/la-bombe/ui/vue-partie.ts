@@ -1,7 +1,10 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   demiTourAnnonce,
+  departageEnCours,
+  enTeteDeLaPartie,
   joueurAVenir,
+  joueursEnLice,
   joueurEnCours,
   mancheExplosive,
   resultatDeLaManche,
@@ -30,6 +33,8 @@ export type VuePartie =
       readonly joueur: JoueurAffiche;
       /** Dernière manche d'une partie avec « Dernière manche explosive » : elle vaut double. */
       readonly explosive: boolean;
+      /** Manche de départage : ceux qui la jouent. Absent hors départage. */
+      readonly departage?: readonly string[];
     }
   | {
       readonly phase: 'meche';
@@ -41,6 +46,8 @@ export type VuePartie =
       readonly suivant: JoueurAffiche;
       /** Le « Passé ! » qui a amené le téléphone a inversé le sens : l'écran l'annonce. */
       readonly demiTour: boolean;
+      /** Manche de départage : ceux qui la jouent. Absent hors départage. */
+      readonly departage?: readonly string[];
     }
   | {
       readonly phase: 'explosion';
@@ -50,10 +57,16 @@ export type VuePartie =
       readonly gagnants: readonly JoueurAffiche[];
       readonly points: number;
       readonly derniere: boolean;
+      /** Manche de départage : ceux qui restent en lice après l'explosion. Absent hors départage. */
+      readonly departage?: readonly string[];
+      /** Dernière manche prévue finie sur des ex æquo en tête, qui vont se départager. */
+      readonly exAequo?: readonly string[];
     }
   | {
       readonly phase: 'fin';
       readonly manches: number;
+      /** Nombre de manches de départage jouées après les manches prévues. */
+      readonly departages: number;
       /** Du plus de points au moins de points, puis dans l'ordre de la tablée. */
       readonly joueurs: readonly ResultatJoueurAffiche[];
       /** Prénoms de ceux qui ont le plus de points, dans l'ordre de la tablée. */
@@ -76,6 +89,7 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
         explosive: mancheExplosive(session),
+        ...enLice(session),
       };
     case 'meche':
       return {
@@ -86,6 +100,7 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
         joueur: avecTeinte(joueurEnCours(session)),
         suivant: avecTeinte(joueurAVenir(session)),
         demiTour: demiTourAnnonce(session),
+        ...enLice(session),
       };
     case 'explosion': {
       const { perdant, gagnants, points, derniere } = resultatDeLaManche(session);
@@ -97,6 +112,8 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
         gagnants: gagnants.map(avecTeinte),
         points,
         derniere,
+        ...enLice(session),
+        ...exAequo(session, derniere),
       };
     }
     case 'fin': {
@@ -104,11 +121,33 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
       return {
         phase: 'fin',
         manches,
+        departages: session.departage?.length ?? 0,
         joueurs: [...joueurs].sort((a, b) => b.points - a.points || a.id - b.id),
         gagnants: joueurs.filter((joueur) => joueur.gagnant).map((joueur) => joueur.prenom),
       };
     }
   }
+}
+
+/** Pendant un départage, les prénoms de ceux qui restent en lice. */
+function enLice(session: SessionBombe): { readonly departage?: readonly string[] } {
+  return departageEnCours(session) ? { departage: prenomsDe(session, joueursEnLice(session)) } : {};
+}
+
+/** À l'explosion de la dernière manche prévue, les ex æquo en tête qui vont se départager. */
+function exAequo(
+  session: SessionBombe,
+  derniere: boolean,
+): { readonly exAequo?: readonly string[] } {
+  const { manche, configuration } = session;
+  if (departageEnCours(session) || derniere || manche < configuration.manches) {
+    return {};
+  }
+  return { exAequo: prenomsDe(session, enTeteDeLaPartie(session)) };
+}
+
+function prenomsDe(session: SessionBombe, ids: readonly number[]): string[] {
+  return ids.map((id) => session.configuration.prenoms[id]);
 }
 
 /** Habille un joueur de la teinte de son prénom, celle qu'il a sur tous les écrans. */

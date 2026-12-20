@@ -49,6 +49,19 @@ describe('partiePourHistorique', () => {
     });
   });
 
+  it('ne retient comme gagnant que le vainqueur du départage', () => {
+    // Alice garde la bombe à chaque manche, puis Bruno au départage : Chloé gagne seule.
+    const partie = partiePourHistorique(
+      jouerJusquALaFin(demarrer({ prenoms: prenoms(3), manches: 3 })),
+    );
+
+    assert.deepEqual(partie.joueurs, [
+      { prenom: 'Alice', role: 'joueur', tourElimination: 1 },
+      { prenom: 'Bruno', role: 'joueur', tourElimination: null },
+      { prenom: 'Chloé', role: 'gagnant', tourElimination: null },
+    ]);
+  });
+
   it('donne une partie que l’historique de la soirée accepte', () => {
     assert.equal(estHistorique([partiePourHistorique(partieATroisManches())]), true);
     assert.equal(estHistorique([partiePourHistorique(jouerJusquALaFin(demarrer()))]), true);
