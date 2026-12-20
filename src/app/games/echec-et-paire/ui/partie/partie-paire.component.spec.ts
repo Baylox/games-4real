@@ -66,9 +66,17 @@ interface Montage {
   readonly avancerLHorloge: (millisecondes: number) => void;
 }
 
-async function monter(session: SessionPaire): Promise<Montage> {
-  const stockage = creerStockageEnMemoire();
-  stockage.ecrire(CLE_SESSION_PAIRE, session);
+/**
+ * Sans session (`null`), l'écran reprend celle déjà enregistrée dans le stockage donné : comme
+ * après un rechargement de la page.
+ */
+async function monter(
+  session: SessionPaire | null,
+  stockage: Stockage = creerStockageEnMemoire(),
+): Promise<Montage> {
+  if (session !== null) {
+    stockage.ecrire(CLE_SESSION_PAIRE, session);
+  }
   stockage.ecrire(CLE_SONS, true);
   stockage.ecrire(CLE_VIBRATIONS, true);
   let ecoule = 0;
@@ -486,6 +494,32 @@ describe('PartiePaireComponent', () => {
       expect(classement[0]).toEqual({ rang: 1, prenom: 'Léa', points: 3 });
       const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
       expect(historique.map((partie) => partie.jeu)).toEqual(['echec-et-paire']);
+    });
+
+    it('ne compte les points qu’une fois, même après un rechargement sur l’écran de fin, sans rejouer la fanfare', async () => {
+      const montage = await monter(prete());
+      await toucherLeBouton(montage, 'Commencer');
+      await prendre(montage, 'Fou');
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'noirs');
+      await prendre(montage, 'Fou');
+      const attendus = [...TestBed.inject(ScoresService).scores()];
+      expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
+        rang: 1,
+        prenom: 'Léa',
+        points: 3,
+      });
+
+      for (let rechargement = 0; rechargement < 3; rechargement++) {
+        TestBed.resetTestingModule();
+        const { racine, sons } = await monter(null, montage.stockage);
+
+        expect(texte(racine, 'titre-fin')).toBe('Échec et paire ! Léa gagne');
+        expect(TestBed.inject(ScoresService).scores()).toEqual(attendus);
+        expect(sons).toEqual([]);
+      }
+      const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
     });
 
     it('mat déclaré avec « Fin de partie », puis la revanche : couleurs inversées, nouvelles paires', async () => {
