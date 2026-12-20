@@ -47,7 +47,7 @@ export function reglesDuJeu(): readonly string[] {
   return [
     `Les blancs commencent. À son tour, on touche ${cite('Lancer le dé')}${INS}: le téléphone tire au hasard une pièce parmi pion, cavalier, fou, tour, dame et roi (une chance sur six chacune).`,
     `On doit jouer une pièce de ce type, au choix s’il y en a plusieurs, en respectant sa marche habituelle, puis on touche ${cite('Coup joué')}.`,
-    `Si aucune pièce de ce type ne peut bouger (ou s’il n’en reste plus), on touche ${cite('Relancer')}${INS}: le dé tire une autre pièce, à jouer à la place. On relance autant de fois qu’il le faut.`,
+    `Si aucune pièce de ce type ne peut bouger (ou s’il n’en reste plus), on touche ${cite('Relancer')}${INS}: le dé tire une autre pièce, pas encore écartée ce tour-ci, à jouer à la place. On relance autant de fois qu’il le faut.`,
     `Il n’y a ni échec ni mat${INS}: on a le droit de laisser son roi en prise. On gagne en prenant le roi adverse.`,
     `Le roque compte comme un coup du roi${INS}; la prise en passant, comme un coup de pion${INS}; un pion arrivé au bout se change en la pièce de son choix.`,
     `On peut aussi abandonner, ou se mettre d’accord sur une nulle, avec ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points, la nulle rien.`,

@@ -198,6 +198,7 @@ describe('PartieEchecsAuDeComponent', () => {
         joueur: 0,
         piece: 'roi',
         lanceA: MURALE + 1_000,
+        ecartees: ['tour'],
       });
 
       montage.avancer(1_000);

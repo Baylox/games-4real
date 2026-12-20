@@ -54,6 +54,7 @@ describe('une partie d’Échecs au dé', () => {
       joueur: 1,
       piece: 'fou',
       lanceA: DEBUT + 10_000 + PLUS_TARD,
+      ecartees: ['tour'],
     });
   });
 
@@ -67,6 +68,75 @@ describe('une partie d’Échecs au dé', () => {
     assert.equal((roi.etape as { piece: unknown }).piece, 'roi');
     assert.equal(session.tours, 1);
     assert.deepEqual(session.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
+  });
+
+  it('« Relancer » ne redonne jamais une pièce déjà écartée ce tour-ci, quel que soit le hasard', () => {
+    const tour = lancerLeDe(demarrer(), HASARD.tour, DEBUT);
+    const fou = relancer(tour, HASARD.tour, DEBUT + PLUS_TARD);
+
+    assert.equal((fou.etape as { piece: unknown }).piece, 'fou');
+    for (const valeur of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.999_999]) {
+      const piece = (relancer(fou, () => valeur, DEBUT + 2 * PLUS_TARD).etape as { piece: unknown })
+        .piece;
+      assert.notEqual(piece, 'tour', String(valeur));
+      assert.notEqual(piece, 'fou', String(valeur));
+    }
+  });
+
+  it('garde les pièces écartées ce tour-ci, et les oublie à « Coup joué »', () => {
+    const tour = lancerLeDe(demarrer(), HASARD.tour, DEBUT);
+    const fou = relancer(tour, HASARD.tour, DEBUT + PLUS_TARD);
+    const dame = relancer(fou, HASARD.tour, DEBUT + 2 * PLUS_TARD);
+    const papi = coupJoue(dame, DEBUT + 3 * PLUS_TARD);
+
+    assert.deepEqual(fou.etape, {
+      phase: 'tour',
+      joueur: 0,
+      piece: 'fou',
+      lanceA: DEBUT + PLUS_TARD,
+      ecartees: ['tour'],
+    });
+    assert.equal((dame.etape as { piece: unknown }).piece, 'dame');
+    assert.deepEqual((dame.etape as { ecartees: unknown }).ecartees, ['tour', 'fou']);
+    assert.deepEqual(papi.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
+  });
+
+  it('après « Coup joué », l’adversaire peut de nouveau tirer n’importe quelle pièce', () => {
+    const tour = lancerLeDe(demarrer(), HASARD.tour, DEBUT);
+    const fou = relancer(tour, HASARD.tour, DEBUT + PLUS_TARD);
+    const papi = coupJoue(fou, DEBUT + 2 * PLUS_TARD);
+
+    assert.equal(
+      (lancerLeDe(papi, HASARD.tour, DEBUT + 3 * PLUS_TARD).etape as { piece: unknown }).piece,
+      'tour',
+    );
+    assert.equal(
+      (lancerLeDe(papi, HASARD.fou, DEBUT + 3 * PLUS_TARD).etape as { piece: unknown }).piece,
+      'fou',
+    );
+    const papiTour = lancerLeDe(papi, HASARD.tour, DEBUT + 3 * PLUS_TARD);
+    assert.equal(
+      (relancer(papiTour, HASARD.fou, DEBUT + 4 * PLUS_TARD).etape as { piece: unknown }).piece,
+      'fou',
+    );
+  });
+
+  it('cinq pièces écartées : la relance donne d’office la sixième ; après elle, plus de relance', () => {
+    let session = lancerLeDe(demarrer(), HASARD.pion, DEBUT);
+    for (let i = 1; i <= 5; i += 1) {
+      session = relancer(session, HASARD.pion, DEBUT + i * PLUS_TARD);
+    }
+
+    assert.equal((session.etape as { piece: unknown }).piece, 'roi');
+    assert.equal(relancer(session, HASARD.pion, DEBUT + 6 * PLUS_TARD), session);
+  });
+
+  it('relance une partie enregistrée avant les pièces écartées, sans la liste', () => {
+    const tour = lancerLeDe(demarrer(), HASARD.tour, DEBUT);
+    const session = relancer(tour, HASARD.tour, DEBUT + PLUS_TARD);
+
+    assert.equal('ecartees' in tour.etape, false);
+    assert.deepEqual((session.etape as { ecartees: unknown }).ecartees, ['tour']);
   });
 
   it('ne relance pas sans pièce tirée, ni une fois la partie finie', () => {
