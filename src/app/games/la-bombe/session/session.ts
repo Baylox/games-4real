@@ -71,6 +71,9 @@ export function passerLeTelephone(
   horloge: Horloge,
 ): SessionBombe {
   const etape = exigerPhase(session, 'meche');
+  if (etape.tempsRestant !== undefined) {
+    return session;
+  }
   if (aExplose(etape.heureExplosion, horloge)) {
     return exploser(session, horloge);
   }
@@ -94,9 +97,45 @@ export function passerLeTelephone(
  */
 export function actualiser(session: SessionBombe, horloge: Horloge): SessionBombe {
   const { etape } = session;
-  return etape.phase === 'meche' && aExplose(etape.heureExplosion, horloge)
+  return etape.phase === 'meche' &&
+    etape.tempsRestant === undefined &&
+    aExplose(etape.heureExplosion, horloge)
     ? exploser(session, horloge)
     : session;
+}
+
+/**
+ * L'écran de la partie est quitté pendant la mèche (page cachée, retour arrière, téléphone
+ * verrouillé) : la mèche s'arrête et la session retient le temps qui restait. Si l'heure de
+ * l'explosion était déjà passée, la bombe a explosé avant.
+ */
+export function mettreLaMecheEnPause(session: SessionBombe, horloge: Horloge): SessionBombe {
+  const { etape } = session;
+  if (etape.phase !== 'meche' || etape.tempsRestant !== undefined) {
+    return session;
+  }
+  if (aExplose(etape.heureExplosion, horloge)) {
+    return exploser(session, horloge);
+  }
+  return { ...session, etape: { ...etape, tempsRestant: etape.heureExplosion - horloge() } };
+}
+
+/**
+ * Retour à l'écran de la partie : la mèche repart avec le temps qui restait, quelle que soit la
+ * durée de l'absence. Le retour compte comme un geste : un toucher qui le suit de trop près est
+ * ignoré, comme un « Passé ! » parti par mégarde en revenant.
+ */
+export function reprendreLaMeche(session: SessionBombe, horloge: Horloge): SessionBombe {
+  const { etape } = session;
+  if (etape.phase !== 'meche' || etape.tempsRestant === undefined) {
+    return session;
+  }
+  const maintenant = horloge();
+  return {
+    ...session,
+    dernierGeste: maintenant,
+    etape: { phase: 'meche', heureExplosion: maintenant + etape.tempsRestant },
+  };
 }
 
 /** Après la dernière manche, l'écran de fin ; sinon le perdant commence la manche suivante. */

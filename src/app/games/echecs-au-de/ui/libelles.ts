@@ -47,7 +47,7 @@ export function reglesDuJeu(): readonly string[] {
   return [
     `Les blancs commencent. À son tour, on touche ${cite('Lancer le dé')}${INS}: le téléphone tire au hasard une pièce parmi pion, cavalier, fou, tour, dame et roi (une chance sur six chacune).`,
     `On doit jouer une pièce de ce type, au choix s’il y en a plusieurs, en respectant sa marche habituelle, puis on touche ${cite('Coup joué')}.`,
-    `Si aucune pièce de ce type ne peut bouger (ou s’il n’en reste plus), on touche ${cite('Je ne peux pas la jouer')}${INS}: le tour passe à l’adversaire.`,
+    `Si aucune pièce de ce type ne peut bouger (ou s’il n’en reste plus), on touche ${cite('Relancer')}${INS}: le dé tire une autre pièce, à jouer à la place. On relance autant de fois qu’il le faut.`,
     `Il n’y a ni échec ni mat${INS}: on a le droit de laisser son roi en prise. On gagne en prenant le roi adverse.`,
     `Le roque compte comme un coup du roi${INS}; la prise en passant, comme un coup de pion${INS}; un pion arrivé au bout se change en la pièce de son choix.`,
     `On peut aussi abandonner, ou se mettre d’accord sur une nulle, avec ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points, la nulle rien.`,
@@ -66,7 +66,7 @@ export function exempleDePartie(): Exemple {
     etapes: [
       `Léa a les blancs, Papi les noirs. Léa touche ${cite('Lancer le dé')}${INS}: ${cite('Cavalier')}. Elle sort un cavalier et touche ${cite('Coup joué')}.`,
       `Papi lance${INS}: ${cite('Pion')}. Il avance un pion, ${cite('Coup joué')}.`,
-      `Léa lance${INS}: ${cite('Tour')}. Ses tours sont coincées derrière ses pions${INS}: elle touche ${cite('Je ne peux pas la jouer')}, son tour passe.`,
+      `Léa lance${INS}: ${cite('Tour')}. Ses tours sont coincées derrière ses pions${INS}: elle touche ${cite('Relancer')}${INS}: ${cite('Pion')}. Elle avance un pion, ${cite('Coup joué')}.`,
       `Papi lance${INS}: ${cite('Fou')}. Il sort son fou, qui vise le roi de Léa. Personne n’annonce ${cite('échec')}.`,
       `Léa lance${INS}: ${cite('Roi')}. Ouf${INS}: elle écarte son roi de la diagonale.`,
       `Papi lance${INS}: ${cite('Dame')}. Il avance sa dame.`,

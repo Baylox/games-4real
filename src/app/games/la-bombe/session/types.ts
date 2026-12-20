@@ -3,8 +3,12 @@ import type { Configuration, Sens } from '../domaine/types';
 export type Etape =
   /** « Passe le téléphone à … » : la mèche ne part qu'au toucher de « Allumer la mèche ». */
   | { readonly phase: 'passage' }
-  /** `heureExplosion` : heure secrète de l'explosion, en millisecondes. Jamais affichée. */
-  | { readonly phase: 'meche'; readonly heureExplosion: number }
+  /**
+   * `heureExplosion` : heure secrète de l'explosion, en millisecondes. Jamais affichée.
+   * `tempsRestant` : présent quand l'écran a été quitté pendant la mèche, qui est alors en pause ;
+   * au retour, l'explosion est replacée ce temps-là plus tard. Jamais affiché non plus.
+   */
+  | { readonly phase: 'meche'; readonly heureExplosion: number; readonly tempsRestant?: number }
   /** La bombe a explosé dans les mains du joueur en cours. */
   | { readonly phase: 'explosion' }
   | { readonly phase: 'fin' };

@@ -3,14 +3,7 @@ import assert from 'node:assert/strict';
 import { erreurDeCode } from '../domaine/aides-test';
 import { auTourDePapi, cavalierTire, DEBUT, demarrer, HASARD, PLUS_TARD } from './aides-test';
 import { resultatDeLaPartie } from './lecture';
-import {
-  coupJoue,
-  declarerFin,
-  demarrerSession,
-  lancerLeDe,
-  pasJouable,
-  revanche,
-} from './session';
+import { coupJoue, declarerFin, demarrerSession, lancerLeDe, relancer, revanche } from './session';
 
 describe('une partie d’Échecs au dé', () => {
   it('commence avec les blancs au trait, sans pièce tirée ni tour joué', () => {
@@ -51,27 +44,59 @@ describe('une partie d’Échecs au dé', () => {
     assert.deepEqual(session.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
   });
 
-  it('« Je ne peux pas la jouer » passe aussi le trait à l’adversaire et compte un tour', () => {
+  it('« Relancer » tire une autre pièce pour le même joueur, sans compter de tour', () => {
     const papi = lancerLeDe(auTourDePapi(), HASARD.tour, DEBUT + 10_000);
-    const session = pasJouable(papi, DEBUT + 10_000 + PLUS_TARD);
+    const session = relancer(papi, HASARD.tour, DEBUT + 10_000 + PLUS_TARD);
 
-    assert.equal(session.tours, 2);
-    assert.deepEqual(session.etape, { phase: 'tour', joueur: 0, piece: null, lanceA: null });
+    assert.equal(session.tours, 1);
+    assert.deepEqual(session.etape, {
+      phase: 'tour',
+      joueur: 1,
+      piece: 'fou',
+      lanceA: DEBUT + 10_000 + PLUS_TARD,
+    });
+  });
+
+  it('« Relancer » se répète autant qu’il le faut, puis « Coup joué » finit le tour', () => {
+    const tour = lancerLeDe(demarrer(), HASARD.tour, DEBUT);
+    const fou = relancer(tour, HASARD.fou, DEBUT + PLUS_TARD);
+    const roi = relancer(fou, HASARD.roi, DEBUT + 2 * PLUS_TARD);
+    const session = coupJoue(roi, DEBUT + 3 * PLUS_TARD);
+
+    assert.equal((fou.etape as { piece: unknown }).piece, 'fou');
+    assert.equal((roi.etape as { piece: unknown }).piece, 'roi');
+    assert.equal(session.tours, 1);
+    assert.deepEqual(session.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
+  });
+
+  it('ne relance pas sans pièce tirée, ni une fois la partie finie', () => {
+    const session = demarrer();
+    const finie = declarerFin(cavalierTire(), { comment: 'nulle' });
+
+    assert.equal(relancer(session, HASARD.pion, DEBUT), session);
+    assert.equal(relancer(finie, HASARD.pion, DEBUT + PLUS_TARD), finie);
   });
 
   it('ne laisse pas finir son tour sans avoir lancé le dé', () => {
     const session = demarrer();
 
     assert.equal(coupJoue(session, DEBUT), session);
-    assert.equal(pasJouable(session, DEBUT), session);
+    assert.equal(relancer(session, HASARD.dame, DEBUT), session);
   });
 
-  it('ignore « Coup joué » et « Je ne peux pas la jouer » moins d’une demi-seconde après le lancer', () => {
+  it('ignore « Coup joué » et « Relancer » moins d’une demi-seconde après le lancer', () => {
     const session = cavalierTire();
 
     assert.equal(coupJoue(session, DEBUT + 499), session);
-    assert.equal(pasJouable(session, DEBUT + 100), session);
+    assert.equal(relancer(session, HASARD.dame, DEBUT + 100), session);
     assert.notEqual(coupJoue(session, DEBUT + 500), session);
+  });
+
+  it('ignore « Coup joué » moins d’une demi-seconde après une relance : la pièce relancée se voit', () => {
+    const relancee = relancer(cavalierTire(), HASARD.dame, DEBUT + PLUS_TARD);
+
+    assert.equal(coupJoue(relancee, DEBUT + PLUS_TARD + 200), relancee);
+    assert.equal(relancer(relancee, HASARD.pion, DEBUT + PLUS_TARD + 200), relancee);
   });
 
   it('finit sur une victoire : 3 points au gagnant, rien au perdant', () => {

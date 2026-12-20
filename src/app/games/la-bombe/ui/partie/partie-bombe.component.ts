@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -59,7 +60,11 @@ export class PartieBombeComponent {
       ? null
       : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
-  private readonly mecheAllumee = computed(() => this.store.session()?.etape.phase === 'meche');
+  /** La mèche brûle : allumée, et pas en pause. */
+  private readonly mecheAllumee = computed(() => {
+    const etape = this.store.session()?.etape;
+    return etape?.phase === 'meche' && etape.tempsRestant === undefined;
+  });
   protected readonly classement = computed(() =>
     this.scores.classement().map((ligne) => ({
       ...ligne,
@@ -78,6 +83,7 @@ export class PartieBombeComponent {
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());
+    this.mettreEnPauseHorsDeLEcran();
 
     effect((nettoyer) => {
       if (!this.mecheAllumee()) {
@@ -112,6 +118,37 @@ export class PartieBombeComponent {
         this.vibrer();
       });
     });
+  }
+
+  /**
+   * Quitter l'écran pendant la mèche (page cachée, téléphone verrouillé, retour arrière) la met en
+   * pause ; y revenir la reprend avec le temps qui restait. Personne ne perd la manche sur une
+   * fausse manœuvre, et la table voit toujours l'explosion.
+   */
+  private mettreEnPauseHorsDeLEcran(): void {
+    const document = inject(DOCUMENT);
+    const fenetre = document.defaultView;
+    const surVisibilite = (): void => {
+      if (document.visibilityState === 'hidden') {
+        this.store.mettreLaMecheEnPause();
+      } else {
+        this.store.reprendreLaMeche();
+      }
+    };
+    const surDepart = (): void => this.store.mettreLaMecheEnPause();
+    const surRetour = (): void => this.store.reprendreLaMeche();
+    document.addEventListener('visibilitychange', surVisibilite);
+    fenetre?.addEventListener('pagehide', surDepart);
+    fenetre?.addEventListener('pageshow', surRetour);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', surVisibilite);
+      fenetre?.removeEventListener('pagehide', surDepart);
+      fenetre?.removeEventListener('pageshow', surRetour);
+      this.store.mettreLaMecheEnPause();
+    });
+    if (document.visibilityState !== 'hidden') {
+      this.store.reprendreLaMeche();
+    }
   }
 
   private jouer(moment: MomentDeSon): void {
