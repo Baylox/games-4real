@@ -395,7 +395,8 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 3. Déclarer le jeu dans `src/app/games/registre.ts` avec `disponible: true`, sa fonction `routes`
    (import paresseux), la clé de stockage de sa session et `partieAReprendre`, qui dit si la
    session lue est une partie arrêtée en chemin : l'accueil l'affiche et propose
-   « Reprendre la partie » tout seul, sauf pour une partie terminée.
+   « Reprendre la partie » tout seul, sauf pour une partie terminée. Quand plusieurs jeux ont
+   une partie en cours, celle du dernier jeu lancé passe avant (`src/app/accueil/reprise.ts`).
    Y déclarer aussi `chargerConfigurationRetenue`, qui importe à la demande
    `configurationRetenue(stockage, prenoms)` (module pur `session/reglages.ts`, à tester) : elle
    monte la configuration d'une nouvelle partie à partir des réglages retenus et des joueurs
