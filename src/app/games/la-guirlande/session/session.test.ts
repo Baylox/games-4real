@@ -147,14 +147,33 @@ describe('manches suivantes', () => {
     assert.equal(session.manchesJouees.length, 1);
   });
 
-  it('fait ouvrir chaque manche par le joueur suivant de la tablée', () => {
-    const ouvreurs: number[] = [];
-    let session = demarrer({ manches: 5 });
-    while (session.etape.phase !== 'fin') {
-      ouvreurs.push(session.joueur);
-      session = figer(mancheSuivante(mancheEclair(session)));
-    }
-    assert.deepEqual(ouvreurs, [0, 1, 2, 0, 1]);
+  it('fait ouvrir chaque manche par le joueur suivant de la tablée, chacun autant de fois', () => {
+    const ouvreurs = (session: ReturnType<typeof demarrer>): number[] => {
+      const liste: number[] = [];
+      while (session.etape.phase !== 'fin') {
+        liste.push(session.joueur);
+        session = figer(mancheSuivante(mancheEclair(session)));
+      }
+      return liste;
+    };
+    assert.deepEqual(ouvreurs(demarrer({ tours: 2 })), [0, 1, 2, 0, 1, 2]);
+    assert.deepEqual(ouvreurs(demarrer({ prenoms: prenoms(4), tours: 1 })), [0, 1, 2, 3]);
+    assert.deepEqual(ouvreurs(demarrer({ prenoms: prenoms(2), tours: 2 })), [0, 1, 0, 1]);
+  });
+
+  it('finit une partie enregistrée avant les tours de table après ses 3 ou 5 manches', () => {
+    const ancienne = demarrer({ prenoms: prenoms(4), tours: undefined, manches: 3 });
+    const fin = jouerJusquALaFin(ancienne);
+    assert.equal(fin.manche, 3);
+    assert.equal(fin.manchesJouees.length, 3);
+  });
+
+  it('rejoue une partie enregistrée avant les tours de table en 1 tour de table', () => {
+    const ancienne = demarrer({ prenoms: prenoms(4), tours: undefined, manches: 5 });
+    const revanche = figer(rejouer(jouerJusquALaFin(ancienne)));
+    assert.equal(revanche.configuration.tours, 1);
+    assert.equal(revanche.configuration.manches, undefined);
+    assert.equal(jouerJusquALaFin(revanche).manchesJouees.length, 4);
   });
 
   it('finit la partie après la dernière manche', () => {

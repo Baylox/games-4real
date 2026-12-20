@@ -164,11 +164,31 @@ describe('ConfigurationGuirlandeComponent', () => {
   });
 
   describe('lancement', () => {
-    it('propose 3 ou 5 manches, 3 par défaut', async () => {
-      const { racine } = await monter();
+    it('propose 1 ou 2 tours de table, 1 par défaut, et dit combien de manches cela fait', async () => {
+      const { fixture, racine } = await monter(['Alice', 'Bruno', 'Chloé', 'David']);
 
-      expect(champ(racine, '3 manches').checked).toBe(true);
-      expect(champ(racine, '5 manches').checked).toBe(false);
+      expect(propre(racine.querySelector('legend')?.textContent)).toBe('Le nombre de manches');
+      expect(champ(racine, '1 tour de table').checked).toBe(true);
+      expect(champ(racine, '2 tours de table').checked).toBe(false);
+      expect(propre(element(racine, 'description-tours').textContent)).toBe(
+        '4 manches\u00a0: chacun ouvre une manche.',
+      );
+
+      champ(racine, '2 tours de table').click();
+      await fixture.whenStable();
+      expect(propre(element(racine, 'description-tours').textContent)).toBe(
+        '8 manches\u00a0: chacun ouvre deux manches.',
+      );
+    });
+
+    it('compte les manches avec les seuls joueurs présents', async () => {
+      const { racine } = await monter(['Alice', 'Bruno', 'Chloé', 'David'], {
+        enPause: ['Bruno'],
+      });
+
+      expect(propre(element(racine, 'description-tours').textContent)).toBe(
+        '3 manches\u00a0: chacun ouvre une manche.',
+      );
     });
 
     it('lance une partie avec les joueurs présents, dans l’ordre de la tablée', async () => {
@@ -176,7 +196,7 @@ describe('ConfigurationGuirlandeComponent', () => {
         enPause: ['Bruno'],
       });
       const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate');
-      champ(racine, '5 manches').click();
+      champ(racine, '2 tours de table').click();
       await fixture.whenStable();
       boutonLancer(racine)?.click();
       await fixture.whenStable();
@@ -184,7 +204,7 @@ describe('ConfigurationGuirlandeComponent', () => {
       const session = sessionEnregistree(stockage);
       expect(session?.configuration).toEqual({
         prenoms: ['Alice', 'Chloé', 'David'],
-        manches: 5,
+        tours: 2,
         deuxPapillotes: false,
         aRebours: false,
       });
@@ -255,7 +275,7 @@ describe('ConfigurationGuirlandeComponent', () => {
       const enCours = await monter(TROIS_JOUEURS, {
         session: {
           version: 1,
-          configuration: { prenoms: TROIS_JOUEURS, manches: 3 },
+          configuration: { prenoms: TROIS_JOUEURS, tours: 1 },
           manche: 1,
           guirlande: ['rouge'],
           enLice: [true, true, true],
@@ -267,6 +287,28 @@ describe('ConfigurationGuirlandeComponent', () => {
         },
       });
       expect(absent(enCours.racine, 'partie-en-cours')).toBe(false);
+    });
+
+    it('propose aussi de reprendre une partie enregistrée avant les tours de table', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, {
+        session: {
+          version: 1,
+          configuration: { prenoms: TROIS_JOUEURS, manches: 5 },
+          manche: 4,
+          guirlande: ['rouge'],
+          enLice: [true, true, true],
+          joueur: 1,
+          rejouees: 0,
+          justes: [0, 0, 0],
+          manchesJouees: [
+            { justes: [0, 0, 0], dernier: 0 },
+            { justes: [0, 0, 0], dernier: 1 },
+            { justes: [0, 0, 0], dernier: 2 },
+          ],
+          etape: { phase: 'passage' },
+        },
+      });
+      expect(absent(racine, 'partie-en-cours')).toBe(false);
     });
   });
 
@@ -289,22 +331,25 @@ describe('ConfigurationGuirlandeComponent', () => {
   });
 
   describe('réglages retenus', () => {
-    it('reprend le nombre de manches de la partie précédente', async () => {
-      const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 5 } });
+    it('reprend le nombre de tours de la partie précédente', async () => {
+      const { racine } = await monter(TROIS_JOUEURS, { reglages: { tours: 2 } });
 
-      expect(champ(racine, '5 manches').checked).toBe(true);
-      expect(champ(racine, '3 manches').checked).toBe(false);
+      expect(champ(racine, '2 tours de table').checked).toBe(true);
+      expect(champ(racine, '1 tour de table').checked).toBe(false);
     });
 
-    it('retombe sur 3 manches devant un réglage retenu illisible', async () => {
-      const { racine } = await monter(TROIS_JOUEURS, { reglages: { manches: 10 } });
+    it('retombe sur 1 tour devant un réglage illisible ou retenu avant les tours de table', async () => {
+      for (const reglages of [{ tours: 10 }, { manches: 5 }]) {
+        TestBed.resetTestingModule();
+        const { racine } = await monter(TROIS_JOUEURS, { reglages });
 
-      expect(champ(racine, '3 manches').checked).toBe(true);
+        expect(champ(racine, '1 tour de table').checked).toBe(true);
+      }
     });
 
     it('reprend « Deux papillotes à la fois » de la partie précédente, et la retient', async () => {
       const { fixture, racine, stockage } = await monter(TROIS_JOUEURS, {
-        reglages: { manches: 3, deuxPapillotes: true },
+        reglages: { tours: 1, deuxPapillotes: true },
       });
       const case_ = element(racine, 'option-deux-papillotes').querySelector('input');
       expect(case_?.checked).toBe(true);
@@ -315,24 +360,24 @@ describe('ConfigurationGuirlandeComponent', () => {
       await fixture.whenStable();
 
       expect(lireReglages(stockage)).toEqual({
-        manches: 3,
+        tours: 1,
         deuxPapillotes: false,
         aRebours: false,
       });
     });
 
-    it('retient les manches choisies et le jeu, au lancement', async () => {
+    it('retient les tours choisis et le jeu, au lancement', async () => {
       const { fixture, racine, stockage } = await monter();
-      const cinq = champ(racine, '5 manches');
-      cinq.checked = true;
-      cinq.dispatchEvent(new Event('change', { bubbles: true }));
+      const deux = champ(racine, '2 tours de table');
+      deux.checked = true;
+      deux.dispatchEvent(new Event('change', { bubbles: true }));
       await fixture.whenStable();
 
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
       expect(lireReglages(stockage)).toEqual({
-        manches: 5,
+        tours: 2,
         deuxPapillotes: false,
         aRebours: false,
       });

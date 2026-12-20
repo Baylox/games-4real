@@ -1,5 +1,5 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { papillotesParTour } from '../domaine/configuration';
+import { nombreDeManches, papillotesParTour } from '../domaine/configuration';
 import { papilloteDe, type Papillote } from '../domaine/couleurs';
 import { joueurQuiOuvre, joueurSuivantEnLice, nombreEnLice } from '../domaine/tablee';
 import {
@@ -95,7 +95,8 @@ export type VuePartie =
 export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPrenom): VuePartie {
   const avecTeinte = habiller(teinteDe);
   const { manche, guirlande, etape } = session;
-  const { manches, prenoms } = session.configuration;
+  const { prenoms } = session.configuration;
+  const manches = nombreDeManches(session.configuration);
   const aRebours = session.configuration.aRebours === true;
   const joueur = (id: number): JoueurAffiche => avecTeinte({ id, prenom: prenoms[id] });
   switch (etape.phase) {

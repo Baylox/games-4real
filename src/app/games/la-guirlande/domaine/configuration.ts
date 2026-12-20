@@ -1,13 +1,44 @@
 import { ErreurJeu } from './erreurs';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
-import type { Configuration, NombreDeManches } from './types';
+import type { AncienNombreDeManches, Configuration, NombreDeTours } from './types';
 
 export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
-export const MANCHES_POSSIBLES = [3, 5] as const satisfies readonly NombreDeManches[];
-export const MANCHES_PAR_DEFAUT: NombreDeManches = 3;
+export const TOURS_POSSIBLES = [1, 2] as const satisfies readonly NombreDeTours[];
+export const TOURS_PAR_DEFAUT: NombreDeTours = 1;
 
-export function estNombreDeManches(valeur: unknown): valeur is NombreDeManches {
-  return MANCHES_POSSIBLES.includes(valeur as NombreDeManches);
+/** Les 3 ou 5 manches d'avant les tours de table, acceptées seulement pour finir ces parties. */
+const ANCIENS_NOMBRES_DE_MANCHES = [3, 5] as const satisfies readonly AncienNombreDeManches[];
+
+export function estNombreDeTours(valeur: unknown): valeur is NombreDeTours {
+  return TOURS_POSSIBLES.includes(valeur as NombreDeTours);
+}
+
+function estAncienNombreDeManches(valeur: unknown): valeur is AncienNombreDeManches {
+  return ANCIENS_NOMBRES_DE_MANCHES.includes(valeur as AncienNombreDeManches);
+}
+
+/**
+ * Nombre de manches de la partie : autant que de joueurs par tour de table, pour que chacun ouvre
+ * autant de manches. Une partie enregistrée avant les tours de table garde ses 3 ou 5 manches.
+ */
+export function nombreDeManches(configuration: Configuration): number {
+  if (configuration.tours !== undefined) {
+    return configuration.tours * configuration.prenoms.length;
+  }
+  return configuration.manches ?? 0;
+}
+
+/**
+ * La configuration de « Rejouer » : la même, mais une partie d'avant les tours de table repart en
+ * 1 tour de table au lieu de ses 3 ou 5 manches.
+ */
+export function configurationDeRevanche(configuration: Configuration): Configuration {
+  if (configuration.tours !== undefined) {
+    return configuration;
+  }
+  const revanche: Configuration = { ...configuration, tours: TOURS_PAR_DEFAUT };
+  delete (revanche as { manches?: unknown }).manches;
+  return revanche;
 }
 
 /** Nombre de papillotes que chacun accroche au bout de la guirlande, à son tour. */
@@ -26,7 +57,7 @@ export function guirlandeARejouer<T>(configuration: Configuration, guirlande: re
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches } = configuration;
+  const { prenoms, tours, manches } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -40,7 +71,9 @@ export function validerConfiguration(configuration: Configuration): void {
   if (new Set(normalises).size !== normalises.length) {
     throw new ErreurJeu('PRENOM_EN_DOUBLE');
   }
-  if (!estNombreDeManches(manches)) {
-    throw new ErreurJeu('NOMBRE_DE_MANCHES_INVALIDE');
+  const toursValides = estNombreDeTours(tours) && manches === undefined;
+  const ancienneValide = tours === undefined && estAncienNombreDeManches(manches);
+  if (!toursValides && !ancienneValide) {
+    throw new ErreurJeu('NOMBRE_DE_TOURS_INVALIDE');
   }
 }
