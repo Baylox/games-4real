@@ -12,8 +12,8 @@ Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le ti
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
 60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour les
 plus jeunes ou les petites tablées : celui qui tient le téléphone quand la bombe explose perd la
-manche, tous les autres marquent 1 point. Les thèmes sont rangés en familles à cocher, dont « Pour
-les petits ».
+manche, tous les autres marquent 1 point, ou 2 à la dernière manche avec l’option « Dernière
+manche explosive ». Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
 choix, mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après

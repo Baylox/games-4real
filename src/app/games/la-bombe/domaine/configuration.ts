@@ -17,10 +17,15 @@ export function mecheDe(configuration: Configuration): Meche {
   return configuration.meche ?? MECHE_PAR_DEFAUT;
 }
 
+/** Vrai seulement si la configuration coche « Dernière manche explosive ». */
+export function derniereMancheExplosiveDe(configuration: Configuration): boolean {
+  return configuration.derniereMancheExplosive ?? false;
+}
+
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches, meche, familles } = configuration;
+  const { prenoms, manches, meche, familles, derniereMancheExplosive } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -42,5 +47,8 @@ export function validerConfiguration(configuration: Configuration): void {
   }
   if (familles !== undefined && familles.length === 0) {
     throw new ErreurJeu('AUCUNE_FAMILLE');
+  }
+  if (derniereMancheExplosive !== undefined && typeof derniereMancheExplosive !== 'boolean') {
+    throw new ErreurJeu('DERNIERE_MANCHE_INVALIDE');
   }
 }

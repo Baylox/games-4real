@@ -264,6 +264,64 @@ describe('PartieBombeComponent', () => {
     });
   });
 
+  describe('dernière manche explosive', () => {
+    const EXPLOSIVE: Configuration = { ...CONFIGURATION, derniereMancheExplosive: true };
+
+    /** Les deux premières manches jouées : Alice garde la bombe à chaque fois. */
+    function avantLaDerniere(configuration: Configuration): SessionBombe {
+      let session = apresExplosion(explosee(mecheAllumee(30_000, auPassage(configuration))));
+      session = apresExplosion(explosee(mecheAllumee(30_000, session)));
+      return session;
+    }
+
+    it('annonce au passage de la dernière manche qu’elle rapporte 2 points', async () => {
+      const { racine } = await monter(avantLaDerniere(EXPLOSIVE));
+
+      expect(texte(racine, 'manche')).toBe('Manche 3 sur 3');
+      expect(texte(racine, 'annonce-explosive')).toBe(
+        'Dernière manche\u00a0: 2 points pour chaque épargné',
+      );
+    });
+
+    it('n’annonce rien aux manches précédentes, ni sans l’option', async () => {
+      const { racine } = await monter(auPassage(EXPLOSIVE));
+      expect(absent(racine, 'annonce-explosive')).toBe(true);
+      TestBed.resetTestingModule();
+
+      const sansOption = await monter(avantLaDerniere(CONFIGURATION));
+      expect(texte(sansOption.racine, 'manche')).toBe('Manche 3 sur 3');
+      expect(absent(sansOption.racine, 'annonce-explosive')).toBe(true);
+    });
+
+    it('donne 2 points à chaque épargné de la dernière manche, et 0 au perdant', async () => {
+      const explosion = explosee(mecheAllumee(30_000, avantLaDerniere(EXPLOSIVE)));
+      const montage = await monter(explosion, {
+        horloge: a(explosion.dernierGeste + PLUS_TARD),
+      });
+
+      expect(texte(montage.racine, 'points-manche')).toBe('2 points pour Bruno, Chloé et Emma.');
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+      expect(TestBed.inject(ScoresService).scores()).toEqual([
+        { prenom: 'Alice', points: 0 },
+        { prenom: 'Bruno', points: 4 },
+        { prenom: 'Chloé', points: 4 },
+        { prenom: 'Emma', points: 4 },
+      ]);
+    });
+
+    it('garde l’option pour « Rejouer »', async () => {
+      const explosion = explosee(mecheAllumee(30_000, avantLaDerniere(EXPLOSIVE)));
+      let maintenant = explosion.dernierGeste + PLUS_TARD;
+      const montage = await monter(explosion, { horloge: () => maintenant });
+      await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
+
+      maintenant += PLUS_TARD;
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+
+      expect(sessionEnregistree(montage.stockage).configuration).toEqual(EXPLOSIVE);
+    });
+  });
+
   describe('mèche allumée', () => {
     it('donne au joueur la couleur qu’il a à l’écran des joueurs, même quand un autre est en pause', async () => {
       const stockage = creerStockageEnMemoire();

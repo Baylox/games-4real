@@ -2,6 +2,7 @@ import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   joueurAVenir,
   joueurEnCours,
+  mancheExplosive,
   resultatDeLaManche,
   resultatDeLaPartie,
   themeDeLaManche,
@@ -26,6 +27,8 @@ export type VuePartie =
       readonly manche: number;
       readonly manches: number;
       readonly joueur: JoueurAffiche;
+      /** Dernière manche d'une partie avec « Dernière manche explosive » : elle vaut double. */
+      readonly explosive: boolean;
     }
   | {
       readonly phase: 'meche';
@@ -64,7 +67,13 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
   const { manches } = session.configuration;
   switch (session.etape.phase) {
     case 'passage':
-      return { phase: 'passage', manche, manches, joueur: avecTeinte(joueurEnCours(session)) };
+      return {
+        phase: 'passage',
+        manche,
+        manches,
+        joueur: avecTeinte(joueurEnCours(session)),
+        explosive: mancheExplosive(session),
+      };
     case 'meche':
       return {
         phase: 'meche',

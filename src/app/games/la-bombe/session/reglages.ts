@@ -1,5 +1,6 @@
 import type { Stockage } from '../../../core/stockage/stockage';
 import {
+  derniereMancheExplosiveDe,
   estNombreDeManches,
   MANCHES_PAR_DEFAUT,
   mecheDe,
@@ -16,6 +17,7 @@ import { lireFamillesCochees } from './familles-choisies';
 export interface ReglagesBombe {
   readonly manches: NombreDeManches;
   readonly meche: Meche;
+  readonly derniereMancheExplosive: boolean;
 }
 
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
@@ -27,6 +29,7 @@ export function lireReglages(stockage: Stockage): ReglagesBombe {
   return {
     manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT,
     meche: estMeche(brut['meche']) ? brut['meche'] : MECHE_PAR_DEFAUT,
+    derniereMancheExplosive: brut['derniereMancheExplosive'] === true,
   };
 }
 
@@ -34,6 +37,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
   const reglages: ReglagesBombe = {
     manches: configuration.manches,
     meche: mecheDe(configuration),
+    derniereMancheExplosive: derniereMancheExplosiveDe(configuration),
   };
   stockage.ecrire(CLE_REGLAGES_BOMBE, reglages);
 }
@@ -47,11 +51,12 @@ export function configurationRetenue(
   prenoms: readonly string[],
 ): Configuration | null {
   const cochees = lireFamillesCochees(stockage);
-  const { manches, meche } = lireReglages(stockage);
+  const { manches, meche, derniereMancheExplosive } = lireReglages(stockage);
   const configuration: Configuration = {
     prenoms,
     manches,
     meche,
+    derniereMancheExplosive,
     familles: cochees.length > 0 ? cochees : FAMILLES_BOMBE.map((famille) => famille.id),
   };
   try {

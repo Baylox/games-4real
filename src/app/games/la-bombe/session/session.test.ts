@@ -21,7 +21,13 @@ import {
   PLUS_TARD,
   suivante,
 } from './aides-test';
-import { joueurEnCours, resultatDeLaManche, resultatDeLaPartie, themeDeLaManche } from './lecture';
+import {
+  joueurEnCours,
+  mancheExplosive,
+  resultatDeLaManche,
+  resultatDeLaPartie,
+  themeDeLaManche,
+} from './lecture';
 import {
   actualiser,
   allumerLaMeche,
@@ -338,6 +344,84 @@ describe('resultatDeLaManche', () => {
   it('ne se lit que sur l’écran de l’explosion', () => {
     assert.throws(() => resultatDeLaManche(demarrer()), PHASE_INCORRECTE);
     assert.throws(() => resultatDeLaManche(allumer(demarrer())), PHASE_INCORRECTE);
+  });
+});
+
+describe('dernière manche explosive', () => {
+  const TROIS_MANCHES = { prenoms: prenoms(3), manches: 3 } as const;
+
+  /** L'exemple des règles : Bruno saute à la manche 1, Alice à la 2, Chloé à la dernière. */
+  function exempleDesRegles(derniereMancheExplosive?: boolean) {
+    const surcharge =
+      derniereMancheExplosive === undefined
+        ? TROIS_MANCHES
+        : { ...TROIS_MANCHES, derniereMancheExplosive };
+    const manche1 = exploser(passer(allumer(demarrer(surcharge))));
+    const manche2 = exploser(passer(passer(allumer(suivante(manche1)))));
+    const manche3 = exploser(passer(passer(allumer(suivante(manche2)))));
+    return { manche1, manche2, manche3, fin: suivante(manche3) };
+  }
+
+  it('annonce la dernière manche, et elle seule, quand l’option est cochée', () => {
+    const { manche1, manche2 } = exempleDesRegles(true);
+
+    assert.equal(
+      mancheExplosive(demarrer({ ...TROIS_MANCHES, derniereMancheExplosive: true })),
+      false,
+    );
+    assert.equal(mancheExplosive(suivante(manche1)), false);
+    assert.equal(mancheExplosive(suivante(manche2)), true);
+    assert.equal(mancheExplosive(allumer(suivante(manche2))), true);
+  });
+
+  it('n’annonce rien sans l’option', () => {
+    const { manche2 } = exempleDesRegles(false);
+
+    assert.equal(mancheExplosive(suivante(manche2)), false);
+    assert.equal(mancheExplosive(suivante(exempleDesRegles().manche2)), false);
+  });
+
+  it('donne 2 points à chaque épargné de la dernière manche, 1 aux autres manches', () => {
+    const { manche1, manche2, manche3 } = exempleDesRegles(true);
+
+    assert.equal(resultatDeLaManche(manche1).points, 1);
+    assert.equal(resultatDeLaManche(manche2).points, 1);
+    assert.equal(resultatDeLaManche(manche3).perdant.prenom, 'Chloé');
+    assert.equal(resultatDeLaManche(manche3).points, 2);
+  });
+
+  it('suit l’exemple des règles jusqu’au bout : Alice 3, Bruno 3, Chloé 2', () => {
+    assert.deepEqual(
+      resultatDeLaPartie(exempleDesRegles(true).fin).joueurs.map((joueur) => joueur.points),
+      [3, 3, 2],
+    );
+    assert.deepEqual(
+      resultatDeLaPartie(exempleDesRegles(false).fin).joueurs.map((joueur) => joueur.points),
+      [2, 2, 2],
+    );
+  });
+
+  it('reprend une partie enregistrée avant l’option sans dernière manche explosive', () => {
+    const { manche3, fin } = exempleDesRegles();
+
+    assert.equal('derniereMancheExplosive' in manche3.configuration, false);
+    assert.equal(resultatDeLaManche(manche3).points, 1);
+    assert.deepEqual(
+      resultatDeLaPartie(fin).joueurs.map((joueur) => joueur.points),
+      [2, 2, 2],
+    );
+  });
+
+  it('garde l’option pour « Rejouer »', () => {
+    const fin = jouerJusquALaFin(demarrer({ ...TROIS_MANCHES, derniereMancheExplosive: true }));
+    const nouvelle = rejouer(
+      fin,
+      THEMES,
+      mulberry32(9),
+      horlogeFigee(fin.dernierGeste + PLUS_TARD),
+    );
+
+    assert.equal(nouvelle.configuration.derniereMancheExplosive, true);
   });
 });
 
