@@ -31,7 +31,7 @@ import { partieAReprendre as partieDePaireAReprendre } from './echec-et-paire/se
 import {
   JOUEURS_MAXIMUM as MAXIMUM_ECHECS_AU_DE,
   JOUEURS_MINIMUM as MINIMUM_ECHECS_AU_DE,
-} from './echecs-au-de/domaine/configuration';
+} from './echecs-au-de/domaine/joueurs';
 import { CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
 import { partieAReprendre as partieDEchecsAuDeAReprendre } from './echecs-au-de/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';

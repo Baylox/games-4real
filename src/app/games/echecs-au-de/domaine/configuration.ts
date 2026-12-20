@@ -1,9 +1,7 @@
 import { ErreurJeu } from './erreurs';
 import type { Configuration } from './types';
 
-/** Joueurs présents qu'il faut pour lancer une partie : deux jouent, les autres regardent. */
-export const JOUEURS_MINIMUM = 2;
-export const JOUEURS_MAXIMUM = 12;
+export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
