@@ -16,10 +16,17 @@
 </div>
 
 <div class="zone-pouce">
-  @if (demiTour()) {
-    <p class="meche__demi-tour" data-testid="annonce-demi-tour">{{ annonceDemiTour }}</p>
+  <!-- Région live présente dès l'arrivée sur l'écran : un demi-tour y entre, avec le joueur à
+       qui rendre le téléphone, et le lecteur d'écran l'annonce. Sans demi-tour, elle reste vide. -->
+  <div class="meche__statut" role="status" data-testid="statut-passage">
+    @if (demiTour()) {
+      <p class="meche__demi-tour" data-testid="annonce-demi-tour">{{ annonceDemiTour }}</p>
+      <p class="zone-pouce__aide" data-testid="joueur-suivant">{{ annonce() }}</p>
+    }
+  </div>
+  @if (!demiTour()) {
+    <p class="zone-pouce__aide" data-testid="joueur-suivant">{{ annonce() }}</p>
   }
-  <p class="zone-pouce__aide" data-testid="joueur-suivant">{{ annonce() }}</p>
   <button
     type="button"
     class="bouton bouton--principal bouton-geant"

@@ -67,6 +67,18 @@
   padding-block: var(--espace-3);
 }
 
+// Région live du demi-tour : même espacement que la zone du pouce. Vide, elle reste dans l'arbre
+// d'accessibilité (pas de display: none) mais rend l'écart que la zone lui donne.
+.meche__statut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+
+  &:empty {
+    margin-bottom: calc(-1 * var(--espace-3));
+  }
+}
+
 // « Demi-tour ! » : juste au-dessus de celui à qui rendre le téléphone, là où l'œil le cherche.
 .meche__demi-tour {
   @include commun.mots-entiers;
