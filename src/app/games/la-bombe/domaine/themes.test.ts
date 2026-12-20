@@ -64,6 +64,27 @@ describe('tirage du thème', () => {
     });
   });
 
+  it('garde dans l’historique les thèmes hors liste quand la liste repart pour un tour', () => {
+    pourChaqueGraine((alea, graine) => {
+      const horsListe = ['Un thème d’une autre famille', 'Un thème retiré'];
+      const dejaJoues = [horsListe[0], ...THEMES.slice(0, 2), horsListe[1], ...THEMES.slice(2)];
+      const { theme, themesJoues } = tirerTheme(THEMES, dejaJoues, alea);
+
+      assert.notEqual(theme, THEMES[THEMES.length - 1], `graine ${graine}`);
+      assert.deepEqual(themesJoues, [...horsListe, theme], `graine ${graine}`);
+    });
+  });
+
+  it('ne rejoue pas le dernier thème de la liste, même joué avant un thème hors liste', () => {
+    pourChaqueGraine((alea, graine) => {
+      const dernier = THEMES[THEMES.length - 1];
+      const dejaJoues = [...THEMES, 'Un thème d’une autre famille'];
+      const { theme } = tirerTheme(THEMES, dejaJoues, alea);
+
+      assert.notEqual(theme, dernier, `graine ${graine}`);
+    });
+  });
+
   it('rejoue l’unique thème d’une liste qui n’en a qu’un', () => {
     const { theme, themesJoues } = tirerTheme(['Un fruit'], ['Un fruit'], () => 0.5);
 
