@@ -26,7 +26,12 @@ export function revenirEnHautAChaqueEcran(ecran: () => string | null): void {
   });
 }
 
-function rattraperLeFocus(racine: HTMLElement): void {
+/**
+ * Si le focus est perdu (sur `<body>`, sur un élément retiré du document ou désactivé), le pose sur
+ * le premier titre `h1` de `racine`, rendu focalisable par programme. Un focus déjà posé sur un
+ * élément actif de la page reste où il est.
+ */
+export function rattraperLeFocus(racine: HTMLElement): void {
   const actif = document.activeElement;
   if (actif && actif !== document.body && actif.isConnected && !actif.matches(':disabled')) return;
   const titre = racine.querySelector<HTMLElement>('h1');
