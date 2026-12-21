@@ -59,7 +59,12 @@ interface Papier {
   readonly dindon: boolean;
   /** Prénom de son inséparable, lu sous le mot, `null` pour les autres joueurs. */
   readonly inseparable: string | null;
+  /** Vrai si la ligne de l'enquêteur apparaît sous son mot. */
+  readonly enqueteur: boolean;
 }
+
+const MENTION_ENQUETEUR =
+  'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.';
 
 const MENTION_INSEPARABLE =
   /^Ton inséparable\u00a0: (.+)\. Si l’un de vous est éliminé, l’autre sort aussi\.$/;
@@ -69,9 +74,11 @@ async function lireSonPapier(page: Page): Promise<Papier> {
   const mot = page.getByTestId('mot');
   const dindon = page.getByTestId('dindon');
   const mention = page.getByTestId('inseparable');
+  const enqueteur = page.getByTestId('enqueteur');
   await expect(mot).toHaveCount(0);
   await expect(dindon).toHaveCount(0);
   await expect(mention).toHaveCount(0);
+  await expect(enqueteur).toHaveCount(0);
   await page.getByTestId('bouton-mot').hover();
   await page.mouse.down();
   const texte = (await mot.textContent())?.trim() ?? '';
@@ -85,11 +92,16 @@ async function lireSonPapier(page: Page): Promise<Papier> {
     inseparable =
       MENTION_INSEPARABLE.exec((await mention.textContent())?.trim() ?? '')?.[1] ?? null;
   }
+  const estEnqueteur = (await enqueteur.count()) > 0;
+  if (estEnqueteur) {
+    await expect(enqueteur).toHaveText(MENTION_ENQUETEUR);
+  }
   await page.mouse.up();
   await expect(mot).toHaveCount(0);
   await expect(dindon).toHaveCount(0);
   await expect(mention).toHaveCount(0);
-  return { mot: texte, dindon: estDindon, inseparable };
+  await expect(enqueteur).toHaveCount(0);
+  return { mot: texte, dindon: estDindon, inseparable, enqueteur: estEnqueteur };
 }
 
 async function lireSonMot(page: Page): Promise<string> {
@@ -469,7 +481,7 @@ test('partie avec le vote secret, qui reprend au même votant après un recharge
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
   await ouvrirVolet(page, 'Les variantes');
-  await page.getByLabel('Vote secret').check();
+  await page.getByRole('checkbox', { name: /^Vote secret/ }).check();
   await expect(page.getByTestId('resume-variantes')).toHaveText('Vote secret');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
@@ -510,6 +522,75 @@ test('partie avec le vote secret, qui reprend au même votant après un recharge
   await expect(
     page.getByRole('heading', { name: `${civils[0]} avait le mot des civils` }),
   ).toBeVisible();
+});
+
+test('partie avec un enquêteur, dont l’enquête reste après un rechargement', async ({ page }) => {
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await ouvrirVolet(page, 'Les rôles');
+  await expect(page.getByLabel('Ajouter un enquêteur')).toBeDisabled();
+  await ouvrirVolet(page, 'Les variantes');
+  await page.getByRole('checkbox', { name: /^Vote secret/ }).check();
+  await page.getByLabel('Ajouter un enquêteur').check();
+  await expect(page.getByTestId('resume-roles')).toHaveText('1 intrus · enquêteur');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+  const papiers = await distribuerLesPapiers(page);
+  const enqueteurs = [...papiers].filter(([, papier]) => papier.enqueteur);
+  expect(enqueteurs).toHaveLength(1);
+  const [[enqueteur]] = enqueteurs;
+  const { intrus, civils } = trouverLIntrus(
+    new Map([...papiers].map(([prenom, papier]) => [prenom, papier.mot])),
+  );
+  expect(civils).toContain(enqueteur);
+  await expect(page.getByTestId('rappel-regles')).toContainText(
+    'Un civil est l’enquêteur\u00a0: une fois dans la partie, pendant son vote, il apprend si un joueur a le mot des civils.',
+  );
+  await toucher(page, 'Passer au vote');
+  await toucher(page, 'Commencer le vote secret');
+
+  // Tout le monde vote contre l'intrus, qui vote lui-même contre un civil.
+  const titre = page.getByRole('heading', { level: 1 });
+  for (const votant of PRENOMS) {
+    await expect(titre).toHaveText(`Passe le téléphone à ${votant}`);
+    await toucher(page, 'C’est moi');
+    if (votant === enqueteur) {
+      await toucher(page, 'Enquêter avant de voter');
+      await expect(page.getByTestId('choix-enquete')).toHaveCount(4);
+      await page.getByTestId('choix-enquete').filter({ hasText: intrus }).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: `Enquêter sur ${intrus}` })
+        .click();
+      const resultat = page.getByTestId('resultat-enquete');
+      await expect(resultat).toHaveText(`${intrus} n’a pas le mot des civils.`);
+      await page.reload();
+      await expect(resultat).toHaveText(`${intrus} n’a pas le mot des civils.`);
+      await expect(page.getByRole('button', { name: 'Enquêter avant de voter' })).toHaveCount(0);
+    } else {
+      await expect(page.getByRole('button', { name: 'Enquêter avant de voter' })).toHaveCount(0);
+      await expect(page.getByTestId('resultat-enquete')).toHaveCount(0);
+    }
+    const cible = votant === intrus ? civils[0] : intrus;
+    await page.getByTestId('choix-vote').filter({ hasText: cible }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: `Voter contre ${cible}` })
+      .click();
+  }
+
+  await expect(page.getByTestId('annonce-depouillement')).toHaveText(
+    `${intrus} a reçu le plus de voix.`,
+  );
+  await toucher(page, `Révéler le rôle de ${intrus}`);
+  await raterLaDevinette(page, intrus);
+
+  await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+  await expect(page.getByTestId('annonce-enqueteur')).toHaveText(`L’enquêteur était ${enqueteur}`);
+  await expect(page.getByTestId('ligne-classement').filter({ hasText: enqueteur })).toContainText(
+    '2 points',
+  );
 });
 
 test('reprend la partie en cours après un rechargement de la page', async ({ page }) => {

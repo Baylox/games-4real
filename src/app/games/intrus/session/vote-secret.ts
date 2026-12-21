@@ -69,6 +69,27 @@ export function voterEnSecret(session: SessionIntrus, cible: number): SessionInt
   return avecScrutin(session, { ...scrutin, voix: [...scrutin.voix, cible], enMain: false });
 }
 
+/**
+ * L'enquêteur, devant son bulletin, demande si `cible` a le mot des civils : une seule fois dans la
+ * partie, sur un joueur en jeu autre que lui. Il vote ensuite comme les autres.
+ */
+export function enqueter(session: SessionIntrus, cible: number): SessionIntrus {
+  const scrutin = exigerScrutin(session);
+  const tous = votants(session);
+  const votant = tous[scrutin.voix.length];
+  if (
+    !scrutin.enMain ||
+    votant === undefined ||
+    session.partie.joueurs[votant].enqueteur !== true ||
+    session.enquete !== undefined ||
+    cible === votant ||
+    !tous.includes(cible)
+  ) {
+    throw new ErreurSession('ENQUETE_INCORRECTE', `enquête sur ${cible} refusée`);
+  }
+  return { ...session, enquete: { cible } };
+}
+
 /** Égalité en tête : tout le monde revote en secret, entre les ex æquo seulement. */
 export function revoterEntreExAequo(session: SessionIntrus): SessionIntrus {
   const scrutin = exigerScrutin(session);
