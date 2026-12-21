@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { tirerPaire } from './tirage';
+import { historiqueApresTirage, tirerPaire } from './tirage';
 import { copieProfonde, DONNEES, figer, mulberry32, pourChaqueGraine } from './aides-test';
-import type { IdentifiantPaire } from './types';
+import type { DonneesPaires, IdentifiantPaire } from './types';
 
 const IDS_NOEL: readonly IdentifiantPaire[] = [
   'noel:Sapin/Guirlande',
@@ -83,12 +83,26 @@ describe('tirerPaire', () => {
     assert.deepEqual([...vus].sort(), [...IDS_CUISINE].sort());
   });
 
-  it('repart de l’ensemble complet quand toutes les paires des catégories choisies ont été jouées', () => {
+  it('une fois toutes les paires des catégories choisies jouées, écarte la dernière jouée', () => {
     const vus = new Set<string>();
     pourChaqueGraine((alea) => {
-      vus.add(tirerPaire(DONNEES, ['noel'], [...IDS_NOEL, IDS_CUISINE[0]], alea).identifiant);
+      vus.add(tirerPaire(DONNEES, ['noel'], [IDS_NOEL[1], IDS_NOEL[0], IDS_CUISINE[0], IDS_NOEL[2]], alea).identifiant);
     });
-    assert.deepEqual([...vus].sort(), [...IDS_NOEL].sort());
+    assert.deepEqual([...vus].sort(), [IDS_NOEL[0], IDS_NOEL[1]].sort());
+  });
+
+  it('écarte la dernière paire jouée des catégories choisies, même suivie d’une paire hors catégories', () => {
+    pourChaqueGraine((alea) => {
+      const paire = tirerPaire(DONNEES, ['cuisine'], [IDS_CUISINE[1], IDS_CUISINE[0], IDS_NOEL[0]], alea);
+      assert.equal(paire.identifiant, IDS_CUISINE[1]);
+    });
+  });
+
+  it('redonne la seule paire possible quand il n’y en a qu’une', () => {
+    const donnees: DonneesPaires = { categories: [{ id: 'seule', nom: 'Seule', paires: [['Thé', 'Café']] }] };
+    pourChaqueGraine((alea) => {
+      assert.equal(tirerPaire(donnees, ['seule'], ['seule:Thé/Café'], alea).identifiant, 'seule:Thé/Café');
+    });
   });
 
   it('ne modifie ni les données ni la liste des paires déjà jouées', () => {
@@ -109,6 +123,55 @@ describe('tirerPaire', () => {
         tirerPaire(DONNEES, ['noel', 'cuisine'], [], mulberry32(graine)),
         tirerPaire(DONNEES, ['noel', 'cuisine'], [], mulberry32(graine)),
       );
+    });
+  });
+});
+
+describe('historiqueApresTirage', () => {
+  it('ajoute la paire tirée à la fin de l’historique tant qu’il reste des paires jamais jouées', () => {
+    assert.deepEqual(historiqueApresTirage(DONNEES, ['noel'], [IDS_CUISINE[0], IDS_NOEL[0]], IDS_NOEL[1]), [
+      IDS_CUISINE[0],
+      IDS_NOEL[0],
+      IDS_NOEL[1],
+    ]);
+  });
+
+  it('remet à zéro l’historique des catégories choisies une fois leurs paires toutes jouées, en gardant les autres', () => {
+    assert.deepEqual(
+      historiqueApresTirage(DONNEES, ['noel'], [IDS_NOEL[0], IDS_CUISINE[0], IDS_NOEL[1], IDS_NOEL[2]], IDS_NOEL[0]),
+      [IDS_CUISINE[0], IDS_NOEL[0]],
+    );
+  });
+
+  it('garde les identifiants inconnus, venus de paires retirées ou modifiées', () => {
+    assert.deepEqual(historiqueApresTirage(DONNEES, ['cuisine'], ['inconnu:A/B', ...IDS_CUISINE], IDS_CUISINE[0]), [
+      'inconnu:A/B',
+      IDS_CUISINE[0],
+    ]);
+  });
+
+  it('ne modifie pas l’historique reçu', () => {
+    const dejaJouees = figer([...IDS_NOEL]);
+    historiqueApresTirage(DONNEES, ['noel'], dejaJouees, IDS_NOEL[0]);
+    assert.deepEqual(dejaJouees, IDS_NOEL);
+  });
+
+  it('enchaîne les parties sans jamais redonner deux fois de suite la même paire, et rejoue toutes les autres avant un retour', () => {
+    pourChaqueGraine((alea) => {
+      let historique: readonly IdentifiantPaire[] = [IDS_CUISINE[0]];
+      const tirees: IdentifiantPaire[] = [];
+      for (let partie = 0; partie < 30; partie++) {
+        const { identifiant } = tirerPaire(DONNEES, ['noel'], historique, alea);
+        tirees.push(identifiant);
+        historique = historiqueApresTirage(DONNEES, ['noel'], historique, identifiant);
+      }
+      for (let i = 1; i < tirees.length; i++) {
+        assert.notEqual(tirees[i], tirees[i - 1]);
+      }
+      for (let debut = 0; debut + IDS_NOEL.length <= tirees.length; debut += IDS_NOEL.length) {
+        assert.deepEqual(tirees.slice(debut, debut + IDS_NOEL.length).sort(), [...IDS_NOEL].sort());
+      }
+      assert.ok(historique.includes(IDS_CUISINE[0]));
     });
   });
 });

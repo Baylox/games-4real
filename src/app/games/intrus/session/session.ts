@@ -4,6 +4,7 @@ import { eliminerJoueur } from '../domaine/elimination';
 import { finDeDiscussion } from '../domaine/minuteur';
 import { ordreDeParole } from '../domaine/ordre-de-parole';
 import { creerPartie } from '../domaine/partie';
+import { historiqueApresTirage } from '../domaine/tirage';
 import type {
   Alea,
   Configuration,
@@ -72,7 +73,6 @@ export function demarrerSession(
   alea: Alea,
 ): SessionIntrus {
   const partie = creerPartie(configuration, donnees, pairesJouees, alea);
-  const identifiant = partie.paire.identifiant;
   return {
     version: VERSION_SESSION,
     configuration: {
@@ -81,7 +81,12 @@ export function demarrerSession(
       categories: [...configuration.categories],
     },
     partie,
-    pairesJouees: [...pairesJouees.filter((id) => id !== identifiant), identifiant],
+    pairesJouees: historiqueApresTirage(
+      donnees,
+      configuration.categories,
+      pairesJouees,
+      partie.paire.identifiant,
+    ),
     tour: 1,
     etape: { phase: 'distribution', joueur: 0, motVu: false },
   };
