@@ -459,6 +459,13 @@ test('partie avec les indices chronométrés, qui reprennent après un rechargem
   await expect(chrono).toHaveText(/^[56] s$/);
   await page.clock.fastForward(10_000);
   await expect(chrono).toHaveText(/^Temps dépassé de \d s$/);
+  // Le long libellé reste dans son cadre, sans écraser la consigne.
+  await page.setViewportSize({ width: 360, height: 740 });
+  const cadre = await page.locator('.indices__chrono').boundingBox();
+  const temps = await chrono.boundingBox();
+  const phrase = await consigne.boundingBox();
+  expect(temps!.x + temps!.width).toBeLessThanOrEqual(cadre!.x + cadre!.width);
+  expect(phrase!.width).toBeGreaterThan(cadre!.width / 2);
 
   for (const suivant of ordre.slice(1)) {
     await toucher(page, `Au tour de ${suivant}`);

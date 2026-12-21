@@ -76,6 +76,8 @@
 // Indices chronométrés : à qui est la parole, et le temps qui lui reste, lisibles de toute la table.
 .indices__chrono {
   display: flex;
+  // « Temps dépassé de 5 s » ne tient pas à côté de la consigne : il passe dessous.
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--espace-3);
@@ -88,12 +90,15 @@
   }
 }
 
+.indices__chrono-consigne {
+  flex: 1 1 60%;
+}
+
 .indices__chrono-temps {
   font-family: var(--police-titre);
   font-size: var(--taille-intertitre);
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
-  white-space: nowrap;
 }
 
 .indices__chrono--fini {
