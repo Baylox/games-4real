@@ -21,6 +21,7 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  passerLaParole,
   proposerMot,
   toucherDuPouce,
   toucherTropTot,
@@ -96,6 +97,11 @@ export class SessionIntrusStore {
   /** Comme « Passer au vote », « Continuer » et la fin de la devinette : ignoré juste après l'arrivée de l'écran. */
   joueurSuivant(): void {
     this.appliquerDuPouce((session) => passerAuJoueurSuivant(session, this.alea));
+  }
+
+  /** Indices chronométrés : la parole passe au suivant, et son chrono part de ce toucher. */
+  passerLaParole(): void {
+    this.appliquerDuPouce(passerLaParole);
   }
 
   passerAuVote(): void {

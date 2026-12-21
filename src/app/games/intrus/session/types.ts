@@ -3,7 +3,12 @@ import type { Configuration, IdentifiantPaire, Partie } from '../domaine/types';
 
 export type Etape =
   | { readonly phase: 'distribution'; readonly joueur: number; readonly motVu: boolean }
-  | { readonly phase: 'indices'; readonly ordre: readonly number[] }
+  /**
+   * `parole` : avec les indices chronométrés, le rang, dans `ordre`, de celui qui donne son indice.
+   * Son chrono part de l'arrivée de l'écran (`arriveeEcran`), qui change à chaque passage de
+   * parole. Absent sans la variante.
+   */
+  | { readonly phase: 'indices'; readonly ordre: readonly number[]; readonly parole?: number }
   /**
    * `finDiscussion` : heure de fin du minuteur de discussion, en millisecondes. Absent sans la variante.
    * `scrutin` : le vote secret en cours, absent tant que la table discute ou sans la variante.

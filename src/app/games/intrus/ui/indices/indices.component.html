@@ -14,6 +14,15 @@
   </section>
 }
 
+@if (parole(); as enCours) {
+  <section class="indices__chrono" [class.indices__chrono--fini]="tempsFini()">
+    <p class="indices__chrono-consigne" data-testid="consigne-parole">{{ consigne() }}</p>
+    @if (libelleTemps(); as temps) {
+      <p class="indices__chrono-temps" role="timer" data-testid="chrono-indice">{{ temps }}</p>
+    }
+  </section>
+}
+
 @if (lignesDuRappel().length > 0) {
   <aside
     class="etat-vide indices__rappel"
@@ -31,13 +40,21 @@
 
 <ol class="liste" role="list" aria-label="Ordre de parole">
   @for (joueur of ordre(); track joueur.id; let position = $index, premier = $first) {
-    <li class="rangee" [class.indices__premier]="premier" data-testid="ordre-joueur">
+    @let enAvant = parole() === null ? premier : parole()?.joueur?.id === joueur.id;
+    <li
+      class="rangee"
+      [class.indices__premier]="enAvant"
+      [attr.aria-current]="parole() !== null && enAvant ? 'true' : null"
+      data-testid="ordre-joueur"
+    >
       <span class="rangee__numero">{{ position + 1 }}</span>
       <app-papillote taille="mini" [teinte]="joueur.teinte" />
       <span class="rangee__prenom">
         {{ joueur.prenom }}
-        @if (premier) {
+        @if (parole() === null && premier) {
           <span class="indices__commence">commence</span>
+        } @else if (parole() !== null && enAvant) {
+          <span class="indices__commence">à toi</span>
         }
       </span>
     </li>
@@ -49,7 +66,13 @@
 </p>
 
 <div class="zone-pouce">
-  <button type="button" class="bouton bouton--principal" (click)="voter.emit()">
-    Passer au vote
-  </button>
+  @if (libelleSuivant(); as suivant) {
+    <button type="button" class="bouton bouton--principal" (click)="passerLaParole.emit()">
+      {{ suivant }}
+    </button>
+  } @else {
+    <button type="button" class="bouton bouton--principal" (click)="voter.emit()">
+      Passer au vote
+    </button>
+  }
 </div>

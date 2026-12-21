@@ -412,6 +412,57 @@ test('partie avec le minuteur de discussion, qui reprend après un rechargement'
   ).toBeVisible();
 });
 
+test('partie avec les indices chronométrés, qui reprennent après un rechargement', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await ouvrirVolet(page, 'Les variantes');
+  await page.getByLabel('Indices chronométrés').check();
+  await expect(page.getByTestId('resume-variantes')).toHaveText('Indices chronométrés');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+  const { civils } = trouverLIntrus(await distribuerLesMots(page));
+  await expect(page.getByTestId('rappel-regles')).toContainText(
+    'Chacun a 10 secondes pour donner son indice.',
+  );
+  const ordre = (await page.getByTestId('ordre-joueur').allTextContents()).map((ligne) =>
+    ligne
+      .replace(/^\s*\d+/, '')
+      .replace('à toi', '')
+      .trim(),
+  );
+  expect(ordre).toHaveLength(5);
+
+  const chrono = page.getByTestId('chrono-indice');
+  const consigne = page.getByTestId('consigne-parole');
+  await expect(consigne).toHaveText(`À toi, ${ordre[0]}\u00a0: ton indice en 10 secondes.`);
+  await expect(chrono).toHaveText(/^(10|9) s$/);
+  await page.clock.fastForward(4_000);
+  await expect(chrono).toHaveText(/^[56] s$/);
+
+  await page.reload();
+  await expect(consigne).toContainText(ordre[0]);
+  await expect(chrono).toHaveText(/^[56] s$/);
+  await page.clock.fastForward(10_000);
+  await expect(chrono).toHaveText(/^Temps dépassé de \d s$/);
+
+  for (const suivant of ordre.slice(1)) {
+    await toucher(page, `Au tour de ${suivant}`);
+    await expect(consigne).toContainText(suivant);
+    await expect(chrono).toHaveText(/^(10|9) s$/);
+  }
+  await toucher(page, 'Passer au vote');
+  await eliminer(page, civils[0]);
+  await expect(
+    page.getByRole('heading', { name: `${civils[0]} avait le mot des civils` }),
+  ).toBeVisible();
+  await toucher(page, 'Commencer le tour suivant');
+  await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
+  await expect(chrono).toHaveText(/^(10|9) s$/);
+});
+
 test('partie avec le vote secret, qui reprend au même votant après un rechargement', async ({
   page,
 }) => {

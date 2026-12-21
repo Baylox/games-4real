@@ -31,6 +31,7 @@ const TOUT_EN_OPTION: Configuration = {
   contrainteDuTour: true,
   minuteurDiscussion: 2,
   voteSecret: true,
+  indicesChronometres: true,
   categories: [DEUXIEME],
 };
 
@@ -45,6 +46,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       contrainteDuTour: false,
       minuteurDiscussion: null,
       voteSecret: false,
+      indicesChronometres: false,
       categories: CATEGORIES_DU_JEU,
     });
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), REGLAGES_PAR_DEFAUT);
@@ -63,6 +65,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       contrainteDuTour: true,
       minuteurDiscussion: 2,
       voteSecret: true,
+      indicesChronometres: true,
       categories: [DEUXIEME],
     };
     assert.deepEqual(lireReglages(stockage), attendus);
@@ -83,6 +86,15 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
 
     assert.equal(lireReglages(stockage).voteSecret, false);
     assert.equal(lireReglages(stockage).minuteurDiscussion, 2);
+  });
+
+  it('lit les indices chronométrés comme décochés dans des réglages enregistrés avant l’option, ou illisibles', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { nombreIntrus: 1, voteSecret: true });
+    assert.equal(lireReglages(stockage).indicesChronometres, false);
+
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { indicesChronometres: 'oui' });
+    assert.equal(lireReglages(stockage).indicesChronometres, false);
   });
 
   it('remplace par décoché un vote secret illisible', () => {
@@ -181,6 +193,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         contrainteDuTour: true,
         minuteurDiscussion: 2,
         voteSecret: true,
+        indicesChronometres: true,
         categories: [DEUXIEME],
       });
       assert.doesNotThrow(() => validerConfiguration(configuration!, DONNEES_INTRUS));
@@ -196,6 +209,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         intrusLeSait: false,
         contrainteDuTour: false,
         voteSecret: false,
+        indicesChronometres: false,
         categories: CATEGORIES_DU_JEU,
       });
     });

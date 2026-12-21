@@ -103,6 +103,11 @@ export class PartieIntrusComponent {
     this.vibrer('revelation');
   }
 
+  /** Indices chronométrés : le temps de celui qui parle est écoulé, un bip selon le réglage « Sons ». */
+  protected signalerFinDuTemps(): void {
+    this.jouer('bip');
+  }
+
   private jouer(moment: MomentDeSon): void {
     const son = sonDuMoment(moment, this.preferences.sons());
     if (son !== null) {

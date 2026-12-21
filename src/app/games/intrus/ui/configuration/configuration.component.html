@@ -26,7 +26,8 @@
       <li>Chacun lit son mot en secret dans sa papillote, puis passe le téléphone.</li>
       <li>
         À tour de rôle, chacun dit un seul mot qui évoque le sien&nbsp;: jamais le mot lui-même, ni
-        un mot de la même famille.
+        un mot de la même famille. Avec la variante «&nbsp;Indices chronométrés&nbsp;», chacun a 10
+        secondes.
       </li>
       <li>
         Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé, ou chacun à son
@@ -56,6 +57,9 @@
     <ul data-testid="regles-variantes">
       <li><strong>L’intrus le sait</strong>&nbsp;: {{ descriptionIntrusLeSait() }}</li>
       <li><strong>La contrainte du tour</strong>&nbsp;: {{ descriptionContrainteDuTour() }}</li>
+      <li>
+        <strong>Les indices chronométrés</strong>&nbsp;: {{ descriptionIndicesChronometres() }}
+      </li>
       <li>
         <strong>Le minuteur de discussion</strong>&nbsp;: {{ descriptionMinuteurDeDiscussion() }}
       </li>
@@ -258,6 +262,18 @@
           <span class="option__texte">
             <span>Jouer avec la contrainte du tour</span>
             <span class="option__aide">{{ descriptionContrainteDuTour() }}</span>
+          </span>
+        </label>
+
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="indicesChronometres()"
+            (change)="indicesChronometres.set(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Indices chronométrés</span>
+            <span class="option__aide">{{ descriptionIndicesChronometres() }}</span>
           </span>
         </label>
 

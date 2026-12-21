@@ -42,6 +42,10 @@ import {
   libelleVoix,
   libelleVoteContre,
   titreBulletin,
+  consigneParole,
+  descriptionIndicesChronometres,
+  libellePasserLaParole,
+  libelleTempsDeParole,
 } from './libelles';
 
 const joueurs: ResultatJoueur[] = [
@@ -373,7 +377,7 @@ describe('minuteur de discussion', () => {
   it('décrit les sons du jeu, sans rien promettre qui trahirait un rôle', () => {
     assert.equal(
       descriptionSons(),
-      'Un son court à chaque révélation, et une petite fanfare à la fin de la partie.',
+      'Un son court à chaque révélation, un bip quand le temps d’un indice chronométré est écoulé, et une petite fanfare à la fin de la partie.',
     );
   });
 
@@ -683,5 +687,53 @@ describe('vote secret', () => {
       annonceDepouillement(null, ['Bruno', 'David']),
       'Égalité entre Bruno et David\u00a0: revotez en secret entre les ex æquo.',
     );
+  });
+});
+
+describe('indices chronométrés', () => {
+  it('décrit la variante : 10 secondes par indice, sans rien bloquer', () => {
+    assert.equal(
+      descriptionIndicesChronometres(),
+      'Chacun a 10 secondes pour donner son indice, avec un compte à rebours sur le téléphone. Le temps ne bloque rien\u00a0: un dépassement s’affiche, et la table en tire ses conclusions.',
+    );
+  });
+
+  it('résume le volet des variantes avec les indices chronométrés, après la contrainte du tour', () => {
+    assert.equal(resumeVariantes(false, null, false, false, true), 'Indices chronométrés');
+    assert.equal(
+      resumeVariantes(true, 2, true, true, true),
+      'L’intrus le sait · contrainte du tour · indices chronométrés · minuteur de 2 min · vote secret',
+    );
+  });
+
+  it('rappelle au premier tour les 10 secondes par indice, avant le minuteur et le vote secret', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        indicesChronometres: true,
+        minuteurDiscussion: 1,
+        voteSecret: true,
+      }),
+      [
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Chacun a 10 secondes pour donner son indice.',
+        'Avant chaque vote, vous avez 1 minute pour discuter.',
+        'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
+      ],
+    );
+  });
+
+  it('dit à qui est la parole, puis à qui la passer', () => {
+    assert.equal(consigneParole('Bruno'), 'À toi, Bruno\u00a0: ton indice en 10 secondes.');
+    assert.equal(libellePasserLaParole('Chloé'), 'Au tour de Chloé');
+  });
+
+  it('affiche le temps restant, puis le dépassement', () => {
+    assert.equal(libelleTempsDeParole({ restantes: 10, depassement: 0 }), '10 s');
+    assert.equal(libelleTempsDeParole({ restantes: 1, depassement: 0 }), '1 s');
+    assert.equal(libelleTempsDeParole({ restantes: 0, depassement: 0 }), 'Temps écoulé');
+    assert.equal(libelleTempsDeParole({ restantes: 0, depassement: 4 }), 'Temps dépassé de 4 s');
   });
 });

@@ -29,6 +29,8 @@ export interface Configuration {
   readonly contrainteDuTour?: boolean;
   /** Variante : minutes de discussion avant chaque vote. Absent : pas de minuteur, comme dans les anciennes sessions. */
   readonly minuteurDiscussion?: DureeMinuteur;
+  /** Variante : 10 secondes par indice, compte à rebours à l'écran. Absent des anciennes sessions : vaut `false`. */
+  readonly indicesChronometres?: boolean;
   /** Variante : chacun vote en secret sur le téléphone, à son tour. Absent des anciennes sessions : vaut `false`. */
   readonly voteSecret?: boolean;
   readonly categories: readonly string[];

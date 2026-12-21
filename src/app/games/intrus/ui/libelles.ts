@@ -1,6 +1,7 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { listerPrenoms } from '../../../shared/ui/format';
 import type { IdContrainte } from '../domaine/contraintes';
+import { DUREE_INDICE_EN_SECONDES, type TempsDeParole } from '../domaine/chrono-indice';
 import type { DureeMinuteur } from '../domaine/minuteur';
 import type { CodeErreur, Role, Vainqueur } from '../domaine/types';
 import type { ResultatPartie } from '../session/lecture';
@@ -291,7 +292,7 @@ export function mentionIntrus(): string {
 
 /** Sous le réglage « Sons » : le même son pour tous, qui ne dit rien du rôle révélé. */
 export function descriptionSons(): string {
-  return 'Un son court à chaque révélation, et une petite fanfare à la fin de la partie.';
+  return 'Un son court à chaque révélation, un bip quand le temps d’un indice chronométré est écoulé, et une petite fanfare à la fin de la partie.';
 }
 
 export function descriptionMinuteurDeDiscussion(): string {
@@ -309,16 +310,40 @@ export function resumeVariantes(
   minuteurDiscussion: DureeMinuteur | null = null,
   intrusLeSait = false,
   voteSecret = false,
+  indicesChronometres = false,
 ): string {
   const variantes = [
     ...(intrusLeSait ? ['l’intrus le sait'] : []),
     ...(contrainteDuTour ? ['contrainte du tour'] : []),
+    ...(indicesChronometres ? ['indices chronométrés'] : []),
     ...(minuteurDiscussion === null
       ? []
       : [`minuteur de ${libelleDureeMinuteur(minuteurDiscussion)}`]),
     ...(voteSecret ? ['vote secret'] : []),
   ].join(' · ');
   return variantes === '' ? 'Aucune' : variantes.charAt(0).toUpperCase() + variantes.slice(1);
+}
+
+export function descriptionIndicesChronometres(): string {
+  return `Chacun a ${DUREE_INDICE_EN_SECONDES} secondes pour donner son indice, avec un compte à rebours sur le téléphone. Le temps ne bloque rien\u00a0: un dépassement s’affiche, et la table en tire ses conclusions.`;
+}
+
+/** Au-dessus du chrono, à l'écran des indices : à qui est la parole. */
+export function consigneParole(prenom: string): string {
+  return `À toi, ${prenom}\u00a0: ton indice en ${DUREE_INDICE_EN_SECONDES} secondes.`;
+}
+
+/** Le bouton qui passe la parole, une fois l'indice donné. */
+export function libellePasserLaParole(prenom: string): string {
+  return `Au tour de ${prenom}`;
+}
+
+/** Le chrono de l'indice : les secondes restantes, puis le dépassement. */
+export function libelleTempsDeParole({ restantes, depassement }: TempsDeParole): string {
+  if (restantes > 0) {
+    return `${restantes} s`;
+  }
+  return depassement === 0 ? 'Temps écoulé' : `Temps dépassé de ${depassement} s`;
 }
 
 export function descriptionVoteSecret(): string {
@@ -387,6 +412,8 @@ export interface RolesEnJeu {
   readonly intrusLeSait?: boolean;
   /** Minutes de discussion avant chaque vote, `null` ou absent sans la variante. */
   readonly minuteurDiscussion?: DureeMinuteur | null;
+  /** Variante « Indices chronométrés ». Absent : pas de chrono aux indices. */
+  readonly indicesChronometres?: boolean;
   /** Variante « Vote secret ». Absent : le vote se fait à main levée. */
   readonly voteSecret?: boolean;
 }
@@ -398,6 +425,7 @@ export function rappelDeLaPartie({
   dindon,
   inseparables = false,
   intrusLeSait = false,
+  indicesChronometres = false,
   minuteurDiscussion = null,
   voteSecret = false,
 }: RolesEnJeu): string[] {
@@ -425,6 +453,9 @@ export function rappelDeLaPartie({
       : []),
     ...(inseparables
       ? ['Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.']
+      : []),
+    ...(indicesChronometres
+      ? [`Chacun a ${DUREE_INDICE_EN_SECONDES} secondes pour donner son indice.`]
       : []),
     ...(minuteurDiscussion === null
       ? []

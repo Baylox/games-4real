@@ -29,6 +29,7 @@ import {
   descriptionRoleEnOption,
   descriptionSons,
   descriptionVoteSecret,
+  descriptionIndicesChronometres,
 } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
@@ -519,7 +520,7 @@ describe('ConfigurationComponent', () => {
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes[1]).toBe(
-        'À tour de rôle, chacun dit un seul mot qui évoque le sien : jamais le mot lui-même, ni un mot de la même famille.',
+        'À tour de rôle, chacun dit un seul mot qui évoque le sien : jamais le mot lui-même, ni un mot de la même famille. Avec la variante « Indices chronométrés », chacun a 10 secondes.',
       );
     });
 
@@ -568,6 +569,7 @@ describe('ConfigurationComponent', () => {
       expect(variantes(racine)).toEqual([
         `L’intrus le sait : ${descriptionIntrusLeSait().replaceAll('\u00a0', ' ')}`,
         `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
+        `Les indices chronométrés : ${descriptionIndicesChronometres().replace('\u00a0', ' ')}`,
         `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replace('\u00a0', ' ')}`,
         `Le vote secret : ${descriptionVoteSecret()}`,
       ]);
@@ -682,6 +684,55 @@ describe('ConfigurationComponent', () => {
       await cliquer(montage, 'Lancer la partie');
 
       expect(configuration()?.intrusLeSait).toBe(true);
+    });
+  });
+
+  describe('variante « Indices chronométrés »', () => {
+    const OPTION = 'Indices chronométrés';
+    const configuration = () => TestBed.inject(SessionIntrusStore).session()?.configuration;
+
+    it('se coche dans le volet des variantes, décochée par défaut et expliquée', async () => {
+      const { racine } = await monter();
+
+      expect(volet(racine, 'variantes').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).checked).toBe(false);
+      expect(rangee(racine, OPTION)).toContain(
+        descriptionIndicesChronometres().replace('\u00a0', ' '),
+      );
+    });
+
+    it('résume la variante choisie', async () => {
+      const montage = await monter();
+
+      await basculer(montage, OPTION);
+
+      expect(texte(resume(montage.racine, 'variantes'))).toBe('Indices chronométrés');
+    });
+
+    it('lance la partie sans chrono par défaut', async () => {
+      const montage = await monter();
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.indicesChronometres).toBe(false);
+    });
+
+    it('lance la partie avec le chrono quand il est coché, et le retient sur l’appareil', async () => {
+      const montage = await monter();
+      await basculer(montage, OPTION);
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.indicesChronometres).toBe(true);
+      expect(lireReglages(montage.stockage).indicesChronometres).toBe(true);
+    });
+
+    it('reprend les indices chronométrés retenus de la partie précédente', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], {
+        reglages: { indicesChronometres: true },
+      });
+
+      expect(champ(racine, OPTION).checked).toBe(true);
     });
   });
 
@@ -1164,6 +1215,7 @@ describe('ConfigurationComponent', () => {
         contrainteDuTour: true,
         minuteurDiscussion: 2,
         voteSecret: false,
+        indicesChronometres: false,
         categories: [DEUXIEME],
       });
     });
