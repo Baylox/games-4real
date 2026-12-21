@@ -11,6 +11,7 @@ import {
   paroleEnCours,
   resultatDeLaPartie,
   type DevinetteEnCours,
+  type EnqueteVisible,
   type EtatVoteSecret,
   type JoueurADistribuer,
   type JoueurRevele,
@@ -37,6 +38,8 @@ export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
   readonly dindon: ResultatJoueurAffiche | null;
   /** Les deux joueurs liés, dans l'ordre de la table, ou aucun. */
   readonly inseparables: readonly ResultatJoueurAffiche[];
+  /** L'enquêteur, ou `null` sans l'option. */
+  readonly enqueteur: ResultatJoueurAffiche | null;
 }
 
 export interface ParoleAffichee extends Omit<ParoleEnCours, 'joueur' | 'suivant'> {
@@ -44,15 +47,21 @@ export interface ParoleAffichee extends Omit<ParoleEnCours, 'joueur' | 'suivant'
   readonly suivant: JoueurAffiche | null;
 }
 
+/** L'enquête lue par l'enquêteur sur son bulletin, chaque joueur nommé habillé de sa teinte. */
+export type EnqueteAffichee =
+  | { readonly etat: 'possible'; readonly joueurs: readonly JoueurAffiche[] }
+  | { readonly etat: 'faite'; readonly cible: JoueurAffiche; readonly aLeMotDesCivils: boolean };
+
 /** Le vote secret, chaque joueur nommé habillé de sa teinte. */
 export type EtatVoteSecretAffiche =
   | { readonly etape: 'discussion' }
   | (Omit<Extract<EtatVoteSecret, { etape: 'passage' }>, 'votant'> & {
       readonly votant: JoueurAffiche;
     })
-  | (Omit<Extract<EtatVoteSecret, { etape: 'bulletin' }>, 'votant' | 'candidats'> & {
+  | (Omit<Extract<EtatVoteSecret, { etape: 'bulletin' }>, 'votant' | 'candidats' | 'enquete'> & {
       readonly votant: JoueurAffiche;
       readonly candidats: readonly JoueurAffiche[];
+      readonly enquete: EnqueteAffichee | null;
     })
   | {
       readonly etape: 'depouillement';
@@ -142,6 +151,20 @@ function paroleAffichee(
       };
 }
 
+function enqueteAffichee(
+  enquete: EnqueteVisible | null,
+  avecTeinte: <T extends JoueurVisible>(joueur: T) => AvecTeinte<T>,
+): EnqueteAffichee | null {
+  switch (enquete?.etat) {
+    case undefined:
+      return null;
+    case 'possible':
+      return { etat: 'possible', joueurs: enquete.joueurs.map(avecTeinte) };
+    case 'faite':
+      return { ...enquete, cible: avecTeinte(enquete.cible) };
+  }
+}
+
 function voteSecretAffiche(
   etat: EtatVoteSecret | null,
   avecTeinte: <T extends JoueurVisible>(joueur: T) => AvecTeinte<T>,
@@ -158,6 +181,7 @@ function voteSecretAffiche(
         ...etat,
         votant: avecTeinte(etat.votant),
         candidats: etat.candidats.map(avecTeinte),
+        enquete: enqueteAffichee(etat.enquete, avecTeinte),
       };
     case 'depouillement':
       return {
@@ -180,6 +204,7 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
     joueurSansMot: configuration.joueurSansMot === true,
     dindon: configuration.dindon === true,
     inseparables: configuration.inseparables === true,
+    enqueteur: configuration.enqueteur === true,
     intrusLeSait: configuration.intrusLeSait === true,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
     voteSecret: configuration.voteSecret === true,
@@ -201,6 +226,7 @@ function resultatAffiche(
     sansMot: joueurs.find((joueur) => joueur.role === 'sans-mot') ?? null,
     dindon: joueurs.find((joueur) => joueur.role === 'dindon') ?? null,
     inseparables: joueurs.filter((joueur) => joueur.inseparable),
+    enqueteur: joueurs.find((joueur) => joueur.enqueteur) ?? null,
   };
 }
 

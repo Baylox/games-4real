@@ -17,6 +17,7 @@ export interface OptionsConfiguration {
   readonly sansMot: OptionRole;
   readonly dindon: OptionRole;
   readonly inseparables: OptionRole;
+  readonly enqueteur: OptionRole;
 }
 
 const LIMITE_DE_RECHERCHE = 100;
@@ -24,7 +25,8 @@ const LIMITE_DE_RECHERCHE = 100;
 /**
  * Déduit les choix possibles des règles du domaine, sans les dupliquer.
  * Chaque rôle en option tient compte de ceux qui le précèdent : le dindon du joueur sans mot,
- * les inséparables du joueur sans mot et du dindon.
+ * les inséparables du joueur sans mot et du dindon, l'enquêteur de tous les autres. L'enquêteur se
+ * joue avec le vote secret : il est supposé coché ici, l'écran de configuration le demande à part.
  */
 export function optionsDeConfiguration(
   prenoms: readonly string[],
@@ -32,6 +34,7 @@ export function optionsDeConfiguration(
   donnees: DonneesPaires,
   joueurSansMot = false,
   dindon = false,
+  inseparables = false,
 ): OptionsConfiguration {
   const nombreJoueurs = prenoms.length;
   const intrus: OptionIntrus[] = [];
@@ -55,6 +58,11 @@ export function optionsDeConfiguration(
       { nombreIntrus, joueurSansMot, dindon, inseparables: true },
       donnees,
     ),
+    enqueteur: option(
+      nombreJoueurs,
+      { nombreIntrus, joueurSansMot, dindon, inseparables, enqueteur: true },
+      donnees,
+    ),
   };
 }
 
@@ -63,6 +71,7 @@ interface Roles {
   readonly joueurSansMot?: boolean;
   readonly dindon?: boolean;
   readonly inseparables?: boolean;
+  readonly enqueteur?: boolean;
 }
 
 function option(nombreJoueurs: number, roles: Roles, donnees: DonneesPaires): OptionRole {
@@ -83,7 +92,13 @@ function minimumDeJoueurs(roles: Roles, donnees: DonneesPaires): number | null {
 
 function estAcceptee(
   nombreJoueurs: number,
-  { nombreIntrus, joueurSansMot = false, dindon = false, inseparables = false }: Roles,
+  {
+    nombreIntrus,
+    joueurSansMot = false,
+    dindon = false,
+    inseparables = false,
+    enqueteur = false,
+  }: Roles,
   donnees: DonneesPaires,
 ): boolean {
   try {
@@ -94,6 +109,8 @@ function estAcceptee(
         joueurSansMot,
         dindon,
         inseparables,
+        enqueteur,
+        voteSecret: enqueteur,
         categories: donnees.categories.filter((c) => c.paires.length > 0).map((c) => c.id),
       },
       donnees,
