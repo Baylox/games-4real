@@ -158,7 +158,7 @@ export function texteRevelation(
   if (inseparable !== null) {
     const sortie = `${prenom} et ${inseparable} étaient inséparables\u00a0: ${inseparable} sort aussi.`;
     return suite === 'fin'
-      ? `${sortie} Il ne reste plus assez de civils : la partie est finie.`
+      ? `${sortie} Il ne reste plus assez de civils\u00a0: la partie est finie.`
       : `${sortie} La partie continue.`;
   }
   if (suite === 'devinette') {
@@ -170,7 +170,7 @@ export function texteRevelation(
       : 'Le dindon a réussi son coup : 6 points. La partie continue.';
   }
   return suite === 'fin'
-    ? 'Il ne reste plus assez de civils : la partie est finie.'
+    ? 'Il ne reste plus assez de civils\u00a0: la partie est finie.'
     : 'Mauvaise pioche. La partie continue.';
 }
 

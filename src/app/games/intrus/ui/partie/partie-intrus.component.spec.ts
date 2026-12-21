@@ -1302,6 +1302,9 @@ describe('PartieIntrusComponent', () => {
       cible.click();
       await montage.fixture.whenStable();
       expect(montage.store.session()?.etape.phase).toBe('vote');
+      expect(montage.racine.querySelector('dialog h2')?.textContent?.trim()).toBe(
+        `Éliminer ${prenomCible}\u00a0?`,
+      );
 
       bouton(montage.racine, `Éliminer ${prenomCible}`).click();
       await montage.fixture.whenStable();

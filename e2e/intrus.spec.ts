@@ -824,7 +824,7 @@ test.describe('cas limites d’une partie', () => {
     await toucher(page, 'Passer au vote');
     await eliminer(page, civils[1]);
     await expect(
-      page.getByText('Il ne reste plus assez de civils : la partie est finie.'),
+      page.getByText('Il ne reste plus assez de civils\u00a0: la partie est finie.'),
     ).toBeVisible();
     await toucher(page, 'Voir les résultats');
 

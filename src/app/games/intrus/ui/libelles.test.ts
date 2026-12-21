@@ -141,6 +141,10 @@ describe('libellés de L’intrus', () => {
       texteRevelation('Alice', 'intrus', 'devinette'),
       'Dernière chance pour Alice : deviner le mot des civils.',
     );
+    assert.equal(
+      texteRevelation('Alice', 'civil', 'fin'),
+      'Il ne reste plus assez de civils\u00a0: la partie est finie.',
+    );
     assert.equal(libelleSuite('devinette'), 'Passer à la devinette');
     assert.equal(libelleSuite('fin'), 'Voir les résultats');
     assert.equal(libelleSuite('tour-suivant'), 'Commencer le tour suivant');
@@ -545,7 +549,7 @@ describe('inséparables', () => {
     );
     assert.equal(
       texteRevelation('Alice', 'civil', 'fin', 'Bruno'),
-      'Alice et Bruno étaient inséparables : Bruno sort aussi. Il ne reste plus assez de civils : la partie est finie.',
+      'Alice et Bruno étaient inséparables\u00a0: Bruno sort aussi. Il ne reste plus assez de civils\u00a0: la partie est finie.',
     );
     assert.equal(
       texteRevelation('Alice', 'civil', 'tour-suivant', null),
