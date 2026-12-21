@@ -132,11 +132,16 @@ export class PartieBombeComponent {
       if (document.visibilityState === 'hidden') {
         this.store.mettreLaMecheEnPause();
       } else {
-        this.store.reprendreLaMeche();
+        surRetour();
       }
     };
     const surDepart = (): void => this.store.mettreLaMecheEnPause();
-    const surRetour = (): void => this.store.reprendreLaMeche();
+    // Derrière la confirmation d'abandon, la mèche reste en pause jusqu'à « Continuer la partie ».
+    const surRetour = (): void => {
+      if (!this.abandonDemande()) {
+        this.store.reprendreLaMeche();
+      }
+    };
     document.addEventListener('visibilitychange', surVisibilite);
     fenetre?.addEventListener('pagehide', surDepart);
     fenetre?.addEventListener('pageshow', surRetour);
@@ -167,6 +172,21 @@ export class PartieBombeComponent {
 
   protected prenoms(joueurs: readonly { readonly prenom: string }[]): string[] {
     return joueurs.map((joueur) => joueur.prenom);
+  }
+
+  /**
+   * La confirmation d'abandon couvre « Passé ! » : la mèche se met en pause derrière elle, pour
+   * que personne ne perde la manche en hésitant. Si son heure est déjà passée, la bombe explose.
+   */
+  protected demanderLAbandon(): void {
+    this.abandonDemande.set(true);
+    this.store.mettreLaMecheEnPause();
+  }
+
+  /** « Continuer la partie » ou Échap : la mèche repart avec le temps qui lui restait. */
+  protected continuer(): void {
+    this.abandonDemande.set(false);
+    this.store.reprendreLaMeche();
   }
 
   protected abandonner(): void {

@@ -1,7 +1,7 @@
 @if (vue(); as vue) {
   @if (vue.phase !== 'fin') {
     <div class="partie__barre">
-      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+      <button type="button" class="bouton bouton--discret" (click)="demanderLAbandon()">
         Abandonner la partie
       </button>
     </div>

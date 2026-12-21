@@ -898,6 +898,91 @@ describe('PartieBombeComponent', () => {
 
       expect(tempsRestant(stockage)).toBe(12_000);
     });
+
+    describe('confirmation « Abandonner la partie »', () => {
+      function dialogue(racine: HTMLElement): HTMLDialogElement {
+        const trouve = racine.querySelector('dialog');
+        if (trouve === null) {
+          throw new Error('Confirmation introuvable');
+        }
+        return trouve;
+      }
+
+      it('met la mèche en pause derrière la confirmation, et « Continuer la partie » la reprend avec le temps qui restait', async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        let maintenant = ALLUMAGE + 10_000;
+        const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+
+        await toucher(montage, bouton(montage.racine, 'Abandonner la partie'));
+        expect(tempsRestant(montage.stockage)).toBe(20_000);
+        const sonsAvantLaPause = montage.sons.length;
+
+        // On hésite longtemps : l'heure de l'explosion passe derrière la confirmation.
+        maintenant += 60_000;
+        await attendre(montage, 10_000);
+        expect(sessionEnregistree(montage.stockage).etape.phase).toBe('meche');
+        expect(montage.sons).toHaveLength(sonsAvantLaPause);
+
+        await toucher(montage, bouton(montage.racine, 'Continuer la partie'));
+        expect(sessionEnregistree(montage.stockage).etape).toEqual({
+          phase: 'meche',
+          heureExplosion: maintenant + 20_000,
+        });
+        expect(montage.sons).not.toContainEqual(BOUM);
+        expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+
+        maintenant += 19_999;
+        await attendre(montage, 200);
+        expect(absent(montage.racine, 'titre-explosion')).toBe(true);
+        maintenant += 1;
+        await attendre(montage, 200);
+        expect(texte(montage.racine, 'texte-explosion')).toBe(
+          'La bombe a explosé dans les mains d’Alice.',
+        );
+        expect(montage.sons.at(-1)).toEqual(BOUM);
+      });
+
+      it('reprend la mèche quand la confirmation se ferme par Échap', async () => {
+        let maintenant = ALLUMAGE + 4_000;
+        const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+
+        await toucher(montage, bouton(montage.racine, 'Abandonner la partie'));
+        expect(tempsRestant(montage.stockage)).toBe(26_000);
+
+        maintenant += 60_000;
+        dialogue(montage.racine).dispatchEvent(new Event('close'));
+        await montage.fixture.whenStable();
+
+        expect(sessionEnregistree(montage.stockage).etape).toEqual({
+          phase: 'meche',
+          heureExplosion: maintenant + 26_000,
+        });
+      });
+
+      it('garde la mèche en pause si l’on revient sur la page pendant la confirmation', async () => {
+        const montage = await monter(mecheAllumee(30_000), { horloge: a(ALLUMAGE + 4_000) });
+
+        await toucher(montage, bouton(montage.racine, 'Abandonner la partie'));
+        changerDeVisibilite('hidden');
+        changerDeVisibilite('visible');
+        await montage.fixture.whenStable();
+
+        expect(tempsRestant(montage.stockage)).toBe(26_000);
+      });
+
+      it('fait exploser la bombe si son heure était déjà passée à l’ouverture de la confirmation', async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        let maintenant = ALLUMAGE + 2_000;
+        const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
+
+        // Le battement n'a pas encore vu l'heure passer quand on touche le bouton.
+        maintenant = ALLUMAGE + 30_000;
+        await toucher(montage, bouton(montage.racine, 'Abandonner la partie'));
+
+        expect(sessionEnregistree(montage.stockage).etape).toEqual({ phase: 'explosion' });
+        expect(montage.sons.at(-1)).toEqual(BOUM);
+      });
+    });
   });
 
   describe('départage des ex æquo', () => {

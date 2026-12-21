@@ -363,6 +363,43 @@ describe('PartieChronoComponent', () => {
     });
   });
 
+  describe('confirmation « Abandonner la partie » pendant un essai', () => {
+    const MESSAGE =
+      'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.';
+
+    it('annule l’essai dès que la confirmation s’ouvre : « Continuer la partie » le fait recommencer', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      const { racine } = montage;
+      await toucher(montage, 'Partir');
+      await montage.attendre(4_000);
+
+      await toucherTout(montage, 'Abandonner la partie');
+      expect(sessionEnregistree(montage.stockage).etape).toEqual({
+        phase: 'essai',
+        interrompu: true,
+      });
+
+      await montage.attendre(6_000);
+      await toucherTout(montage, 'Continuer la partie');
+
+      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(texte(racine, 'essai-interrompu')).toBe(MESSAGE);
+      expect(aUnBouton(racine, 'Stop')).toBe(false);
+      expect(sessionEnregistree(montage.stockage).temps).toEqual([962, null, null]);
+    });
+
+    it('ne change rien avant « Partir »', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      const avant = sessionEnregistree(montage.stockage);
+
+      await toucherTout(montage, 'Abandonner la partie');
+      await toucherTout(montage, 'Continuer la partie');
+
+      expect(sessionEnregistree(montage.stockage)).toEqual(avant);
+      expect(absent(montage.racine, 'essai-interrompu')).toBe(true);
+    });
+  });
+
   describe('écran caché pendant un essai', () => {
     const MESSAGE =
       'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.';
