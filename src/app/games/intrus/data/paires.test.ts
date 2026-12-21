@@ -83,6 +83,15 @@ describe('données paires.json', () => {
     }
   });
 
+  it('ne garde aucun mot de conte, de livre d’images ou de coffre à jouets', () => {
+    const enfantins = new Set(['lutin', 'nain de jardin', 'bonhomme de neige', 'igloo', 'traîneau', 'carrosse', 'vive le vent', 'petit papa noël', 'saint nicolas', 'père noël', 'sabot', 'mamie', 'tonton', 'nounou', 'argent de poche', 'lit superposé', 'berceau', 'luge', 'puzzle', 'lego', 'uno', 'mille bornes', 'jeu de l’oie', 'petits chevaux', 'cerf-volant', 'frisbee', 'mario', 'blanche-neige', 'cendrillon', 'le roi lion', 'tarzan', 'shrek', 'tintin', 'astérix', 'lucky luke', 'zorro', 'disneyland', 'zoo', 'crayon', 'moufles', 'licorne', 'pégase', 'fée', 'ogre', 'tapis volant', 'lion', 'tigre', 'renard', 'poule', 'canard', 'vache', 'cochon', 'âne', 'papillon', 'grenouille', 'souris', 'hamster', 'écureuil', 'hérisson', 'girafe', 'zèbre', 'dinosaure', 'kangourou', 'lapin', 'koala', 'panda', 'hibou', 'pingouin', 'arc-en-ciel']);
+    for (const categorie of categories()) {
+      for (const mot of categorie.paires.flat()) {
+        assert.ok(!enfantins.has(normaliser(mot)), `${categorie.id} : ${mot}`);
+      }
+    }
+  });
+
   it('a des mots de trois mots et 30 caractères au plus', () => {
     for (const categorie of categories()) {
       for (const mot of categorie.paires.flat()) {
