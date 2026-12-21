@@ -3,7 +3,7 @@ export const MOMENTS_DE_SON = [
   'tac',
   'explosion',
   'elimination',
-  'fanfare',
+  'fin',
   'note-1',
   'note-2',
   'note-3',
@@ -50,6 +50,7 @@ export const PERIODE_DU_TIC_TAC_EN_MS = 1_000;
 
 const VOLUME_DU_TIC_TAC = 0.2;
 const VOLUME_DES_NOTES = 0.4;
+const VOLUME_DES_NOTES_DOUCES = 0.3;
 
 function battement(frequence: number): Son {
   return [{ forme: 'triangle', frequence, debutEnMs: 0, dureeEnMs: 50, volume: VOLUME_DU_TIC_TAC }];
@@ -57,6 +58,10 @@ function battement(frequence: number): Son {
 
 function note(frequence: number, debutEnMs: number, dureeEnMs: number): Note {
   return { forme: 'triangle', frequence, debutEnMs, dureeEnMs, volume: VOLUME_DES_NOTES };
+}
+
+function noteDouce(frequence: number, debutEnMs: number, dureeEnMs: number): Note {
+  return { forme: 'sinus', frequence, debutEnMs, dureeEnMs, volume: VOLUME_DES_NOTES_DOUCES };
 }
 
 const SONS: Readonly<Record<MomentDeSon, Son>> = {
@@ -80,15 +85,10 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
       volume: 0.9,
     },
   ],
-  // La, puis mi en dessous : deux notes qui tombent.
-  elimination: [note(440, 0, 140), note(329.63, 150, 300)],
-  // Do, mi, sol, do : un accord qui monte, la dernière note tenue.
-  fanfare: [
-    note(523.25, 0, 120),
-    note(659.25, 130, 120),
-    note(783.99, 260, 120),
-    note(1046.5, 390, 450),
-  ],
+  // La, puis mi en dessous : deux notes douces, l'une après l'autre.
+  elimination: [noteDouce(440, 0, 160), noteDouce(329.63, 150, 320)],
+  // Sol, puis do au-dessus : la partie est finie, sans tambour ni trompette.
+  fin: [noteDouce(392, 0, 180), noteDouce(523.25, 160, 440)],
   // Gamme pentatonique (do, ré, mi, sol, la, do) : toute guirlande sonne juste.
   'note-1': [note(523.25, 0, 260)],
   'note-2': [note(587.33, 0, 260)],
@@ -96,15 +96,15 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
   'note-4': [note(783.99, 0, 260)],
   'note-5': [note(880, 0, 260)],
   'note-6': [note(1046.5, 0, 260)],
-  // Un bourdon grave et rêche qui tombe : rien à voir avec une note d’ampoule.
+  // Une note grave et sourde qui descend : rien à voir avec une note d’ampoule.
   erreur: [
     {
-      forme: 'carre',
-      frequence: 220,
-      frequenceFinale: 110,
+      forme: 'triangle',
+      frequence: 196,
+      frequenceFinale: 147,
       debutEnMs: 0,
-      dureeEnMs: 450,
-      volume: 0.3,
+      dureeEnMs: 350,
+      volume: 0.45,
     },
   ],
   // Un claquement sec et aigu : le chrono est arrêté.

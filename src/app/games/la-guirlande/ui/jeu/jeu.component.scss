@@ -38,7 +38,7 @@
   background: radial-gradient(closest-side, rgb(255 255 255 / 14%), transparent);
   font-family: var(--police-titre);
   font-size: var(--taille-intertitre);
-  animation: eclat 420ms var(--courbe-papillote);
+  animation: eclat 240ms ease-out;
 }
 
 // L'ampoule allumée : un globe de sa teinte qui rayonne, son symbole au milieu. Le halo ne prend
@@ -66,12 +66,6 @@
 @keyframes eclat {
   from {
     opacity: 0.2;
-    transform: scale(0.6);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -106,7 +100,7 @@
   transition: transform var(--duree-retour) ease-out;
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.97);
   }
 
   &[aria-disabled='true'] {

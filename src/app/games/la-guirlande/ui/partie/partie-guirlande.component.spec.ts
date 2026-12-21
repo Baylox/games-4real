@@ -270,10 +270,9 @@ describe('PartieGuirlandeComponent', () => {
       await toucher(montage, ampoule(racine, 'Ampoule rouge'));
       expect(texte(racine, 'eclat')).toBe('rouge');
       expect(element(racine, 'eclat').getAttribute('data-couleur')).toBe('rouge');
-      // Une ampoule allumée, son symbole au milieu : plus de papillote dans l'éclat.
+      // Une ampoule allumée, son symbole au milieu .
       const allumee = element(racine, 'ampoule-allumee');
-      expect(allumee.querySelector('svg')?.dataset['symbole']).toBe('coeur');
-      expect(element(racine, 'eclat').querySelector('app-papillote')).toBeNull();
+      expect(allumee.querySelector('svg')?.dataset['symbole']).toBe('rond');
       expect(montage.sons).toEqual([sonDuMoment('note-1', true)]);
       expect(texte(racine, 'consigne-jeu')).toBe(
         'Rejoue la guirlande de mémoire, ampoule 2 sur 2.',
@@ -461,16 +460,16 @@ describe('PartieGuirlandeComponent', () => {
       expect(elements(montage.racine, 'resultat-joueur')).toHaveLength(3);
     });
 
-    it('sonne la fanfare une seule fois, quand la partie se termine', async () => {
+    it('sonne le signal de fin une seule fois, quand la partie se termine', async () => {
       const montage = await monter(auDernierBilan());
       expect(montage.sons).toEqual([]);
 
       await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
       expect(texte(montage.racine, 'titre-fin')).toBe('Égalité parfaite');
-      expect(montage.sons).toEqual([sonDuMoment('fanfare', true)]);
+      expect(montage.sons).toEqual([sonDuMoment('fin', true)]);
     });
 
-    it('ne rejoue pas la fanfare en réaffichant une partie déjà finie', async () => {
+    it('ne rejoue pas le signal de fin en réaffichant une partie déjà finie', async () => {
       const premier = await monter(auDernierBilan());
       await toucher(premier, bouton(premier.racine, 'Voir les résultats'));
       const partieFinie = sessionEnregistree(premier.stockage);

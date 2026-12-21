@@ -24,7 +24,7 @@ describe('sonDuMoment', () => {
     }
   });
 
-  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fanfare, six notes, erreur, stop et bip', () => {
+  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fin, six notes, erreur, stop et bip', () => {
     assert.deepEqual(
       [...MOMENTS_DE_SON],
       [
@@ -32,7 +32,7 @@ describe('sonDuMoment', () => {
         'tac',
         'explosion',
         'elimination',
-        'fanfare',
+        'fin',
         'note-1',
         'note-2',
         'note-3',
@@ -101,7 +101,7 @@ describe('tic-tac de la mèche', () => {
   });
 
   it('reste discret : moins fort que tous les autres sons', () => {
-    for (const moment of ['explosion', 'elimination', 'fanfare'] as const) {
+    for (const moment of ['explosion', 'elimination', 'fin'] as const) {
       assert.ok(volumeMaximal(son('tic')) < volumeMaximal(son(moment)), moment);
     }
   });
@@ -156,13 +156,13 @@ describe('notes de La guirlande', () => {
     }
   });
 
-  it('fait sonner l’erreur autrement : plus grave que toutes les notes, et qui descend', () => {
+  it('fait sonner l’erreur autrement : plus grave que toutes les notes, qui descend, sans timbre de buzzer', () => {
     const erreur = son('erreur');
     const plusGrave = Math.min(...NOTES.map((moment) => son(moment)[0].frequence));
     for (const note of erreur) {
       assert.ok(note.frequence < plusGrave);
     }
-    assert.ok(erreur.some((note) => note.forme === 'carre' || note.forme === 'scie'));
+    assert.ok(erreur.every((note) => note.forme !== 'carre' && note.forme !== 'scie'));
     assert.ok(
       erreur.some(
         (note) => note.frequenceFinale !== undefined && note.frequenceFinale < note.frequence,
@@ -183,18 +183,16 @@ describe('sons de L’intrus', () => {
     assert.ok(notes[notes.length - 1] < notes[0]);
   });
 
-  it('donne à la fin une petite fanfare qui monte, plus longue que le son d’une élimination', () => {
-    const fanfare = son('fanfare');
-    const notes = hauteurs(fanfare);
-    assert.ok(notes.length >= 3);
-    for (let rang = 1; rang < notes.length; rang++) {
-      assert.ok(notes[rang] > notes[rang - 1], `note ${rang}`);
-    }
-    assert.ok(dureeDuSon(fanfare) > dureeDuSon(son('elimination')));
+  it('donne à la fin un signal court et discret : deux ou trois notes douces', () => {
+    const fin = son('fin');
+    assert.ok(fin.length >= 2 && fin.length <= 3);
+    assert.ok(dureeDuSon(fin) <= 700);
+    assert.ok(fin.every((note) => note.forme === 'sinus'));
+    assert.ok(volumeMaximal(fin) <= volumeMaximal(son('elimination')));
   });
 
   it('ne joue aucun bruit : seulement des notes', () => {
-    for (const moment of ['elimination', 'fanfare'] as const) {
+    for (const moment of ['elimination', 'fin'] as const) {
       assert.ok(
         son(moment).every((note) => note.forme !== 'bruit'),
         moment,

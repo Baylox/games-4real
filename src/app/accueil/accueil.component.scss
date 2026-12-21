@@ -47,10 +47,10 @@
   flex-direction: column;
   gap: var(--espace-2);
   padding: var(--espace-5);
+  border: 1px solid var(--action);
   border-radius: var(--rayon-grand);
-  background:
-    radial-gradient(120% 100% at 100% 0%, rgb(255 255 255 / 22%), transparent 55%), var(--action);
-  color: var(--texte-sur-action);
+  background: var(--surface);
+  color: var(--texte);
   text-decoration: none;
   transition: transform var(--duree-retour) ease-out;
 
@@ -61,18 +61,22 @@
 
 // Sans joueurs, c'est l'ajout des joueurs qui doit attirer l'œil.
 .jeu--en-attente {
-  background: var(--surface);
-  color: var(--texte);
+  border-color: transparent;
 
-  .jeu__accroche {
-    color: var(--texte-doux);
+  .jeu__titre {
+    color: var(--texte);
   }
 }
 
 .jeu__titre {
   font-family: var(--police-titre);
-  font-size: var(--taille-titre);
+  color: var(--action);
+  font-size: var(--taille-intertitre);
   line-height: 1.15;
+}
+
+.jeu__accroche {
+  color: var(--texte-doux);
 }
 
 .jeu__joueurs {
@@ -101,7 +105,7 @@
   gap: var(--espace-1);
   padding: var(--espace-4) var(--espace-5);
   border-radius: var(--rayon-grand);
-  border: 2px dashed var(--surface);
+  border: 1px solid var(--surface);
   color: var(--texte-doux);
 }
 

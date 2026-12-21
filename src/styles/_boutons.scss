@@ -6,7 +6,7 @@
   min-height: var(--cible-tactile);
   padding: var(--espace-3) var(--espace-5);
   border: 0;
-  border-radius: var(--rayon-pilule);
+  border-radius: var(--rayon);
   font-size: var(--taille-texte);
   font-weight: 650;
   line-height: 1.2;
@@ -68,7 +68,7 @@
   transition: transform var(--duree-retour) ease-out;
 
   &:active:not(:disabled) {
-    transform: scale(0.92);
+    transform: scale(0.97);
   }
 
   &:disabled {

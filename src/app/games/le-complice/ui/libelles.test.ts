@@ -177,7 +177,7 @@ describe('configuration', () => {
   it('dit quand le téléphone sonne et vibre', () => {
     assert.equal(
       descriptionSons(),
-      'Deux notes quand le complice est dévoilé, et une fanfare à la fin de la partie.',
+      'Deux notes quand le complice est dévoilé, et deux autres à la fin de la partie.',
     );
     assert.equal(descriptionVibrations(), 'Le téléphone vibre quand le complice est dévoilé.');
   });

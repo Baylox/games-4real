@@ -137,7 +137,6 @@ describe('AccueilComponent, partage du classement', () => {
       'Des jeux pour la tablée, un seul téléphone qu’on se passe.',
     );
     expect(racine.querySelectorAll('header app-carte')).toHaveLength(3);
-    expect(racine.querySelector('app-papillote')).toBeNull();
   });
 
   it('ne casse rien quand ni le partage ni le presse-papiers ne sont disponibles', async () => {

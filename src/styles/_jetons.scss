@@ -51,9 +51,9 @@
   --espace-7: 3rem;
 
   // Formes
-  --rayon-petit: 0.5rem;
-  --rayon: 0.875rem;
-  --rayon-grand: 1.5rem;
+  --rayon-petit: 0.375rem;
+  --rayon: 0.625rem;
+  --rayon-grand: 0.875rem;
   --rayon-pilule: 999px;
   --cible-tactile: 3rem;
   --largeur-max: 480px;
@@ -61,7 +61,6 @@
   // Mouvement
   --duree-retour: 90ms;
   --duree-carte: 340ms;
-  --courbe-carte: cubic-bezier(0.2, 0.9, 0.25, 1.1);
-  // Ancien nom, encore lu par La guirlande.
-  --courbe-carte: var(--courbe-carte);
+  // La carte ralentit en arrivant, sans rebond.
+  --courbe-carte: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

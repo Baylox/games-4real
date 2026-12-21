@@ -95,7 +95,7 @@
   display: flex;
   gap: var(--espace-1);
   padding: var(--espace-1);
-  border-radius: var(--rayon-pilule);
+  border-radius: var(--rayon);
   background: var(--surface-creuse);
 }
 
@@ -107,7 +107,7 @@
   justify-content: center;
   min-height: var(--cible-tactile);
   padding: var(--espace-2) var(--espace-4);
-  border-radius: var(--rayon-pilule);
+  border-radius: var(--rayon-petit);
   color: var(--texte);
   font-weight: 650;
   cursor: pointer;

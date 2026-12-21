@@ -1,4 +1,4 @@
-// Boule de Noël à mèche, dessinée en SVG. Sa taille suit --taille-bombe.
+// Une bombe ronde au trait, sombre et cerclée d'or, dessinée en SVG. Sa taille suit --taille-bombe.
 :host {
   display: block;
   flex: none;
@@ -14,62 +14,58 @@
 }
 
 .bombe__boule {
-  fill: var(--couleur-griotte);
+  fill: var(--surface);
+  stroke: var(--action);
+  stroke-width: 3;
 }
 
-.bombe__ruban {
-  fill: var(--couleur-or);
+// Un second cercle, fin, comme le liseré du dos des cartes.
+.bombe__cerne {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 1;
+  opacity: 0.5;
 }
 
 .bombe__col {
-  fill: var(--couleur-or);
-}
-
-.bombe__reflet {
-  fill: none;
-  stroke: rgb(255 255 255 / 55%);
-  stroke-width: 5;
-  stroke-linecap: round;
+  fill: var(--action);
 }
 
 .bombe__meche {
   fill: none;
-  stroke: var(--couleur-brume);
-  stroke-width: 4;
+  stroke: var(--texte-doux);
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
 // Mèche éteinte : pas d'étincelle.
 .bombe__etincelle {
   display: none;
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
-.bombe__flamme {
-  fill: var(--couleur-or);
+.bombe__halo {
+  fill: var(--action);
+  opacity: 0.35;
 }
 
 .bombe__braise {
   fill: var(--couleur-papier);
 }
 
-// Le crépitement tourne en boucle, à durée fixe : jamais plus vite quand l'explosion approche.
+// La braise rougeoie en boucle, à durée fixe : jamais plus vite quand l'explosion approche.
 :host(.bombe--allumee) {
   .bombe__etincelle {
     display: block;
-    animation: bombe-crepitement 700ms ease-in-out infinite alternate;
+    animation: bombe-braise 900ms ease-in-out infinite alternate;
   }
 }
 
-@keyframes bombe-crepitement {
+@keyframes bombe-braise {
   from {
-    transform: scale(0.72) rotate(-12deg);
-    opacity: 0.75;
+    opacity: 0.45;
   }
 
   to {
-    transform: scale(1.12) rotate(14deg);
     opacity: 1;
   }
 }

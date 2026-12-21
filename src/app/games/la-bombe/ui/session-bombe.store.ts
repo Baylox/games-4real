@@ -50,7 +50,7 @@ export class SessionBombeStore {
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
   /**
    * Vrai quand la mèche vient de passer à l'explosion et que la table n'a pas encore eu son
-   * « boum ». Réafficher une explosion déjà annoncée (rechargement, « Reprendre la partie ») ne
+   * son d’explosion. Réafficher une explosion déjà annoncée (rechargement, « Reprendre la partie ») ne
    * le rallume pas.
    */
   private readonly explosionEnAttente = signal(false);
@@ -116,7 +116,7 @@ export class SessionBombeStore {
     );
   }
 
-  /** Le « boum » et la vibration sont partis : ils ne repartiront pas pour cette explosion. */
+  /** Le son d’explosion et la vibration sont partis : ils ne repartiront pas pour cette explosion. */
   explosionAnnoncee(): void {
     this.explosionEnAttente.set(false);
   }
@@ -155,7 +155,7 @@ export class SessionBombeStore {
       this.scores.ajouter(joueurs.map(({ prenom, points }) => ({ prenom, points })));
       this.historique.ajouter(partiePourHistorique(suivante));
     }
-    // Seul le passage de la mèche à l'explosion appelle le « boum » : la relire reste silencieux.
+    // Seul le passage de la mèche à l'explosion appelle le son d’explosion : la relire reste silencieux.
     this.explosionEnAttente.set(
       suivante.etape.phase === 'explosion' && actuelle.etape.phase === 'meche',
     );

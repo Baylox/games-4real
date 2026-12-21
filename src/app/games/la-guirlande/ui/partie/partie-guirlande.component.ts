@@ -115,14 +115,14 @@ export class PartieGuirlandeComponent {
   }
 
   /**
-   * La fanfare salue le passage du bilan à l'écran de fin, une seule fois : réafficher une partie
-   * déjà finie (rechargement, retour sur l'écran) ne la rejoue pas.
+   * Un signal discret marque le passage du bilan à l'écran de fin, une seule fois : réafficher une partie
+   * déjà finie (rechargement, retour sur l'écran) ne le rejoue pas.
    */
   protected suiteDuBilan(): void {
     const avant = this.vueCourante()?.phase;
     this.store.mancheSuivante();
     if (avant !== 'fin' && this.vueCourante()?.phase === 'fin') {
-      this.jouer('fanfare');
+      this.jouer('fin');
     }
   }
 

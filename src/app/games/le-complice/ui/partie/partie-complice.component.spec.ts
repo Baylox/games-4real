@@ -691,17 +691,17 @@ describe('PartieCompliceComponent', () => {
       expect(historique.map((partie) => partie.jeu)).toEqual(['le-complice']);
     });
 
-    it('sonne la fanfare une seule fois, quand la partie se termine', async () => {
+    it('sonne le signal de fin une seule fois, quand la partie se termine', async () => {
       const montage = await monter(aLaDerniereRevelation());
       expect(montage.sons).toEqual([]);
 
       await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
 
       expect(texte(montage.racine, 'titre-fin')).toBe('Alice et David gagnent la partie');
-      expect(montage.sons).toEqual([sonDuMoment('fanfare', true)]);
+      expect(montage.sons).toEqual([sonDuMoment('fin', true)]);
     });
 
-    it('ne rejoue pas la fanfare en réaffichant une partie déjà finie', async () => {
+    it('ne rejoue pas le signal de fin en réaffichant une partie déjà finie', async () => {
       const premier = await monter(aLaDerniereRevelation());
       await toucher(premier, bouton(premier.racine, 'Voir les résultats'));
       const partieFinie = sessionEnregistree(premier.stockage);
@@ -714,7 +714,7 @@ describe('PartieCompliceComponent', () => {
       expect(second.sons).toEqual([]);
     });
 
-    it('ne sonne pas la fanfare en passant à la manche suivante', async () => {
+    it('ne sonne pas le signal de fin en passant à la manche suivante', async () => {
       const montage = await monter(aLaRevelation());
       await toucher(montage, bouton(montage.racine, 'Manche suivante'));
 

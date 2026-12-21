@@ -49,7 +49,7 @@ export function reglesDuJeu(): readonly string[] {
     `Une ampoule fausse élimine le joueur pour la manche${INS}; le téléphone montre alors l’ampoule qu’il fallait toucher et celle qui a été touchée, jamais toute la guirlande. Les autres continuent avec la même guirlande.`,
     `Quand il ne reste qu’un joueur, la manche s’arrête${INS}: il marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus. ${points(POINTS_PAR_AMPOULE_JUSTE)} par ampoule rejouée juste, pour tout le monde.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
-    `Les six ampoules se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${INS}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
+    `Les six ampoules se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${INS}: rond rouge, triangle vert, étoile or, losange bleu, croix violette, carré orange.`,
     `Option ${cite(OPTION_DEUX_AMPOULES)}${INS}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième ampoule${INS}; les points ne changent pas.`,
     `Autre option, ${cite(OPTION_A_REBOURS)}${INS}: chacun rejoue la guirlande de la dernière ampoule à la première, puis en ajoute une au bout comme d’habitude. Avec ${cite(OPTION_DEUX_AMPOULES)}, les deux dernières accrochées se rejouent donc en premier, la dernière d’abord. Les points ne changent pas.`,
   ];
@@ -119,7 +119,7 @@ export function descriptionARebours(): string {
 }
 
 export function descriptionSons(): string {
-  return 'Chaque ampoule a sa note, une ampoule fausse sonne autrement, et une fanfare salue la fin de la partie.';
+  return 'Chaque ampoule a sa note, une ampoule fausse sonne autrement, et deux notes marquent la fin de la partie.';
 }
 
 export function descriptionVibrations(): string {

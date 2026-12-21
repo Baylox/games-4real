@@ -4,13 +4,13 @@ import {
   type LigneClassementAffichee,
 } from '../../../../shared/ui/classement/classement.component';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { bilanFin, libelleDerniersEnLice, titreFin } from '../libelles';
 import type { ResultatJoueurAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin-guirlande',
-  imports: [ClassementComponent, PapilloteComponent],
+  imports: [ClassementComponent, CarteComponent],
   templateUrl: './fin-guirlande.component.html',
   styleUrl: './fin-guirlande.component.scss',
   host: { class: 'ecran' },

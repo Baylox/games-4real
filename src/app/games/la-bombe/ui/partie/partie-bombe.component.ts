@@ -106,7 +106,7 @@ export class PartieBombeComponent {
       nettoyer(() => clearInterval(ticTac));
     });
 
-    // La bombe explose : le « boum » et la vibration partent ensemble, chacun selon son réglage,
+    // La bombe explose : le son d’explosion et la vibration partent ensemble, chacun selon son réglage,
     // une seule fois par explosion.
     effect(() => {
       if (!this.store.explosionAAnnoncer()) {
