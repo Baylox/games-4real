@@ -39,6 +39,7 @@ export class JoueursComponent {
   private readonly alea = inject(ALEA);
   private readonly injector = inject(Injector);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
+  private readonly messageMaximum = viewChild<ElementRef<HTMLElement>>('maximum');
   private readonly champEdition = viewChild<ElementRef<HTMLInputElement>>('champEdition');
   private readonly boutonMonter = viewChild<ElementRef<HTMLButtonElement>>('monter');
   private readonly boutonDescendre = viewChild<ElementRef<HTMLButtonElement>>('descendre');
@@ -119,7 +120,13 @@ export class JoueursComponent {
     } else {
       this.ajoutTente.set(true);
     }
-    this.champ()?.nativeElement.focus();
+    if (this.complet()) {
+      // La liste est pleine : le formulaire disparaît au rendu suivant. Le focus va au message
+      // qui le remplace, pour qu'il soit lu au lieu de retomber sur la page.
+      this.apresAffichage(() => this.messageMaximum()?.nativeElement.focus());
+    } else {
+      this.champ()?.nativeElement.focus();
+    }
   }
 
   protected editer(index: number): void {
