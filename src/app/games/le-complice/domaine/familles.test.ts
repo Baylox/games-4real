@@ -13,12 +13,12 @@ const question = (enonce: string): Question => ({
 
 const FAMILLES: readonly FamilleDeQuestions[] = figer([
   {
-    id: 'pour-tout-le-monde',
-    nom: 'Pour tout le monde',
+    id: 'sciences',
+    nom: 'Sciences',
     questions: [question('Première ?'), question('Deuxième ?')],
   },
   { id: 'histoire', nom: 'Histoire', questions: [question('Troisième ?')] },
-  { id: 'pour-les-petits', nom: 'Pour les petits', questions: [question('Petite ?')] },
+  { id: 'geographie', nom: 'Géographie', questions: [question('Capitale ?')] },
 ]);
 
 const TOUTES = FAMILLES.map((famille) => famille.id);
@@ -27,14 +27,14 @@ const enonces = (questions: readonly Question[]): string[] => questions.map((une
 
 describe('questions des familles cochées', () => {
   it('ne garde que les questions des familles cochées, dans l’ordre des familles', () => {
-    assert.deepEqual(enonces(questionsDesFamilles(FAMILLES, ['pour-les-petits', 'histoire'])), [
+    assert.deepEqual(enonces(questionsDesFamilles(FAMILLES, ['geographie', 'histoire'])), [
       'Troisième ?',
-      'Petite ?',
+      'Capitale ?',
     ]);
   });
 
-  it('ne garde que les questions pour les petits quand c’est la seule famille cochée', () => {
-    assert.deepEqual(enonces(questionsDesFamilles(FAMILLES, ['pour-les-petits'])), ['Petite ?']);
+  it('ne garde que les questions de géographie quand c’est la seule famille cochée', () => {
+    assert.deepEqual(enonces(questionsDesFamilles(FAMILLES, ['geographie'])), ['Capitale ?']);
   });
 
   it('prend toutes les familles quand la configuration n’en dit rien (session d’avant les familles)', () => {
@@ -42,7 +42,7 @@ describe('questions des familles cochées', () => {
       'Première ?',
       'Deuxième ?',
       'Troisième ?',
-      'Petite ?',
+      'Capitale ?',
     ]);
   });
 
@@ -63,24 +63,21 @@ describe('questions des familles cochées', () => {
 
 describe('familles cochées mémorisées', () => {
   it('coche tout ce qui n’a pas été écarté, dans l’ordre des familles', () => {
-    assert.deepEqual(famillesCochees(TOUTES, ['histoire']), [
-      'pour-tout-le-monde',
-      'pour-les-petits',
-    ]);
+    assert.deepEqual(famillesCochees(TOUTES, ['histoire']), ['sciences', 'geographie']);
     assert.deepEqual(famillesCochees(TOUTES, []), TOUTES);
   });
 
   it('coche d’office une famille ajoutée depuis le dernier choix', () => {
     assert.deepEqual(famillesCochees([...TOUTES, 'nouvelle'], ['histoire']), [
-      'pour-tout-le-monde',
-      'pour-les-petits',
+      'sciences',
+      'geographie',
       'nouvelle',
     ]);
   });
 
   it('se souvient des familles décochées, sans les familles inconnues', () => {
-    assert.deepEqual(famillesEcartees(TOUTES, ['pour-les-petits', 'inconnue']), [
-      'pour-tout-le-monde',
+    assert.deepEqual(famillesEcartees(TOUTES, ['geographie', 'inconnue']), [
+      'sciences',
       'histoire',
     ]);
     assert.deepEqual(famillesEcartees(TOUTES, TOUTES), []);

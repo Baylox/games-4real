@@ -14,9 +14,9 @@ describe('familles de questions mémorisées sur l’appareil', () => {
 
   it('relit le choix enregistré', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerFamillesCochees(stockage, ['pour-les-petits']);
+    enregistrerFamillesCochees(stockage, ['geographie']);
 
-    assert.deepEqual(lireFamillesCochees(stockage), ['pour-les-petits']);
+    assert.deepEqual(lireFamillesCochees(stockage), ['geographie']);
   });
 
   it('se souvient qu’aucune famille n’est cochée', () => {
@@ -28,15 +28,31 @@ describe('familles de questions mémorisées sur l’appareil', () => {
 
   it('ne garde que les familles décochées : une famille ajoutée plus tard arrive cochée', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerFamillesCochees(stockage, ['pour-les-petits']);
+    enregistrerFamillesCochees(stockage, ['geographie']);
 
-    assert.deepEqual(stockage.lire<unknown>(CLE_FAMILLES_ECARTEES_COMPLICE, null, Array.isArray), [
-      'pour-tout-le-monde',
-    ]);
+    assert.deepEqual(
+      stockage.lire<unknown>(CLE_FAMILLES_ECARTEES_COMPLICE, null, Array.isArray),
+      TOUTES.filter((id) => id !== 'geographie'),
+    );
+  });
+
+  it('revient aux familles par défaut sur un appareil qui ne gardait que « Pour les petits »', () => {
+    const stockage = creerStockageEnMemoire();
+    // Ce que retenait l'appareil quand seule l'ancienne famille « Pour les petits » était cochée.
+    stockage.ecrire(CLE_FAMILLES_ECARTEES_COMPLICE, ['pour-tout-le-monde']);
+
+    assert.deepEqual(lireFamillesCochees(stockage), TOUTES);
+  });
+
+  it('coche toutes les familles sur un appareil qui avait écarté « Pour les petits »', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_FAMILLES_ECARTEES_COMPLICE, ['pour-les-petits']);
+
+    assert.deepEqual(lireFamillesCochees(stockage), TOUTES);
   });
 
   it('ignore une valeur abîmée et coche tout', () => {
-    for (const valeur of [null, 'pour-les-petits', [3], { 'pour-les-petits': true }]) {
+    for (const valeur of [null, 'geographie', [3], { geographie: true }]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_FAMILLES_ECARTEES_COMPLICE, valeur);
 

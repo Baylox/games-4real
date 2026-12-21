@@ -5,13 +5,16 @@ import { fileURLToPath } from 'node:url';
 
 const CHEMIN = fileURLToPath(new URL('./questions.json', import.meta.url));
 
-const MINIMUM_POUR_TOUT_LE_MONDE = 150;
-const MINIMUM_POUR_LES_PETITS = 60;
+/** Une famille cochée seule suffit à la plus longue partie (5 manches de 5 questions) sans redite. */
+const MINIMUM_PAR_FAMILLE = 25;
+const MINIMUM_EN_TOUT = 120;
 
 /** Les familles proposées à cocher, dans l'ordre de l'écran de configuration. */
 const FAMILLES_CONNUES: readonly (readonly [string, string])[] = [
-  ['pour-tout-le-monde', 'Pour tout le monde'],
-  ['pour-les-petits', 'Pour les petits'],
+  ['nature-et-sciences', 'Nature et sciences'],
+  ['geographie', 'Géographie'],
+  ['histoire-et-culture', 'Histoire et culture'],
+  ['chiffres-et-jeux', 'Chiffres et jeux'],
 ];
 
 interface FamilleBrute {
@@ -94,14 +97,30 @@ describe('données questions.json', () => {
     );
   });
 
-  it(`a au moins ${MINIMUM_POUR_TOUT_LE_MONDE} questions pour tout le monde`, () => {
-    const nombre = nombreDans('pour-tout-le-monde');
-    assert.ok(nombre >= MINIMUM_POUR_TOUT_LE_MONDE, `${nombre} questions pour tout le monde`);
+  it(`a au moins ${MINIMUM_PAR_FAMILLE} questions dans chaque famille`, () => {
+    for (const [id] of FAMILLES_CONNUES) {
+      const nombre = nombreDans(id);
+      assert.ok(nombre >= MINIMUM_PAR_FAMILLE, `${nombre} questions dans ${id}`);
+    }
   });
 
-  it(`a au moins ${MINIMUM_POUR_LES_PETITS} questions pour les petits`, () => {
-    const nombre = nombreDans('pour-les-petits');
-    assert.ok(nombre >= MINIMUM_POUR_LES_PETITS, `${nombre} questions pour les petits`);
+  it(`a au moins ${MINIMUM_EN_TOUT} questions en tout`, () => {
+    assert.ok(questions().length >= MINIMUM_EN_TOUT, `${questions().length} questions`);
+  });
+
+  it('ne pose plus les questions trop faciles pour une tablée d’adultes', () => {
+    const tropFaciles = new Set(
+      [
+        'Quel animal miaule ?',
+        'Combien de doigts a-t-on sur une main ?',
+        'Combien de nains vivent avec Blanche-Neige ?',
+        'Quel est le contraire de grand ?',
+        'Combien de jours compte une semaine ?',
+      ].map(normaliser),
+    );
+    for (const { question } of questions()) {
+      assert.ok(!tropFaciles.has(normaliser(question)), question);
+    }
   });
 
   it('ne pose jamais deux fois la même question, même écrite autrement ou dans une autre famille', () => {
@@ -196,9 +215,9 @@ describe('données questions.json', () => {
     assert.ok(
       questions().some(
         ({ question, choix, reponse }) =>
-          question === 'Combien de pattes a une araignée ?' &&
-          [...choix].sort().join() === '10,6,8' &&
-          reponse === '8',
+          question === 'Combien de cœurs a une pieuvre\u00a0?' &&
+          [...choix].sort().join() === '1,2,3' &&
+          reponse === '3',
       ),
     );
   });

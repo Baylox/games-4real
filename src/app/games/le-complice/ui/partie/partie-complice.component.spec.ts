@@ -601,15 +601,15 @@ describe('PartieCompliceComponent', () => {
   });
 
   describe('familles de questions', () => {
-    const PETITES =
-      FAMILLES_COMPLICE.find((famille) => famille.id === 'pour-les-petits')?.questions ?? [];
+    const GEOGRAPHIE =
+      FAMILLES_COMPLICE.find((famille) => famille.id === 'geographie')?.questions ?? [];
     const enonces = (session: SessionComplice): string[] =>
       session.questions.map((posee) => posee.question);
 
     it('ne tire la manche suivante que dans les familles cochées de la partie', async () => {
       const debut = demarrerSession(
-        { ...CONFIGURATION, familles: ['pour-les-petits'] },
-        PETITES,
+        { ...CONFIGURATION, familles: ['geographie'] },
+        GEOGRAPHIE,
         [],
         alea(1),
       );
@@ -620,10 +620,51 @@ describe('PartieCompliceComponent', () => {
       const session = sessionEnregistree(montage.stockage);
       expect(session.manche).toBe(2);
       for (const enonce of enonces(session)) {
-        expect(PETITES.map((question) => question.question)).toContain(enonce);
+        expect(GEOGRAPHIE.map((question) => question.question)).toContain(enonce);
       }
       // Les questions de la première manche ne reviennent pas.
       expect(enonces(session).filter((enonce) => enonces(debut).includes(enonce))).toEqual([]);
+    });
+
+    describe('partie lancée avec l’ancienne famille « Pour les petits »', () => {
+      /** Des questions de l'ancienne famille, qui ne sont plus dans les données. */
+      const ANCIENNES = [
+        'Quel animal fait «\u00a0meuh\u00a0»\u00a0?',
+        'Combien font 2 + 2\u00a0?',
+        'De quelle couleur est la neige\u00a0?',
+        'Combien de roues a un vélo\u00a0?',
+        'Quel jour vient juste après lundi\u00a0?',
+      ].map((question) => ({ question, choix: ['Un', 'Deux', 'Trois'], reponse: 'Un' }));
+      const debut = (): SessionComplice =>
+        demarrerSession(
+          { ...CONFIGURATION, familles: ['pour-les-petits'] },
+          ANCIENNES,
+          [],
+          alea(1),
+        );
+
+      it('finit la manche en cours avec ses questions', async () => {
+        const montage = await monter(commencerLeQuiz(auQuiz2(debut())));
+
+        expect(
+          ANCIENNES.map((question) => question.question).includes(
+            texte(montage.racine, 'question'),
+          ),
+        ).toBe(true);
+      });
+
+      it('tire la manche suivante dans les familles d’aujourd’hui', async () => {
+        const montage = await monter(aLaRevelation(auxScores(auQuiz2(debut()))));
+
+        await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+        const session = sessionEnregistree(montage.stockage);
+        expect(session.manche).toBe(2);
+        expect(session.questions).toHaveLength(5);
+        for (const enonce of enonces(session)) {
+          expect(QUESTIONS_COMPLICE.map((question) => question.question)).toContain(enonce);
+        }
+      });
     });
   });
 

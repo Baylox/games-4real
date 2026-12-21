@@ -60,7 +60,7 @@ describe('règles du Complice', () => {
       'De 4 à 10 joueurs présents (les joueurs en pause ne jouent pas), en 3 ou 5 manches. Un seul complice par manche, tiré au hasard à chaque manche.',
       'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
       'Une manche compte 5 questions, 3 à partir de 7 joueurs, les mêmes pour toute la table. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.',
-      'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
+      'Les questions de culture générale sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres.',
       'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
       'Points : 1 point par bonne réponse ; 2 points de plus pour chaque joueur qui a désigné le complice ; 3 points de plus pour le complice si moins de la moitié des autres l’ont désigné.',
       'Avec l’option «\u00a0Complice démasqué, complice ruiné\u00a0», le complice démasqué (désigné par au moins la moitié des autres) ne marque rien de la manche, pas même ses bonnes réponses.',
@@ -89,12 +89,11 @@ describe('règles du Complice', () => {
     assert.ok(texte.includes('3 points de plus pour le complice si moins de la moitié'));
   });
 
-  it('dit que les questions viennent des familles cochées, et parle de la famille pour les petits', () => {
+  it('dit que les questions viennent des familles cochées, sans famille pour les petits', () => {
     const regle = regles.find((candidate) => candidate.includes('familles cochées'));
     assert.ok(regle !== undefined);
     assert.ok(regle.includes('ne reviennent pas tant qu’il en reste d’autres'));
-    assert.ok(regle.includes('«\u00a0Pour les petits\u00a0»'));
-    assert.ok(regle.includes('dès 6 ans'));
+    assert.doesNotMatch(texte, /petits|\d+ ans\b/);
   });
 
   it('explique l’option « Complice démasqué, complice ruiné », dans les règles et sous la case', () => {
@@ -126,7 +125,7 @@ describe('exemple d’une manche', () => {
     assert.equal(exemple.intro, 'Alice, Bruno, Chloé et David jouent.');
     assert.deepEqual(exemple.etapes, [
       'Le téléphone fait le tour : chacun lit en secret son rôle. Chloé est la complice.',
-      'Le téléphone refait le tour : chacun répond seul aux 5 mêmes questions à trois choix (« Combien de pattes a une araignée ? 6, 8 ou 10 »). Chloé voit la bonne réponse surlignée.',
+      'Le téléphone refait le tour : chacun répond seul aux 5 mêmes questions à trois choix (« Combien de cœurs a une pieuvre ? 1, 2 ou 3 »). Chloé voit la bonne réponse surlignée.',
       'Le téléphone affiche les scores : Alice 3/5, Bruno 2/5, Chloé 4/5, David 5/5.',
       'La table discute : « David, 5 sur 5, c’est louche… »',
       'Le téléphone refait le tour : chacun désigne en secret son suspect (pas soi-même).',
@@ -165,14 +164,10 @@ describe('configuration', () => {
   });
 
   it('résume les familles de questions cochées', () => {
-    assert.equal(
-      resumeFamilles(['Pour tout le monde', 'Pour les petits'], 2),
-      'Toutes les familles',
-    );
-    assert.equal(resumeFamilles(['Pour les petits'], 2), 'Pour les petits');
-    assert.equal(resumeFamilles(['Pour tout le monde'], 2), 'Pour tout le monde');
-    assert.equal(resumeFamilles(['Pour tout le monde', 'Histoire'], 3), '2 familles');
-    assert.equal(resumeFamilles([], 2), 'Aucune famille');
+    assert.equal(resumeFamilles(['Géographie', 'Chiffres et jeux'], 2), 'Toutes les familles');
+    assert.equal(resumeFamilles(['Géographie'], 4), 'Géographie');
+    assert.equal(resumeFamilles(['Géographie', 'Histoire et culture'], 4), '2 familles');
+    assert.equal(resumeFamilles([], 4), 'Aucune famille');
   });
 
   it('propose 3 manches par défaut', () => {
