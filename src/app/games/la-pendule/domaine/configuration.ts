@@ -37,24 +37,23 @@ export function validerConfiguration(configuration: Configuration): void {
   }
 }
 
-/** Les mêmes joueurs, couleurs échangées : chacun garde son temps. */
+/**
+ * Les mêmes joueurs, couleurs échangées, avant la partie comme à la « Revanche ». Sans Armageddon,
+ * chacun garde son temps. Avec, les temps restent attachés à la couleur : les blancs gardent le
+ * temps le plus long, sinon les noirs cumuleraient ce temps et la nulle qui les fait gagner.
+ */
 export function inverserLesCouleurs(configuration: Configuration): Configuration {
   return {
     ...configuration,
     prenoms: [...configuration.prenoms].reverse(),
-    minutes: [...configuration.minutes].reverse(),
+    minutes:
+      configuration.armageddon === true
+        ? [...configuration.minutes]
+        : [...configuration.minutes].reverse(),
   };
 }
 
-/**
- * La configuration de la « Revanche » : les mêmes joueurs, couleurs échangées. Sans Armageddon,
- * chacun garde son temps. Avec, les temps restent attachés à la couleur : les blancs gardent le
- * temps le plus long, sinon les noirs cumuleraient ce temps et la nulle qui les fait gagner.
- */
+/** La configuration de la « Revanche » : les mêmes joueurs, couleurs inversées. */
 export function configurationDeRevanche(configuration: Configuration): Configuration {
-  const inversee = inverserLesCouleurs(configuration);
-  if (configuration.armageddon !== true) {
-    return inversee;
-  }
-  return { ...inversee, minutes: [...configuration.minutes] };
+  return inverserLesCouleurs(configuration);
 }

@@ -53,7 +53,8 @@ perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 
 après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
 partie » ; la victoire rapporte 3 points, une nulle rien. Avec l’option « Armageddon », décochée par
 défaut, il n’y a pas de nulle : une nulle fait gagner les noirs (3 points), et les règles conseillent
-de donner plus de temps aux blancs ; à la revanche, les temps restent aux couleurs.
+de donner plus de temps aux blancs ; quand on inverse les couleurs, avant la partie ou à la revanche,
+les temps restent aux couleurs.
 
 Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé
 à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
