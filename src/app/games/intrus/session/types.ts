@@ -4,12 +4,30 @@ import type { Configuration, IdentifiantPaire, Partie } from '../domaine/types';
 export type Etape =
   | { readonly phase: 'distribution'; readonly joueur: number; readonly motVu: boolean }
   | { readonly phase: 'indices'; readonly ordre: readonly number[] }
-  /** `finDiscussion` : heure de fin du minuteur de discussion, en millisecondes. Absent sans la variante. */
-  | { readonly phase: 'vote'; readonly finDiscussion?: number }
+  /**
+   * `finDiscussion` : heure de fin du minuteur de discussion, en millisecondes. Absent sans la variante.
+   * `scrutin` : le vote secret en cours, absent tant que la table discute ou sans la variante.
+   */
+  | { readonly phase: 'vote'; readonly finDiscussion?: number; readonly scrutin?: Scrutin }
   | { readonly phase: 'revelation'; readonly joueur: number }
   /** `reponse` : le mot proposé, retenu dès qu'il est validé pour qu'on ne puisse pas en proposer un autre. */
   | { readonly phase: 'devinette'; readonly joueur: number; readonly reponse?: string }
   | { readonly phase: 'fin' };
+
+/**
+ * Vote secret : le téléphone fait le tour des joueurs en jeu, dans l'ordre de la table. Chacun
+ * vote pour un candidat autre que lui-même.
+ */
+export interface Scrutin {
+  /** Ceux pour qui l'on peut voter : tous les joueurs en jeu, ou les ex æquo au revote. */
+  readonly candidats: readonly number[];
+  /** Une voix par joueur qui a déjà voté, dans l'ordre de la table. */
+  readonly voix: readonly number[];
+  /** Vrai quand le votant en cours a touché « C’est moi » : son bulletin est à l'écran. */
+  readonly enMain: boolean;
+  /** Vrai pour un revote entre ex æquo. */
+  readonly revote: boolean;
+}
 
 export type Phase = Etape['phase'];
 

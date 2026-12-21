@@ -8,7 +8,10 @@ gardés dans le `localStorage` du téléphone.
 Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qui en reçoit un proche.
 À chaque tour, chacun donne un indice d'un seul mot, puis la table vote pour éliminer un suspect.
 D'ordinaire, l'intrus ne sait pas qu'il l'est ; avec l'option « L’intrus le sait », il lit « Tu es
-l’intrus » sous son mot et doit bluffer pour ne pas se faire repérer.
+l’intrus » sous son mot et doit bluffer pour ne pas se faire repérer. Avec l'option « Vote secret »,
+la table ne vote plus à main levée : chacun vote à son tour sur le téléphone qu'on se passe, jamais
+pour soi, puis le téléphone révèle le nombre de voix de chacun et l'éliminé ; une égalité se revote
+en secret entre les ex æquo.
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à

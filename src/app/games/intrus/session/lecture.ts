@@ -6,6 +6,7 @@ import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
 import { suiteApresRevelation, type SuiteRevelation } from './session';
 import type { SessionIntrus } from './types';
+import { depouillement, votants } from './vote-secret';
 
 export interface JoueurVisible {
   readonly id: number;
@@ -95,6 +96,83 @@ export function contrainteDuTour(session: SessionIntrus): IdContrainte | null {
 /** Heure de fin de la discussion avant le vote, en millisecondes, `null` sans la variante. */
 export function finDeLaDiscussion(session: SessionIntrus): number | null {
   return exigerPhase(session, 'vote').finDiscussion ?? null;
+}
+
+export interface VoixAffichees {
+  readonly joueur: JoueurVisible;
+  readonly voix: number;
+}
+
+/**
+ * Où en est le vote secret. Le bulletin ne montre que les candidats : aucun vote déjà donné n'est
+ * lisible avant le dépouillement, et le dépouillement ne dit que le nombre de voix de chacun.
+ */
+export type EtatVoteSecret =
+  | { readonly etape: 'discussion' }
+  | {
+      readonly etape: 'passage';
+      readonly votant: JoueurVisible;
+      /** Rang du votant, à partir de 1, sur `total` votants. */
+      readonly rang: number;
+      readonly total: number;
+      readonly revote: boolean;
+    }
+  | {
+      readonly etape: 'bulletin';
+      readonly votant: JoueurVisible;
+      /** Les candidats, sauf le votant lui-même, dans l'ordre de la table. */
+      readonly candidats: readonly JoueurVisible[];
+      readonly revote: boolean;
+    }
+  | {
+      readonly etape: 'depouillement';
+      /** Du plus de voix au moins, puis dans l'ordre de la table. */
+      readonly decompte: readonly VoixAffichees[];
+      /** L'éliminé, `null` en cas d'égalité en tête. */
+      readonly designe: JoueurVisible | null;
+      /** Les ex æquo en tête, vide quand un joueur est désigné. */
+      readonly exAequo: readonly JoueurVisible[];
+    };
+
+/** L'état du vote secret, `null` sans la variante : le vote se fait alors à main levée. */
+export function etatDuVoteSecret(session: SessionIntrus): EtatVoteSecret | null {
+  const etape = exigerPhase(session, 'vote');
+  if (session.configuration.voteSecret !== true) {
+    return null;
+  }
+  const { scrutin } = etape;
+  if (scrutin === undefined) {
+    return { etape: 'discussion' };
+  }
+  const joueur = (id: number): JoueurVisible => visible(session.partie.joueurs[id]);
+  const resultat = depouillement(session, scrutin);
+  if (resultat !== null) {
+    const designes = resultat.designes.map(joueur);
+    return {
+      etape: 'depouillement',
+      decompte: [...resultat.decompte]
+        .sort((a, b) => b.voix - a.voix || a.joueur - b.joueur)
+        .map((ligne) => ({ joueur: joueur(ligne.joueur), voix: ligne.voix })),
+      designe: designes.length === 1 ? designes[0] : null,
+      exAequo: designes.length === 1 ? [] : designes,
+    };
+  }
+  const tous = votants(session);
+  const votant = tous[scrutin.voix.length];
+  return scrutin.enMain
+    ? {
+        etape: 'bulletin',
+        votant: joueur(votant),
+        candidats: scrutin.candidats.filter((id) => id !== votant).map(joueur),
+        revote: scrutin.revote,
+      }
+    : {
+        etape: 'passage',
+        votant: joueur(votant),
+        rang: scrutin.voix.length + 1,
+        total: tous.length,
+        revote: scrutin.revote,
+      };
 }
 
 export function joueursEnJeu(session: SessionIntrus): JoueurVisible[] {

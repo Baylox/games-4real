@@ -308,6 +308,7 @@ export function resumeVariantes(
   contrainteDuTour: boolean,
   minuteurDiscussion: DureeMinuteur | null = null,
   intrusLeSait = false,
+  voteSecret = false,
 ): string {
   const variantes = [
     ...(intrusLeSait ? ['l’intrus le sait'] : []),
@@ -315,8 +316,37 @@ export function resumeVariantes(
     ...(minuteurDiscussion === null
       ? []
       : [`minuteur de ${libelleDureeMinuteur(minuteurDiscussion)}`]),
+    ...(voteSecret ? ['vote secret'] : []),
   ].join(' · ');
   return variantes === '' ? 'Aucune' : variantes.charAt(0).toUpperCase() + variantes.slice(1);
+}
+
+export function descriptionVoteSecret(): string {
+  return 'Chacun vote à son tour, en secret, sur le téléphone qu’on se passe, sans pouvoir voter pour soi. Le téléphone révèle ensuite le nombre de voix de chacun et l’éliminé. En cas d’égalité, vous revotez en secret entre les ex æquo.';
+}
+
+/** Sous « Passe le téléphone à … », au vote secret. */
+export function chapeauPassageVote(prenom: string, rang: number, total: number): string {
+  return `Vote ${rang} sur ${total}. ${prenom}, garde l’écran pour toi\u00a0: ton vote reste secret.`;
+}
+
+export function titreBulletin(prenom: string): string {
+  return `${prenom}, pour qui votes-tu\u00a0?`;
+}
+
+export function libelleVoteContre(prenom: string): string {
+  return `Voter contre ${prenom}`;
+}
+
+export function libelleVoix(voix: number): string {
+  return voix === 0 ? 'aucune voix' : `${voix} voix`;
+}
+
+/** Sous le décompte du vote secret : le joueur désigné, ou les ex æquo qu'il faut départager. */
+export function annonceDepouillement(designe: string | null, exAequo: readonly string[]): string {
+  return designe !== null
+    ? `${designe} a reçu le plus de voix.`
+    : `Égalité entre ${listerPrenoms(exAequo)}\u00a0: revotez en secret entre les ex æquo.`;
 }
 
 /** Temps restant du minuteur, en minutes et secondes : « 2:05 ». */
@@ -357,6 +387,8 @@ export interface RolesEnJeu {
   readonly intrusLeSait?: boolean;
   /** Minutes de discussion avant chaque vote, `null` ou absent sans la variante. */
   readonly minuteurDiscussion?: DureeMinuteur | null;
+  /** Variante « Vote secret ». Absent : le vote se fait à main levée. */
+  readonly voteSecret?: boolean;
 }
 
 /** Rappel affiché à toute la table au premier tour : le principe, une ligne par rôle en option, puis le minuteur. */
@@ -367,6 +399,7 @@ export function rappelDeLaPartie({
   inseparables = false,
   intrusLeSait = false,
   minuteurDiscussion = null,
+  voteSecret = false,
 }: RolesEnJeu): string[] {
   const savoir =
     nombreIntrus > 1
@@ -398,6 +431,9 @@ export function rappelDeLaPartie({
       : [
           `Avant chaque vote, vous avez ${minuteurDiscussion} ${minuteurDiscussion > 1 ? 'minutes' : 'minute'} pour discuter.`,
         ]),
+    ...(voteSecret
+      ? ['Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.']
+      : []),
   ];
 }
 

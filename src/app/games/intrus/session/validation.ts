@@ -51,6 +51,7 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     (valeur['contrainteDuTour'] === undefined || typeof valeur['contrainteDuTour'] === 'boolean') &&
     (valeur['minuteurDiscussion'] === undefined ||
       estDureeMinuteur(valeur['minuteurDiscussion'])) &&
+    (valeur['voteSecret'] === undefined || typeof valeur['voteSecret'] === 'boolean') &&
     estListeDeTextes(valeur['categories'])
   );
 }
@@ -152,7 +153,8 @@ function estEtapeCoherente(valeur: unknown, partie: Partie, configuration: Confi
     case 'vote':
       return (
         partie.statut === 'en-cours' &&
-        estFinDeDiscussionCoherente(valeur['finDiscussion'], configuration)
+        estFinDeDiscussionCoherente(valeur['finDiscussion'], configuration) &&
+        estScrutinCoherent(valeur['scrutin'], partie, configuration)
       );
     case 'revelation':
       return derniereElimination !== undefined && valeur['joueur'] === derniereElimination.joueur;
@@ -178,6 +180,44 @@ function estReponseCoherente(valeur: unknown): boolean {
 /** Un vote a son heure de fin de discussion si, et seulement si, le minuteur est choisi. */
 function estFinDeDiscussionCoherente(valeur: unknown, configuration: Configuration): boolean {
   return configuration.minuteurDiscussion === undefined ? valeur === undefined : estEntier(valeur);
+}
+
+/**
+ * Un vote secret n'existe qu'avec la variante. Ses candidats sont des joueurs en jeu, au moins
+ * deux, tous ceux en jeu au premier vote. Chaque voix va à un candidat autre que son votant, et il
+ * n'y a jamais plus de voix que de votants. Personne ne tient le téléphone une fois tout le monde
+ * passé.
+ */
+function estScrutinCoherent(
+  valeur: unknown,
+  partie: Partie,
+  configuration: Configuration,
+): boolean {
+  if (valeur === undefined) {
+    return true;
+  }
+  if (configuration.voteSecret !== true || !estObjet(valeur)) {
+    return false;
+  }
+  const { candidats, voix, enMain, revote } = valeur;
+  const enJeu = partie.joueurs.filter((joueur) => !joueur.elimine).map((joueur) => joueur.id);
+  if (
+    !Array.isArray(candidats) ||
+    !Array.isArray(voix) ||
+    typeof enMain !== 'boolean' ||
+    typeof revote !== 'boolean'
+  ) {
+    return false;
+  }
+  const candidatsCoherents =
+    candidats.length >= 2 &&
+    new Set(candidats).size === candidats.length &&
+    candidats.every((id) => enJeu.includes(id as number)) &&
+    (revote || candidats.length === enJeu.length);
+  const voixCoherentes =
+    voix.length <= enJeu.length &&
+    voix.every((cible, rang) => candidats.includes(cible) && cible !== enJeu[rang]);
+  return candidatsCoherents && voixCoherentes && !(enMain && voix.length === enJeu.length);
 }
 
 /** Avec la variante, un tour d'indices a forcément sa contrainte. */

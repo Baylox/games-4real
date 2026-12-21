@@ -47,3 +47,10 @@
   line-height: 1.25;
   text-align: center;
 }
+
+// Vote secret : le nombre de voix de chacun, au dépouillement.
+.vote__voix {
+  margin-left: auto;
+  color: var(--texte-doux);
+  font-variant-numeric: tabular-nums;
+}

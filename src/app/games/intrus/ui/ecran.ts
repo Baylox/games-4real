@@ -12,11 +12,26 @@ export function cleDeLEcran(vue: VuePartie): string {
     case 'revelation':
       return `${vue.phase}:${vue.joueur.id}`;
     case 'indices':
-    case 'vote':
       return `${vue.phase}:${vue.tour}`;
+    case 'vote':
+      return `vote:${vue.tour}${etapeDuVoteSecret(vue.secret)}`;
     case 'devinette':
       return `devinette:${vue.devinette.id}`;
     case 'fin':
       return 'fin';
+  }
+}
+
+/** Au vote secret, chaque passage de main, chaque bulletin et le dépouillement sont des écrans à part. */
+function etapeDuVoteSecret(secret: Extract<VuePartie, { phase: 'vote' }>['secret']): string {
+  switch (secret?.etape) {
+    case undefined:
+    case 'discussion':
+      return '';
+    case 'passage':
+    case 'bulletin':
+      return `:${secret.etape}:${secret.revote ? 'revote' : 'vote'}:${secret.votant.id}`;
+    case 'depouillement':
+      return ':depouillement';
   }
 }

@@ -1,10 +1,18 @@
 <header class="ecran__entete">
   <h1>Le vote du tour {{ tour() }}</h1>
-  <p class="chapeau">
-    Votez à main levée pour le joueur que vous soupçonnez. Touchez ensuite celui qui a reçu le plus
-    de voix.
-  </p>
-  <p class="chapeau">En cas d’égalité, revotez entre les ex æquo.</p>
+  @if (secret()) {
+    <p class="chapeau">
+      Discutez, puis votez chacun à votre tour, en secret, sur le téléphone. On ne vote pas pour
+      soi.
+    </p>
+    <p class="chapeau">En cas d’égalité, vous revoterez en secret entre les ex æquo.</p>
+  } @else {
+    <p class="chapeau">
+      Votez à main levée pour le joueur que vous soupçonnez. Touchez ensuite celui qui a reçu le
+      plus de voix.
+    </p>
+    <p class="chapeau">En cas d’égalité, revotez entre les ex æquo.</p>
+  }
 </header>
 
 @if (tempsRestant(); as temps) {
@@ -18,29 +26,37 @@
   </p>
 }
 
-<ul class="liste" role="list" aria-label="Joueurs encore en jeu">
-  @for (joueur of joueurs(); track joueur.id) {
-    <li>
-      <button
-        type="button"
-        class="rangee vote__choix"
-        data-testid="choix-vote"
-        (click)="selection.set(joueur)"
-      >
-        <app-papillote taille="mini" [teinte]="joueur.teinte" />
-        <span class="rangee__prenom">{{ joueur.prenom }}</span>
-      </button>
-    </li>
-  }
-</ul>
+@if (secret()) {
+  <div class="zone-pouce">
+    <button type="button" class="bouton bouton--principal" (click)="commencerVoteSecret.emit()">
+      Commencer le vote secret
+    </button>
+  </div>
+} @else {
+  <ul class="liste" role="list" aria-label="Joueurs encore en jeu">
+    @for (joueur of joueurs(); track joueur.id) {
+      <li>
+        <button
+          type="button"
+          class="rangee vote__choix"
+          data-testid="choix-vote"
+          (click)="selection.set(joueur)"
+        >
+          <app-papillote taille="mini" [teinte]="joueur.teinte" />
+          <span class="rangee__prenom">{{ joueur.prenom }}</span>
+        </button>
+      </li>
+    }
+  </ul>
 
-<app-confirmation
-  [ouverte]="selection() !== null"
-  [titre]="titreConfirmation()"
-  [libelleConfirmer]="libelleElimination()"
-  [danger]="true"
-  (confirme)="confirmer()"
-  (annule)="selection.set(null)"
->
-  <p>Son rôle sera révélé à tout le monde.</p>
-</app-confirmation>
+  <app-confirmation
+    [ouverte]="selection() !== null"
+    [titre]="titreConfirmation()"
+    [libelleConfirmer]="libelleElimination()"
+    [danger]="true"
+    (confirme)="confirmer()"
+    (annule)="selection.set(null)"
+  >
+    <p>Son rôle sera révélé à tout le monde.</p>
+  </app-confirmation>
+}
