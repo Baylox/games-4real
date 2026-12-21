@@ -1,6 +1,6 @@
 # games-4real
 
-Mini-jeux de Noël à jouer en famille, autour de la table, sur un seul téléphone qu'on se passe de
+Mini-jeux de Noël à jouer en famille, entre adultes, autour de la table, sur un seul téléphone qu'on se passe de
 main en main. Le site est entièrement statique (pas de serveur, pas de base de données) : les joueurs,
 les scores, l'historique des parties, le palmarès des soirées passées et la partie en cours sont
 gardés dans le `localStorage` du téléphone.
