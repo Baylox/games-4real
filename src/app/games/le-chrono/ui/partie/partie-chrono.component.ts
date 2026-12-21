@@ -169,6 +169,15 @@ export class PartieChronoComponent {
     }
   }
 
+  /**
+   * Pendant la confirmation d'abandon, le joueur ne peut plus toucher « Stop » : l'essai est
+   * annulé, comme quand on quitte l'écran, et recommence si l'on continue la partie.
+   */
+  protected demanderLAbandon(): void {
+    this.abandonDemande.set(true);
+    this.store.interrompreLEssai();
+  }
+
   protected abandonner(): void {
     this.abandonDemande.set(false);
     this.quitter();
