@@ -341,7 +341,7 @@ export function mentionIntrus(): string {
 
 /** Sous le réglage « Sons » : le même son pour tous, qui ne dit rien du rôle révélé. */
 export function descriptionSons(): string {
-  return 'Un son court à chaque révélation, un bip quand le temps d’un indice chronométré est écoulé, et une petite fanfare à la fin de la partie.';
+  return 'Un son court à chaque révélation, un bip quand le temps d’un indice chronométré est écoulé, et deux notes à la fin de la partie.';
 }
 
 export function descriptionMinuteurDeDiscussion(): string {

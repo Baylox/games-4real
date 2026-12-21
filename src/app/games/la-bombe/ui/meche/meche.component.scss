@@ -20,7 +20,7 @@
   gap: var(--espace-3);
 }
 
-// Le thème, sur un petit papier : ce que toute la table doit pouvoir lire d'un coup d'œil.
+// Le thème, sur une carte : ce que toute la table doit pouvoir lire d'un coup d'œil.
 .meche__papier {
   display: flex;
   flex-direction: column;
@@ -40,7 +40,6 @@
     var(--ombre);
   color: var(--couleur-encre);
   text-align: center;
-  transform: rotate(-1deg);
 }
 
 .meche__legende {
@@ -79,7 +78,7 @@
   }
 }
 
-// « Demi-tour ! » : juste au-dessus de celui à qui rendre le téléphone, là où l'œil le cherche.
+// « Demi-tour » : juste au-dessus de celui à qui rendre le téléphone, là où l'œil le cherche.
 .meche__demi-tour {
   @include commun.mots-entiers;
 

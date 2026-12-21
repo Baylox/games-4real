@@ -1,12 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import { consignePassage, libelleManche, titrePassage } from '../libelles';
 
 /** Le téléphone change de mains : rien ne se touche avant « C’est moi ». */
 @Component({
   selector: 'app-passage-guirlande',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   template: `
     <header class="ecran__entete">
       <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
@@ -15,7 +15,7 @@ import { consignePassage, libelleManche, titrePassage } from '../libelles';
     </header>
 
     <div class="passage__scene">
-      <app-papillote taille="moyenne" [teinte]="teinte()" />
+      <app-carte taille="moyenne" [teinte]="teinte()" />
     </div>
 
     <div class="zone-pouce">

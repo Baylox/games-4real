@@ -500,7 +500,7 @@ describe('PartieChronoComponent', () => {
   });
 
   describe('révélation et fin', () => {
-    it('révèle la manche après le dernier essai, avec la fanfare et une vibration', async () => {
+    it('révèle la manche après le dernier essai, avec le signal de fin et une vibration', async () => {
       const montage = await monter(cEstMoi(auTourDeChloe()));
       const { racine } = montage;
       await toucher(montage, 'Partir');
@@ -515,7 +515,7 @@ describe('PartieChronoComponent', () => {
         'Bruno Rang 3 10,41 s, à 0,41 s de la cible +1 point',
       ]);
       expect(texte(racine, 'suite-revelation')).toBe('Manche suivante, cible 15 secondes.');
-      expect(montage.sons).toEqual([sonDuMoment('stop', true), sonDuMoment('fanfare', true)]);
+      expect(montage.sons).toEqual([sonDuMoment('stop', true), sonDuMoment('fin', true)]);
       expect(montage.vibrations).toEqual([
         motifDeVibration('stop', true),
         motifDeVibration('revelation', true),
@@ -587,16 +587,16 @@ describe('PartieChronoComponent', () => {
       ]);
     });
 
-    it('sonne la fanfare de fin une seule fois, quand la partie se termine', async () => {
+    it('sonne le signal de fin une seule fois, quand la partie se termine', async () => {
       const montage = await monter(auDernierBilan());
       expect(montage.sons).toEqual([]);
 
       await toucher(montage, 'Voir les résultats');
       expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
-      expect(montage.sons).toEqual([sonDuMoment('fanfare', true)]);
+      expect(montage.sons).toEqual([sonDuMoment('fin', true)]);
     });
 
-    it('ne rejoue pas la fanfare en réaffichant une partie déjà finie', async () => {
+    it('ne rejoue pas le signal de fin en réaffichant une partie déjà finie', async () => {
       const premier = await monter(auDernierBilan());
       await toucher(premier, 'Voir les résultats');
       const partieFinie = sessionEnregistree(premier.stockage);

@@ -774,7 +774,7 @@ describe('PartieIntrusComponent', () => {
 
   describe('sons', () => {
     const SON_ELIMINATION = sonDuMoment('elimination', true);
-    const FANFARE = sonDuMoment('fanfare', true);
+    const SON_DE_FIN = sonDuMoment('fin', true);
 
     function finDePartie(): SessionIntrus {
       const vote = enVote(nouvelleSession());
@@ -823,7 +823,7 @@ describe('PartieIntrusComponent', () => {
       expect(montage.sons).toEqual([SON_ELIMINATION]);
     });
 
-    it('joue une petite fanfare, une seule fois, quand l’écran de fin arrive', async () => {
+    it('joue un signal discret, une seule fois, quand l’écran de fin arrive', async () => {
       const vote = enVote(nouvelleSession());
       const montage = await monter(eliminer(vote, idDeRole(vote, 'intrus')));
       await appuyer(montage, 'Passer à la devinette');
@@ -837,11 +837,11 @@ describe('PartieIntrusComponent', () => {
 
       await appuyer(montage, 'Continuer');
       expect(element(montage.racine, 'titre-fin')).toBeTruthy();
-      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+      expect(montage.sons).toEqual([SON_ELIMINATION, SON_DE_FIN]);
 
       montage.fixture.detectChanges();
       await montage.fixture.whenStable();
-      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+      expect(montage.sons).toEqual([SON_ELIMINATION, SON_DE_FIN]);
     });
 
     /** Le seul intrus sort et se trompe (ou trouve) à la devinette : la partie s’arrête là. */
@@ -871,31 +871,31 @@ describe('PartieIntrusComponent', () => {
       }
     }
 
-    it('joue la même fanfare quel que soit le camp qui gagne, en terminant la partie', async () => {
+    it('joue le même signal quel que soit le camp qui gagne, en terminant la partie', async () => {
       const civils = await monter(aLaDevinette());
       expect(civils.sons).toEqual([]);
       await terminerParLaDevinette(civils, false);
       expect(element(civils.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
-      expect(civils.sons).toEqual([FANFARE]);
+      expect(civils.sons).toEqual([SON_DE_FIN]);
       TestBed.resetTestingModule();
 
       const intrus = await monter(aLaDevinette());
       await terminerParLaDevinette(intrus, true);
       expect(element(intrus.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
-      expect(intrus.sons).toEqual([FANFARE]);
+      expect(intrus.sons).toEqual([SON_DE_FIN]);
     });
 
-    it('joue la fanfare une fois quand la dernière révélation mène à l’écran de fin', async () => {
+    it('joue le signal de fin une fois quand la dernière révélation mène à l’écran de fin', async () => {
       const montage = await monter(aLaDerniereRevelation());
       expect(montage.sons).toEqual([SON_ELIMINATION]);
 
       await appuyer(montage, 'Voir les résultats');
       expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
-      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+      expect(montage.sons).toEqual([SON_ELIMINATION, SON_DE_FIN]);
 
       montage.fixture.detectChanges();
       await montage.fixture.whenStable();
-      expect(montage.sons).toEqual([SON_ELIMINATION, FANFARE]);
+      expect(montage.sons).toEqual([SON_ELIMINATION, SON_DE_FIN]);
     });
 
     it('ignore « Retour à l’accueil » touché aussitôt après « Voir les résultats »', async () => {
@@ -922,17 +922,17 @@ describe('PartieIntrusComponent', () => {
       expect(montage.store.session()).toBeNull();
     });
 
-    it('ne joue pas la fanfare en affichant une partie déjà finie', async () => {
+    it('ne joue pas le signal de fin en affichant une partie déjà finie', async () => {
       const montage = await monter(finDePartie());
 
       expect(element(montage.racine, 'titre-fin')).toBeTruthy();
       expect(montage.sons).toEqual([]);
     });
 
-    it('ne rejoue pas la fanfare en réaffichant l’écran de fin d’une partie déjà saluée', async () => {
+    it('ne rejoue pas le signal de fin en réaffichant l’écran de fin d’une partie déjà saluée', async () => {
       const premier = await monter(aLaDevinette());
       await terminerParLaDevinette(premier, false);
-      expect(premier.sons).toEqual([FANFARE]);
+      expect(premier.sons).toEqual([SON_DE_FIN]);
       const partieFinie = premier.store.session();
       if (partieFinie === null) {
         throw new Error('Session introuvable');
@@ -951,15 +951,15 @@ describe('PartieIntrusComponent', () => {
       expect(second.sons).toEqual([]);
     });
 
-    it('ne rejoue pas la fanfare en relançant une partie', async () => {
+    it('ne rejoue pas le signal de fin en relançant une partie', async () => {
       const montage = await monter(aLaDevinette());
       await terminerParLaDevinette(montage, false);
-      expect(montage.sons).toEqual([FANFARE]);
+      expect(montage.sons).toEqual([SON_DE_FIN]);
 
       await appuyer(montage, 'Rejouer');
 
       expect(montage.store.session()?.etape.phase).toBe('distribution');
-      expect(montage.sons).toEqual([FANFARE]);
+      expect(montage.sons).toEqual([SON_DE_FIN]);
     });
 
     it('ne joue aucun son quand le réglage « Sons » est coupé, mais vibre encore', async () => {

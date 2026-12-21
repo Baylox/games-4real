@@ -15,25 +15,21 @@
   place-items: center;
   min-height: 15rem;
   padding: var(--espace-5) var(--espace-4);
-  overflow: hidden;
   border-radius: var(--rayon-grand);
   background: var(--danger);
   color: var(--texte-sur-danger);
   text-align: center;
-  animation: explosion-souffle 520ms var(--courbe-carte) both;
-}
+  animation: explosion-apparition 240ms ease-out both;
 
-.explosion__eclat,
-.explosion__entete {
-  grid-area: 1 / 1;
-}
-
-.explosion__eclat {
-  width: min(120%, 26rem);
-  max-width: none;
-  height: auto;
-  fill: rgb(255 255 255 / 16%);
-  animation: explosion-eclat 700ms ease-out both;
+  // Le liseré fin du dos des cartes.
+  &::before {
+    position: absolute;
+    inset: 0.5rem;
+    border: 1px solid currentcolor;
+    border-radius: var(--rayon-petit);
+    opacity: 0.5;
+    content: '';
+  }
 }
 
 .explosion__entete {
@@ -71,42 +67,15 @@
   font-weight: 650;
 }
 
-@keyframes explosion-souffle {
-  0% {
-    transform: scale(0.55);
-    opacity: 0;
-  }
-
-  55% {
-    transform: scale(1.06) rotate(-1.5deg);
-    opacity: 1;
-  }
-
-  75% {
-    transform: scale(0.98) rotate(1deg);
-  }
-
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes explosion-eclat {
+@keyframes explosion-apparition {
   from {
-    transform: scale(0.2) rotate(-40deg);
     opacity: 0;
-  }
-
-  to {
-    transform: none;
-    opacity: 1;
   }
 }
 
-// Mouvement réduit : l'écran apparaît d'un coup, sans souffle ni rotation.
+// Mouvement réduit : l'écran apparaît d'un coup.
 @media (prefers-reduced-motion: reduce) {
-  .explosion__carte,
-  .explosion__eclat {
+  .explosion__carte {
     animation: none;
   }
 }

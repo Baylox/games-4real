@@ -152,7 +152,7 @@ src/app/
     transfert/          texte des réglages à emporter sur un autre téléphone : encodage, décodage et
                         validation purs + TransfertService ; les mots de la famille passent par le
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
-  shared/ui/            composants de présentation : carte (et `papillote`, son ancien nom), modale, classement et son partage,
+  shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée
   accueil/              liste des jeux en trois groupes, joueurs, classement, reprise de partie,
                         carte d'installation
@@ -228,8 +228,8 @@ qui lève une `ErreurSession` (ou une `ErreurJeu` du domaine) si elle est interd
 Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, enregistre la
 session après chacune d'elles et, en fin de partie, ajoute les points au classement et la partie
 à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
-Une fanfare salue le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne
-la rejoue pas. La session retient l'instant d'arrivée de chaque écran (`arriveeEcran`) : « Joueur
+Un signal discret marque le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne
+le rejoue pas. La session retient l'instant d'arrivée de chaque écran (`arriveeEcran`) : « Joueur
 suivant », « Passer aux indices », « Passer au vote », « Continuer » et la fin de la devinette sont
 ignorés s'ils suivent cette arrivée de moins d'une demi-seconde, pour qu'un double toucher ne saute
 pas l'écran des indices.
@@ -272,8 +272,8 @@ son ancien nom de champ, `deuxPapillotes`, d'avant les ampoules : les parties en
 reprennent telles quelles. Avec « À rebours »,
 l’ampoule attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
 guirlande. Une session enregistrée sans cette
-option se joue dans l'ordre. Une fanfare salue
-le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
+option se joue dans l'ordre. Un signal discret marque
+le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne le rejoue pas.
 
 La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
 `chrono`, `revelation` et `fin`. Le temps est lu sur une horloge monotone injectée
@@ -287,8 +287,8 @@ aucun temps avant la révélation. Le chrono s'affiche pendant `DUREE_VISIBLE_EN
 puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractère, sans animation.
 « Partir » est en haut de l'écran et « Stop » dans la zone du pouce, pour qu'un double toucher
 n'arrête rien ; un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré, sauf
-« Stop », jamais bloqué. Une fanfare salue la révélation de chaque manche, et une autre le passage à
-l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
+« Stop », jamais bloqué. Un signal discret marque la révélation de chaque manche, puis le passage à
+l'écran de fin, une seule fois : réafficher une partie déjà finie ne le rejoue pas.
 
 La session de La pendule d’échecs passe par les états `pret` (avant « Commencer »), `tour` (le
 temps du joueur au trait s'écoule), `pause` et `fin` (temps tombé, mat ou abandon, nulle). Elle

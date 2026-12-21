@@ -177,7 +177,7 @@ describe('libellés de la partie', () => {
   it('les réglages du téléphone', () => {
     assert.equal(
       descriptionSons(),
-      `Un claquement au «${NBSP}Stop${NBSP}», une fanfare à la révélation de chaque manche, et une autre à la fin de la partie.`,
+      `Un claquement au «${NBSP}Stop${NBSP}», puis deux notes à la révélation de chaque manche et à la fin de la partie.`,
     );
     assert.equal(
       descriptionVibrations(),

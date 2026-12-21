@@ -667,7 +667,7 @@ describe('PartieBombeComponent', () => {
       expect(montage.sons).toEqual([TIC, TAC]);
     });
 
-    it('se tait à l’explosion, qui claque d’un seul « boum »', async () => {
+    it('se tait à l’explosion, avec un seul son d’explosion', async () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
       let maintenant = ALLUMAGE + 1_000;
       const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
@@ -708,7 +708,7 @@ describe('PartieBombeComponent', () => {
       expect(vibrations).toEqual([motifDeVibration('explosion', true)]);
     });
 
-    it('ne rejoue ni « boum » ni vibration en réaffichant une explosion déjà annoncée', async () => {
+    it('ne rejoue ni son d’explosion ni vibration en réaffichant une explosion déjà annoncée', async () => {
       const { racine, sons, vibrations } = await monter(explosee(), {
         horloge: a(ALLUMAGE + 40_000),
       });
@@ -718,7 +718,7 @@ describe('PartieBombeComponent', () => {
       expect(vibrations).toEqual([]);
     });
 
-    it('fait « boum » et vibrer une seule fois quand la bombe explose pendant la mèche', async () => {
+    it('sonne et vibre une seule fois quand la bombe explose pendant la mèche', async () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
       let maintenant = ALLUMAGE + 1_000;
       const montage = await monter(mecheAllumee(30_000), { horloge: () => maintenant });
@@ -730,7 +730,7 @@ describe('PartieBombeComponent', () => {
       expect(montage.vibrations).toEqual([motifDeVibration('explosion', true)]);
     });
 
-    it('fait « boum » et vibrer une seule fois quand le rechargement trouve la mèche périmée', async () => {
+    it('sonne et vibre une seule fois quand le rechargement trouve la mèche périmée', async () => {
       const montage = await monter(mecheAllumee(30_000), { horloge: a(ALLUMAGE + 40_000) });
       await montage.fixture.whenStable();
 

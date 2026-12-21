@@ -130,7 +130,7 @@ export class PartieChronoComponent {
     });
   }
 
-  /** « Stop » : claquement et secousse ; après le dernier essai, la révélation a sa fanfare. */
+  /** « Stop » : claquement et secousse ; après le dernier essai, la révélation a son signal. */
   protected arreter(): void {
     if (!this.store.arreter()) {
       return;
@@ -138,20 +138,20 @@ export class PartieChronoComponent {
     this.jouer('stop');
     this.vibrer('stop');
     if (this.vue()?.phase === 'revelation') {
-      this.jouer('fanfare');
+      this.jouer('fin');
       this.vibrer('revelation');
     }
   }
 
   /**
-   * La fanfare salue le passage de la dernière révélation à l'écran de fin, une seule fois :
-   * réafficher une partie déjà finie (rechargement, retour sur l'écran) ne la rejoue pas.
+   * Un signal discret marque le passage de la dernière révélation à l'écran de fin, une seule fois :
+   * réafficher une partie déjà finie (rechargement, retour sur l'écran) ne le rejoue pas.
    */
   protected suiteDeLaRevelation(): void {
     const avant = untracked(this.vue)?.phase;
     this.store.mancheSuivante();
     if (avant !== 'fin' && untracked(this.vue)?.phase === 'fin') {
-      this.jouer('fanfare');
+      this.jouer('fin');
     }
   }
 

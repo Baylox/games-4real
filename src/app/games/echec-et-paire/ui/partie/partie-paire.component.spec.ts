@@ -485,7 +485,7 @@ describe('PartiePaireComponent', () => {
   });
 
   describe('la fin', () => {
-    it('la paire prise : les deux paires révélées, 3 points, la fanfare et l’historique', async () => {
+    it('la paire prise : les deux paires révélées, 3 points, le signal de fin et l’historique', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Fou');
@@ -498,14 +498,14 @@ describe('PartiePaireComponent', () => {
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
       ).toEqual(['Léa Blancs Les tours +3 points', 'Bruno Noirs Les fous']);
-      expect(montage.sons.at(-1)).toEqual(sonDuMoment('fanfare', true));
+      expect(montage.sons.at(-1)).toEqual(sonDuMoment('fin', true));
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement[0]).toEqual({ rang: 1, prenom: 'Léa', points: 3 });
       const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
       expect(historique.map((partie) => partie.jeu)).toEqual(['echec-et-paire']);
     });
 
-    it('ne compte les points qu’une fois, même après un rechargement sur l’écran de fin, sans rejouer la fanfare', async () => {
+    it('ne compte les points qu’une fois, même après un rechargement sur l’écran de fin, sans rejouer le signal de fin', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Fou');

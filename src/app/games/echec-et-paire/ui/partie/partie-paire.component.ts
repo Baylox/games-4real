@@ -43,7 +43,7 @@ const SONS: Readonly<Record<Evenement, MomentDeSon | null>> = {
   touche: 'elimination',
   'bien-vu': 'elimination',
   'fausse-accusation': 'erreur',
-  victoire: 'fanfare',
+  victoire: 'fin',
   chute: null,
 };
 

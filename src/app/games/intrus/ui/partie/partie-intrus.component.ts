@@ -85,7 +85,7 @@ export class PartieIntrusComponent {
   }
 
   /**
-   * La fanfare salue le passage à l'écran de fin, la même quel que soit le camp qui gagne, et
+   * Un signal discret marque le passage à l'écran de fin, le même quel que soit le camp qui gagne, et
    * une seule fois : réafficher une partie déjà finie (rechargement, retour sur l'écran) ne la
    * rejoue pas.
    */
@@ -93,7 +93,7 @@ export class PartieIntrusComponent {
     const avant = untracked(this.vueCourante)?.phase;
     transition();
     if (avant !== 'fin' && untracked(this.vueCourante)?.phase === 'fin') {
-      this.jouer('fanfare');
+      this.jouer('fin');
     }
   }
 

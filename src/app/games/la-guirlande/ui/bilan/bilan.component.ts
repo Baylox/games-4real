@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import {
   consigneBilan,
   libelleJustes,
@@ -14,7 +14,7 @@ import type { LigneDeMancheAffichee } from '../vue-partie';
 /** La manche est finie : le dernier en lice, et ce que chacun a marqué. */
 @Component({
   selector: 'app-bilan-guirlande',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './bilan.component.html',
   styleUrl: './bilan.component.scss',
   host: { class: 'ecran' },

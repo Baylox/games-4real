@@ -3,8 +3,8 @@ export const COULEURS = ['rouge', 'vert', 'or', 'bleu', 'violet', 'orange'] as c
 /** Une des six ampoules qu'on peut accrocher à la guirlande. */
 export type Couleur = (typeof COULEURS)[number];
 
-/** Dessin porté par chaque ampoule : on la reconnaît sans voir sa couleur. */
-export type Symbole = 'coeur' | 'sapin' | 'etoile' | 'flocon' | 'lune' | 'cloche';
+/** Forme géométrique portée par chaque ampoule : on la reconnaît sans voir sa couleur. */
+export type Symbole = 'rond' | 'triangle' | 'etoile' | 'losange' | 'croix' | 'carre';
 
 /** Teinte de l'ampoule, parmi celles des joueurs (`shared/ui/teintes.ts`). */
 export type TeinteDAmpoule = 'griotte' | 'sapin' | 'or' | 'givre' | 'prune' | 'cuivre';
@@ -24,24 +24,24 @@ export const AMPOULES: readonly Ampoule[] = [
     couleur: 'rouge',
     nom: 'Ampoule rouge',
     libelle: 'rouge',
-    symbole: 'coeur',
+    symbole: 'rond',
     teinte: 'griotte',
   },
-  { couleur: 'vert', nom: 'Ampoule verte', libelle: 'verte', symbole: 'sapin', teinte: 'sapin' },
+  { couleur: 'vert', nom: 'Ampoule verte', libelle: 'verte', symbole: 'triangle', teinte: 'sapin' },
   { couleur: 'or', nom: 'Ampoule or', libelle: 'or', symbole: 'etoile', teinte: 'or' },
-  { couleur: 'bleu', nom: 'Ampoule bleue', libelle: 'bleue', symbole: 'flocon', teinte: 'givre' },
+  { couleur: 'bleu', nom: 'Ampoule bleue', libelle: 'bleue', symbole: 'losange', teinte: 'givre' },
   {
     couleur: 'violet',
     nom: 'Ampoule violette',
     libelle: 'violette',
-    symbole: 'lune',
+    symbole: 'croix',
     teinte: 'prune',
   },
   {
     couleur: 'orange',
     nom: 'Ampoule orange',
     libelle: 'orange',
-    symbole: 'cloche',
+    symbole: 'carre',
     teinte: 'cuivre',
   },
 ];

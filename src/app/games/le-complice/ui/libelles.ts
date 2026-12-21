@@ -126,7 +126,7 @@ export function resumeFamilles(nomsCoches: readonly string[], total: number): st
 }
 
 export function descriptionSons(): string {
-  return 'Deux notes quand le complice est dévoilé, et une fanfare à la fin de la partie.';
+  return 'Deux notes quand le complice est dévoilé, et deux autres à la fin de la partie.';
 }
 
 export function descriptionVibrations(): string {

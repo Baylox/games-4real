@@ -183,17 +183,9 @@ import { vueDeLaPartie } from '../vue-partie';
     }
 
     @keyframes roulement {
-      0% {
-        transform: translate(-40%, -20%) rotate(0deg);
-      }
-      35% {
-        transform: translate(25%, 10%) rotate(220deg);
-      }
-      70% {
-        transform: translate(-10%, -5%) rotate(330deg);
-      }
-      100% {
-        transform: translate(0, 0) rotate(360deg);
+      from {
+        opacity: 0.3;
+        transform: rotate(-180deg);
       }
     }
 

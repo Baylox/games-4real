@@ -405,7 +405,7 @@ describe('minuteur de discussion', () => {
   it('décrit les sons du jeu, sans rien promettre qui trahirait un rôle', () => {
     assert.equal(
       descriptionSons(),
-      'Un son court à chaque révélation, un bip quand le temps d’un indice chronométré est écoulé, et une petite fanfare à la fin de la partie.',
+      'Un son court à chaque révélation, un bip quand le temps d’un indice chronométré est écoulé, et deux notes à la fin de la partie.',
     );
   });
 

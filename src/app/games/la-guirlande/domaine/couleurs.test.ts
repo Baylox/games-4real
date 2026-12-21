@@ -26,7 +26,7 @@ describe('les six ampoules de la guirlande', () => {
   it('se distinguent sans la couleur : un symbole différent pour chacune', () => {
     const symboles = AMPOULES.map((ampoule) => ampoule.symbole);
     assert.equal(new Set(symboles).size, COULEURS.length);
-    assert.deepEqual(symboles, ['coeur', 'sapin', 'etoile', 'flocon', 'lune', 'cloche']);
+    assert.deepEqual(symboles, ['rond', 'triangle', 'etoile', 'losange', 'croix', 'carre']);
   });
 
   it('ont chacune une teinte d’ampoule différente', () => {

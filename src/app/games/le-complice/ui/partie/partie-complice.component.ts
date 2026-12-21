@@ -88,12 +88,12 @@ export class PartieCompliceComponent {
   }
 
   /**
-   * La fanfare salue le passage de la dernière révélation à l'écran de fin, une seule fois :
-   * réafficher une partie déjà finie ne la rejoue pas.
+   * Un signal discret marque le passage de la dernière révélation à l'écran de fin, une seule fois :
+   * réafficher une partie déjà finie ne le rejoue pas.
    */
   protected suiteDeLaRevelation(): void {
     if (this.arriveA('fin', () => this.store.mancheSuivante())) {
-      this.jouer('fanfare');
+      this.jouer('fin');
     }
   }
 
