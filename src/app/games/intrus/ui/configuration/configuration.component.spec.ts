@@ -950,7 +950,7 @@ describe('ConfigurationComponent', () => {
   });
 
   describe('volet des mots', () => {
-    it('range les catégories en trois familles, celles pour tout le monde d’abord', async () => {
+    it('range les catégories en deux familles, celles pour tout le monde d’abord', async () => {
       const { racine } = await monter();
 
       const familles = Array.from(volet(racine, 'mots').querySelectorAll('fieldset')).map(
@@ -960,18 +960,24 @@ describe('ConfigurationComponent', () => {
         ],
       );
       expect(familles).toEqual([
-        ['Pour tout le monde', 8],
-        ['Pour les petits', 1],
+        ['Pour tout le monde', 9],
         ['Pour les fans', 3],
       ]);
     });
 
-    it('range les mots pour les petits dans leur propre famille, cochés comme les autres', async () => {
+    it('ne propose plus de mots « Pour les petits » : on joue entre adultes', async () => {
       const { racine } = await monter();
 
-      const famille = champ(racine, 'Pour les petits').closest('fieldset');
-      expect(texte(famille?.querySelector('legend') ?? racine)).toBe('Pour les petits');
-      expect(champ(racine, 'Pour les petits').checked).toBe(true);
+      expect(texte(volet(racine, 'mots'))).not.toContain('petits');
+    });
+
+    it('coche toutes les catégories du jeu quand les réglages retenus ne gardaient que « Pour les petits »', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], {
+        reglages: { categories: ['pour-les-petits'] },
+      });
+
+      expect(texte(resume(racine, 'mots'))).toBe('Toutes les catégories');
+      expect(champ(racine, 'Boulot et paperasse').checked).toBe(true);
     });
 
     it('range Star Wars avec les univers pour les fans', async () => {
@@ -1056,7 +1062,6 @@ describe('ConfigurationComponent', () => {
 
       expect(familles(racine).map(([titre]) => titre)).toEqual([
         'Pour tout le monde',
-        'Pour les petits',
         'Pour les fans',
       ]);
       expect(texte(resume(racine, 'mots'))).toBe('Toutes les catégories');
@@ -1065,7 +1070,7 @@ describe('ConfigurationComponent', () => {
     it('ne propose pas la catégorie quand les paires gardées sont illisibles', async () => {
       const { racine } = await avecMotsFamille('cassé');
 
-      expect(familles(racine)).toHaveLength(3);
+      expect(familles(racine)).toHaveLength(2);
     });
 
     it('propose la catégorie dans sa propre famille, en premier, dès la première paire', async () => {
@@ -1073,8 +1078,7 @@ describe('ConfigurationComponent', () => {
 
       expect(familles(racine)).toEqual([
         ['Mots de la famille', 1],
-        ['Pour tout le monde', 8],
-        ['Pour les petits', 1],
+        ['Pour tout le monde', 9],
         ['Pour les fans', 3],
       ]);
     });

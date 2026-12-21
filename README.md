@@ -536,10 +536,18 @@ Les paires de L'intrus sont dans `src/app/games/intrus/data/paires.json`, rangé
 { "id": "noel-et-fetes", "nom": "Noël et fêtes", "paires": [["Sapin", "Guirlande"]] }
 ```
 
-Chaque paire réunit deux mots proches mais distincts (trois mots au plus pour chacun). Le test `paires.test.ts`
-vérifie le fichier (forme, doublons même inversés, au moins 15 paires par catégorie) : lancez
+Chaque paire réunit deux mots proches mais distincts, pensés pour des adultes (trois mots et
+30 caractères au plus pour chacun). Le test `paires.test.ts` vérifie le fichier (forme, longueur,
+typographie, doublons même inversés, au moins 15 paires par catégorie) : lancez
 `npm run test:domaine` après chaque modification. Une nouvelle catégorie apparaît d'elle-même
-dans l'écran de configuration.
+dans l'écran de configuration, dans la famille « Pour tout le monde » ; les univers qui demandent
+de connaître l'œuvre (Star Wars, comics, heroic fantasy) sont rangés dans « Pour les fans »
+(`ui/familles.ts`).
+
+L'ancienne catégorie « Pour les petits » a été retirée. Des réglages retenus qui la cochaient
+l'écartent ; s'ils ne gardaient qu'elle, toutes les catégories du jeu sont cochées. Une partie
+enregistrée qui l'utilise se reprend et se termine avec ses mots, et « Rejouer » tire la suivante
+dans les autres catégories cochées, ou dans toutes s'il n'en reste aucune.
 
 Chaque famille peut aussi écrire ses propres paires depuis le téléphone : dans la configuration de
 L'intrus, volet « Les mots », le lien « Mots de la famille » ouvre l'écran qui les gère. Elles sont
