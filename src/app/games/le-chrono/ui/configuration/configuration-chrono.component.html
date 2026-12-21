@@ -83,22 +83,8 @@
     </div>
   </fieldset>
 
-  <fieldset class="section configuration__section" aria-describedby="aide-cibles">
-    <legend><h2>Les cibles</h2></legend>
-    <div class="segments">
-      @for (choix of choixCibles; track choix.serie) {
-        <label class="segment">
-          <input
-            type="radio"
-            name="serie-de-cibles"
-            [checked]="cibles() === choix.serie"
-            (change)="cibles.set(choix.serie)"
-          />
-          {{ choix.libelle }}
-        </label>
-      }
-    </div>
-    <p id="aide-cibles" class="option__aide" data-testid="aide-cibles">{{ aideCibles() }}</p>
+  <section class="section configuration__section" aria-labelledby="titre-pimenter">
+    <h2 id="titre-pimenter">Pour pimenter</h2>
     <label class="option" data-testid="option-sans-depasser">
       <input
         type="checkbox"
@@ -123,7 +109,7 @@
         <span class="option__aide" data-testid="aide-sans-repere">{{ descriptionSansRepere }}</span>
       </span>
     </label>
-  </fieldset>
+  </section>
 
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">

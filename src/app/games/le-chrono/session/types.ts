@@ -1,4 +1,4 @@
-import type { Configuration } from '../domaine/types';
+import type { ConfigurationEnregistree } from '../domaine/types';
 
 export type Etape =
   /** « Passe le téléphone à … » : rien ne se touche avant « C’est moi ». */
@@ -22,7 +22,7 @@ export const VERSION_SESSION = 1;
 
 export interface SessionChrono {
   readonly version: typeof VERSION_SESSION;
-  readonly configuration: Configuration;
+  readonly configuration: ConfigurationEnregistree;
   /** Numéro de la manche en cours, à partir de 1 : la cible en dépend. */
   readonly manche: number;
   /** Position, dans `configuration.prenoms`, du joueur qui tient le téléphone. */

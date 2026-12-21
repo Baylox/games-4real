@@ -5,6 +5,7 @@ import { dureeVisibleEnMs } from '../domaine/temps';
 import {
   DEPART,
   demarrer,
+  demarrerUneAnciennePartie,
   essayer,
   jouerJusquALaFin,
   jouerLaManche,
@@ -39,14 +40,19 @@ describe('estSessionChrono', () => {
     }
   });
 
-  it('accepte une partie aux cibles pour les petits, à chaque étape', () => {
+  it('reprend une partie enregistrée avec l’ancienne série « petits », à chaque étape', () => {
     for (const session of [
-      demarrer({ cibles: 'petits' }),
-      jouerLaManche(demarrer({ cibles: 'petits' }), 6_400, 5_100, 7_200),
-      jouerJusquALaFin(demarrer({ cibles: 'petits' })),
+      demarrerUneAnciennePartie('petits'),
+      jouerLaManche(demarrerUneAnciennePartie('petits'), 6_400, 5_100, 7_200),
+      jouerJusquALaFin(demarrerUneAnciennePartie('petits')),
     ]) {
       assert.equal(estSessionChrono(copie(session)), true, session.etape.phase);
     }
+  });
+
+  it('reprend une partie enregistrée avec la série « habituelles »', () => {
+    const session = jouerLaManche(demarrerUneAnciennePartie('habituelles'), 9_620, 10_410, 10_080);
+    assert.equal(estSessionChrono(copie(session)), true);
   });
 
   it('relit une session enregistrée avant le choix des cibles, sans série de cibles', () => {

@@ -1,14 +1,16 @@
 export type NombreDeManches = 3 | 5;
 
-/** Les cibles de la partie : `habituelles` (10, 15, 20 s) ou `petits` (6, 8, 10 s). */
-export type SerieDeCibles = 'habituelles' | 'petits';
+/**
+ * L'ancien choix des cibles, retiré : `habituelles` (10, 15, 20 s) ou `petits` (6, 8, 10 s). Il
+ * ne reste que dans les parties enregistrées avant son retrait, pour qu'elles se terminent avec
+ * leurs cibles.
+ */
+export type AncienneSerieDeCibles = 'habituelles' | 'petits';
 
 export interface Configuration {
   /** Les joueurs présents, dans l'ordre de la tablée : le téléphone passe de l'un au suivant. */
   readonly prenoms: readonly string[];
   readonly manches: NombreDeManches;
-  /** Absente des parties enregistrées avant ce choix : elles suivent les cibles habituelles. */
-  readonly cibles?: SerieDeCibles;
   /**
    * Qui touche « Stop » après la cible ne marque rien dans la manche. Absente des parties
    * enregistrées avant ce choix : elles se jouent sans.
@@ -21,10 +23,15 @@ export interface Configuration {
   readonly sansRepere?: boolean;
 }
 
+/** La configuration d'une partie enregistrée, qui peut encore porter l'ancien choix des cibles. */
+export interface ConfigurationEnregistree extends Configuration {
+  /** Absente des nouvelles parties et des plus anciennes : elles suivent 10, 15, 20 secondes. */
+  readonly cibles?: AncienneSerieDeCibles;
+}
+
 export type CodeErreur =
   | 'PAS_ASSEZ_DE_JOUEURS'
   | 'TROP_DE_JOUEURS'
   | 'PRENOM_VIDE'
   | 'PRENOM_EN_DOUBLE'
-  | 'NOMBRE_DE_MANCHES_INVALIDE'
-  | 'SERIE_DE_CIBLES_INVALIDE';
+  | 'NOMBRE_DE_MANCHES_INVALIDE';

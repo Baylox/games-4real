@@ -13,7 +13,6 @@ import { lireReglages } from '../../session/reglages';
 import type { SessionChrono } from '../../session/types';
 import { estSessionChrono } from '../../session/validation';
 import {
-  aideCibles,
   descriptionSansDepasser,
   descriptionSansRepere,
   descriptionSons,
@@ -171,7 +170,6 @@ describe('ConfigurationChronoComponent', () => {
       expect(session?.configuration).toEqual({
         prenoms: ['Alice', 'Chloé', 'David'],
         manches: 5,
-        cibles: 'habituelles',
         sansDepasser: false,
         sansRepere: false,
       });
@@ -179,27 +177,23 @@ describe('ConfigurationChronoComponent', () => {
       expect(naviguer).toHaveBeenCalledWith(['/le-chrono/partie']);
     });
 
-    it('propose les cibles habituelles ou pour les petits, habituelles par défaut', async () => {
-      const { racine } = await monter();
-
-      expect(champ(racine, 'Habituelles').checked).toBe(true);
-      expect(champ(racine, 'Pour les petits').checked).toBe(false);
-      expect(propre(element(racine, 'aide-cibles').textContent)).toBe(aideCibles('habituelles'));
-    });
-
-    it('lance avec les cibles pour les petits : 6 secondes à la première manche', async () => {
+    it('ne propose aucun choix de cibles : 10, 15, 20 secondes pour tout le monde', async () => {
       const { fixture, racine, stockage } = await monter();
-      champ(racine, 'Pour les petits').click();
-      await fixture.whenStable();
 
-      expect(propre(element(racine, 'aide-cibles').textContent)).toBe(aideCibles('petits'));
+      expect(racine.querySelector('input[name="serie-de-cibles"]')).toBeNull();
+      expect(absent(racine, 'aide-cibles')).toBe(true);
+      expect(propre(racine.textContent)).not.toContain('Pour les petits');
+      const titres = Array.from(racine.querySelectorAll('h2'), (titre) =>
+        propre(titre.textContent),
+      );
+      expect(titres).not.toContain('Les cibles');
+      expect(titres).toContain('Pour pimenter');
 
       boutonLancer(racine)?.click();
       await fixture.whenStable();
 
       const session = sessionEnregistree(stockage);
-      expect(session?.configuration.cibles).toBe('petits');
-      expect(session !== null && cibleEnCours(session)).toBe(6);
+      expect(session !== null && cibleEnCours(session)).toBe(10);
     });
 
     it('propose l’option « Sans dépasser », décochée, avec son aide sous la case', async () => {
@@ -312,18 +306,33 @@ describe('ConfigurationChronoComponent', () => {
       expect(champ(racine, '3 manches').checked).toBe(false);
     });
 
-    it('reprend les cibles de la partie précédente', async () => {
-      const { racine } = await monter(TROIS_JOUEURS, {
-        reglages: { manches: 3, cibles: 'petits' },
+    it('lance aux cibles habituelles quand la partie précédente avait les cibles « petits »', async () => {
+      const { fixture, racine, stockage } = await monter(TROIS_JOUEURS, {
+        reglages: { manches: 5, cibles: 'petits' },
       });
 
-      expect(champ(racine, 'Pour les petits').checked).toBe(true);
-      expect(champ(racine, 'Habituelles').checked).toBe(false);
+      expect(champ(racine, '5 manches').checked).toBe(true);
+      boutonLancer(racine)?.click();
+      await fixture.whenStable();
+
+      const session = sessionEnregistree(stockage);
+      expect(session?.configuration.cibles).toBeUndefined();
+      expect(session !== null && cibleEnCours(session)).toBe(10);
+      const retenus = stockage.lire<unknown>(
+        CLE_REGLAGES_CHRONO,
+        null,
+        (valeur): valeur is unknown => valeur !== undefined,
+      );
+      expect(retenus).toEqual({
+        manches: 5,
+        sansDepasser: false,
+        sansRepere: false,
+      });
     });
 
     it('reprend l’option « Sans dépasser » de la partie précédente', async () => {
       const { racine } = await monter(TROIS_JOUEURS, {
-        reglages: { manches: 3, cibles: 'habituelles', sansDepasser: true },
+        reglages: { manches: 3, sansDepasser: true },
       });
 
       expect(element(racine, 'option-sans-depasser').querySelector('input')?.checked).toBe(true);
@@ -331,7 +340,7 @@ describe('ConfigurationChronoComponent', () => {
 
     it('reprend l’option « Sans repère » de la partie précédente', async () => {
       const { racine } = await monter(TROIS_JOUEURS, {
-        reglages: { manches: 3, cibles: 'habituelles', sansDepasser: false, sansRepere: true },
+        reglages: { manches: 3, sansDepasser: false, sansRepere: true },
       });
 
       expect(element(racine, 'option-sans-repere').querySelector('input')?.checked).toBe(true);
@@ -355,7 +364,6 @@ describe('ConfigurationChronoComponent', () => {
 
       expect(lireReglages(stockage)).toEqual({
         manches: 5,
-        cibles: 'habituelles',
         sansDepasser: false,
         sansRepere: false,
       });

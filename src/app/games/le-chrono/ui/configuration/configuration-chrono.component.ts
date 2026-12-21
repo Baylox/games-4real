@@ -9,25 +9,17 @@ import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   JOUEURS_MINIMUM,
   MANCHES_POSSIBLES,
-  SERIES_DE_CIBLES,
   validerConfiguration,
 } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
-import type {
-  CodeErreur,
-  Configuration,
-  NombreDeManches,
-  SerieDeCibles,
-} from '../../domaine/types';
+import type { CodeErreur, Configuration, NombreDeManches } from '../../domaine/types';
 import { lireReglages } from '../../session/reglages';
 import {
-  aideCibles,
   descriptionSansDepasser,
   descriptionSansRepere,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
-  libelleSerieDeCibles,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
@@ -58,12 +50,6 @@ export class ConfigurationChronoComponent {
   protected readonly choixManches = MANCHES_POSSIBLES;
   private readonly reglages = lireReglages(inject(StockageService));
   protected readonly manches = signal<NombreDeManches>(this.reglages.manches);
-  protected readonly choixCibles = SERIES_DE_CIBLES.map((serie) => ({
-    serie,
-    libelle: libelleSerieDeCibles(serie),
-  }));
-  protected readonly cibles = signal<SerieDeCibles>(this.reglages.cibles);
-  protected readonly aideCibles = computed(() => aideCibles(this.cibles()));
   protected readonly sansDepasser = signal(this.reglages.sansDepasser);
   protected readonly descriptionSansDepasser = descriptionSansDepasser();
   protected readonly sansRepere = signal(this.reglages.sansRepere);
@@ -81,7 +67,6 @@ export class ConfigurationChronoComponent {
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
     manches: this.manches(),
-    cibles: this.cibles(),
     sansDepasser: this.sansDepasser(),
     sansRepere: this.sansRepere(),
   }));

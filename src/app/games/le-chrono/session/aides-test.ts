@@ -1,5 +1,5 @@
 import { configuration, figer } from '../domaine/aides-test';
-import type { Configuration } from '../domaine/types';
+import type { AncienneSerieDeCibles, Configuration } from '../domaine/types';
 import { arreter, cEstMoi, demarrerSession, mancheSuivante, partir } from './session';
 import type { SessionChrono } from './types';
 
@@ -8,6 +8,18 @@ export const DEPART = 50_000;
 
 export function demarrer(surcharge: Partial<Configuration> = {}): SessionChrono {
   return figer(demarrerSession(configuration(surcharge)));
+}
+
+/**
+ * Une partie enregistrée avant le retrait du choix des cibles, avec la série qu'elle avait :
+ * aucune nouvelle partie ne peut plus la choisir.
+ */
+export function demarrerUneAnciennePartie(
+  cibles: AncienneSerieDeCibles,
+  surcharge: Partial<Configuration> = {},
+): SessionChrono {
+  const session = demarrerSession(configuration(surcharge));
+  return figer({ ...session, configuration: { ...session.configuration, cibles } });
 }
 
 /** Le joueur en cours prend le téléphone, touche « Partir », puis « Stop » `duree` ms plus tard. */

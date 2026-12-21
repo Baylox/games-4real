@@ -1,5 +1,5 @@
 import { validerConfiguration } from '../domaine/configuration';
-import type { Configuration } from '../domaine/types';
+import type { AncienneSerieDeCibles, ConfigurationEnregistree } from '../domaine/types';
 import { VERSION_SESSION, type SessionChrono } from './types';
 
 type Objet = Record<string, unknown>;
@@ -55,7 +55,12 @@ export function estSessionChrono(valeur: unknown): valeur is SessionChrono {
   }
 }
 
-function estConfiguration(valeur: unknown): valeur is Configuration {
+const ANCIENNES_SERIES_DE_CIBLES: readonly unknown[] = [
+  'habituelles',
+  'petits',
+] satisfies AncienneSerieDeCibles[];
+
+function estConfiguration(valeur: unknown): valeur is ConfigurationEnregistree {
   if (!estObjet(valeur) || !Array.isArray(valeur['prenoms'])) {
     return false;
   }
@@ -67,8 +72,12 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
       return false;
     }
   }
+  // L'ancien choix des cibles : une partie enregistrée avec lui se termine avec ses cibles.
+  if (valeur['cibles'] !== undefined && !ANCIENNES_SERIES_DE_CIBLES.includes(valeur['cibles'])) {
+    return false;
+  }
   try {
-    validerConfiguration(valeur as unknown as Configuration);
+    validerConfiguration(valeur as unknown as ConfigurationEnregistree);
     return true;
   } catch {
     return false;

@@ -4,7 +4,13 @@ import { estHistorique } from '../../../core/historique/historique';
 import { titresDeLaSoiree } from '../../../core/historique/titres';
 import { JEUX } from '../../registre';
 import { figer } from '../domaine/aides-test';
-import { demarrer, jouerJusquALaFin, jouerLaManche, mancheDeLExemple } from '../session/aides-test';
+import {
+  demarrer,
+  demarrerUneAnciennePartie,
+  jouerJusquALaFin,
+  jouerLaManche,
+  mancheDeLExemple,
+} from '../session/aides-test';
 import { mancheSuivante } from '../session/session';
 import { JEU_CHRONO, partiePourHistorique } from './historique-partie';
 
@@ -29,9 +35,9 @@ describe('partiePourHistorique', () => {
     });
   });
 
-  it('classe chaque manche avec les cibles de la partie, pour les petits aussi', () => {
+  it('classe chaque manche avec les cibles d’une partie enregistrée avec la série « petits »', () => {
     // Cibles 6, 8, 10 : Alice pile aux deux premières, Bruno pile à la troisième.
-    let session = demarrer({ cibles: 'petits' });
+    let session = demarrerUneAnciennePartie('petits');
     for (const [alice, bruno] of [
       [6_000, 9_000],
       [8_000, 11_000],

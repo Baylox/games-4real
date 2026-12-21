@@ -1,6 +1,6 @@
 import { validerConfiguration } from '../domaine/configuration';
 import { mesurer } from '../domaine/temps';
-import type { Configuration } from '../domaine/types';
+import type { Configuration, ConfigurationEnregistree } from '../domaine/types';
 import { exigerPhase } from './phase';
 import { VERSION_SESSION, type SessionChrono } from './types';
 
@@ -74,9 +74,18 @@ export function mancheSuivante(session: SessionChrono): SessionChrono {
   return { ...session, manche: session.manche + 1, ...nouvelleManche(session.configuration) };
 }
 
+/** Une partie neuve aux mêmes réglages, sans l'ancien choix des cibles : 10, 15, 20 secondes. */
 export function rejouer(session: SessionChrono): SessionChrono {
   exigerPhase(session, 'fin');
-  return demarrerSession(session.configuration);
+  return demarrerSession(sansAncienneSerie(session.configuration));
+}
+
+function sansAncienneSerie(configuration: ConfigurationEnregistree): Configuration {
+  const copie: {
+    -readonly [Cle in keyof ConfigurationEnregistree]: ConfigurationEnregistree[Cle];
+  } = { ...configuration };
+  delete copie.cibles;
+  return copie;
 }
 
 function nouvelleManche(configuration: Configuration) {
