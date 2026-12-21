@@ -22,7 +22,7 @@ describe('partiePourHistorique', () => {
       vainqueur: 'blancs',
       joueurs: [
         { prenom: 'Léa', role: 'blancs', tourElimination: null },
-        { prenom: 'Papi', role: 'noirs', tourElimination: 1 },
+        { prenom: 'Bruno', role: 'noirs', tourElimination: 1 },
       ],
     });
     assert.equal(estHistorique([partie]), true);

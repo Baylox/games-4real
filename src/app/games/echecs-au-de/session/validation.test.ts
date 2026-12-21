@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { auTourDePapi, cavalierTire, demarrer } from './aides-test';
+import { auTourDeBruno, cavalierTire, demarrer } from './aides-test';
 import { HASARD, PLUS_TARD, DEBUT } from './aides-test';
 import { declarerFin, lancerLeDe, relancer } from './session';
 import { estSessionEchecsAuDe } from './validation';
@@ -13,8 +13,8 @@ describe('la session relue du stockage', () => {
     for (const session of [
       demarrer(),
       cavalierTire(),
-      auTourDePapi(),
-      declarerFin(auTourDePapi(), { comment: 'victoire', gagnant: 0 }),
+      auTourDeBruno(),
+      declarerFin(auTourDeBruno(), { comment: 'victoire', gagnant: 0 }),
       declarerFin(demarrer(), { comment: 'nulle' }),
       relancer(lancerLeDe(demarrer(), HASARD.tour, DEBUT), HASARD.tour, DEBUT + PLUS_TARD),
     ]) {

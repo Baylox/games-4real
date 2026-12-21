@@ -46,7 +46,7 @@ describe('configuration de La pendule d’échecs', () => {
     }
   });
 
-  it('accepte l’exemple : Léa 15 minutes avec les blancs, Papi 5 avec les noirs', () => {
+  it('accepte l’exemple : Léa 15 minutes avec les blancs, Bruno 5 avec les noirs', () => {
     assert.doesNotThrow(() => validerConfiguration(configuration()));
     assert.doesNotThrow(() => validerConfiguration(configuration({ ajout: 5 })));
   });
@@ -57,7 +57,7 @@ describe('configuration de La pendule d’échecs', () => {
       erreurDeCode('DEUX_JOUEURS_ATTENDUS'),
     );
     assert.throws(
-      () => validerConfiguration(configuration({ prenoms: ['Léa', 'Papi', 'Tom'] })),
+      () => validerConfiguration(configuration({ prenoms: ['Léa', 'Bruno', 'Tom'] })),
       erreurDeCode('DEUX_JOUEURS_ATTENDUS'),
     );
   });
@@ -99,7 +99,7 @@ describe('configuration de La pendule d’échecs', () => {
 
   it('inverse les couleurs : chacun garde son temps', () => {
     assert.deepEqual(inverserLesCouleurs(configuration({ ajout: 2 })), {
-      prenoms: ['Papi', 'Léa'],
+      prenoms: ['Bruno', 'Léa'],
       minutes: [5, 15],
       ajout: 2,
     });
@@ -107,7 +107,7 @@ describe('configuration de La pendule d’échecs', () => {
 
   it('avec « Armageddon », inverse les joueurs mais laisse les temps aux couleurs', () => {
     assert.deepEqual(inverserLesCouleurs(configuration({ minutes: [10, 5], armageddon: true })), {
-      prenoms: ['Papi', 'Léa'],
+      prenoms: ['Bruno', 'Léa'],
       minutes: [10, 5],
       ajout: 0,
       armageddon: true,
@@ -118,7 +118,7 @@ describe('configuration de La pendule d’échecs', () => {
 describe('la configuration de la revanche', () => {
   it('sans « Armageddon », inverse les couleurs : chacun garde son temps', () => {
     assert.deepEqual(configurationDeRevanche(configuration({ minutes: [10, 5] })), {
-      prenoms: ['Papi', 'Léa'],
+      prenoms: ['Bruno', 'Léa'],
       minutes: [5, 10],
       ajout: 0,
     });
@@ -127,7 +127,7 @@ describe('la configuration de la revanche', () => {
   it('avec « Armageddon », inverse les joueurs mais laisse les temps aux couleurs', () => {
     assert.deepEqual(
       configurationDeRevanche(configuration({ minutes: [10, 5], armageddon: true })),
-      { prenoms: ['Papi', 'Léa'], minutes: [10, 5], ajout: 0, armageddon: true },
+      { prenoms: ['Bruno', 'Léa'], minutes: [10, 5], ajout: 0, armageddon: true },
     );
   });
 });

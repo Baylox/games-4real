@@ -156,7 +156,7 @@ export const JEUX: readonly Jeu[] = [
     id: 'la-guirlande',
     titre: 'La guirlande',
     accroche:
-      'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Gare à l’erreur\u00a0!',
+      'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Une erreur, et tu quittes la manche.',
     joueursMin: MINIMUM_GUIRLANDE,
     joueursMax: MAXIMUM_GUIRLANDE,
     famille: 'autres',

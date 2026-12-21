@@ -9,7 +9,7 @@ export type Etape =
    * au retour, l'explosion est replacée ce temps-là plus tard. Jamais affiché non plus.
    */
   | { readonly phase: 'meche'; readonly heureExplosion: number; readonly tempsRestant?: number }
-  /** La bombe a explosé dans les mains du joueur en cours. */
+  /** Elle était dans les mains du joueur en cours. */
   | { readonly phase: 'explosion' }
   | { readonly phase: 'fin' };
 

@@ -21,7 +21,7 @@ import {
 import { SessionPenduleStore } from '../session-pendule.store';
 import { ConfigurationPenduleComponent } from './configuration-pendule.component';
 
-const FAMILLE = ['Papi', 'Léa', 'Tom'];
+const FAMILLE = ['Bruno', 'Léa', 'Tom'];
 
 interface Montage {
   readonly fixture: ComponentFixture<ConfigurationPenduleComponent>;
@@ -162,7 +162,7 @@ describe('ConfigurationPenduleComponent', () => {
 
   describe('choix des joueurs et des temps', () => {
     it('propose les deux premiers présents, 5 minutes chacun et aucun ajout', async () => {
-      const { racine } = await monter(['Papi', 'Léa', 'Tom'], { enPause: ['Papi'] });
+      const { racine } = await monter(['Bruno', 'Léa', 'Tom'], { enPause: ['Bruno'] });
 
       expect(choix(racine, 'blancs').value).toBe('Léa');
       expect(choix(racine, 'noirs').value).toBe('Tom');
@@ -192,7 +192,7 @@ describe('ConfigurationPenduleComponent', () => {
       await montage.fixture.whenStable();
 
       expect(sessionEnregistree(montage.stockage)?.configuration).toEqual({
-        prenoms: ['Papi', 'Léa'],
+        prenoms: ['Bruno', 'Léa'],
         minutes: [5, 15],
         ajout: 2,
         armageddon: false,
@@ -206,14 +206,14 @@ describe('ConfigurationPenduleComponent', () => {
       await montage.fixture.whenStable();
 
       expect(choix(montage.racine, 'blancs').value).toBe('Léa');
-      expect(choix(montage.racine, 'noirs').value).toBe('Papi');
+      expect(choix(montage.racine, 'noirs').value).toBe('Bruno');
       expect(champ(montage.racine, '15 minutes pour les blancs').checked).toBe(true);
       expect(champ(montage.racine, '5 minutes pour les noirs').checked).toBe(true);
     });
 
     it('refuse le même joueur des deux côtés', async () => {
       const montage = await monter();
-      await choisir(montage, 'noirs', 'Papi');
+      await choisir(montage, 'noirs', 'Bruno');
 
       expect(propre(montage.racine.querySelector('[role="alert"]')?.textContent)).toBe(
         'Choisis deux joueurs différents.',
@@ -249,12 +249,12 @@ describe('ConfigurationPenduleComponent', () => {
 
     it('inverse les couleurs : les joueurs changent de couleur, les temps restent aux couleurs', async () => {
       const montage = await monter(FAMILLE, {
-        reglages: { prenoms: ['Léa', 'Papi'], minutes: [10, 5], ajout: 0, armageddon: true },
+        reglages: { prenoms: ['Léa', 'Bruno'], minutes: [10, 5], ajout: 0, armageddon: true },
       });
       bouton(montage.racine, 'Inverser les couleurs')?.click();
       await montage.fixture.whenStable();
 
-      expect(choix(montage.racine, 'blancs').value).toBe('Papi');
+      expect(choix(montage.racine, 'blancs').value).toBe('Bruno');
       expect(choix(montage.racine, 'noirs').value).toBe('Léa');
       expect(champ(montage.racine, '10 minutes pour les blancs').checked).toBe(true);
       expect(champ(montage.racine, '5 minutes pour les noirs').checked).toBe(true);
@@ -266,7 +266,7 @@ describe('ConfigurationPenduleComponent', () => {
       const montage = await monter();
       const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate');
       await choisir(montage, 'blancs', 'Léa');
-      await choisir(montage, 'noirs', 'Papi');
+      await choisir(montage, 'noirs', 'Bruno');
       await cocher(montage, '15 minutes pour les blancs');
       await cocher(montage, '5 minutes pour les noirs');
 
@@ -275,7 +275,7 @@ describe('ConfigurationPenduleComponent', () => {
 
       const session = sessionEnregistree(montage.stockage);
       expect(session?.configuration).toEqual({
-        prenoms: ['Léa', 'Papi'],
+        prenoms: ['Léa', 'Bruno'],
         minutes: [15, 5],
         ajout: 0,
         armageddon: false,
@@ -283,7 +283,7 @@ describe('ConfigurationPenduleComponent', () => {
       expect(session?.etape).toEqual({ phase: 'pret' });
       expect(naviguer).toHaveBeenCalledWith(['/la-pendule/partie']);
       expect(lireReglages(montage.stockage)).toEqual({
-        prenoms: ['Léa', 'Papi'],
+        prenoms: ['Léa', 'Bruno'],
         minutes: [15, 5],
         ajout: 0,
         armageddon: false,
@@ -293,11 +293,11 @@ describe('ConfigurationPenduleComponent', () => {
 
     it('reprend les joueurs, leurs couleurs, leurs temps et l’ajout de la partie précédente', async () => {
       const { racine } = await monter(FAMILLE, {
-        reglages: { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 5 },
+        reglages: { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 5 },
       });
 
       expect(choix(racine, 'blancs').value).toBe('Léa');
-      expect(choix(racine, 'noirs').value).toBe('Papi');
+      expect(choix(racine, 'noirs').value).toBe('Bruno');
       expect(champ(racine, '15 minutes pour les blancs').checked).toBe(true);
       expect(champ(racine, '5 minutes pour les noirs').checked).toBe(true);
       expect(champ(racine, '5 s').checked).toBe(true);
@@ -305,14 +305,14 @@ describe('ConfigurationPenduleComponent', () => {
 
     it('reprend l’option « Armageddon » de la partie précédente', async () => {
       const { racine } = await monter(FAMILLE, {
-        reglages: { prenoms: ['Léa', 'Papi'], minutes: [5, 3], ajout: 0, armageddon: true },
+        reglages: { prenoms: ['Léa', 'Bruno'], minutes: [5, 3], ajout: 0, armageddon: true },
       });
 
       expect(caseArmageddon(racine).checked).toBe(true);
     });
 
     it('demande d’ajouter des joueurs quand il n’y en a qu’un de présent', async () => {
-      const { racine } = await monter(['Papi', 'Léa'], { enPause: ['Léa'] });
+      const { racine } = await monter(['Bruno', 'Léa'], { enPause: ['Léa'] });
 
       expect(propre(element(racine, 'joueurs-manquants').textContent)).toContain(
         'Il faut au moins 2 joueurs pour jouer à La pendule d’échecs.',
@@ -324,7 +324,7 @@ describe('ConfigurationPenduleComponent', () => {
       const { racine } = await monter(FAMILLE, {
         session: {
           version: 1,
-          configuration: { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 0 },
+          configuration: { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 0 },
           restants: [900_000, 300_000],
           etape: { phase: 'pause', joueur: 1, apresRechargement: false },
         },

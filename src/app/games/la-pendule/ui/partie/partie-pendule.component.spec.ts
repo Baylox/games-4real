@@ -27,7 +27,7 @@ const MURALE = 1_700_000_000_000;
 const MONOTONE = 1_000_000;
 const MINUTE = 60_000;
 
-const EXEMPLE: Configuration = { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 0 };
+const EXEMPLE: Configuration = { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 0 };
 
 const auDebut = (configuration: Configuration = EXEMPLE): SessionPendule =>
   demarrerSession(configuration);
@@ -197,7 +197,7 @@ function sessionEnregistree(stockage: Stockage): SessionPendule {
   return session;
 }
 
-/** Papi a 1 minute ; on commence, Léa joue aussitôt, et le temps de Papi part. */
+/** Bruno a 1 minute ; on commence, Léa joue aussitôt, et le temps de Bruno part. */
 async function papiAUneMinute(appareil: Appareil = {}): Promise<Montage> {
   const montage = await monter(auDebut({ ...EXEMPLE, minutes: [15, 1] }), appareil);
   await toucherLeBouton(montage, 'Commencer');
@@ -227,7 +227,7 @@ describe('PartiePenduleComponent', () => {
       expect(bas.dataset['testid']).toBe('moitie-blancs');
       expect(bas.dataset['retournee']).toBe('false');
       expect(lu(bas)).toBe('Léa Blancs 15:00');
-      expect(lu(haut)).toBe('Papi Noirs 5:00');
+      expect(lu(haut)).toBe('Bruno Noirs 5:00');
     });
 
     it('attend « Commencer » : toucher une moitié avant ne fait rien', async () => {
@@ -343,12 +343,12 @@ describe('PartiePenduleComponent', () => {
       await montage.attendre(60_100);
 
       expect(texte(montage.racine, 'titre-fin')).toBe('Léa gagne au temps');
-      expect(texte(montage.racine, 'bilan-fin')).toBe('Le temps de Papi est tombé à zéro.');
+      expect(texte(montage.racine, 'bilan-fin')).toBe('Le temps de Bruno est tombé à zéro.');
       expect(montage.vibrations).toEqual([motifDeVibration('chute', true)]);
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
         { prenom: 'Léa', points: 3 },
-        { prenom: 'Papi', points: 0 },
+        { prenom: 'Bruno', points: 0 },
       ]);
       const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
       expect(historique).toHaveLength(1);
@@ -386,14 +386,14 @@ describe('PartiePenduleComponent', () => {
       const montage = await monter(auDebut());
       await toucherLeBouton(montage, 'Commencer');
       await toucherLeBouton(montage, 'Fin de partie');
-      await toucherLeBouton(montage, 'Papi');
+      await toucherLeBouton(montage, 'Bruno');
       expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
         rang: 1,
-        prenom: 'Papi',
+        prenom: 'Bruno',
         points: 3,
       });
 
-      await recharger(montage.stockage, 'Papi gagne');
+      await recharger(montage.stockage, 'Bruno gagne');
     });
   });
 
@@ -482,7 +482,7 @@ describe('PartiePenduleComponent', () => {
       expect(titre(montage.racine)).toBe('Fin de partie');
       expect(texte(montage.racine, 'question-vainqueur')).toBe('Mat ou abandon : qui gagne ?');
       expect(aUnBouton(montage.racine, 'Léa')).toBe(true);
-      expect(aUnBouton(montage.racine, 'Papi')).toBe(true);
+      expect(aUnBouton(montage.racine, 'Bruno')).toBe(true);
       expect(aUnBouton(montage.racine, 'Nulle')).toBe(true);
 
       await montage.attendre(10_000);
@@ -498,14 +498,14 @@ describe('PartiePenduleComponent', () => {
       await toucherLaMoitie(montage, 'blancs');
       await montage.attendre(4_000);
       await toucherLeBouton(montage, 'Fin de partie');
-      await toucherLeBouton(montage, 'Papi');
+      await toucherLeBouton(montage, 'Bruno');
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne');
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
-      ).toEqual(['Léa Blancs 14:55', 'Papi Noirs 4:56 +3 points']);
+      ).toEqual(['Léa Blancs 14:55', 'Bruno Noirs 4:56 +3 points']);
       const classement = TestBed.inject(ScoresService).classement();
-      expect(classement[0]).toEqual({ rang: 1, prenom: 'Papi', points: 3 });
+      expect(classement[0]).toEqual({ rang: 1, prenom: 'Bruno', points: 3 });
     });
 
     it('nulle : personne ne gagne', async () => {
@@ -527,23 +527,23 @@ describe('PartiePenduleComponent', () => {
       await toucherLeBouton(montage, 'Fin de partie');
       await toucherLeBouton(montage, 'Nulle');
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne');
       expect(texte(montage.racine, 'bilan-fin')).toBe(
         'Nulle avec l’option « Armageddon » : les noirs gagnent.',
       );
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
-      ).toEqual(['Léa Blancs 15:00', 'Papi Noirs 5:00 +3 points']);
+      ).toEqual(['Léa Blancs 15:00', 'Bruno Noirs 5:00 +3 points']);
       expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
         rang: 1,
-        prenom: 'Papi',
+        prenom: 'Bruno',
         points: 3,
       });
     });
 
     it('« Fin de partie » au moment de la chute : l’écran de fin, puis la revanche sur la pendule', async () => {
       const montage = await papiAUneMinute();
-      // Le temps de Papi tombe entre deux rafraîchissements de la pendule.
+      // Le temps de Bruno tombe entre deux rafraîchissements de la pendule.
       montage.avancerLHorloge(61_000);
       await toucherLeBouton(montage, 'Fin de partie');
 
@@ -557,7 +557,7 @@ describe('PartiePenduleComponent', () => {
     it('« Revanche » ne touche pas au classement ni à l’historique', async () => {
       const montage = await monter(auDebut());
       await toucherLeBouton(montage, 'Fin de partie');
-      await toucherLeBouton(montage, 'Papi');
+      await toucherLeBouton(montage, 'Bruno');
       const scores = [...TestBed.inject(ScoresService).scores()];
 
       await toucherLeBouton(montage, 'Revanche');
@@ -572,11 +572,11 @@ describe('PartiePenduleComponent', () => {
       await toucherLeBouton(montage, 'Nulle');
       await toucherLeBouton(montage, 'Revanche');
 
-      expect(lu(element(montage.racine, 'moitie-blancs'))).toBe('Papi Blancs 5:00');
+      expect(lu(element(montage.racine, 'moitie-blancs'))).toBe('Bruno Blancs 5:00');
       expect(lu(element(montage.racine, 'moitie-noirs'))).toBe('Léa Noirs 15:00');
       expect(sessionEnregistree(montage.stockage).etape).toEqual({ phase: 'pret' });
       expect(lireReglages(montage.stockage)).toEqual({
-        prenoms: ['Papi', 'Léa'],
+        prenoms: ['Bruno', 'Léa'],
         minutes: [5, 15],
         ajout: 0,
         armageddon: false,

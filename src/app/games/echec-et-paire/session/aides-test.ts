@@ -16,7 +16,7 @@ export function apres(millisecondes: number, instant: Instant = DEBUT): Instant 
   return { murale: instant.murale + millisecondes, monotone: instant.monotone + millisecondes };
 }
 
-/** L'exemple des règles : Léa (les blancs) a les tours, Papi (les noirs) les fous. */
+/** L'exemple des règles : Léa (les blancs) a les tours, Bruno (les noirs) les fous. */
 export function demarrer(
   surcharge: Partial<Configuration> = {},
   paires: readonly [Piece, Piece] = ['tour', 'fou'],
@@ -44,8 +44,8 @@ export function commencee(
   return figer(commencer(prete(surcharge, paires), DEBUT));
 }
 
-/** Léa joue en 20 secondes et touche sa moitié : c'est à Papi. */
-export function auTourDePapi(
+/** Léa joue en 20 secondes et touche sa moitié : c'est à Bruno. */
+export function auTourDeBruno(
   surcharge: Partial<Configuration> = {},
   paires: readonly [Piece, Piece] = ['tour', 'fou'],
 ): SessionPaire {
@@ -54,7 +54,7 @@ export function auTourDePapi(
 
 /**
  * Léa accuse juste les fous à 1 seconde, puis chacun touche sa moitié (à 2 et 3 secondes) : la
- * paire de Papi est fragile, et Léa a de nouveau le trait, libre de déclarer une prise.
+ * paire de Bruno est fragile, et Léa a de nouveau le trait, libre de déclarer une prise.
  */
 export function fragileAuTourDeLea(surcharge: Partial<Configuration> = {}): SessionPaire {
   let session = figer(accuser(commencee(surcharge), LEA, 'fou', apres(1_000)));

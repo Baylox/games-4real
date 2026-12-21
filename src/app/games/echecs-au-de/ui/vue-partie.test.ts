@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Teinte } from '../../../shared/ui/teintes';
-import { auTourDePapi, cavalierTire, demarrer } from '../session/aides-test';
+import { auTourDeBruno, cavalierTire, demarrer } from '../session/aides-test';
 import { declarerFin } from '../session/session';
 import { cleDeLEcran } from './ecran';
 import { vueDeLaPartie } from './vue-partie';
@@ -21,7 +21,7 @@ describe('la vue de la partie', () => {
       vue.joueurs.map(({ prenom, camp, auTrait }) => [prenom, camp, auTrait]),
       [
         ['Léa', 'blancs', true],
-        ['Papi', 'noirs', false],
+        ['Bruno', 'noirs', false],
       ],
     );
   });
@@ -38,29 +38,29 @@ describe('la vue de la partie', () => {
     });
   });
 
-  it('passe à Papi, avec les noirs, après le coup de Léa', () => {
-    const vue = vueDeLaPartie(auTourDePapi(), teinteDe);
+  it('passe à Bruno, avec les noirs, après le coup de Léa', () => {
+    const vue = vueDeLaPartie(auTourDeBruno(), teinteDe);
 
     if (vue.phase !== 'tour') throw new Error('tour attendu');
-    assert.equal(vue.auTrait.prenom, 'Papi');
+    assert.equal(vue.auTrait.prenom, 'Bruno');
     assert.equal(vue.auTrait.camp, 'noirs');
     assert.equal(vue.tours, 1);
   });
 
   it('montre la fin : le vainqueur, les tours joués et les points', () => {
     const vue = vueDeLaPartie(
-      declarerFin(auTourDePapi(), { comment: 'victoire', gagnant: 1 }),
+      declarerFin(auTourDeBruno(), { comment: 'victoire', gagnant: 1 }),
       teinteDe,
     );
 
     assert.deepEqual(vue, {
       phase: 'fin',
       comment: 'victoire',
-      gagnant: 'Papi',
+      gagnant: 'Bruno',
       tours: 1,
       joueurs: [
         { id: 0, prenom: 'Léa', teinte: 'or', camp: 'blancs', points: 0 },
-        { id: 1, prenom: 'Papi', teinte: 'sapin', camp: 'noirs', points: 3 },
+        { id: 1, prenom: 'Bruno', teinte: 'sapin', camp: 'noirs', points: 3 },
       ],
     });
   });
@@ -70,7 +70,7 @@ describe('l’écran affiché', () => {
   it('reste le même écran du premier au dernier tour, puis change pour la fin', () => {
     assert.equal(cleDeLEcran(vueDeLaPartie(demarrer(), teinteDe), false), 'de');
     assert.equal(cleDeLEcran(vueDeLaPartie(cavalierTire(), teinteDe), false), 'de');
-    assert.equal(cleDeLEcran(vueDeLaPartie(auTourDePapi(), teinteDe), true), 'declaration');
+    assert.equal(cleDeLEcran(vueDeLaPartie(auTourDeBruno(), teinteDe), true), 'declaration');
     assert.equal(
       cleDeLEcran(vueDeLaPartie(declarerFin(demarrer(), { comment: 'nulle' }), teinteDe), true),
       'fin',

@@ -213,7 +213,7 @@ describe('PartieChronoComponent', () => {
       expect(aUnBouton(racine, 'Partir')).toBe(false);
 
       await toucher(montage, 'C’est moi');
-      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(titre(racine)).toBe('À toi, Bruno');
       expect(texte(racine, 'cible')).toBe('Cible : 10 secondes');
       expect(aUnBouton(racine, 'Partir')).toBe(true);
     });
@@ -321,7 +321,7 @@ describe('PartieChronoComponent', () => {
       const montage = await monter(partir(cEstMoi(auTourDeBruno()), DEBUT - 4_000));
       const { racine } = montage;
 
-      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(titre(racine)).toBe('À toi, Bruno');
       expect(texte(racine, 'essai-interrompu')).toBe(
         'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.',
       );
@@ -351,7 +351,7 @@ describe('PartieChronoComponent', () => {
       await reprise.whenStable();
       const racine = reprise.nativeElement as HTMLElement;
 
-      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(titre(racine)).toBe('À toi, Bruno');
       expect(texte(racine, 'essai-interrompu')).toBe(
         'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.',
       );
@@ -382,7 +382,7 @@ describe('PartieChronoComponent', () => {
       await montage.attendre(6_000);
       await toucherTout(montage, 'Continuer la partie');
 
-      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(titre(racine)).toBe('À toi, Bruno');
       expect(texte(racine, 'essai-interrompu')).toBe(MESSAGE);
       expect(aUnBouton(racine, 'Stop')).toBe(false);
       expect(sessionEnregistree(montage.stockage).temps).toEqual([962, null, null]);
@@ -430,7 +430,7 @@ describe('PartieChronoComponent', () => {
       await montage.attendre(30_000);
       await cacherLaPage(montage, 'visible');
 
-      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(titre(racine)).toBe('À toi, Bruno');
       expect(texte(racine, 'essai-interrompu')).toBe(MESSAGE);
       expect(aUnBouton(racine, 'Stop')).toBe(false);
       expect(sessionEnregistree(montage.stockage).etape).toEqual({
@@ -533,7 +533,7 @@ describe('PartieChronoComponent', () => {
       await toucherTout(montage, 'Stop');
 
       const ligne = elements(montage.racine, 'resultat-manche')[0];
-      expect(lu(ligne)).toBe('Chloé Rang 1 Pile ! 10,00 s, pile sur la cible +6 points');
+      expect(lu(ligne)).toBe('Chloé Rang 1 Pile 10,00 s, pile sur la cible +6 points');
     });
 
     it('avec « Sans dépasser » : rappelle l’option, et signale « Dépassé » sans rang ni point', async () => {

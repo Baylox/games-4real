@@ -17,7 +17,9 @@ et « Au tour de … » passe la parole au suivant (un bip marque la fin du temp
 activés). Avec le rôle de l'enquêteur (dès 5 joueurs, avec le vote secret), un civil tiré au sort
 lit « Tu es l’enquêteur » sous son mot ; une seule fois dans la partie, devant son bulletin, il
 demande au téléphone si un joueur a le mot des civils, et lui seul voit la réponse : oui pour le
-dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.
+provocateur, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.
+Avec le rôle du provocateur, un joueur reçoit le mot des civils et cherche à se faire éliminer. Dans le
+code, les réglages et les parties enregistrées, ce rôle garde son ancien nom, `dindon`, pour se relire.
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
@@ -45,7 +47,7 @@ ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jama
 rejouer : chaque ampoule touchée s’allume en grand, et la table la retient. Après une erreur,
 il montre seulement l’ampoule qu’il fallait toucher et celle qui a été touchée. La partie dure
 1 ou 2 tours de table : chacun ouvre autant de manches. 1 point par ampoule rejouée juste, 3 de
-plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
+plus pour le dernier en lice. L’option « Deux
 ampoules à la fois » fait accrocher deux ampoules à chacun au lieu d’une, et l’option
 « À rebours » fait rejouer la guirlande de la dernière ampoule à la première ; les deux se
 combinent.
@@ -347,7 +349,7 @@ et sans navigateur :
   le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne vainqueur,
   mots et points, un doublon de prénom est refusé avec le bon message.
 - **`e2e/` avec Playwright** (`npm run e2e`) : une partie complète à 5 joueurs dans un téléphone
-  simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
+  simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le provocateur se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
   rechargement. Sur un téléphone de 360 px de large : les prénoms, le confort de lecture et les
   mots de la famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du
@@ -392,7 +394,7 @@ et sans navigateur :
   un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
   moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
   débordement. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
-  la paire (les paires lues à l'appui maintenu, « Raté », « Touché », la revanche et « Rejouer »), une
+  la paire (les paires lues à l'appui maintenu, « Manqué », « Touché », la revanche et « Rejouer »), une
   accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,
   prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
   qui ne bouge pas quand un choix s'ouvre ou que le tour passe. Pour Échecs au dé

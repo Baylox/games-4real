@@ -48,7 +48,7 @@ export function reglesDuJeu(): readonly string[] {
     `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
     'Le perdant commence la manche suivante.',
     `Avec l’option ${OPTION_DERNIERE_MANCHE}, ${effetDerniereMancheExplosive()}.`,
-    `Avec l’option ${OPTION_DEMI_TOUR}, ${effetDemiTour()}\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.`,
+    `Avec l’option ${OPTION_DEMI_TOUR}, ${effetDemiTour()}\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.`,
     `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
     'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
     'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point. Si tout le monde est à égalité, pas de départage\u00a0: c’est une égalité parfaite.',
@@ -79,7 +79,7 @@ export function aideDemiTour(): string {
 
 /** À l'écran de la mèche, quand le « Passé ! » qui a amené le téléphone a inversé le sens. */
 export function annonceDemiTour(): string {
-  return 'Demi-tour\u00a0!';
+  return 'Demi-tour';
 }
 
 /** Au passage du téléphone, avant la dernière manche d'une partie avec l'option. */
@@ -133,7 +133,7 @@ export function resumeFamilles(nomsCoches: readonly string[], total: number): st
 }
 
 export function descriptionSons(): string {
-  return 'Un tic-tac pendant que la mèche brûle, et un «\u00a0boum\u00a0» quand la bombe explose.';
+  return 'Un tic-tac pendant que la mèche brûle, et une détonation à la fin.';
 }
 
 export function descriptionVibrations(): string {
@@ -158,7 +158,7 @@ export function annonceDepartage(enLice: readonly string[]): string {
 }
 
 export function tourDe(prenom: string): string {
-  return `À toi, ${prenom}\u00a0!`;
+  return `À toi, ${prenom}`;
 }
 
 export function annonceSuivant(prenom: string): string {
@@ -166,11 +166,11 @@ export function annonceSuivant(prenom: string): string {
 }
 
 export function titreExplosion(): string {
-  return 'Boum\u00a0!';
+  return 'La bombe a explosé';
 }
 
 export function texteExplosion(prenom: string): string {
-  return `La bombe a explosé dans les mains ${dePrenom(prenom)}.`;
+  return `Elle était dans les mains ${dePrenom(prenom)}.`;
 }
 
 export function pointsDeLaManche(gagnants: readonly string[], points: number): string {
@@ -179,7 +179,7 @@ export function pointsDeLaManche(gagnants: readonly string[], points: number): s
 
 /** À l'explosion de la dernière manche prévue, quand plusieurs joueurs finissent en tête. */
 export function annonceExAequo(exAequo: readonly string[]): string {
-  return `${listerPrenoms(exAequo)} sont ex æquo en tête\u00a0: place au départage\u00a0!`;
+  return `${listerPrenoms(exAequo)} sont ex æquo en tête\u00a0: le départage les attend.`;
 }
 
 /** À l'explosion d'une manche de départage : à la place des points, qui n'en rapporte aucun. */

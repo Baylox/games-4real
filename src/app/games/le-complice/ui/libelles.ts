@@ -42,7 +42,7 @@ function effetCompliceDemasqueRuine(): string {
  */
 export function reglesDuJeu(): readonly string[] {
   return [
-    'Chacun répond en secret à un petit quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
+    'Chacun répond en secret à un quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
     `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), en ${enumerer(MANCHES_POSSIBLES)} manches. Un seul complice par manche, tiré au hasard à chaque manche.`,
     'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
     `Une manche compte ${QUESTIONS_PAR_MANCHE} questions, ${QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE} à partir de ${JOUEURS_D_UNE_GRANDE_TABLE} joueurs, les mêmes pour toute la table. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.`,
@@ -230,13 +230,13 @@ export function texteRevelation(
   demasque: boolean,
 ): string {
   if (voix === 0) {
-    return `Raté\u00a0: personne n’a désigné ${prenom}.`;
+    return `Personne n’a désigné ${prenom}.`;
   }
   const joueurs =
     voix >= 2 ? `${voix} joueurs sur ${autres} ont` : `${voix} joueur sur ${autres} a`;
   return demasque
     ? `Bien vu\u00a0: ${joueurs} désigné ${prenom}.`
-    : `Raté\u00a0: seulement ${joueurs} désigné ${prenom}.`;
+    : `Seulement ${joueurs} désigné ${prenom}.`;
 }
 
 /** Sous le prénom, à la révélation : d'où viennent ses points. */

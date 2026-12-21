@@ -14,7 +14,7 @@ export function erreurDeCode(code: string): (erreur: unknown) => boolean {
   return (erreur) => erreur instanceof Error && (erreur as { code?: unknown }).code === code;
 }
 
-/** La partie de l'exemple des règles : Léa a les blancs et 15 minutes, Papi les noirs et 5. */
+/** La partie de l'exemple des règles : Léa a les blancs et 15 minutes, Bruno les noirs et 5. */
 export function configuration(surcharge: Partial<Configuration> = {}): Configuration {
-  return { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 0, ...surcharge };
+  return { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 0, ...surcharge };
 }

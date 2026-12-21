@@ -18,7 +18,7 @@ import { descriptionSons, descriptionVibrations, exempleDePartie, reglesDuJeu } 
 import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { ConfigurationEchecsAuDeComponent } from './configuration-echecs-au-de.component';
 
-const FAMILLE = ['Papi', 'Léa', 'Tom'];
+const FAMILLE = ['Bruno', 'Léa', 'Tom'];
 
 interface Montage {
   readonly fixture: ComponentFixture<ConfigurationEchecsAuDeComponent>;
@@ -139,7 +139,7 @@ describe('ConfigurationEchecsAuDeComponent', () => {
 
   describe('choix des joueurs', () => {
     it('propose les deux premiers présents, parmi les seuls présents', async () => {
-      const { racine } = await monter(['Papi', 'Léa', 'Tom'], { enPause: ['Papi'] });
+      const { racine } = await monter(['Bruno', 'Léa', 'Tom'], { enPause: ['Bruno'] });
 
       expect(choix(racine, 'blancs').value).toBe('Léa');
       expect(choix(racine, 'noirs').value).toBe('Tom');
@@ -150,10 +150,10 @@ describe('ConfigurationEchecsAuDeComponent', () => {
     });
 
     it('reprend les joueurs retenus de la dernière partie, à leurs couleurs', async () => {
-      const { racine } = await monter(FAMILLE, { reglages: { prenoms: ['Tom', 'Papi'] } });
+      const { racine } = await monter(FAMILLE, { reglages: { prenoms: ['Tom', 'Bruno'] } });
 
       expect(choix(racine, 'blancs').value).toBe('Tom');
-      expect(choix(racine, 'noirs').value).toBe('Papi');
+      expect(choix(racine, 'noirs').value).toBe('Bruno');
     });
 
     it('inverse les couleurs', async () => {
@@ -162,12 +162,12 @@ describe('ConfigurationEchecsAuDeComponent', () => {
       await montage.fixture.whenStable();
 
       expect(choix(montage.racine, 'blancs').value).toBe('Léa');
-      expect(choix(montage.racine, 'noirs').value).toBe('Papi');
+      expect(choix(montage.racine, 'noirs').value).toBe('Bruno');
     });
 
     it('refuse le même joueur des deux côtés', async () => {
       const montage = await monter();
-      await choisir(montage, 'noirs', 'Papi');
+      await choisir(montage, 'noirs', 'Bruno');
 
       expect(propre(montage.racine.querySelector('[role="alert"]')?.textContent)).toBe(
         'Choisis deux joueurs différents.',
@@ -176,7 +176,7 @@ describe('ConfigurationEchecsAuDeComponent', () => {
     });
 
     it('demande d’ajouter des joueurs quand il en manque', async () => {
-      const { racine } = await monter(['Papi']);
+      const { racine } = await monter(['Bruno']);
 
       expect(propre(element(racine, 'joueurs-manquants').textContent)).toContain(
         'Il faut au moins 2 joueurs pour jouer à Échecs au dé.',
@@ -195,16 +195,16 @@ describe('ConfigurationEchecsAuDeComponent', () => {
       await montage.fixture.whenStable();
 
       expect(sessionEnregistree(montage.stockage)?.configuration).toEqual({
-        prenoms: ['Papi', 'Tom'],
+        prenoms: ['Bruno', 'Tom'],
       });
-      expect(lireReglages(montage.stockage)).toEqual({ prenoms: ['Papi', 'Tom'] });
+      expect(lireReglages(montage.stockage)).toEqual({ prenoms: ['Bruno', 'Tom'] });
       expect(lireDernierJeu(montage.stockage)).toBe('echecs-au-de');
       expect(naviguer).toHaveBeenCalledWith(['/echecs-au-de/partie']);
     });
 
     it('propose de reprendre une partie en cours', async () => {
       const { racine } = await monter(FAMILLE, {
-        session: demarrerSession({ prenoms: ['Papi', 'Léa'] }),
+        session: demarrerSession({ prenoms: ['Bruno', 'Léa'] }),
       });
 
       expect(propre(element(racine, 'partie-en-cours').textContent)).toContain(

@@ -216,7 +216,7 @@ describe('PartieGuirlandeComponent', () => {
       expect(elements(racine, 'ampoule-a-toucher')).toHaveLength(0);
 
       await toucher(montage, bouton(racine, 'C’est moi'));
-      expect(titre(racine)).toBe('À toi, Chloé !');
+      expect(titre(racine)).toBe('À toi, Chloé');
       expect(elements(racine, 'ampoule-a-toucher')).toHaveLength(6);
     });
 
@@ -301,7 +301,7 @@ describe('PartieGuirlandeComponent', () => {
       await toucher(montage, ampoule(racine, 'Ampoule rouge'));
       await toucher(montage, ampoule(racine, 'Ampoule verte'));
       expect(texte(racine, 'consigne-jeu')).toBe(
-        'Bravo ! Ajoute une ampoule au bout de la guirlande.',
+        'Juste. Ajoute une ampoule au bout de la guirlande.',
       );
 
       await toucher(montage, ampoule(racine, 'Ampoule orange'));
@@ -318,7 +318,7 @@ describe('PartieGuirlandeComponent', () => {
       const session = toucherDansLaSession(cEstMoi(auTourDeChloe()), 'rouge');
       const { racine } = await monter(session);
 
-      expect(titre(racine)).toBe('À toi, Chloé !');
+      expect(titre(racine)).toBe('À toi, Chloé');
       expect(texte(racine, 'consigne-jeu')).toBe(
         'Rejoue la guirlande de mémoire, ampoule 2 sur 2.',
       );
@@ -344,7 +344,7 @@ describe('PartieGuirlandeComponent', () => {
       await toucher(montage, ampoule(racine, 'Ampoule rouge'));
       vi.advanceTimersByTime(1_500);
       await montage.fixture.whenStable();
-      expect(titre(racine)).toBe('À toi, Alice !');
+      expect(titre(racine)).toBe('À toi, Alice');
       expect(texte(racine, 'consigne-jeu')).toBe('Ajoute encore une ampoule.');
 
       await toucher(montage, ampoule(racine, 'Ampoule verte'));
@@ -364,7 +364,7 @@ describe('PartieGuirlandeComponent', () => {
       );
       const { racine } = await monter(session);
 
-      expect(titre(racine)).toBe('À toi, Bruno !');
+      expect(titre(racine)).toBe('À toi, Bruno');
       expect(texte(racine, 'consigne-jeu')).toBe('Ajoute encore une ampoule.');
     });
   });
@@ -387,7 +387,7 @@ describe('PartieGuirlandeComponent', () => {
       );
       await toucher(montage, ampoule(racine, 'Ampoule rouge'));
 
-      expect(titre(racine)).toBe('Raté, Chloé !');
+      expect(titre(racine)).toBe('Erreur de Chloé');
       expect(texte(racine, 'texte-erreur')).toBe(
         'En partant de la fin, la 1re ampoule était verte, pas rouge. Chloé quitte la manche.',
       );
@@ -403,7 +403,7 @@ describe('PartieGuirlandeComponent', () => {
       await toucher(montage, ampoule(racine, 'Ampoule rouge'));
       await toucher(montage, ampoule(racine, 'Ampoule or'));
 
-      expect(titre(racine)).toBe('Raté, Chloé !');
+      expect(titre(racine)).toBe('Erreur de Chloé');
       expect(texte(racine, 'texte-erreur')).toBe(
         'La 2e ampoule était verte, pas or. Chloé quitte la manche.',
       );
@@ -424,7 +424,7 @@ describe('PartieGuirlandeComponent', () => {
       const montage = await monter(cEstMoi(auTourDeChloe()), { vibrationsActives: false });
       await toucher(montage, ampoule(montage.racine, 'Ampoule bleue'));
 
-      expect(titre(montage.racine)).toBe('Raté, Chloé !');
+      expect(titre(montage.racine)).toBe('Erreur de Chloé');
       expect(montage.vibrations).toEqual([]);
     });
   });

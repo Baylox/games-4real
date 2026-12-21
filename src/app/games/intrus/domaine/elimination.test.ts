@@ -151,8 +151,8 @@ describe('eliminerJoueur', () => {
     });
   });
 
-  describe('élimination du dindon', () => {
-    it('révèle le rôle du dindon et laisse la partie continuer', () => {
+  describe('élimination du provocateur', () => {
+    it('révèle le rôle du provocateur et laisse la partie continuer', () => {
       const suivante = eliminerJoueur(construirePartie({ roles: AVEC_DINDON }), 1);
       assert.equal(suivante.statut, 'en-cours');
       assert.equal(suivante.vainqueur, null);
@@ -165,14 +165,14 @@ describe('eliminerJoueur', () => {
       assert.equal(eliminerJoueur(partie, 1).statut, 'en-cours');
     });
 
-    it('fait gagner les intrus si le dindon était l’avant-dernier du camp des civils en jeu', () => {
+    it('fait gagner les intrus si le provocateur était l’avant-dernier du camp des civils en jeu', () => {
       const partie = construirePartie({ roles: AVEC_DINDON, elimines: [0, 3] });
       const suivante = eliminerJoueur(partie, 1);
       assert.equal(suivante.statut, 'terminee');
       assert.equal(suivante.vainqueur, 'intrus');
     });
 
-    it('compte le dindon comme un civil : éliminer un civil face à un intrus, un civil et le dindon ne termine pas la partie', () => {
+    it('compte le provocateur comme un civil : éliminer un civil face à un intrus, un civil et le provocateur ne termine pas la partie', () => {
       const suivante = eliminerJoueur(construirePartie({ roles: AVEC_DINDON, elimines: [0] }), 3);
       assert.equal(suivante.statut, 'en-cours');
       const finale = eliminerJoueur(suivante, 4);

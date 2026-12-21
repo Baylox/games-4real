@@ -128,7 +128,7 @@ describe('persistance de la session', () => {
     }
   });
 
-  describe('avec un dindon', () => {
+  describe('avec un provocateur', () => {
     function sessionsAvecDindon(): SessionIntrus[] {
       const alea = mulberry32(22);
       const surcharge = { prenoms: prenoms(6), joueurSansMot: true, dindon: true };
@@ -166,7 +166,7 @@ describe('persistance de la session', () => {
     });
   });
 
-  it('relit une session enregistrée avant l’arrivée du dindon, sans le champ dans sa configuration', () => {
+  it('relit une session enregistrée avant l’arrivée du provocateur, sans le champ dans sa configuration', () => {
     const stockage = creerStockageEnMemoire();
     const ancienne = JSON.parse(JSON.stringify(enVote({ joueurSansMot: true }))) as Record<
       string,

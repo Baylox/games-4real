@@ -4,11 +4,11 @@ import { estHistorique, type PartieJouee } from '../../../core/historique/histor
 import { titresDeLaSoiree } from '../../../core/historique/titres';
 import { JEUX } from '../../registre';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, MINUTE } from '../session/aides-test';
+import { apres, auTourDeBruno, commencee, MINUTE } from '../session/aides-test';
 import { constaterChute, declarerFin } from '../session/session';
 import { JEU_PENDULE, partiePourHistorique } from './historique-partie';
 
-const auTemps = () => figer(constaterChute(auTourDePapi(), apres(6 * MINUTE)));
+const auTemps = () => figer(constaterChute(auTourDeBruno(), apres(6 * MINUTE)));
 const nulle = () => figer(declarerFin(commencee(), apres(1_000), { comment: 'nulle' }));
 
 describe('partiePourHistorique', () => {
@@ -23,7 +23,7 @@ describe('partiePourHistorique', () => {
       vainqueur: 'blancs',
       joueurs: [
         { prenom: 'Léa', role: 'blancs', tourElimination: null },
-        { prenom: 'Papi', role: 'noirs', tourElimination: 1 },
+        { prenom: 'Bruno', role: 'noirs', tourElimination: 1 },
       ],
     });
   });
@@ -34,7 +34,7 @@ describe('partiePourHistorique', () => {
       vainqueur: 'nulle',
       joueurs: [
         { prenom: 'Léa', role: 'blancs', tourElimination: null },
-        { prenom: 'Papi', role: 'noirs', tourElimination: null },
+        { prenom: 'Bruno', role: 'noirs', tourElimination: null },
       ],
     });
   });
@@ -49,7 +49,7 @@ describe('partiePourHistorique', () => {
       vainqueur: 'noirs',
       joueurs: [
         { prenom: 'Léa', role: 'blancs', tourElimination: 1 },
-        { prenom: 'Papi', role: 'noirs', tourElimination: null },
+        { prenom: 'Bruno', role: 'noirs', tourElimination: null },
       ],
     });
   });
@@ -60,13 +60,13 @@ describe('partiePourHistorique', () => {
   });
 
   it('ne fausse pas les titres de la soirée, gagnés à L’intrus par les mêmes joueurs', () => {
-    // Trois parties de L'intrus, assez pour décerner les titres, avec Léa et Papi.
+    // Trois parties de L'intrus, assez pour décerner les titres, avec Léa et Bruno.
     const intrus: PartieJouee = {
       jeu: 'intrus',
       vainqueur: 'civils',
       joueurs: [
         { prenom: 'Léa', role: 'civil', tourElimination: null },
-        { prenom: 'Papi', role: 'intrus', tourElimination: 1 },
+        { prenom: 'Bruno', role: 'intrus', tourElimination: 1 },
         { prenom: 'Tom', role: 'civil', tourElimination: 2 },
       ],
     };

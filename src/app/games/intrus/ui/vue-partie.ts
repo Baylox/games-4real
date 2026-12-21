@@ -31,7 +31,7 @@ export type JoueurAffiche = AvecTeinte<JoueurVisible>;
 export type ResultatJoueurAffiche = AvecTeinte<ResultatJoueur>;
 
 export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
-  /** Intrus d'abord, puis le joueur sans mot, le dindon et les civils, chacun dans l'ordre de la table. */
+  /** Intrus d'abord, puis le joueur sans mot, le provocateur et les civils, chacun dans l'ordre de la table. */
   readonly joueurs: readonly ResultatJoueurAffiche[];
   readonly intrus: readonly ResultatJoueurAffiche[];
   readonly sansMot: ResultatJoueurAffiche | null;

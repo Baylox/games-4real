@@ -56,7 +56,7 @@ describe('règles du Complice', () => {
 
   it('affiche exactement ces règles', () => {
     assert.deepEqual(regles, [
-      'Chacun répond en secret à un petit quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
+      'Chacun répond en secret à un quiz, mais un complice voit les bonnes réponses : à vous de le démasquer d’après les scores.',
       'De 4 à 10 joueurs présents (les joueurs en pause ne jouent pas), en 3 ou 5 manches. Un seul complice par manche, tiré au hasard à chaque manche.',
       'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
       'Une manche compte 5 questions, 3 à partir de 7 joueurs, les mêmes pour toute la table. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.',
@@ -264,13 +264,13 @@ describe('révélation', () => {
     assert.equal(texteRevelation('Bruno', 1, 2, true), 'Bien vu : 1 joueur sur 2 a désigné Bruno.');
     assert.equal(
       texteRevelation('Chloé', 1, 3, false),
-      'Raté : seulement 1 joueur sur 3 a désigné Chloé.',
+      'Seulement 1 joueur sur 3 a désigné Chloé.',
     );
     assert.equal(
       texteRevelation('Chloé', 2, 5, false),
-      'Raté : seulement 2 joueurs sur 5 ont désigné Chloé.',
+      'Seulement 2 joueurs sur 5 ont désigné Chloé.',
     );
-    assert.equal(texteRevelation('Chloé', 0, 4, false), 'Raté : personne n’a désigné Chloé.');
+    assert.equal(texteRevelation('Chloé', 0, 4, false), 'Personne n’a désigné Chloé.');
   });
 
   it('détaille les points de chacun', () => {

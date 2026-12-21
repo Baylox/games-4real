@@ -188,7 +188,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof guirlande.routes, 'function');
       assert.equal(
         guirlande.accroche,
-        'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Gare à l’erreur !',
+        'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Une erreur, et tu quittes la manche.',
       );
     });
 
@@ -262,16 +262,16 @@ describe('registre des jeux', () => {
     it('relance une partie avec les joueurs, les temps et l’option « Armageddon » retenus', async () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_PENDULE, {
-        prenoms: ['Léa', 'Papi'],
+        prenoms: ['Léa', 'Bruno'],
         minutes: [15, 5],
         ajout: 2,
         armageddon: true,
       });
 
       assert.deepEqual(
-        (await pendule?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Papi', 'Léa']),
+        (await pendule?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Bruno', 'Léa']),
         {
-          prenoms: ['Léa', 'Papi'],
+          prenoms: ['Léa', 'Bruno'],
           minutes: [15, 5],
           ajout: 2,
           armageddon: true,
@@ -312,7 +312,7 @@ describe('registre des jeux', () => {
     it('relance une partie avec les joueurs, le temps et l’option retenus', async () => {
       const stockage = creerStockageEnMemoire();
       const reglages = {
-        prenoms: ['Léa', 'Papi'],
+        prenoms: ['Léa', 'Bruno'],
         avecPendule: true,
         minutes: [15, 5],
         ajout: 2,
@@ -321,7 +321,7 @@ describe('registre des jeux', () => {
       stockage.ecrire(CLE_REGLAGES_PAIRE, reglages);
 
       assert.deepEqual(
-        (await paire?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Papi', 'Léa']),
+        (await paire?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Bruno', 'Léa']),
         reglages,
       );
     });
@@ -358,11 +358,11 @@ describe('registre des jeux', () => {
 
     it('relance une partie avec les joueurs retenus, à leurs couleurs', async () => {
       const stockage = creerStockageEnMemoire();
-      stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, { prenoms: ['Léa', 'Papi'] });
+      stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, { prenoms: ['Léa', 'Bruno'] });
 
       assert.deepEqual(
-        (await de?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Papi', 'Léa']),
-        { prenoms: ['Léa', 'Papi'] },
+        (await de?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Bruno', 'Léa']),
+        { prenoms: ['Léa', 'Bruno'] },
       );
     });
 

@@ -103,7 +103,7 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   await expect(page.getByTestId('regle').first()).toBeHidden();
   await page.getByText('Les règles du jeu').click();
   await expect(page.getByTestId('regle')).toHaveCount(6);
-  await expect(page.getByTestId('exemple')).toContainText('Papi gagne et marque 3 points');
+  await expect(page.getByTestId('exemple')).toContainText('Bruno gagne et marque 3 points');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await verifier(page, 'regles');
 
@@ -189,11 +189,11 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
 test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie reprend au même point', async ({
   page,
 }) => {
-  await inscrireLesJoueurs(page, ['Léa', 'Papi', 'Tom']);
+  await inscrireLesJoueurs(page, ['Léa', 'Bruno', 'Tom']);
   await page.getByRole('link', { name: 'Choisir un jeu' }).click();
   await page.getByRole('link', { name: /^Échecs au dé/ }).click();
   await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
-  await page.getByLabel('Joueur avec les noirs').selectOption('Papi');
+  await page.getByLabel('Joueur avec les noirs').selectOption('Bruno');
   await toucher(page, 'Commencer');
 
   const trait = page.getByTestId('trait');
@@ -209,7 +209,7 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
     'Roi pris ou abandon : qui gagne ?',
   );
   await toucher(page, 'Annuler');
-  await expect(trait).toHaveText('À Papi de jouer');
+  await expect(trait).toHaveText('À Bruno de jouer');
   await expect(page.getByTestId('nom-piece')).toHaveText(piece);
   await expect(page.getByRole('button', { name: 'Fin de partie' })).toBeFocused();
 
@@ -218,7 +218,7 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
   await expect(page.getByRole('heading', { name: 'Échecs au dé', level: 1 })).toBeVisible();
   await expect(page.getByTestId('partie-en-cours')).toBeVisible();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(trait).toHaveText('À Papi de jouer');
+  await expect(trait).toHaveText('À Bruno de jouer');
   await expect(page.getByTestId('nom-piece')).toHaveText(piece);
   await expect(page.getByTestId('tours-joues')).toHaveText('1\u00a0tour joué');
 
@@ -231,29 +231,29 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
   await expect(page.getByTestId('bilan-fin')).toHaveText('Personne ne gagne.');
   await expect(page.getByTestId('tours-fin')).toHaveText('2\u00a0tours joués');
   // Les deux joueurs entrent au classement, sans point.
-  expect(await lignesDuClassement(page)).toEqual(['1Léa0point', '1Papi0point']);
+  expect(await lignesDuClassement(page)).toEqual(['1Bruno0point', '1Léa0point']);
 
   // Une partie finie ne se reprend pas depuis l'accueil.
   await toucher(page, 'Retour à l’accueil');
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByText(/est en cours/)).toHaveCount(0);
 
-  // « Rejouer » relance Léa contre Papi ; Léa abandonne avant d'avoir lancé le dé.
+  // « Rejouer » relance Léa contre Bruno ; Léa abandonne avant d'avoir lancé le dé.
   await page.getByRole('link', { name: 'Rejouer à Échecs au dé' }).click();
   await expect(trait).toHaveText('À Léa de jouer');
   await expect(page.getByTestId('tours-joues')).toHaveText('0\u00a0tour joué');
   await toucher(page, 'Fin de partie');
-  await toucher(page, 'Papi');
-  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await toucher(page, 'Bruno');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   await expect(page.getByTestId('tours-fin')).toHaveText('0\u00a0tour joué');
-  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+  expect(await lignesDuClassement(page)).toEqual(['1Bruno3points', '2Léa0point']);
 
   // Retour arrière puis avant depuis l'écran de fin : ni nouvelle partie, ni points redonnés.
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await page.goForward();
-  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
-  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+  await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
+  expect(await lignesDuClassement(page)).toEqual(['1Bruno3points', '2Léa0point']);
 });
 
 test('le dé roule et fait vibrer le téléphone au lancer ; sans animation pour qui en demande moins', async ({
@@ -273,7 +273,7 @@ test('le dé roule et fait vibrer le téléphone au lancer ; sans animation pour
       () => (window as unknown as { vibrationsNotees: unknown[] }).vibrationsNotees.length,
     );
 
-  await inscrireLesJoueurs(page, ['Léa', 'Papi']);
+  await inscrireLesJoueurs(page, ['Léa', 'Bruno']);
   await page.getByRole('link', { name: 'Choisir un jeu' }).click();
   await page.getByRole('link', { name: /^Échecs au dé/ }).click();
   await expect(page.getByTestId('reglage-sons')).toContainText('Le bruit du dé qui roule');
@@ -297,7 +297,7 @@ test('le dé roule et fait vibrer le téléphone au lancer ; sans animation pour
   // Moins d'animations : la pièce s'affiche aussitôt, le téléphone vibre quand même.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
-  await expect(page.getByTestId('trait')).toHaveText('À Papi de jouer');
+  await expect(page.getByTestId('trait')).toHaveText('À Bruno de jouer');
   await toucher(page, 'Lancer le dé');
   await expect(page.getByTestId('piece-tiree')).toBeVisible({ timeout: 200 });
   await expect(page.getByTestId('de-qui-roule')).toHaveCount(0);

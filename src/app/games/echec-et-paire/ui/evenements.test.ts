@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
 import {
   apres,
-  auTourDePapi,
+  auTourDeBruno,
   commencee,
   fragileAuTourDeLea,
   LEA,
@@ -37,7 +37,7 @@ describe('evenementEntre : ce qui fait sonner et vibrer le téléphone', () => {
       evenementEntre(fragile, figer(declarerPrise(fragile, LEA, 'fou', apres(4_000)))),
       'victoire',
     );
-    const enCours = auTourDePapi();
+    const enCours = auTourDeBruno();
     assert.equal(
       evenementEntre(
         enCours,
@@ -45,7 +45,7 @@ describe('evenementEntre : ce qui fait sonner et vibrer le téléphone', () => {
       ),
       'victoire',
     );
-    const pendule = auTourDePapi({ avecPendule: true, minutes: [15, 1] });
+    const pendule = auTourDeBruno({ avecPendule: true, minutes: [15, 1] });
     assert.equal(
       evenementEntre(pendule, figer(constaterChute(pendule, apres(2 * MINUTE)))),
       'chute',

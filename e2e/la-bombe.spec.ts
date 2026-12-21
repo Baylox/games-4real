@@ -65,15 +65,15 @@ async function allumerLaMeche(page: Page): Promise<string> {
 async function passer(page: Page, suivant: string): Promise<void> {
   await avancer(page, UN_INSTANT);
   await page.getByTestId('bouton-passe').click();
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${suivant}\u00a0!`);
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${suivant}`);
 }
 
 /** Laisse la mèche brûler jusqu'au bout et vérifie dans quelles mains la bombe explose. */
 async function attendreLExplosion(page: Page, perdant: string): Promise<void> {
   await avancer(page, MECHE_ENTIERE);
-  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
+  await expect(page.getByTestId('titre-explosion')).toHaveText('La bombe a explosé');
   await expect(page.getByTestId('texte-explosion')).toHaveText(
-    new RegExp(`^La bombe a explosé dans les mains (de |d’)${perdant}\\.$`),
+    new RegExp(`^Elle était dans les mains (de |d’)${perdant}\\.$`),
   );
 }
 
@@ -96,7 +96,7 @@ test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async 
   await expect(titre(page)).toHaveText('Passe le téléphone à Alice');
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
   const premierTheme = await allumerLaMeche(page);
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Alice\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Alice');
   await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
   await passer(page, 'Bruno');
   await passer(page, 'Chloé');
@@ -105,7 +105,7 @@ test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async 
   // Double toucher : le second est ignoré, le téléphone ne saute pas Bruno.
   await avancer(page, UN_INSTANT);
   await page.getByTestId('bouton-passe').dblclick();
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
 
   await attendreLExplosion(page, 'Bruno');
   await expect(page.getByTestId('points-manche')).toHaveText('1 point pour Alice et Chloé.');
@@ -216,7 +216,7 @@ test('la manche reprend après un rechargement, et la mèche attend la table qua
 
   await page.reload();
   await expect(page.getByTestId('theme')).toHaveText(theme);
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 5');
 
   // Le téléphone est posé, la page quittée : la mèche est en pause pendant ce temps.
@@ -227,7 +227,7 @@ test('la manche reprend après un rechargement, et la mèche attend la table qua
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
 
   await expect(page.getByTestId('theme')).toHaveText(theme);
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('titre-explosion')).toHaveCount(0);
 
   // Au retour, la mèche repart avec le temps qui lui restait : elle finit par exploser.
@@ -251,7 +251,7 @@ test('geste de retour pendant la mèche : la bombe n’explose pas hors de la vu
   await expect(page.getByTestId('partie-en-cours')).toBeVisible();
   await avancer(page, MECHE_ENTIERE);
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('titre-explosion')).toHaveCount(0);
 
   // Téléphone verrouillé : la page est cachée, puis de nouveau visible.
@@ -263,7 +263,7 @@ test('geste de retour pendant la mèche : la bombe n’explose pas hors de la vu
   await changerDeVisibilite('hidden');
   await avancer(page, MECHE_ENTIERE);
   await changerDeVisibilite('visible');
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('titre-explosion')).toHaveCount(0);
 
   await attendreLExplosion(page, 'Bruno');
@@ -386,7 +386,7 @@ test('la mèche fait tic-tac une fois par seconde et l’explosion claque, sans 
 
   // L'explosion ajoute un souffle et une note grave, puis le tic-tac se tait.
   await page.clock.runFor(MECHE_ENTIERE);
-  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum !');
+  await expect(page.getByTestId('titre-explosion')).toHaveText('La bombe a explosé');
   const aLExplosion = await sonsDemandes(page);
   expect(aLExplosion.souffles).toBe(1);
   await page.clock.runFor(10_000);
@@ -403,7 +403,7 @@ test('réglage « Sons » coupé : il est mémorisé et la partie se joue en sil
   await ouvrirLaBombe(page);
   const reglage = page.getByTestId('reglage-sons').getByRole('switch');
   await expect(page.getByTestId('reglage-sons')).toContainText(
-    'Un tic-tac pendant que la mèche brûle, et un « boum » quand la bombe explose.',
+    'Un tic-tac pendant que la mèche brûle, et une détonation à la fin.',
   );
   await reglage.uncheck();
 
@@ -413,7 +413,7 @@ test('réglage « Sons » coupé : il est mémorisé et la partie se joue en sil
   await lancerUnePartie(page, 3);
   await allumerLaMeche(page);
   await page.clock.runFor(MECHE_ENTIERE);
-  await expect(page.getByTestId('titre-explosion')).toHaveText('Boum !');
+  await expect(page.getByTestId('titre-explosion')).toHaveText('La bombe a explosé');
   const demandes = await sonsDemandes(page);
   expect(demandes.notes).toBe(0);
   expect(demandes.souffles).toBe(0);
@@ -611,7 +611,7 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       }
 
       await avancer(page, MECHE_ENTIERE);
-      await expect(page.getByTestId('titre-explosion')).toHaveText('Boum\u00a0!');
+      await expect(page.getByTestId('titre-explosion')).toHaveText('La bombe a explosé');
       await verifierLeHautDePage(`l’explosion de la manche ${manche + 1}`);
       await quitterDepuisLeBas('explosion');
       await toucher(page, manche === 3 ? 'Voir les résultats' : 'Manche suivante');
@@ -747,7 +747,7 @@ test('« Dernière manche explosive » : annoncée, comptée double, puis deux e
 
   // Alice 1 + 2, Bruno 1, Chloé et Dorian 1 + 1 + 2 : Chloé et Dorian se départagent.
   await expect(page.getByTestId('suite-explosion')).toHaveText(
-    'Chloé et Dorian sont ex æquo en tête\u00a0: place au départage\u00a0!',
+    'Chloé et Dorian sont ex æquo en tête\u00a0: le départage les attend.',
   );
   await toucher(page, 'Manche suivante');
   await expect(titre(page)).toHaveText('Passe le téléphone à Chloé');
@@ -782,16 +782,16 @@ test('« Demi-tour » : l’écran annonce l’inversion et à qui rendre le té
   await expect(page.getByTestId('annonce-demi-tour')).toHaveCount(0);
   await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
   await passer(page, 'Bruno');
-  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour\u00a0!');
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour');
   await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Alice.');
 
   // Le sens inversé survit à un rechargement.
   await page.reload();
-  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour\u00a0!');
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour');
   await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Alice.');
 
   await passer(page, 'Alice');
-  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour\u00a0!');
+  await expect(page.getByTestId('annonce-demi-tour')).toHaveText('Demi-tour');
   await expect(page.getByTestId('joueur-suivant')).toHaveText('Puis passe le téléphone à Bruno.');
   await attendreLExplosion(page, 'Alice');
 
@@ -816,19 +816,19 @@ test('retour arrière pendant la mèche puis en avant : même manche, même thè
   await expect(page.getByTestId('partie-en-cours')).toBeVisible();
   await page.goForward();
   await expect(page.getByTestId('theme')).toHaveText(theme);
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
 
   // « Reprendre la partie » depuis l'écran de configuration ramène au même point.
   await page.goBack();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno\u00a0!');
+  await expect(page.getByTestId('joueur-en-cours')).toHaveText('À toi, Bruno');
   await attendreLExplosion(page, 'Bruno');
 
   // Recharger l'explosion ne la compte pas deux fois.
   await page.reload();
   await expect(page.getByTestId('texte-explosion')).toHaveText(
-    'La bombe a explosé dans les mains de Bruno.',
+    'Elle était dans les mains de Bruno.',
   );
   await toucher(page, 'Manche suivante');
   await expect(page.getByTestId('manche')).toHaveText('Manche 2 sur 3');
