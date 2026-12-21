@@ -5,6 +5,8 @@ import { dateEnToutesLettres, libelleDesParties, libelleDesVictoires } from './l
 const TITRES = new Map([
   ['intrus', 'L’intrus'],
   ['la-bombe', 'La bombe'],
+  ['le-complice', 'Le complice'],
+  ['le-chrono', 'Le chrono à l’aveugle'],
 ]);
 
 describe('dateEnToutesLettres', () => {
@@ -46,6 +48,33 @@ describe('libelleDesParties', () => {
         TITRES,
       ),
       '5 parties : 3 à L’intrus et 2 à La bombe',
+    );
+  });
+
+  it('contracte « à le » en « au » devant un titre en « Le »', () => {
+    assert.equal(
+      libelleDesParties([{ jeu: 'le-complice', nombre: 2 }], TITRES),
+      '2 parties au Complice',
+    );
+    assert.equal(
+      libelleDesParties(
+        [
+          { jeu: 'intrus', nombre: 3 },
+          { jeu: 'le-complice', nombre: 2 },
+        ],
+        TITRES,
+      ),
+      '5 parties : 3 à L’intrus et 2 au Complice',
+    );
+    assert.equal(
+      libelleDesParties(
+        [
+          { jeu: 'le-chrono', nombre: 5 },
+          { jeu: 'la-bombe', nombre: 1 },
+        ],
+        TITRES,
+      ),
+      '6 parties : 5 au Chrono à l’aveugle et 1 à La bombe',
     );
   });
 
