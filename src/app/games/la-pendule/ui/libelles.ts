@@ -45,7 +45,7 @@ export function reglesDuJeu(): readonly string[] {
     `Temps écoulé${INS}: perdu. Mat ou abandon${INS}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${INS}: personne ne gagne.`,
     `Une pause arrête les deux temps (pour une question, un goûter…).`,
     `La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée, comme dans les autres jeux${INS}; une nulle ne compte pas.`,
-    `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${INS}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs. À la ${cite('Revanche')}, les joueurs changent de couleur mais les temps restent aux couleurs${INS}: les blancs gardent le temps le plus long.`,
+    `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${INS}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs. Quand on inverse les couleurs, avant la partie ou à la ${cite('Revanche')}, les joueurs changent de couleur mais les temps restent aux couleurs${INS}: les blancs gardent le temps le plus long.`,
     `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
   ];
 }
