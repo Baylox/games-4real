@@ -17,6 +17,10 @@ const FAMILLES_CONNUES: readonly (readonly [string, string])[] = [
   ['chiffres-et-jeux', 'Chiffres et jeux'],
 ];
 
+/** Des questions de cahier d'école : calcul mental, figures, animaux de livre d'images. */
+const QUESTIONS_D_ECOLE =
+  /\d\s×\s\d|combien font|douzaines?|zéros|côtés|sommets|pyramide|triangle|pattes|combien d’ailes|bosses|femelle|barrit|aimant|combien de dents|dents de lait|enfants?|(?<!\p{L})conte |bougies|que vaut [LCDM]\s/iu;
+
 interface FamilleBrute {
   readonly id: unknown;
   readonly nom: unknown;
@@ -120,6 +124,12 @@ describe('données questions.json', () => {
     );
     for (const { question } of questions()) {
       assert.ok(!tropFaciles.has(normaliser(question)), question);
+    }
+  });
+
+  it('ne pose aucune question de cahier d’école', () => {
+    for (const { question } of questions()) {
+      assert.doesNotMatch(question, QUESTIONS_D_ECOLE, question);
     }
   });
 
