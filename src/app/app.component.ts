@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { FocusApresNavigationService } from './core/navigation/focus-apres-navigation.service';
 import { InstallationService } from './core/installation/installation.service';
 import { ConfortLectureService } from './core/preferences/confort-lecture.service';
 import { EcranAllumeService } from './core/veille/ecran-allume.service';
@@ -21,5 +22,7 @@ export class AppComponent {
     inject(EcranAllumeService);
     // Le navigateur peut annoncer que l'appli s'installe avant même l'arrivée sur l'accueil.
     inject(InstallationService);
+    // Après un changement d'écran, le focus perdu va sur le titre du nouvel écran.
+    inject(FocusApresNavigationService);
   }
 }
