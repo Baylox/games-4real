@@ -39,6 +39,14 @@
   background: var(--surface-creuse);
 }
 
+// Sous-titre d'un groupe de jeux (« Les échecs », « Les autres jeux ») : un cran sous le titre
+// « Les jeux », un peu détaché de la liste au-dessus.
+.accueil__groupe-titre {
+  margin-top: var(--espace-3);
+  color: var(--texte-doux);
+  font-size: var(--taille-texte);
+}
+
 .jeu {
   display: flex;
   flex-direction: column;

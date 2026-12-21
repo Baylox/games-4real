@@ -1,5 +1,6 @@
 import type { LoadChildrenCallback } from '@angular/router';
 import type { Stockage } from '../core/stockage/stockage';
+import type { FamilleDeJeu } from './groupes';
 import { CLE_SESSION_INTRUS } from './intrus/session/cles';
 import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
@@ -43,6 +44,8 @@ interface DescriptionJeu {
   readonly accroche: string;
   readonly joueursMin: number;
   readonly joueursMax: number;
+  /** Groupe où l'accueil range le jeu (voir `groupes.ts`). */
+  readonly famille: FamilleDeJeu;
 }
 
 export interface JeuDisponible extends DescriptionJeu {
@@ -80,6 +83,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Tout le monde a le même mot, sauf l’intrus. À vous de le démasquer.',
     joueursMin: 3,
     joueursMax: 12,
+    famille: 'soiree',
     disponible: true,
     routes: () => import('./intrus/intrus.routes').then((module) => module.ROUTES_INTRUS),
     cleSession: CLE_SESSION_INTRUS,
@@ -93,6 +97,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Trouve un mot sur le thème avant que la bombe n’explose, puis passe-la vite.',
     joueursMin: 3,
     joueursMax: 12,
+    famille: 'soiree',
     disponible: true,
     routes: () => import('./la-bombe/la-bombe.routes').then((module) => module.ROUTES_BOMBE),
     cleSession: CLE_SESSION_BOMBE,
@@ -101,54 +106,13 @@ export const JEUX: readonly Jeu[] = [
       import('./la-bombe/session/reglages').then((module) => module.configurationRetenue),
   },
   {
-    id: 'le-complice',
-    titre: 'Le complice',
-    accroche: 'Un quiz en secret, mais un complice voit les bonnes réponses. Démasquez-le !',
-    joueursMin: 4,
-    joueursMax: 10,
-    disponible: true,
-    routes: () =>
-      import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
-    cleSession: CLE_SESSION_COMPLICE,
-    partieAReprendre: partieDuCompliceAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./le-complice/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
-    id: 'la-guirlande',
-    titre: 'La guirlande',
-    accroche:
-      'Rejoue de mémoire la guirlande de papillotes, puis ajoutes-en une. Gare à l’erreur\u00a0!',
-    joueursMin: MINIMUM_GUIRLANDE,
-    joueursMax: MAXIMUM_GUIRLANDE,
-    disponible: true,
-    routes: () =>
-      import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
-    cleSession: CLE_SESSION_GUIRLANDE,
-    partieAReprendre: partieDeGuirlandeAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./la-guirlande/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
-    id: 'le-chrono',
-    titre: 'Le chrono à l’aveugle',
-    accroche: 'Arrête le chrono le plus près possible de la cible, sans le voir.',
-    joueursMin: MINIMUM_CHRONO,
-    joueursMax: MAXIMUM_CHRONO,
-    disponible: true,
-    routes: () => import('./le-chrono/le-chrono.routes').then((module) => module.ROUTES_CHRONO),
-    cleSession: CLE_SESSION_CHRONO,
-    partieAReprendre: partieDeChronoAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./le-chrono/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
     id: 'la-pendule',
     titre: 'La pendule d’échecs',
     accroche:
       'Le téléphone sert de pendule pour une vraie partie d’échecs\u00a0: ton temps ne s’écoule que pendant ton tour.',
     joueursMin: MINIMUM_PENDULE,
     joueursMax: MAXIMUM_PENDULE,
+    famille: 'echecs',
     disponible: true,
     routes: () => import('./la-pendule/la-pendule.routes').then((module) => module.ROUTES_PENDULE),
     cleSession: CLE_SESSION_PENDULE,
@@ -163,6 +127,7 @@ export const JEUX: readonly Jeu[] = [
       'Une vraie partie d’échecs, et une paire secrète\u00a0: le premier qui prend les deux pièces de la paire adverse gagne.',
     joueursMin: MINIMUM_PAIRE,
     joueursMax: MAXIMUM_PAIRE,
+    famille: 'echecs',
     disponible: true,
     routes: () =>
       import('./echec-et-paire/echec-et-paire.routes').then((module) => module.ROUTES_PAIRE),
@@ -178,6 +143,7 @@ export const JEUX: readonly Jeu[] = [
       'Le téléphone tire la pièce que tu dois jouer. Pas d’échec ni de mat\u00a0: on gagne en prenant le roi.',
     joueursMin: MINIMUM_ECHECS_AU_DE,
     joueursMax: MAXIMUM_ECHECS_AU_DE,
+    famille: 'echecs',
     disponible: true,
     routes: () =>
       import('./echecs-au-de/echecs-au-de.routes').then((module) => module.ROUTES_ECHECS_AU_DE),
@@ -185,6 +151,51 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDEchecsAuDeAReprendre,
     chargerConfigurationRetenue: () =>
       import('./echecs-au-de/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'la-guirlande',
+    titre: 'La guirlande',
+    accroche:
+      'Rejoue de mémoire la guirlande de papillotes, puis ajoutes-en une. Gare à l’erreur\u00a0!',
+    joueursMin: MINIMUM_GUIRLANDE,
+    joueursMax: MAXIMUM_GUIRLANDE,
+    famille: 'autres',
+    disponible: true,
+    routes: () =>
+      import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
+    cleSession: CLE_SESSION_GUIRLANDE,
+    partieAReprendre: partieDeGuirlandeAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./la-guirlande/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'le-chrono',
+    titre: 'Le chrono à l’aveugle',
+    accroche: 'Arrête le chrono le plus près possible de la cible, sans le voir.',
+    joueursMin: MINIMUM_CHRONO,
+    joueursMax: MAXIMUM_CHRONO,
+    famille: 'autres',
+    disponible: true,
+    routes: () => import('./le-chrono/le-chrono.routes').then((module) => module.ROUTES_CHRONO),
+    cleSession: CLE_SESSION_CHRONO,
+    partieAReprendre: partieDeChronoAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./le-chrono/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'le-complice',
+    titre: 'Le complice',
+    accroche: 'Un quiz en secret, mais un complice voit les bonnes réponses. Démasquez-le !',
+    joueursMin: 4,
+    joueursMax: 10,
+    famille: 'autres',
+    disponible: true,
+    routes: () =>
+      import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
+    cleSession: CLE_SESSION_COMPLICE,
+    partieAReprendre: partieDuCompliceAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./le-complice/session/reglages').then((module) => module.configurationRetenue),
   },
 ];
 

@@ -46,20 +46,33 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Le complice, La guirlande, Le chrono à l’aveugle, La pendule d’échecs, Échec et paire et Échecs au dé, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, les trois jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
         'L’intrus',
         'La bombe',
-        'Le complice',
-        'La guirlande',
-        'Le chrono à l’aveugle',
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
+        'La guirlande',
+        'Le chrono à l’aveugle',
+        'Le complice',
       ],
     );
+  });
+
+  it('range chaque jeu dans sa famille, pour les groupes de l’accueil', () => {
+    assert.deepEqual(Object.fromEntries(JEUX.map((jeu) => [jeu.id, jeu.famille])), {
+      intrus: 'soiree',
+      'la-bombe': 'soiree',
+      'la-pendule': 'echecs',
+      'echec-et-paire': 'echecs',
+      'echecs-au-de': 'echecs',
+      'la-guirlande': 'autres',
+      'le-chrono': 'autres',
+      'le-complice': 'autres',
+    });
   });
 
   it('ne propose plus De 1 à 10, retiré : ni parmi les jeux, ni parmi les jeux à venir', () => {
