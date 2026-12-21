@@ -203,6 +203,37 @@ describe('InstallationComponent', () => {
     expect(TestBed.inject(InstallationService).carte()).toBe('invite');
   });
 
+  describe('sur l’accueil, le focus après le rangement de la carte', () => {
+    const titreJeux = (): HTMLElement | null => racine.querySelector<HTMLElement>('#titre-jeux');
+
+    it('va au titre « Les jeux » après « Plus tard »', async () => {
+      simulerLeNavigateur({});
+      const stabiliser = await afficher(AccueilComponent, {}, () => signalerInstallable());
+      const plusTard = bouton('Plus tard');
+      plusTard?.focus();
+
+      plusTard?.click();
+      await stabiliser();
+
+      expect(carte()).toBeNull();
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement).toBe(titreJeux());
+    });
+
+    it('va au titre « Les jeux » après « Installer »', async () => {
+      simulerLeNavigateur({});
+      const stabiliser = await afficher(AccueilComponent, {}, () => signalerInstallable());
+      const installer = bouton('Installer');
+      installer?.focus();
+
+      installer?.click();
+      await stabiliser();
+
+      expect(carte()).toBeNull();
+      expect(document.activeElement).toBe(titreJeux());
+    });
+  });
+
   it('s’affiche sur l’accueil', async () => {
     simulerLeNavigateur({});
     await afficher(AccueilComponent, {}, () => signalerInstallable());

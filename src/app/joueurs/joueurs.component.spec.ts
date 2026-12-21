@@ -276,6 +276,20 @@ describe('JoueursComponent', () => {
       expect(document.activeElement).toBe(racine.querySelector('#nouveau-prenom'));
     });
 
+    it('place le focus sur le message « maximum » après l’ajout du 12ᵉ joueur', async () => {
+      const onze = Array.from({ length: 11 }, (_, index) => `Joueur ${index + 1}`);
+      await monterAvec(onze);
+      racine.querySelector<HTMLInputElement>('#nouveau-prenom')?.focus();
+
+      await saisirPuisAjouter('Joueur 12');
+
+      const message = racine.querySelector<HTMLElement>('[data-testid="message-complet"]');
+      expect(racine.querySelector('#nouveau-prenom')).toBeNull();
+      expect(message?.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement).toBe(message);
+    });
+
     it('rend le focus à « Retirer » quand on annule le retrait', async () => {
       await monterAvec(TROIS);
       const retirer = await demanderRetrait('Bruno');

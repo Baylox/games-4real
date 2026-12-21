@@ -22,7 +22,9 @@
 </header>
 
 @if (complet()) {
-  <p class="etat-vide">{{ messageComplet }}</p>
+  <p #maximum class="etat-vide" data-testid="message-complet" tabindex="-1">
+    {{ messageComplet }}
+  </p>
 } @else {
   <form class="champ" novalidate (submit)="ajouter($event)">
     <label class="champ__libelle" for="nouveau-prenom">Prénom</label>

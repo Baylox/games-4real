@@ -34,13 +34,11 @@
     }
     <div class="installation__actions">
       @if (carte === 'invite') {
-        <button type="button" class="bouton bouton--secondaire" (click)="installation.installer()">
+        <button type="button" class="bouton bouton--secondaire" (click)="installer()">
           Installer
         </button>
       }
-      <button type="button" class="bouton bouton--discret" (click)="installation.plusTard()">
-        Plus tard
-      </button>
+      <button type="button" class="bouton bouton--discret" (click)="plusTard()">Plus tard</button>
     </div>
   </section>
 }
