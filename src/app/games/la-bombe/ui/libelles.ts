@@ -41,7 +41,7 @@ export function reglesDuJeu(): readonly string[] {
   return [
     'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient\u00a0: si elle refuse ton mot, garde le téléphone et trouve-en un autre.',
-    'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des thèmes simples, dès 5 ans.',
+    'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres.',
     `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
     'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
     'Si l’écran de la partie est quitté pendant que la mèche brûle (téléphone verrouillé, appel, retour arrière…), ou si l’on touche «\u00a0Abandonner la partie\u00a0», la mèche se met en pause. Au retour, ou si l’on continue la partie, elle repart avec le temps qui lui restait, toujours secret.',

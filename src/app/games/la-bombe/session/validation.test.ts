@@ -226,12 +226,25 @@ describe('estSessionBombe', () => {
   });
 
   it('accepte une session qui retient ses familles de thèmes', () => {
-    const session = demarrer({ prenoms: prenoms(4), manches: 3, familles: ['pour-les-petits'] });
+    const session = demarrer({ prenoms: prenoms(4), manches: 3, familles: ['souvenirs'] });
     assert.equal(estSessionBombe(copie(session)), true);
   });
 
+  it('reprend une session enregistrée avec la famille « Pour les petits », retirée', () => {
+    const session = copie(demarrer({ prenoms: prenoms(4), manches: 3 }));
+    const configuration = session['configuration'] as Record<string, unknown>;
+    assert.equal(
+      estSessionBombe({
+        ...session,
+        configuration: { ...configuration, familles: ['pour-les-petits'] },
+        theme: 'Un jouet',
+      }),
+      true,
+    );
+  });
+
   it('refuse des familles abîmées ou vides', () => {
-    for (const familles of [null, 'pour-les-petits', [3], []]) {
+    for (const familles of [null, 'voyages', [3], []]) {
       assert.equal(
         estSessionBombe({
           ...copie(PASSAGE),

@@ -10,7 +10,11 @@ const LONGUEUR_MAXIMALE = 60;
 /** Un mot plus long serait coupé lettre par lettre sur un écran de 360 px en grand texte. */
 const LONGUEUR_MAXIMALE_D_UN_MOT = 14;
 const MINIMUM_DE_THEMES = 90;
-const MINIMUM_POUR_LES_PETITS = 20;
+/** Une famille cochée seule suffit à une partie de dix manches sans rejouer un thème. */
+const MINIMUM_PAR_FAMILLE = 10;
+/** Le public est adulte : ces mots trahissent un thème pensé pour des enfants. */
+const MOTS_ENFANTINS =
+  /(?<!\p{L})(petits|jouets?|doudous?|cartables?|goûter|bonbons?|friandises?|contes?|dessins? animés?)(?!\p{L})/iu;
 
 /** Les familles proposées à cocher, dans l'ordre de l'écran de configuration. */
 const FAMILLES_CONNUES: readonly (readonly [string, string])[] = [
@@ -20,8 +24,9 @@ const FAMILLES_CONNUES: readonly (readonly [string, string])[] = [
   ['fetes-et-noel', 'Fêtes et Noël'],
   ['loisirs-et-culture', 'Loisirs et culture'],
   ['voyages', 'Voyages'],
+  ['souvenirs', 'Souvenirs'],
+  ['travail-et-quotidien', 'Travail et quotidien'],
   ['jeux-de-lettres', 'Jeux de lettres'],
-  ['pour-les-petits', 'Pour les petits'],
 ];
 
 interface FamilleBrute {
@@ -75,10 +80,20 @@ describe('données themes.json', () => {
     assert.ok(themes().length >= MINIMUM_DE_THEMES, `${themes().length} thèmes`);
   });
 
-  it(`a au moins ${MINIMUM_POUR_LES_PETITS} thèmes pour les petits`, () => {
-    const petits = familles().find((famille) => famille.id === 'pour-les-petits');
-    const nombre = (petits?.themes as unknown[] | undefined)?.length ?? 0;
-    assert.ok(nombre >= MINIMUM_POUR_LES_PETITS, `${nombre} thèmes pour les petits`);
+  it(`a au moins ${MINIMUM_PAR_FAMILLE} thèmes dans chaque famille`, () => {
+    for (const famille of familles()) {
+      const nombre = (famille.themes as unknown[]).length;
+      assert.ok(nombre >= MINIMUM_PAR_FAMILLE, `${String(famille.id)} : ${nombre} thèmes`);
+    }
+  });
+
+  it('n’a ni famille ni thème pensés pour des enfants', () => {
+    for (const famille of familles()) {
+      assert.doesNotMatch(String(famille.nom), MOTS_ENFANTINS, String(famille.nom));
+    }
+    for (const theme of themes()) {
+      assert.doesNotMatch(theme, MOTS_ENFANTINS, theme);
+    }
   });
 
   it('n’a que des textes non vides, sans espaces superflus', () => {

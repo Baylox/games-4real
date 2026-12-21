@@ -1221,19 +1221,29 @@ describe('PartieBombeComponent', () => {
   });
 
   describe('familles de thèmes', () => {
-    const PETITS = FAMILLES_BOMBE.find((famille) => famille.id === 'pour-les-petits')?.themes ?? [];
+    const SOUVENIRS = FAMILLES_BOMBE.find((famille) => famille.id === 'souvenirs')?.themes ?? [];
 
     it('ne tire la manche suivante que dans les familles cochées de la partie', async () => {
-      const [dernierPetit, ...autresPetits] = PETITS;
-      const debut = auPassage({ ...CONFIGURATION, familles: ['pour-les-petits'] });
+      const [dernier, ...autres] = SOUVENIRS;
+      const debut = auPassage({ ...CONFIGURATION, familles: ['souvenirs'] });
       const explosion = explosee(
-        mecheAllumee(30_000, { ...debut, themesJoues: [...autresPetits, debut.theme] }),
+        mecheAllumee(30_000, { ...debut, themesJoues: [...autres, debut.theme] }),
       );
       const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
 
       await toucher(montage, bouton(montage.racine, 'Manche suivante'));
 
-      expect(sessionEnregistree(montage.stockage).theme).toBe(dernierPetit);
+      expect(sessionEnregistree(montage.stockage).theme).toBe(dernier);
+    });
+
+    it('termine une partie enregistrée avec « Pour les petits », retirée, en tirant dans tous les thèmes', async () => {
+      const debut = auPassage({ ...CONFIGURATION, familles: ['pour-les-petits'] });
+      const explosion = explosee(mecheAllumee(30_000, { ...debut, theme: 'Un jouet' }));
+      const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(THEMES_BOMBE).toContain(sessionEnregistree(montage.stockage).theme);
     });
 
     it('tire dans tous les thèmes pour une partie enregistrée avant les familles', async () => {

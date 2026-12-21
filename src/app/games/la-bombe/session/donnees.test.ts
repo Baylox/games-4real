@@ -8,8 +8,8 @@ const brut = JSON.parse(
   readFileSync(fileURLToPath(new URL('../data/themes.json', import.meta.url)), 'utf8'),
 ) as { familles: { id: string; nom: string; themes: string[] }[] };
 
-const petits = (): readonly string[] =>
-  brut.familles.find((famille) => famille.id === 'pour-les-petits')?.themes ?? [];
+const voyages = (): readonly string[] =>
+  brut.familles.find((famille) => famille.id === 'voyages')?.themes ?? [];
 
 describe('FAMILLES_BOMBE', () => {
   it('reprend exactement les familles de themes.json', () => {
@@ -33,18 +33,25 @@ describe('THEMES_BOMBE', () => {
 describe('themesAJouer', () => {
   const prenoms = ['Alice', 'Bruno', 'Chloé'];
 
-  it('ne propose que les thèmes pour les petits quand c’est la seule famille cochée', () => {
+  it('ne propose que les thèmes de la seule famille cochée', () => {
+    assert.deepEqual(themesAJouer({ prenoms, manches: 3, familles: ['voyages'] }), voyages());
+  });
+
+  it('propose tous les thèmes à une partie enregistrée qui ne gardait que « Pour les petits », retirée', () => {
     assert.deepEqual(
       themesAJouer({ prenoms, manches: 3, familles: ['pour-les-petits'] }),
-      petits(),
+      THEMES_BOMBE,
+    );
+  });
+
+  it('ignore « Pour les petits » dans une partie enregistrée qui gardait aussi d’autres familles', () => {
+    assert.deepEqual(
+      themesAJouer({ prenoms, manches: 3, familles: ['voyages', 'pour-les-petits'] }),
+      voyages(),
     );
   });
 
   it('propose tous les thèmes à une session enregistrée avant les familles', () => {
     assert.deepEqual(themesAJouer({ prenoms, manches: 3 }), THEMES_BOMBE);
-  });
-
-  it('pour les petits, suffit à dix manches sans rejouer un thème', () => {
-    assert.ok(petits().length >= 10);
   });
 });
