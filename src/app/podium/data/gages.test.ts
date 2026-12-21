@@ -39,6 +39,10 @@ const MOTS_INTERDITS = [
   'honte',
 ];
 
+/** On joue entre adultes : ces mots trahissent un spectacle d'école ou un livre pour enfants. */
+const MOTS_ENFANTINS =
+  /(?<!\p{L})(lutins?|rennes?|pingouins?|bonhommes?|robots?|statues?|grimaces?|bisous?|baisers?|coucous?|chevaliers?|animal|animaux|alphabet|comptines?|sapins?|traîneaux?|papa|père noël|chants? de noël)(?!\p{L})/iu;
+
 function charger(): { gages: unknown } {
   return JSON.parse(readFileSync(CHEMIN, 'utf8'));
 }
@@ -124,12 +128,9 @@ describe('données gages.json', () => {
     }
   });
 
-  it('reprend les exemples donnés pour le podium', () => {
-    for (const exemple of [
-      'Chante le refrain de ton chant de Noël préféré',
-      'Débarrasse la table avec le sourire',
-    ]) {
-      assert.ok(gages().includes(exemple), exemple);
+  it('n’a aucun gage enfantin : on joue entre adultes', () => {
+    for (const gage of gages()) {
+      assert.doesNotMatch(gage, MOTS_ENFANTINS, gage);
     }
   });
 });
