@@ -1418,6 +1418,43 @@ describe('PartieIntrusComponent', () => {
       expect(element(racine, 'consigne-parole').textContent).toContain(ordre(session).at(-1));
     });
 
+    it('garde le focus sur le bouton du pouce jusqu’à « Passer au vote »', async () => {
+      const session = auxIndices();
+      const prenoms = ordre(session);
+      const montage = await monter(session, 'maintenir', horlogeFigee(DEBUT));
+
+      bouton(montage.racine, `Au tour de ${prenoms[1]}`).focus();
+      for (const suivant of prenoms.slice(1)) {
+        await appuyer(montage, `Au tour de ${suivant}`);
+      }
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Passer au vote'));
+    });
+
+    it('annonce une seule fois la fin du temps, sans annoncer le décompte', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = DEBUT;
+      const montage = await monter(auxIndices(), 'maintenir', () => maintenant);
+      const annonces = (): string[] =>
+        Array.from(montage.racine.querySelectorAll('[role="alert"], [role="status"]')).map(
+          (zone) => zone.textContent?.trim() ?? '',
+        );
+
+      expect(annonces()).toEqual([]);
+      expect(element(montage.racine, 'chrono-indice').getAttribute('aria-live')).not.toBe('polite');
+
+      maintenant += 10_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(annonces()).toEqual(['Temps écoulé']);
+
+      maintenant += 3_000;
+      vi.advanceTimersByTime(3_000);
+      await montage.fixture.whenStable();
+      expect(annonces()).toEqual(['Temps écoulé']);
+      expect(chrono(montage.racine)).toBe('Temps dépassé de 3 s');
+    });
+
     it('reprend le chrono où il en était après un rechargement', async () => {
       const { racine } = await monter(auxIndices(), 'maintenir', horlogeFigee(DEBUT + 4_200));
 
