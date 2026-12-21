@@ -21,15 +21,17 @@ dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les c
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
-60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour les
-plus jeunes ou les petites tablées : celui qui tient le téléphone quand la bombe explose perd la
+60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour un
+rythme plus nerveux ou quand on est peu nombreux : celui qui tient le téléphone quand la bombe explose perd la
 manche, tous les autres marquent 1 point, ou 2 à la dernière manche avec l’option « Dernière
 manche explosive ». Avec l’option « Demi-tour », chaque « Passé ! » peut, une fois sur cinq,
 inverser le sens du passage : l’écran l’annonce et dit à qui rendre le téléphone, et chaque manche
 repart dans le sens de la tablée. Si la table refuse un mot, celui qui tient le téléphone le garde
 et en trouve un autre. Quitter l’écran (téléphone verrouillé, appel, retour arrière) met la mèche
 en pause. En cas d’égalité en tête entre une partie des joueurs, des manches de départage en mort subite
-désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se départage pas. Les thèmes sont rangés en familles à cocher, dont « Pour les petits ».
+désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se départage pas. Les thèmes sont rangés en familles à cocher (À la maison,
+Nature et animaux, À table, Fêtes et Noël, Loisirs et culture, Voyages, Souvenirs, Travail et
+quotidien, Jeux de lettres), pensés pour des adultes.
 
 Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
 choix (trois à partir de 7 joueurs), mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
@@ -472,15 +474,20 @@ Les thèmes sont dans `src/app/games/la-bombe/data/themes.json`, rangés par fam
 ```json
 {
   "familles": [
-    { "id": "pour-les-petits", "nom": "Pour les petits", "themes": ["Un fruit", "Un jouet"] }
+    {
+      "id": "souvenirs",
+      "nom": "Souvenirs",
+      "themes": ["Un tube des années 80", "Un métier d’autrefois"]
+    }
   ]
 }
 ```
 
-Un thème convient à tous les âges, tient en 60 caractères et commence par une majuscule, sans
-ponctuation finale ; ceux de « Pour les petits » se jouent dès 5 ans. Le test `themes.test.ts`
-vérifie le fichier (familles connues, dans l'ordre de l'écran, au moins 90 thèmes dont 20 pour les
-petits, aucun doublon même d'une famille à l'autre, longueur) : lancez `npm run test:domaine` après
+Un thème s'adresse à des adultes : on y trouve vite des mots, sans grossièreté ni ton enfantin. Il
+tient en 60 caractères et commence par une majuscule, sans ponctuation finale. Le test
+`themes.test.ts` vérifie le fichier (familles connues, dans l'ordre de l'écran, au moins 90 thèmes
+et 10 par famille, aucun mot qui trahit un thème pour enfants, aucun doublon même d'une famille à
+l'autre, longueur) : lancez `npm run test:domaine` après
 chaque modification. Une nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
 
 Dans la configuration de La bombe, le volet « Les thèmes » propose les familles à cocher, toutes
@@ -489,6 +496,12 @@ retient les familles décochées : une famille ajoutée plus tard arrive cochée
 des familles cochées sont tirés, et un thème n'est pas rejoué tant qu'il en reste de nouveaux dans
 la sélection : les thèmes déjà joués sont gardés sur l'appareil. Une partie enregistrée avant les
 familles se reprend avec tous les thèmes.
+
+La famille « Pour les petits » a été retirée. Une partie enregistrée qui ne gardait qu'elle se
+termine en tirant dans tous les thèmes ; si elle gardait d'autres familles, seules celles-ci
+comptent. Un appareil qui ne gardait qu'elle revient aux familles par défaut, toutes cochées.
+Pour les distinguer d'un choix récent, chaque choix enregistré depuis compte `pour-les-petits`
+parmi les familles écartées.
 
 ## Ajouter ou modifier des questions du Complice
 

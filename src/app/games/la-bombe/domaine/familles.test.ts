@@ -7,23 +7,26 @@ import type { FamilleDeThemes } from './familles';
 const FAMILLES: readonly FamilleDeThemes[] = figer([
   { id: 'a-table', nom: 'À table', themes: ['Un fruit', 'Un dessert'] },
   { id: 'voyages', nom: 'Voyages', themes: ['Une capitale'] },
-  { id: 'pour-les-petits', nom: 'Pour les petits', themes: ['Une couleur', 'Un jouet'] },
+  { id: 'souvenirs', nom: 'Souvenirs', themes: ['Un tube des années 80', 'Un métier d’autrefois'] },
 ]);
 
 const TOUTES = FAMILLES.map((famille) => famille.id);
 
 describe('thèmes des familles cochées', () => {
   it('ne garde que les thèmes des familles cochées, dans l’ordre des familles', () => {
-    assert.deepEqual(themesDesFamilles(FAMILLES, ['pour-les-petits', 'a-table']), [
+    assert.deepEqual(themesDesFamilles(FAMILLES, ['souvenirs', 'a-table']), [
       'Un fruit',
       'Un dessert',
-      'Une couleur',
-      'Un jouet',
+      'Un tube des années 80',
+      'Un métier d’autrefois',
     ]);
   });
 
-  it('ne garde que les thèmes pour les petits quand c’est la seule famille cochée', () => {
-    assert.deepEqual(themesDesFamilles(FAMILLES, ['pour-les-petits']), ['Une couleur', 'Un jouet']);
+  it('ne garde que les thèmes de la seule famille cochée', () => {
+    assert.deepEqual(themesDesFamilles(FAMILLES, ['souvenirs']), [
+      'Un tube des années 80',
+      'Un métier d’autrefois',
+    ]);
   });
 
   it('prend toutes les familles quand la configuration n’en dit rien (session d’avant les familles)', () => {
@@ -31,8 +34,8 @@ describe('thèmes des familles cochées', () => {
       'Un fruit',
       'Un dessert',
       'Une capitale',
-      'Une couleur',
-      'Un jouet',
+      'Un tube des années 80',
+      'Un métier d’autrefois',
     ]);
   });
 
@@ -51,23 +54,20 @@ describe('thèmes des familles cochées', () => {
 
 describe('familles cochées mémorisées', () => {
   it('coche tout ce qui n’a pas été écarté, dans l’ordre des familles', () => {
-    assert.deepEqual(famillesCochees(TOUTES, ['voyages']), ['a-table', 'pour-les-petits']);
+    assert.deepEqual(famillesCochees(TOUTES, ['voyages']), ['a-table', 'souvenirs']);
     assert.deepEqual(famillesCochees(TOUTES, []), TOUTES);
   });
 
   it('coche d’office une famille ajoutée depuis le dernier choix', () => {
     assert.deepEqual(famillesCochees([...TOUTES, 'nouvelle'], ['voyages']), [
       'a-table',
-      'pour-les-petits',
+      'souvenirs',
       'nouvelle',
     ]);
   });
 
   it('se souvient des familles décochées, sans les familles inconnues', () => {
-    assert.deepEqual(famillesEcartees(TOUTES, ['pour-les-petits', 'inconnue']), [
-      'a-table',
-      'voyages',
-    ]);
+    assert.deepEqual(famillesEcartees(TOUTES, ['souvenirs', 'inconnue']), ['a-table', 'voyages']);
     assert.deepEqual(famillesEcartees(TOUTES, TOUTES), []);
     assert.deepEqual(famillesEcartees(TOUTES, []), TOUTES);
   });
