@@ -97,9 +97,15 @@ describe('session de L’intrus', () => {
       });
     });
 
-    it('n’ajoute pas de doublon à l’historique quand toutes les paires ont déjà été jouées', () => {
-      const session = demarrer({}, mulberry32(6), IDS_NOEL);
-      assert.deepEqual([...session.pairesJouees].sort(), [...IDS_NOEL].sort());
+    it('quand toutes les paires ont été jouées, ne redonne pas la dernière et remet à zéro l’historique des catégories choisies', () => {
+      pourChaqueGraine((alea) => {
+        const session = demarrer({}, alea, ['cuisine:Poêle/Casserole', ...IDS_NOEL]);
+        assert.notEqual(session.partie.paire.identifiant, IDS_NOEL[2]);
+        assert.deepEqual(session.pairesJouees, [
+          'cuisine:Poêle/Casserole',
+          session.partie.paire.identifiant,
+        ]);
+      });
     });
 
     it('refuse une configuration invalide avec l’erreur du domaine', () => {
