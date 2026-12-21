@@ -32,6 +32,7 @@ import {
   voirMot,
 } from '../../session/session';
 import type { SessionIntrus } from '../../session/types';
+import { commencerVoteSecret, prendreLeTelephone, voterEnSecret } from '../../session/vote-secret';
 import { estSessionIntrus } from '../../session/validation';
 import { texteContrainte } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
@@ -83,6 +84,8 @@ const AVEC_CONTRAINTE: Configuration = { ...CONFIGURATION, contrainteDuTour: tru
 const AVEC_MINUTEUR: Configuration = { ...CONFIGURATION, minuteurDiscussion: 2 };
 
 const DEBUT_DU_VOTE = 1_700_000_000_000;
+
+const AVEC_VOTE_SECRET: Configuration = { ...CONFIGURATION, voteSecret: true };
 
 function horlogeFigee(instant = 0): Horloge {
   return () => instant;
@@ -1309,6 +1312,150 @@ describe('PartieIntrusComponent', () => {
       bouton(montage.racine, `Éliminer ${prenomCible}`).click();
       await montage.fixture.whenStable();
       expect(montage.store.session()?.etape.phase).toBe('revelation');
+    });
+  });
+
+  describe('vote secret', () => {
+    const auVote = (configuration = AVEC_VOTE_SECRET): SessionIntrus =>
+      enVote(nouvelleSession(1, configuration));
+
+    /** Les votants, dans l'ordre de la table, votent chacun pour le joueur indiqué. */
+    const apresLesVotes = (session: SessionIntrus, voix: readonly number[]): SessionIntrus =>
+      voix.reduce(
+        (courante, cible) => voterEnSecret(prendreLeTelephone(courante), cible),
+        commencerVoteSecret(session),
+      );
+
+    const titre = (racine: HTMLElement): string =>
+      racine
+        .querySelector('h1')
+        ?.textContent?.replace(/[ \n]+/g, ' ')
+        .trim() ?? '';
+
+    const prenomsProposes = (racine: HTMLElement): string[] =>
+      Array.from(racine.querySelectorAll('[data-testid="choix-vote"]')).map(
+        (choix) => choix.textContent?.trim() ?? '',
+      );
+
+    it('laisse d’abord la table discuter, sans liste de joueurs à éliminer', async () => {
+      const { racine } = await monter(auVote());
+
+      expect(titre(racine)).toBe('Le vote du tour 1');
+      expect(prenomsProposes(racine)).toEqual([]);
+      expect(bouton(racine, 'Commencer le vote secret')).toBeTruthy();
+    });
+
+    it('garde le minuteur de discussion avant le vote secret', async () => {
+      const { racine } = await monter(
+        passerAuVote(
+          enIndices(nouvelleSession(1, { ...AVEC_VOTE_SECRET, minuteurDiscussion: 2 })),
+          horlogeFigee(DEBUT_DU_VOTE),
+        ),
+        'maintenir',
+        horlogeFigee(DEBUT_DU_VOTE),
+      );
+
+      expect(element(racine, 'temps-restant').textContent?.trim()).toBe('2:00');
+      expect(bouton(racine, 'Commencer le vote secret')).toBeTruthy();
+    });
+
+    it('passe le téléphone au premier votant, qui ne voit rien avant « C’est moi »', async () => {
+      const montage = await monter(auVote());
+
+      await appuyer(montage, 'Commencer le vote secret');
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+      expect(element(montage.racine, 'chapeau-passage').textContent?.trim()).toBe(
+        'Vote 1 sur 5. Alice, garde l’écran pour toi\u00a0: ton vote reste secret.',
+      );
+      expect(prenomsProposes(montage.racine)).toEqual([]);
+      const boutons = Array.from(montage.racine.querySelectorAll('button')).filter(
+        (candidat) => candidat.closest('dialog') === null,
+      );
+      expect(boutons.map((candidat) => candidat.textContent?.trim())).toEqual([
+        'Abandonner la partie',
+        'C’est moi',
+      ]);
+    });
+
+    it('après « C’est moi », propose les autres joueurs, demande confirmation, puis passe au suivant', async () => {
+      const montage = await monter(commencerVoteSecret(auVote()));
+
+      await appuyer(montage, 'C’est moi');
+      expect(titre(montage.racine)).toBe('Alice, pour qui votes-tu\u00a0?');
+      expect(prenomsProposes(montage.racine)).toEqual(['Bruno', 'Chloé', 'David', 'Emma']);
+
+      bouton(montage.racine, 'Chloé').click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('dialog h2')?.textContent?.trim()).toBe(
+        'Voter contre Chloé\u00a0?',
+      );
+      bouton(montage.racine, 'Voter contre Chloé').click();
+      await montage.fixture.whenStable();
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      expect(montage.racine.textContent).not.toContain('Chloé');
+    });
+
+    it('ignore « C’est moi » touché aussitôt après le vote précédent', async () => {
+      const montage = await monter(prendreLeTelephone(commencerVoteSecret(auVote())));
+
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+      bouton(montage.racine, 'Bruno').click();
+      await montage.fixture.whenStable();
+      bouton(montage.racine, 'Voter contre Bruno').click();
+      await montage.fixture.whenStable();
+      bouton(montage.racine, 'C’est moi').click();
+      await montage.fixture.whenStable();
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+    });
+
+    it('reprend au même votant après un rechargement, sans montrer aucun vote déjà donné', async () => {
+      const { racine, store } = await monter(apresLesVotes(auVote(), [2, 2]));
+
+      expect(store.session()?.etape.phase).toBe('vote');
+      expect(titre(racine)).toBe('Passe le téléphone à Chloé');
+      expect(racine.textContent).not.toContain('voix');
+    });
+
+    it('révèle le décompte et l’éliminé une fois que tout le monde a voté, puis son rôle', async () => {
+      const montage = await monter(apresLesVotes(auVote(), [2, 2, 0, 2, 0]));
+
+      expect(titre(montage.racine)).toBe('Le résultat du vote');
+      const lignes = Array.from(montage.racine.querySelectorAll('[data-testid="decompte"] li')).map(
+        (ligne) =>
+          ['decompte-prenom', 'decompte-voix']
+            .map((id) => ligne.querySelector(`[data-testid="${id}"]`)?.textContent?.trim())
+            .join(' '),
+      );
+      expect(lignes).toEqual([
+        'Chloé 3 voix',
+        'Alice 2 voix',
+        'Bruno aucune voix',
+        'David aucune voix',
+        'Emma aucune voix',
+      ]);
+      expect(element(montage.racine, 'annonce-depouillement').textContent?.trim()).toBe(
+        'Chloé a reçu le plus de voix.',
+      );
+
+      await appuyer(montage, 'Révéler le rôle de Chloé');
+
+      expect(montage.store.session()?.etape).toEqual({ phase: 'revelation', joueur: 2 });
+    });
+
+    it('fait revoter en secret entre les ex æquo en cas d’égalité', async () => {
+      const montage = await monter(apresLesVotes(auVote(), [3, 3, 1, 1, 0]));
+
+      expect(element(montage.racine, 'annonce-depouillement').textContent?.trim()).toBe(
+        'Égalité entre Bruno et David\u00a0: revotez en secret entre les ex æquo.',
+      );
+      await appuyer(montage, 'Revoter entre les ex æquo');
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+      await appuyer(montage, 'C’est moi');
+
+      expect(prenomsProposes(montage.racine)).toEqual(['Bruno', 'David']);
     });
   });
 

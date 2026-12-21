@@ -18,6 +18,7 @@ export interface ReglagesIntrus {
   readonly contrainteDuTour: boolean;
   /** `null` : pas de minuteur de discussion. */
   readonly minuteurDiscussion: DureeMinuteur | null;
+  readonly voteSecret: boolean;
   readonly categories: readonly string[];
 }
 
@@ -32,6 +33,7 @@ export const REGLAGES_PAR_DEFAUT: ReglagesIntrus = {
   intrusLeSait: false,
   contrainteDuTour: false,
   minuteurDiscussion: null,
+  voteSecret: false,
   categories: CATEGORIES_DU_JEU,
 };
 
@@ -63,6 +65,7 @@ export function lireReglages(stockage: Stockage): ReglagesIntrus {
     intrusLeSait: booleen(brut, 'intrusLeSait'),
     contrainteDuTour: booleen(brut, 'contrainteDuTour'),
     minuteurDiscussion: estDureeMinuteur(minuteurDiscussion) ? minuteurDiscussion : null,
+    voteSecret: booleen(brut, 'voteSecret'),
     categories: estListeDeTextes(categories) ? categories : REGLAGES_PAR_DEFAUT.categories,
   };
 }
@@ -76,6 +79,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     intrusLeSait: configuration.intrusLeSait ?? false,
     contrainteDuTour: configuration.contrainteDuTour ?? false,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
+    voteSecret: configuration.voteSecret ?? false,
     categories: configuration.categories,
   };
   stockage.ecrire(CLE_REGLAGES_INTRUS, reglages);
@@ -139,6 +143,7 @@ export function configurationRetenue(
     contrainteDuTour: reglages.contrainteDuTour,
     // Sans minuteur, le champ reste absent, comme à l'écran de configuration.
     ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),
+    voteSecret: reglages.voteSecret,
     categories: categoriesRetenues(reglages.categories, donnees),
   };
   try {

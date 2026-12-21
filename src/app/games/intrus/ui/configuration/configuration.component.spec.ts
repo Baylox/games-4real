@@ -28,6 +28,7 @@ import {
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
   descriptionSons,
+  descriptionVoteSecret,
 } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
@@ -527,7 +528,7 @@ describe('ConfigurationComponent', () => {
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes[2]).toBe(
-        'Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé. En cas d’égalité, vous revotez entre les ex æquo.',
+        'Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé, ou chacun à son tour sur le téléphone avec la variante « Vote secret ». En cas d’égalité, vous revotez entre les ex æquo.',
       );
     });
 
@@ -568,6 +569,7 @@ describe('ConfigurationComponent', () => {
         `L’intrus le sait : ${descriptionIntrusLeSait().replaceAll('\u00a0', ' ')}`,
         `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
         `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replace('\u00a0', ' ')}`,
+        `Le vote secret : ${descriptionVoteSecret()}`,
       ]);
     });
 
@@ -680,6 +682,54 @@ describe('ConfigurationComponent', () => {
       await cliquer(montage, 'Lancer la partie');
 
       expect(configuration()?.intrusLeSait).toBe(true);
+    });
+  });
+
+  describe('variante « Vote secret »', () => {
+    const OPTION = 'Vote secret';
+    const configuration = () => TestBed.inject(SessionIntrusStore).session()?.configuration;
+
+    it('se coche dans le volet des variantes, décochée par défaut et expliquée', async () => {
+      const { racine } = await monter();
+
+      expect(volet(racine, 'variantes').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).checked).toBe(false);
+      expect(rangee(racine, OPTION)).toContain(descriptionVoteSecret());
+    });
+
+    it('résume la variante choisie', async () => {
+      const montage = await monter();
+
+      await basculer(montage, OPTION);
+
+      expect(texte(resume(montage.racine, 'variantes'))).toBe('Vote secret');
+    });
+
+    it('lance la partie à main levée par défaut', async () => {
+      const montage = await monter();
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.voteSecret).toBe(false);
+    });
+
+    it('lance la partie avec le vote secret quand il est coché, et le retient sur l’appareil', async () => {
+      const montage = await monter();
+      await basculer(montage, OPTION);
+
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.voteSecret).toBe(true);
+      expect(lireReglages(montage.stockage).voteSecret).toBe(true);
+    });
+
+    it('reprend le vote secret retenu de la partie précédente', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], {
+        reglages: { voteSecret: true },
+      });
+
+      expect(champ(racine, OPTION).checked).toBe(true);
+      expect(texte(resume(racine, 'variantes'))).toBe('Vote secret');
     });
   });
 
@@ -1113,6 +1163,7 @@ describe('ConfigurationComponent', () => {
         intrusLeSait: true,
         contrainteDuTour: true,
         minuteurDiscussion: 2,
+        voteSecret: false,
         categories: [DEUXIEME],
       });
     });

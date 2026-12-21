@@ -18,6 +18,7 @@ import { FinComponent } from '../fin/fin.component';
 import { IndicesComponent } from '../indices/indices.component';
 import { RevelationComponent } from '../revelation/revelation.component';
 import { SessionIntrusStore } from '../session-intrus.store';
+import { VoteSecretComponent } from '../vote-secret/vote-secret.component';
 import { VoteComponent } from '../vote/vote.component';
 import { vueDeLaPartie } from '../vue-partie';
 
@@ -31,6 +32,7 @@ import { vueDeLaPartie } from '../vue-partie';
     IndicesComponent,
     RevelationComponent,
     VoteComponent,
+    VoteSecretComponent,
   ],
   templateUrl: './partie-intrus.component.html',
   styleUrl: './partie-intrus.component.scss',

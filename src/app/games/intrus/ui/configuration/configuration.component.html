@@ -29,8 +29,9 @@
         un mot de la même famille.
       </li>
       <li>
-        Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé. En cas d’égalité,
-        vous revotez entre les ex æquo.
+        Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé, ou chacun à son
+        tour sur le téléphone avec la variante «&nbsp;Vote secret&nbsp;». En cas d’égalité, vous
+        revotez entre les ex æquo.
       </li>
       <li>
         Un intrus éliminé a une dernière chance&nbsp;: s’il écrit le mot des civils sans faute, son
@@ -58,6 +59,7 @@
       <li>
         <strong>Le minuteur de discussion</strong>&nbsp;: {{ descriptionMinuteurDeDiscussion() }}
       </li>
+      <li><strong>Le vote secret</strong>&nbsp;: {{ descriptionVoteSecret() }}</li>
     </ul>
     <h2 class="configuration__regles-titre">Les points</h2>
     <p data-testid="regles-points">
@@ -276,6 +278,18 @@
           </div>
           <p class="option__aide">{{ descriptionMinuteurDeDiscussion() }}</p>
         </fieldset>
+
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="voteSecret()"
+            (change)="voteSecret.set(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Vote secret</span>
+            <span class="option__aide">{{ descriptionVoteSecret() }}</span>
+          </span>
+        </label>
       </div>
     </details>
 

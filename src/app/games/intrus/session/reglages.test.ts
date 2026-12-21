@@ -30,6 +30,7 @@ const TOUT_EN_OPTION: Configuration = {
   intrusLeSait: true,
   contrainteDuTour: true,
   minuteurDiscussion: 2,
+  voteSecret: true,
   categories: [DEUXIEME],
 };
 
@@ -43,6 +44,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       intrusLeSait: false,
       contrainteDuTour: false,
       minuteurDiscussion: null,
+      voteSecret: false,
       categories: CATEGORIES_DU_JEU,
     });
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), REGLAGES_PAR_DEFAUT);
@@ -60,6 +62,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       intrusLeSait: true,
       contrainteDuTour: true,
       minuteurDiscussion: 2,
+      voteSecret: true,
       categories: [DEUXIEME],
     };
     assert.deepEqual(lireReglages(stockage), attendus);
@@ -72,6 +75,21 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
 
     assert.equal(lireReglages(stockage).intrusLeSait, false);
     assert.equal(lireReglages(stockage).dindon, true);
+  });
+
+  it('lit le vote secret comme décoché dans des réglages enregistrés avant l’option', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { nombreIntrus: 1, dindon: true, minuteurDiscussion: 2 });
+
+    assert.equal(lireReglages(stockage).voteSecret, false);
+    assert.equal(lireReglages(stockage).minuteurDiscussion, 2);
+  });
+
+  it('remplace par décoché un vote secret illisible', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { voteSecret: 'oui' });
+
+    assert.equal(lireReglages(stockage).voteSecret, false);
   });
 
   it('retient l’absence de minuteur', () => {
@@ -162,6 +180,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         intrusLeSait: true,
         contrainteDuTour: true,
         minuteurDiscussion: 2,
+        voteSecret: true,
         categories: [DEUXIEME],
       });
       assert.doesNotThrow(() => validerConfiguration(configuration!, DONNEES_INTRUS));
@@ -176,6 +195,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         inseparables: false,
         intrusLeSait: false,
         contrainteDuTour: false,
+        voteSecret: false,
         categories: CATEGORIES_DU_JEU,
       });
     });
