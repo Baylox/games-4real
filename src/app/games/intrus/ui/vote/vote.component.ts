@@ -30,7 +30,7 @@ export class VoteComponent {
   protected readonly libelleElimination = computed(
     () => `Éliminer ${this.selection()?.prenom ?? ''}`,
   );
-  protected readonly titreConfirmation = computed(() => `${this.libelleElimination()} ?`);
+  protected readonly titreConfirmation = computed(() => `${this.libelleElimination()}\u00a0?`);
 
   /** Heure relue à chaque battement : le temps restant se déduit toujours de l'heure de fin. */
   private readonly maintenant = signal(this.horloge());
