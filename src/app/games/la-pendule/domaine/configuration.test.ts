@@ -104,6 +104,15 @@ describe('configuration de La pendule d’échecs', () => {
       ajout: 2,
     });
   });
+
+  it('avec « Armageddon », inverse les joueurs mais laisse les temps aux couleurs', () => {
+    assert.deepEqual(inverserLesCouleurs(configuration({ minutes: [10, 5], armageddon: true })), {
+      prenoms: ['Papi', 'Léa'],
+      minutes: [10, 5],
+      ajout: 0,
+      armageddon: true,
+    });
+  });
 });
 
 describe('la configuration de la revanche', () => {

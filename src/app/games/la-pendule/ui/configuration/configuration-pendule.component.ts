@@ -7,6 +7,7 @@ import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
   AJOUTS_POSSIBLES,
+  inverserLesCouleurs,
   JOUEURS_MINIMUM,
   MINUTES_PAR_DEFAUT,
   MINUTES_POSSIBLES,
@@ -99,14 +100,13 @@ export class ConfigurationPenduleComponent {
     return (evenement.target as HTMLSelectElement).value;
   }
 
-  /** Les couleurs changent de main : chacun garde son temps. */
+  /** Les couleurs changent de main ; avec Armageddon, les temps restent aux couleurs. */
   protected inverserLesCouleurs(): void {
-    const [blancs, noirs] = [this.blancs(), this.noirs()];
-    const [minutesBlancs, minutesNoirs] = [this.minutesBlancs(), this.minutesNoirs()];
-    this.blancs.set(noirs);
-    this.noirs.set(blancs);
-    this.minutesBlancs.set(minutesNoirs);
-    this.minutesNoirs.set(minutesBlancs);
+    const { prenoms, minutes } = inverserLesCouleurs(this.configuration());
+    this.blancs.set(prenoms[0] ?? '');
+    this.noirs.set(prenoms[1] ?? '');
+    this.minutesBlancs.set(minutes[0] ?? MINUTES_PAR_DEFAUT);
+    this.minutesNoirs.set(minutes[1] ?? MINUTES_PAR_DEFAUT);
   }
 
   protected lancer(): void {

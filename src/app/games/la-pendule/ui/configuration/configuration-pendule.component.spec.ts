@@ -246,6 +246,19 @@ describe('ConfigurationPenduleComponent', () => {
       expect(sessionEnregistree(montage.stockage)?.configuration.armageddon).toBe(true);
       expect(lireReglages(montage.stockage).armageddon).toBe(true);
     });
+
+    it('inverse les couleurs : les joueurs changent de couleur, les temps restent aux couleurs', async () => {
+      const montage = await monter(FAMILLE, {
+        reglages: { prenoms: ['Léa', 'Papi'], minutes: [10, 5], ajout: 0, armageddon: true },
+      });
+      bouton(montage.racine, 'Inverser les couleurs')?.click();
+      await montage.fixture.whenStable();
+
+      expect(choix(montage.racine, 'blancs').value).toBe('Papi');
+      expect(choix(montage.racine, 'noirs').value).toBe('Léa');
+      expect(champ(montage.racine, '10 minutes pour les blancs').checked).toBe(true);
+      expect(champ(montage.racine, '5 minutes pour les noirs').checked).toBe(true);
+    });
   });
 
   describe('lancement', () => {
