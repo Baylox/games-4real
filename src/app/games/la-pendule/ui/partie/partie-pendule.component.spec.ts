@@ -461,6 +461,16 @@ describe('PartiePenduleComponent', () => {
 
       expect(document.activeElement).toBe(bouton(montage.racine, 'Fin de partie'));
     });
+
+    it('« Fin de partie », « Nulle » puis « Revanche » passent le focus à « Commencer »', async () => {
+      const montage = await monter(auDebut());
+
+      await activerAuClavier(montage, 'Fin de partie');
+      await activerAuClavier(montage, 'Nulle');
+      await activerAuClavier(montage, 'Revanche');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Commencer'));
+    });
   });
 
   describe('la fin de partie déclarée', () => {

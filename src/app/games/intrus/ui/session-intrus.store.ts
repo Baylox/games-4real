@@ -29,6 +29,13 @@ import {
 } from '../session/session';
 import type { SessionIntrus } from '../session/types';
 import { estSessionIntrus } from '../session/validation';
+import {
+  commencerVoteSecret,
+  eliminerLeDesigne,
+  prendreLeTelephone,
+  revoterEntreExAequo,
+  voterEnSecret,
+} from '../session/vote-secret';
 import { partiePourHistorique } from './historique-partie';
 import { MotsFamilleService } from './mots-famille.service';
 
@@ -97,6 +104,28 @@ export class SessionIntrusStore {
 
   eliminer(idJoueur: number): void {
     this.appliquerEtArriver((session) => eliminer(session, idJoueur));
+  }
+
+  /** Vote secret : la discussion est finie, le téléphone part chez le premier votant. */
+  commencerVoteSecret(): void {
+    this.appliquerDuPouce(commencerVoteSecret);
+  }
+
+  /** « C’est moi », souvent sous le doigt qui vient de confirmer le vote précédent. */
+  prendreLeTelephone(): void {
+    this.appliquerDuPouce(prendreLeTelephone);
+  }
+
+  voterEnSecret(idJoueur: number): void {
+    this.appliquerEtArriver((session) => voterEnSecret(session, idJoueur));
+  }
+
+  revoterEntreExAequo(): void {
+    this.appliquerDuPouce(revoterEntreExAequo);
+  }
+
+  eliminerLeDesigne(): void {
+    this.appliquerDuPouce(eliminerLeDesigne);
   }
 
   continuer(): void {
