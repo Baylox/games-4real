@@ -1,6 +1,6 @@
 # Papillotes (dépôt games-4real)
 
-Mini-jeux de Noël à jouer en famille sur un seul téléphone qu'on se passe. Application Angular statique, sans serveur ni compte : tout reste dans le `localStorage` de l'appareil. Publiée sur https://baylox.github.io/games-4real/.
+Mini-jeux de Noël à jouer en famille, entre adultes (le plus jeune a la trentaine), sur un seul téléphone qu'on se passe. Application Angular statique, sans serveur ni compte : tout reste dans le `localStorage` de l'appareil. Publiée sur https://baylox.github.io/games-4real/.
 
 Le [README](README.md) décrit l'architecture, les scripts, l'ajout d'un jeu ou de mots, et le déploiement. Ce fichier ne garde que les règles de travail.
 
@@ -41,11 +41,15 @@ Pour L'intrus, les règles vivent à trois endroits, tous couverts par des tests
 
 Commencer par les tests des règles, et dire dans la PR ce qui a changé dans les règles, ou pourquoi rien n'avait à changer.
 
+## Public : des adultes
+
+Les joueurs sont une famille d'adultes, pas des enfants. Pas d'option, de famille de mots ou de réglage « pour les petits », pas de ton enfantin ; des thèmes, des mots et des durées pensés pour des adultes qui aiment se chambrer. Un jeu où chacun attend son tour en regardant les autres est à revoir : toute la table doit avoir quelque chose à faire ou à miser à chaque tour.
+
 ## Concevoir un nouveau jeu
 
 Cas d'école : « De 1 à 10 » (numéro secret, réponse « à la hauteur » de son numéro, capitaine qui range les joueurs) a été codé, testé, publié… puis retiré, parce qu'une famille ne le comprenait pas et ne pouvait pas trancher sans dispute. Avant d'écrire l'issue d'un nouveau jeu, vérifier et écrire dans l'issue que :
 
-- la règle tient en une phrase, et une manche se raconte avec un exemple concret qu'un enfant de 8 ans suit ;
+- la règle tient en une phrase, et une manche se raconte avec un exemple concret que toute la table suit du premier coup ;
 - chaque décision se tranche objectivement (vote, chrono, bonne réponse affichée par le téléphone), jamais sur une impression (« un chien, c'est 5 ou 6 ? ») ;
 - tricher est impossible ou inutile avec un seul téléphone qu'on se passe ;
 - chacun marque grâce à ce qu'il fait lui-même, pas grâce au geste d'un autre ;
