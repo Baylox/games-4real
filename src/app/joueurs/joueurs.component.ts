@@ -52,13 +52,14 @@ export class JoueursComponent {
   protected readonly messageComplet = messageErreurJoueurs('TROP_DE_JOUEURS', '');
 
   protected readonly peutTirerQuiCommence = this.joueurs.peutTirerQuiCommence;
-  private readonly tire = signal<string | null>(null);
+  /** Le dernier joueur tiré, et combien de fois de suite il est ressorti. */
+  private readonly tire = signal<{ readonly prenom: string; readonly fois: number } | null>(null);
   /** L'annonce ne vaut que tant que le joueur tiré est en tête de la liste. */
   protected readonly annonceQuiCommence = computed(() => {
-    const prenom = this.tire();
+    const tire = this.tire();
     const premier = this.prenoms()[0];
-    return prenom !== null && premier !== undefined && memePrenom(premier, prenom)
-      ? messageQuiCommence(premier)
+    return tire !== null && premier !== undefined && memePrenom(premier, tire.prenom)
+      ? messageQuiCommence(premier, tire.fois)
       : '';
   });
 
@@ -104,7 +105,16 @@ export class JoueursComponent {
 
   protected tirerQuiCommence(): void {
     this.enEdition.set(null);
-    this.tire.set(this.joueurs.tirerQuiCommence(this.alea));
+    // Le même joueur ne compte « de suite » que si son annonce était encore affichée.
+    const precedent = this.annonceQuiCommence() === '' ? null : this.tire();
+    const prenom = this.joueurs.tirerQuiCommence(this.alea);
+    if (prenom === null) {
+      this.tire.set(null);
+      return;
+    }
+    const fois =
+      precedent !== null && memePrenom(precedent.prenom, prenom) ? precedent.fois + 1 : 1;
+    this.tire.set({ prenom, fois });
   }
 
   protected surSaisie(evenement: Event): void {

@@ -41,5 +41,17 @@ describe('erreurVisible', () => {
 describe('messageQuiCommence', () => {
   it('annonce qui commence, avec une espace insécable avant le point d’exclamation', () => {
     assert.equal(messageQuiCommence('Chloé'), 'C’est Chloé qui commence\u00a0!');
+    assert.equal(messageQuiCommence('Chloé', 1), 'C’est Chloé qui commence\u00a0!');
+  });
+
+  it('signale que le même joueur ressort, avec le nombre de tirages de suite', () => {
+    assert.equal(
+      messageQuiCommence('Chloé', 2),
+      'Encore Chloé, 2\u00a0fois de suite\u00a0! C’est toujours Chloé qui commence.',
+    );
+    assert.equal(
+      messageQuiCommence('Chloé', 3),
+      'Encore Chloé, 3\u00a0fois de suite\u00a0! C’est toujours Chloé qui commence.',
+    );
   });
 });

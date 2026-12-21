@@ -19,9 +19,14 @@ export function messageErreurJoueurs(code: CodeErreurJoueurs, prenomExistant: st
   }
 }
 
-/** Annoncé après le tirage au sort de celui qui commence. */
-export function messageQuiCommence(prenom: string): string {
-  return `C’est ${prenom} qui commence\u00a0!`;
+/**
+ * Annoncé après le tirage au sort de celui qui commence. Quand le même joueur ressort, le message
+ * compte les tirages de suite : il change à chaque toucher et le lecteur d'écran le relit.
+ */
+export function messageQuiCommence(prenom: string, fois = 1): string {
+  return fois <= 1
+    ? `C’est ${prenom} qui commence\u00a0!`
+    : `Encore ${prenom}, ${fois}\u00a0fois de suite\u00a0! C’est toujours ${prenom} qui commence.`;
 }
 
 /** Un prénom vide n'est signalé qu'après une tentative d'ajout ou d'enregistrement. */
