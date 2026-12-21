@@ -61,6 +61,15 @@ export class IndicesComponent {
     return suivant === null ? null : libellePasserLaParole(suivant.prenom);
   });
 
+  /** Passe la parole au suivant, ou au vote quand le dernier joueur a parlé. */
+  protected avancer(): void {
+    if (this.libelleSuivant() === null) {
+      this.voter.emit();
+    } else {
+      this.passerLaParole.emit();
+    }
+  }
+
   constructor() {
     effect((nettoyer) => {
       if (this.parole()?.debut == null) {

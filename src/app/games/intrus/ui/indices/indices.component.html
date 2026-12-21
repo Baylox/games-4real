@@ -20,6 +20,10 @@
     @if (libelleTemps(); as temps) {
       <p class="indices__chrono-temps" role="timer" data-testid="chrono-indice">{{ temps }}</p>
     }
+    <!-- Le décompte n'est pas lu chaque seconde ; seule la fin du temps est annoncée, une fois. -->
+    @if (tempsFini()) {
+      <p class="visuellement-cache" role="alert" data-testid="fin-temps-indice">Temps écoulé</p>
+    }
   </section>
 }
 
@@ -66,13 +70,8 @@
 </p>
 
 <div class="zone-pouce">
-  @if (libelleSuivant(); as suivant) {
-    <button type="button" class="bouton bouton--principal" (click)="passerLaParole.emit()">
-      {{ suivant }}
-    </button>
-  } @else {
-    <button type="button" class="bouton bouton--principal" (click)="voter.emit()">
-      Passer au vote
-    </button>
-  }
+  <!-- Un seul bouton dont le libellé change : le focus y reste quand la parole arrive au dernier. -->
+  <button type="button" class="bouton bouton--principal" (click)="avancer()">
+    {{ libelleSuivant() ?? 'Passer au vote' }}
+  </button>
 </div>
