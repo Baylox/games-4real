@@ -9,8 +9,8 @@ interface Question {
 
 const QUESTIONS: readonly Question[] = donnees.familles.flatMap((famille) => famille.questions);
 
-const QUESTIONS_POUR_LES_PETITS: readonly Question[] =
-  donnees.familles.find((famille) => famille.id === 'pour-les-petits')?.questions ?? [];
+const QUESTIONS_DE_GEOGRAPHIE: readonly Question[] =
+  donnees.familles.find((famille) => famille.id === 'geographie')?.questions ?? [];
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David'];
 
@@ -326,34 +326,53 @@ test('partie complète de 3 manches à 4 joueurs : complice démasqué, puis pas
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
 
-test('avec la seule famille « Pour les petits », la manche ne pose que ses questions', async ({
+test('avec la seule famille « Géographie », la manche ne pose que ses questions', async ({
   page,
 }) => {
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLeComplice(page);
   await expect(page.getByTestId('regles')).toContainText(
-    'Les questions sont tirées au sort dans les familles cochées',
+    'Les questions de culture générale sont tirées au sort dans les familles cochées',
   );
 
   const volet = page.getByTestId('volet-questions');
   await expect(page.getByTestId('resume-questions')).toHaveText('Toutes les familles');
   await volet.locator('summary').click();
+  await expect(volet.getByRole('checkbox')).toHaveCount(4);
+  await expect(volet).not.toContainText('Pour les petits');
   await volet.getByRole('button', { name: 'Tout décocher' }).click();
   await expect(page.getByTestId('resume-questions')).toHaveText('Aucune famille');
   await expect(page.getByRole('alert')).toHaveText(
     'Coche au moins une famille de questions pour lancer la partie.',
   );
   await expect(page.getByRole('button', { name: 'Lancer la partie' })).toBeDisabled();
-  await volet.getByLabel('Pour les petits').check();
-  await expect(page.getByTestId('resume-questions')).toHaveText('Pour les petits');
+  await volet.getByLabel('Géographie').check();
+  await expect(page.getByTestId('resume-questions')).toHaveText('Géographie');
 
   // Le choix est gardé sur l'appareil.
   await page.reload();
-  await expect(page.getByTestId('resume-questions')).toHaveText('Pour les petits');
+  await expect(page.getByTestId('resume-questions')).toHaveText('Géographie');
 
   await lancerUnePartie(page, 3);
-  await jouerUneManche(page, PRENOMS, true, rienAVerifier, QUESTIONS_POUR_LES_PETITS);
+  await jouerUneManche(page, PRENOMS, true, rienAVerifier, QUESTIONS_DE_GEOGRAPHIE);
+});
+
+test('un appareil qui ne gardait que « Pour les petits » repart avec toutes les familles', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page, PRENOMS);
+  // Ce qu'enregistrait l'appareil quand seule l'ancienne famille « Pour les petits » était cochée.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'games-4real:v1:le-complice:familles-ecartees',
+      JSON.stringify(['pour-tout-le-monde']),
+    ),
+  );
+  await ouvrirLeComplice(page);
+
+  await expect(page.getByTestId('resume-questions')).toHaveText('Toutes les familles');
+  await expect(page.getByRole('button', { name: 'Lancer la partie' })).toBeEnabled();
 });
 
 test('la partie reprend à la même question après un rechargement, et depuis l’accueil', async ({

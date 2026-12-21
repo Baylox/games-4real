@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { CLE_REGLAGES_COMPLICE } from './cles';
+import { CLE_FAMILLES_ECARTEES_COMPLICE, CLE_REGLAGES_COMPLICE } from './cles';
 import { FAMILLES_COMPLICE } from './donnees';
 import { enregistrerFamillesCochees } from './familles-choisies';
 import { configurationRetenue, enregistrerReglages, lireReglages } from './reglages';
@@ -74,19 +74,26 @@ describe('réglages du Complice retenus sur l’appareil', () => {
         manches: 5,
         compliceDemasqueRuine: true,
       });
-      enregistrerFamillesCochees(stockage, ['pour-les-petits']);
+      enregistrerFamillesCochees(stockage, ['geographie']);
 
       assert.deepEqual(configurationRetenue(stockage, JOUEURS), {
         prenoms: JOUEURS,
         manches: 5,
         compliceDemasqueRuine: true,
-        familles: ['pour-les-petits'],
+        familles: ['geographie'],
       });
     });
 
     it('reprend toutes les familles quand aucune n’est plus cochée', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerFamillesCochees(stockage, []);
+
+      assert.deepEqual(configurationRetenue(stockage, JOUEURS)?.familles, TOUTES);
+    });
+
+    it('reprend les familles par défaut sur un appareil qui ne gardait que « Pour les petits »', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_FAMILLES_ECARTEES_COMPLICE, ['pour-tout-le-monde']);
 
       assert.deepEqual(configurationRetenue(stockage, JOUEURS)?.familles, TOUTES);
     });

@@ -8,7 +8,11 @@ import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
-import { CLE_REGLAGES_COMPLICE, CLE_SESSION_COMPLICE } from '../../session/cles';
+import {
+  CLE_FAMILLES_ECARTEES_COMPLICE,
+  CLE_REGLAGES_COMPLICE,
+  CLE_SESSION_COMPLICE,
+} from '../../session/cles';
 import { FAMILLES_COMPLICE, QUESTIONS_COMPLICE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { lireReglages } from '../../session/reglages';
@@ -40,6 +44,8 @@ interface Appareil {
   readonly saitVibrer?: boolean;
   /** Familles de questions déjà cochées sur l'appareil ; toutes si absent. */
   readonly familles?: readonly string[];
+  /** Familles écartées telles qu'une ancienne version les a enregistrées. */
+  readonly famillesEcartees?: unknown;
   /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
   readonly reglages?: unknown;
 }
@@ -52,6 +58,7 @@ async function monter(
     saitSonner = true,
     saitVibrer = true,
     familles,
+    famillesEcartees,
     reglages,
   }: Appareil = {},
 ): Promise<Montage> {
@@ -66,6 +73,9 @@ async function monter(
   }
   if (familles !== undefined) {
     enregistrerFamillesCochees(stockage, familles);
+  }
+  if (famillesEcartees !== undefined) {
+    stockage.ecrire(CLE_FAMILLES_ECARTEES_COMPLICE, famillesEcartees);
   }
   TestBed.configureTestingModule({
     providers: [
@@ -251,8 +261,8 @@ describe('ConfigurationCompliceComponent', () => {
 
   describe('familles de questions', () => {
     const TOUTES = FAMILLES_COMPLICE.map((famille) => famille.id);
-    const PETITES = (
-      FAMILLES_COMPLICE.find((famille) => famille.id === 'pour-les-petits')?.questions ?? []
+    const GEOGRAPHIE = (
+      FAMILLES_COMPLICE.find((famille) => famille.id === 'geographie')?.questions ?? []
     ).map((question) => question.question);
 
     async function ouvrirLeVolet(montage: Montage): Promise<HTMLDetailsElement> {
@@ -287,17 +297,22 @@ describe('ConfigurationCompliceComponent', () => {
       );
     });
 
-    it('propose « Pour tout le monde » et « Pour les petits », cochées par défaut', async () => {
+    it('propose des familles pour adultes, toutes cochées par défaut, sans « Pour les petits »', async () => {
       const montage = await monter();
       await ouvrirLeVolet(montage);
 
       expect(FAMILLES_COMPLICE.map((famille) => famille.nom)).toEqual([
-        'Pour tout le monde',
-        'Pour les petits',
+        'Nature et sciences',
+        'Géographie',
+        'Histoire et culture',
+        'Chiffres et jeux',
       ]);
       for (const famille of FAMILLES_COMPLICE) {
         expect(champ(montage.racine, famille.nom).checked, famille.nom).toBe(true);
       }
+      expect(propre(element(montage.racine, 'volet-questions').textContent)).not.toContain(
+        'petits',
+      );
       expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout décocher');
     });
 
@@ -305,24 +320,33 @@ describe('ConfigurationCompliceComponent', () => {
       const montage = await monter();
       await ouvrirLeVolet(montage);
 
-      await basculer(montage, 'Pour tout le monde');
+      await basculer(montage, 'Géographie');
 
-      expect(propre(element(montage.racine, 'resume-questions').textContent)).toBe(
-        'Pour les petits',
+      expect(propre(element(montage.racine, 'resume-questions').textContent)).toBe('3 familles');
+      expect(lireFamillesCochees(montage.stockage)).toEqual(
+        TOUTES.filter((id) => id !== 'geographie'),
       );
-      expect(lireFamillesCochees(montage.stockage)).toEqual(['pour-les-petits']);
       expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout cocher');
     });
 
     it('relit le choix mémorisé sur l’appareil', async () => {
-      const montage = await monter(QUATRE_JOUEURS, { familles: ['pour-les-petits'] });
+      const montage = await monter(QUATRE_JOUEURS, { familles: ['geographie'] });
+      await ouvrirLeVolet(montage);
+
+      expect(propre(element(montage.racine, 'resume-questions').textContent)).toBe('Géographie');
+      expect(champ(montage.racine, 'Géographie').checked).toBe(true);
+      expect(champ(montage.racine, 'Nature et sciences').checked).toBe(false);
+    });
+
+    it('coche toutes les familles sur un appareil qui ne gardait que « Pour les petits »', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { famillesEcartees: ['pour-tout-le-monde'] });
       await ouvrirLeVolet(montage);
 
       expect(propre(element(montage.racine, 'resume-questions').textContent)).toBe(
-        'Pour les petits',
+        'Toutes les familles',
       );
-      expect(champ(montage.racine, 'Pour les petits').checked).toBe(true);
-      expect(champ(montage.racine, 'Pour tout le monde').checked).toBe(false);
+      expect(FAMILLES_COMPLICE.every((f) => champ(montage.racine, f.nom).checked)).toBe(true);
+      expect(boutonLancer(montage.racine)?.disabled).toBe(false);
     });
 
     it('décoche tout puis recoche tout', async () => {
@@ -356,20 +380,22 @@ describe('ConfigurationCompliceComponent', () => {
       expect(sessionEnregistree(montage.stockage)).toBeNull();
     });
 
-    it('lance la partie avec la seule famille « Pour les petits » et tire ses questions', async () => {
+    it('lance la partie avec la seule famille « Géographie » et tire ses questions', async () => {
       const montage = await monter();
       vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       await ouvrirLeVolet(montage);
-      await basculer(montage, 'Pour tout le monde');
+      boutonTout(montage.racine).click();
+      await montage.fixture.whenStable();
+      await basculer(montage, 'Géographie');
 
       boutonLancer(montage.racine)?.click();
       await montage.fixture.whenStable();
 
       const session = sessionEnregistree(montage.stockage);
-      expect(session?.configuration.familles).toEqual(['pour-les-petits']);
+      expect(session?.configuration.familles).toEqual(['geographie']);
       expect(session?.questions).toHaveLength(5);
       for (const posee of session?.questions ?? []) {
-        expect(PETITES).toContain(posee.question);
+        expect(GEOGRAPHIE).toContain(posee.question);
       }
     });
   });

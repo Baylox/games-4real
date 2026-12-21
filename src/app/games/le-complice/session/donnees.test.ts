@@ -11,8 +11,8 @@ const brut = JSON.parse(
   readFileSync(fileURLToPath(new URL('../data/questions.json', import.meta.url)), 'utf8'),
 ) as { familles: { id: string; nom: string; questions: Question[] }[] };
 
-const petites = (): readonly Question[] =>
-  brut.familles.find((famille) => famille.id === 'pour-les-petits')?.questions ?? [];
+const geographie = (): readonly Question[] =>
+  brut.familles.find((famille) => famille.id === 'geographie')?.questions ?? [];
 
 /** Assez de questions pour la plus longue partie, sans en reposer une. */
 const POUR_LA_PLUS_LONGUE_PARTIE = Math.max(...MANCHES_POSSIBLES) * QUESTIONS_PAR_MANCHE;
@@ -39,10 +39,21 @@ describe('QUESTIONS_COMPLICE', () => {
 describe('questionsAJouer', () => {
   const prenoms = ['Alice', 'Bruno', 'Chloé', 'David'];
 
-  it('ne propose que les questions pour les petits quand c’est la seule famille cochée', () => {
+  it('ne propose que les questions de géographie quand c’est la seule famille cochée', () => {
+    assert.deepEqual(
+      questionsAJouer({ prenoms, manches: 3, familles: ['geographie'] }),
+      geographie(),
+    );
+  });
+
+  it('n’a plus de famille « Pour les petits »', () => {
+    assert.ok(FAMILLES_COMPLICE.every((famille) => famille.id !== 'pour-les-petits'));
+  });
+
+  it('tire dans toutes les familles pour une partie lancée avec l’ancienne famille « Pour les petits »', () => {
     assert.deepEqual(
       questionsAJouer({ prenoms, manches: 3, familles: ['pour-les-petits'] }),
-      petites(),
+      QUESTIONS_COMPLICE,
     );
   });
 
@@ -50,7 +61,9 @@ describe('questionsAJouer', () => {
     assert.deepEqual(questionsAJouer({ prenoms, manches: 3 }), QUESTIONS_COMPLICE);
   });
 
-  it('pour les petits, suffit à la plus longue partie sans reposer une question', () => {
-    assert.ok(petites().length >= POUR_LA_PLUS_LONGUE_PARTIE);
+  it('suffit, famille par famille, à la plus longue partie sans reposer une question', () => {
+    for (const famille of FAMILLES_COMPLICE) {
+      assert.ok(famille.questions.length >= POUR_LA_PLUS_LONGUE_PARTIE, famille.id);
+    }
   });
 });
