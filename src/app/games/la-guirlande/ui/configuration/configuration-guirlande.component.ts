@@ -11,13 +11,13 @@ import {
   TOURS_POSSIBLES,
   validerConfiguration,
 } from '../../domaine/configuration';
-import { PAPILLOTES } from '../../domaine/couleurs';
+import { AMPOULES } from '../../domaine/couleurs';
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, NombreDeTours } from '../../domaine/types';
 import { lireReglages } from '../../session/reglages';
 import {
   descriptionARebours,
-  descriptionDeuxPapillotes,
+  descriptionDeuxAmpoules,
   descriptionSons,
   descriptionTours,
   descriptionVibrations,
@@ -26,7 +26,7 @@ import {
   messageConfiguration,
   messageJoueursManquants,
   OPTION_A_REBOURS,
-  OPTION_DEUX_PAPILLOTES,
+  OPTION_DEUX_AMPOULES,
   reglesDuJeu,
 } from '../libelles';
 import { SessionGuirlandeStore } from '../session-guirlande.store';
@@ -53,7 +53,7 @@ export class ConfigurationGuirlandeComponent {
 
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDeManche();
-  protected readonly papillotes = PAPILLOTES;
+  protected readonly ampoules = AMPOULES;
   protected readonly choixTours = TOURS_POSSIBLES;
   protected readonly libelleTours = libelleTours;
   private readonly reglages = lireReglages(inject(StockageService));
@@ -62,9 +62,9 @@ export class ConfigurationGuirlandeComponent {
   protected readonly descriptionTours = computed(() =>
     descriptionTours(this.tours(), this.presents().length),
   );
-  protected readonly deuxPapillotes = signal(this.reglages.deuxPapillotes);
-  protected readonly optionDeuxPapillotes = OPTION_DEUX_PAPILLOTES;
-  protected readonly descriptionDeuxPapillotes = descriptionDeuxPapillotes();
+  protected readonly deuxAmpoules = signal(this.reglages.deuxPapillotes);
+  protected readonly optionDeuxAmpoules = OPTION_DEUX_AMPOULES;
+  protected readonly descriptionDeuxAmpoules = descriptionDeuxAmpoules();
   protected readonly aRebours = signal(this.reglages.aRebours);
   protected readonly optionARebours = OPTION_A_REBOURS;
   protected readonly descriptionARebours = descriptionARebours();
@@ -81,7 +81,7 @@ export class ConfigurationGuirlandeComponent {
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
     tours: this.tours(),
-    deuxPapillotes: this.deuxPapillotes(),
+    deuxPapillotes: this.deuxAmpoules(),
     aRebours: this.aRebours(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {

@@ -4,10 +4,10 @@
   <p class="chapeau" role="status" data-testid="texte-erreur">{{ texte() }}</p>
 </header>
 
-<ul class="erreur__papillotes" role="list">
+<ul class="erreur__ampoules" role="list">
   <li
-    class="erreur__papillote erreur__papillote--manquee"
-    data-testid="papillote-attendue"
+    class="erreur__ampoule erreur__ampoule--manquee"
+    data-testid="ampoule-attendue"
     [attr.data-couleur]="attendue().couleur"
     [attr.data-teinte]="attendue().teinte"
   >
@@ -16,8 +16,8 @@
     <span class="erreur__nom">{{ attendue().libelle }}</span>
   </li>
   <li
-    class="erreur__papillote"
-    data-testid="papillote-touchee"
+    class="erreur__ampoule"
+    data-testid="ampoule-touchee"
     [attr.data-couleur]="touchee().couleur"
     [attr.data-teinte]="touchee().teinte"
   >

@@ -65,8 +65,8 @@
   }
 }
 
-// Les six papillotes, en rappel sous les règles : symbole et nom, sans compter sur la couleur.
-.configuration__papillotes {
+// Les six ampoules, en rappel sous les règles : symbole et nom, sans compter sur la couleur.
+.configuration__ampoules {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espace-2);
@@ -75,7 +75,7 @@
   list-style: none;
 }
 
-.configuration__papillote {
+.configuration__ampoule {
   display: flex;
   align-items: center;
   gap: var(--espace-2);

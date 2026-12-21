@@ -50,7 +50,7 @@ describe('le tour d’un joueur', () => {
     assert.deepEqual(cEstMoi(demarrer()).etape, { phase: 'jeu' });
   });
 
-  it('sur une guirlande vide, la première papillote touchée est accrochée et le téléphone passe', () => {
+  it('sur une guirlande vide, la première ampoule touchée est accrochée et le téléphone passe', () => {
     const session = jouer(demarrer(), 'rouge');
 
     assert.deepEqual(session.guirlande, ['rouge']);
@@ -60,7 +60,7 @@ describe('le tour d’un joueur', () => {
     assert.deepEqual(session.etape, { phase: 'passage' });
   });
 
-  it('compte chaque papillote rejouée juste, puis accroche la suivante au bout', () => {
+  it('compte chaque ampoule rejouée juste, puis accroche la suivante au bout', () => {
     let session = jouer(demarrer(), 'rouge');
     session = jouer(session, 'rouge');
     assert.equal(session.rejouees, 1);
@@ -75,7 +75,7 @@ describe('le tour d’un joueur', () => {
     assert.deepEqual(session.etape, { phase: 'passage' });
   });
 
-  it('accepte deux fois la même papillote d’affilée', () => {
+  it('accepte deux fois la même ampoule d’affilée', () => {
     let session = jouer(demarrer(), 'rouge');
     session = jouer(session, 'rouge', 'rouge');
     assert.deepEqual(session.guirlande, ['rouge', 'rouge']);
@@ -92,8 +92,8 @@ describe('le tour d’un joueur', () => {
   });
 });
 
-describe('une papillote fausse', () => {
-  it('élimine le joueur pour la manche et garde la bonne papillote, comme dans l’exemple', () => {
+describe('une ampoule fausse', () => {
+  it('élimine le joueur pour la manche et garde la bonne ampoule, comme dans l’exemple', () => {
     const session = jusquALErreurDAlice();
 
     assert.deepEqual(session.etape, { phase: 'erreur', touchee: 'or', attendue: 'vert' });
@@ -207,10 +207,10 @@ describe('manches suivantes', () => {
   });
 });
 
-describe('« Deux papillotes à la fois »', () => {
+describe('« Deux ampoules à la fois »', () => {
   const avecDeux = (): ReturnType<typeof demarrer> => demarrer({ deuxPapillotes: true });
 
-  it('fait accrocher deux papillotes à celui qui ouvre la manche avant de passer le téléphone', () => {
+  it('fait accrocher deux ampoules à celui qui ouvre la manche avant de passer le téléphone', () => {
     let session = jouer(avecDeux(), 'rouge');
     assert.deepEqual(session.guirlande, ['rouge']);
     assert.equal(session.joueur, ALICE);
@@ -228,7 +228,7 @@ describe('« Deux papillotes à la fois »', () => {
   it('déroule l’exemple des règles : rejouer toute la guirlande, puis en accrocher deux', () => {
     let session = jouer(avecDeux(), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'vert', 'or');
-    assert.equal(session.joueur, BRUNO, 'Bruno n’a accroché qu’une papillote : il garde la main');
+    assert.equal(session.joueur, BRUNO, 'Bruno n’a accroché qu’une ampoule : il garde la main');
     assert.equal(session.ajoutees, 1);
     session = figer(toucher(session, 'bleu'));
     assert.deepEqual(session.guirlande, ['rouge', 'vert', 'or', 'bleu']);
@@ -241,7 +241,7 @@ describe('« Deux papillotes à la fois »', () => {
     assert.deepEqual(session.justes, [0, 2, 4]);
   });
 
-  it('élimine comme avant sur une papillote fausse pendant le rejeu', () => {
+  it('élimine comme avant sur une ampoule fausse pendant le rejeu', () => {
     let session = jouer(avecDeux(), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'or');
 
@@ -253,13 +253,13 @@ describe('« Deux papillotes à la fois »', () => {
     assert.deepEqual(session.guirlande, ['rouge', 'vert']);
   });
 
-  it('ne compte pas les papillotes accrochées comme rejouées', () => {
+  it('ne compte pas les ampoules accrochées comme rejouées', () => {
     let session = jouer(avecDeux(), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'vert', 'or', 'or');
     assert.deepEqual(session.justes, [0, 2, 0]);
   });
 
-  it('reprend une session relue au milieu d’un ajout double, à la deuxième papillote', () => {
+  it('reprend une session relue au milieu d’un ajout double, à la deuxième ampoule', () => {
     let session = jouer(avecDeux(), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'vert', 'or');
     const relue = figer(JSON.parse(JSON.stringify(session)) as typeof session);
@@ -270,7 +270,7 @@ describe('« Deux papillotes à la fois »', () => {
     assert.deepEqual(suite.etape, { phase: 'passage' });
   });
 
-  it('reprend une partie enregistrée avant l’option : une seule papillote par tour', () => {
+  it('reprend une partie enregistrée avant l’option : une seule ampoule par tour', () => {
     let session = jouer(demarrer(), 'rouge');
     session = jouer(session, 'rouge');
     const ancienne = JSON.parse(JSON.stringify(session)) as Record<string, unknown>;
@@ -293,7 +293,7 @@ describe('« À rebours »', () => {
   const aRebours = (surcharge = {}): ReturnType<typeof demarrer> =>
     demarrer({ aRebours: true, ...surcharge });
 
-  it('déroule l’exemple de l’issue : rejouer de la dernière papillote à la première', () => {
+  it('déroule l’exemple de l’issue : rejouer de la dernière ampoule à la première', () => {
     let session = jouer(aRebours(), 'rouge');
     session = jouer(session, 'rouge', 'vert');
     session = jouer(session, 'vert', 'rouge', 'bleu');
@@ -324,7 +324,7 @@ describe('« À rebours »', () => {
     assert.deepEqual(session.etape, { phase: 'erreur', touchee: 'vert', attendue: 'rouge' });
   });
 
-  it('avec « Deux papillotes à la fois », fait rejouer d’abord les deux dernières, la dernière accrochée en tête', () => {
+  it('avec « Deux ampoules à la fois », fait rejouer d’abord les deux dernières, la dernière accrochée en tête', () => {
     let session = jouer(aRebours({ deuxPapillotes: true }), 'rouge', 'vert');
     session = jouer(session, 'vert', 'rouge', 'or', 'bleu');
     assert.deepEqual(session.guirlande, ['rouge', 'vert', 'or', 'bleu']);

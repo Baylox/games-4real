@@ -27,9 +27,9 @@
   font-weight: 400;
 }
 
-// Une papillote de la guirlande : un cadre de sa teinte, son symbole et son nom écrit, pour la
+// Une ampoule de la guirlande : un cadre de sa teinte, son symbole et son nom écrit, pour la
 // reconnaître sans voir sa couleur. La teinte vient de l'attribut data-teinte.
-@mixin pastille-de-papillote {
+@mixin pastille-d-ampoule {
   display: flex;
   flex-direction: column;
   align-items: center;

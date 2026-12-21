@@ -1,10 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
-import type { Papillote } from '../../domaine/couleurs';
+import type { Ampoule } from '../../domaine/couleurs';
 import {
   consigneApresErreur,
   libelleManche,
-  libellePapilloteAttendue,
-  libellePapilloteTouchee,
+  libelleAmpouleAttendue,
+  libelleAmpouleTouchee,
   libelleSuiteErreur,
   texteErreur,
   titreErreur,
@@ -12,7 +12,7 @@ import {
 import { SymboleComponent } from '../symbole/symbole.component';
 
 /**
- * Une papillote fausse : le joueur quitte la manche. L'écran ne montre que la papillote qu'il
+ * Une ampoule fausse : le joueur quitte la manche. L'écran ne montre que l'ampoule qu'il
  * fallait toucher et celle touchée à sa place, jamais toute la guirlande : le joueur suivant doit
  * la rejouer de mémoire, comme les autres.
  */
@@ -25,13 +25,13 @@ import { SymboleComponent } from '../symbole/symbole.component';
 })
 export class ErreurGuirlandeComponent {
   readonly prenom = input.required<string>();
-  /** Position, à partir de 0, de la papillote manquée, dans l'ordre où la guirlande se rejoue. */
+  /** Position, à partir de 0, de l'ampoule manquée, dans l'ordre où la guirlande se rejoue. */
   readonly rang = input.required<number>();
-  readonly touchee = input.required<Papillote>();
-  readonly attendue = input.required<Papillote>();
+  readonly touchee = input.required<Ampoule>();
+  readonly attendue = input.required<Ampoule>();
   /** Celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */
   readonly suivant = input.required<string | null>();
-  /** « À rebours » : le rang de la papillote manquée se compte depuis la fin. */
+  /** « À rebours » : le rang de l'ampoule manquée se compte depuis la fin. */
   readonly aRebours = input(false);
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();
@@ -42,8 +42,8 @@ export class ErreurGuirlandeComponent {
   protected readonly texte = computed(() =>
     texteErreur(this.prenom(), this.touchee(), this.attendue(), this.rang(), this.aRebours()),
   );
-  protected readonly libelleAttendue = libellePapilloteAttendue();
-  protected readonly libelleTouchee = libellePapilloteTouchee();
+  protected readonly libelleAttendue = libelleAmpouleAttendue();
+  protected readonly libelleTouchee = libelleAmpouleTouchee();
   protected readonly consigne = computed(() => consigneApresErreur(this.suivant()));
   protected readonly libelleSuite = computed(() => libelleSuiteErreur(this.suivant() === null));
   protected readonly libelleManche = computed(() => libelleManche(this.manche(), this.manches()));

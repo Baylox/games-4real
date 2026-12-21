@@ -1,5 +1,5 @@
 import { configuration, figer } from '../domaine/aides-test';
-import { papillotesParTour } from '../domaine/configuration';
+import { ampoulesParTour } from '../domaine/configuration';
 import type { Couleur } from '../domaine/couleurs';
 import type { Configuration } from '../domaine/types';
 import { cEstMoi, continuer, demarrerSession, mancheSuivante, toucher } from './session';
@@ -9,7 +9,7 @@ export function demarrer(surcharge: Partial<Configuration> = {}): SessionGuirlan
   return figer(demarrerSession(configuration(surcharge)));
 }
 
-/** Le joueur en cours prend le téléphone, puis touche ces papillotes, l'une après l'autre. */
+/** Le joueur en cours prend le téléphone, puis touche ces ampoules, l'une après l'autre. */
 export function jouer(session: SessionGuirlande, ...couleurs: Couleur[]): SessionGuirlande {
   let courante = figer(cEstMoi(session));
   for (const couleur of couleurs) {
@@ -40,12 +40,12 @@ export function jusquAuBilan(): SessionGuirlande {
 
 /**
  * Joue la manche en cours : le joueur qui ouvre accroche « rouge » (deux fois avec « Deux
- * papillotes à la fois »), puis chacun se trompe d'emblée,
+ * ampoules à la fois »), puis chacun se trompe d'emblée,
  * jusqu'au dernier. Rend l'écran du bilan.
  */
 export function mancheEclair(session: SessionGuirlande): SessionGuirlande {
   const ouverture = Array.from(
-    { length: papillotesParTour(session.configuration) },
+    { length: ampoulesParTour(session.configuration) },
     (): Couleur => 'rouge',
   );
   let courante = jouer(session, ...ouverture);

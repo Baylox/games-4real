@@ -7,6 +7,7 @@ import { CLE_REGLAGES_GUIRLANDE } from './cles';
 /** Ce que l'appareil retient d'une partie lancée. */
 export interface ReglagesGuirlande {
   readonly tours: NombreDeTours;
+  /** « Deux ampoules à la fois », sous son nom enregistré (voir `Configuration`). */
   readonly deuxPapillotes: boolean;
   readonly aRebours: boolean;
 }

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Teinte } from '../../../shared/ui/teintes';
 import { figer } from '../domaine/aides-test';
-import { papilloteDe } from '../domaine/couleurs';
+import { ampouleDe } from '../domaine/couleurs';
 import {
   demarrer,
   jouer,
@@ -50,7 +50,7 @@ describe('vueDeLaPartie', () => {
     assert.equal(JSON.stringify(vue).includes('vert'), false);
   });
 
-  it('avec « Deux papillotes à la fois », la longueur à rejouer reste celle du début du tour', () => {
+  it('avec « Deux ampoules à la fois », la longueur à rejouer reste celle du début du tour', () => {
     let session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'vert', 'or');
     const vue = vueDeLaPartie(session, teinteDe);
@@ -77,7 +77,7 @@ describe('vueDeLaPartie', () => {
     );
   });
 
-  it('après une erreur : la papillote manquée, la papillote touchée et le suivant en lice, jamais la guirlande', () => {
+  it('après une erreur : l’ampoule manquée, l’ampoule touchée et le suivant en lice, jamais la guirlande', () => {
     const vue = vueDeLaPartie(jusquALErreurDAlice(), teinteDe);
     assert.deepEqual(vue, {
       phase: 'erreur',
@@ -85,8 +85,8 @@ describe('vueDeLaPartie', () => {
       manches: 3,
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
       rang: 1,
-      touchee: papilloteDe('or'),
-      attendue: papilloteDe('vert'),
+      touchee: ampouleDe('or'),
+      attendue: ampouleDe('vert'),
       suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
       aRebours: false,
     });
@@ -94,7 +94,7 @@ describe('vueDeLaPartie', () => {
     assert.equal(JSON.stringify(vue).includes('"couleur":"rouge"'), false);
   });
 
-  it('avec « À rebours », le dit au passage et pendant le tour, et ne montre après une erreur que les deux papillotes en cause', () => {
+  it('avec « À rebours », le dit au passage et pendant le tour, et ne montre après une erreur que les deux ampoules en cause', () => {
     let session = jouer(demarrer({ aRebours: true }), 'rouge');
     session = jouer(session, 'rouge', 'vert');
     const passage = vueDeLaPartie(session, teinteDe);
@@ -110,8 +110,8 @@ describe('vueDeLaPartie', () => {
       manches: 3,
       joueur: { id: 0, prenom: 'Alice', teinte: 'or' },
       rang: 1,
-      touchee: papilloteDe('rouge'),
-      attendue: papilloteDe('vert'),
+      touchee: ampouleDe('rouge'),
+      attendue: ampouleDe('vert'),
       suivant: { id: 1, prenom: 'Bruno', teinte: 'sapin' },
       aRebours: true,
     });
@@ -121,7 +121,7 @@ describe('vueDeLaPartie', () => {
     );
   });
 
-  it('avec « Deux papillotes à la fois », ne montre après une erreur que les deux papillotes en cause', () => {
+  it('avec « Deux ampoules à la fois », ne montre après une erreur que les deux ampoules en cause', () => {
     let session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'vert', 'or', 'bleu');
     session = jouer(session, 'rouge', 'bleu');
@@ -133,8 +133,8 @@ describe('vueDeLaPartie', () => {
       manches: 3,
       joueur: { id: 2, prenom: 'Chloé', teinte: 'prune' },
       rang: 1,
-      touchee: papilloteDe('bleu'),
-      attendue: papilloteDe('vert'),
+      touchee: ampouleDe('bleu'),
+      attendue: ampouleDe('vert'),
       suivant: { id: 0, prenom: 'Alice', teinte: 'or' },
       aRebours: false,
     });

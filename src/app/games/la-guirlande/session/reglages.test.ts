@@ -8,7 +8,7 @@ const JOUEURS = ['Alice', 'Bruno'];
 const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
 describe('réglages de La guirlande retenus sur l’appareil', () => {
-  it('propose 1 tour de table, une papillote par tour, sur un appareil neuf', () => {
+  it('propose 1 tour de table, une ampoule par tour, sur un appareil neuf', () => {
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), {
       tours: 1,
       deuxPapillotes: false,
@@ -16,7 +16,7 @@ describe('réglages de La guirlande retenus sur l’appareil', () => {
     });
   });
 
-  it('retient « Deux papillotes à la fois »', () => {
+  it('retient « Deux ampoules à la fois »', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, {
       prenoms: JOUEURS,

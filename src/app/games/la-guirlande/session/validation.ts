@@ -1,7 +1,7 @@
 import {
   guirlandeARejouer,
   nombreDeManches,
-  papillotesParTour,
+  ampoulesParTour,
   validerConfiguration,
 } from '../domaine/configuration';
 import { estCouleur } from '../domaine/couleurs';
@@ -40,12 +40,12 @@ export function estSessionGuirlande(valeur: unknown): valeur is SessionGuirlande
   ) {
     return false;
   }
-  // Absent dans une partie enregistrée avant « Deux papillotes à la fois » : aucune accrochée.
+  // Absent dans une partie enregistrée avant « Deux ampoules à la fois » : aucune accrochée.
   const ajoutees = valeur['ajoutees'] ?? 0;
   if (
     !estEntier(ajoutees) ||
     ajoutees < 0 ||
-    ajoutees >= papillotesParTour(configuration) ||
+    ajoutees >= ampoulesParTour(configuration) ||
     (ajoutees > 0 && rejouees + ajoutees !== guirlande.length)
   ) {
     return false;
