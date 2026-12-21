@@ -179,6 +179,16 @@ export class PenduleComponent {
   private readonly boutonFinDePartie =
     viewChild.required<ElementRef<HTMLButtonElement>>('boutonFin');
 
+  /**
+   * En arrivant sur la pendule depuis un autre écran (revanche, fin de la découverte d'Échec et
+   * paire), le bouton touché a disparu avec l'ancien écran et le focus retombe sur la page : il va
+   * au bouton d'action affiché, comme après « Commencer ». La pendule n'a pas de titre `h1` où le
+   * poser. Un focus déjà posé sur un élément actif de la page reste.
+   */
+  constructor() {
+    afterNextRender({ write: () => this.rattraperLeFocus() });
+  }
+
   /** Rend le focus à « Fin de partie », par exemple au retour de l'écran de déclaration. */
   rendreLeFocusAFinDePartie(): void {
     this.boutonFinDePartie().nativeElement.focus();
@@ -192,9 +202,21 @@ export class PenduleComponent {
     action.emit();
     afterNextRender(
       {
-        write: () => (this.boutonAction() ?? this.boutonFinDePartie()).nativeElement.focus(),
+        write: () => this.focaliserLeBoutonAffiche(),
       },
       { injector: this.injector },
     );
+  }
+
+  private rattraperLeFocus(): void {
+    const actif = document.activeElement;
+    if (actif && actif !== document.body && actif.isConnected && !actif.matches(':disabled')) {
+      return;
+    }
+    this.focaliserLeBoutonAffiche();
+  }
+
+  private focaliserLeBoutonAffiche(): void {
+    (this.boutonAction() ?? this.boutonFinDePartie()).nativeElement.focus();
   }
 }

@@ -53,6 +53,13 @@ describe('mots de la famille : écriture d’un mot', () => {
     assert.equal(memeMot('Noël', 'NOEL'), true);
     assert.equal(memeMot('Pépé', 'Pépère'), false);
   });
+
+  it("compte « ' », « ’ » et « ʼ » comme la même apostrophe, quel que soit le clavier", () => {
+    assert.equal(memeMot("Jeu de l'oie", 'Jeu de l’oie'), true);
+    assert.equal(memeMot('Jeu de l’oie', 'Jeu de lʼoie'), true);
+    assert.equal(memeMot("Jeu de l'oie", 'Jeu de lʼoie'), true);
+    assert.equal(memeMot("Jeu de l'oie", 'Jeu de loie'), false);
+  });
 });
 
 describe('mots de la famille : règles d’une paire', () => {
@@ -101,11 +108,13 @@ describe('mots de la famille : règles d’une paire', () => {
     assert.equal(verifierPaireFamille([], `   ${juste}   `, 'Bûche').premier, null);
   });
 
-  it('refuse deux mots identiques, sans tenir compte de la casse, des accents ni des espaces', () => {
+  it('refuse deux mots identiques, sans tenir compte de la casse, des accents, des espaces ni de l’apostrophe', () => {
     for (const [premier, second] of [
       ['Pépé', 'Pépé'],
       ['Pépé', 'pepe'],
       ['La Baule', ' la   baule '],
+      ["L'Avent", 'L’Avent'],
+      ['L’Avent', 'Lʼavent'],
     ]) {
       assert.deepEqual(
         verifierPaireFamille([], premier, second),
@@ -123,6 +132,20 @@ describe('mots de la famille : règles d’une paire', () => {
     ]) {
       assert.deepEqual(
         verifierPaireFamille([MAMIE], premier, second),
+        { premier: null, second: 'PAIRE_EN_DOUBLE' },
+        `${premier} / ${second}`,
+      );
+    }
+  });
+
+  it('refuse une paire déjà écrite avec une autre apostrophe', () => {
+    const oie: Paire = ["Jeu de l'oie", 'Dames'];
+    for (const [premier, second] of [
+      ['Jeu de l’oie', 'Dames'],
+      ['Dames', 'Jeu de lʼoie'],
+    ]) {
+      assert.deepEqual(
+        verifierPaireFamille([oie], premier, second),
         { premier: null, second: 'PAIRE_EN_DOUBLE' },
         `${premier} / ${second}`,
       );
@@ -353,6 +376,17 @@ describe('fusionnerMotsFamille', () => {
       paires: [SAPIN, MAMIE, PLAGE],
       ajoutees: 1,
       deja: 2,
+      enTrop: 0,
+      maximum: MAXIMUM_PAIRES_FAMILLE,
+    });
+  });
+
+  it('reconnaît une paire déjà là écrite avec une autre apostrophe', () => {
+    const oie: Paire = ["Jeu de l'oie", 'Dames'];
+    assert.deepEqual(fusionnerMotsFamille([oie], [['Jeu de l’oie', 'Dames']]), {
+      paires: [oie],
+      ajoutees: 0,
+      deja: 1,
       enTrop: 0,
       maximum: MAXIMUM_PAIRES_FAMILLE,
     });
