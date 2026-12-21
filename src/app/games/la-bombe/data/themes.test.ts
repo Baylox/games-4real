@@ -14,7 +14,7 @@ const MINIMUM_DE_THEMES = 90;
 const MINIMUM_PAR_FAMILLE = 10;
 /** Le public est adulte : ces mots trahissent un thème pensé pour des enfants. */
 const MOTS_ENFANTINS =
-  /(?<!\p{L})(petits|jouets?|doudous?|cartables?|goûter|bonbons?|friandises?|contes?|dessins? animés?)(?!\p{L})/iu;
+  /(?<!\p{L})(petits|jouets?|doudous?|cartables?|goûter|bonbons?|friandises?|contes?|dessins? animés?|animal de la ferme|savane|petites? bêtes?|pond|déguisements?|école|colonie|sapin|de trois lettres)(?!\p{L})/iu;
 
 /** Les familles proposées à cocher, dans l'ordre de l'écran de configuration. */
 const FAMILLES_CONNUES: readonly (readonly [string, string])[] = [
@@ -143,7 +143,7 @@ describe('données themes.json', () => {
 
   it('reprend les exemples des règles du jeu', () => {
     for (const exemple of [
-      'Un animal de la ferme',
+      'Une excuse pour arriver en retard',
       'Quelque chose qu’on met dans une valise',
       'Un prénom qui commence par M',
     ]) {
