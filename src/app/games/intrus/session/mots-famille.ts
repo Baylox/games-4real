@@ -33,9 +33,17 @@ export function nettoyerMot(mot: string): string {
   return mot.trim().replace(/\s+/g, ' ');
 }
 
-/** Sans la casse, les accents ni les espaces en trop : « Pépé » et « pepe » sont le même mot. */
+/**
+ * Sans la casse, les accents ni les espaces en trop : « Pépé » et « pepe » sont le même mot.
+ * Les apostrophes « ' », « ’ » et « ʼ » valent le même caractère : le clavier tape l’une ou
+ * l’autre selon le téléphone, comme à la devinette.
+ */
 function comparable(mot: string): string {
-  return nettoyerMot(mot).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
+  return nettoyerMot(mot)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[\u2019\u02bc]/g, "'")
+    .toLocaleLowerCase('fr');
 }
 
 export function memeMot(a: string, b: string): boolean {

@@ -20,7 +20,7 @@
         ["Flocon", "Glaçon"],
         ["Marché de Noël", "Fête foraine"],
         ["Pull de Noël", "Pyjama"],
-        ["Couronne de l'Avent", "Calendrier de l'Avent"],
+        ["Couronne de l’Avent", "Calendrier de l’Avent"],
         ["Vive le vent", "Petit papa Noël"],
         ["Gui", "Houx"],
         ["Chandeleur", "Mardi gras"],
@@ -112,7 +112,7 @@
         ["Randonnée", "Jogging"],
         ["Natation", "Plongée"],
         ["Tricot", "Crochet"],
-        ["Sudoku", "Rubik's Cube"],
+        ["Sudoku", "Rubik’s Cube"],
         ["Cache-cache", "Chat perché"],
         ["Marelle", "Corde à sauter"],
         ["Cerf-volant", "Frisbee"],
@@ -121,7 +121,7 @@
         ["Karaoké", "Blind test"],
         ["Patin à glace", "Roller"],
         ["Pictionary", "Mime"],
-        ["Jeu de l'oie", "Petits chevaux"]
+        ["Jeu de l’oie", "Petits chevaux"]
       ]
     },
     {
@@ -209,7 +209,7 @@
         ["Train", "Tramway"],
         ["Paquebot", "Voilier"],
         ["Valise", "Sac à dos"],
-        ["Passeport", "Carte d'identité"],
+        ["Passeport", "Carte d’identité"],
         ["Aéroport", "Gare"],
         ["Disneyland", "Puy du Fou"],
         ["Embouteillage", "Péage"],

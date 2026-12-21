@@ -99,6 +99,15 @@ describe('données paires.json', () => {
     }
   });
 
+  it('respecte la typographie française : apostrophe courbe, guillemets français', () => {
+    for (const categorie of categories()) {
+      assert.doesNotMatch(categorie.nom, /['"]/, categorie.nom);
+      for (const mot of categorie.paires.flat()) {
+        assert.doesNotMatch(mot, /['"]/, `${categorie.id} : ${mot}`);
+      }
+    }
+  });
+
   it('ne contient aucune paire en double dans tout le fichier, même inversée ou avec une casse différente', () => {
     const vues = new Map<string, string>();
     for (const categorie of categories()) {
