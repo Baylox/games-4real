@@ -1,5 +1,5 @@
-// Le petit papier imprimé glissé dans la papillote, qui porte le mot secret.
-.petit-papier {
+// La face des cartes, couleur papier, qui porte le mot secret ou le rôle.
+.face-carte {
   --largeur-papier: min(78vw, 300px);
   --marge-papier: 1.5rem;
 
@@ -12,7 +12,7 @@
   min-height: 9rem;
   margin: 0;
   padding: var(--marge-papier);
-  border-radius: 0.3rem;
+  border-radius: 0.6rem;
   background:
     radial-gradient(140% 90% at 50% 0%, rgb(255 255 255 / 65%), transparent 70%),
     var(--couleur-papier);
@@ -24,7 +24,7 @@
   text-align: center;
 }
 
-.petit-papier__legende {
+.face-carte__legende {
   font-size: var(--taille-detail);
   font-weight: 600;
   color: var(--encre-douce);

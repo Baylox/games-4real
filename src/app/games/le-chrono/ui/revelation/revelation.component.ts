@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import {
   consigneRevelation,
   detailDuTemps,
@@ -16,7 +16,7 @@ import type { LigneDeMancheAffichee } from '../vue-partie';
 /** Tout le monde a joué : le temps, l'écart, le rang et les points de chacun. */
 @Component({
   selector: 'app-revelation-chrono',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './revelation.component.html',
   styleUrl: './revelation.component.scss',
   host: { class: 'ecran' },

@@ -300,27 +300,27 @@ describe('PartieIntrusComponent', () => {
       }
     });
 
-    it('affiche le mot dans la papillote, au-dessus du bouton d’appui et jamais sous le doigt', async () => {
+    it('affiche le mot sur la carte, au-dessus du bouton d’appui et jamais sous le doigt', async () => {
       const montage = await monter(nouvelleSession());
       const { racine } = montage;
       const boutonMot = element(racine, 'bouton-mot');
-      const papillote = element(racine, 'papillote-mot');
+      const carte = element(racine, 'carte-mot');
 
       await declencher(montage, boutonMot, 'pointerdown');
 
       const mot = element(racine, 'mot');
-      expect(papillote.contains(mot)).toBe(true);
+      expect(carte.contains(mot)).toBe(true);
       expect(boutonMot.contains(mot)).toBe(false);
-      expect(boutonMot.contains(papillote)).toBe(false);
-      expect(suit(papillote, boutonMot)).toBe(true);
+      expect(boutonMot.contains(carte)).toBe(false);
+      expect(suit(carte, boutonMot)).toBe(true);
       expect(suit(boutonMot, bouton(racine, 'Joueur suivant'))).toBe(true);
     });
 
-    it('ne montre pas le mot quand on appuie sur la papillote elle-même', async () => {
+    it('ne montre pas le mot quand on appuie sur la carte elle-même', async () => {
       const montage = await monter(nouvelleSession());
-      const papillote = element(montage.racine, 'papillote-mot');
+      const carte = element(montage.racine, 'carte-mot');
 
-      await declencher(montage, papillote, 'pointerdown');
+      await declencher(montage, carte, 'pointerdown');
 
       expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
       expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
@@ -656,10 +656,10 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.textContent).not.toContain(mot);
     });
 
-    it('ne montre pas le mot quand on touche la papillote elle-même', async () => {
+    it('ne montre pas le mot quand on touche la carte elle-même', async () => {
       const montage = await monter(nouvelleSession(), 'toucher');
 
-      element(montage.racine, 'papillote-mot').click();
+      element(montage.racine, 'carte-mot').click();
       await montage.fixture.whenStable();
 
       expect(montage.racine.querySelector('[data-testid="mot"]')).toBeNull();
@@ -1084,7 +1084,7 @@ describe('PartieIntrusComponent', () => {
   });
 
   describe('révélation', () => {
-    it('ouvre la papillote du joueur éliminé, dont le petit papier porte son rôle', async () => {
+    it('retourne la carte du joueur éliminé, dont la face porte son rôle', async () => {
       const vote = enVote(nouvelleSession());
       const idCivil = idDeRole(vote, 'civil');
       const montage = await monter(eliminer(vote, idCivil));
@@ -1093,9 +1093,7 @@ describe('PartieIntrusComponent', () => {
         `${vote.partie.joueurs[idCivil].prenom} avait le mot des civils`,
       );
       expect(element(montage.racine, 'role-revele').textContent?.trim()).toBe('Civil');
-      expect(montage.racine.querySelector('app-papillote')?.classList).toContain(
-        'papillote--ouverte',
-      );
+      expect(montage.racine.querySelector('app-carte')?.classList).toContain('carte--ouverte');
     });
   });
 
@@ -1985,9 +1983,7 @@ describe('PartieIntrusComponent', () => {
       expect(element(racine, 'annonce-inseparables').textContent?.trim()).toBe(
         `Les inséparables étaient ${prenoms[0]} et ${prenoms[1]}`,
       );
-      expect(
-        element(racine, 'annonce-inseparables').querySelectorAll('app-papillote'),
-      ).toHaveLength(2);
+      expect(element(racine, 'annonce-inseparables').querySelectorAll('app-carte')).toHaveLength(2);
       const lignes = Array.from(racine.querySelectorAll('[data-testid="resultat-joueur"]'));
       for (const prenom of prenoms) {
         const ligne = lignes.find((candidat) => candidat.textContent?.includes(prenom));

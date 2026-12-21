@@ -73,4 +73,4 @@ S'il manque un critère, retravailler l'idée ou l'écarter au lieu de la coder.
 - **`prettier --check` sous Windows** : avec `core.autocrlf`, les fichiers ont des fins de ligne CRLF en local et le contrôle signale presque tout le dépôt. Contrôler ses fichiers avec `npx prettier --check --end-of-line auto <fichiers>` ; la CI, sous Linux, fait foi.
 - **Identifiants de commit SHA-256** : le dépôt n'utilise pas SHA-1, les identifiants complets font 64 caractères. La CI définit `GIT_DEFAULT_HASH=sha256` pour cette raison.
 - **Écran de configuration** : les réglages sont dans des volets `<details>` repliés. Un test qui agit sur une option doit d'abord ouvrir son volet.
-- **Lecture du mot** : l'appui se fait sur le bouton sous la papillote (`data-testid="bouton-mot"`), jamais sur la papillote, pour que le doigt ne couvre pas le mot.
+- **Lecture du mot** : l'appui se fait sur le bouton sous la carte (`data-testid="bouton-mot"`), jamais sur la carte, pour que le doigt ne couvre pas le mot.

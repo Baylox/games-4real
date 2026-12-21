@@ -3,12 +3,12 @@
   <p class="chapeau">{{ texte() }}</p>
 </header>
 
-<div class="scene-papillote">
-  <app-papillote [teinte]="joueur().teinte" [ouverte]="ouverte()">
+<div class="scene-carte">
+  <app-carte [teinte]="joueur().teinte" [ouverte]="ouverte()">
     <span class="mot-secret" data-testid="role-revele" [style.--lettres]="lettres()">{{
       role()
     }}</span>
-  </app-papillote>
+  </app-carte>
 </div>
 
 <div class="zone-pouce">

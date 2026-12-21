@@ -1,4 +1,4 @@
-// La papillote ne fait qu'afficher le mot : l'appui se fait sur le bouton en dessous.
+// La carte ne fait qu'afficher le mot : l'appui se fait sur le bouton en dessous.
 .distribution__zone {
   display: flex;
   flex-direction: column;
@@ -13,7 +13,7 @@
   -webkit-user-select: none;
 }
 
-// Bouton d'appui sous la papillote : le doigt ne couvre jamais le mot.
+// Bouton d'appui sous la carte : le doigt ne couvre jamais le mot.
 .distribution__appui {
   display: flex;
   align-items: center;

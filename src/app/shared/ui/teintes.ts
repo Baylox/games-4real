@@ -4,10 +4,10 @@ export const TEINTES = ['or', 'griotte', 'sapin', 'givre', 'cuivre', 'prune', 'p
 
 export type Teinte = (typeof TEINTES)[number];
 
-/** Donne la teinte d'un joueur d'après son prénom : la seule façon de colorer une papillote. */
+/** Donne la teinte d'un joueur d'après son prénom : la seule façon de colorer une carte. */
 export type TeinteDuPrenom = (prenom: string) => Teinte;
 
-/** La teinte de la papillote d'un joueur : celle de sa couleur, quelle que soit sa place. */
+/** La teinte de la carte d'un joueur : celle de sa couleur, quelle que soit sa place. */
 export function teinteDuPrenom(couleurs: readonly CouleurDuJoueur[], prenom: string): Teinte {
   return TEINTES[couleurDuPrenom(couleurs, prenom) % TEINTES.length];
 }

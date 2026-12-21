@@ -1,9 +1,9 @@
-<span class="tablee__papillotes" aria-hidden="true">
+<span class="tablee__cartes" aria-hidden="true">
   @for (place of places(); track place.prenom) {
-    <app-papillote
+    <app-carte
       taille="mini"
       [teinte]="teinteDuPrenom(couleurs(), place.prenom)"
-      [class.tablee__papillote--en-pause]="place.enPause"
+      [class.tablee__carte--en-pause]="place.enPause"
     />
   }
 </span>

@@ -76,7 +76,7 @@
   list-style: none;
 }
 
-// Rangée de joueur : papillote miniature, prénom, puis actions ou détails.
+// Rangée de joueur : carte miniature, prénom, puis actions ou détails.
 .rangee {
   display: flex;
   align-items: center;
@@ -115,8 +115,8 @@
   background: var(--surface-creuse);
 }
 
-// Écrin de la grande papillote : révélation, devinette.
-.scene-papillote {
+// Écrin de la grande carte : révélation, devinette.
+.scene-carte {
   display: flex;
   justify-content: center;
   padding: var(--espace-6) var(--espace-4);

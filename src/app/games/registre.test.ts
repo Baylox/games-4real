@@ -160,7 +160,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof complice.routes, 'function');
       assert.equal(
         complice.accroche,
-        'Un quiz en secret, mais un complice voit les bonnes réponses. Démasquez-le\u00a0!',
+        'Un quiz en secret, mais un complice voit les bonnes réponses. À vous de le démasquer.',
       );
     });
 

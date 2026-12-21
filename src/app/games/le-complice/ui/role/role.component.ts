@@ -13,7 +13,7 @@ import {
   type EvenementAffichage,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import {
   chapeauRole,
@@ -29,12 +29,12 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
   evenement.key === ' ' || evenement.key === 'Enter';
 
 /**
- * Le téléphone fait le tour de la table : chacun lit son rôle avec le bouton sous la papillote.
+ * Le téléphone fait le tour de la table : chacun lit son rôle avec le bouton sous la carte.
  * Le rôle n'existe dans la page que le temps de sa lecture.
  */
 @Component({
   selector: 'app-role',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './role.component.html',
   styleUrl: './role.component.scss',
   host: {

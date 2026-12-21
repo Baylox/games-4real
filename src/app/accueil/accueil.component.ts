@@ -24,7 +24,7 @@ import { InstallationComponent } from './installation/installation.component';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { aJeu, deJeu } from '../shared/ui/format';
-import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { PartageClassementComponent } from '../shared/ui/partage-classement/partage-classement.component';
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
@@ -38,7 +38,7 @@ import { partieEnCours } from './reprise';
     ClassementComponent,
     ConfirmationComponent,
     InstallationComponent,
-    PapilloteComponent,
+    CarteComponent,
     PartageClassementComponent,
     RouterLink,
     TableeComponent,

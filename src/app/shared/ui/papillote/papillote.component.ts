@@ -1,16 +1,20 @@
 import { Component, input } from '@angular/core';
+import { CarteComponent } from '../carte/carte.component';
 import type { Teinte } from '../teintes';
 
+/**
+ * Ancien nom de la carte, gardé pour les écrans qui écrivent encore `<app-papillote>`
+ * (La guirlande) : mêmes entrées, et c'est une carte qui s'affiche.
+ */
 @Component({
   selector: 'app-papillote',
-  templateUrl: './papillote.component.html',
-  styleUrl: './papillote.component.scss',
+  imports: [CarteComponent],
+  template: `<app-carte [teinte]="teinte()" [taille]="taille()" [ouverte]="ouverte()"
+    ><ng-content
+  /></app-carte>`,
   host: {
+    style: 'display: contents',
     '[attr.data-teinte]': 'teinte()',
-    '[class.papillote--mini]': 'taille() === "mini"',
-    '[class.papillote--moyenne]': 'taille() === "moyenne"',
-    '[class.papillote--ouverte]': 'ouverte()',
-    '[attr.aria-hidden]': 'taille() === "grande" ? null : "true"',
   },
 })
 export class PapilloteComponent {

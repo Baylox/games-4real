@@ -153,7 +153,7 @@ export function consigneLecture(mode: ModeAffichageMot, visible: boolean): strin
 }
 
 /**
- * Le rôle lu sur le petit papier : quelques mots, pour que le papier ne grandisse pas à l'ouverture
+ * Le rôle lu sur la face de la carte : quelques mots, pour que la carte ne grandisse pas à l'ouverture
  * et ne pousse pas le bouton de lecture hors du doigt.
  */
 export function texteRole(complice: boolean): string {

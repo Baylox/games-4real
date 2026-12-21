@@ -15,7 +15,7 @@
 
 <header class="ecran__entete">
   <h1>Le podium</h1>
-  <p class="chapeau">Bravo à toute la tablée, quelle belle soirée&nbsp;!</p>
+  <p class="chapeau">La soirée se termine&nbsp;: voici le podium.</p>
 </header>
 
 <section aria-labelledby="titre-marches">
@@ -28,7 +28,7 @@
         <ul class="marche__joueurs" role="list">
           @for (joueur of marche.joueurs; track joueur.prenom) {
             <li class="marche__joueur" data-testid="joueur-podium" [style.--empan]="joueur.empan">
-              <app-papillote taille="moyenne" [teinte]="joueur.teinte" />
+              <app-carte taille="moyenne" [teinte]="joueur.teinte" />
               <span class="marche__prenom"
                 ><span data-testid="prenom-podium">{{ joueur.prenom }}</span></span
               >
@@ -63,7 +63,7 @@
       }
       @if (gage() !== null && !resteDesGages()) {
         <p class="gage__fin" data-testid="gages-epuises" tabindex="-1" #finDesGages>
-          Tous les gages sont sortis&#8239;!
+          Tous les gages sont sortis.
         </p>
       }
     </div>

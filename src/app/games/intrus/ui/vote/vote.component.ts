@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { secondesRestantes } from '../../domaine/minuteur';
 import { libelleTempsRestant, messageFinDeDiscussion } from '../libelles';
 import type { JoueurAffiche } from '../vue-partie';
@@ -11,7 +11,7 @@ const BATTEMENT_EN_MS = 250;
 
 @Component({
   selector: 'app-vote',
-  imports: [ConfirmationComponent, PapilloteComponent],
+  imports: [ConfirmationComponent, CarteComponent],
   templateUrl: './vote.component.html',
   styleUrl: './vote.component.scss',
   host: { class: 'ecran' },

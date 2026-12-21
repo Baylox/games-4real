@@ -3,7 +3,7 @@ import { memePrenom, nettoyerPrenom } from './joueurs';
 /** Les couleurs des joueurs, enregistrées à part pour ne pas toucher à la liste des prénoms. */
 export const CLE_COULEURS_DES_JOUEURS = 'joueurs-couleurs';
 
-/** Autant que de teintes de papillote : `shared/ui/teintes.ts` donne le nom de chacune. */
+/** Autant que de teintes de carte : `shared/ui/teintes.ts` donne le nom de chacune. */
 export const NOMBRE_DE_COULEURS = 7;
 
 /** La couleur d'un joueur, choisie à son inscription : elle le suit quelle que soit sa place. */

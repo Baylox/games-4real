@@ -119,6 +119,14 @@ describe('PodiumComponent', () => {
     ]);
   });
 
+  it('ouvre sur une phrase sobre, sans exclamation', async () => {
+    await ouvrirLePodium(CINQ_JOUEURS);
+
+    expect(racine.querySelector('.chapeau')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'La soirée se termine : voici le podium.',
+    );
+  });
+
   it('annonce la place avant les prénoms de la marche', async () => {
     await ouvrirLePodium(CINQ_JOUEURS);
 
@@ -133,11 +141,11 @@ describe('PodiumComponent', () => {
     }
   });
 
-  it('donne à chaque joueur du podium sa papillote', async () => {
+  it('donne à chaque joueur du podium sa carte', async () => {
     await ouvrirLePodium(CINQ_JOUEURS);
 
     const teintes = Array.from(racine.querySelectorAll('[data-testid="joueur-podium"]')).map(
-      (joueur) => joueur.querySelector('app-papillote')?.getAttribute('data-teinte'),
+      (joueur) => joueur.querySelector('app-carte')?.getAttribute('data-teinte'),
     );
     // Bruno est le 2e inscrit, David le 4e, Alice la 1re.
     expect(teintes).toEqual(['griotte', 'givre', 'or']);
@@ -404,7 +412,7 @@ describe('PodiumComponent', () => {
       expect(texteDuGage()).toBe(GAGES.at(-1));
       expect(Array.from(section()?.querySelectorAll('button') ?? [])).toEqual([]);
       expect(racine.querySelector('[data-testid="gages-epuises"]')?.textContent?.trim()).toBe(
-        'Tous les gages sont sortis\u202f!',
+        'Tous les gages sont sortis.',
       );
     });
 
@@ -433,7 +441,7 @@ describe('PodiumComponent', () => {
         expect(document.activeElement).toBe(bouton('Un autre gage'));
       });
 
-      it('place le focus sur « Tous les gages sont sortis ! » après le dernier gage', async () => {
+      it('place le focus sur « Tous les gages sont sortis » après le dernier gage', async () => {
         await ouvrirLePodium(CINQ_JOUEURS);
 
         await toucherAuClavier('Tirer un gage pour Emma');

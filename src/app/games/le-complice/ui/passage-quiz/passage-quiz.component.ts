@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import {
   chapeauPassageQuiz,
@@ -11,7 +11,7 @@ import {
 /** Entre deux joueurs du quiz : l'écran est vide de toute question, le temps de passer le téléphone. */
 @Component({
   selector: 'app-passage-quiz',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './passage-quiz.component.html',
   styleUrl: './passage-quiz.component.scss',
   host: { class: 'ecran' },

@@ -11,7 +11,7 @@
       data-testid="points-joueur"
       [class.revelation__rangee--complice]="joueur.id === complice().id"
     >
-      <app-papillote taille="mini" [teinte]="joueur.teinte" />
+      <app-carte taille="mini" [teinte]="joueur.teinte" />
       <span class="revelation__joueur">
         <span class="revelation__prenom">{{ joueur.prenom }}</span>
         <span class="revelation__details">

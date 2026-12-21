@@ -53,7 +53,7 @@
 
 @if (prenoms().length === 0) {
   <div class="etat-vide joueurs__vide">
-    <app-papillote taille="moyenne" teinte="or" />
+    <app-carte taille="moyenne" teinte="or" />
     <p>
       Personne pour l’instant. Écris le premier prénom, puis les suivants en faisant le tour de la
       table.
@@ -70,7 +70,7 @@
         @if (enEdition() === index) {
           <form class="rangee joueurs__edition" novalidate (submit)="enregistrer($event, index)">
             <div class="joueurs__ligne">
-              <app-papillote taille="mini" [teinte]="teinteDuPrenom(couleurs(), prenom)" />
+              <app-carte taille="mini" [teinte]="teinteDuPrenom(couleurs(), prenom)" />
               <input
                 #champEdition
                 class="saisie"
@@ -155,10 +155,10 @@
               [attr.aria-label]="'Modifier ' + prenom + (pause ? ', en pause' : '')"
               (click)="editer(index)"
             >
-              <app-papillote
+              <app-carte
                 taille="mini"
                 [teinte]="teinteDuPrenom(couleurs(), prenom)"
-                [class.joueurs__papillote--en-pause]="pause"
+                [class.joueurs__carte--en-pause]="pause"
               />
               <span class="rangee__prenom">
                 <span data-testid="prenom" [class.joueurs__prenom--en-pause]="pause">{{

@@ -9,15 +9,15 @@
 </header>
 
 @if (verdict(); as rendu) {
-  <div class="scene-papillote">
-    <app-papillote [teinte]="devinette().teinte" [ouverte]="rendu.juste">
+  <div class="scene-carte">
+    <app-carte [teinte]="devinette().teinte" [ouverte]="rendu.juste">
       @if (rendu.juste) {
-        <span class="petit-papier__legende">Mot des civils</span>
+        <span class="face-carte__legende">Mot des civils</span>
         <span class="mot-secret" data-testid="mot-civils" [style.--lettres]="lettres()">{{
           devinette().motCivil
         }}</span>
       }
-    </app-papillote>
+    </app-carte>
   </div>
 
   <p class="etat-vide" data-testid="verdict-devinette" role="status">

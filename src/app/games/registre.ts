@@ -185,7 +185,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'le-complice',
     titre: 'Le complice',
-    accroche: 'Un quiz en secret, mais un complice voit les bonnes réponses. Démasquez-le !',
+    accroche:
+      'Un quiz en secret, mais un complice voit les bonnes réponses. À vous de le démasquer.',
     joueursMin: 4,
     joueursMax: 10,
     famille: 'autres',

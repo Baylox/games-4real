@@ -3,9 +3,9 @@
   <ul class="fin__annonces" role="list">
     @for (annonce of annonces(); track annonce.role) {
       <li class="fin__annonce" [attr.data-testid]="'annonce-' + annonce.role">
-        <span class="fin__papillotes">
+        <span class="fin__cartes">
           @for (joueur of annonce.joueurs; track joueur.id) {
-            <app-papillote taille="mini" [teinte]="joueur.teinte" />
+            <app-carte taille="mini" [teinte]="joueur.teinte" />
           }
         </span>
         {{ annonce.texte }}
@@ -15,12 +15,12 @@
 </header>
 
 <div class="fin__mots" [style.--lettres]="lettres()">
-  <figure class="petit-papier fin__papier" data-testid="mot-civils">
-    <figcaption class="petit-papier__legende">Civils</figcaption>
+  <figure class="face-carte fin__carte" data-testid="mot-civils">
+    <figcaption class="face-carte__legende">Civils</figcaption>
     <span class="mot-secret">{{ resultat().motCivil }}</span>
   </figure>
-  <figure class="petit-papier fin__papier" data-testid="mot-intrus">
-    <figcaption class="petit-papier__legende">Intrus</figcaption>
+  <figure class="face-carte fin__carte" data-testid="mot-intrus">
+    <figcaption class="face-carte__legende">Intrus</figcaption>
     <span class="mot-secret">{{ resultat().motIntrus }}</span>
   </figure>
 </div>
@@ -30,7 +30,7 @@
   <ul class="liste" role="list">
     @for (joueur of resultat().joueurs; track joueur.id) {
       <li class="rangee" data-testid="resultat-joueur">
-        <app-papillote taille="mini" [teinte]="joueur.teinte" />
+        <app-carte taille="mini" [teinte]="joueur.teinte" />
         <span class="rangee__prenom">
           {{ joueur.prenom }}
           <span class="fin__details">

@@ -243,7 +243,7 @@ async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
   await montage.fixture.whenStable();
 }
 
-/** Le joueur en cours maintient le bouton sous la papillote, puis le relâche. */
+/** Le joueur en cours maintient le bouton sous la carte, puis le relâche. */
 async function lireSonRole(montage: Montage): Promise<string> {
   const boutonRole = element(montage.racine, 'bouton-mot');
   await declencher(montage, boutonRole, 'pointerdown');
@@ -293,7 +293,7 @@ describe('PartieCompliceComponent', () => {
       expect(texte(racine, 'bouton-mot')).toBe('Maintiens ici pour lire ton rôle');
     });
 
-    it('montre son rôle au complice pendant l’appui sur le bouton sous la papillote, puis le cache', async () => {
+    it('montre son rôle au complice pendant l’appui sur le bouton sous la carte, puis le cache', async () => {
       const montage = await monter(auxRoles(ALICE));
       const boutonRole = element(montage.racine, 'bouton-mot');
 

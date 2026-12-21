@@ -20,7 +20,7 @@ import {
 } from '../core/joueurs/joueurs';
 import { JoueursService } from '../core/joueurs/joueurs.service';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
-import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { ChangerDeTelephoneComponent } from './changer-de-telephone/changer-de-telephone.component';
 import { erreurVisible, messageErreurJoueurs, messageQuiCommence } from './messages';
@@ -29,7 +29,7 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 
 @Component({
   selector: 'app-joueurs',
-  imports: [ChangerDeTelephoneComponent, ConfirmationComponent, PapilloteComponent, RouterLink],
+  imports: [ChangerDeTelephoneComponent, ConfirmationComponent, CarteComponent, RouterLink],
   templateUrl: './joueurs.component.html',
   styleUrl: './joueurs.component.scss',
   host: { class: 'ecran' },

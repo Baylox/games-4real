@@ -4,14 +4,14 @@ import {
   type LigneClassementAffichee,
 } from '../../../../shared/ui/classement/classement.component';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { ResultatJoueur } from '../../session/lecture';
 import { bilanFin, libelleFoisComplice, titreFin } from '../libelles';
 import type { AvecTeinte } from '../vue-partie';
 
 @Component({
   selector: 'app-fin-complice',
-  imports: [ClassementComponent, PapilloteComponent],
+  imports: [ClassementComponent, CarteComponent],
   templateUrl: './fin-complice.component.html',
   styleUrl: './fin-complice.component.scss',
   host: { class: 'ecran' },

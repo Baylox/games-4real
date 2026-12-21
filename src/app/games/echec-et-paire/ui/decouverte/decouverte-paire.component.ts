@@ -3,7 +3,7 @@ import {
   affichageApres,
   type EvenementAffichage,
 } from '../../../../core/preferences/affichage-mot';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import type { Piece } from '../../domaine/types';
 import {
@@ -21,12 +21,12 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
 
 /**
  * Chacun découvre sa paire : « Passe le téléphone à … », « C’est moi », puis la paire, qui
- * n'existe dans la page que tant qu'on garde le doigt sur le bouton sous la papillote, quel que
+ * n'existe dans la page que tant qu'on garde le doigt sur le bouton sous la carte, quel que
  * soit le réglage d'affichage du mot : un simple toucher ne la montre pas.
  */
 @Component({
   selector: 'app-decouverte-paire',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   template: `
     @if (!enMain()) {
       <header class="ecran__entete">
@@ -35,7 +35,7 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
       </header>
 
       <div class="decouverte__scene">
-        <app-papillote taille="moyenne" [teinte]="teinte()" />
+        <app-carte taille="moyenne" [teinte]="teinte()" />
       </div>
 
       <div class="zone-pouce">
@@ -54,14 +54,14 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
       </header>
 
       <div class="decouverte__zone">
-        <app-papillote [teinte]="teinte()" [ouverte]="ouverte()">
+        <app-carte [teinte]="teinte()" [ouverte]="ouverte()">
           @if (ouverte() && secret(); as texte) {
-            <span class="petit-papier__legende">{{ legende }}</span>
+            <span class="face-carte__legende">{{ legende }}</span>
             <span class="mot-secret" data-testid="paire-secrete" [style.--lettres]="texte.length">{{
               texte
             }}</span>
           }
-        </app-papillote>
+        </app-carte>
       </div>
 
       <div class="zone-pouce decouverte__pouce">

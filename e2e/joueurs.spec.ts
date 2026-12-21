@@ -60,7 +60,7 @@ test('tire au sort qui commence sans casser l’ordre de la tablée', async ({ p
   await page.getByRole('button', { name: 'Tirer au sort qui commence' }).click();
 
   // Présents : Alice, Chloé, David ; le hasard désigne Chloé, Bruno garde sa place.
-  await expect(page.getByTestId('qui-commence')).toHaveText('C’est Chloé qui commence !');
+  await expect(page.getByTestId('qui-commence')).toHaveText('C’est Chloé qui commence.');
   await expect(page.getByTestId('prenom')).toHaveText(['Chloé', 'David', 'Alice', 'Bruno']);
   await expect(page.getByTestId('mention-pause')).toHaveCount(1);
 
@@ -112,7 +112,7 @@ test.describe('le tirage tient sur un téléphone étroit, avec de longs prénom
       await bouton.click();
 
       const annonce = page.getByTestId('qui-commence');
-      await expect(annonce).toHaveText('C’est Maximilien-Alexandre qui commence !');
+      await expect(annonce).toHaveText('C’est Maximilien-Alexandre qui commence.');
       await expect(page.getByTestId('prenom')).toHaveText([
         'Maximilien-Alexandre',
         'Bruno',
@@ -137,14 +137,14 @@ test.describe('le tirage tient sur un téléphone étroit, avec de longs prénom
   }
 });
 
-/** La teinte de la papillote de chaque joueur de l'écran des joueurs, par prénom. */
+/** La teinte de la carte de chaque joueur de l'écran des joueurs, par prénom. */
 async function teintesDesJoueurs(page: Page): Promise<Record<string, string | null>> {
   const lignes = await page
     .getByTestId('joueur')
     .evaluateAll((joueurs) =>
       joueurs.map((joueur) => [
         joueur.querySelector('[data-testid="prenom"]')?.textContent?.trim() ?? '',
-        joueur.querySelector('app-papillote')?.getAttribute('data-teinte') ?? null,
+        joueur.querySelector('app-carte')?.getAttribute('data-teinte') ?? null,
       ]),
     );
   return Object.fromEntries(lignes);
@@ -179,7 +179,7 @@ test('chaque joueur garde sa couleur : au tirage, en pause, et d’un écran à 
   await page.getByRole('button', { name: 'Allumer la mèche', exact: true }).click();
   for (const prenom of ['Chloé', 'David', 'Alice']) {
     await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${prenom}\u00a0!`);
-    await expect(page.locator('app-papillote').first()).toHaveAttribute(
+    await expect(page.locator('app-carte').first()).toHaveAttribute(
       'data-teinte',
       couleurs[prenom] ?? '',
     );

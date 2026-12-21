@@ -13,8 +13,8 @@ import {
   type EvenementAffichage,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
-import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import {
   consigneAffichage,
@@ -28,7 +28,7 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
 
 @Component({
   selector: 'app-distribution',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './distribution.component.html',
   styleUrl: './distribution.component.scss',
   host: {
@@ -52,7 +52,7 @@ export class DistributionComponent {
   readonly mode = input.required<ModeAffichageMot>();
 
   readonly vu = output<void>();
-  /** Émis à chaque fois que le mot apparaît sur la papillote, une seule fois par apparition. */
+  /** Émis à chaque fois que le mot apparaît sur la carte, une seule fois par apparition. */
   readonly apparition = output<void>();
   readonly suivant = output<void>();
 

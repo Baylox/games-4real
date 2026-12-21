@@ -186,7 +186,7 @@ export function titreRevelation(
   }
 }
 
-/** Ce que porte le petit papier de la révélation : le rôle, ou « Civils » quand deux inséparables sortent ensemble. */
+/** Ce que porte la face de la carte, à la révélation : le rôle, ou « Civils » quand deux inséparables sortent ensemble. */
 export function libelleRoleRevele(role: Role, aDeux: boolean): string {
   return aDeux ? 'Civils' : libelleRole(role);
 }

@@ -4,14 +4,14 @@ import {
   type LigneClassementAffichee,
 } from '../../../../shared/ui/classement/classement.component';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Issue } from '../../session/types';
 import { bilanFin, libelleCamp, libelleTours, titreFin } from '../libelles';
 import type { ResultatJoueurAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin-echecs-au-de',
-  imports: [ClassementComponent, PapilloteComponent],
+  imports: [ClassementComponent, CarteComponent],
   template: `
     <header class="ecran__entete">
       <h1 class="fin__titre" data-testid="titre-fin">{{ titre() }}</h1>
@@ -24,7 +24,7 @@ import type { ResultatJoueurAffiche } from '../vue-partie';
       <ul class="liste" role="list">
         @for (joueur of joueurs(); track joueur.id) {
           <li class="rangee" data-testid="resultat-joueur">
-            <app-papillote taille="mini" [teinte]="joueur.teinte" />
+            <app-carte taille="mini" [teinte]="joueur.teinte" />
             <span class="fin__joueur">
               <span class="fin__prenom">{{ joueur.prenom }}</span>
               <span class="fin__details">

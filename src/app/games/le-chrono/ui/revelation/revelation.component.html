@@ -9,7 +9,7 @@
   <ul class="liste" role="list">
     @for (joueur of joueurs(); track joueur.id) {
       <li class="rangee" data-testid="resultat-manche">
-        <app-papillote taille="mini" [teinte]="joueur.teinte" />
+        <app-carte taille="mini" [teinte]="joueur.teinte" />
         <span class="revelation__joueur">
           <span class="revelation__entete">
             <span class="revelation__prenom">{{ joueur.prenom }}</span>

@@ -16,9 +16,9 @@
   }
 }
 
-// Le petit papier s'élargit et ses marges s'affinent : le mot secret gagne de la place.
+// La face des cartes s'élargit et ses marges s'affinent : le mot secret gagne de la place.
 // :where() garde la priorité aux écrans qui dimensionnent eux-mêmes leur papier.
-:where(:root[data-grand-texte]) .petit-papier {
+:where(:root[data-grand-texte]) .face-carte {
   --largeur-papier: min(84vw, 340px);
   --marge-papier: 1.1rem;
 }

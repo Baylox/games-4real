@@ -56,7 +56,7 @@ type Verification = (nom: string) => Promise<void>;
 const rienAVerifier: Verification = async () => undefined;
 
 /**
- * Le joueur qui tient le téléphone maintient le bouton sous la papillote pour lire son rôle. Le
+ * Le joueur qui tient le téléphone maintient le bouton sous la carte pour lire son rôle. Le
  * rôle n'est dans la page ni avant ni après.
  */
 async function lireSonRole(page: Page): Promise<boolean> {

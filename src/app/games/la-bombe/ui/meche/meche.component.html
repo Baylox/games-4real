@@ -1,7 +1,7 @@
 <header class="ecran__entete">
   <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
   <h1 class="meche__tour" aria-live="polite">
-    <app-papillote taille="mini" [teinte]="teinte()" />
+    <app-carte taille="mini" [teinte]="teinte()" />
     <span data-testid="joueur-en-cours">{{ tour() }}</span>
   </h1>
 </header>

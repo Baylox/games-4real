@@ -3,8 +3,8 @@
   <p class="chapeau">{{ prenom() }}, garde l’écran pour toi. Les autres, regardez ailleurs.</p>
 </header>
 
-<div class="distribution__zone" data-testid="papillote-mot">
-  <app-papillote [teinte]="teinte()" [ouverte]="ouverte()">
+<div class="distribution__zone" data-testid="carte-mot">
+  <app-carte [teinte]="teinte()" [ouverte]="ouverte()">
     @if (ouverte()) {
       @if (mot(); as motSecret) {
         <span class="mot-secret" data-testid="mot" [style.--lettres]="lettres()">{{
@@ -34,7 +34,7 @@
         </span>
       }
     }
-  </app-papillote>
+  </app-carte>
 </div>
 
 <div class="zone-pouce">

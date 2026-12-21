@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { HORLOGE } from '../../../../core/horloge.token';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { tempsDeParole } from '../../domaine/chrono-indice';
 import {
   consigneParole,
@@ -16,7 +16,7 @@ const BATTEMENT_EN_MS = 250;
 
 @Component({
   selector: 'app-indices',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './indices.component.html',
   styleUrl: './indices.component.scss',
   host: { class: 'ecran' },

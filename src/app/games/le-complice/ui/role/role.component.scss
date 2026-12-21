@@ -8,7 +8,7 @@
   @include commun.etiquette;
 }
 
-// La papillote ne fait qu'afficher le rôle : l'appui se fait sur le bouton en dessous.
+// La carte ne fait qu'afficher le rôle : l'appui se fait sur le bouton en dessous.
 .role__zone {
   display: flex;
   flex-direction: column;
@@ -23,7 +23,7 @@
   -webkit-user-select: none;
 }
 
-// Bouton d'appui sous la papillote : le doigt ne couvre jamais le rôle.
+// Bouton d'appui sous la carte : le doigt ne couvre jamais le rôle.
 .role__appui {
   display: flex;
   align-items: center;
@@ -53,7 +53,7 @@
   }
 }
 
-// Les boutons ne restent pas collés en bas, où ils couvriraient la papillote sur un petit
+// Les boutons ne restent pas collés en bas, où ils couvriraient la carte sur un petit
 // téléphone : ils la suivent, et le rôle s'ouvre toujours juste au-dessus du doigt.
 .role__pouce {
   position: static;
@@ -61,7 +61,7 @@
 }
 
 // En grand texte, le titre et le chapeau prennent plus de lignes : l'écran se resserre autour de
-// la papillote pour que le bouton de lecture reste à l'écran dès l'arrivée, à 360 × 740.
+// la carte pour que le bouton de lecture reste à l'écran dès l'arrivée, à 360 × 740.
 :host-context(:root[data-grand-texte]) {
   gap: var(--espace-5);
 
