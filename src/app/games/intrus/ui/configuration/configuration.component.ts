@@ -18,6 +18,7 @@ import { categoriesRetenues, lireReglages } from '../../session/reglages';
 import { rangerParFamilles } from '../familles';
 import {
   descriptionContrainteDuTour,
+  descriptionIndicesChronometres,
   descriptionIntrusLeSait,
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
@@ -79,6 +80,7 @@ export class ConfigurationComponent {
   protected readonly intrusLeSait = signal(this.retenus.intrusLeSait);
   protected readonly contrainteDuTour = signal(this.retenus.contrainteDuTour);
   protected readonly voteSecret = signal(this.retenus.voteSecret);
+  protected readonly indicesChronometres = signal(this.retenus.indicesChronometres);
   protected readonly choixMinuteur = CHOIX_MINUTEUR;
   protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(
     this.retenus.minuteurDiscussion,
@@ -147,6 +149,7 @@ export class ConfigurationComponent {
       this.minuteurDiscussion(),
       this.intrusLeSait(),
       this.voteSecret(),
+      this.indicesChronometres(),
     ),
   );
   protected readonly resumeCategories = computed(() => {
@@ -173,6 +176,7 @@ export class ConfigurationComponent {
       // Sans minuteur, le champ reste absent : c'est aussi la forme des anciennes sessions.
       ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),
       voteSecret: this.voteSecret(),
+      indicesChronometres: this.indicesChronometres(),
       categories: this.categoriesChoisies(),
     };
   });
@@ -200,6 +204,7 @@ export class ConfigurationComponent {
   protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
   protected readonly descriptionMinuteurDeDiscussion = descriptionMinuteurDeDiscussion;
   protected readonly descriptionVoteSecret = descriptionVoteSecret;
+  protected readonly descriptionIndicesChronometres = descriptionIndicesChronometres;
   protected readonly libelleDureeMinuteur = libelleDureeMinuteur;
 
   protected estCochee(evenement: Event): boolean {

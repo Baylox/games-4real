@@ -52,6 +52,8 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     (valeur['minuteurDiscussion'] === undefined ||
       estDureeMinuteur(valeur['minuteurDiscussion'])) &&
     (valeur['voteSecret'] === undefined || typeof valeur['voteSecret'] === 'boolean') &&
+    (valeur['indicesChronometres'] === undefined ||
+      typeof valeur['indicesChronometres'] === 'boolean') &&
     estListeDeTextes(valeur['categories'])
   );
 }
@@ -149,7 +151,11 @@ function estEtapeCoherente(valeur: unknown, partie: Partie, configuration: Confi
         typeof valeur['motVu'] === 'boolean'
       );
     case 'indices':
-      return partie.statut === 'en-cours' && estOrdreDuTour(valeur['ordre'], partie);
+      return (
+        partie.statut === 'en-cours' &&
+        estOrdreDuTour(valeur['ordre'], partie) &&
+        estParoleCoherente(valeur['parole'], valeur['ordre'] as unknown[], configuration)
+      );
     case 'vote':
       return (
         partie.statut === 'en-cours' &&
@@ -218,6 +224,17 @@ function estScrutinCoherent(
     voix.length <= enJeu.length &&
     voix.every((cible, rang) => candidats.includes(cible) && cible !== enJeu[rang]);
   return candidatsCoherents && voixCoherentes && !(enMain && voix.length === enJeu.length);
+}
+
+/** Avec les indices chronométrés, et seulement avec eux, la parole est à un joueur de l'ordre. */
+function estParoleCoherente(
+  valeur: unknown,
+  ordre: readonly unknown[],
+  configuration: Configuration,
+): boolean {
+  return configuration.indicesChronometres === true
+    ? estPosition(valeur, ordre.length)
+    : valeur === undefined;
 }
 
 /** Avec la variante, un tour d'indices a forcément sa contrainte. */

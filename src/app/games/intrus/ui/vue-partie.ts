@@ -8,12 +8,14 @@ import {
   joueurRevele,
   joueursEnJeu,
   ordreDuTour,
+  paroleEnCours,
   resultatDeLaPartie,
   type DevinetteEnCours,
   type EtatVoteSecret,
   type JoueurADistribuer,
   type JoueurRevele,
   type JoueurVisible,
+  type ParoleEnCours,
   type ResultatJoueur,
   type ResultatPartie,
 } from '../session/lecture';
@@ -35,6 +37,11 @@ export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
   readonly dindon: ResultatJoueurAffiche | null;
   /** Les deux joueurs liés, dans l'ordre de la table, ou aucun. */
   readonly inseparables: readonly ResultatJoueurAffiche[];
+}
+
+export interface ParoleAffichee extends Omit<ParoleEnCours, 'joueur' | 'suivant'> {
+  readonly joueur: JoueurAffiche;
+  readonly suivant: JoueurAffiche | null;
 }
 
 /** Le vote secret, chaque joueur nommé habillé de sa teinte. */
@@ -71,6 +78,8 @@ export type VuePartie =
       readonly rappel: RolesEnJeu | null;
       /** Consigne de la contrainte du tour, `null` sans la variante. */
       readonly contrainte: string | null;
+      /** Indices chronométrés : qui parle et depuis quand, `null` sans la variante. */
+      readonly parole: ParoleAffichee | null;
     }
   | {
       readonly phase: 'vote';
@@ -101,6 +110,7 @@ export function vueDeLaPartie(session: SessionIntrus, teinteDe: TeinteDuPrenom):
         ordre: ordreDuTour(session).map(avecTeinte),
         rappel: session.tour === 1 ? rolesEnJeu(session) : null,
         contrainte: consigneDuTour(session),
+        parole: paroleAffichee(paroleEnCours(session), avecTeinte),
       };
     case 'vote':
       return {
@@ -117,6 +127,19 @@ export function vueDeLaPartie(session: SessionIntrus, teinteDe: TeinteDuPrenom):
     case 'fin':
       return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session), avecTeinte) };
   }
+}
+
+function paroleAffichee(
+  parole: ParoleEnCours | null,
+  avecTeinte: <T extends JoueurVisible>(joueur: T) => AvecTeinte<T>,
+): ParoleAffichee | null {
+  return parole === null
+    ? null
+    : {
+        ...parole,
+        joueur: avecTeinte(parole.joueur),
+        suivant: parole.suivant === null ? null : avecTeinte(parole.suivant),
+      };
 }
 
 function voteSecretAffiche(
@@ -160,6 +183,7 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
     intrusLeSait: configuration.intrusLeSait === true,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
     voteSecret: configuration.voteSecret === true,
+    indicesChronometres: configuration.indicesChronometres === true,
   };
 }
 

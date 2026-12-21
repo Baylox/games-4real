@@ -106,7 +106,10 @@ export function passerAuJoueurSuivant(session: SessionIntrus, alea: Alea): Sessi
 
 /** Avec le minuteur de discussion, l'heure de fin part de l'heure donnée par l'horloge. */
 export function passerAuVote(session: SessionIntrus, horloge: Horloge): SessionIntrus {
-  exigerPhase(session, 'indices');
+  const { ordre, parole } = exigerPhase(session, 'indices');
+  if (parole !== undefined && parole < ordre.length - 1) {
+    throw new ErreurSession('PAROLE_INCORRECTE', 'tout le monde n’a pas encore eu la parole');
+  }
   const duree = session.configuration.minuteurDiscussion;
   return duree === undefined
     ? { ...session, etape: { phase: 'vote' } }
@@ -114,6 +117,19 @@ export function passerAuVote(session: SessionIntrus, horloge: Horloge): SessionI
 }
 
 /** Le vote à main levée : la table désigne l'éliminé. Avec le vote secret, c'est le dépouillement qui le désigne. */
+/**
+ * Indices chronométrés : celui qui parle a donné son indice, la parole passe au suivant et son
+ * chrono part du toucher, qui fait arriver un nouvel écran. Le dernier passe au vote.
+ */
+export function passerLaParole(session: SessionIntrus): SessionIntrus {
+  const etape = exigerPhase(session, 'indices');
+  const { ordre, parole } = etape;
+  if (parole === undefined || parole >= ordre.length - 1) {
+    throw new ErreurSession('PAROLE_INCORRECTE', 'personne à qui passer la parole');
+  }
+  return { ...session, etape: { ...etape, parole: parole + 1 } };
+}
+
 export function eliminer(session: SessionIntrus, idJoueur: number): SessionIntrus {
   exigerPhase(session, 'vote');
   if (session.configuration.voteSecret === true) {
@@ -184,7 +200,11 @@ export function rejouer(session: SessionIntrus, donnees: DonneesPaires, alea: Al
 }
 
 function commencerTour(session: SessionIntrus, tour: number, alea: Alea): SessionIntrus {
-  const etape = { phase: 'indices', ordre: ordreDeParole(session.partie, alea) } as const;
+  const ordre = ordreDeParole(session.partie, alea);
+  const etape =
+    session.configuration.indicesChronometres === true
+      ? ({ phase: 'indices', ordre, parole: 0 } as const)
+      : ({ phase: 'indices', ordre } as const);
   if (session.configuration.contrainteDuTour !== true) {
     return { ...session, tour, etape };
   }

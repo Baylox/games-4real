@@ -72,3 +72,34 @@
   font-weight: 650;
   line-height: var(--interligne);
 }
+
+// Indices chronométrés : à qui est la parole, et le temps qui lui reste, lisibles de toute la table.
+.indices__chrono {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  padding: var(--espace-3) var(--espace-5);
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+
+  p {
+    margin: 0;
+  }
+}
+
+.indices__chrono-temps {
+  font-family: var(--police-titre);
+  font-size: var(--taille-intertitre);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.indices__chrono--fini {
+  box-shadow: inset 0 0 0 2px var(--action);
+
+  .indices__chrono-temps {
+    color: var(--action);
+  }
+}

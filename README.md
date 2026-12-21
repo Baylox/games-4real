@@ -11,7 +11,10 @@ D'ordinaire, l'intrus ne sait pas qu'il l'est ; avec l'option « L’intrus le s
 l’intrus » sous son mot et doit bluffer pour ne pas se faire repérer. Avec l'option « Vote secret »,
 la table ne vote plus à main levée : chacun vote à son tour sur le téléphone qu'on se passe, jamais
 pour soi, puis le téléphone révèle le nombre de voix de chacun et l'éliminé ; une égalité se revote
-en secret entre les ex æquo.
+en secret entre les ex æquo. Avec l'option « Indices chronométrés », chacun a 10 secondes pour
+donner son indice, compte à rebours à l'écran ; le temps ne bloque rien, un dépassement s'affiche,
+et « Au tour de … » passe la parole au suivant (un bip marque la fin du temps si les sons sont
+activés).
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
@@ -74,6 +77,11 @@ chance sur six chacune) et l’on doit jouer une pièce de ce type, puis toucher
 aucune ne peut bouger, « Relancer » tire une autre pièce, pas encore écartée ce tour-ci, autant de fois qu’il le faut. Il n’y a ni échec ni mat : on
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
 victoire rapporte 3 points, une nulle rien ; la revanche inverse les couleurs.
+
+L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe),
+« Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé), puis « Les autres jeux »
+(La guirlande, Le chrono à l’aveugle, Le complice). Chaque jeu porte sa `famille` dans le registre ;
+les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 
 ## Prérequis
 
@@ -140,7 +148,8 @@ src/app/
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : papillote, modale, classement et son partage,
                         titres de la soirée, tablée
-  accueil/              liste des jeux, joueurs, classement, reprise de partie, carte d'installation
+  accueil/              liste des jeux en trois groupes, joueurs, classement, reprise de partie,
+                        carte d'installation
   podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
                         et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json ;
                         « Nouvelle soirée » archive la soirée au palmarès avant la remise à zéro
@@ -149,7 +158,9 @@ src/app/
   joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; tirage au sort de
                         qui commence (la tablée tourne, l'ordre reste) ; volet « Changer de téléphone »
   games/
-    registre.ts         les jeux proposés à l'accueil et leurs routes
+    registre.ts         les jeux proposés à l'accueil, leur famille et leurs routes
+    groupes.ts          groupes de l'accueil (« Les jeux », « Les échecs », « Les autres jeux »)
+                        et leur ordre, pur
     intrus/
       domaine/          règles du jeu, TypeScript pur
       data/             paires de mots (paires.json)
@@ -343,8 +354,8 @@ et sans navigateur :
   mèche en pause quand l'écran est quitté, le départage des ex æquo, un écran de mèche qui ne change pas d'un caractère tant que
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
-  thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil
-  (`e2e/accueil.spec.ts`). La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
+  thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil,
+  qui range les jeux en trois groupes, dans l'ordre (`e2e/accueil.spec.ts`). La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
   simulé, « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone
   et ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les trois affichages. « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
@@ -397,7 +408,8 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    (déroulé de la partie, pur et sérialisable) et `ui/` (écrans).
 2. Écrire `<jeu>.routes.ts` qui exporte les routes du jeu. Si le jeu garde une partie en cours,
    y fournir son store (`providers`) comme le fait `intrus.routes.ts`.
-3. Déclarer le jeu dans `src/app/games/registre.ts` avec `disponible: true`, sa fonction `routes`
+3. Déclarer le jeu dans `src/app/games/registre.ts` avec `disponible: true`, sa `famille` (le
+   groupe de l'accueil où il apparaît : `soiree`, `echecs` ou `autres`), sa fonction `routes`
    (import paresseux), la clé de stockage de sa session et `partieAReprendre`, qui dit si la
    session lue est une partie arrêtée en chemin : l'accueil l'affiche et propose
    « Reprendre la partie » tout seul, sauf pour une partie terminée. Quand plusieurs jeux ont

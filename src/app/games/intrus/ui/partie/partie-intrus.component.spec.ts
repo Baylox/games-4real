@@ -21,12 +21,14 @@ import { CLE_SESSION_INTRUS } from '../../session/cles';
 import { DONNEES_INTRUS } from '../../session/donnees';
 import { contrainteDuTour } from '../../session/lecture';
 import {
+  arriverSurLEcran,
   continuerApresRevelation,
   DELAI_ENTRE_DEUX_TOUCHERS,
   demarrerSession,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  passerLaParole,
   proposerMot,
   validerDevinette,
   voirMot,
@@ -84,6 +86,8 @@ const AVEC_CONTRAINTE: Configuration = { ...CONFIGURATION, contrainteDuTour: tru
 const AVEC_MINUTEUR: Configuration = { ...CONFIGURATION, minuteurDiscussion: 2 };
 
 const DEBUT_DU_VOTE = 1_700_000_000_000;
+
+const AVEC_CHRONO: Configuration = { ...CONFIGURATION, indicesChronometres: true };
 
 const AVEC_VOTE_SECRET: Configuration = { ...CONFIGURATION, voteSecret: true };
 
@@ -1312,6 +1316,157 @@ describe('PartieIntrusComponent', () => {
       bouton(montage.racine, `Éliminer ${prenomCible}`).click();
       await montage.fixture.whenStable();
       expect(montage.store.session()?.etape.phase).toBe('revelation');
+    });
+  });
+
+  describe('indices chronométrés', () => {
+    const DEBUT = 1_700_000_000_000;
+    const BIP = sonDuMoment('bip', true);
+
+    /** L'écran des indices du premier tour, arrivé à DEBUT. */
+    const auxIndices = (): SessionIntrus =>
+      arriverSurLEcran(enIndices(nouvelleSession(1, AVEC_CHRONO)), horlogeFigee(DEBUT));
+
+    const ordre = (session: SessionIntrus): string[] =>
+      session.etape.phase === 'indices'
+        ? session.etape.ordre.map((id) => session.partie.joueurs[id].prenom)
+        : [];
+
+    const chrono = (racine: HTMLElement): string =>
+      element(racine, 'chrono-indice').textContent?.trim() ?? '';
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('donne la parole au premier de l’ordre, avec 10 secondes et le bouton pour passer au suivant', async () => {
+      const session = auxIndices();
+      const [premier, second] = ordre(session);
+      const { racine } = await monter(session, 'maintenir', horlogeFigee(DEBUT));
+
+      expect(element(racine, 'consigne-parole').textContent?.trim()).toBe(
+        `À toi, ${premier}\u00a0: ton indice en 10 secondes.`,
+      );
+      expect(chrono(racine)).toBe('10 s');
+      expect(bouton(racine, `Au tour de ${second}`)).toBeTruthy();
+      expect(() => bouton(racine, 'Passer au vote')).toThrow();
+      const enCours = racine.querySelector('[data-testid="ordre-joueur"][aria-current="true"]');
+      expect(enCours?.textContent).toContain(premier);
+    });
+
+    it('décompte les secondes, puis affiche le dépassement sans rien bloquer', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = DEBUT;
+      const session = auxIndices();
+      const montage = await monter(session, 'maintenir', () => maintenant);
+
+      maintenant += 3_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(chrono(montage.racine)).toBe('7 s');
+
+      maintenant += 7_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(chrono(montage.racine)).toBe('Temps écoulé');
+
+      maintenant += 4_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      expect(chrono(montage.racine)).toBe('Temps dépassé de 4 s');
+      expect(bouton(montage.racine, `Au tour de ${ordre(session)[1]}`).disabled).toBe(false);
+    });
+
+    it('passe la parole au suivant, dont le chrono repart de 10 secondes', async () => {
+      const session = auxIndices();
+      const [, second, troisieme] = ordre(session);
+      const montage = await monter(session, 'maintenir', horlogeFigee(DEBUT + 15_000));
+      expect(chrono(montage.racine)).toBe('Temps dépassé de 5 s');
+
+      await appuyer(montage, `Au tour de ${second}`);
+
+      expect(element(montage.racine, 'consigne-parole').textContent).toContain(second);
+      expect(chrono(montage.racine)).toBe('10 s');
+      expect(bouton(montage.racine, `Au tour de ${troisieme}`)).toBeTruthy();
+    });
+
+    it('propose de passer au vote une fois le dernier joueur à la parole', async () => {
+      let session = auxIndices();
+      for (let rang = 1; rang < ordre(session).length; rang++) {
+        session = passerLaParole(session);
+      }
+      const { racine } = await monter(session, 'maintenir', horlogeFigee(DEBUT));
+
+      expect(bouton(racine, 'Passer au vote')).toBeTruthy();
+      expect(element(racine, 'consigne-parole').textContent).toContain(ordre(session).at(-1));
+    });
+
+    it('reprend le chrono où il en était après un rechargement', async () => {
+      const { racine } = await monter(auxIndices(), 'maintenir', horlogeFigee(DEBUT + 4_200));
+
+      expect(chrono(racine)).toBe('6 s');
+    });
+
+    it('fait un bip, une seule fois, quand le temps est écoulé, si les sons sont activés', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = DEBUT + 9_000;
+      const montage = await monter(
+        auxIndices(),
+        'maintenir',
+        () => maintenant,
+        undefined,
+        undefined,
+        true,
+      );
+      expect(montage.sons).toEqual([]);
+
+      maintenant += 1_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+      maintenant += 3_000;
+      vi.advanceTimersByTime(3_000);
+      await montage.fixture.whenStable();
+
+      expect(montage.sons).toEqual([BIP]);
+    });
+
+    it('ne fait aucun bip quand les sons sont coupés', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      let maintenant = DEBUT + 9_000;
+      const montage = await monter(
+        auxIndices(),
+        'maintenir',
+        () => maintenant,
+        undefined,
+        undefined,
+        false,
+      );
+
+      maintenant += 2_000;
+      vi.advanceTimersByTime(1_000);
+      await montage.fixture.whenStable();
+
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('ne refait pas le bip en rechargeant un écran dont le temps était déjà écoulé', async () => {
+      const montage = await monter(
+        auxIndices(),
+        'maintenir',
+        horlogeFigee(DEBUT + 20_000),
+        undefined,
+        undefined,
+        true,
+      );
+
+      expect(montage.sons).toEqual([]);
+    });
+
+    it('n’affiche aucun chrono sans la variante', async () => {
+      const { racine } = await monter(enIndices(nouvelleSession()));
+
+      expect(racine.querySelector('[data-testid="chrono-indice"]')).toBeNull();
+      expect(bouton(racine, 'Passer au vote')).toBeTruthy();
     });
   });
 
