@@ -85,6 +85,7 @@ describe('le passage du tour, sans limite de temps', () => {
       joueur: LEA,
       debut: DEBUT,
       priseDeclaree: false,
+      accusationFaite: false,
     });
 
     const suite = figer(toucher(session, LEA, apres(20_000)));
@@ -93,6 +94,7 @@ describe('le passage du tour, sans limite de temps', () => {
       joueur: PAPI,
       debut: apres(20_000),
       priseDeclaree: false,
+      accusationFaite: false,
     });
   });
 
@@ -121,6 +123,7 @@ describe('les prises déclarées', () => {
       joueur: LEA,
       debut: DEBUT,
       priseDeclaree: true,
+      accusationFaite: false,
     });
   });
 
@@ -176,14 +179,18 @@ describe('les prises déclarées', () => {
       () => declarerPrise(session, LEA, 'tour', apres(2_000)),
       erreurDeCode('PRISE_DEJA_DECLAREE'),
     );
-    // On peut encore accuser, et le tour suivant repart sans prise déclarée.
-    assert.doesNotThrow(() => accuser(session, LEA, 'fou', apres(2_000)));
+    // Ni accuser dans le même tour, et le tour suivant repart sans prise déclarée.
+    assert.throws(
+      () => accuser(session, LEA, 'fou', apres(2_000)),
+      erreurDeCode('UNE_ACTION_PAR_TOUR'),
+    );
     const suite = figer(toucher(session, LEA, apres(3_000)));
     assert.deepEqual(suite.etape, {
       phase: 'tour',
       joueur: PAPI,
       debut: apres(3_000),
       priseDeclaree: false,
+      accusationFaite: false,
     });
     assert.doesNotThrow(() => declarerPrise(suite, PAPI, 'cavalier', apres(4_000)));
   });
@@ -233,9 +240,11 @@ describe('les accusations', () => {
       joueur: LEA,
       debut: DEBUT,
       priseDeclaree: false,
+      accusationFaite: true,
     });
 
-    session = figer(declarerPrise(session, LEA, 'fou', apres(2_000)));
+    session = figer(toucher(figer(toucher(session, LEA, apres(2_000))), PAPI, apres(3_000)));
+    session = figer(declarerPrise(session, LEA, 'fou', apres(4_000)));
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'paire', gagnant: LEA } });
   });
 
@@ -257,6 +266,75 @@ describe('les accusations', () => {
       () => accuser(session, LEA, 'fou', apres(2_000)),
       erreurDeCode('PLUS_D_ACCUSATION'),
     );
+  });
+});
+
+describe('une prise ou une accusation par tour, pas les deux', () => {
+  it('refuse d’accuser après une prise déclarée dans le même tour', () => {
+    // Léa prend un fou : « Touché ». Accuser ensuite les fous reste refusé, quel que soit l’ordre.
+    const session = figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000)));
+
+    assert.throws(
+      () => accuser(session, LEA, 'fou', apres(2_000)),
+      erreurDeCode('UNE_ACTION_PAR_TOUR'),
+    );
+  });
+
+  it('refuse de déclarer une prise après une accusation dans le même tour', () => {
+    // L’exemple de l’issue : Léa accuse les fous (« Bien vu »), puis déclare un fou pris.
+    const session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
+    assert.deepEqual(session.etape, {
+      phase: 'tour',
+      joueur: LEA,
+      debut: DEBUT,
+      priseDeclaree: false,
+      accusationFaite: true,
+    });
+
+    assert.throws(
+      () => declarerPrise(session, LEA, 'fou', apres(2_000)),
+      erreurDeCode('UNE_ACTION_PAR_TOUR'),
+    );
+  });
+
+  it('rend les deux possibles au tour suivant', () => {
+    let session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
+    session = figer(toucher(session, LEA, apres(2_000)));
+    assert.deepEqual(session.etape, {
+      phase: 'tour',
+      joueur: PAPI,
+      debut: apres(2_000),
+      priseDeclaree: false,
+      accusationFaite: false,
+    });
+    session = figer(declarerPrise(session, PAPI, 'cavalier', apres(3_000)));
+    session = figer(toucher(session, PAPI, apres(4_000)));
+
+    assert.doesNotThrow(() => declarerPrise(session, LEA, 'cavalier', apres(5_000)));
+    assert.doesNotThrow(() => accuser(auTourDePapi(), PAPI, 'tour', apres(25_000)));
+  });
+
+  it('garde l’accusation du tour à travers la pause et un rechargement', () => {
+    const accusee = figer(accuser(commencee(AVEC_PENDULE), LEA, 'cavalier', apres(1_000)));
+    const enPause = figer(mettreEnPause(accusee, apres(2_000)));
+    assert.deepEqual(enPause.etape, {
+      phase: 'pause',
+      joueur: LEA,
+      apresRechargement: false,
+      priseDeclaree: false,
+      accusationFaite: true,
+    });
+    const reprise = figer(reprendre(enPause, apres(3_000)));
+    const rechargee = figer(
+      reprendre(figer(interrompre(accusee, DEBUT.murale + 5_000)), apres(9_000)),
+    );
+
+    for (const session of [reprise, rechargee]) {
+      assert.throws(
+        () => declarerPrise(session, LEA, 'tour', apres(10_000)),
+        erreurDeCode('UNE_ACTION_PAR_TOUR'),
+      );
+    }
   });
 });
 
@@ -314,9 +392,11 @@ describe('avec la pendule', () => {
   it('arrête les temps à la paire prise', () => {
     let session = commencee(AVEC_PENDULE);
     session = figer(accuser(session, LEA, 'fou', apres(1_000)));
+    session = figer(toucher(session, LEA, apres(2_000)));
+    session = figer(toucher(session, PAPI, apres(3_000)));
     session = figer(declarerPrise(session, LEA, 'fou', apres(4_000)));
 
-    assert.deepEqual(session.restants, [15 * MINUTE - 4_000, 5 * MINUTE]);
+    assert.deepEqual(session.restants, [15 * MINUTE - 3_000, 5 * MINUTE - 1_000]);
   });
 
   it('se met en pause et reprend, comme La pendule d’échecs', () => {
@@ -326,6 +406,7 @@ describe('avec la pendule', () => {
       joueur: PAPI,
       apresRechargement: false,
       priseDeclaree: false,
+      accusationFaite: false,
     });
     assert.deepEqual(enPause.restants, [15 * MINUTE - 20_000, 5 * MINUTE - 10_000]);
 
@@ -335,6 +416,7 @@ describe('avec la pendule', () => {
       joueur: PAPI,
       debut: apres(MINUTE),
       priseDeclaree: false,
+      accusationFaite: false,
     });
   });
 
@@ -347,6 +429,7 @@ describe('avec la pendule', () => {
       joueur: PAPI,
       apresRechargement: true,
       priseDeclaree: false,
+      accusationFaite: false,
     });
     assert.deepEqual(
       interrompre(auTourDePapi(AVEC_PENDULE), DEBUT.murale + 20_000 + 5 * MINUTE).etape,

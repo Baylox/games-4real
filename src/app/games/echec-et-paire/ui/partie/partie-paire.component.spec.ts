@@ -393,12 +393,13 @@ describe('PartiePaireComponent', () => {
       });
     });
 
-    it('grise « J’ai pris… » après la prise du tour, puis une troisième prise du même type', async () => {
+    it('grise « J’ai pris… » et « J’accuse » après la prise du tour, puis une troisième prise du même type', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Cavalier');
       expect(bouton(montage.racine, 'J’ai pris…').disabled).toBe(true);
-      expect(bouton(montage.racine, 'J’accuse (1)').disabled).toBe(false);
+      // Une prise ou une accusation par tour, pas les deux.
+      expect(bouton(montage.racine, 'J’accuse (1)').disabled).toBe(true);
 
       await toucherLaMoitie(montage, 'blancs');
       await toucherLaMoitie(montage, 'noirs');
@@ -422,8 +423,12 @@ describe('PartiePaireComponent', () => {
       expect(bouton(montage.racine, 'J’accuse (0)').disabled).toBe(true);
       expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
       expect(montage.vibrations).toEqual([motifDeVibration('revelation', true)]);
+      // Une prise ou une accusation par tour : « J’ai pris… » attend le tour suivant.
+      expect(bouton(montage.racine, 'J’ai pris…').disabled).toBe(true);
 
-      // Une seule prise suffit : « Échec et paire ! Léa gagne ».
+      // Au tour suivant, une seule prise suffit : « Échec et paire ! Léa gagne ».
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'noirs');
       await prendre(montage, 'Fou');
       expect(texte(montage.racine, 'titre-fin')).toBe('Échec et paire ! Léa gagne');
     });
@@ -691,6 +696,7 @@ describe('PartiePaireComponent', () => {
         joueur: 0,
         apresRechargement: false,
         priseDeclaree: false,
+        accusationFaite: false,
       });
       expect(session.restants[0]).toBeLessThanOrEqual(15 * MINUTE - 3_000);
     });
