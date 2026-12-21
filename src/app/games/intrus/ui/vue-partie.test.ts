@@ -12,6 +12,7 @@ import {
 import { accorderCouleurs } from '../../../core/joueurs/couleurs';
 import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
 import { continuerApresRevelation, eliminer, passerAuVote } from '../session/session';
+import { commencerVoteSecret, prendreLeTelephone, voterEnSecret } from '../session/vote-secret';
 import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
 import { texteContrainte } from './libelles';
@@ -113,6 +114,7 @@ describe('vueDeLaPartie', () => {
       inseparables: false,
       intrusLeSait: false,
       minuteurDiscussion: null,
+      voteSecret: false,
     });
   });
 
@@ -126,6 +128,7 @@ describe('vueDeLaPartie', () => {
       inseparables: false,
       intrusLeSait: false,
       minuteurDiscussion: null,
+      voteSecret: false,
     });
   });
 
@@ -323,6 +326,7 @@ describe('vueDeLaPartie et le minuteur de discussion', () => {
       inseparables: false,
       intrusLeSait: false,
       minuteurDiscussion: 3,
+      voteSecret: false,
     });
   });
 });
@@ -383,6 +387,7 @@ describe('vueDeLaPartie et les inséparables', () => {
       inseparables: true,
       intrusLeSait: false,
       minuteurDiscussion: null,
+      voteSecret: false,
     });
   });
 
@@ -422,5 +427,45 @@ describe('vueDeLaPartie et les inséparables', () => {
     const alea = mulberry32(32);
     const fin = vueDeLaPartie(raterLaDevinette(eliminerRole(enVote({}, alea), 'intrus'), alea));
     assert.deepEqual(fin.phase === 'fin' && fin.resultat.inseparables, []);
+  });
+});
+
+describe('vueDeLaPartie et le vote secret', () => {
+  const auVote = (): SessionIntrus => enVote({ voteSecret: true }, mulberry32(3));
+
+  it('vote à main levée quand la variante n’est pas choisie', () => {
+    const vue = vueDeLaPartie(enVote());
+
+    assert.equal(vue.phase === 'vote' && vue.secret, null);
+  });
+
+  it('commence par la discussion quand le vote est secret', () => {
+    const vue = vueDeLaPartie(auVote());
+
+    assert.deepEqual(vue.phase === 'vote' && vue.secret, { etape: 'discussion' });
+  });
+
+  it('habille le votant et les candidats de leur teinte, sans aucune voix avant le dépouillement', () => {
+    const bulletin = prendreLeTelephone(
+      voterEnSecret(prendreLeTelephone(commencerVoteSecret(auVote())), 2),
+    );
+
+    const vue = vueDeLaPartie(bulletin);
+    const secret = vue.phase === 'vote' ? vue.secret : null;
+    assert.equal(secret?.etape, 'bulletin');
+    if (secret?.etape === 'bulletin') {
+      assert.deepEqual(secret.votant, { id: 1, prenom: 'Bruno', teinte: teinteDe('Bruno') });
+      assert.deepEqual(
+        secret.candidats.map((joueur) => [joueur.prenom, joueur.teinte]),
+        ['Alice', 'Chloé', 'David', 'Emma'].map((prenom) => [prenom, teinteDe(prenom)]),
+      );
+    }
+    assert.equal(JSON.stringify(vue).includes('voix'), false);
+  });
+
+  it('rappelle aux indices du premier tour que le vote est secret', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer({ voteSecret: true })));
+
+    assert.equal(vue.phase === 'indices' && vue.rappel?.voteSecret, true);
   });
 });

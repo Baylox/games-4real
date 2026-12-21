@@ -2,6 +2,7 @@ export type CodeErreurSession =
   | 'PHASE_INCORRECTE'
   | 'MOT_NON_VU'
   | 'REPONSE_MANQUANTE'
+  | 'VOTE_INCORRECT'
   | 'SESSION_INVALIDE';
 
 export class ErreurSession extends Error {

@@ -36,6 +36,12 @@ import {
   texteRevelation,
   titreRevelation,
   titreVictoire,
+  annonceDepouillement,
+  chapeauPassageVote,
+  descriptionVoteSecret,
+  libelleVoix,
+  libelleVoteContre,
+  titreBulletin,
 } from './libelles';
 
 const joueurs: ResultatJoueur[] = [
@@ -615,6 +621,67 @@ describe('inséparables', () => {
     assert.equal(
       explicationIndisponible(7, 1, true, true),
       'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un dindon.',
+    );
+  });
+});
+
+describe('vote secret', () => {
+  it('décrit la variante : chacun vote à son tour, jamais pour soi, et l’égalité se revote en secret', () => {
+    assert.equal(
+      descriptionVoteSecret(),
+      'Chacun vote à son tour, en secret, sur le téléphone qu’on se passe, sans pouvoir voter pour soi. Le téléphone révèle ensuite le nombre de voix de chacun et l’éliminé. En cas d’égalité, vous revotez en secret entre les ex æquo.',
+    );
+  });
+
+  it('résume le volet des variantes avec le vote secret, après le minuteur', () => {
+    assert.equal(resumeVariantes(false, null, false, true), 'Vote secret');
+    assert.equal(
+      resumeVariantes(true, 2, true, true),
+      'L’intrus le sait · contrainte du tour · minuteur de 2 min · vote secret',
+    );
+    assert.equal(resumeVariantes(false, null, false, false), 'Aucune');
+  });
+
+  it('rappelle au premier tour que le vote est secret, en dernière ligne', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        minuteurDiscussion: 2,
+        voteSecret: true,
+      }),
+      [
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Avant chaque vote, vous avez 2 minutes pour discuter.',
+        'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
+      ],
+    );
+  });
+
+  it('dit à qui passer le téléphone, et où en est le vote', () => {
+    assert.equal(
+      chapeauPassageVote('Bruno', 2, 5),
+      'Vote 2 sur 5. Bruno, garde l’écran pour toi\u00a0: ton vote reste secret.',
+    );
+  });
+
+  it('demande au votant pour qui il vote, et confirme son choix', () => {
+    assert.equal(titreBulletin('Chloé'), 'Chloé, pour qui votes-tu\u00a0?');
+    assert.equal(libelleVoteContre('David'), 'Voter contre David');
+  });
+
+  it('accorde le nombre de voix', () => {
+    assert.equal(libelleVoix(0), 'aucune voix');
+    assert.equal(libelleVoix(1), '1 voix');
+    assert.equal(libelleVoix(3), '3 voix');
+  });
+
+  it('annonce le joueur désigné, ou les ex æquo à départager', () => {
+    assert.equal(annonceDepouillement('Chloé', []), 'Chloé a reçu le plus de voix.');
+    assert.equal(
+      annonceDepouillement(null, ['Bruno', 'David']),
+      'Égalité entre Bruno et David\u00a0: revotez en secret entre les ex æquo.',
     );
   });
 });

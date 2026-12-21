@@ -2,6 +2,7 @@ import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
   contrainteDuTour,
   devinetteEnCours,
+  etatDuVoteSecret,
   finDeLaDiscussion,
   joueurADistribuer,
   joueurRevele,
@@ -9,6 +10,7 @@ import {
   ordreDuTour,
   resultatDeLaPartie,
   type DevinetteEnCours,
+  type EtatVoteSecret,
   type JoueurADistribuer,
   type JoueurRevele,
   type JoueurVisible,
@@ -35,6 +37,23 @@ export interface ResultatAffiche extends Omit<ResultatPartie, 'joueurs'> {
   readonly inseparables: readonly ResultatJoueurAffiche[];
 }
 
+/** Le vote secret, chaque joueur nommé habillé de sa teinte. */
+export type EtatVoteSecretAffiche =
+  | { readonly etape: 'discussion' }
+  | (Omit<Extract<EtatVoteSecret, { etape: 'passage' }>, 'votant'> & {
+      readonly votant: JoueurAffiche;
+    })
+  | (Omit<Extract<EtatVoteSecret, { etape: 'bulletin' }>, 'votant' | 'candidats'> & {
+      readonly votant: JoueurAffiche;
+      readonly candidats: readonly JoueurAffiche[];
+    })
+  | {
+      readonly etape: 'depouillement';
+      readonly decompte: readonly { readonly joueur: JoueurAffiche; readonly voix: number }[];
+      readonly designe: JoueurAffiche | null;
+      readonly exAequo: readonly JoueurAffiche[];
+    };
+
 const ORDRE_DES_ROLES: Readonly<Record<Role, number>> = {
   intrus: 0,
   'sans-mot': 1,
@@ -59,6 +78,8 @@ export type VuePartie =
       readonly joueurs: readonly JoueurAffiche[];
       /** Heure de fin du minuteur de discussion, en millisecondes, `null` sans la variante. */
       readonly finDiscussion: number | null;
+      /** Le vote secret, `null` sans la variante : le vote se fait alors à main levée. */
+      readonly secret: EtatVoteSecretAffiche | null;
     }
   | { readonly phase: 'revelation'; readonly joueur: AvecTeinte<JoueurRevele> }
   | { readonly phase: 'devinette'; readonly devinette: AvecTeinte<DevinetteEnCours> }
@@ -87,6 +108,7 @@ export function vueDeLaPartie(session: SessionIntrus, teinteDe: TeinteDuPrenom):
         tour: session.tour,
         joueurs: joueursEnJeu(session).map(avecTeinte),
         finDiscussion: finDeLaDiscussion(session),
+        secret: voteSecretAffiche(etatDuVoteSecret(session), avecTeinte),
       };
     case 'revelation':
       return { phase: 'revelation', joueur: avecTeinte(joueurRevele(session)) };
@@ -94,6 +116,33 @@ export function vueDeLaPartie(session: SessionIntrus, teinteDe: TeinteDuPrenom):
       return { phase: 'devinette', devinette: avecTeinte(devinetteEnCours(session)) };
     case 'fin':
       return { phase: 'fin', resultat: resultatAffiche(resultatDeLaPartie(session), avecTeinte) };
+  }
+}
+
+function voteSecretAffiche(
+  etat: EtatVoteSecret | null,
+  avecTeinte: <T extends JoueurVisible>(joueur: T) => AvecTeinte<T>,
+): EtatVoteSecretAffiche | null {
+  switch (etat?.etape) {
+    case undefined:
+      return null;
+    case 'discussion':
+      return etat;
+    case 'passage':
+      return { ...etat, votant: avecTeinte(etat.votant) };
+    case 'bulletin':
+      return {
+        ...etat,
+        votant: avecTeinte(etat.votant),
+        candidats: etat.candidats.map(avecTeinte),
+      };
+    case 'depouillement':
+      return {
+        ...etat,
+        decompte: etat.decompte.map((ligne) => ({ ...ligne, joueur: avecTeinte(ligne.joueur) })),
+        designe: etat.designe === null ? null : avecTeinte(etat.designe),
+        exAequo: etat.exAequo.map(avecTeinte),
+      };
   }
 }
 
@@ -110,6 +159,7 @@ function rolesEnJeu({ configuration }: SessionIntrus): RolesEnJeu {
     inseparables: configuration.inseparables === true,
     intrusLeSait: configuration.intrusLeSait === true,
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
+    voteSecret: configuration.voteSecret === true,
   };
 }
 

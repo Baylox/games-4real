@@ -113,7 +113,17 @@ export function passerAuVote(session: SessionIntrus, horloge: Horloge): SessionI
     : { ...session, etape: { phase: 'vote', finDiscussion: finDeDiscussion(duree, horloge) } };
 }
 
+/** Le vote à main levée : la table désigne l'éliminé. Avec le vote secret, c'est le dépouillement qui le désigne. */
 export function eliminer(session: SessionIntrus, idJoueur: number): SessionIntrus {
+  exigerPhase(session, 'vote');
+  if (session.configuration.voteSecret === true) {
+    throw new ErreurSession('VOTE_INCORRECT', 'le vote est secret');
+  }
+  return eliminerApresVote(session, idJoueur);
+}
+
+/** Élimine le joueur désigné et révèle son rôle, quelle que soit la façon de voter. */
+export function eliminerApresVote(session: SessionIntrus, idJoueur: number): SessionIntrus {
   exigerPhase(session, 'vote');
   const partie = eliminerJoueur(session.partie, idJoueur);
   return { ...session, partie, etape: { phase: 'revelation', joueur: idJoueur } };
