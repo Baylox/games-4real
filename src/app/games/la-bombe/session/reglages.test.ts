@@ -146,7 +146,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         manches: 10,
         meche: 'courte',
       });
-      enregistrerFamillesCochees(stockage, ['pour-les-petits']);
+      enregistrerFamillesCochees(stockage, ['souvenirs']);
 
       assert.deepEqual(configurationRetenue(stockage, TROIS), {
         prenoms: TROIS,
@@ -154,8 +154,23 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         meche: 'courte',
         derniereMancheExplosive: false,
         demiTour: false,
-        familles: ['pour-les-petits'],
+        familles: ['souvenirs'],
       });
+    });
+
+    it('reprend les familles par défaut sur un appareil qui ne gardait que « Pour les petits »', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire('la-bombe:familles-ecartees', [
+        'a-la-maison',
+        'nature-et-animaux',
+        'a-table',
+        'fetes-et-noel',
+        'loisirs-et-culture',
+        'voyages',
+        'jeux-de-lettres',
+      ]);
+
+      assert.deepEqual(configurationRetenue(stockage, TROIS)?.familles, TOUTES);
     });
 
     it('part des réglages par défaut sur un appareil neuf', () => {

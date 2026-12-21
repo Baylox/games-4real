@@ -82,7 +82,7 @@ describe('configuration de La bombe', () => {
   });
 
   it('accepte une ou plusieurs familles de thèmes cochées', () => {
-    for (const familles of [['pour-les-petits'], ['a-table', 'voyages']]) {
+    for (const familles of [['souvenirs'], ['a-table', 'voyages']]) {
       assert.doesNotThrow(() => validerConfiguration(configuration({ familles })));
     }
   });

@@ -10,7 +10,11 @@ import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
-import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from '../../session/cles';
+import {
+  CLE_FAMILLES_ECARTEES_BOMBE,
+  CLE_REGLAGES_BOMBE,
+  CLE_SESSION_BOMBE,
+} from '../../session/cles';
 import { FAMILLES_BOMBE, THEMES_BOMBE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { lireReglages } from '../../session/reglages';
@@ -49,6 +53,8 @@ interface Appareil {
   readonly session?: SessionBombe;
   /** Familles de thèmes déjà cochées sur l'appareil ; toutes si absent. */
   readonly familles?: readonly string[];
+  /** Familles écartées telles qu'un appareil les a enregistrées, écrites sans conversion. */
+  readonly famillesEcarteesBrutes?: readonly string[];
   /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
   readonly reglages?: unknown;
 }
@@ -63,12 +69,16 @@ async function monter(
     saitSonner = true,
     session,
     familles,
+    famillesEcarteesBrutes,
     reglages,
   }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   if (familles !== undefined) {
     enregistrerFamillesCochees(stockage, familles);
+  }
+  if (famillesEcarteesBrutes !== undefined) {
+    stockage.ecrire(CLE_FAMILLES_ECARTEES_BOMBE, famillesEcarteesBrutes);
   }
   if (reglages !== undefined) {
     stockage.ecrire(CLE_REGLAGES_BOMBE, reglages);
@@ -536,7 +546,7 @@ describe('ConfigurationBombeComponent', () => {
 
   describe('familles de thèmes', () => {
     const TOUTES = FAMILLES_BOMBE.map((famille) => famille.id);
-    const PETITS = FAMILLES_BOMBE.find((famille) => famille.id === 'pour-les-petits')?.themes ?? [];
+    const SOUVENIRS = FAMILLES_BOMBE.find((famille) => famille.id === 'souvenirs')?.themes ?? [];
 
     async function ouvrirLeVolet(montage: Montage): Promise<HTMLDetailsElement> {
       const volet = element<HTMLDetailsElement>(montage.racine, 'volet-themes');
@@ -570,14 +580,14 @@ describe('ConfigurationBombeComponent', () => {
       );
     });
 
-    it('propose chaque famille à cocher, toutes cochées par défaut, dont « Pour les petits »', async () => {
+    it('propose chaque famille à cocher, toutes cochées par défaut, sans « Pour les petits »', async () => {
       const montage = await monter();
       await ouvrirLeVolet(montage);
 
       for (const famille of FAMILLES_BOMBE) {
         expect(champ(montage.racine, famille.nom).checked, famille.nom).toBe(true);
       }
-      expect(champ(montage.racine, 'Pour les petits')).toBeDefined();
+      expect(propre(element(montage.racine, 'volet-themes').textContent)).not.toContain('petits');
       expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout décocher');
     });
 
@@ -597,11 +607,11 @@ describe('ConfigurationBombeComponent', () => {
     });
 
     it('relit le choix mémorisé sur l’appareil', async () => {
-      const montage = await monter(QUATRE_JOUEURS, { familles: ['pour-les-petits'] });
+      const montage = await monter(QUATRE_JOUEURS, { familles: ['souvenirs'] });
       await ouvrirLeVolet(montage);
 
-      expect(propre(element(montage.racine, 'resume-themes').textContent)).toBe('Pour les petits');
-      expect(champ(montage.racine, 'Pour les petits').checked).toBe(true);
+      expect(propre(element(montage.racine, 'resume-themes').textContent)).toBe('Souvenirs');
+      expect(champ(montage.racine, 'Souvenirs').checked).toBe(true);
       expect(champ(montage.racine, 'À table').checked).toBe(false);
     });
 
@@ -636,19 +646,39 @@ describe('ConfigurationBombeComponent', () => {
       expect(sessionEnregistree(montage.stockage)).toBeNull();
     });
 
-    it('lance la partie avec la seule famille « Pour les petits » et tire un de ses thèmes', async () => {
+    it('lance la partie avec la seule famille « Souvenirs » et tire un de ses thèmes', async () => {
       const montage = await monter();
       await ouvrirLeVolet(montage);
       boutonTout(montage.racine).click();
       await montage.fixture.whenStable();
-      await basculer(montage, 'Pour les petits');
+      await basculer(montage, 'Souvenirs');
 
       boutonLancer(montage.racine)?.click();
       await montage.fixture.whenStable();
 
       const session = sessionEnregistree(montage.stockage);
-      expect(session?.configuration.familles).toEqual(['pour-les-petits']);
-      expect(PETITS).toContain(session?.theme);
+      expect(session?.configuration.familles).toEqual(['souvenirs']);
+      expect(SOUVENIRS).toContain(session?.theme);
+    });
+
+    it('coche toutes les familles sur un appareil qui ne gardait que « Pour les petits »', async () => {
+      // Ce que l'appareil enregistrait alors : toutes les autres familles, décochées.
+      const montage = await monter(QUATRE_JOUEURS, {
+        famillesEcarteesBrutes: [
+          'a-la-maison',
+          'nature-et-animaux',
+          'a-table',
+          'fetes-et-noel',
+          'loisirs-et-culture',
+          'voyages',
+          'jeux-de-lettres',
+        ],
+      });
+
+      expect(propre(element(montage.racine, 'resume-themes').textContent)).toBe(
+        'Toutes les familles',
+      );
+      expect(boutonLancer(montage.racine)?.disabled).toBe(false);
     });
   });
 
