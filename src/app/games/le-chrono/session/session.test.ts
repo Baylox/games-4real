@@ -4,6 +4,7 @@ import { configuration, erreurDeCode, figer, prenoms } from '../domaine/aides-te
 import {
   DEPART,
   demarrer,
+  demarrerUneAnciennePartie,
   essayer,
   jouerJusquALaFin,
   jouerLaManche,
@@ -136,6 +137,12 @@ describe('manches suivantes', () => {
 
   it('rejoue une partie neuve avec les mêmes joueurs', () => {
     const session = figer(rejouer(jouerJusquALaFin(demarrer())));
+
+    assert.deepEqual(session, demarrer());
+  });
+
+  it('rejoue une partie enregistrée avec l’ancienne série « petits » aux cibles de 10, 15, 20 secondes', () => {
+    const session = figer(rejouer(jouerJusquALaFin(demarrerUneAnciennePartie('petits'))));
 
     assert.deepEqual(session, demarrer());
   });

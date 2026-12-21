@@ -1,19 +1,16 @@
 import type { Stockage } from '../../../core/stockage/stockage';
 import {
   estNombreDeManches,
-  estSerieDeCibles,
   MANCHES_PAR_DEFAUT,
-  SERIE_DE_CIBLES_PAR_DEFAUT,
   validerConfiguration,
 } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
-import type { Configuration, NombreDeManches, SerieDeCibles } from '../domaine/types';
+import type { Configuration, NombreDeManches } from '../domaine/types';
 import { CLE_REGLAGES_CHRONO } from './cles';
 
 /** Ce que l'appareil retient d'une partie lancée. */
 export interface ReglagesChrono {
   readonly manches: NombreDeManches;
-  readonly cibles: SerieDeCibles;
   readonly sansDepasser: boolean;
   readonly sansRepere: boolean;
 }
@@ -21,12 +18,14 @@ export interface ReglagesChrono {
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
   typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 
-/** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
+/**
+ * Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. L'ancien choix
+ * des cibles, retiré, est oublié : la partie suivante joue 10, 15, 20 secondes.
+ */
 export function lireReglages(stockage: Stockage): ReglagesChrono {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_CHRONO, {}, estObjet);
   return {
     manches: estNombreDeManches(brut['manches']) ? brut['manches'] : MANCHES_PAR_DEFAUT,
-    cibles: estSerieDeCibles(brut['cibles']) ? brut['cibles'] : SERIE_DE_CIBLES_PAR_DEFAUT,
     sansDepasser: brut['sansDepasser'] === true,
     sansRepere: brut['sansRepere'] === true,
   };
@@ -35,7 +34,6 @@ export function lireReglages(stockage: Stockage): ReglagesChrono {
 export function enregistrerReglages(stockage: Stockage, configuration: Configuration): void {
   const reglages: ReglagesChrono = {
     manches: configuration.manches,
-    cibles: configuration.cibles ?? SERIE_DE_CIBLES_PAR_DEFAUT,
     sansDepasser: configuration.sansDepasser ?? false,
     sansRepere: configuration.sansRepere ?? false,
   };

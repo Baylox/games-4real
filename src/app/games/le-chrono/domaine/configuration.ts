@@ -1,6 +1,6 @@
 import { ErreurJeu } from './erreurs';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
-import type { Configuration, NombreDeManches, SerieDeCibles } from './types';
+import type { Configuration, NombreDeManches } from './types';
 
 export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 export const MANCHES_POSSIBLES = [3, 5] as const satisfies readonly NombreDeManches[];
@@ -10,20 +10,10 @@ export function estNombreDeManches(valeur: unknown): valeur is NombreDeManches {
   return MANCHES_POSSIBLES.includes(valeur as NombreDeManches);
 }
 
-export const SERIES_DE_CIBLES = [
-  'habituelles',
-  'petits',
-] as const satisfies readonly SerieDeCibles[];
-export const SERIE_DE_CIBLES_PAR_DEFAUT: SerieDeCibles = 'habituelles';
-
-export function estSerieDeCibles(valeur: unknown): valeur is SerieDeCibles {
-  return SERIES_DE_CIBLES.includes(valeur as SerieDeCibles);
-}
-
 const normaliser = (prenom: string): string => prenom.trim().toLocaleLowerCase('fr');
 
 export function validerConfiguration(configuration: Configuration): void {
-  const { prenoms, manches, cibles } = configuration;
+  const { prenoms, manches } = configuration;
   if (prenoms.length < JOUEURS_MINIMUM) {
     throw new ErreurJeu('PAS_ASSEZ_DE_JOUEURS');
   }
@@ -39,8 +29,5 @@ export function validerConfiguration(configuration: Configuration): void {
   }
   if (!estNombreDeManches(manches)) {
     throw new ErreurJeu('NOMBRE_DE_MANCHES_INVALIDE');
-  }
-  if (cibles !== undefined && !estSerieDeCibles(cibles)) {
-    throw new ErreurJeu('SERIE_DE_CIBLES_INVALIDE');
   }
 }

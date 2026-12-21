@@ -52,8 +52,7 @@ combinent.
 
 Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
 puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
-selon la manche ; 6, 8 puis 10 secondes avec les cibles « Pour les petits ») en comptant dans sa
-tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
+selon la manche) en comptant dans sa tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
 « pile » (moins de 0,01 s d’écart). Avec l’option « Sans dépasser », qui touche « Stop » après la
 cible ne marque rien dans la manche et n’est pas classé. Avec l’option « Sans repère », le chrono reste caché
 dès « Partir » : chacun compte seul depuis zéro.
@@ -457,10 +456,11 @@ les reprend, sinon elle prend les deux premiers présents. La pendule d’échec
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
-n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches,
-les cibles (« Habituelles » ou « Pour les petits ») et les options « Sans dépasser » et « Sans
-repère » ; une partie enregistrée avant le choix des cibles se reprend avec les cibles habituelles,
-et une partie enregistrée avant l’une de ces options se joue sans elle.
+n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches
+et les options « Sans dépasser » et « Sans repère ». Le choix des cibles « Pour les petits » (6, 8
+puis 10 secondes) a été retiré : des réglages retenus qui le choisissaient reviennent à 10, 15 puis
+20 secondes, et une partie enregistrée avec ces cibles se termine avec elles avant que « Rejouer »
+reparte sur les cibles habituelles. Une partie enregistrée avant l’une des options se joue sans elle.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche

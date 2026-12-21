@@ -1,5 +1,5 @@
 import { formaterPoints, listerPrenoms } from '../../../shared/ui/format';
-import { CIBLES_PAR_SERIE } from '../domaine/cible';
+import { CIBLES } from '../domaine/cible';
 import {
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -8,7 +8,7 @@ import {
 } from '../domaine/configuration';
 import { classerLesTemps, POINTS_DU_PILE, POINTS_PAR_RANG } from '../domaine/points';
 import { DUREE_VISIBLE_EN_MS, ecartALaCible } from '../domaine/temps';
-import type { CodeErreur, SerieDeCibles } from '../domaine/types';
+import type { CodeErreur } from '../domaine/types';
 
 /** Espace insécable, avant « : », « ; », « ! », « ? », « s » et à l'intérieur des guillemets. */
 const INS = ' ';
@@ -41,11 +41,10 @@ export function formaterTemps(centiemes: number): string {
  */
 export function reglesDuJeu(): readonly string[] {
   const [premier, deuxieme, troisieme] = POINTS_PAR_RANG;
-  const { habituelles, petits } = CIBLES_PAR_SERIE;
   return [
     'Arrête le chrono le plus près possible de la cible, sans le voir.',
     `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), dans l’ordre de la tablée. ${enumerer(MANCHES_POSSIBLES)} manches (${MANCHES_PAR_DEFAUT} par défaut).`,
-    `La cible change à chaque manche${INS}: ${habituelles.join(', ')} secondes, puis on recommence (${habituelles.slice(0, 2).join(', ')}…). Avec les cibles ${cite(libelleSerieDeCibles('petits'))}${INS}: ${petits.join(', ')} secondes.`,
+    `La cible change à chaque manche${INS}: ${CIBLES.join(', ')} secondes, puis on recommence (${CIBLES.slice(0, 2).join(', ')}…).`,
     `Chaque joueur a un essai par manche${INS}: il touche ${cite('Partir')}, le chrono s’affiche puis disparaît au bout de ${SECONDES_VISIBLES} secondes${INS}; il compte dans sa tête et touche ${cite('Stop')}.`,
     `Compter à voix haute, taper du pied ou regarder une autre horloge est interdit${INS}: la table y veille.`,
     `Classement de la manche par écart à la cible${INS}: ${premier} points au plus proche, ${deuxieme} au deuxième, ${troisieme} au troisième${INS}; des ex æquo au centième marquent autant (et le rang suivant est sauté). ${cite('Pile')} (moins de ${formaterTemps(1)} d’écart)${INS}: ${POINTS_DU_PILE} points de plus.`,
@@ -63,7 +62,7 @@ export interface Exemple {
 
 /** La manche de l'issue, racontée pas à pas sous les règles, avec les points du domaine. */
 export function exempleDeManche(): Exemple {
-  const cible = CIBLES_PAR_SERIE.habituelles[0];
+  const cible = CIBLES[0];
   const [alice, bruno, chloe] = [962, 1_041, 1_008];
   const temps = [alice, bruno, chloe];
   const ecarts = temps.map((valeur) => ecartALaCible(valeur, cible));
@@ -86,16 +85,6 @@ export function exempleDeManche(): Exemple {
       `Avec l’option ${cite('Sans dépasser')}, ${listerPrenoms(depasses)} ont dépassé ${cible} secondes${INS}: ils ne marquent rien. ${gagnant} marque ${formaterPoints(pointsGagnant)}.`,
     ],
   };
-}
-
-/** Le libellé de chaque série de cibles, sur l'écran de configuration. */
-export function libelleSerieDeCibles(serie: SerieDeCibles): string {
-  return serie === 'petits' ? 'Pour les petits' : 'Habituelles';
-}
-
-/** Le rappel, sous le choix, des secondes de la série choisie. */
-export function aideCibles(serie: SerieDeCibles): string {
-  return `Cibles${INS}: ${CIBLES_PAR_SERIE[serie].join(', ')} secondes.`;
 }
 
 /** L'aide sous la case « Sans dépasser », sur l'écran de configuration. */
@@ -124,8 +113,6 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Deux joueurs portent le même prénom.';
     case 'NOMBRE_DE_MANCHES_INVALIDE':
       return `Choisis ${enumerer(MANCHES_POSSIBLES)} manches.`;
-    case 'SERIE_DE_CIBLES_INVALIDE':
-      return `Choisis les cibles ${cite(libelleSerieDeCibles('habituelles'))} ou ${cite(libelleSerieDeCibles('petits'))}.`;
   }
 }
 

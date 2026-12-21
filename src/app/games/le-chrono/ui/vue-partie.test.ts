@@ -5,6 +5,7 @@ import { figer, prenoms } from '../domaine/aides-test';
 import {
   DEPART,
   demarrer,
+  demarrerUneAnciennePartie,
   essayer,
   jouerJusquALaFin,
   jouerLaManche,
@@ -146,13 +147,13 @@ describe('vueDeLaPartie', () => {
     );
   });
 
-  it('pour les petits : la cible de la manche et la suivante, 6 puis 8 secondes', () => {
-    const passage = vueDeLaPartie(demarrer({ cibles: 'petits' }), teinteDe);
+  it('garde 6 puis 8 secondes dans une partie enregistrée avec l’ancienne série « petits »', () => {
+    const passage = vueDeLaPartie(demarrerUneAnciennePartie('petits'), teinteDe);
     assert.ok(passage.phase === 'passage');
     assert.equal(passage.cible, 6);
 
     const vue = vueDeLaPartie(
-      jouerLaManche(demarrer({ cibles: 'petits' }), 6_000, 5_000, 7_000),
+      jouerLaManche(demarrerUneAnciennePartie('petits'), 6_000, 5_000, 7_000),
       teinteDe,
     );
     assert.ok(vue.phase === 'revelation');

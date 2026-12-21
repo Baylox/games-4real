@@ -7,9 +7,6 @@ import {
   JOUEURS_MINIMUM,
   MANCHES_PAR_DEFAUT,
   MANCHES_POSSIBLES,
-  estSerieDeCibles,
-  SERIE_DE_CIBLES_PAR_DEFAUT,
-  SERIES_DE_CIBLES,
   validerConfiguration,
 } from './configuration';
 
@@ -74,33 +71,6 @@ describe('configuration de Le chrono à l’aveugle', () => {
     assert.throws(
       () => validerConfiguration(configuration({ manches: 10 as never })),
       erreurDeCode('NOMBRE_DE_MANCHES_INVALIDE'),
-    );
-  });
-
-  it('propose les cibles habituelles ou pour les petits, habituelles par défaut', () => {
-    assert.deepEqual(SERIES_DE_CIBLES, ['habituelles', 'petits']);
-    assert.equal(SERIE_DE_CIBLES_PAR_DEFAUT, 'habituelles');
-  });
-
-  it('reconnaît ses séries de cibles et refuse le reste', () => {
-    for (const serie of SERIES_DE_CIBLES) {
-      assert.equal(estSerieDeCibles(serie), true, serie);
-    }
-    for (const autre of ['grands', 'Petits', '', 6, null, undefined]) {
-      assert.equal(estSerieDeCibles(autre), false, String(autre));
-    }
-  });
-
-  it('accepte chaque série de cibles, et une configuration qui n’en donne pas', () => {
-    for (const cibles of [...SERIES_DE_CIBLES, undefined]) {
-      assert.doesNotThrow(() => validerConfiguration(configuration({ cibles })));
-    }
-  });
-
-  it('refuse une série de cibles qui n’est pas proposée', () => {
-    assert.throws(
-      () => validerConfiguration(configuration({ cibles: 'grands' as never })),
-      erreurDeCode('SERIE_DE_CIBLES_INVALIDE'),
     );
   });
 });

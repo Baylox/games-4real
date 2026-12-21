@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer, prenoms } from '../domaine/aides-test';
-import { demarrer, jouerJusquALaFin, jouerLaManche, mancheDeLExemple } from './aides-test';
+import {
+  demarrer,
+  demarrerUneAnciennePartie,
+  jouerJusquALaFin,
+  jouerLaManche,
+  mancheDeLExemple,
+} from './aides-test';
 import { cibleEnCours, resultatDeLaManche, resultatDeLaPartie } from './lecture';
 import { mancheSuivante } from './session';
 
@@ -45,9 +51,9 @@ describe('resultatDeLaManche', () => {
     assert.equal(resultatDeLaManche(session).joueurs[0].pile, true);
   });
 
-  it('suit les cibles pour les petits : 6 secondes, Léo le plus proche, comme dans l’issue', () => {
+  it('garde 6 secondes dans une partie enregistrée avec l’ancienne série « petits »', () => {
     const session = jouerLaManche(
-      demarrer({ prenoms: ['Léo', 'Alice', 'Bruno'], cibles: 'petits' }),
+      demarrerUneAnciennePartie('petits', { prenoms: ['Léo', 'Alice', 'Bruno'] }),
       6_400,
       5_100,
       7_200,
@@ -66,8 +72,8 @@ describe('resultatDeLaManche', () => {
     );
   });
 
-  it('pour les petits, la cible de la deuxième manche est 8 secondes', () => {
-    let session = demarrer({ cibles: 'petits' });
+  it('garde 8 secondes à la deuxième manche d’une partie enregistrée avec la série « petits »', () => {
+    let session = demarrerUneAnciennePartie('petits');
     session = figer(mancheSuivante(jouerLaManche(session, 1_000, 2_000, 3_000)));
     session = jouerLaManche(session, 8_000, 1_000, 2_000);
     assert.equal(resultatDeLaManche(session).cible, 8);
@@ -92,9 +98,9 @@ describe('resultatDeLaPartie', () => {
     ]);
   });
 
-  it('compte chaque manche avec les cibles de la partie, pour les petits aussi', () => {
+  it('compte chaque manche avec les cibles d’une partie enregistrée avec la série « petits »', () => {
     // Cibles 6, 8, 10 : Chloé pile à chaque manche, Alice à 1 s, Bruno à 2 s.
-    let session = demarrer({ cibles: 'petits' });
+    let session = demarrerUneAnciennePartie('petits');
     for (const cible of [6_000, 8_000, 10_000]) {
       session = jouerLaManche(session, cible - 1_000, cible + 2_000, cible);
       session = figer(mancheSuivante(session));
