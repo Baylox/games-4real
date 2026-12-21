@@ -60,18 +60,34 @@ describe('données paires.json', () => {
     assert.ok(starWars.paires.length >= 25, `star-wars : ${starWars.paires.length} paires`);
   });
 
-  it('compte de 25 à 30 paires dans la catégorie « Pour les petits »', () => {
-    const pourLesPetits = categories().find((c) => c.id === 'pour-les-petits');
-    assert.ok(pourLesPetits, 'catégorie pour-les-petits absente');
-    assert.equal(pourLesPetits.nom, 'Pour les petits');
-    const nombre = pourLesPetits.paires.length;
-    assert.ok(nombre >= 25 && nombre <= 30, `pour-les-petits : ${nombre} paires`);
+  it('n’a plus de catégorie « Pour les petits » : on joue entre adultes', () => {
+    for (const categorie of categories()) {
+      assert.notEqual(categorie.id, 'pour-les-petits');
+      assert.doesNotMatch(categorie.nom, /petits/i, categorie.nom);
+    }
   });
 
-  it('n’a que des mots courts, de trois mots au plus, dans la catégorie « Pour les petits »', () => {
-    const pourLesPetits = categories().find((c) => c.id === 'pour-les-petits');
-    for (const mot of pourLesPetits?.paires.flat() ?? []) {
-      assert.ok(mot.split(/\s+/).length <= 3, `pour-les-petits : ${mot}`);
+  it('compte au moins 25 paires dans la catégorie « Boulot et paperasse »', () => {
+    const boulot = categories().find((c) => c.id === 'boulot-et-paperasse');
+    assert.ok(boulot, 'catégorie boulot-et-paperasse absente');
+    assert.equal(boulot.nom, 'Boulot et paperasse');
+    assert.ok(boulot.paires.length >= 25, `boulot-et-paperasse : ${boulot.paires.length} paires`);
+  });
+
+  it('ne garde aucun mot de la chambre d’enfant ou de la cour de récré', () => {
+    const enfantins = ['tétine', 'doudou', 'couche', 'bavoir', 'cache-cache', 'chat perché', 'marelle', 'corde à sauter', 'pinocchio', 'peter pan', 'les minions', 'mickey', 'bugs bunny'];
+    for (const categorie of categories()) {
+      for (const mot of categorie.paires.flat()) {
+        assert.ok(!enfantins.includes(normaliser(mot)), `${categorie.id} : ${mot}`);
+      }
+    }
+  });
+
+  it('a des mots de trois mots et 30 caractères au plus', () => {
+    for (const categorie of categories()) {
+      for (const mot of categorie.paires.flat()) {
+        assert.ok(mot.split(/\s+/).length <= 3 && mot.length <= 30, `${categorie.id} : ${mot}`);
+      }
     }
   });
 

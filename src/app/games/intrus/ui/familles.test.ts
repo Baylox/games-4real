@@ -32,7 +32,7 @@ describe('familles de catégories de L’intrus', () => {
     ]);
   });
 
-  it('range les mots pour les petits dans une famille à part, avant celle pour les fans', () => {
+  it('n’a plus de famille « Pour les petits » : une ancienne catégorie de ce nom compte comme les autres', () => {
     const familles = rangerParFamilles([
       categorie('star-wars'),
       categorie('pour-les-petits'),
@@ -40,8 +40,10 @@ describe('familles de catégories de L’intrus', () => {
     ]);
 
     assert.deepEqual(familles, [
-      { titre: 'Pour tout le monde', categories: [categorie('a-table')] },
-      { titre: 'Pour les petits', categories: [categorie('pour-les-petits')] },
+      {
+        titre: 'Pour tout le monde',
+        categories: [categorie('pour-les-petits'), categorie('a-table')],
+      },
       { titre: 'Pour les fans', categories: [categorie('star-wars')] },
     ]);
   });
@@ -63,14 +65,12 @@ describe('familles de catégories de L’intrus', () => {
     const familles = rangerParFamilles([
       categorie('noel-et-fetes'),
       categorie('star-wars'),
-      categorie('pour-les-petits'),
       categorie(ID_CATEGORIE_FAMILLE),
     ]);
 
     assert.deepEqual(familles, [
       { titre: 'Mots de la famille', categories: [categorie(ID_CATEGORIE_FAMILLE)] },
       { titre: 'Pour tout le monde', categories: [categorie('noel-et-fetes')] },
-      { titre: 'Pour les petits', categories: [categorie('pour-les-petits')] },
       { titre: 'Pour les fans', categories: [categorie('star-wars')] },
     ]);
   });
@@ -85,8 +85,7 @@ describe('familles de catégories de L’intrus', () => {
       ]),
       [
         ['Mots de la famille', 1],
-        ['Pour tout le monde', 8],
-        ['Pour les petits', 1],
+        ['Pour tout le monde', 9],
         ['Pour les fans', 3],
       ],
     );
@@ -100,8 +99,7 @@ describe('familles de catégories de L’intrus', () => {
     assert.deepEqual(
       familles.map((famille) => [famille.titre, famille.categories.length]),
       [
-        ['Pour tout le monde', 8],
-        ['Pour les petits', 1],
+        ['Pour tout le monde', 9],
         ['Pour les fans', 3],
       ],
     );
