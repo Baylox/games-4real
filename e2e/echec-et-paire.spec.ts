@@ -438,6 +438,10 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await expect(page.getByTestId('complement-noirs')).toHaveCSS('transform', /^matrix\(-1, /);
 
     await accuser(page, 'blancs', paireDesNoirs);
+    // Une prise ou une accusation par tour : la prise attend le tour suivant.
+    await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
+    await moitie(page, 'blancs').click();
+    await moitie(page, 'noirs').click();
     await prendre(page, 'blancs', PIECE[paireDesNoirs]);
     await expect(page.getByTestId('titre-fin')).toHaveText(
       'Échec et paire ! Marie-Christine gagne',

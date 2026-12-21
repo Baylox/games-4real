@@ -15,6 +15,7 @@ export type CodeErreurConfiguration = Exclude<
   | 'HORS_DE_SON_TOUR'
   | 'DEUX_PRISES_AU_PLUS'
   | 'PRISE_DEJA_DECLAREE'
+  | 'UNE_ACTION_PAR_TOUR'
   | 'PLUS_D_ACCUSATION'
   | 'PAIRE_DEJA_CONNUE'
   | 'PAIRE_PAS_INTACTE'
@@ -55,6 +56,7 @@ export function reglesDuJeu(): readonly string[] {
     `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${INS}! Plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${INS}: ${cite(`Échec et paire${INS}!`)} Le mat gagne aussi, comme aux échecs.`,
     `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${INS}: la paire adverse devient fragile, une seule prise suffit. Faux${INS}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
     `Pour accuser, ta paire doit être intacte${INS}: ni fragile, ni touchée.`,
+    `Une prise ou une accusation par tour, pas les deux${INS}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
     'Un pion qui arrive au bout devient toujours une dame.',
     `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${INS}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
     `Mat, abandon ou nulle${INS}: on touche ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée${INS}; une nulle ne compte pas.`,
@@ -188,7 +190,7 @@ export function etatDeLaPaire(etat: {
 
 /** Sous la moitié du joueur au trait, au-dessus de « J’ai pris… » et « J’accuse ». */
 export function consigneDuTour(): string {
-  return 'Une prise ou une accusation, avant de finir ton tour.';
+  return 'Une prise ou une accusation, pas les deux, avant de finir ton tour.';
 }
 
 export function libelleAccuser(restantes: number): string {

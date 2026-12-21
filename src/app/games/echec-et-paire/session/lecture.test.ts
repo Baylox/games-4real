@@ -1,14 +1,21 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, LEA, MINUTE, PAPI } from './aides-test';
+import {
+  apres,
+  auTourDePapi,
+  commencee,
+  fragileAuTourDeLea,
+  LEA,
+  MINUTE,
+  PAPI,
+} from './aides-test';
 import { resultatDeLaPartie } from './lecture';
-import { accuser, constaterChute, declarerFin, declarerPrise } from './session';
+import { constaterChute, declarerFin, declarerPrise } from './session';
 
 describe('resultatDeLaPartie', () => {
   it('paire prise : Léa gagne, marque 3 points, et les deux paires sont révélées', () => {
-    let session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
-    session = figer(declarerPrise(session, LEA, 'fou', apres(2_000)));
+    const session = figer(declarerPrise(fragileAuTourDeLea(), LEA, 'fou', apres(4_000)));
 
     assert.deepEqual(resultatDeLaPartie(session), {
       comment: 'paire',

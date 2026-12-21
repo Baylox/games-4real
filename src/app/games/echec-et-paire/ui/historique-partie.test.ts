@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { estHistorique } from '../../../core/historique/historique';
 import { JEUX } from '../../registre';
 import { figer } from '../domaine/aides-test';
-import { apres, commencee, LEA } from '../session/aides-test';
-import { accuser, declarerFin, declarerPrise } from '../session/session';
+import { apres, commencee, fragileAuTourDeLea, LEA } from '../session/aides-test';
+import { declarerFin, declarerPrise } from '../session/session';
 import { JEU_PAIRE, partiePourHistorique } from './historique-partie';
 
 describe('partiePourHistorique', () => {
@@ -14,8 +14,7 @@ describe('partiePourHistorique', () => {
   });
 
   it('retient le camp vainqueur, et le perdant comme sorti au premier tour', () => {
-    let session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
-    session = figer(declarerPrise(session, LEA, 'fou', apres(2_000)));
+    const session = figer(declarerPrise(fragileAuTourDeLea(), LEA, 'fou', apres(4_000)));
     const partie = partiePourHistorique(session);
 
     assert.deepEqual(partie, {

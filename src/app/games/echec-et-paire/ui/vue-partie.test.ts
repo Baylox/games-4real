@@ -7,6 +7,7 @@ import {
   commencee,
   DEBUT,
   demarrer,
+  fragileAuTourDeLea,
   LEA,
   MINUTE,
   PAPI,
@@ -148,6 +149,18 @@ describe('vueDeLaPartie', () => {
       });
     });
 
+    it('une prise ou une accusation par tour : l’une grise l’autre jusqu’au tour suivant', () => {
+      const apresPrise = figer(declarerPrise(commencee(), LEA, 'cavalier', apres(1_000)));
+      assert.equal(pendule(apresPrise).cotes[LEA].actions?.accuserPossible, false);
+
+      const apresAccusation = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
+      assert.equal(pendule(apresAccusation).cotes[LEA].actions?.prendrePossible, false);
+
+      const tourSuivant = figer(toucher(apresPrise, LEA, apres(2_000)));
+      assert.equal(pendule(tourSuivant, apres(3_000)).cotes[PAPI].actions?.prendrePossible, true);
+      assert.equal(pendule(tourSuivant, apres(3_000)).cotes[PAPI].actions?.accuserPossible, true);
+    });
+
     it('grise « J’accuse » quand sa propre paire n’est plus intacte', () => {
       let session = figer(declarerPrise(auTourDePapi(), PAPI, 'tour', apres(21_000)));
       session = figer(toucher(session, PAPI, apres(22_000)));
@@ -180,7 +193,14 @@ describe('vueDeLaPartie', () => {
       assert.equal(touchee.annonce, 'Prise notée, Léa');
       assert.deepEqual(touchee.cotes, ratee.cotes);
       assert.equal(touchee.cotes[PAPI].etat, 'Paire secrète');
-      assert.equal(touchee.cotes[LEA].actions?.accuserPossible, true);
+      // Au tour suivant de Léa, « J’accuse » reste possible : rien ne trahit le « Touché ».
+      const passer = (session: SessionPaire) =>
+        figer(toucher(figer(toucher(session, LEA, apres(2_000))), PAPI, apres(3_000)));
+      const plusTard = pendule(
+        passer(figer(declarerPrise(commencee(SILENCE), LEA, 'fou', apres(1_000)))),
+        apres(4_000),
+      );
+      assert.equal(plusTard.cotes[LEA].actions?.accuserPossible, true);
     });
 
     it('laisse « J’accuse » au joueur touché, et dit « Paire fragile » après une fausse accusation', () => {
@@ -196,8 +216,9 @@ describe('vueDeLaPartie', () => {
 
   describe('la fin', () => {
     it('révèle les deux paires, le vainqueur et ses points', () => {
-      let session = figer(accuser(commencee(AVEC_PENDULE), LEA, 'fou', apres(1_000)));
-      session = figer(declarerPrise(session, LEA, 'fou', apres(4_000)));
+      const session = figer(
+        declarerPrise(fragileAuTourDeLea(AVEC_PENDULE), LEA, 'fou', apres(4_000)),
+      );
 
       assert.deepEqual(vue(session), {
         phase: 'fin',
@@ -212,7 +233,7 @@ describe('vueDeLaPartie', () => {
             teinte: 'or',
             camp: 'blancs',
             paire: 'Les tours',
-            affichage: '14:56',
+            affichage: '14:57',
             points: 3,
           },
           {
@@ -221,7 +242,7 @@ describe('vueDeLaPartie', () => {
             teinte: 'sapin',
             camp: 'noirs',
             paire: 'Les fous',
-            affichage: '5:00',
+            affichage: '4:59',
             points: 0,
           },
         ],

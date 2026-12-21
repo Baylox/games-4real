@@ -38,6 +38,7 @@ describe('règles d’Échec et paire', () => {
       `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}! Plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire${NBSP}!`)} Le mat gagne aussi, comme aux échecs.`,
       `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${NBSP}: la paire adverse devient fragile, une seule prise suffit. Faux${NBSP}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
       `Pour accuser, ta paire doit être intacte${NBSP}: ni fragile, ni touchée.`,
+      `Une prise ou une accusation par tour, pas les deux${NBSP}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
       'Un pion qui arrive au bout devient toujours une dame.',
       `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${NBSP}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
       `Mat, abandon ou nulle${NBSP}: on touche ${cite('Fin de partie')}. La victoire rapporte 3 points au classement de la soirée${NBSP}; une nulle ne compte pas.`,
@@ -155,7 +156,10 @@ describe('libellés d’Échec et paire', () => {
   });
 
   it('rappelle au joueur au trait qu’il déclare avant de finir son tour', () => {
-    assert.equal(consigneDuTour(), 'Une prise ou une accusation, avant de finir ton tour.');
+    assert.equal(
+      consigneDuTour(),
+      'Une prise ou une accusation, pas les deux, avant de finir ton tour.',
+    );
   });
 
   it('compte les accusations restantes sur « J’accuse »', () => {
