@@ -28,9 +28,9 @@ const MURALE = 1_700_000_000_000;
 const MONOTONE = 1_000_000;
 const MINUTE = 60_000;
 
-/** L'exemple des règles : Léa a les blancs, Papi les noirs, sans limite de temps. */
+/** L'exemple des règles : Léa a les blancs, Bruno les noirs, sans limite de temps. */
 const EXEMPLE: Configuration = {
-  prenoms: ['Léa', 'Papi'],
+  prenoms: ['Léa', 'Bruno'],
   avecPendule: false,
   minutes: [15, 5],
   ajout: 0,
@@ -45,7 +45,7 @@ function aleaDesPaires(...paires: readonly Piece[]): () => number {
   return () => position[paires[rang++ % paires.length]];
 }
 
-/** Léa a les tours, Papi les fous. */
+/** Léa a les tours, Bruno les fous. */
 const auDebut = (configuration: Configuration = EXEMPLE): SessionPaire =>
   demarrerSession(configuration, aleaDesPaires('tour', 'fou'));
 
@@ -262,11 +262,11 @@ describe('PartiePaireComponent', () => {
       expect(absent(montage.racine, 'paire-secrete')).toBe(true);
 
       await toucherLeBouton(montage, 'J’ai vu ma paire');
-      expect(titre(montage.racine)).toBe('Passe le téléphone à Papi');
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
       expect(propre(montage.racine.textContent)).not.toMatch(PAIRES);
     });
 
-    it('après Papi, la pendule attend « Commencer », sans rien dire des paires', async () => {
+    it('après Bruno, la pendule attend « Commencer », sans rien dire des paires', async () => {
       const montage = await monter(paireVue(prendreEnMain(auDebut())));
       await toucherLeBouton(montage, 'C’est moi');
       const appui = element(montage.racine, 'bouton-mot');
@@ -335,13 +335,13 @@ describe('PartiePaireComponent', () => {
   });
 
   describe('les prises et les accusations', () => {
-    it('« Raté, Léa » sur les deux moitiés, sans son', async () => {
+    it('« Manqué, Léa » sur les deux moitiés, sans son', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Cavalier');
 
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté, Léa');
-      expect(texte(montage.racine, 'annonce-noirs')).toBe('Raté, Léa');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Manqué, Léa');
+      expect(texte(montage.racine, 'annonce-noirs')).toBe('Manqué, Léa');
       expect(montage.sons).toEqual([]);
     });
 
@@ -362,18 +362,18 @@ describe('PartiePaireComponent', () => {
       await prendre(montage, 'Cavalier');
       expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
       const premiere = propre(zone?.textContent);
-      expect(premiere).toBe('Raté, Léa');
+      expect(premiere).toBe('Manqué, Léa');
 
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Cavalier');
       expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
-      expect(propre(zone?.textContent)).toBe('Raté, Papi');
+      expect(propre(zone?.textContent)).toBe('Manqué, Bruno');
       expect(propre(zone?.textContent)).not.toBe(premiere);
 
-      // L'annonce de Papi reste pendant le tour de Léa, puis s'efface quand le trait lui revient :
+      // L'annonce de Bruno reste pendant le tour de Léa, puis s'efface quand le trait lui revient :
       // la zone reste là, vide.
       await toucherLaMoitie(montage, 'noirs');
-      expect(propre(zone?.textContent)).toBe('Raté, Papi');
+      expect(propre(zone?.textContent)).toBe('Manqué, Bruno');
       await toucherLaMoitie(montage, 'blancs');
       expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
       expect(propre(zone?.textContent)).toBe('');
@@ -412,12 +412,14 @@ describe('PartiePaireComponent', () => {
       expect(bouton(montage.racine, 'Tour').disabled).toBe(false);
     });
 
-    it('accusation juste : « Bien vu », la paire de Papi est fragile, « J’accuse » est grisé', async () => {
+    it('accusation juste : « Accusation juste », la paire de Bruno est fragile, « J’accuse » est grisé', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await accuser(montage, 'Les fous');
 
-      expect(texte(montage.racine, 'annonce-noirs')).toBe('Bien vu ! La paire de Papi est fragile');
+      expect(texte(montage.racine, 'annonce-noirs')).toBe(
+        'Accusation juste : la paire de Bruno est fragile',
+      );
       expect(texte(montage.racine, 'etat-paire-noirs')).toBe('Paire fragile');
       expect(texte(montage.racine, 'etat-paire-blancs')).toBe('Paire secrète');
       expect(bouton(montage.racine, 'J’accuse (0)').disabled).toBe(true);
@@ -426,41 +428,43 @@ describe('PartiePaireComponent', () => {
       // Une prise ou une accusation par tour : « J’ai pris… » attend le tour suivant.
       expect(bouton(montage.racine, 'J’ai pris…').disabled).toBe(true);
 
-      // Au tour suivant, une seule prise suffit : « Échec et paire ! Léa gagne ».
+      // Au tour suivant, une seule prise suffit : « Échec et paire : Léa gagne ».
       await toucherLaMoitie(montage, 'blancs');
       await toucherLaMoitie(montage, 'noirs');
       await prendre(montage, 'Fou');
-      expect(texte(montage.racine, 'titre-fin')).toBe('Échec et paire ! Léa gagne');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Échec et paire : Léa gagne');
     });
 
-    it('accusation fausse : « Raté ! La paire de Léa devient fragile », sur les deux moitiés, sans révéler la paire', async () => {
+    it('accusation fausse : « Accusation fausse : la paire de Léa devient fragile », sur les deux moitiés, sans révéler la paire', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await accuser(montage, 'Les cavaliers');
 
       expect(texte(montage.racine, 'annonce-blancs')).toBe(
-        'Raté ! La paire de Léa devient fragile',
+        'Accusation fausse : la paire de Léa devient fragile',
       );
-      expect(texte(montage.racine, 'annonce-noirs')).toBe('Raté ! La paire de Léa devient fragile');
+      expect(texte(montage.racine, 'annonce-noirs')).toBe(
+        'Accusation fausse : la paire de Léa devient fragile',
+      );
       expect(texte(montage.racine, 'etat-paire-blancs')).toBe('Paire fragile');
       expect(propre(element(montage.racine, 'cote-noirs').textContent)).not.toMatch(PAIRES);
       expect(montage.sons).toEqual([sonDuMoment('erreur', true)]);
       expect(montage.vibrations).toEqual([motifDeVibration('erreur', true)]);
     });
 
-    it('« Touché » : la paire de Léa devient connue de tous, et Papi ne peut plus accuser', async () => {
+    it('« Touché » : la paire de Léa devient connue de tous, et Bruno ne peut plus accuser', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Tour');
 
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Touché, Papi ! Plus qu’une');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Touché, Bruno : plus qu’une');
       expect(texte(montage.racine, 'etat-paire-blancs')).toBe('Touché : les tours');
       expect(bouton(montage.racine, 'J’accuse (1)').disabled).toBe(true);
       expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
     });
 
-    it('la zone d’annonces change de texte quand Léa touche à son tour, l’annonce de Papi encore là', async () => {
+    it('la zone d’annonces change de texte quand Léa touche à son tour, l’annonce de Bruno encore là', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       const zone = montage.racine.querySelector('[role="status"]');
@@ -468,14 +472,14 @@ describe('PartiePaireComponent', () => {
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Tour');
       const premiere = propre(zone?.textContent);
-      expect(premiere).toBe('Touché, Papi ! Plus qu’une');
+      expect(premiere).toBe('Touché, Bruno : plus qu’une');
 
-      // Pendant le tour de Léa, l'annonce de Papi est encore affichée quand elle touche.
+      // Pendant le tour de Léa, l'annonce de Bruno est encore affichée quand elle touche.
       await toucherLaMoitie(montage, 'noirs');
       expect(propre(zone?.textContent)).toBe(premiere);
       await prendre(montage, 'Fou');
       expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
-      expect(propre(zone?.textContent)).toBe('Touché, Léa ! Plus qu’une');
+      expect(propre(zone?.textContent)).toBe('Touché, Léa : plus qu’une');
       expect(propre(zone?.textContent)).not.toBe(premiere);
     });
   });
@@ -489,11 +493,11 @@ describe('PartiePaireComponent', () => {
       await toucherLaMoitie(montage, 'noirs');
       await prendre(montage, 'Fou');
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Échec et paire ! Léa gagne');
-      expect(texte(montage.racine, 'bilan-fin')).toBe('Léa a pris la paire de Papi.');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Échec et paire : Léa gagne');
+      expect(texte(montage.racine, 'bilan-fin')).toBe('Léa a pris la paire de Bruno.');
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
-      ).toEqual(['Léa Blancs Les tours +3 points', 'Papi Noirs Les fous']);
+      ).toEqual(['Léa Blancs Les tours +3 points', 'Bruno Noirs Les fous']);
       expect(montage.sons.at(-1)).toEqual(sonDuMoment('fanfare', true));
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement[0]).toEqual({ rang: 1, prenom: 'Léa', points: 3 });
@@ -519,7 +523,7 @@ describe('PartiePaireComponent', () => {
         TestBed.resetTestingModule();
         const { racine, sons } = await monter(null, montage.stockage);
 
-        expect(texte(racine, 'titre-fin')).toBe('Échec et paire ! Léa gagne');
+        expect(texte(racine, 'titre-fin')).toBe('Échec et paire : Léa gagne');
         expect(TestBed.inject(ScoresService).scores()).toEqual(attendus);
         expect(sons).toEqual([]);
       }
@@ -536,16 +540,16 @@ describe('PartiePaireComponent', () => {
       expect(propre(montage.racine.querySelector('.chapeau')?.textContent)).toBe(
         'Comment la partie s’est-elle finie ?',
       );
-      await toucherLeBouton(montage, 'Papi');
+      await toucherLeBouton(montage, 'Bruno');
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne');
       await toucherLeBouton(montage, 'Revanche');
 
-      expect(titre(montage.racine)).toBe('Passe le téléphone à Papi');
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
       const session = sessionEnregistree(montage.stockage);
-      expect(session.configuration.prenoms).toEqual(['Papi', 'Léa']);
+      expect(session.configuration.prenoms).toEqual(['Bruno', 'Léa']);
       expect(session.duel.paires).toEqual(['cavalier', 'cavalier']);
-      expect(lireReglages(montage.stockage).prenoms).toEqual(['Papi', 'Léa']);
+      expect(lireReglages(montage.stockage).prenoms).toEqual(['Bruno', 'Léa']);
     });
 
     it('« Fin de partie » puis « Annuler » : sans limite de temps, la partie continue', async () => {
@@ -658,7 +662,7 @@ describe('PartiePaireComponent', () => {
 
       expect(bouton(montage.racine, 'Tour')).toBe(tour);
       await toucherLeBouton(montage, 'Tour');
-      expect(texte(montage.racine, 'annonce-blancs')).toBe('Raté, Léa');
+      expect(texte(montage.racine, 'annonce-blancs')).toBe('Manqué, Léa');
     });
 
     it('après un rechargement en plein tour : le temps est décompté, la partie revient en pause', async () => {
@@ -679,7 +683,7 @@ describe('PartiePaireComponent', () => {
       montage.avancerLHorloge(61_000);
       await toucherLeBouton(montage, 'Fin de partie');
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne au temps');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne au temps');
       expect(montage.vibrations).toEqual([motifDeVibration('chute', true)]);
     });
 

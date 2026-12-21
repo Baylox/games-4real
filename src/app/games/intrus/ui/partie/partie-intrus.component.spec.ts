@@ -460,8 +460,8 @@ describe('PartieIntrusComponent', () => {
     });
   });
 
-  describe('distribution avec un dindon', () => {
-    it('n’affiche la ligne du dindon qu’au dindon, et seulement pendant que son mot est affiché', async () => {
+  describe('distribution avec un provocateur', () => {
+    it('n’affiche la ligne du provocateur qu’au provocateur, et seulement pendant que son mot est affiché', async () => {
       const session = nouvelleSession(1, AVEC_DINDON);
       const idDindon = idDeRole(session, 'dindon');
       const montage = await monter(auTourDe(session, idDindon));
@@ -475,7 +475,7 @@ describe('PartieIntrusComponent', () => {
         await declencher(montage, zone, 'pointerdown');
         expect(element(racine, 'mot').textContent?.trim()).toBe(session.partie.paire.motCivil);
         expect(element(racine, 'dindon').textContent?.trim()).toBe(
-          'Tu es le dindon\u00a0: fais-toi éliminer pour gagner.',
+          'Tu es le provocateur\u00a0: fais-toi éliminer pour gagner.',
         );
 
         await declencher(montage, zone, relachement);
@@ -484,7 +484,7 @@ describe('PartieIntrusComponent', () => {
       }
     });
 
-    it('retire aussi la ligne du dindon du DOM en mode toucher, au second toucher', async () => {
+    it('retire aussi la ligne du provocateur du DOM en mode toucher, au second toucher', async () => {
       const session = nouvelleSession(1, AVEC_DINDON);
       const montage = await monter(auTourDe(session, idDeRole(session, 'dindon')), 'toucher');
       const zone = element(montage.racine, 'bouton-mot');
@@ -497,7 +497,7 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.querySelector('[data-testid="dindon"]')).toBeNull();
     });
 
-    it('n’affiche pas la ligne du dindon aux autres joueurs', async () => {
+    it('n’affiche pas la ligne du provocateur aux autres joueurs', async () => {
       const session = nouvelleSession(1, AVEC_DINDON);
       for (const joueur of session.partie.joueurs.filter((j) => j.role !== 'dindon')) {
         const montage = await monter(auTourDe(session, joueur.id));
@@ -721,7 +721,7 @@ describe('PartieIntrusComponent', () => {
       expect(montage.vibrations).toEqual([MOTIF_MOT]);
     });
 
-    it('ne trahit aucun rôle : le même motif pour le civil, l’intrus, le dindon et le joueur sans mot', async () => {
+    it('ne trahit aucun rôle : le même motif pour le civil, l’intrus, le provocateur et le joueur sans mot', async () => {
       for (const configuration of [CONFIGURATION, AVEC_DINDON, AVEC_SANS_MOT]) {
         const session = nouvelleSession(1, configuration);
         for (const joueur of session.partie.joueurs) {
@@ -1006,12 +1006,12 @@ describe('PartieIntrusComponent', () => {
       ]);
     });
 
-    it('rappelle aussi le dindon quand la partie en compte un', async () => {
+    it('rappelle aussi le provocateur quand la partie en compte un', async () => {
       const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_DINDON)));
 
       expect(rappel(racine)).toEqual([
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+        'Le provocateur a le même mot que tout le monde et cherche à se faire éliminer.',
       ]);
     });
 
@@ -1097,18 +1097,18 @@ describe('PartieIntrusComponent', () => {
     });
   });
 
-  describe('révélation du dindon', () => {
-    it('révèle le dindon, annonce ses points et laisse la partie continuer', async () => {
+  describe('révélation du provocateur', () => {
+    it('révèle le provocateur, annonce ses points et laisse la partie continuer', async () => {
       const vote = enVote(nouvelleSession(1, AVEC_DINDON));
       const idDindon = idDeRole(vote, 'dindon');
       const montage = await monter(eliminer(vote, idDindon));
       const { racine } = montage;
 
       expect(element(racine, 'titre-revelation').textContent?.trim()).toBe(
-        `${vote.partie.joueurs[idDindon].prenom} était le dindon`,
+        `${vote.partie.joueurs[idDindon].prenom} était le provocateur`,
       );
-      expect(element(racine, 'role-revele').textContent?.trim()).toBe('Dindon');
-      expect(racine.textContent).toContain('Le dindon a réussi son coup');
+      expect(element(racine, 'role-revele').textContent?.trim()).toBe('Provocateur');
+      expect(racine.textContent).toContain('Le provocateur a réussi son coup');
       expect(racine.textContent).toContain('La partie continue.');
       bouton(racine, 'Commencer le tour suivant').click();
       await montage.fixture.whenStable();
@@ -1870,7 +1870,7 @@ describe('PartieIntrusComponent', () => {
       await montage.fixture.whenStable();
 
       expect(element(montage.racine, 'fin-discussion').textContent?.trim()).toBe(
-        'Fin de la discussion, on vote\u00a0!',
+        'Fin de la discussion, place au vote.',
       );
       expect(absent(montage.racine, 'temps-restant')).toBe(true);
     });
@@ -1883,7 +1883,7 @@ describe('PartieIntrusComponent', () => {
       );
 
       expect(element(racine, 'fin-discussion').textContent?.trim()).toBe(
-        'Fin de la discussion, on vote\u00a0!',
+        'Fin de la discussion, place au vote.',
       );
     });
 
@@ -1939,7 +1939,7 @@ describe('PartieIntrusComponent', () => {
       }
     });
 
-    it('annonce le dindon et lui donne 6 points s’il s’est fait éliminer', async () => {
+    it('annonce le provocateur et lui donne 6 points s’il s’est fait éliminer', async () => {
       const vote = enVote(nouvelleSession(1, AVEC_DINDON));
       const idDindon = idDeRole(vote, 'dindon');
       const tour2 = continuerApresRevelation(eliminer(vote, idDindon), alea(6));
@@ -1956,13 +1956,13 @@ describe('PartieIntrusComponent', () => {
 
       expect(element(racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
       expect(element(racine, 'annonce-dindon').textContent?.trim()).toBe(
-        `Le dindon était ${prenomDindon}, qui s’est fait éliminer`,
+        `Le provocateur était ${prenomDindon}, qui s’est fait éliminer`,
       );
       const lignes = Array.from(racine.querySelectorAll('[data-testid="resultat-joueur"]'));
       expect(lignes).toHaveLength(5);
       expect(lignes[0].textContent).toContain(fin.partie.joueurs[idIntrus].prenom);
       expect(lignes[1].textContent).toContain(prenomDindon);
-      expect(lignes[1].textContent).toContain('Dindon');
+      expect(lignes[1].textContent).toContain('Provocateur');
       expect(lignes[1].textContent).toContain('+6 points');
       expect(lignes[1].querySelector('[data-role="dindon"]')).not.toBeNull();
       for (const ligne of lignes.slice(2)) {

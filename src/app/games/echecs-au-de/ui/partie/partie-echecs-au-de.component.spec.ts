@@ -39,7 +39,7 @@ interface Montage {
 
 /** Sans session (`null`), l'écran reprend celle déjà enregistrée dans le stockage. */
 async function monter(
-  session: SessionEchecsAuDe | null = demarrerSession({ prenoms: ['Léa', 'Papi'] }),
+  session: SessionEchecsAuDe | null = demarrerSession({ prenoms: ['Léa', 'Bruno'] }),
   stockage: Stockage = creerStockageEnMemoire(),
 ): Promise<Montage> {
   if (session !== null) {
@@ -167,11 +167,11 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(bouton(montage.racine, 'Fin de partie')).toBeDefined();
     });
 
-    it('« Coup joué » passe le trait à Papi, avec les noirs et leur symbole', async () => {
+    it('« Coup joué » passe le trait à Bruno, avec les noirs et leur symbole', async () => {
       const montage = await monter();
       await jouerUnTour(montage, HASARD.cavalier);
 
-      expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
       expect(texte(montage.racine, 'camp-au-trait')).toBe('Noirs');
       expect(texte(montage.racine, 'tours-joues')).toBe('1 tour joué');
 
@@ -203,7 +203,7 @@ describe('PartieEchecsAuDeComponent', () => {
 
       montage.avancer(1_000);
       await toucher(montage, 'Coup joué');
-      expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
       expect(texte(montage.racine, 'tours-joues')).toBe('1 tour joué');
     });
 
@@ -241,7 +241,7 @@ describe('PartieEchecsAuDeComponent', () => {
       const relue = await monter(null, montage.stockage);
       relue.tirer(HASARD.roi);
 
-      expect(texte(relue.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(relue.racine, 'trait')).toBe('À Bruno de jouer');
       expect(texte(relue.racine, 'nom-piece')).toBe('Fou');
       expect(texte(relue.racine, 'tours-joues')).toBe('1 tour joué');
       expect(bouton(relue.racine, 'Lancer le dé')).toBeUndefined();
@@ -353,7 +353,7 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'question-vainqueur')).toBe('Roi pris ou abandon : qui gagne ?');
 
       expect(bouton(montage.racine, 'Léa')).toBeDefined();
-      expect(bouton(montage.racine, 'Papi')).toBeDefined();
+      expect(bouton(montage.racine, 'Bruno')).toBeDefined();
       expect(bouton(montage.racine, 'Nulle')).toBeDefined();
       expect(propre(montage.racine.textContent)).not.toContain('Les deux temps sont arrêtés');
 
@@ -366,16 +366,16 @@ describe('PartieEchecsAuDeComponent', () => {
       await jouerUnTour(montage, HASARD.cavalier);
       await jouerUnTour(montage, HASARD.pion);
       await toucher(montage, 'Fin de partie');
-      await toucher(montage, 'Papi');
+      await toucher(montage, 'Bruno');
 
-      expect(texte(montage.racine, 'titre-fin')).toBe('Papi gagne');
+      expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne');
       expect(texte(montage.racine, 'bilan-fin')).toBe('Roi pris ou abandon, sur l’échiquier.');
       expect(texte(montage.racine, 'tours-fin')).toBe('2 tours joués');
       expect(bouton(montage.racine, 'Revanche')).toBeDefined();
       expect(bouton(montage.racine, 'Retour à l’accueil')).toBeDefined();
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
-        { prenom: 'Papi', points: 3 },
+        { prenom: 'Bruno', points: 3 },
         { prenom: 'Léa', points: 0 },
       ]);
       const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
@@ -419,9 +419,9 @@ describe('PartieEchecsAuDeComponent', () => {
       await toucher(montage, 'Nulle');
       await toucher(montage, 'Revanche');
 
-      expect(texte(montage.racine, 'trait')).toBe('À Papi de jouer');
+      expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
       expect(texte(montage.racine, 'camp-au-trait')).toBe('Blancs');
-      expect(sessionEnregistree(montage.stockage)?.configuration.prenoms).toEqual(['Papi', 'Léa']);
+      expect(sessionEnregistree(montage.stockage)?.configuration.prenoms).toEqual(['Bruno', 'Léa']);
     });
 
     it('« Retour à l’accueil » efface la partie', async () => {

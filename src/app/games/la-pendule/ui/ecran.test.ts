@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, DEBUT, demarrer } from '../session/aides-test';
+import { apres, auTourDeBruno, commencee, DEBUT, demarrer } from '../session/aides-test';
 import { declarerFin, mettreEnPause } from '../session/session';
 import type { SessionPendule } from '../session/types';
 import { cleDeLEcran } from './ecran';
@@ -18,18 +18,18 @@ describe('cleDeLEcran', () => {
     const pendule = cle(demarrer());
     for (const session of [
       commencee(),
-      auTourDePapi(),
-      figer(mettreEnPause(auTourDePapi(), apres(22_000))),
+      auTourDeBruno(),
+      figer(mettreEnPause(auTourDeBruno(), apres(22_000))),
     ]) {
       assert.equal(cle(session), pendule);
     }
     assert.equal(
       cleDeLEcran(
-        vueDeLaPartie(auTourDePapi(), DEBUT, () => 'or'),
+        vueDeLaPartie(auTourDeBruno(), DEBUT, () => 'or'),
         false,
       ),
       cleDeLEcran(
-        vueDeLaPartie(auTourDePapi(), apres(90_000), () => 'or'),
+        vueDeLaPartie(auTourDeBruno(), apres(90_000), () => 'or'),
         false,
       ),
     );

@@ -244,7 +244,7 @@ async function jouerUneManche(
   await expect(page.getByTestId('texte-revelation')).toHaveText(
     demasque
       ? `Bien vu : ${prenoms.length - 1} joueurs sur ${prenoms.length - 1} ont désigné ${complice}.`
-      : `Raté : personne n’a désigné ${complice}.`,
+      : `Personne n’a désigné ${complice}.`,
   );
   const points = new Map<string, number>();
   for (const prenom of prenoms) {
@@ -275,7 +275,7 @@ test('partie complète de 3 manches à 4 joueurs : complice démasqué, puis pas
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLeComplice(page);
   await expect(page.getByTestId('regles')).toContainText(
-    'Chacun répond en secret à un petit quiz, mais un complice voit les bonnes réponses',
+    'Chacun répond en secret à un quiz, mais un complice voit les bonnes réponses',
   );
   await expect(page.getByTestId('exemple')).toContainText('David, 5 sur 5, c’est louche…');
   await expect(page.getByLabel('3 manches')).toBeChecked();

@@ -44,34 +44,34 @@ describe('determinerVainqueur (d’après les seuls joueurs encore en jeu)', () 
       assert.equal(determinerVainqueur(construirePartie({ roles: ROLES, elimines: [2, 0, 1, 3, 5] })), 'intrus');
     });
 
-    it('renvoie "sans-mot" quand le dindon est le dernier du camp des civils en jeu', () => {
+    it('renvoie "sans-mot" quand le provocateur est le dernier du camp des civils en jeu', () => {
       const roles: readonly Role[] = ['civil', 'dindon', 'intrus', 'civil', 'sans-mot', 'civil'];
       assert.equal(determinerVainqueur(construirePartie({ roles, elimines: [2, 0, 3, 5] })), 'sans-mot');
     });
   });
 
-  describe('avec un dindon, compté dans le camp des civils', () => {
+  describe('avec un provocateur, compté dans le camp des civils', () => {
     const AVEC_DINDON: readonly Role[] = ['civil', 'dindon', 'intrus', 'civil', 'sans-mot', 'civil'];
 
-    it('renvoie "civils" quand il ne reste que des civils et le dindon', () => {
+    it('renvoie "civils" quand il ne reste que des civils et le provocateur', () => {
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [2, 4] })), 'civils');
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [2, 4, 0, 3] })), 'civils');
     });
 
-    it('renvoie "civils" quand le dindon a été éliminé avant les intrus', () => {
+    it('renvoie "civils" quand le provocateur a été éliminé avant les intrus', () => {
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [1, 2, 4] })), 'civils');
     });
 
-    it('ne renvoie pas "intrus" tant qu’il reste un civil et le dindon', () => {
+    it('ne renvoie pas "intrus" tant qu’il reste un civil et le provocateur', () => {
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [0, 3] })), null);
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [0, 3, 4] })), null);
     });
 
-    it('renvoie "intrus" quand le dindon est le dernier du camp des civils en jeu', () => {
+    it('renvoie "intrus" quand le provocateur est le dernier du camp des civils en jeu', () => {
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [0, 3, 5] })), 'intrus');
     });
 
-    it('renvoie "intrus" quand le dernier du camp des civils est un civil, le dindon éliminé', () => {
+    it('renvoie "intrus" quand le dernier du camp des civils est un civil, le provocateur éliminé', () => {
       assert.equal(determinerVainqueur(construirePartie({ roles: AVEC_DINDON, elimines: [1, 0, 3] })), 'intrus');
     });
   });

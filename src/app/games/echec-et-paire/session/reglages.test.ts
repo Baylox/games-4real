@@ -13,7 +13,7 @@ const NEUF = {
 };
 
 const RETENUS = {
-  prenoms: ['Léa', 'Papi'],
+  prenoms: ['Léa', 'Bruno'],
   avecPendule: true,
   minutes: [15, 5],
   ajout: 2,
@@ -57,7 +57,7 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
   it('lit l’option « Touché en silence » décochée dans les réglages d’avant l’option', () => {
     const stockage = creerStockageEnMemoire();
     stockage.ecrire(CLE_REGLAGES_PAIRE, {
-      prenoms: ['Léa', 'Papi'],
+      prenoms: ['Léa', 'Bruno'],
       avecPendule: true,
       minutes: [15, 5],
       ajout: 2,
@@ -71,7 +71,7 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
     stockage.ecrire(CLE_REGLAGES_PAIRE, { ...RETENUS, accusations: [2, 1] });
 
     assert.deepEqual(lireReglages(stockage), RETENUS);
-    assert.deepEqual(configurationRetenue(stockage, ['Léa', 'Papi']), RETENUS);
+    assert.deepEqual(configurationRetenue(stockage, ['Léa', 'Bruno']), RETENUS);
   });
 
   describe('configuration d’une nouvelle partie', () => {
@@ -79,9 +79,9 @@ describe('réglages d’Échec et paire retenus sur l’appareil', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerReglages(stockage, RETENUS);
 
-      assert.deepEqual(configurationRetenue(stockage, ['Maman', 'papi', 'Tom', 'Léa']), {
+      assert.deepEqual(configurationRetenue(stockage, ['Maman', 'bruno', 'Tom', 'Léa']), {
         ...RETENUS,
-        prenoms: ['Léa', 'papi'],
+        prenoms: ['Léa', 'bruno'],
       });
     });
 

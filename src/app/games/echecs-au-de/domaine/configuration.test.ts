@@ -14,7 +14,7 @@ describe('configuration d’Échecs au dé', () => {
     assert.equal(JOUEURS_MAXIMUM, 12);
   });
 
-  it('accepte l’exemple : Léa avec les blancs, Papi avec les noirs', () => {
+  it('accepte l’exemple : Léa avec les blancs, Bruno avec les noirs', () => {
     assert.doesNotThrow(() => validerConfiguration(configuration()));
   });
 
@@ -24,7 +24,7 @@ describe('configuration d’Échecs au dé', () => {
       erreurDeCode('DEUX_JOUEURS_ATTENDUS'),
     );
     assert.throws(
-      () => validerConfiguration(configuration({ prenoms: ['Léa', 'Papi', 'Tom'] })),
+      () => validerConfiguration(configuration({ prenoms: ['Léa', 'Bruno', 'Tom'] })),
       erreurDeCode('DEUX_JOUEURS_ATTENDUS'),
     );
   });
@@ -41,6 +41,6 @@ describe('configuration d’Échecs au dé', () => {
   });
 
   it('inverse les couleurs', () => {
-    assert.deepEqual(inverserLesCouleurs(configuration()), { prenoms: ['Papi', 'Léa'] });
+    assert.deepEqual(inverserLesCouleurs(configuration()), { prenoms: ['Bruno', 'Léa'] });
   });
 });

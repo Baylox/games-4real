@@ -62,17 +62,17 @@ export interface Exemple {
 /** La partie de l'issue, racontée pas à pas sous les règles. */
 export function exempleDePartie(): Exemple {
   return {
-    intro: 'Le téléphone est posé à côté de l’échiquier, entre Léa et Papi.',
+    intro: 'Le téléphone est posé à côté de l’échiquier, entre Léa et Bruno.',
     etapes: [
-      `Léa a les blancs, Papi les noirs. Léa touche ${cite('Lancer le dé')}${INS}: ${cite('Cavalier')}. Elle sort un cavalier et touche ${cite('Coup joué')}.`,
-      `Papi lance${INS}: ${cite('Pion')}. Il avance un pion, ${cite('Coup joué')}.`,
+      `Léa a les blancs, Bruno les noirs. Léa touche ${cite('Lancer le dé')}${INS}: ${cite('Cavalier')}. Elle sort un cavalier et touche ${cite('Coup joué')}.`,
+      `Bruno lance${INS}: ${cite('Pion')}. Il avance un pion, ${cite('Coup joué')}.`,
       `Léa lance${INS}: ${cite('Tour')}. Ses tours sont coincées derrière ses pions${INS}: elle touche ${cite('Relancer')}${INS}: ${cite('Pion')}. Elle avance un pion, ${cite('Coup joué')}.`,
-      `Papi lance${INS}: ${cite('Fou')}. Il sort son fou, qui vise le roi de Léa. Personne n’annonce ${cite('échec')}.`,
-      `Léa lance${INS}: ${cite('Roi')}. Ouf${INS}: elle écarte son roi de la diagonale.`,
-      `Papi lance${INS}: ${cite('Dame')}. Il avance sa dame.`,
+      `Bruno lance${INS}: ${cite('Fou')}. Il sort son fou, qui vise le roi de Léa. Personne n’annonce ${cite('échec')}.`,
+      `Léa lance${INS}: ${cite('Roi')}. Elle écarte son roi de la diagonale.`,
+      `Bruno lance${INS}: ${cite('Dame')}. Il avance sa dame.`,
       `Léa lance${INS}: ${cite('Pion')}, avance un pion… et laisse son roi à portée de la dame.`,
-      `Papi lance${INS}: ${cite('Dame')}${INS}! Il prend le roi de Léa.`,
-      `Il touche ${cite('Fin de partie')}, puis ${cite('Papi')}${INS}: Papi gagne et marque ${POINTS_DE_LA_VICTOIRE} points.`,
+      `Bruno lance${INS}: ${cite('Dame')}${INS}: il prend le roi de Léa.`,
+      `Il touche ${cite('Fin de partie')}, puis ${cite('Bruno')}${INS}: Bruno gagne et marque ${POINTS_DE_LA_VICTOIRE} points.`,
     ],
   };
 }

@@ -187,7 +187,7 @@ describe('ConfigurationChronoComponent', () => {
         propre(titre.textContent),
       );
       expect(titres).not.toContain('Les cibles');
-      expect(titres).toContain('Pour pimenter');
+      expect(titres).toContain('Les variantes');
 
       boutonLancer(racine)?.click();
       await fixture.whenStable();

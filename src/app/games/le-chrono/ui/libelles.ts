@@ -137,7 +137,7 @@ export function consignePassage(prenom: string, cible: number): string {
 }
 
 export function tourDe(prenom: string): string {
-  return `À toi, ${prenom}${INS}!`;
+  return `À toi, ${prenom}`;
 }
 
 export function libelleCible(cible: number): string {

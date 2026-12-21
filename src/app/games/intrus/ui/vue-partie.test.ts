@@ -236,8 +236,8 @@ describe('vueDeLaPartie', () => {
     }
   });
 
-  describe('avec un dindon', () => {
-    it('en distribution, signale le dindon au seul dindon', () => {
+  describe('avec un provocateur', () => {
+    it('en distribution, signale le provocateur au seul dindon', () => {
       const session = demarrer({ prenoms: prenoms(7), joueurSansMot: true, dindon: true });
       for (const joueur of session.partie.joueurs) {
         const vue = vueDeLaPartie(sessionAuTourDe(session, joueur.id));
@@ -245,13 +245,13 @@ describe('vueDeLaPartie', () => {
       }
     });
 
-    it('en distribution, le dindon a la même vue qu’un civil, hormis le prénom et la ligne du dindon', () => {
+    it('en distribution, le provocateur a la même vue qu’un civil, hormis le prénom et la ligne du provocateur', () => {
       const session = demarrer({ prenoms: prenoms(6), dindon: true });
       const civil = session.partie.joueurs.find((j) => j.role === 'civil' && j.id < 5);
       const dindon = session.partie.joueurs.find((j) => j.role === 'dindon' && j.id < 5);
       assert.ok(
         civil && dindon,
-        'graine à changer : il faut un civil et le dindon avant le dernier',
+        'graine à changer : il faut un civil et le provocateur avant le dernier',
       );
       const neutraliser = (id: number): string =>
         JSON.stringify(vueDeLaPartie(sessionAuTourDe(session, id)))
@@ -262,7 +262,7 @@ describe('vueDeLaPartie', () => {
       assert.equal(neutraliser(dindon.id), neutraliser(civil.id));
     });
 
-    it('en fin de partie, place le dindon après les intrus et le joueur sans mot, avant les civils', () => {
+    it('en fin de partie, place le provocateur après les intrus et le joueur sans mot, avant les civils', () => {
       const alea = mulberry32(34);
       const vote = enVote({ prenoms: prenoms(7), joueurSansMot: true, dindon: true }, alea);
       const tour2 = continuerApresRevelation(eliminerRole(vote, 'dindon'), alea);

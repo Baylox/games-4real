@@ -17,7 +17,7 @@ export type EvenementAffichage =
 
 export const CLE_MODE_AFFICHAGE_MOT = 'preferences:affichage-mot';
 
-/** En mode toucher, le mot se cache tout seul au bout de ce délai. */
+/** En mode toucher, le mot se cache de lui-même au bout de ce délai. */
 export const DELAI_MASQUAGE_MS = 10_000;
 
 export function estModeAffichageMot(valeur: unknown): valeur is ModeAffichageMot {

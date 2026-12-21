@@ -74,7 +74,7 @@ describe('enquêteur', () => {
     }
   });
 
-  it('apprend que le dindon a le mot des civils, mais pas le joueur sans mot ni l’intrus', () => {
+  it('apprend que le provocateur a le mot des civils, mais pas le joueur sans mot ni l’intrus', () => {
     const partie = construirePartie({ roles: ['civil', 'dindon', 'sans-mot', 'intrus'] });
     assert.deepEqual(partie.joueurs.map(aLeMotDesCivils), [true, true, false, false]);
   });

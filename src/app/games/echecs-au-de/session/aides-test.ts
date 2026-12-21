@@ -19,7 +19,7 @@ export const HASARD = {
   roi: toujours(0.9),
 } as const;
 
-/** L'exemple des règles : Léa a les blancs, Papi les noirs ; Léa a le trait. */
+/** L'exemple des règles : Léa a les blancs, Bruno les noirs ; Léa a le trait. */
 export function demarrer(surcharge: Partial<Configuration> = {}): SessionEchecsAuDe {
   return figer(demarrerSession(configuration(surcharge)));
 }
@@ -29,7 +29,7 @@ export function cavalierTire(): SessionEchecsAuDe {
   return figer(lancerLeDe(demarrer(), HASARD.cavalier, DEBUT));
 }
 
-/** Léa a joué son cavalier : Papi a le trait, un tour est joué. */
-export function auTourDePapi(): SessionEchecsAuDe {
+/** Léa a joué son cavalier : Bruno a le trait, un tour est joué. */
+export function auTourDeBruno(): SessionEchecsAuDe {
   return figer(coupJoue(cavalierTire(), DEBUT + PLUS_TARD));
 }

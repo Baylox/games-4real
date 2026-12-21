@@ -178,7 +178,7 @@ test('chaque joueur garde sa couleur : au tirage, en pause, et d’un écran à 
   await page.clock.fastForward(600);
   await page.getByRole('button', { name: 'Allumer la mèche', exact: true }).click();
   for (const prenom of ['Chloé', 'David', 'Alice']) {
-    await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${prenom}\u00a0!`);
+    await expect(page.getByTestId('joueur-en-cours')).toHaveText(`À toi, ${prenom}`);
     await expect(page.locator('app-carte').first()).toHaveAttribute(
       'data-teinte',
       couleurs[prenom] ?? '',

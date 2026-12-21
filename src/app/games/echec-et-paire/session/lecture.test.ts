@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
 import {
   apres,
-  auTourDePapi,
+  auTourDeBruno,
   commencee,
   fragileAuTourDeLea,
   LEA,
@@ -22,7 +22,7 @@ describe('resultatDeLaPartie', () => {
       gagnant: { id: LEA, prenom: 'Léa' },
       joueurs: [
         { id: LEA, prenom: 'Léa', camp: 'blancs', paire: 'tour', restant: 5 * MINUTE, points: 3 },
-        { id: PAPI, prenom: 'Papi', camp: 'noirs', paire: 'fou', restant: 5 * MINUTE, points: 0 },
+        { id: PAPI, prenom: 'Bruno', camp: 'noirs', paire: 'fou', restant: 5 * MINUTE, points: 0 },
       ],
     });
   });
@@ -30,7 +30,7 @@ describe('resultatDeLaPartie', () => {
   it('temps tombé ou mat : le vainqueur marque 3 points', () => {
     const auTemps = figer(
       constaterChute(
-        auTourDePapi({ avecPendule: true, minutes: [15, 5] }),
+        auTourDeBruno({ avecPendule: true, minutes: [15, 5] }),
         apres(20_000 + 5 * MINUTE),
       ),
     );
@@ -40,8 +40,8 @@ describe('resultatDeLaPartie', () => {
       [3, 0],
     );
 
-    const mat = figer(declarerFin(auTourDePapi(), apres(25_000), { comment: 'mat', gagnant: 1 }));
-    assert.deepEqual(resultatDeLaPartie(mat).gagnant, { id: PAPI, prenom: 'Papi' });
+    const mat = figer(declarerFin(auTourDeBruno(), apres(25_000), { comment: 'mat', gagnant: 1 }));
+    assert.deepEqual(resultatDeLaPartie(mat).gagnant, { id: PAPI, prenom: 'Bruno' });
     assert.deepEqual(
       resultatDeLaPartie(mat).joueurs.map((joueur) => joueur.points),
       [0, 3],

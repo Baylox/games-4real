@@ -14,20 +14,20 @@ describe('les réglages retenus d’Échecs au dé', () => {
 
   it('retiennent les deux joueurs de la dernière partie, à leurs couleurs', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerReglages(stockage, { prenoms: ['Papi', 'Léa'] });
+    enregistrerReglages(stockage, { prenoms: ['Bruno', 'Léa'] });
 
-    assert.deepEqual(lireReglages(stockage), { prenoms: ['Papi', 'Léa'] });
-    assert.deepEqual(configurationRetenue(stockage, ['Tom', 'léa', 'Papi']), {
-      prenoms: ['Papi', 'léa'],
+    assert.deepEqual(lireReglages(stockage), { prenoms: ['Bruno', 'Léa'] });
+    assert.deepEqual(configurationRetenue(stockage, ['Tom', 'léa', 'Bruno']), {
+      prenoms: ['Bruno', 'léa'],
     });
   });
 
   it('prennent les deux premiers présents si un joueur retenu n’est pas là', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerReglages(stockage, { prenoms: ['Papi', 'Léa'] });
+    enregistrerReglages(stockage, { prenoms: ['Bruno', 'Léa'] });
 
-    assert.deepEqual(configurationRetenue(stockage, ['Tom', 'Papi', 'Zoé']), {
-      prenoms: ['Tom', 'Papi'],
+    assert.deepEqual(configurationRetenue(stockage, ['Tom', 'Bruno', 'Zoé']), {
+      prenoms: ['Tom', 'Bruno'],
     });
   });
 

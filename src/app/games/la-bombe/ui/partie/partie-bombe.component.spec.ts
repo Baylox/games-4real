@@ -259,7 +259,7 @@ describe('PartieBombeComponent', () => {
       expect(duree).toBeGreaterThanOrEqual(20_000);
       expect(duree).toBeLessThanOrEqual(60_000);
       expect(texte(montage.racine, 'theme')).toBe(session.theme);
-      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice');
     });
 
     it('ignore un toucher sur « Allumer la mèche » trop rapproché de l’arrivée sur l’écran', async () => {
@@ -345,7 +345,7 @@ describe('PartieBombeComponent', () => {
 
       const { racine } = await monter(session, { stockage, horloge: a(ALLUMAGE + 1_000) });
 
-      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé\u00a0!');
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé');
       expect(racine.querySelector('app-carte')?.getAttribute('data-teinte')).toBe('sapin');
     });
 
@@ -354,7 +354,7 @@ describe('PartieBombeComponent', () => {
       const { racine } = await monter(session, { horloge: a(ALLUMAGE + 1_000) });
 
       expect(texte(racine, 'theme')).toBe(session.theme);
-      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Alice');
       expect(texte(racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Bruno.');
       expect(texte(racine, 'manche')).toBe('Manche 1 sur 3');
     });
@@ -372,11 +372,11 @@ describe('PartieBombeComponent', () => {
       }
 
       expect(tenants).toEqual([
-        'À toi, Alice\u00a0!',
-        'À toi, Bruno\u00a0!',
-        'À toi, Chloé\u00a0!',
-        'À toi, Emma\u00a0!',
-        'À toi, Alice\u00a0!',
+        'À toi, Alice',
+        'À toi, Bruno',
+        'À toi, Chloé',
+        'À toi, Emma',
+        'À toi, Alice',
       ]);
       expect(texte(racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Bruno.');
       expect(sessionEnregistree(montage.stockage).joueur).toBe(0);
@@ -390,15 +390,15 @@ describe('PartieBombeComponent', () => {
 
       await toucher(montage, element(racine, 'bouton-passe'));
       await toucher(montage, element(racine, 'bouton-passe'));
-      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno');
 
       maintenant += 499;
       await toucher(montage, element(racine, 'bouton-passe'));
-      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno');
 
       maintenant += 1;
       await toucher(montage, element(racine, 'bouton-passe'));
-      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé\u00a0!');
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé');
     });
 
     it('ne passe pas le téléphone sur un toucher trop rapproché de « Allumer la mèche »', async () => {
@@ -406,18 +406,18 @@ describe('PartieBombeComponent', () => {
       const montage = await monter(mecheAllumee(), { horloge: () => maintenant });
 
       await toucher(montage, element(montage.racine, 'bouton-passe'));
-      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice');
 
       maintenant = ALLUMAGE + 500;
       await toucher(montage, element(montage.racine, 'bouton-passe'));
-      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno');
     });
   });
 
   describe('demi-tour', () => {
     const DEMI_TOUR: Configuration = { ...CONFIGURATION, demiTour: true };
 
-    it('annonce « Demi-tour ! » et dit à qui rendre le téléphone', async () => {
+    it('annonce « Demi-tour » et dit à qui rendre le téléphone', async () => {
       let maintenant = ALLUMAGE + 1_000;
       const montage = await monter(mecheAllumee(30_000, auPassage(DEMI_TOUR)), {
         horloge: () => maintenant,
@@ -429,8 +429,8 @@ describe('PartieBombeComponent', () => {
       maintenant += 1_000;
       await toucher(montage, element(racine, 'bouton-passe'));
 
-      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
-      expect(texte(racine, 'annonce-demi-tour')).toBe('Demi-tour\u00a0!');
+      expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Bruno');
+      expect(texte(racine, 'annonce-demi-tour')).toBe('Demi-tour');
       expect(texte(racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Alice.');
       expect(sessionEnregistree(montage.stockage).sens).toBe('inverse');
     });
@@ -536,8 +536,8 @@ describe('PartieBombeComponent', () => {
       vi.advanceTimersByTime(1_000);
       await montage.fixture.whenStable();
 
-      expect(texte(racine, 'titre-explosion')).toBe('Boum\u00a0!');
-      expect(texte(racine, 'texte-explosion')).toBe('La bombe a explosé dans les mains de Bruno.');
+      expect(texte(racine, 'titre-explosion')).toBe('La bombe a explosé');
+      expect(texte(racine, 'texte-explosion')).toBe('Elle était dans les mains de Bruno.');
       expect(absent(racine, 'theme')).toBe(true);
       expect(sessionEnregistree(montage.stockage).etape).toEqual({ phase: 'explosion' });
       expect(sessionEnregistree(montage.stockage).explosions).toEqual([1]);
@@ -546,7 +546,7 @@ describe('PartieBombeComponent', () => {
     it('donne 1 point à tous les joueurs sauf à celui qui tenait le téléphone', async () => {
       const { racine } = await monter(explosee(), { horloge: a(ALLUMAGE + 40_000) });
 
-      expect(texte(racine, 'texte-explosion')).toBe('La bombe a explosé dans les mains d’Alice.');
+      expect(texte(racine, 'texte-explosion')).toBe('Elle était dans les mains d’Alice.');
       expect(texte(racine, 'points-manche')).toBe('1 point pour Bruno, Chloé et Emma.');
       expect(texte(racine, 'suite-explosion')).toBe('Alice commence la manche suivante.');
     });
@@ -575,9 +575,7 @@ describe('PartieBombeComponent', () => {
       maintenant = ALLUMAGE + 30_000;
       await toucher(montage, element(montage.racine, 'bouton-passe'));
 
-      expect(texte(montage.racine, 'texte-explosion')).toBe(
-        'La bombe a explosé dans les mains d’Alice.',
-      );
+      expect(texte(montage.racine, 'texte-explosion')).toBe('Elle était dans les mains d’Alice.');
     });
 
     it('passe à la manche suivante, que le perdant commence', async () => {
@@ -662,7 +660,7 @@ describe('PartieBombeComponent', () => {
       await attendre(montage, PERIODE_DU_TIC_TAC_EN_MS / 2);
       maintenant += 1_000;
       await toucher(montage, element(montage.racine, 'bouton-passe'));
-      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Bruno');
       expect(montage.sons).toEqual([TIC]);
 
       await attendre(montage, PERIODE_DU_TIC_TAC_EN_MS / 2);
@@ -677,7 +675,7 @@ describe('PartieBombeComponent', () => {
 
       maintenant = ALLUMAGE + 30_000;
       await attendre(montage, 200);
-      expect(texte(montage.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(montage.racine, 'titre-explosion')).toBe('La bombe a explosé');
       expect(montage.sons).toEqual([TIC, BOUM]);
 
       await attendre(montage, 5 * PERIODE_DU_TIC_TAC_EN_MS);
@@ -696,7 +694,7 @@ describe('PartieBombeComponent', () => {
       maintenant = ALLUMAGE + 30_000;
       await attendre(montage, 200);
 
-      expect(texte(montage.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(montage.racine, 'titre-explosion')).toBe('La bombe a explosé');
       expect(montage.sons).toEqual([]);
     });
 
@@ -715,7 +713,7 @@ describe('PartieBombeComponent', () => {
         horloge: a(ALLUMAGE + 40_000),
       });
 
-      expect(texte(racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(racine, 'titre-explosion')).toBe('La bombe a explosé');
       expect(sons).toEqual([]);
       expect(vibrations).toEqual([]);
     });
@@ -736,7 +734,7 @@ describe('PartieBombeComponent', () => {
       const montage = await monter(mecheAllumee(30_000), { horloge: a(ALLUMAGE + 40_000) });
       await montage.fixture.whenStable();
 
-      expect(texte(montage.racine, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(montage.racine, 'titre-explosion')).toBe('La bombe a explosé');
       expect(montage.sons).toEqual([BOUM]);
       expect(montage.vibrations).toEqual([motifDeVibration('explosion', true)]);
     });
@@ -749,7 +747,9 @@ describe('PartieBombeComponent', () => {
       retour.autoDetectChanges();
       await retour.whenStable();
 
-      expect(texte(retour.nativeElement as HTMLElement, 'titre-explosion')).toBe('Boum\u00a0!');
+      expect(texte(retour.nativeElement as HTMLElement, 'titre-explosion')).toBe(
+        'La bombe a explosé',
+      );
       expect(montage.sons).toEqual([BOUM]);
       expect(montage.vibrations).toEqual([motifDeVibration('explosion', true)]);
     });
@@ -778,7 +778,7 @@ describe('PartieBombeComponent', () => {
       const apres = await monter(null, { horloge: a(ALLUMAGE + 29_000), stockage });
 
       expect(texte(apres.racine, 'theme')).toBe(theme);
-      expect(texte(apres.racine, 'joueur-en-cours')).toBe('À toi, Bruno\u00a0!');
+      expect(texte(apres.racine, 'joueur-en-cours')).toBe('À toi, Bruno');
       expect(apres.vibrations).toEqual([]);
     });
 
@@ -793,10 +793,8 @@ describe('PartieBombeComponent', () => {
 
       const apres = await monter(null, { horloge: a(ALLUMAGE + 3_600_000), stockage });
 
-      expect(texte(apres.racine, 'titre-explosion')).toBe('Boum\u00a0!');
-      expect(texte(apres.racine, 'texte-explosion')).toBe(
-        'La bombe a explosé dans les mains de Bruno.',
-      );
+      expect(texte(apres.racine, 'titre-explosion')).toBe('La bombe a explosé');
+      expect(texte(apres.racine, 'texte-explosion')).toBe('Elle était dans les mains de Bruno.');
       expect(sessionEnregistree(stockage).etape).toEqual({ phase: 'explosion' });
     });
   });
@@ -842,16 +840,14 @@ describe('PartieBombeComponent', () => {
       changerDeVisibilite('visible');
       await montage.fixture.whenStable();
       expect(tempsRestant(montage.stockage)).toBeUndefined();
-      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice !');
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice');
 
       maintenant += 19_999;
       await attendre(montage, 200);
       expect(absent(montage.racine, 'titre-explosion')).toBe(true);
       maintenant += 1;
       await attendre(montage, 200);
-      expect(texte(montage.racine, 'texte-explosion')).toBe(
-        'La bombe a explosé dans les mains d’Alice.',
-      );
+      expect(texte(montage.racine, 'texte-explosion')).toBe('Elle était dans les mains d’Alice.');
       expect(montage.sons.at(-1)).toEqual(BOUM);
     });
 
@@ -877,7 +873,7 @@ describe('PartieBombeComponent', () => {
       const retour = ALLUMAGE + 3_600_000;
       const apres = await monter(null, { horloge: a(retour), stockage });
 
-      expect(texte(apres.racine, 'joueur-en-cours')).toBe('À toi, Alice !');
+      expect(texte(apres.racine, 'joueur-en-cours')).toBe('À toi, Alice');
       expect(sessionEnregistree(stockage).etape).toEqual({
         phase: 'meche',
         heureExplosion: retour + 25_000,
@@ -929,16 +925,14 @@ describe('PartieBombeComponent', () => {
           heureExplosion: maintenant + 20_000,
         });
         expect(montage.sons).not.toContainEqual(BOUM);
-        expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice\u00a0!');
+        expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice');
 
         maintenant += 19_999;
         await attendre(montage, 200);
         expect(absent(montage.racine, 'titre-explosion')).toBe(true);
         maintenant += 1;
         await attendre(montage, 200);
-        expect(texte(montage.racine, 'texte-explosion')).toBe(
-          'La bombe a explosé dans les mains d’Alice.',
-        );
+        expect(texte(montage.racine, 'texte-explosion')).toBe('Elle était dans les mains d’Alice.');
         expect(montage.sons.at(-1)).toEqual(BOUM);
       });
 
@@ -1001,7 +995,7 @@ describe('PartieBombeComponent', () => {
       });
 
       expect(texte(montage.racine, 'suite-explosion')).toBe(
-        'Chloé et Emma sont ex æquo en tête\u00a0: place au départage\u00a0!',
+        'Chloé et Emma sont ex æquo en tête\u00a0: le départage les attend.',
       );
       await toucher(montage, bouton(montage.racine, 'Manche suivante'));
 
@@ -1023,7 +1017,7 @@ describe('PartieBombeComponent', () => {
       expect(texte(montage.racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Emma.');
       maintenant += PLUS_TARD;
       await toucher(montage, element(montage.racine, 'bouton-passe'));
-      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Emma\u00a0!');
+      expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Emma');
       expect(texte(montage.racine, 'joueur-suivant')).toBe('Puis passe le téléphone à Chloé.');
     });
 
@@ -1033,9 +1027,7 @@ describe('PartieBombeComponent', () => {
       let maintenant = explosion.dernierGeste + PLUS_TARD;
       const montage = await monter(explosion, { horloge: () => maintenant });
 
-      expect(texte(montage.racine, 'texte-explosion')).toBe(
-        'La bombe a explosé dans les mains de Chloé.',
-      );
+      expect(texte(montage.racine, 'texte-explosion')).toBe('Elle était dans les mains de Chloé.');
       expect(texte(montage.racine, 'manche')).toBe('Manche de départage');
       expect(texte(montage.racine, 'points-manche')).toBe('Chloé sort du départage.');
       expect(texte(montage.racine, 'suite-explosion')).toBe('Emma gagne le départage.');

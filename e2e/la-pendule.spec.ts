@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** La famille de l'exemple, et un spectateur. */
-const FAMILLE = ['Papi', 'Léa', 'Tom'];
+const FAMILLE = ['Bruno', 'Léa', 'Tom'];
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
@@ -40,13 +40,13 @@ async function avancer(page: Page, millisecondes: number): Promise<void> {
   await page.clock.runFor(millisecondes);
 }
 
-/** Léa avec les blancs et 15 minutes, Papi avec les noirs et `minutesDePapi`. */
-async function reglerLExemple(page: Page, minutesDePapi: 1 | 5): Promise<void> {
+/** Léa avec les blancs et 15 minutes, Bruno avec les noirs et `minutesDeBruno`. */
+async function reglerLExemple(page: Page, minutesDeBruno: 1 | 5): Promise<void> {
   await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
-  await page.getByLabel('Joueur avec les noirs').selectOption('Papi');
+  await page.getByLabel('Joueur avec les noirs').selectOption('Bruno');
   await page.getByLabel('15 minutes pour les blancs', { exact: true }).check();
   await page
-    .getByLabel(minutesDePapi === 1 ? '1 minute pour les noirs' : '5 minutes pour les noirs', {
+    .getByLabel(minutesDeBruno === 1 ? '1 minute pour les noirs' : '5 minutes pour les noirs', {
       exact: true,
     })
     .check();
@@ -85,7 +85,7 @@ async function lignesDuClassement(page: Page): Promise<string[]> {
     .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
 }
 
-test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et « Rejouer »', async ({
+test('partie au temps : le temps de Bruno tombe, Léa gagne, puis la revanche et « Rejouer »', async ({
   page,
 }) => {
   await page.clock.install();
@@ -99,7 +99,7 @@ test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et 
     'Ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as perdu.',
   );
   await expect(page.getByTestId('exemple')).toContainText(
-    'Le temps de Papi tombe à zéro : Léa gagne, même si Papi allait la mettre mat.',
+    'Le temps de Bruno tombe à zéro : Léa gagne, même si Bruno allait la mettre mat.',
   );
 
   await reglerLExemple(page, 1);
@@ -107,7 +107,7 @@ test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et 
   await lancerLaPartie(page);
   await expect(moitie(page, 'blancs')).toContainText('Léa');
   await expect(temps(page, 'blancs')).toHaveText('15:00');
-  await expect(moitie(page, 'noirs')).toContainText('Papi');
+  await expect(moitie(page, 'noirs')).toContainText('Bruno');
   await expect(temps(page, 'noirs')).toHaveText('1:00');
 
   // Avant « Commencer », toucher sa moitié ne fait rien.
@@ -119,11 +119,11 @@ test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et 
   await toucher(page, 'Commencer');
   await avancer(page, 20_500 - UN_RIEN);
   await expect(temps(page, 'blancs')).toHaveText('14:40');
-  // La moitié de Papi n'est pas à lui : elle ne fait rien.
+  // La moitié de Bruno n'est pas à lui : elle ne fait rien.
   await toucherLaMoitie(page, 'noirs');
   await expect(moitie(page, 'blancs')).toHaveAttribute('data-au-trait', 'true');
 
-  // Léa joue, touche sa moitié (deux fois, par maladresse) : le temps de Papi part.
+  // Léa joue, touche sa moitié (deux fois, par maladresse) : le temps de Bruno part.
   await moitie(page, 'blancs').dblclick();
   await avancer(page, 49_500);
   await expect(moitie(page, 'noirs')).toHaveAttribute('data-au-trait', 'true');
@@ -138,13 +138,13 @@ test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et 
 
   await avancer(page, 10_000);
   await expect(page.getByTestId('titre-fin')).toHaveText('Léa gagne au temps');
-  await expect(page.getByTestId('bilan-fin')).toHaveText('Le temps de Papi est tombé à zéro.');
+  await expect(page.getByTestId('bilan-fin')).toHaveText('Le temps de Bruno est tombé à zéro.');
   await expect(page.getByTestId('resultat-joueur').nth(0)).toContainText('+3 points');
-  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Papi0point']);
+  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
 
   // La revanche : couleurs inversées, chacun garde son temps.
   await toucher(page, 'Revanche');
-  await expect(moitie(page, 'blancs')).toContainText('Papi');
+  await expect(moitie(page, 'blancs')).toContainText('Bruno');
   await expect(temps(page, 'blancs')).toHaveText('1:00');
   await expect(temps(page, 'noirs')).toHaveText('15:00');
   await toucher(page, 'Fin de partie');
@@ -155,7 +155,7 @@ test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et 
   await page.getByRole('link', { name: 'Rejouer à La pendule d’échecs' }).click();
   await avancer(page, UN_RIEN);
   await expect(page).toHaveTitle('Partie de La pendule d’échecs – La Veillée');
-  await expect(moitie(page, 'blancs')).toContainText('Papi');
+  await expect(moitie(page, 'blancs')).toContainText('Bruno');
   await expect(temps(page, 'noirs')).toHaveText('15:00');
 });
 
@@ -182,8 +182,8 @@ test('mat, puis nulle : on dit au téléphone comment la partie s’est finie', 
   await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
 
   await toucher(page, 'Fin de partie');
-  await toucher(page, 'Papi');
-  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await toucher(page, 'Bruno');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Mat ou abandon, sur l’échiquier.');
   await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('4:55');
   await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+3 points');
@@ -192,7 +192,7 @@ test('mat, puis nulle : on dit au téléphone comment la partie s’est finie', 
   const classement = await lignesDuClassement(page);
   await page.clock.resume();
   await page.reload();
-  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   expect(await lignesDuClassement(page)).toEqual(classement);
 
   await page.getByRole('button', { name: 'Revanche' }).click();
@@ -380,12 +380,12 @@ test('Armageddon : la nulle fait gagner les noirs ; « Fin de partie » avant «
   await avancer(page, 2_000);
   await toucher(page, 'Fin de partie');
   await toucher(page, 'Nulle');
-  await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
+  await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   await expect(page.getByTestId('bilan-fin')).toHaveText(
     'Nulle avec l’option « Armageddon » : les noirs gagnent.',
   );
   await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+3 points');
-  expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);
+  expect(await lignesDuClassement(page)).toEqual(['1Bruno3points', '2Léa0point']);
 });
 
 test('retour arrière en plein tour, puis temps tombé page fermée : la défaite au temps est constatée', async ({
@@ -413,7 +413,7 @@ test('retour arrière en plein tour, puis temps tombé page fermée : la défait
   await toucher(page, 'Reprendre');
   await avancer(page, 5_000);
 
-  // La page est fermée pendant le tour de Papi, et rouverte 2 minutes plus tard : son temps est
+  // La page est fermée pendant le tour de Bruno, et rouverte 2 minutes plus tard : son temps est
   // tombé entre-temps, Léa gagne au temps, une seule fois.
   const maintenant = await page.evaluate(() => Date.now());
   await page.clock.setSystemTime(maintenant + 120_000);
@@ -421,8 +421,8 @@ test('retour arrière en plein tour, puis temps tombé page fermée : la défait
   await avancerJusquA(page, page.getByTestId('titre-fin'));
   await expect(page.getByTestId('titre-fin')).toHaveText('Léa gagne au temps');
   await expect(temps(page, 'noirs')).toHaveCount(0);
-  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Papi0point']);
+  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
   await page.reload();
   await avancerJusquA(page, page.getByTestId('titre-fin'));
-  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Papi0point']);
+  expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
 });

@@ -121,7 +121,7 @@ describe('libellés de la partie', () => {
       consignePassage('Bruno', 15),
       `Bruno, touche «${NBSP}C’est moi${NBSP}» quand tu tiens le téléphone${NBSP}: la cible de la manche est 15 secondes.`,
     );
-    assert.equal(tourDe('Bruno'), `À toi, Bruno${NBSP}!`);
+    assert.equal(tourDe('Bruno'), `À toi, Bruno`);
     assert.equal(libelleCible(20), `Cible${NBSP}: 20 secondes`);
     assert.equal(
       consigneEssai(10),

@@ -1,4 +1,4 @@
-import { listerPrenoms } from '../../../shared/ui/format';
+import { dePrenom, listerPrenoms } from '../../../shared/ui/format';
 import {
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -50,7 +50,7 @@ export function reglesDuJeu(): readonly string[] {
     `Quand il ne reste qu’un joueur, la manche s’arrête${INS}: il marque ${points(POINTS_DU_DERNIER_EN_LICE)} de plus. ${points(POINTS_PAR_AMPOULE_JUSTE)} par ampoule rejouée juste, pour tout le monde.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
     `Les six ampoules se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${INS}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
-    `Pour corser le jeu, l’option ${cite(OPTION_DEUX_AMPOULES)}${INS}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième ampoule${INS}; les points ne changent pas.`,
+    `Option ${cite(OPTION_DEUX_AMPOULES)}${INS}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième ampoule${INS}; les points ne changent pas.`,
     `Autre option, ${cite(OPTION_A_REBOURS)}${INS}: chacun rejoue la guirlande de la dernière ampoule à la première, puis en ajoute une au bout comme d’habitude. Avec ${cite(OPTION_DEUX_AMPOULES)}, les deux dernières accrochées se rejouent donc en premier, la dernière d’abord. Les points ne changent pas.`,
   ];
 }
@@ -155,7 +155,7 @@ export function consignePassage(
 }
 
 export function tourDe(prenom: string): string {
-  return `À toi, ${prenom}${INS}!`;
+  return `À toi, ${prenom}`;
 }
 
 /**
@@ -182,11 +182,11 @@ export function consigneJeu(
   if (longueur === 0) {
     return `Touche ${nombre} pour commencer la guirlande.`;
   }
-  return `Bravo${INS}! Ajoute ${nombre} au bout de la guirlande.`;
+  return `Juste. Ajoute ${nombre} au bout de la guirlande.`;
 }
 
 export function titreErreur(prenom: string): string {
-  return `Raté, ${prenom}${INS}!`;
+  return `Erreur ${dePrenom(prenom)}`;
 }
 
 /** « 1re », « 2e »… */

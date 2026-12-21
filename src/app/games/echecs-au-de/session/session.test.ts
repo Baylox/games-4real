@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { erreurDeCode } from '../domaine/aides-test';
-import { auTourDePapi, cavalierTire, DEBUT, demarrer, HASARD, PLUS_TARD } from './aides-test';
+import { auTourDeBruno, cavalierTire, DEBUT, demarrer, HASARD, PLUS_TARD } from './aides-test';
 import { resultatDeLaPartie } from './lecture';
 import { coupJoue, declarerFin, demarrerSession, lancerLeDe, relancer, revanche } from './session';
 
@@ -38,14 +38,14 @@ describe('une partie d’Échecs au dé', () => {
   });
 
   it('« Coup joué » passe le trait à l’adversaire et compte un tour', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.equal(session.tours, 1);
     assert.deepEqual(session.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
   });
 
   it('« Relancer » tire une autre pièce pour le même joueur, sans compter de tour', () => {
-    const papi = lancerLeDe(auTourDePapi(), HASARD.tour, DEBUT + 10_000);
+    const papi = lancerLeDe(auTourDeBruno(), HASARD.tour, DEBUT + 10_000);
     const session = relancer(papi, HASARD.tour, DEBUT + 10_000 + PLUS_TARD);
 
     assert.equal(session.tours, 1);
@@ -170,16 +170,16 @@ describe('une partie d’Échecs au dé', () => {
   });
 
   it('finit sur une victoire : 3 points au gagnant, rien au perdant', () => {
-    const session = declarerFin(auTourDePapi(), { comment: 'victoire', gagnant: 1 });
+    const session = declarerFin(auTourDeBruno(), { comment: 'victoire', gagnant: 1 });
     const resultat = resultatDeLaPartie(session);
 
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'victoire', gagnant: 1 } });
-    assert.deepEqual(resultat.gagnant, { id: 1, prenom: 'Papi' });
+    assert.deepEqual(resultat.gagnant, { id: 1, prenom: 'Bruno' });
     assert.deepEqual(
       resultat.joueurs.map(({ prenom, camp, points }) => [prenom, camp, points]),
       [
         ['Léa', 'blancs', 0],
-        ['Papi', 'noirs', 3],
+        ['Bruno', 'noirs', 3],
       ],
     );
     assert.equal(resultat.tours, 1);
@@ -207,9 +207,9 @@ describe('une partie d’Échecs au dé', () => {
   });
 
   it('« Revanche » : les mêmes joueurs, couleurs inversées, une partie neuve', () => {
-    const session = revanche(declarerFin(auTourDePapi(), { comment: 'victoire', gagnant: 1 }));
+    const session = revanche(declarerFin(auTourDeBruno(), { comment: 'victoire', gagnant: 1 }));
 
-    assert.deepEqual(session.configuration.prenoms, ['Papi', 'Léa']);
+    assert.deepEqual(session.configuration.prenoms, ['Bruno', 'Léa']);
     assert.equal(session.tours, 0);
     assert.deepEqual(session.etape, { phase: 'tour', joueur: 0, piece: null, lanceA: null });
   });

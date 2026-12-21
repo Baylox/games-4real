@@ -45,11 +45,11 @@ export function aleaDesPaires(blancs: Piece, noirs: Piece): Alea {
 }
 
 /**
- * La partie de l'exemple des règles : Léa a les blancs, Papi les noirs, sans limite de temps.
+ * La partie de l'exemple des règles : Léa a les blancs, Bruno les noirs, sans limite de temps.
  */
 export function configuration(surcharge: Partial<Configuration> = {}): Configuration {
   return {
-    prenoms: ['Léa', 'Papi'],
+    prenoms: ['Léa', 'Bruno'],
     avecPendule: false,
     minutes: [5, 5],
     ajout: 0,

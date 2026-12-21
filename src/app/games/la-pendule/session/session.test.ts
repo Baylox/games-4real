@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, DEBUT, demarrer, MINUTE } from './aides-test';
+import { apres, auTourDeBruno, commencee, DEBUT, demarrer, MINUTE } from './aides-test';
 import {
   commencer,
   constaterChute,
@@ -32,10 +32,10 @@ describe('début de partie', () => {
       () => demarrerSession(configuration({ prenoms: ['Léa'] })),
       erreurDeCode('DEUX_JOUEURS_ATTENDUS'),
     );
-    const prenoms = ['Léa', 'Papi'];
+    const prenoms = ['Léa', 'Bruno'];
     const session = demarrerSession(configuration({ prenoms }));
     prenoms[0] = 'Tom';
-    assert.deepEqual(session.configuration.prenoms, ['Léa', 'Papi']);
+    assert.deepEqual(session.configuration.prenoms, ['Léa', 'Bruno']);
   });
 
   it('« Commencer » : les blancs ont le trait, leur temps s’écoule', () => {
@@ -49,7 +49,7 @@ describe('début de partie', () => {
 
 describe('le passage du tour', () => {
   it('arrête le temps de celui qui touche sa moitié et lance celui de l’autre', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000, 5 * MINUTE]);
     assert.deepEqual(session.etape, { phase: 'tour', joueur: PAPI, debut: apres(20_000) });
@@ -66,7 +66,7 @@ describe('le passage du tour', () => {
   });
 
   it('ne rend pas le tour sur un double toucher : le second est ignoré', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.equal(toucher(session, LEA, apres(20_050)), session);
   });
@@ -83,13 +83,13 @@ describe('le passage du tour', () => {
   });
 
   it('ajoute l’ajout réglé au temps de celui qui vient de jouer, au moment où il touche', () => {
-    const session = auTourDePapi({ ajout: 5 });
+    const session = auTourDeBruno({ ajout: 5 });
 
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000 + 5_000, 5 * MINUTE]);
   });
 
   it('prend chaque coup en compte, même rapide', () => {
-    let session = auTourDePapi();
+    let session = auTourDeBruno();
     session = figer(toucher(session, PAPI, apres(20_100)));
     session = figer(toucher(session, LEA, apres(20_200)));
 
@@ -99,8 +99,8 @@ describe('le passage du tour', () => {
 });
 
 describe('la chute du temps', () => {
-  it('fait perdre celui dont le temps tombe à zéro, comme Papi dans l’exemple', () => {
-    const session = auTourDePapi();
+  it('fait perdre celui dont le temps tombe à zéro, comme Bruno dans l’exemple', () => {
+    const session = auTourDeBruno();
 
     assert.equal(constaterChute(session, apres(20_000 + 5 * MINUTE - 1)), session);
     assert.deepEqual(constaterChute(session, apres(20_000 + 5 * MINUTE)), {
@@ -111,7 +111,7 @@ describe('la chute du temps', () => {
   });
 
   it('ne laisse pas jouer un coup après la chute : toucher sa moitié trop tard fait perdre', () => {
-    const session = figer(toucher(auTourDePapi({ ajout: 5 }), PAPI, apres(20_000 + 6 * MINUTE)));
+    const session = figer(toucher(auTourDeBruno({ ajout: 5 }), PAPI, apres(20_000 + 6 * MINUTE)));
 
     assert.deepEqual(session.restants, [15 * MINUTE - 15_000, 0]);
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
@@ -131,13 +131,13 @@ describe('la veille du téléphone', () => {
   });
 
   it('décompte le temps passé en veille, à l’heure murale', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.deepEqual(restantsA(session, enVeille(4 * MINUTE)), [15 * MINUTE - 20_000, 1 * MINUTE]);
   });
 
   it('constate la chute survenue pendant la veille', () => {
-    const session = figer(constaterChute(auTourDePapi(), enVeille(6 * MINUTE)));
+    const session = figer(constaterChute(auTourDeBruno(), enVeille(6 * MINUTE)));
 
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
   });
@@ -145,13 +145,16 @@ describe('la veille du téléphone', () => {
   it('garde l’horloge monotone quand l’heure murale recule', () => {
     const recul = { murale: DEBUT.murale, monotone: DEBUT.monotone + 30_000 };
 
-    assert.deepEqual(restantsA(auTourDePapi(), recul), [15 * MINUTE - 20_000, 5 * MINUTE - 10_000]);
+    assert.deepEqual(restantsA(auTourDeBruno(), recul), [
+      15 * MINUTE - 20_000,
+      5 * MINUTE - 10_000,
+    ]);
   });
 });
 
 describe('la pause', () => {
   it('arrête les deux temps, puis repart du joueur au trait', () => {
-    const enPause = figer(mettreEnPause(auTourDePapi(), apres(30_000)));
+    const enPause = figer(mettreEnPause(auTourDeBruno(), apres(30_000)));
 
     assert.deepEqual(enPause.restants, [15 * MINUTE - 20_000, 5 * MINUTE - 10_000]);
     assert.deepEqual(enPause.etape, { phase: 'pause', joueur: PAPI, apresRechargement: false });
@@ -166,7 +169,7 @@ describe('la pause', () => {
   });
 
   it('constate la chute si le temps était déjà tombé', () => {
-    const session = figer(mettreEnPause(auTourDePapi(), apres(10 * MINUTE)));
+    const session = figer(mettreEnPause(auTourDeBruno(), apres(10 * MINUTE)));
 
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
   });
@@ -180,21 +183,21 @@ describe('la pause', () => {
 describe('après un rechargement de la page', () => {
   it('décompte le temps écoulé depuis le début du tour, à l’heure murale, et revient en pause', () => {
     // La page rechargée a une horloge monotone neuve : seule l'heure murale fait foi.
-    const session = figer(interrompre(auTourDePapi(), DEBUT.murale + 20_000 + 30_000));
+    const session = figer(interrompre(auTourDeBruno(), DEBUT.murale + 20_000 + 30_000));
 
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000, 5 * MINUTE - 30_000]);
     assert.deepEqual(session.etape, { phase: 'pause', joueur: PAPI, apresRechargement: true });
   });
 
   it('fait perdre au temps si le temps est tombé pendant ce temps-là', () => {
-    const session = figer(interrompre(auTourDePapi(), DEBUT.murale + 20_000 + 5 * MINUTE));
+    const session = figer(interrompre(auTourDeBruno(), DEBUT.murale + 20_000 + 5 * MINUTE));
 
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000, 0]);
   });
 
   it('ne décompte rien si l’heure de l’appareil a reculé', () => {
-    const session = figer(interrompre(auTourDePapi(), DEBUT.murale));
+    const session = figer(interrompre(auTourDeBruno(), DEBUT.murale));
 
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000, 5 * MINUTE]);
   });
@@ -211,7 +214,7 @@ describe('après un rechargement de la page', () => {
 describe('la fin de partie déclarée', () => {
   it('mat ou abandon : le vainqueur est celui que l’on désigne, les temps sont arrêtés', () => {
     const session = figer(
-      declarerFin(auTourDePapi(), apres(25_000), { comment: 'mat', gagnant: PAPI }),
+      declarerFin(auTourDeBruno(), apres(25_000), { comment: 'mat', gagnant: PAPI }),
     );
 
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000, 5 * MINUTE - 5_000]);
@@ -239,10 +242,10 @@ describe('la fin de partie déclarée', () => {
 
 describe('la revanche', () => {
   it('inverse les couleurs, chacun garde son temps, et attend « Commencer »', () => {
-    const finie = figer(declarerFin(auTourDePapi(), apres(25_000), { comment: 'nulle' }));
+    const finie = figer(declarerFin(auTourDeBruno(), apres(25_000), { comment: 'nulle' }));
     const session = figer(revanche(finie));
 
-    assert.deepEqual(session, demarrer({ prenoms: ['Papi', 'Léa'], minutes: [5, 15] }));
+    assert.deepEqual(session, demarrer({ prenoms: ['Bruno', 'Léa'], minutes: [5, 15] }));
   });
 
   it('sans « Armageddon », chacun garde son temps après une nulle', () => {
@@ -250,7 +253,7 @@ describe('la revanche', () => {
     const finie = figer(declarerFin(commencer(debut, DEBUT), apres(1_000), { comment: 'nulle' }));
     const session = revanche(finie);
 
-    assert.deepEqual(session.configuration.prenoms, ['Papi', 'Léa']);
+    assert.deepEqual(session.configuration.prenoms, ['Bruno', 'Léa']);
     assert.deepEqual(session.configuration.minutes, [5, 10]);
     assert.deepEqual(session.restants, [5 * MINUTE, 10 * MINUTE]);
   });
@@ -262,7 +265,7 @@ describe('la revanche', () => {
 
     assert.deepEqual(
       session,
-      demarrer({ prenoms: ['Papi', 'Léa'], minutes: [10, 5], armageddon: true }),
+      demarrer({ prenoms: ['Bruno', 'Léa'], minutes: [10, 5], armageddon: true }),
     );
     assert.deepEqual(session.restants, [10 * MINUTE, 5 * MINUTE]);
   });
