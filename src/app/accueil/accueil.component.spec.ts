@@ -625,3 +625,75 @@ describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
     expect(lienRejouer(racine)).toBeNull();
   });
 });
+
+describe('AccueilComponent, groupes de jeux', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  async function afficherLesJeux(): Promise<HTMLElement> {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: StockageService, useValue: creerStockageEnMemoire() },
+      ],
+    });
+    const fixture = TestBed.createComponent(AccueilComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const groupes = (racine: HTMLElement): HTMLUListElement[] =>
+    Array.from(racine.querySelectorAll<HTMLUListElement>('[data-testid="groupe-de-jeux"]'));
+
+  const nomDuGroupe = (racine: HTMLElement, groupe: HTMLElement): string => {
+    const titre = racine.querySelector(`#${groupe.getAttribute('aria-labelledby') ?? ''}`);
+    return titre?.textContent?.trim() ?? '';
+  };
+
+  const titresDesJeux = (groupe: HTMLElement): string[] =>
+    Array.from(groupe.querySelectorAll('a')).map(
+      (lien) => lien.querySelector('span')?.textContent?.trim() ?? '',
+    );
+
+  it('affiche les jeux, puis les échecs, puis les autres jeux, chacun nommé par son titre', async () => {
+    const racine = await afficherLesJeux();
+
+    expect(
+      groupes(racine).map((groupe) => [nomDuGroupe(racine, groupe), titresDesJeux(groupe)]),
+    ).toEqual([
+      ['Les jeux', ['L’intrus', 'La bombe']],
+      ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé']],
+      ['Les autres jeux', ['La guirlande', 'Le chrono à l’aveugle', 'Le complice']],
+    ]);
+  });
+
+  it('garde « Les jeux » comme titre de section et range les deux autres groupes en sous-titres', async () => {
+    const racine = await afficherLesJeux();
+    const section = racine.querySelector('section[aria-labelledby="titre-jeux"]');
+
+    expect(section?.querySelector('h2')?.textContent?.trim()).toBe('Les jeux');
+    expect(
+      Array.from(section?.querySelectorAll('h3') ?? []).map((titre) => titre.textContent?.trim()),
+    ).toEqual(['Les échecs', 'Les autres jeux']);
+  });
+
+  it('mène chaque carte à son jeu', async () => {
+    const racine = await afficherLesJeux();
+    const liens = groupes(racine).flatMap((groupe) =>
+      Array.from(groupe.querySelectorAll('a')).map((lien) => lien.getAttribute('href')),
+    );
+
+    expect(liens).toEqual([
+      '/intrus',
+      '/la-bombe',
+      '/la-pendule',
+      '/echec-et-paire',
+      '/echecs-au-de',
+      '/la-guirlande',
+      '/le-chrono',
+      '/le-complice',
+    ]);
+  });
+});
