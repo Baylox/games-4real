@@ -389,6 +389,34 @@ describe('avec la pendule', () => {
     });
   });
 
+  it('fait perdre celui qui touche sa moitié après la chute, sans lui rendre l’ajout', () => {
+    const session = auTourDeBruno({ ...AVEC_PENDULE, ajout: 5 });
+
+    const finie = toucher(session, PAPI, apres(20_000 + 6 * MINUTE));
+
+    assert.deepEqual(finie.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
+    assert.deepEqual(finie.restants, [15 * MINUTE - 15_000, 0]);
+  });
+
+  it('fait perdre celui qui accuse après la chute, sans toucher au duel', () => {
+    const session = auTourDeBruno(AVEC_PENDULE);
+
+    const finie = accuser(session, PAPI, 'tour', apres(20_000 + 6 * MINUTE));
+
+    assert.deepEqual(finie.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
+    assert.deepEqual(finie.duel, session.duel);
+    assert.equal(finie.annonce, null);
+  });
+
+  it('fait perdre celui qui met en pause après la chute, sans passer par la pause', () => {
+    const session = auTourDeBruno(AVEC_PENDULE);
+
+    const finie = mettreEnPause(session, apres(20_000 + 6 * MINUTE));
+
+    assert.deepEqual(finie.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } });
+    assert.deepEqual(finie.restants, [15 * MINUTE - 20_000, 0]);
+  });
+
   it('arrête les temps à la paire prise', () => {
     let session = commencee(AVEC_PENDULE);
     session = figer(accuser(session, LEA, 'fou', apres(1_000)));
