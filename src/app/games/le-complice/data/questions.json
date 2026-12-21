@@ -5,89 +5,9 @@
       "nom": "Nature et sciences",
       "questions": [
         {
-          "question": "Combien de pattes a une araignée ?",
-          "choix": ["8", "6", "10"],
-          "reponse": "8"
-        },
-        {
-          "question": "Combien de pattes a un insecte ?",
-          "choix": ["4", "6", "8"],
-          "reponse": "6"
-        },
-        {
-          "question": "Comment appelle-t-on la femelle du sanglier ?",
-          "choix": ["La laie", "La biche", "La brebis"],
-          "reponse": "La laie"
-        },
-        {
-          "question": "Quel animal barrit ?",
-          "choix": ["Le lion", "Le loup", "L’éléphant"],
-          "reponse": "L’éléphant"
-        },
-        {
-          "question": "Combien de bosses a un dromadaire ?",
-          "choix": ["2", "3", "1"],
-          "reponse": "1"
-        },
-        {
-          "question": "Combien d’ailes a une mouche ?",
-          "choix": ["4", "6", "2"],
-          "reponse": "2"
-        },
-        {
           "question": "Combien de cœurs a une pieuvre ?",
           "choix": ["1", "3", "2"],
           "reponse": "3"
-        },
-        {
-          "question": "Quel animal est un insecte ?",
-          "choix": ["L’araignée", "Le scorpion", "La fourmi"],
-          "reponse": "La fourmi"
-        },
-        {
-          "question": "Combien de dents a un adulte, dents de sagesse comprises ?",
-          "choix": ["32", "28", "36"],
-          "reponse": "32"
-        },
-        {
-          "question": "Combien de dents de lait a un enfant ?",
-          "choix": ["16", "20", "24"],
-          "reponse": "20"
-        },
-        {
-          "question": "Quel os se trouve dans la cuisse ?",
-          "choix": ["Le fémur", "L’humérus", "Le crâne"],
-          "reponse": "Le fémur"
-        },
-        {
-          "question": "Quel métal un aimant attire-t-il ?",
-          "choix": ["L’or", "Le cuivre", "Le fer"],
-          "reponse": "Le fer"
-        },
-        {
-          "question": "Quelle planète est la plus proche du Soleil ?",
-          "choix": ["Vénus", "Mars", "Mercure"],
-          "reponse": "Mercure"
-        },
-        {
-          "question": "Quelle est la plus grande planète du système solaire ?",
-          "choix": ["Jupiter", "Mars", "Neptune"],
-          "reponse": "Jupiter"
-        },
-        {
-          "question": "Combien d’os compte le squelette d’un adulte ?",
-          "choix": ["206", "186", "226"],
-          "reponse": "206"
-        },
-        {
-          "question": "Quel est le symbole chimique de l’or ?",
-          "choix": ["Or", "Ag", "Au"],
-          "reponse": "Au"
-        },
-        {
-          "question": "Quel est le symbole chimique du fer ?",
-          "choix": ["Fi", "Fe", "Fr"],
-          "reponse": "Fe"
         },
         {
           "question": "Quel est le symbole chimique du sodium ?",
@@ -103,26 +23,6 @@
           "question": "Quelle planète est la plus chaude du système solaire ?",
           "choix": ["Mars", "Vénus", "Mercure"],
           "reponse": "Vénus"
-        },
-        {
-          "question": "Combien de planètes compte le système solaire ?",
-          "choix": ["8", "9", "10"],
-          "reponse": "8"
-        },
-        {
-          "question": "Quel est le plus grand animal du monde ?",
-          "choix": ["Le cachalot", "L’éléphant d’Afrique", "La baleine bleue"],
-          "reponse": "La baleine bleue"
-        },
-        {
-          "question": "Quel est l’animal terrestre le plus rapide ?",
-          "choix": ["Le cheval", "Le guépard", "Le lévrier"],
-          "reponse": "Le guépard"
-        },
-        {
-          "question": "Combien de cavités compte le cœur humain ?",
-          "choix": ["4", "2", "3"],
-          "reponse": "4"
         },
         {
           "question": "Quel organe produit l’insuline ?",
@@ -143,6 +43,136 @@
           "question": "Quelle vitamine la peau fabrique-t-elle au soleil ?",
           "choix": ["La vitamine C", "La vitamine B12", "La vitamine D"],
           "reponse": "La vitamine D"
+        },
+        {
+          "question": "Quel est le symbole chimique du tungstène ?",
+          "choix": ["Tu", "W", "Tg"],
+          "reponse": "W"
+        },
+        {
+          "question": "Quel est le symbole chimique du potassium ?",
+          "choix": ["K", "P", "Po"],
+          "reponse": "K"
+        },
+        {
+          "question": "Quel gaz rare tire son nom du mot grec désignant le Soleil ?",
+          "choix": ["Le néon", "L’argon", "L’hélium"],
+          "reponse": "L’hélium"
+        },
+        {
+          "question": "Quelle unité mesure la résistance électrique ?",
+          "choix": ["L’ohm", "Le volt", "L’ampère"],
+          "reponse": "L’ohm"
+        },
+        {
+          "question": "Quelle hormone est surnommée « hormone du stress » ?",
+          "choix": ["La mélatonine", "Le cortisol", "L’insuline"],
+          "reponse": "Le cortisol"
+        },
+        {
+          "question": "Quelle glande sécrète la mélatonine ?",
+          "choix": ["La thyroïde", "L’hypophyse", "La glande pinéale"],
+          "reponse": "La glande pinéale"
+        },
+        {
+          "question": "Quel est le plus petit os du corps humain ?",
+          "choix": ["Le marteau", "L’étrier", "L’enclume"],
+          "reponse": "L’étrier"
+        },
+        {
+          "question": "Quelle maladie est due à une carence en vitamine C ?",
+          "choix": ["Le scorbut", "Le rachitisme", "Le béribéri"],
+          "reponse": "Le scorbut"
+        },
+        {
+          "question": "Qui a découvert la pénicilline en 1928 ?",
+          "choix": ["Louis Pasteur", "Robert Koch", "Alexander Fleming"],
+          "reponse": "Alexander Fleming"
+        },
+        {
+          "question": "Qui a publié en 1869 la classification périodique des éléments ?",
+          "choix": ["Niels Bohr", "Dmitri Mendeleïev", "Antoine Lavoisier"],
+          "reponse": "Dmitri Mendeleïev"
+        },
+        {
+          "question": "Quel astronome a défendu en 1543 un système centré sur le Soleil ?",
+          "choix": ["Copernic", "Galilée", "Kepler"],
+          "reponse": "Copernic"
+        },
+        {
+          "question": "Quelle galaxie porte aussi le nom de M31 ?",
+          "choix": ["Le Sombrero", "Le Triangle", "Andromède"],
+          "reponse": "Andromède"
+        },
+        {
+          "question": "Autour de quelle planète tourne la lune Titan ?",
+          "choix": ["Jupiter", "Saturne", "Neptune"],
+          "reponse": "Saturne"
+        },
+        {
+          "question": "Quelle roche naît du calcaire soumis à la chaleur et à la pression ?",
+          "choix": ["Le marbre", "Le granite", "Le basalte"],
+          "reponse": "Le marbre"
+        },
+        {
+          "question": "De quel minerai tire-t-on l’aluminium ?",
+          "choix": ["La galène", "La pyrite", "La bauxite"],
+          "reponse": "La bauxite"
+        },
+        {
+          "question": "Quel alliage associe le cuivre et l’étain ?",
+          "choix": ["Le laiton", "Le bronze", "L’acier"],
+          "reponse": "Le bronze"
+        },
+        {
+          "question": "Quel sucre est naturellement présent dans le lait ?",
+          "choix": ["Le lactose", "Le fructose", "Le maltose"],
+          "reponse": "Le lactose"
+        },
+        {
+          "question": "À quelle famille de plantes appartient le vanillier ?",
+          "choix": ["Les palmiers", "Les légumineuses", "Les orchidées"],
+          "reponse": "Les orchidées"
+        },
+        {
+          "question": "De quelle fleur tire-t-on le safran ?",
+          "choix": ["La capucine", "Le crocus", "Le souci"],
+          "reponse": "Le crocus"
+        },
+        {
+          "question": "Quelle amanite est surnommée « calice de la mort » ?",
+          "choix": ["L’amanite phalloïde", "L’amanite tue-mouches", "L’amanite des Césars"],
+          "reponse": "L’amanite phalloïde"
+        },
+        {
+          "question": "Que mesure l’échelle de Beaufort ?",
+          "choix": ["La force des séismes", "La dureté des roches", "La force du vent"],
+          "reponse": "La force du vent"
+        },
+        {
+          "question": "Que mesure l’échelle de Scoville ?",
+          "choix": ["L’amertume du café", "Le piquant des piments", "L’acidité des agrumes"],
+          "reponse": "Le piquant des piments"
+        },
+        {
+          "question": "Comment appelle-t-on l’étude des champignons ?",
+          "choix": ["La mycologie", "L’entomologie", "La bryologie"],
+          "reponse": "La mycologie"
+        },
+        {
+          "question": "Quelle est, à peu près, la vitesse de la lumière dans le vide ?",
+          "choix": ["30 000 km/s", "3 000 000 km/s", "300 000 km/s"],
+          "reponse": "300 000 km/s"
+        },
+        {
+          "question": "Combien de temps la lumière du Soleil met-elle à nous parvenir ?",
+          "choix": ["Environ 8 secondes", "Environ 8 minutes", "Environ 8 heures"],
+          "reponse": "Environ 8 minutes"
+        },
+        {
+          "question": "Quelle comète revient près du Soleil tous les 76 ans environ ?",
+          "choix": ["La comète de Halley", "La comète Hale-Bopp", "La comète Hyakutake"],
+          "reponse": "La comète de Halley"
         }
       ]
     },
@@ -181,66 +211,6 @@
           "reponse": "Varsovie"
         },
         {
-          "question": "Quelle est la capitale du Danemark ?",
-          "choix": ["Aarhus", "Odense", "Copenhague"],
-          "reponse": "Copenhague"
-        },
-        {
-          "question": "Quelle est la capitale des États-Unis ?",
-          "choix": ["New York", "Los Angeles", "Washington"],
-          "reponse": "Washington"
-        },
-        {
-          "question": "Quel est le plus grand océan du monde ?",
-          "choix": ["L’océan Atlantique", "L’océan Pacifique", "L’océan Indien"],
-          "reponse": "L’océan Pacifique"
-        },
-        {
-          "question": "Quel fleuve traverse Bordeaux ?",
-          "choix": ["La Loire", "La Garonne", "La Seine"],
-          "reponse": "La Garonne"
-        },
-        {
-          "question": "Quel fleuve traverse Londres ?",
-          "choix": ["Le Danube", "Le Tibre", "La Tamise"],
-          "reponse": "La Tamise"
-        },
-        {
-          "question": "Quel fleuve traverse Rome ?",
-          "choix": ["Le Tibre", "La Seine", "Le Nil"],
-          "reponse": "Le Tibre"
-        },
-        {
-          "question": "Dans quel pays se trouve le Taj Mahal ?",
-          "choix": ["Le Népal", "L’Inde", "L’Égypte"],
-          "reponse": "L’Inde"
-        },
-        {
-          "question": "Quel est le plus haut sommet des Alpes ?",
-          "choix": ["Le Cervin", "Le mont Blanc", "Le mont Rose"],
-          "reponse": "Le mont Blanc"
-        },
-        {
-          "question": "Combien d’étoiles y a-t-il sur le drapeau européen ?",
-          "choix": ["15", "12", "27"],
-          "reponse": "12"
-        },
-        {
-          "question": "Quelle langue parle-t-on au Brésil ?",
-          "choix": ["L’espagnol", "L’italien", "Le portugais"],
-          "reponse": "Le portugais"
-        },
-        {
-          "question": "Quelle est la monnaie du Japon ?",
-          "choix": ["Le yen", "Le dollar", "La livre"],
-          "reponse": "Le yen"
-        },
-        {
-          "question": "En Australie, en quelle saison tombe Noël ?",
-          "choix": ["L’hiver", "L’automne", "L’été"],
-          "reponse": "L’été"
-        },
-        {
           "question": "Quelle est la capitale de la Nouvelle-Zélande ?",
           "choix": ["Wellington", "Auckland", "Christchurch"],
           "reponse": "Wellington"
@@ -261,34 +231,9 @@
           "reponse": "Zagreb"
         },
         {
-          "question": "Quel est le plus long fleuve de France ?",
-          "choix": ["La Seine", "Le Rhône", "La Loire"],
-          "reponse": "La Loire"
-        },
-        {
-          "question": "Quel est le plus petit pays du monde ?",
-          "choix": ["Saint-Marin", "Le Vatican", "Monaco"],
-          "reponse": "Le Vatican"
-        },
-        {
-          "question": "Quel est le plus grand pays du monde ?",
-          "choix": ["La Russie", "Le Canada", "La Chine"],
-          "reponse": "La Russie"
-        },
-        {
           "question": "Dans quel pays se trouve Tombouctou ?",
           "choix": ["Le Niger", "Le Tchad", "Le Mali"],
           "reponse": "Le Mali"
-        },
-        {
-          "question": "Quelle est la monnaie de la Suède ?",
-          "choix": ["Le franc", "La couronne", "L’euro"],
-          "reponse": "La couronne"
-        },
-        {
-          "question": "Quel détroit sépare l’Espagne du Maroc ?",
-          "choix": ["Gibraltar", "Le Bosphore", "Le pas de Calais"],
-          "reponse": "Gibraltar"
         },
         {
           "question": "Sur quel continent se trouve le désert d’Atacama ?",
@@ -299,6 +244,116 @@
           "question": "Dans quel pays se trouve le Kilimandjaro ?",
           "choix": ["L’Ouganda", "La Tanzanie", "Le Kenya"],
           "reponse": "La Tanzanie"
+        },
+        {
+          "question": "Dans quelle ville siège le Parlement fédéral suisse ?",
+          "choix": ["Genève", "Berne", "Zurich"],
+          "reponse": "Berne"
+        },
+        {
+          "question": "Quelle est la capitale du Pakistan ?",
+          "choix": ["Karachi", "Lahore", "Islamabad"],
+          "reponse": "Islamabad"
+        },
+        {
+          "question": "Quelle est la capitale du Viêt Nam ?",
+          "choix": ["Hanoï", "Hô-Chi-Minh-Ville", "Da Nang"],
+          "reponse": "Hanoï"
+        },
+        {
+          "question": "Quelle est la capitale de la Slovénie ?",
+          "choix": ["Bratislava", "Ljubljana", "Maribor"],
+          "reponse": "Ljubljana"
+        },
+        {
+          "question": "Quelle est la capitale du Nigeria ?",
+          "choix": ["Lagos", "Kano", "Abuja"],
+          "reponse": "Abuja"
+        },
+        {
+          "question": "Quelle est la capitale de l’Équateur ?",
+          "choix": ["Quito", "Guayaquil", "Cuenca"],
+          "reponse": "Quito"
+        },
+        {
+          "question": "Dans quelle mer se jette le Danube ?",
+          "choix": ["La mer Adriatique", "La mer Noire", "La mer Égée"],
+          "reponse": "La mer Noire"
+        },
+        {
+          "question": "Quel fleuve arrose Tolède et Lisbonne ?",
+          "choix": ["Le Douro", "L’Èbre", "Le Tage"],
+          "reponse": "Le Tage"
+        },
+        {
+          "question": "Quelle île se partagent Haïti et la République dominicaine ?",
+          "choix": ["Hispaniola", "Porto Rico", "La Jamaïque"],
+          "reponse": "Hispaniola"
+        },
+        {
+          "question": "Dans quel pays se trouve le Machu Picchu ?",
+          "choix": ["La Bolivie", "Le Pérou", "L’Équateur"],
+          "reponse": "Le Pérou"
+        },
+        {
+          "question": "Dans quel pays se trouvent les temples d’Angkor ?",
+          "choix": ["La Thaïlande", "Le Laos", "Le Cambodge"],
+          "reponse": "Le Cambodge"
+        },
+        {
+          "question": "Dans quel pays se trouve la cité antique de Pétra ?",
+          "choix": ["La Jordanie", "Le Liban", "La Syrie"],
+          "reponse": "La Jordanie"
+        },
+        {
+          "question": "Quel détroit sépare les deux rives d’Istanbul ?",
+          "choix": ["Les Dardanelles", "Le Bosphore", "Le détroit d’Ormuz"],
+          "reponse": "Le Bosphore"
+        },
+        {
+          "question": "Quelle était la monnaie de l’Espagne avant l’euro ?",
+          "choix": ["L’escudo", "La lire", "La peseta"],
+          "reponse": "La peseta"
+        },
+        {
+          "question": "Quel département a pour préfecture Quimper ?",
+          "choix": ["Le Finistère", "Le Morbihan", "Les Côtes-d’Armor"],
+          "reponse": "Le Finistère"
+        },
+        {
+          "question": "Quelle est la préfecture de la Nièvre ?",
+          "choix": ["Auxerre", "Nevers", "Bourges"],
+          "reponse": "Nevers"
+        },
+        {
+          "question": "Quel est le plus haut sommet des Pyrénées ?",
+          "choix": ["Le Vignemale", "Le mont Perdu", "L’Aneto"],
+          "reponse": "L’Aneto"
+        },
+        {
+          "question": "Dans quelle ville russe se trouve le musée de l’Ermitage ?",
+          "choix": ["Saint-Pétersbourg", "Moscou", "Kazan"],
+          "reponse": "Saint-Pétersbourg"
+        },
+        {
+          "question": "Dans quelle ville de Toscane se court le Palio, à cheval ?",
+          "choix": ["Florence", "Sienne", "Pise"],
+          "reponse": "Sienne"
+        },
+        {
+          "question": "Quel canal relie la mer Rouge à la Méditerranée ?",
+          "choix": ["Le canal de Corinthe", "Le canal de Panama", "Le canal de Suez"],
+          "reponse": "Le canal de Suez"
+        },
+        {
+          "question": "À quel pays appartient le cap Horn ?",
+          "choix": ["Le Chili", "L’Argentine", "L’Afrique du Sud"],
+          "reponse": "Le Chili"
+        },
+        {
+          "question": "Quel pays est entièrement entouré par l’Afrique du Sud ?",
+          "choix": ["Le Botswana", "Le Lesotho", "Le Zimbabwe"],
+          "reponse": "Le Lesotho"
         }
       ]
     },
@@ -307,84 +362,9 @@
       "nom": "Histoire et culture",
       "questions": [
         {
-          "question": "En quelle année Christophe Colomb a-t-il atteint l’Amérique ?",
-          "choix": ["1515", "1610", "1492"],
-          "reponse": "1492"
-        },
-        {
-          "question": "En quelle année a eu lieu la bataille de Marignan ?",
-          "choix": ["1515", "1415", "1615"],
-          "reponse": "1515"
-        },
-        {
-          "question": "En quelle année l’homme a-t-il marché sur la Lune pour la première fois ?",
-          "choix": ["1969", "1959", "1979"],
-          "reponse": "1969"
-        },
-        {
-          "question": "Qui a été le premier homme à voyager dans l’espace ?",
-          "choix": ["Neil Armstrong", "Thomas Pesquet", "Youri Gagarine"],
-          "reponse": "Youri Gagarine"
-        },
-        {
-          "question": "Quelle reine de France a été guillotinée en 1793 ?",
-          "choix": ["Anne d’Autriche", "Marie-Antoinette", "Catherine de Médicis"],
-          "reponse": "Marie-Antoinette"
-        },
-        {
-          "question": "Qui a été le premier empereur des Français ?",
-          "choix": ["Charlemagne", "Louis XIV", "Napoléon Bonaparte"],
-          "reponse": "Napoléon Bonaparte"
-        },
-        {
-          "question": "Qui a peint « Les Tournesols » ?",
-          "choix": ["Léonard de Vinci", "Vincent van Gogh", "Pablo Picasso"],
-          "reponse": "Vincent van Gogh"
-        },
-        {
-          "question": "Qui a sculpté « Le Penseur » ?",
-          "choix": ["Michel-Ange", "Camille Claudel", "Auguste Rodin"],
-          "reponse": "Auguste Rodin"
-        },
-        {
-          "question": "Qui a écrit « Vingt mille lieues sous les mers » ?",
-          "choix": ["Victor Hugo", "Alexandre Dumas", "Jules Verne"],
-          "reponse": "Jules Verne"
-        },
-        {
-          "question": "Qui a écrit « Les Trois Mousquetaires » ?",
-          "choix": ["Alexandre Dumas", "Jules Verne", "Molière"],
-          "reponse": "Alexandre Dumas"
-        },
-        {
-          "question": "Qui a écrit le conte « Cendrillon » publié en 1697 ?",
-          "choix": ["Victor Hugo", "Molière", "Charles Perrault"],
-          "reponse": "Charles Perrault"
-        },
-        {
           "question": "Qui a composé « La Flûte enchantée » ?",
           "choix": ["Mozart", "Beethoven", "Bach"],
           "reponse": "Mozart"
-        },
-        {
-          "question": "Qui a composé « Les Quatre Saisons » ?",
-          "choix": ["Mozart", "Vivaldi", "Chopin"],
-          "reponse": "Vivaldi"
-        },
-        {
-          "question": "Quel grand compositeur est devenu sourd ?",
-          "choix": ["Mozart", "Vivaldi", "Beethoven"],
-          "reponse": "Beethoven"
-        },
-        {
-          "question": "Qui a mis au point le premier vaccin contre la rage ?",
-          "choix": ["Louis Pasteur", "Marie Curie", "Gustave Eiffel"],
-          "reponse": "Louis Pasteur"
-        },
-        {
-          "question": "Combien de bougies compte une couronne de l’Avent ?",
-          "choix": ["3", "4", "5"],
-          "reponse": "4"
         },
         {
           "question": "En quelle année le mur de Berlin est-il tombé ?",
@@ -432,11 +412,6 @@
           "reponse": "Charles de Gaulle"
         },
         {
-          "question": "Quel pharaon a vu son tombeau découvert en 1922 ?",
-          "choix": ["Toutânkhamon", "Ramsès II", "Khéops"],
-          "reponse": "Toutânkhamon"
-        },
-        {
           "question": "Qui a réalisé le film « Les Dents de la mer » ?",
           "choix": ["George Lucas", "Ridley Scott", "Steven Spielberg"],
           "reponse": "Steven Spielberg"
@@ -450,6 +425,146 @@
           "question": "Quel groupe a chanté « Bohemian Rhapsody » ?",
           "choix": ["Queen", "The Beatles", "Pink Floyd"],
           "reponse": "Queen"
+        },
+        {
+          "question": "Qui a réalisé « Les Tontons flingueurs » ?",
+          "choix": ["Henri Verneuil", "Georges Lautner", "Gérard Oury"],
+          "reponse": "Georges Lautner"
+        },
+        {
+          "question": "Qui a réalisé « Le Parrain » ?",
+          "choix": ["Francis Ford Coppola", "Martin Scorsese", "Brian De Palma"],
+          "reponse": "Francis Ford Coppola"
+        },
+        {
+          "question": "Qui a réalisé « Psychose » en 1960 ?",
+          "choix": ["Stanley Kubrick", "Orson Welles", "Alfred Hitchcock"],
+          "reponse": "Alfred Hitchcock"
+        },
+        {
+          "question": "Qui a réalisé « Pulp Fiction » ?",
+          "choix": ["David Fincher", "Quentin Tarantino", "Oliver Stone"],
+          "reponse": "Quentin Tarantino"
+        },
+        {
+          "question": "Qui a composé la musique du film « Le Bon, la Brute et le Truand » ?",
+          "choix": ["Ennio Morricone", "Nino Rota", "John Williams"],
+          "reponse": "Ennio Morricone"
+        },
+        {
+          "question": "Qui chante « La Bohème » en 1965 ?",
+          "choix": ["Gilbert Bécaud", "Yves Montand", "Charles Aznavour"],
+          "reponse": "Charles Aznavour"
+        },
+        {
+          "question": "Qui a écrit la chanson « Ne me quitte pas » ?",
+          "choix": ["Léo Ferré", "Jacques Brel", "Georges Brassens"],
+          "reponse": "Jacques Brel"
+        },
+        {
+          "question": "Quel groupe a sorti l’album « The Dark Side of the Moon » ?",
+          "choix": ["Pink Floyd", "Led Zeppelin", "Genesis"],
+          "reponse": "Pink Floyd"
+        },
+        {
+          "question": "Quel opéra raconte l’histoire d’une cigarière de Séville ?",
+          "choix": ["Tosca", "Norma", "Carmen"],
+          "reponse": "Carmen"
+        },
+        {
+          "question": "Qui a composé « La Traviata » ?",
+          "choix": ["Giacomo Puccini", "Giuseppe Verdi", "Gioachino Rossini"],
+          "reponse": "Giuseppe Verdi"
+        },
+        {
+          "question": "Qui a écrit « À la recherche du temps perdu » ?",
+          "choix": ["Marcel Proust", "André Gide", "Paul Valéry"],
+          "reponse": "Marcel Proust"
+        },
+        {
+          "question": "Qui a écrit « Cent ans de solitude » ?",
+          "choix": ["Jorge Luis Borges", "Pablo Neruda", "Gabriel García Márquez"],
+          "reponse": "Gabriel García Márquez"
+        },
+        {
+          "question": "Qui a écrit le roman « 1984 » ?",
+          "choix": ["Aldous Huxley", "George Orwell", "Ray Bradbury"],
+          "reponse": "George Orwell"
+        },
+        {
+          "question": "Qui a écrit « Le Deuxième Sexe » ?",
+          "choix": ["Simone de Beauvoir", "Marguerite Duras", "Françoise Sagan"],
+          "reponse": "Simone de Beauvoir"
+        },
+        {
+          "question": "Qui a peint « La Jeune Fille à la perle » ?",
+          "choix": ["Rembrandt", "Rubens", "Vermeer"],
+          "reponse": "Vermeer"
+        },
+        {
+          "question": "Qui a peint « Le Radeau de la Méduse » ?",
+          "choix": ["Eugène Delacroix", "Théodore Géricault", "Jacques-Louis David"],
+          "reponse": "Théodore Géricault"
+        },
+        {
+          "question": "En quelle année les Ottomans ont-ils pris Constantinople ?",
+          "choix": ["1453", "1204", "1571"],
+          "reponse": "1453"
+        },
+        {
+          "question": "Quel traité de paix est signé avec l’Allemagne en juin 1919 ?",
+          "choix": ["Le traité de Trianon", "Le traité de Sèvres", "Le traité de Versailles"],
+          "reponse": "Le traité de Versailles"
+        },
+        {
+          "question": "Quel édit Henri IV a-t-il signé en 1598 ?",
+          "choix": ["L’édit de Fontainebleau", "L’édit de Nantes", "L’édit de Milan"],
+          "reponse": "L’édit de Nantes"
+        },
+        {
+          "question": "En quelle année la peine de mort a-t-elle été abolie en France ?",
+          "choix": ["1981", "1974", "1968"],
+          "reponse": "1981"
+        },
+        {
+          "question": "Qui a été élu président de la République en 1974 ?",
+          "choix": ["François Mitterrand", "Jacques Chirac", "Valéry Giscard d’Estaing"],
+          "reponse": "Valéry Giscard d’Estaing"
+        },
+        {
+          "question": "Sur quelle île Napoléon est-il mort en 1821 ?",
+          "choix": ["L’île d’Elbe", "Sainte-Hélène", "La Corse"],
+          "reponse": "Sainte-Hélène"
+        },
+        {
+          "question": "Quel économiste a publié « La Richesse des nations » en 1776 ?",
+          "choix": ["Adam Smith", "David Ricardo", "Karl Marx"],
+          "reponse": "Adam Smith"
+        },
+        {
+          "question": "Dans quelle ville a éclaté le krach boursier d’octobre 1929 ?",
+          "choix": ["Londres", "Chicago", "New York"],
+          "reponse": "New York"
+        },
+        {
+          "question": "Quel fromage entre dans la recette classique du tiramisu ?",
+          "choix": ["La ricotta", "Le mascarpone", "La mozzarella"],
+          "reponse": "Le mascarpone"
+        },
+        {
+          "question": "Avec quelle viande prépare-t-on un osso buco traditionnel ?",
+          "choix": ["Le jarret de veau", "L’épaule d’agneau", "La joue de bœuf"],
+          "reponse": "Le jarret de veau"
+        },
+        {
+          "question": "Quelle sauce émulsionne beurre, jaunes d’œufs et estragon ?",
+          "choix": ["La béchamel", "La gribiche", "La béarnaise"],
+          "reponse": "La béarnaise"
+        },
+        {
+          "question": "Quel légume sec est à la base du houmous ?",
+          "choix": ["La lentille", "Le pois chiche", "La fève"],
+          "reponse": "Le pois chiche"
         }
       ]
     },
@@ -458,129 +573,14 @@
       "nom": "Chiffres et jeux",
       "questions": [
         {
-          "question": "Combien de côtés a un pentagone ?",
-          "choix": ["6", "5", "7"],
-          "reponse": "5"
-        },
-        {
-          "question": "Combien de côtés a un hexagone ?",
-          "choix": ["5", "8", "6"],
-          "reponse": "6"
-        },
-        {
-          "question": "Combien de côtés a un octogone ?",
-          "choix": ["8", "6", "10"],
-          "reponse": "8"
-        },
-        {
-          "question": "Combien de sommets a un cube ?",
-          "choix": ["6", "12", "8"],
-          "reponse": "8"
-        },
-        {
-          "question": "Combien de faces a une pyramide à base carrée ?",
-          "choix": ["5", "4", "6"],
-          "reponse": "5"
-        },
-        {
-          "question": "Combien font 7 × 8 ?",
-          "choix": ["54", "64", "56"],
-          "reponse": "56"
-        },
-        {
-          "question": "Combien font 6 × 9 ?",
-          "choix": ["45", "54", "56"],
-          "reponse": "54"
-        },
-        {
-          "question": "Combien font 12 × 12 ?",
-          "choix": ["124", "122", "144"],
-          "reponse": "144"
-        },
-        {
-          "question": "Combien font trois douzaines ?",
-          "choix": ["24", "36", "48"],
-          "reponse": "36"
-        },
-        {
-          "question": "Quel est le seul nombre premier pair ?",
-          "choix": ["4", "6", "2"],
-          "reponse": "2"
-        },
-        {
-          "question": "Combien de zéros compte un million écrit en chiffres ?",
-          "choix": ["5", "6", "7"],
-          "reponse": "6"
-        },
-        {
-          "question": "En chiffres romains, que vaut L ?",
-          "choix": ["100", "50", "500"],
-          "reponse": "50"
-        },
-        {
-          "question": "En chiffres romains, que vaut C ?",
-          "choix": ["10", "1 000", "100"],
-          "reponse": "100"
-        },
-        {
-          "question": "Combien de cordes a une guitare classique ?",
-          "choix": ["4", "6", "8"],
-          "reponse": "6"
-        },
-        {
-          "question": "Combien de cordes a un violon ?",
-          "choix": ["3", "6", "4"],
-          "reponse": "4"
-        },
-        {
-          "question": "Combien de joueurs d’une équipe de basket sont sur le terrain ?",
-          "choix": ["5", "6", "7"],
-          "reponse": "5"
-        },
-        {
-          "question": "Combien de joueurs d’une équipe de volley sont sur le terrain ?",
-          "choix": ["4", "6", "8"],
-          "reponse": "6"
-        },
-        {
-          "question": "Combien de cases compte un échiquier ?",
-          "choix": ["49", "81", "64"],
-          "reponse": "64"
-        },
-        {
-          "question": "Combien de pions a chaque joueur au début d’une partie d’échecs ?",
-          "choix": ["8", "6", "10"],
-          "reponse": "8"
-        },
-        {
           "question": "Combien de cartes compte un jeu de tarot ?",
           "choix": ["52", "54", "78"],
           "reponse": "78"
         },
         {
-          "question": "Sur un dé classique, combien font deux faces opposées ?",
-          "choix": ["7", "6", "8"],
-          "reponse": "7"
-        },
-        {
-          "question": "Combien de points compte un dé classique, toutes faces comprises ?",
-          "choix": ["18", "21", "24"],
-          "reponse": "21"
-        },
-        {
           "question": "Combien de points vaut un essai au rugby à XV ?",
           "choix": ["5", "3", "6"],
           "reponse": "5"
-        },
-        {
-          "question": "En chiffres romains, que vaut D ?",
-          "choix": ["1 000", "50", "500"],
-          "reponse": "500"
-        },
-        {
-          "question": "En chiffres romains, que vaut M ?",
-          "choix": ["100", "1 000", "500"],
-          "reponse": "1 000"
         },
         {
           "question": "Combien de cases compte une grille de sudoku ?",
@@ -608,19 +608,129 @@
           "reponse": "18"
         },
         {
-          "question": "Combien de secondes compte une heure ?",
-          "choix": ["6 000", "3 600", "360"],
-          "reponse": "3 600"
-        },
-        {
-          "question": "Que vaut la somme des angles d’un triangle ?",
-          "choix": ["180°", "360°", "90°"],
-          "reponse": "180°"
-        },
-        {
           "question": "Quel maillot porte le meilleur grimpeur du Tour de France ?",
           "choix": ["Vert", "Blanc", "Blanc à pois rouges"],
           "reponse": "Blanc à pois rouges"
+        },
+        {
+          "question": "Combien de joueurs une équipe de handball aligne-t-elle, gardien compris ?",
+          "choix": ["6", "7", "8"],
+          "reponse": "7"
+        },
+        {
+          "question": "Combien de touches compte un piano de concert standard ?",
+          "choix": ["88", "76", "92"],
+          "reponse": "88"
+        },
+        {
+          "question": "En chiffres romains, quelle année s’écrit MCMXC ?",
+          "choix": ["1910", "1890", "1990"],
+          "reponse": "1990"
+        },
+        {
+          "question": "Au Scrabble en français, combien de points vaut la lettre K ?",
+          "choix": ["8", "10", "5"],
+          "reponse": "10"
+        },
+        {
+          "question": "Au Scrabble, combien de lettres a-t-on sur son chevalet en début de partie ?",
+          "choix": ["7", "6", "8"],
+          "reponse": "7"
+        },
+        {
+          "question": "Combien de cases compte le plateau du jeu de dames international ?",
+          "choix": ["64", "81", "100"],
+          "reponse": "100"
+        },
+        {
+          "question": "Combien de numéros compte une roulette européenne, zéro compris ?",
+          "choix": ["36", "37", "38"],
+          "reponse": "37"
+        },
+        {
+          "question": "Au poker, laquelle de ces mains bat un full ?",
+          "choix": ["Un carré", "Une couleur", "Une quinte"],
+          "reponse": "Un carré"
+        },
+        {
+          "question": "À la belote, combien de points vaut le valet d’atout ?",
+          "choix": ["11", "14", "20"],
+          "reponse": "20"
+        },
+        {
+          "question": "Au tarot, combien y a-t-il de bouts ?",
+          "choix": ["4", "3", "5"],
+          "reponse": "3"
+        },
+        {
+          "question": "Aux fléchettes, combien de points vaut le plein centre de la cible ?",
+          "choix": ["50", "60", "100"],
+          "reponse": "50"
+        },
+        {
+          "question": "Combien de points marque-t-on au maximum avec trois fléchettes ?",
+          "choix": ["150", "200", "180"],
+          "reponse": "180"
+        },
+        {
+          "question": "Quel score obtient-on au bowling avec une partie parfaite ?",
+          "choix": ["200", "300", "250"],
+          "reponse": "300"
+        },
+        {
+          "question": "À la pétanque, à combien de points gagne-t-on la partie ?",
+          "choix": ["13", "11", "15"],
+          "reponse": "13"
+        },
+        {
+          "question": "Combien de tournois composent le Grand Chelem de tennis ?",
+          "choix": ["3", "5", "4"],
+          "reponse": "4"
+        },
+        {
+          "question": "Combien d’épreuves compte un heptathlon ?",
+          "choix": ["5", "7", "9"],
+          "reponse": "7"
+        },
+        {
+          "question": "Combien de minutes dure un match de rugby à XV, hors arrêts de jeu ?",
+          "choix": ["80", "90", "70"],
+          "reponse": "80"
+        },
+        {
+          "question": "En informatique, combien de bits compte un octet ?",
+          "choix": ["10", "16", "8"],
+          "reponse": "8"
+        },
+        {
+          "question": "Combien de carats titre l’or pur ?",
+          "choix": ["18", "24", "22"],
+          "reponse": "24"
+        },
+        {
+          "question": "À quelle température Fahrenheit l’eau gèle-t-elle ?",
+          "choix": ["32 °F", "0 °F", "100 °F"],
+          "reponse": "32 °F"
+        },
+        {
+          "question": "Combien de mètres mesure un mille marin ?",
+          "choix": ["1 609", "1 852", "2 000"],
+          "reponse": "1 852"
+        },
+        {
+          "question": "Au Monopoly parisien classique, quelle rue coûte le plus cher ?",
+          "choix": ["Avenue Foch", "Rue de la Paix", "Avenue des Champs-Élysées"],
+          "reponse": "Rue de la Paix"
+        },
+        {
+          "question": "Dans le Cluedo classique, combien y a-t-il de suspects ?",
+          "choix": ["6", "5", "8"],
+          "reponse": "6"
+        },
+        {
+          "question": "Combien de petites faces colorées compte un Rubik’s Cube classique ?",
+          "choix": ["27", "48", "54"],
+          "reponse": "54"
         }
       ]
     }
