@@ -18,6 +18,7 @@ import { ConfortLectureService } from '../core/preferences/confort-lecture.servi
 import { desPointsSontMarques } from '../core/scores/scores';
 import { ScoresService } from '../core/scores/scores.service';
 import { StockageService } from '../core/stockage/stockage.service';
+import { grouperLesJeux } from '../games/groupes';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
 import { InstallationComponent } from './installation/installation.component';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
@@ -54,7 +55,7 @@ export class AccueilComponent {
   private readonly injector = inject(Injector);
   private readonly titreJeux = viewChild.required<ElementRef<HTMLElement>>('titreJeux');
 
-  protected readonly jeuxDisponibles = JEUX_DISPONIBLES;
+  protected readonly groupesDeJeux = grouperLesJeux(JEUX_DISPONIBLES);
   protected readonly deJeu = deJeu;
   protected readonly aJeu = aJeu;
   protected readonly jeuxAVenir = JEUX.filter((jeu): jeu is JeuAVenir => !jeu.disponible);

@@ -39,21 +39,34 @@
 
 <section class="section" aria-labelledby="titre-jeux">
   <h2 #titreJeux id="titre-jeux" tabindex="-1">Les jeux</h2>
-  <ul class="liste" role="list">
-    @for (jeu of jeuxDisponibles; track jeu.id) {
-      <li>
-        <a
-          class="jeu"
-          [class.jeu--en-attente]="prenoms().length === 0"
-          [routerLink]="['/', jeu.id]"
-        >
-          <span class="jeu__titre">{{ jeu.titre }}</span>
-          <span class="jeu__accroche">{{ jeu.accroche }}</span>
-          <span class="jeu__joueurs">De {{ jeu.joueursMin }} à {{ jeu.joueursMax }} joueurs</span>
-        </a>
-      </li>
+  @for (groupe of groupesDeJeux; track groupe.famille; let premier = $first) {
+    <!-- Le premier groupe porte le titre de la section ; les suivants ont leur sous-titre. -->
+    @if (!premier) {
+      <h3 [id]="'titre-jeux-' + groupe.famille" class="accueil__groupe-titre">
+        {{ groupe.titre }}
+      </h3>
     }
-  </ul>
+    <ul
+      class="liste"
+      role="list"
+      data-testid="groupe-de-jeux"
+      [attr.aria-labelledby]="premier ? 'titre-jeux' : 'titre-jeux-' + groupe.famille"
+    >
+      @for (jeu of groupe.jeux; track jeu.id) {
+        <li>
+          <a
+            class="jeu"
+            [class.jeu--en-attente]="prenoms().length === 0"
+            [routerLink]="['/', jeu.id]"
+          >
+            <span class="jeu__titre">{{ jeu.titre }}</span>
+            <span class="jeu__accroche">{{ jeu.accroche }}</span>
+            <span class="jeu__joueurs">De {{ jeu.joueursMin }} à {{ jeu.joueursMax }} joueurs</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
 </section>
 
 @if (classement().length > 0) {
