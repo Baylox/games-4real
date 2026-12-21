@@ -4,8 +4,10 @@ import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.co
 import {
   annonceDepouillement,
   chapeauPassageVote,
+  libelleEnqueterSur,
   libelleVoix,
   libelleVoteContre,
+  texteEnquete,
   titreBulletin,
 } from '../libelles';
 import type { EtatVoteSecretAffiche, JoueurAffiche } from '../vue-partie';
@@ -40,6 +42,8 @@ export class VoteSecretComponent {
   readonly cEstMoi = output<void>();
   /** L'id du joueur pour qui le votant en cours vote. */
   readonly voter = output<number>();
+  /** L'id du joueur sur qui l'enquêteur enquête, depuis son bulletin. */
+  readonly enqueter = output<number>();
   readonly revoter = output<void>();
   readonly eliminer = output<void>();
 
@@ -53,7 +57,23 @@ export class VoteSecretComponent {
   );
   protected readonly titreConfirmation = computed(() => `${this.libelleVote()}\u00a0?`);
 
+  /** Vrai quand l'enquêteur a choisi d'enquêter : la liste montre alors sur qui enquêter. */
+  protected readonly enEnquete = linkedSignal<unknown, boolean>({
+    source: () => this.etat(),
+    computation: () => false,
+  });
+  /** Le joueur touché pour l'enquête, en attente de confirmation. */
+  protected readonly cibleEnquete = linkedSignal<unknown, JoueurAffiche | null>({
+    source: () => this.etat(),
+    computation: () => null,
+  });
+  protected readonly libelleEnquete = computed(() =>
+    libelleEnqueterSur(this.cibleEnquete()?.prenom ?? ''),
+  );
+  protected readonly titreEnquete = computed(() => `${this.libelleEnquete()}\u00a0?`);
+
   protected readonly chapeauPassageVote = chapeauPassageVote;
+  protected readonly texteEnquete = texteEnquete;
   protected readonly titreBulletin = titreBulletin;
   protected readonly libelleVoix = libelleVoix;
 
@@ -70,6 +90,14 @@ export class VoteSecretComponent {
           resultat.exAequo.map((joueur) => joueur.prenom),
         );
   });
+
+  protected confirmerEnquete(): void {
+    const joueur = this.cibleEnquete();
+    this.cibleEnquete.set(null);
+    if (joueur !== null) {
+      this.enqueter.emit(joueur.id);
+    }
+  }
 
   protected confirmer(): void {
     const joueur = this.selection();

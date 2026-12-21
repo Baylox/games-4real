@@ -20,6 +20,7 @@ export interface ReglagesIntrus {
   readonly minuteurDiscussion: DureeMinuteur | null;
   readonly voteSecret: boolean;
   readonly indicesChronometres: boolean;
+  readonly enqueteur: boolean;
   readonly categories: readonly string[];
 }
 
@@ -36,6 +37,7 @@ export const REGLAGES_PAR_DEFAUT: ReglagesIntrus = {
   minuteurDiscussion: null,
   voteSecret: false,
   indicesChronometres: false,
+  enqueteur: false,
   categories: CATEGORIES_DU_JEU,
 };
 
@@ -69,6 +71,7 @@ export function lireReglages(stockage: Stockage): ReglagesIntrus {
     minuteurDiscussion: estDureeMinuteur(minuteurDiscussion) ? minuteurDiscussion : null,
     voteSecret: booleen(brut, 'voteSecret'),
     indicesChronometres: booleen(brut, 'indicesChronometres'),
+    enqueteur: booleen(brut, 'enqueteur'),
     categories: estListeDeTextes(categories) ? categories : REGLAGES_PAR_DEFAUT.categories,
   };
 }
@@ -84,6 +87,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     minuteurDiscussion: configuration.minuteurDiscussion ?? null,
     voteSecret: configuration.voteSecret ?? false,
     indicesChronometres: configuration.indicesChronometres ?? false,
+    enqueteur: configuration.enqueteur ?? false,
     categories: configuration.categories,
   };
   stockage.ecrire(CLE_REGLAGES_INTRUS, reglages);
@@ -136,6 +140,12 @@ export function configurationRetenue(
     reglages.inseparables &&
     optionsDeConfiguration(prenoms, nombreIntrus, donnees, joueurSansMot, dindon).inseparables
       .possible;
+  // L'enquêteur se joue avec le vote secret.
+  const enqueteur =
+    reglages.enqueteur &&
+    reglages.voteSecret &&
+    optionsDeConfiguration(prenoms, nombreIntrus, donnees, joueurSansMot, dindon, inseparables)
+      .enqueteur.possible;
   const { minuteurDiscussion } = reglages;
   const configuration: Configuration = {
     prenoms,
@@ -149,6 +159,7 @@ export function configurationRetenue(
     ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),
     voteSecret: reglages.voteSecret,
     indicesChronometres: reglages.indicesChronometres,
+    enqueteur,
     categories: categoriesRetenues(reglages.categories, donnees),
   };
   try {

@@ -50,6 +50,8 @@ export interface SessionIntrus {
   /** Contraintes tirées depuis le début de la partie, celle du tour en cours en dernier. Absent sans la variante. */
   readonly contraintes?: readonly IdContrainte[];
   readonly etape: Etape;
+  /** L'enquête de l'enquêteur, une seule par partie : le joueur sur qui il a enquêté. Absent avant. */
+  readonly enquete?: { readonly cible: number };
   /**
    * Instant, en millisecondes, où l'écran en cours est apparu : sert à ignorer un double toucher.
    * Absent d'une session enregistrée avant cette garde.

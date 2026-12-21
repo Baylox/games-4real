@@ -44,7 +44,7 @@ export function annonceIntrus(prenoms: readonly string[]): string {
 }
 
 export interface AnnonceDeFin<J> {
-  readonly role: 'intrus' | 'sans-mot' | 'dindon' | 'inseparables';
+  readonly role: 'intrus' | 'sans-mot' | 'dindon' | 'inseparables' | 'enqueteur';
   readonly joueurs: readonly J[];
   readonly texte: string;
 }
@@ -57,8 +57,17 @@ export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
   readonly dindon?: (J & { readonly elimine: boolean }) | null;
   /** Les deux joueurs liés, ou aucun. */
   readonly inseparables?: readonly J[];
+  /** L'enquêteur, ou `null` sans l'option. */
+  readonly enqueteur?: J | null;
 }): AnnonceDeFin<J>[] {
-  const { vainqueur, intrus, sansMot, dindon = null, inseparables = [] } = resultat;
+  const {
+    vainqueur,
+    intrus,
+    sansMot,
+    dindon = null,
+    inseparables = [],
+    enqueteur = null,
+  } = resultat;
   const annonces: AnnonceDeFin<J>[] = [
     { role: 'intrus', joueurs: intrus, texte: annonceIntrus(intrus.map((j) => j.prenom)) },
   ];
@@ -82,6 +91,13 @@ export function annoncesDeFin<J extends { readonly prenom: string }>(resultat: {
       role: 'inseparables',
       joueurs: inseparables,
       texte: annonceInseparables(inseparables.map((j) => j.prenom)),
+    });
+  }
+  if (enqueteur !== null) {
+    annonces.push({
+      role: 'enqueteur',
+      joueurs: [enqueteur],
+      texte: annonceEnqueteur(enqueteur.prenom),
     });
   }
   return annonces;
@@ -117,6 +133,31 @@ export function annonceDindon(prenom: string, elimine: boolean): string {
 
 export function annonceInseparables(prenoms: readonly string[]): string {
   return `Les inséparables étaient ${listerPrenoms(prenoms)}`;
+}
+
+export function annonceEnqueteur(prenom: string): string {
+  return `L’enquêteur était ${prenom}`;
+}
+
+/** Ligne lue par l'enquêteur sous son mot, sur son papier. */
+export function mentionEnqueteur(): string {
+  return 'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.';
+}
+
+/** Sous l'option de l'enquêteur, tant que le vote secret n'est pas coché. */
+export function conditionEnqueteur(): string {
+  return 'Se joue avec le vote secret\u00a0: coche-le dans les variantes.';
+}
+
+/** La réponse que l'enquêteur lit sur son bulletin. */
+export function texteEnquete(prenom: string, aLeMotDesCivils: boolean): string {
+  return aLeMotDesCivils
+    ? `${prenom} a le mot des civils.`
+    : `${prenom} n’a pas le mot des civils.`;
+}
+
+export function libelleEnqueterSur(prenom: string): string {
+  return `Enquêter sur ${prenom}`;
 }
 
 /** Ligne lue par un inséparable sous son mot, sur son papier. */
@@ -195,6 +236,7 @@ export function explicationIndisponible(
   nombreIntrus?: number,
   avecSansMot = false,
   avecDindon = false,
+  avecInseparables = false,
 ): string {
   const avec =
     nombreIntrus === undefined
@@ -203,6 +245,7 @@ export function explicationIndisponible(
           libelleNombreIntrus(nombreIntrus),
           ...(avecSansMot ? ['un joueur sans mot'] : []),
           ...(avecDindon ? ['un dindon'] : []),
+          ...(avecInseparables ? ['des inséparables'] : []),
         ])}`;
   return joueursRequis === null
     ? `Impossible${avec}.`
@@ -239,12 +282,14 @@ export function resumeRoles(
   joueurSansMot: boolean,
   dindon: boolean,
   inseparables = false,
+  enqueteur = false,
 ): string {
   return [
     libelleNombreIntrus(nombreIntrus),
     ...(joueurSansMot ? ['joueur sans mot'] : []),
     ...(dindon ? ['dindon'] : []),
     ...(inseparables ? ['inséparables'] : []),
+    ...(enqueteur ? ['enquêteur'] : []),
   ].join(' · ');
 }
 
@@ -266,7 +311,9 @@ export function resumeModeAffichage(mode: ModeAffichageMot): string {
 }
 
 /** Ce que fait un rôle en option : le même texte sous l'option et dans les règles du jeu. */
-export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon' | 'inseparables'): string {
+export function descriptionRoleEnOption(
+  role: 'sans-mot' | 'dindon' | 'inseparables' | 'enqueteur',
+): string {
   switch (role) {
     case 'sans-mot':
       return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.';
@@ -274,6 +321,8 @@ export function descriptionRoleEnOption(role: 'sans-mot' | 'dindon' | 'inseparab
       return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.';
     case 'inseparables':
       return 'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent et marquent avec les civils.';
+    case 'enqueteur':
+      return 'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.';
   }
 }
 
@@ -408,6 +457,8 @@ export interface RolesEnJeu {
   readonly dindon: boolean;
   /** Deux civils liés qui sortent ensemble. Absent : pas d'inséparables. */
   readonly inseparables?: boolean;
+  /** Un civil enquêteur. Absent : pas d'enquêteur. */
+  readonly enqueteur?: boolean;
   /** Variante « L'intrus le sait ». Absent : l'intrus ne sait pas qu'il l'est. */
   readonly intrusLeSait?: boolean;
   /** Minutes de discussion avant chaque vote, `null` ou absent sans la variante. */
@@ -424,6 +475,7 @@ export function rappelDeLaPartie({
   joueurSansMot,
   dindon,
   inseparables = false,
+  enqueteur = false,
   intrusLeSait = false,
   indicesChronometres = false,
   minuteurDiscussion = null,
@@ -453,6 +505,11 @@ export function rappelDeLaPartie({
       : []),
     ...(inseparables
       ? ['Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.']
+      : []),
+    ...(enqueteur
+      ? [
+          'Un civil est l’enquêteur\u00a0: une fois dans la partie, pendant son vote, il apprend si un joueur a le mot des civils.',
+        ]
       : []),
     ...(indicesChronometres
       ? [`Chacun a ${DUREE_INDICE_EN_SECONDES} secondes pour donner son indice.`]
