@@ -3,7 +3,7 @@ export const DELAI_ENTRE_DEUX_TOUCHERS = 500;
 
 /**
  * Vrai si ce toucher arrive trop tôt après l'apparition de l'écran : un double toucher sur « C’est
- * moi » ne doit pas accrocher une papillote. Une horloge qui a reculé ne bloque rien.
+ * moi » ne doit pas accrocher une ampoule. Une horloge qui a reculé ne bloque rien.
  */
 export function toucherTropRapproche(arriveeDeLEcran: number, maintenant: number): boolean {
   const ecart = maintenant - arriveeDeLEcran;

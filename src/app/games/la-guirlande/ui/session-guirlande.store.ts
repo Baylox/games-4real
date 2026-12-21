@@ -63,7 +63,7 @@ export class SessionGuirlandeStore {
     this.appliquerDuPouce(cEstMoi);
   }
 
-  /** Vrai si la papillote a été prise en compte, faux pour un toucher ignoré. */
+  /** Vrai si l'ampoule a été prise en compte, faux pour un toucher ignoré. */
   toucher(couleur: Couleur): boolean {
     return this.appliquerDuPouce((session) => toucher(session, couleur));
   }
@@ -82,7 +82,7 @@ export class SessionGuirlandeStore {
 
   /**
    * L'écran affiché arrive maintenant : quand la partie retient un instant l'écran précédent, pour
-   * montrer la papillote accrochée, le délai anti double toucher part de l'écran qui la remplace.
+   * montrer l'ampoule accrochée, le délai anti double toucher part de l'écran qui la remplace.
    */
   ecranArrive(): void {
     this.arriveeDeLEcran = this.horloge();
@@ -107,7 +107,7 @@ export class SessionGuirlandeStore {
 
   /**
    * Un geste qui suit de trop près l'arrivée de l'écran est un double toucher : il est ignoré. Les
-   * papillotes touchées pendant un tour ne changent pas d'écran : on peut les enchaîner vite.
+   * ampoules touchées pendant un tour ne changent pas d'écran : on peut les enchaîner vite.
    */
   private appliquerDuPouce(transition: (session: SessionGuirlande) => SessionGuirlande): boolean {
     if (toucherTropRapproche(this.arriveeDeLEcran, this.horloge())) {

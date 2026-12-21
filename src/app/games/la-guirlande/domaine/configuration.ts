@@ -41,14 +41,14 @@ export function configurationDeRevanche(configuration: Configuration): Configura
   return revanche;
 }
 
-/** Nombre de papillotes que chacun accroche au bout de la guirlande, à son tour. */
-export function papillotesParTour(configuration: Configuration): 1 | 2 {
+/** Nombre d'ampoules que chacun accroche au bout de la guirlande, à son tour. */
+export function ampoulesParTour(configuration: Configuration): 1 | 2 {
   return configuration.deuxPapillotes === true ? 2 : 1;
 }
 
 /**
  * La guirlande dans l'ordre où le joueur doit la rejouer : du début à la fin, ou de la dernière
- * papillote à la première avec « À rebours ». La guirlande reçue n'est pas modifiée.
+ * ampoule à la première avec « À rebours ». La guirlande reçue n'est pas modifiée.
  */
 export function guirlandeARejouer<T>(configuration: Configuration, guirlande: readonly T[]): T[] {
   return configuration.aRebours === true ? [...guirlande].reverse() : [...guirlande];

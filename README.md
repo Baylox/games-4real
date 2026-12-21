@@ -40,14 +40,14 @@ bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le co
 moitié des autres l’ont désigné. Avec l’option « Complice démasqué, complice ruiné », le complice
 démasqué ne marque rien de la manche, pas même ses bonnes réponses : de quoi l’inciter à bluffer.
 
-Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande de papillotes, puis en
+Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande d’ampoules, puis en
 ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
-rejouer : chaque papillote touchée s’illumine en grand, et la table la retient. Après une erreur,
-il montre seulement la papillote qu’il fallait toucher et celle qui a été touchée. La partie dure
-1 ou 2 tours de table : chacun ouvre autant de manches. 1 point par papillote rejouée juste, 3 de
+rejouer : chaque ampoule touchée s’allume en grand, et la table la retient. Après une erreur,
+il montre seulement l’ampoule qu’il fallait toucher et celle qui a été touchée. La partie dure
+1 ou 2 tours de table : chacun ouvre autant de manches. 1 point par ampoule rejouée juste, 3 de
 plus pour le dernier en lice. Pour corser le jeu, l’option « Deux
-papillotes à la fois » fait accrocher deux papillotes à chacun au lieu d’une, et l’option
-« À rebours » fait rejouer la guirlande de la dernière papillote à la première ; les deux se
+ampoules à la fois » fait accrocher deux ampoules à chacun au lieu d’une, et l’option
+« À rebours » fait rejouer la guirlande de la dernière ampoule à la première ; les deux se
 combinent.
 
 Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
@@ -181,7 +181,7 @@ src/app/
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionCompliceStore
     la-guirlande/
-      domaine/          six papillotes (couleur, nom, symbole), tablée, points, anti double toucher : TypeScript pur
+      domaine/          six ampoules (couleur, nom, symbole), tablée, points, anti double toucher : TypeScript pur
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionGuirlandeStore
     le-chrono/
@@ -255,18 +255,20 @@ réponses se succèdent au même endroit, un double toucher ne répond pas à la
 La session de La guirlande passe par les états `passage` (« Passe le téléphone à … », rien ne se
 touche avant « C’est moi »), `jeu`, `erreur`, `bilan` et `fin`. Elle garde la guirlande, les joueurs
 encore en lice et la progression du joueur en cours : après un rechargement, il reprend à la même
-papillote. Aucun hasard : chaque manche est ouverte par le voisin de celui qui a ouvert la
+ampoule. Aucun hasard : chaque manche est ouverte par le voisin de celui qui a ouvert la
 précédente. Le nombre de manches vient des tours de table (`tours`, lu par `nombreDeManches()`) ;
 une session enregistrée avant, avec `manches: 3` ou `5`, se termine dans ses 3 ou 5 manches, et
 « Rejouer » la relance en 1 tour. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient, pendant un tour, que la
 longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaît jamais : après une
-erreur, la vue ne contient que la papillote attendue et celle qui a été touchée. Les six papillotes se distinguent sans la couleur (un symbole et un nom chacune) et ont
-chacune leur note ; une papillote fausse sonne autrement et fait vibrer. La papillote accrochée au
+erreur, la vue ne contient que l’ampoule attendue et celle qui a été touchée. Les six ampoules se distinguent sans la couleur (un symbole et un nom chacune) et ont
+chacune leur note ; une ampoule fausse sonne autrement et fait vibrer. L’ampoule accrochée au
 bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
-toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux papillotes à la fois », la session compte les papillotes déjà accrochées pendant
+toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux ampoules à la fois », la session compte les ampoules déjà accrochées pendant
 le tour (`ajoutees`) et ne passe le téléphone qu'après la deuxième ; une session enregistrée avant
-l'option, sans ce champ ni l'option, se joue avec une papillote par tour. Avec « À rebours »,
-la papillote attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
+l'option, sans ce champ ni l'option, se joue avec une ampoule par tour. Dans la session et les réglages enregistrés, l'option garde
+son ancien nom de champ, `deuxPapillotes`, d'avant les ampoules : les parties en cours se
+reprennent telles quelles. Avec « À rebours »,
+l’ampoule attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
 guirlande. Une session enregistrée sans cette
 option se joue dans l'ordre. Une fanfare salue
 le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne la rejoue pas.
@@ -373,9 +375,9 @@ et sans navigateur :
   lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
   en grandes cibles espacées. Pour La guirlande (`e2e/la-guirlande.spec.ts`) : une partie complète de 3
   manches à 3 joueurs (éliminations, dernier en lice, fin, classement, « Rejouer »), la reprise à la
-  même papillote après un rechargement et depuis l'accueil, et, à 360 × 740 avec de longs prénoms
+  même ampoule après un rechargement et depuis l'accueil, et, à 360 × 740 avec de longs prénoms
   dans les trois affichages, chaque écran ouvert en haut, sans débordement, la grille des six
-  papillotes entièrement à l'écran sans défilement, immobile quand une papillote s'allume, en grandes
+  ampoules entièrement à l'écran sans défilement, immobile quand une ampoule s'allume, en grandes
   cibles espacées, six symboles et six noms différents, le nom contrasté (7:1 en fort contraste). Pour Le
   chrono à l’aveugle (`e2e/le-chrono.spec.ts`), l'horloge de la page est arrêtée puis avancée par
   `page.clock` : chaque essai dure exactement ce que le scénario décide. Une partie complète de 3
@@ -446,7 +448,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
 `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de tours de table (1 sur un appareil neuf, et pour des réglages retenus avant ce choix) et les options « Deux
-papillotes à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
+ampoules à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
 enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,

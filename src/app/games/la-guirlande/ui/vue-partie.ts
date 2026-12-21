@@ -1,6 +1,6 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { nombreDeManches, papillotesParTour } from '../domaine/configuration';
-import { papilloteDe, type Papillote } from '../domaine/couleurs';
+import { nombreDeManches, ampoulesParTour } from '../domaine/configuration';
+import { ampouleDe, type Ampoule } from '../domaine/couleurs';
 import { joueurQuiOuvre, joueurSuivantEnLice, nombreEnLice } from '../domaine/tablee';
 import {
   joueurEnCours,
@@ -23,7 +23,7 @@ export type ResultatJoueurAffiche = AvecTeinte<ResultatJoueur>;
 /**
  * Tout ce que les écrans reçoivent de la session. La guirlande n'y figure jamais : pendant le
  * passage et le tour d'un joueur, seulement sa longueur et la progression du joueur ; après une
- * erreur, seulement la papillote qu'il fallait toucher et celle qui a été touchée, pour que le
+ * erreur, seulement l'ampoule qu'il fallait toucher et celle qui a été touchée, pour que le
  * joueur suivant n'ait pas d'antisèche.
  */
 export type VuePartie =
@@ -33,9 +33,9 @@ export type VuePartie =
       readonly manches: number;
       readonly joueur: JoueurAffiche;
       readonly longueur: number;
-      /** Papillotes à accrocher à son tour, deux avec « Deux papillotes à la fois ». */
+      /** Ampoules à accrocher à son tour, deux avec « Deux ampoules à la fois ». */
       readonly parTour: 1 | 2;
-      /** « À rebours » : la guirlande se rejoue de la dernière papillote à la première. */
+      /** « À rebours » : la guirlande se rejoue de la dernière ampoule à la première. */
       readonly aRebours: boolean;
     }
   | {
@@ -43,11 +43,11 @@ export type VuePartie =
       readonly manche: number;
       readonly manches: number;
       readonly joueur: JoueurAffiche;
-      /** Papillotes à rejouer : la guirlande telle qu'au début du tour. */
+      /** Ampoules à rejouer : la guirlande telle qu'au début du tour. */
       readonly longueur: number;
-      /** Papillotes déjà rejouées justes pendant ce tour. */
+      /** Ampoules déjà rejouées justes pendant ce tour. */
       readonly rejouees: number;
-      /** Papillotes déjà accrochées pendant ce tour. */
+      /** Ampoules déjà accrochées pendant ce tour. */
       readonly ajoutees: number;
       readonly parTour: 1 | 2;
       readonly aRebours: boolean;
@@ -58,13 +58,13 @@ export type VuePartie =
       readonly manches: number;
       /** Le joueur éliminé. */
       readonly joueur: JoueurAffiche;
-      /** Position, à partir de 0, de la papillote manquée, dans l'ordre où la guirlande se rejoue. */
+      /** Position, à partir de 0, de l'ampoule manquée, dans l'ordre où la guirlande se rejoue. */
       readonly rang: number;
-      readonly touchee: Papillote;
-      readonly attendue: Papillote;
+      readonly touchee: Ampoule;
+      readonly attendue: Ampoule;
       /** Celui qui reprend la guirlande, `null` quand il ne reste qu'un joueur. */
       readonly suivant: JoueurAffiche | null;
-      /** « À rebours » : le rang de la papillote manquée se compte depuis la fin. */
+      /** « À rebours » : le rang de l'ampoule manquée se compte depuis la fin. */
       readonly aRebours: boolean;
     }
   | {
@@ -107,7 +107,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
         longueur: guirlande.length,
-        parTour: papillotesParTour(session.configuration),
+        parTour: ampoulesParTour(session.configuration),
         aRebours,
       };
     case 'jeu': {
@@ -120,7 +120,7 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         longueur: guirlande.length - ajoutees,
         rejouees: session.rejouees,
         ajoutees,
-        parTour: papillotesParTour(session.configuration),
+        parTour: ampoulesParTour(session.configuration),
         aRebours,
       };
     }
@@ -131,8 +131,8 @@ export function vueDeLaPartie(session: SessionGuirlande, teinteDe: TeinteDuPreno
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
         rang: session.rejouees,
-        touchee: papilloteDe(etape.touchee),
-        attendue: papilloteDe(etape.attendue),
+        touchee: ampouleDe(etape.touchee),
+        attendue: ampouleDe(etape.attendue),
         suivant:
           nombreEnLice(session.enLice) >= 2
             ? joueur(joueurSuivantEnLice(session.joueur, session.enLice))

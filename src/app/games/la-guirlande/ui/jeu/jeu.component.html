@@ -10,30 +10,31 @@
       class="jeu__eclat"
       data-testid="eclat"
       [attr.data-couleur]="eclat.couleur"
-      [attr.data-teinte]="eclat.papillote.teinte"
+      [attr.data-teinte]="eclat.ampoule.teinte"
     >
-      <app-papillote taille="moyenne" [teinte]="eclat.papillote.teinte" />
-      <app-symbole class="jeu__eclat-symbole" [symbole]="eclat.papillote.symbole" />
-      <span class="jeu__eclat-nom">{{ eclat.papillote.libelle }}</span>
+      <span class="jeu__globe" data-testid="ampoule-allumee" aria-hidden="true">
+        <app-symbole class="jeu__eclat-symbole" [symbole]="eclat.ampoule.symbole" />
+      </span>
+      <span class="jeu__eclat-nom">{{ eclat.ampoule.libelle }}</span>
     </p>
   }
 </div>
 
-<ul class="jeu__grille" role="list" aria-label="Les six papillotes">
-  @for (papillote of papillotes; track papillote.couleur) {
+<ul class="jeu__grille" role="list" aria-label="Les six ampoules">
+  @for (ampoule of ampoules; track ampoule.couleur) {
     <li>
       <button
         type="button"
-        class="jeu__papillote"
-        data-testid="papillote-a-toucher"
-        [attr.data-couleur]="papillote.couleur"
-        [attr.data-teinte]="papillote.teinte"
-        [attr.aria-label]="papillote.nom"
+        class="jeu__ampoule"
+        data-testid="ampoule-a-toucher"
+        [attr.data-couleur]="ampoule.couleur"
+        [attr.data-teinte]="ampoule.teinte"
+        [attr.aria-label]="ampoule.nom"
         [attr.aria-disabled]="bloque() ? 'true' : null"
-        (click)="toucher(papillote.couleur)"
+        (click)="toucher(ampoule.couleur)"
       >
-        <app-symbole class="jeu__symbole" [symbole]="papillote.symbole" />
-        <span class="jeu__nom">{{ papillote.libelle }}</span>
+        <app-symbole class="jeu__symbole" [symbole]="ampoule.symbole" />
+        <span class="jeu__nom">{{ ampoule.libelle }}</span>
       </button>
     </li>
   }

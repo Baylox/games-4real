@@ -2,9 +2,9 @@ import { Component, input } from '@angular/core';
 import type { Symbole } from '../../domaine/couleurs';
 
 /**
- * Le dessin porté par une papillote de la guirlande : cœur, sapin, étoile, flocon, lune ou cloche.
- * Il dit quelle papillote c'est à qui ne distingue pas les couleurs. Décoratif pour les lecteurs
- * d'écran, qui lisent le nom de la papillote.
+ * Le dessin porté par une ampoule de la guirlande : cœur, sapin, étoile, flocon, lune ou cloche.
+ * Il dit quelle ampoule c'est à qui ne distingue pas les couleurs. Décoratif pour les lecteurs
+ * d'écran, qui lisent le nom de l'ampoule.
  */
 @Component({
   selector: 'app-symbole',

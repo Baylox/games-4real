@@ -8,8 +8,8 @@
   @include commun.mots-entiers;
 }
 
-// La papillote qu'il fallait toucher, puis celle touchée à sa place, côte à côte.
-.erreur__papillotes {
+// L'ampoule qu'il fallait toucher, puis celle touchée à sa place, côte à côte.
+.erreur__ampoules {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--espace-3);
@@ -18,16 +18,16 @@
   list-style: none;
 }
 
-.erreur__papillote {
-  @include commun.pastille-de-papillote;
+.erreur__ampoule {
+  @include commun.pastille-d-ampoule;
 
   gap: var(--espace-1);
   min-height: 7rem;
   padding: var(--espace-2);
 }
 
-// La papillote manquée : un cadre plus épais, et le nom souligné, visibles sans la couleur.
-.erreur__papillote--manquee {
+// L'ampoule manquée : un cadre plus épais, et le nom souligné, visibles sans la couleur.
+.erreur__ampoule--manquee {
   border-width: 5px;
   box-shadow: 0 0 0 3px var(--texte);
 

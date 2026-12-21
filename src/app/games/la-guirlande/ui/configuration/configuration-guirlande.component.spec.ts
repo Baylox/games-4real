@@ -13,7 +13,7 @@ import type { SessionGuirlande } from '../../session/types';
 import { estSessionGuirlande } from '../../session/validation';
 import {
   descriptionARebours,
-  descriptionDeuxPapillotes,
+  descriptionDeuxAmpoules,
   descriptionSons,
   descriptionVibrations,
   exempleDeManche,
@@ -112,6 +112,14 @@ describe('ConfigurationGuirlandeComponent', () => {
   });
 
   describe('règles du jeu', () => {
+    it('résume le jeu en une phrase sous le titre', async () => {
+      const { racine } = await monter();
+
+      expect(propre(element(racine, 'chapeau').textContent)).toBe(
+        'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Une erreur, et tu quittes la manche.',
+      );
+    });
+
     it('range toutes les règles, dans l’ordre, dans un volet replié à l’arrivée', async () => {
       const { racine } = await monter();
       const regles = element<HTMLDetailsElement>(racine, 'regles');
@@ -137,21 +145,21 @@ describe('ConfigurationGuirlandeComponent', () => {
       expect(
         Array.from(exemple.querySelectorAll('li')).map((li) => propre(li.textContent)),
       ).toEqual(attendu.etapes.map(propre));
-      expect(propre(element(exemple, 'exemple-deux-papillotes').textContent)).toBe(
-        propre(attendu.deuxPapillotes),
+      expect(propre(element(exemple, 'exemple-deux-ampoules').textContent)).toBe(
+        propre(attendu.deuxAmpoules),
       );
       expect(propre(element(exemple, 'exemple-a-rebours').textContent)).toBe(
         propre(attendu.aRebours),
       );
     });
 
-    it('montre les six papillotes, chacune avec son symbole et son nom', async () => {
+    it('montre les six ampoules, chacune avec son symbole et son nom', async () => {
       const { racine } = await monter();
-      const papillotes = Array.from(
-        racine.querySelectorAll<HTMLElement>('[data-testid="papillote-des-regles"]'),
+      const ampoules = Array.from(
+        racine.querySelectorAll<HTMLElement>('[data-testid="ampoule-des-regles"]'),
       );
 
-      expect(papillotes.map((papillote) => propre(papillote.textContent))).toEqual([
+      expect(ampoules.map((ampoule) => propre(ampoule.textContent))).toEqual([
         'rouge',
         'verte',
         'or',
@@ -159,7 +167,7 @@ describe('ConfigurationGuirlandeComponent', () => {
         'violette',
         'orange',
       ]);
-      expect(new Set(papillotes.map((papillote) => papillote.dataset['symbole'])).size).toBe(6);
+      expect(new Set(ampoules.map((ampoule) => ampoule.dataset['symbole'])).size).toBe(6);
     });
   });
 
@@ -212,18 +220,18 @@ describe('ConfigurationGuirlandeComponent', () => {
       expect(naviguer).toHaveBeenCalledWith(['/la-guirlande/partie']);
     });
 
-    it('propose « Deux papillotes à la fois », décochée par défaut, avec sa description', async () => {
+    it('propose « Deux ampoules à la fois », décochée par défaut, avec sa description', async () => {
       const { racine } = await monter();
-      const option = element(racine, 'option-deux-papillotes');
+      const option = element(racine, 'option-deux-ampoules');
 
-      expect(propre(option.textContent)).toContain('Deux papillotes à la fois');
-      expect(propre(option.textContent)).toContain(descriptionDeuxPapillotes());
+      expect(propre(option.textContent)).toContain('Deux ampoules à la fois');
+      expect(propre(option.textContent)).toContain(descriptionDeuxAmpoules());
       expect(option.querySelector('input')?.checked).toBe(false);
     });
 
-    it('lance une partie avec « Deux papillotes à la fois » quand elle est cochée', async () => {
+    it('lance une partie avec « Deux ampoules à la fois » quand elle est cochée', async () => {
       const { fixture, racine, stockage } = await monter();
-      element(racine, 'option-deux-papillotes').querySelector('input')?.click();
+      element(racine, 'option-deux-ampoules').querySelector('input')?.click();
       await fixture.whenStable();
       boutonLancer(racine)?.click();
       await fixture.whenStable();
@@ -347,11 +355,11 @@ describe('ConfigurationGuirlandeComponent', () => {
       }
     });
 
-    it('reprend « Deux papillotes à la fois » de la partie précédente, et la retient', async () => {
+    it('reprend « Deux ampoules à la fois » de la partie précédente, et la retient', async () => {
       const { fixture, racine, stockage } = await monter(TROIS_JOUEURS, {
         reglages: { tours: 1, deuxPapillotes: true },
       });
-      const case_ = element(racine, 'option-deux-papillotes').querySelector('input');
+      const case_ = element(racine, 'option-deux-ampoules').querySelector('input');
       expect(case_?.checked).toBe(true);
 
       case_?.click();

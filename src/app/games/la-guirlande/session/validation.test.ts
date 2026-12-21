@@ -15,7 +15,7 @@ const enCoursDeTour = (): SessionGuirlande => {
   return jouer(session, 'rouge');
 };
 
-/** « Deux papillotes à la fois » : Bruno a rejoué « rouge, vert » et accroché « or », pas encore la deuxième. */
+/** « Deux ampoules à la fois » : Bruno a rejoué « rouge, vert » et accroché « or », pas encore la deuxième. */
 const enCoursDAjoutDouble = (): SessionGuirlande => {
   const session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
   return jouer(session, 'rouge', 'vert', 'or');
@@ -109,7 +109,7 @@ describe('estSessionGuirlande', () => {
     assert.equal(estSessionGuirlande(session), false);
   });
 
-  it('refuse une erreur dont la papillote attendue n’est pas la bonne', () => {
+  it('refuse une erreur dont l’ampoule attendue n’est pas la bonne', () => {
     const session = copie(jusquALErreurDAlice());
     session['etape'] = { phase: 'erreur', touchee: 'or', attendue: 'bleu' };
     assert.equal(estSessionGuirlande(session), false);
@@ -135,7 +135,7 @@ describe('estSessionGuirlande', () => {
     assert.equal(estSessionGuirlande(bilan), false);
   });
 
-  it('refuse des comptes de papillotes qui ne vont pas avec la tablée', () => {
+  it('refuse des comptes d’ampoules qui ne vont pas avec la tablée', () => {
     const session = copie(enCoursDeTour());
     session['justes'] = [0, 1];
     assert.equal(estSessionGuirlande(session), false);
@@ -143,14 +143,14 @@ describe('estSessionGuirlande', () => {
     assert.equal(estSessionGuirlande(session), false);
   });
 
-  it('relit une partie enregistrée avant « Deux papillotes à la fois », sans l’option ni le compte des ajouts', () => {
+  it('relit une partie enregistrée avant « Deux ampoules à la fois », sans l’option ni le compte des ajouts', () => {
     const session = copie(enCoursDeTour());
     delete session['ajoutees'];
     (session['configuration'] as Record<string, unknown>)['deuxPapillotes'] = undefined;
     assert.equal(estSessionGuirlande(JSON.parse(JSON.stringify(session))), true);
   });
 
-  it('refuse une option « Deux papillotes à la fois » qui n’est ni vraie ni fausse', () => {
+  it('refuse une option « Deux ampoules à la fois » qui n’est ni vraie ni fausse', () => {
     const session = copie(demarrer());
     session['configuration'] = { prenoms: ['Alice', 'Bruno'], manches: 3, deuxPapillotes: 'oui' };
     assert.equal(estSessionGuirlande(session), false);
@@ -170,13 +170,13 @@ describe('estSessionGuirlande', () => {
     }
   });
 
-  it('refuse une erreur dont la papillote attendue n’est pas celle de l’ordre à rebours', () => {
+  it('refuse une erreur dont l’ampoule attendue n’est pas celle de l’ordre à rebours', () => {
     const session = copie(erreurARebours());
     session['etape'] = { phase: 'erreur', touchee: 'vert', attendue: 'rouge' };
     assert.equal(estSessionGuirlande(session), false);
   });
 
-  it('refuse un compte de papillotes accrochées impossible', () => {
+  it('refuse un compte d’ampoules accrochées impossible', () => {
     for (const ajoutees of [-1, 1.5, '1', 2]) {
       const session = copie(enCoursDAjoutDouble());
       session['ajoutees'] = ajoutees;
@@ -187,7 +187,7 @@ describe('estSessionGuirlande', () => {
     assert.equal(
       estSessionGuirlande(uneSeule),
       false,
-      'sans l’option, on n’accroche qu’une papillote',
+      'sans l’option, on n’accroche qu’une ampoule',
     );
   });
 

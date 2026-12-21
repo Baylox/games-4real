@@ -2,7 +2,7 @@ import type { VuePartie } from './vue-partie';
 
 /**
  * Identifie l'écran affiché : il change à chaque passage du téléphone, à chaque tour, à chaque
- * erreur, bilan et manche, mais pas quand le joueur touche les papillotes de la guirlande. La partie
+ * erreur, bilan et manche, mais pas quand le joueur touche les ampoules de la guirlande. La partie
  * s'en sert pour revenir en haut de page à chaque nouvel écran, et pour ignorer un double toucher
  * sur l'écran qui vient d'arriver.
  */
