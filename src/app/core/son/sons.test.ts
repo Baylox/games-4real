@@ -143,7 +143,7 @@ describe('explosion de la bombe', () => {
 describe('notes de La guirlande', () => {
   const NOTES = ['note-1', 'note-2', 'note-3', 'note-4', 'note-5', 'note-6'] as const;
 
-  it('donne à chaque papillote une seule note, brève, de plus en plus aiguë', () => {
+  it('donne à chaque ampoule une seule note, brève, de plus en plus aiguë', () => {
     const hauteurs = NOTES.map((moment) => {
       const notes = son(moment);
       assert.equal(notes.length, 1, moment);

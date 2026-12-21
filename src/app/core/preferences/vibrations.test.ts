@@ -78,7 +78,7 @@ describe('motifDeVibration', () => {
     assert.ok(Math.max(...explosion) > Math.max(...revelation));
   });
 
-  it('fait vibrer une papillote fausse de La guirlande : deux secousses, moins que l’explosion', () => {
+  it('fait vibrer une ampoule fausse de La guirlande : deux secousses, moins que l’explosion', () => {
     assert.ok((MOMENTS_DE_VIBRATION as readonly string[]).includes('erreur'));
     const erreur = motifDeVibration('erreur', true);
     const explosion = motifDeVibration('explosion', true);
