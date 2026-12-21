@@ -29,21 +29,25 @@ export type Etape =
   /** La pendule attend « Commencer ». */
   | { readonly phase: 'pret' }
   /**
-   * `joueur` a le trait depuis `debut` ; avec la pendule, son temps s'écoule. `priseDeclaree` : il
-   * a déjà déclaré sa prise de ce tour, une seule par tour.
+   * `joueur` a le trait depuis `debut` ; avec la pendule, son temps s'écoule. Une seule action
+   * par tour : `priseDeclaree`, il a déjà déclaré sa prise de ce tour ; `accusationFaite`, il a
+   * déjà accusé. Jamais les deux. `accusationFaite` est absent des parties enregistrées avant
+   * cette règle : aucune accusation ce tour-ci.
    */
   | {
       readonly phase: 'tour';
       readonly joueur: Joueur;
       readonly debut: Instant;
       readonly priseDeclaree: boolean;
+      readonly accusationFaite?: boolean;
     }
-  /** Les deux temps sont arrêtés ; `joueur` a le trait, et garde sa prise déclarée. */
+  /** Les deux temps sont arrêtés ; `joueur` a le trait, et garde l'action de son tour. */
   | {
       readonly phase: 'pause';
       readonly joueur: Joueur;
       readonly apresRechargement: boolean;
       readonly priseDeclaree: boolean;
+      readonly accusationFaite?: boolean;
     }
   | { readonly phase: 'fin'; readonly issue: Issue };
 

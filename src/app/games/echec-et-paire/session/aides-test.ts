@@ -1,6 +1,6 @@
 import { aleaDesPaires, configuration, figer } from '../domaine/aides-test';
 import type { Configuration, Piece } from '../domaine/types';
-import { commencer, demarrerSession, paireVue, prendreEnMain, toucher } from './session';
+import { accuser, commencer, demarrerSession, paireVue, prendreEnMain, toucher } from './session';
 import type { Instant, SessionPaire } from './types';
 
 /** L'instant où l'on touche « Commencer » dans les tests : une heure murale et une horloge monotone. */
@@ -50,4 +50,14 @@ export function auTourDePapi(
   paires: readonly [Piece, Piece] = ['tour', 'fou'],
 ): SessionPaire {
   return figer(toucher(commencee(surcharge, paires), LEA, apres(20_000)));
+}
+
+/**
+ * Léa accuse juste les fous à 1 seconde, puis chacun touche sa moitié (à 2 et 3 secondes) : la
+ * paire de Papi est fragile, et Léa a de nouveau le trait, libre de déclarer une prise.
+ */
+export function fragileAuTourDeLea(surcharge: Partial<Configuration> = {}): SessionPaire {
+  let session = figer(accuser(commencee(surcharge), LEA, 'fou', apres(1_000)));
+  session = figer(toucher(session, LEA, apres(2_000)));
+  return figer(toucher(session, PAPI, apres(3_000)));
 }

@@ -29,22 +29,31 @@ export function estSessionPaire(valeur: unknown): valeur is SessionPaire {
     case 'pret':
       return true;
     case 'tour':
-      return (
-        estJoueur(etape['joueur']) &&
-        estInstant(etape['debut']) &&
-        estBooleen(etape['priseDeclaree'])
-      );
+      return estJoueur(etape['joueur']) && estInstant(etape['debut']) && estActionDuTour(etape);
     case 'pause':
       return (
         estJoueur(etape['joueur']) &&
         estBooleen(etape['apresRechargement']) &&
-        estBooleen(etape['priseDeclaree'])
+        estActionDuTour(etape)
       );
     case 'fin':
       return estIssue(etape['issue']);
     default:
       return false;
   }
+}
+
+/**
+ * Une prise déclarée ou une accusation, jamais les deux dans le même tour. Sans `accusationFaite`
+ * (partie enregistrée avant la règle d'une action par tour), aucune accusation ce tour-ci.
+ */
+function estActionDuTour(etape: Objet): boolean {
+  const { priseDeclaree, accusationFaite } = etape;
+  return (
+    estBooleen(priseDeclaree) &&
+    (accusationFaite === undefined || estBooleen(accusationFaite)) &&
+    !(priseDeclaree === true && accusationFaite === true)
+  );
 }
 
 function estDuel(valeur: unknown): boolean {
