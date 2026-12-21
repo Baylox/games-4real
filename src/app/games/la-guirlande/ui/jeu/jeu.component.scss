@@ -18,7 +18,7 @@
   @include commun.mots-entiers;
 }
 
-// L'éclat de la dernière papillote touchée. Sa place est réservée : la grille ne bouge pas.
+// L'éclat de la dernière ampoule touchée. Sa place est réservée : la grille ne bouge pas.
 .jeu__projecteur {
   display: flex;
   align-items: center;
@@ -41,10 +41,26 @@
   animation: eclat 420ms var(--courbe-papillote);
 }
 
-.jeu__eclat-symbole {
-  --taille-symbole: 2.5rem;
+// L'ampoule allumée : un globe de sa teinte qui rayonne, son symbole au milieu. Le halo ne prend
+// pas de place : la grille ne bouge pas.
+.jeu__globe {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--teinte-claire), var(--teinte) 70%);
+  box-shadow:
+    0 0 0.75rem 0.2rem var(--teinte),
+    0 0 2rem 0.5rem rgb(255 255 255 / 12%);
+}
 
-  color: var(--teinte-claire);
+.jeu__eclat-symbole {
+  --taille-symbole: 2.25rem;
+
+  color: var(--teinte-sombre);
 }
 
 @keyframes eclat {
@@ -75,8 +91,8 @@
   list-style: none;
 }
 
-.jeu__papillote {
-  @include commun.pastille-de-papillote;
+.jeu__ampoule {
+  @include commun.pastille-d-ampoule;
 
   gap: var(--espace-1);
   width: 100%;

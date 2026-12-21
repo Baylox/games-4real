@@ -15,12 +15,14 @@ export interface Configuration {
    */
   readonly manches?: AncienNombreDeManches;
   /**
-   * « Deux papillotes à la fois » : chacun accroche deux papillotes au lieu d'une. Absent dans une
-   * partie enregistrée avant l'option : une seule papillote.
+   * « Deux ampoules à la fois » : chacun accroche deux ampoules au lieu d'une. Absent dans une
+   * partie enregistrée avant l'option : une seule ampoule. Le champ garde le nom qu'il avait quand
+   * les ampoules étaient des papillotes, pour que les parties enregistrées se reprennent telles
+   * quelles.
    */
   readonly deuxPapillotes?: boolean;
   /**
-   * « À rebours » : chacun rejoue la guirlande de la dernière papillote à la première. Absent dans
+   * « À rebours » : chacun rejoue la guirlande de la dernière ampoule à la première. Absent dans
    * une partie enregistrée avant l'option : dans l'ordre.
    */
   readonly aRebours?: boolean;

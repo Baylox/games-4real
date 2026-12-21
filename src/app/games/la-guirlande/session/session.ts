@@ -2,7 +2,7 @@ import {
   configurationDeRevanche,
   guirlandeARejouer,
   nombreDeManches,
-  papillotesParTour,
+  ampoulesParTour,
   validerConfiguration,
 } from '../domaine/configuration';
 import { estCouleur, type Couleur } from '../domaine/couleurs';
@@ -13,7 +13,7 @@ import { exigerPhase } from './phase';
 import { VERSION_SESSION, type SessionGuirlande } from './types';
 
 /**
- * Le déroulé d'une partie. Aucun hasard : la guirlande n'est faite que des papillotes touchées par
+ * Le déroulé d'une partie. Aucun hasard : la guirlande n'est faite que des ampoules touchées par
  * les joueurs, et chaque manche est ouverte par le voisin de celui qui a ouvert la précédente.
  */
 
@@ -29,17 +29,17 @@ export function demarrerSession(configuration: Configuration): SessionGuirlande 
   };
 }
 
-/** « C’est moi » : le joueur à qui l'on a passé le téléphone peut toucher les papillotes. */
+/** « C’est moi » : le joueur à qui l'on a passé le téléphone peut toucher les ampoules. */
 export function cEstMoi(session: SessionGuirlande): SessionGuirlande {
   exigerPhase(session, 'passage');
   return { ...session, etape: { phase: 'jeu' } };
 }
 
 /**
- * Une papillote touchée. Tant que le joueur rejoue la guirlande (dans l'ordre, ou de la fin au
+ * Une ampoule touchée. Tant que le joueur rejoue la guirlande (dans l'ordre, ou de la fin au
  * début avec « À rebours »), elle doit être la bonne : sinon il est éliminé. Une fois toute la guirlande rejouée, elle est accrochée au bout ; le téléphone passe
- * au joueur suivant encore en lice dès qu'il a accroché ses papillotes (une, ou deux avec « Deux
- * papillotes à la fois »).
+ * au joueur suivant encore en lice dès qu'il a accroché ses ampoules (une, ou deux avec « Deux
+ * ampoules à la fois »).
  */
 export function toucher(session: SessionGuirlande, couleur: Couleur): SessionGuirlande {
   exigerPhase(session, 'jeu');
@@ -50,7 +50,7 @@ export function toucher(session: SessionGuirlande, couleur: Couleur): SessionGui
   const ajoutees = session.ajoutees ?? 0;
   if (rejouees >= guirlande.length - ajoutees) {
     const accrochee = [...guirlande, couleur];
-    if (ajoutees + 1 < papillotesParTour(session.configuration)) {
+    if (ajoutees + 1 < ampoulesParTour(session.configuration)) {
       return { ...session, guirlande: accrochee, ajoutees: ajoutees + 1 };
     }
     return {

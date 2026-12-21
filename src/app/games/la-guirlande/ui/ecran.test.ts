@@ -36,7 +36,7 @@ describe('cleDeLEcran', () => {
     }
   });
 
-  it('ne change pas quand le joueur touche les papillotes de la guirlande', () => {
+  it('ne change pas quand le joueur touche les ampoules de la guirlande', () => {
     let session = jouer(demarrer(), 'rouge');
     session = jouer(session, 'rouge', 'vert');
     session = jouer(session);
@@ -47,7 +47,7 @@ describe('cleDeLEcran', () => {
     assert.equal(cle(session), avant);
   });
 
-  it('ne change pas entre les deux papillotes accrochées de « Deux papillotes à la fois »', () => {
+  it('ne change pas entre les deux ampoules accrochées de « Deux ampoules à la fois »', () => {
     let session = jouer(demarrer({ deuxPapillotes: true }), 'rouge', 'vert');
     session = jouer(session, 'rouge', 'vert');
     const avantAjout = cle(session);

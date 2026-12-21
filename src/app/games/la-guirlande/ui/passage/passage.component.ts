@@ -31,9 +31,9 @@ export class PassageGuirlandeComponent {
   readonly prenom = input.required<string>();
   readonly teinte = input.required<Teinte>();
   readonly longueur = input.required<number>();
-  /** Papillotes à accrocher, deux avec « Deux papillotes à la fois ». */
+  /** Ampoules à accrocher, deux avec « Deux ampoules à la fois ». */
   readonly parTour = input<1 | 2>(1);
-  /** « À rebours » : la guirlande se rejoue de la dernière papillote à la première. */
+  /** « À rebours » : la guirlande se rejoue de la dernière ampoule à la première. */
   readonly aRebours = input(false);
   readonly manche = input.required<number>();
   readonly manches = input.required<number>();

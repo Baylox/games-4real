@@ -2,7 +2,7 @@ import { nombreDeManches } from '../domaine/configuration';
 import {
   pointsDeLaPartie,
   POINTS_DU_DERNIER_EN_LICE,
-  POINTS_PAR_PAPILLOTE_JUSTE,
+  POINTS_PAR_AMPOULE_JUSTE,
 } from '../domaine/points';
 import { exigerPhase } from './phase';
 import type { SessionGuirlande } from './types';
@@ -13,7 +13,7 @@ export interface JoueurVisible {
 }
 
 export interface LigneDeManche extends JoueurVisible {
-  /** Papillotes rejouées justes dans la manche. */
+  /** Ampoules rejouées justes dans la manche. */
   readonly justes: number;
   /** Les points du dernier en lice, 0 pour les autres. */
   readonly bonus: number;
@@ -22,7 +22,7 @@ export interface LigneDeManche extends JoueurVisible {
 
 export interface ResultatManche {
   readonly dernier: JoueurVisible;
-  /** Nombre de papillotes de la guirlande quand la manche s'est arrêtée. */
+  /** Nombre d'ampoules de la guirlande quand la manche s'est arrêtée. */
   readonly longueur: number;
   /** Dans l'ordre de la tablée. */
   readonly joueurs: readonly LigneDeManche[];
@@ -58,7 +58,7 @@ export function resultatDeLaManche(session: SessionGuirlande): ResultatManche {
         ...visible(session, id),
         justes: nombre,
         bonus,
-        points: nombre * POINTS_PAR_PAPILLOTE_JUSTE + bonus,
+        points: nombre * POINTS_PAR_AMPOULE_JUSTE + bonus,
       };
     }),
     derniere: session.manche >= nombreDeManches(session.configuration),

@@ -10,7 +10,7 @@ import {
   TOURS_POSSIBLES,
   guirlandeARejouer,
   nombreDeManches,
-  papillotesParTour,
+  ampoulesParTour,
   validerConfiguration,
 } from './configuration';
 import { joueurQuiOuvre } from './tablee';
@@ -135,10 +135,10 @@ describe('configuration de La guirlande', () => {
     }
   });
 
-  it('accroche une papillote par tour, deux avec « Deux papillotes à la fois »', () => {
-    assert.equal(papillotesParTour(configuration()), 1);
-    assert.equal(papillotesParTour(configuration({ deuxPapillotes: false })), 1);
-    assert.equal(papillotesParTour(configuration({ deuxPapillotes: true })), 2);
+  it('accroche une ampoule par tour, deux avec « Deux ampoules à la fois »', () => {
+    assert.equal(ampoulesParTour(configuration()), 1);
+    assert.equal(ampoulesParTour(configuration({ deuxPapillotes: false })), 1);
+    assert.equal(ampoulesParTour(configuration({ deuxPapillotes: true })), 2);
   });
 
   it('fait rejouer la guirlande dans l’ordre, de la dernière à la première avec « À rebours »', () => {

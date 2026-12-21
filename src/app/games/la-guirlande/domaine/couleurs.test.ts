@@ -1,36 +1,36 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { COULEURS, estCouleur, PAPILLOTES } from './couleurs';
+import { COULEURS, estCouleur, AMPOULES } from './couleurs';
 
-describe('les six papillotes de la guirlande', () => {
+describe('les six ampoules de la guirlande', () => {
   it('sont six, dans cet ordre : rouge, vert, or, bleu, violet, orange', () => {
     assert.deepEqual(COULEURS, ['rouge', 'vert', 'or', 'bleu', 'violet', 'orange']);
     assert.deepEqual(
-      PAPILLOTES.map((papillote) => papillote.couleur),
+      AMPOULES.map((ampoule) => ampoule.couleur),
       COULEURS,
     );
   });
 
   it('portent chacune un nom différent, celui que lisent les lecteurs d’écran', () => {
-    const noms = PAPILLOTES.map((papillote) => papillote.nom);
+    const noms = AMPOULES.map((ampoule) => ampoule.nom);
     assert.deepEqual(noms, [
-      'Papillote rouge',
-      'Papillote verte',
-      'Papillote or',
-      'Papillote bleue',
-      'Papillote violette',
-      'Papillote orange',
+      'Ampoule rouge',
+      'Ampoule verte',
+      'Ampoule or',
+      'Ampoule bleue',
+      'Ampoule violette',
+      'Ampoule orange',
     ]);
   });
 
   it('se distinguent sans la couleur : un symbole différent pour chacune', () => {
-    const symboles = PAPILLOTES.map((papillote) => papillote.symbole);
+    const symboles = AMPOULES.map((ampoule) => ampoule.symbole);
     assert.equal(new Set(symboles).size, COULEURS.length);
     assert.deepEqual(symboles, ['coeur', 'sapin', 'etoile', 'flocon', 'lune', 'cloche']);
   });
 
-  it('ont chacune une teinte de papillote différente', () => {
-    const teintes = PAPILLOTES.map((papillote) => papillote.teinte);
+  it('ont chacune une teinte d’ampoule différente', () => {
+    const teintes = AMPOULES.map((ampoule) => ampoule.teinte);
     assert.equal(new Set(teintes).size, COULEURS.length);
   });
 

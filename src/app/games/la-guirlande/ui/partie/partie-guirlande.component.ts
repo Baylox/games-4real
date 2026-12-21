@@ -22,7 +22,7 @@ import { SessionGuirlandeStore } from '../session-guirlande.store';
 import { vueDeLaPartie, type VuePartie } from '../vue-partie';
 
 /**
- * Temps pendant lequel la papillote tout juste accrochée reste allumée, avant que l'écran ne
+ * Temps pendant lequel l'ampoule tout juste accrochée reste allumée, avant que l'écran ne
  * demande de passer le téléphone : c'est elle que toute la table doit retenir.
  */
 export const DUREE_ACCROCHAGE_EN_MS = 1_200;
@@ -59,7 +59,7 @@ export class PartieGuirlandeComponent {
       ? null
       : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
-  /** L'écran du tour, retenu le temps de montrer la papillote accrochée. */
+  /** L'écran du tour, retenu le temps de montrer l'ampoule accrochée. */
   private readonly retenue = signal<VueDeJeu | null>(null);
   protected readonly vue = computed(() => this.retenue() ?? this.vueCourante());
   protected readonly bloque = computed(() => this.retenue() !== null);
@@ -126,7 +126,7 @@ export class PartieGuirlandeComponent {
     }
   }
 
-  /** Garde l'écran du tour, papillote accrochée allumée, puis montre le passage du téléphone. */
+  /** Garde l'écran du tour, ampoule accrochée allumée, puis montre le passage du téléphone. */
   private retenir(vue: VueDeJeu): void {
     this.retenue.set(vue);
     clearTimeout(this.minuterie);
