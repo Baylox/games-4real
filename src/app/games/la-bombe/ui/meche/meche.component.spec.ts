@@ -36,7 +36,7 @@ describe('MecheComponent', () => {
       const { racine } = await monter(true);
 
       const annonce = element(racine, 'annonce-demi-tour');
-      expect(annonce?.textContent?.trim()).toBe('Demi-tour\u00a0!');
+      expect(annonce?.textContent?.trim()).toBe('Demi-tour');
       expect(regionLive(annonce)).not.toBeNull();
     });
 
@@ -83,7 +83,7 @@ describe('MecheComponent', () => {
     const { racine } = await monter(false);
 
     const enCours = element(racine, 'joueur-en-cours');
-    expect(enCours?.textContent?.trim()).toBe('À toi, Bruno\u00a0!');
+    expect(enCours?.textContent?.trim()).toBe('À toi, Bruno');
     expect(regionLive(enCours)).not.toBeNull();
   });
 });

@@ -56,7 +56,7 @@ describe('règles de La bombe', () => {
       'Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent 1 point.',
       'Le perdant commence la manche suivante.',
       'Avec l’option «\u00a0Dernière manche explosive\u00a0», la dernière manche rapporte 2 points à chaque joueur épargné au lieu de 1.',
-      'Avec l’option «\u00a0Demi-tour\u00a0», à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0!\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.',
+      'Avec l’option «\u00a0Demi-tour\u00a0», à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.',
       'Une partie se joue de 3 à 12 joueurs, dans l’ordre de la tablée, en 3, 5 ou 10 manches.',
       'À la fin, celui qui a le plus de points gagne, et les points rejoignent le classement de la soirée.',
       'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point. Si tout le monde est à égalité, pas de départage\u00a0: c’est une égalité parfaite.',
@@ -120,7 +120,7 @@ describe('règles de La bombe', () => {
   });
 
   it('annonce le demi-tour à l’écran de la mèche', () => {
-    assert.equal(annonceDemiTour(), 'Demi-tour\u00a0!');
+    assert.equal(annonceDemiTour(), 'Demi-tour');
   });
 
   it('annonce le nombre de joueurs et de manches que le jeu accepte vraiment', () => {
@@ -261,7 +261,7 @@ describe('libellés de la configuration', () => {
   it('décrit les sons du jeu', () => {
     assert.equal(
       descriptionSons(),
-      'Un tic-tac pendant que la mèche brûle, et un «\u00a0boum\u00a0» quand la bombe explose.',
+      'Un tic-tac pendant que la mèche brûle, et une détonation à la fin.',
     );
   });
 
@@ -296,20 +296,20 @@ describe('libellés de la manche', () => {
   });
 
   it('dit à qui c’est le tour et à qui passer le téléphone', () => {
-    assert.equal(tourDe('Marie-Christine'), 'À toi, Marie-Christine\u00a0!');
+    assert.equal(tourDe('Marie-Christine'), 'À toi, Marie-Christine');
     assert.equal(annonceSuivant('Chloé'), 'Puis passe le téléphone à Chloé.');
   });
 });
 
 describe('libellés de l’explosion', () => {
   it('annonce l’explosion d’un mot', () => {
-    assert.equal(titreExplosion(), 'Boum\u00a0!');
+    assert.equal(titreExplosion(), 'La bombe a explosé');
   });
 
   it('dit dans quelles mains la bombe a explosé, avec l’élision devant une voyelle', () => {
-    assert.equal(texteExplosion('Bruno'), 'La bombe a explosé dans les mains de Bruno.');
-    assert.equal(texteExplosion('Emma'), 'La bombe a explosé dans les mains d’Emma.');
-    assert.equal(texteExplosion('Hugo'), 'La bombe a explosé dans les mains d’Hugo.');
+    assert.equal(texteExplosion('Bruno'), 'Elle était dans les mains de Bruno.');
+    assert.equal(texteExplosion('Emma'), 'Elle était dans les mains d’Emma.');
+    assert.equal(texteExplosion('Hugo'), 'Elle était dans les mains d’Hugo.');
   });
 
   it('donne les points de la manche à tous les autres', () => {
@@ -334,7 +334,7 @@ describe('libellés de l’explosion', () => {
   it('annonce le départage des ex æquo après la dernière manche', () => {
     assert.equal(
       annonceExAequo(['Bruno', 'Chloé', 'David']),
-      'Bruno, Chloé et David sont ex æquo en tête\u00a0: place au départage\u00a0!',
+      'Bruno, Chloé et David sont ex æquo en tête\u00a0: le départage les attend.',
     );
   });
 

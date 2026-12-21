@@ -92,7 +92,7 @@ describe('optionsDeConfiguration', () => {
       });
     });
 
-    it('restent possibles à 6 joueurs avec deux intrus, un joueur sans mot ou un dindon', () => {
+    it('restent possibles à 6 joueurs avec deux intrus, un joueur sans mot ou un provocateur', () => {
       assert.equal(optionsDeConfiguration(prenoms(6), 2, DONNEES).inseparables.possible, true);
       assert.equal(
         optionsDeConfiguration(prenoms(6), 1, DONNEES, true).inseparables.possible,
@@ -104,7 +104,7 @@ describe('optionsDeConfiguration', () => {
       );
     });
 
-    it('tiennent compte des autres rôles choisis : 7 joueurs avec un intrus, un joueur sans mot et un dindon', () => {
+    it('tiennent compte des autres rôles choisis : 7 joueurs avec un intrus, un joueur sans mot et un provocateur', () => {
       assert.deepEqual(optionsDeConfiguration(prenoms(6), 1, DONNEES, true, true).inseparables, {
         possible: false,
         joueursRequis: 7,
@@ -115,7 +115,7 @@ describe('optionsDeConfiguration', () => {
       );
     });
 
-    it('demandent 8 joueurs avec deux intrus et un joueur sans mot, 9 avec le dindon en plus', () => {
+    it('demandent 8 joueurs avec deux intrus et un joueur sans mot, 9 avec le provocateur en plus', () => {
       assert.deepEqual(optionsDeConfiguration(prenoms(7), 2, DONNEES, true).inseparables, {
         possible: false,
         joueursRequis: 8,

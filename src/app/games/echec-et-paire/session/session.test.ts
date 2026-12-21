@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { aleaDesPaires, configuration, erreurDeCode, figer } from '../domaine/aides-test';
 import {
   apres,
-  auTourDePapi,
+  auTourDeBruno,
   commencee,
   DEBUT,
   demarrer,
@@ -50,15 +50,15 @@ describe('début de partie', () => {
       () => demarrerSession(configuration({ prenoms: ['Léa'] }), aleaDesPaires('tour', 'fou')),
       erreurDeCode('DEUX_JOUEURS_ATTENDUS'),
     );
-    const prenoms = ['Léa', 'Papi'];
+    const prenoms = ['Léa', 'Bruno'];
     const session = demarrerSession(configuration({ prenoms }), aleaDesPaires('tour', 'fou'));
     prenoms[0] = 'Tom';
-    assert.deepEqual(session.configuration.prenoms, ['Léa', 'Papi']);
+    assert.deepEqual(session.configuration.prenoms, ['Léa', 'Bruno']);
   });
 });
 
 describe('la découverte des paires', () => {
-  it('« C’est moi », puis la paire vue : le téléphone passe à Papi, puis attend « Commencer »', () => {
+  it('« C’est moi », puis la paire vue : le téléphone passe à Bruno, puis attend « Commencer »', () => {
     let session = figer(prendreEnMain(demarrer()));
     assert.deepEqual(session.etape, { phase: 'decouverte', joueur: LEA, enMain: true });
 
@@ -99,21 +99,21 @@ describe('le passage du tour, sans limite de temps', () => {
   });
 
   it('ne compte aucun temps, et ne fait jamais perdre au temps', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.deepEqual(restantsA(session, apres(60 * MINUTE)), [5 * MINUTE, 5 * MINUTE]);
     assert.equal(constaterChute(session, apres(60 * MINUTE)), session);
   });
 
   it('ignore la moitié de celui dont ce n’est pas le tour, et un double toucher', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.equal(toucher(session, LEA, apres(20_050)), session);
   });
 });
 
 describe('les prises déclarées', () => {
-  it('« Raté » : Léa prend un cavalier, Papi a les fous', () => {
+  it('« Manqué » : Léa prend un cavalier, Bruno a les fous', () => {
     const session = figer(declarerPrise(commencee(), LEA, 'cavalier', apres(5_000)));
 
     assert.deepEqual(session.annonce, { effet: 'rate', joueur: LEA });
@@ -127,8 +127,8 @@ describe('les prises déclarées', () => {
     });
   });
 
-  it('« Touché ! Plus qu’une » à la première pièce de la paire', () => {
-    const session = figer(declarerPrise(auTourDePapi(), PAPI, 'tour', apres(25_000)));
+  it('« Touché : plus qu’une » à la première pièce de la paire', () => {
+    const session = figer(declarerPrise(auTourDeBruno(), PAPI, 'tour', apres(25_000)));
 
     assert.deepEqual(session.annonce, { effet: 'touche', joueur: PAPI });
   });
@@ -231,7 +231,7 @@ describe('les prises déclarées', () => {
 });
 
 describe('les accusations', () => {
-  it('juste : « Bien vu », la paire de Papi est fragile, une seule prise suffit', () => {
+  it('juste : « Accusation juste », la paire de Bruno est fragile, une seule prise suffit', () => {
     let session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
     assert.deepEqual(session.annonce, { effet: 'bien-vu', joueur: LEA });
     assert.deepEqual(session.duel.fragiles, [false, true]);
@@ -248,7 +248,7 @@ describe('les accusations', () => {
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'paire', gagnant: LEA } });
   });
 
-  it('fausse : « Raté ! La paire de Léa devient fragile »', () => {
+  it('fausse : « Accusation fausse : la paire de Léa devient fragile »', () => {
     const session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
 
     assert.deepEqual(session.annonce, { effet: 'fausse-accusation', joueur: LEA });
@@ -281,7 +281,7 @@ describe('une prise ou une accusation par tour, pas les deux', () => {
   });
 
   it('refuse de déclarer une prise après une accusation dans le même tour', () => {
-    // L’exemple de l’issue : Léa accuse les fous (« Bien vu »), puis déclare un fou pris.
+    // L’exemple de l’issue : Léa accuse les fous (« Accusation juste »), puis déclare un fou pris.
     const session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
     assert.deepEqual(session.etape, {
       phase: 'tour',
@@ -311,7 +311,7 @@ describe('une prise ou une accusation par tour, pas les deux', () => {
     session = figer(toucher(session, PAPI, apres(4_000)));
 
     assert.doesNotThrow(() => declarerPrise(session, LEA, 'cavalier', apres(5_000)));
-    assert.doesNotThrow(() => accuser(auTourDePapi(), PAPI, 'tour', apres(25_000)));
+    assert.doesNotThrow(() => accuser(auTourDeBruno(), PAPI, 'tour', apres(25_000)));
   });
 
   it('garde l’accusation du tour à travers la pause et un rechargement', () => {
@@ -346,20 +346,20 @@ describe('l’exemple des règles, du début à la fin', () => {
       figer(toucher(session, joueur, plusTard()));
 
     let session = commencee();
-    // Au 4ᵉ coup, Léa prend un cavalier : « Raté ».
+    // Au 4ᵉ coup, Léa prend un cavalier : « Manqué ».
     session = figer(declarerPrise(session, LEA, 'cavalier', plusTard()));
     assert.equal(session.annonce?.effet, 'rate');
     session = passer(session, LEA);
     session = passer(session, PAPI);
-    // Au 9ᵉ coup, Léa accuse les fous : « Bien vu ! ».
+    // Au 9ᵉ coup, Léa accuse les fous : « Accusation juste ».
     session = figer(accuser(session, LEA, 'fou', plusTard()));
     assert.equal(session.annonce?.effet, 'bien-vu');
     session = passer(session, LEA);
-    // Au 12ᵉ coup, Papi prend une tour à Léa : « Touché ! Plus qu’une ».
+    // Au 12ᵉ coup, Bruno prend une tour à Léa : « Touché : plus qu’une ».
     session = figer(declarerPrise(session, PAPI, 'tour', plusTard()));
     assert.equal(session.annonce?.effet, 'touche');
     session = passer(session, PAPI);
-    // Au 15ᵉ coup, Léa prend un fou : « Échec et paire ! Léa gagne ».
+    // Au 15ᵉ coup, Léa prend un fou : « Échec et paire : Léa gagne ».
     session = figer(declarerPrise(session, LEA, 'fou', plusTard()));
     assert.deepEqual(session.etape, { phase: 'fin', issue: { comment: 'paire', gagnant: LEA } });
   });
@@ -367,7 +367,7 @@ describe('l’exemple des règles, du début à la fin', () => {
 
 describe('avec la pendule', () => {
   it('décompte le temps du joueur au trait, et ajoute l’ajout au passage du tour', () => {
-    const session = auTourDePapi({ ...AVEC_PENDULE, ajout: 5 });
+    const session = auTourDeBruno({ ...AVEC_PENDULE, ajout: 5 });
 
     assert.deepEqual(session.restants, [15 * MINUTE - 15_000, 5 * MINUTE]);
     assert.deepEqual(restantsA(session, apres(30_000)), [
@@ -377,7 +377,7 @@ describe('avec la pendule', () => {
   });
 
   it('fait perdre celui dont le temps tombe, même s’il déclare une prise trop tard', () => {
-    const session = auTourDePapi(AVEC_PENDULE);
+    const session = auTourDeBruno(AVEC_PENDULE);
 
     assert.deepEqual(constaterChute(session, apres(20_000 + 5 * MINUTE)).etape, {
       phase: 'fin',
@@ -400,7 +400,7 @@ describe('avec la pendule', () => {
   });
 
   it('se met en pause et reprend, comme La pendule d’échecs', () => {
-    const enPause = figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000)));
+    const enPause = figer(mettreEnPause(auTourDeBruno(AVEC_PENDULE), apres(30_000)));
     assert.deepEqual(enPause.etape, {
       phase: 'pause',
       joueur: PAPI,
@@ -421,7 +421,7 @@ describe('avec la pendule', () => {
   });
 
   it('après un rechargement : décompte le temps à l’heure murale et revient en pause', () => {
-    const session = figer(interrompre(auTourDePapi(AVEC_PENDULE), DEBUT.murale + 50_000));
+    const session = figer(interrompre(auTourDeBruno(AVEC_PENDULE), DEBUT.murale + 50_000));
 
     assert.deepEqual(session.restants, [15 * MINUTE - 20_000, 5 * MINUTE - 30_000]);
     assert.deepEqual(session.etape, {
@@ -432,13 +432,13 @@ describe('avec la pendule', () => {
       accusationFaite: false,
     });
     assert.deepEqual(
-      interrompre(auTourDePapi(AVEC_PENDULE), DEBUT.murale + 20_000 + 5 * MINUTE).etape,
+      interrompre(auTourDeBruno(AVEC_PENDULE), DEBUT.murale + 20_000 + 5 * MINUTE).etape,
       { phase: 'fin', issue: { comment: 'temps', gagnant: LEA } },
     );
   });
 
   it('sans la pendule, un rechargement ne change rien : la partie reprend au même joueur', () => {
-    const session = auTourDePapi();
+    const session = auTourDeBruno();
 
     assert.equal(interrompre(session, DEBUT.murale + 60 * MINUTE), session);
   });
@@ -447,7 +447,7 @@ describe('avec la pendule', () => {
 describe('la fin de partie déclarée', () => {
   it('mat ou abandon : le vainqueur désigné ; nulle : personne', () => {
     assert.deepEqual(
-      declarerFin(auTourDePapi(), apres(25_000), { comment: 'mat', gagnant: PAPI }).etape,
+      declarerFin(auTourDeBruno(), apres(25_000), { comment: 'mat', gagnant: PAPI }).etape,
       { phase: 'fin', issue: { comment: 'mat', gagnant: PAPI } },
     );
     assert.deepEqual(declarerFin(commencee(), apres(1_000), { comment: 'nulle' }).etape, {
@@ -470,7 +470,7 @@ describe('la revanche', () => {
     const finie = figer(declarerFin(commencee(), apres(1_000), { comment: 'nulle' }));
     const session = figer(revanche(finie, aleaDesPaires('cavalier', 'cavalier')));
 
-    assert.deepEqual(session.configuration.prenoms, ['Papi', 'Léa']);
+    assert.deepEqual(session.configuration.prenoms, ['Bruno', 'Léa']);
     assert.deepEqual(session.duel.accusations, [1, 1]);
     assert.deepEqual(session.duel.paires, ['cavalier', 'cavalier']);
     assert.deepEqual(session.etape, { phase: 'decouverte', joueur: 0, enMain: false });

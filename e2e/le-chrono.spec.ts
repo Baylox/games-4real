@@ -79,7 +79,7 @@ async function jouerUnEssai(
   await expect(page.getByRole('button', { name: 'Partir' })).toHaveCount(0);
   await verifier(`passage-${prenom}`);
   await toucher(page, 'C’est moi');
-  await expect(titre(page)).toHaveText(`À toi, ${prenom} !`);
+  await expect(titre(page)).toHaveText(`À toi, ${prenom}`);
   await verifier(`essai-${prenom}`);
   await avancer(page, UN_INSTANT);
   await page.getByRole('button', { name: 'Partir', exact: true }).click();
@@ -162,7 +162,7 @@ test('partie complète de 3 manches à 3 joueurs : l’exemple, un « pile », d
   await jouerUnEssai(page, 'Chloé', 16_000);
   await expect(titre(page)).toHaveText('Alice remporte la manche');
   expect(await lignesDeLaRevelation(page)).toEqual([
-    'Alice | Rang 1 | Pile ! | 15,00 s, pile sur la cible | +6 points',
+    'Alice | Rang 1 | Pile | 15,00 s, pile sur la cible | +6 points',
     'Bruno | Rang 2 | 14,00 s, à 1,00 s de la cible | +2 points',
     'Chloé | Rang 2 | 16,00 s, à 1,00 s de la cible | +2 points',
   ]);
@@ -227,7 +227,7 @@ test('un essai coupé par un rechargement est annulé et recommence, même repri
 
   await page.clock.resume();
   await page.reload();
-  await expect(titre(page)).toHaveText('À toi, Bruno !');
+  await expect(titre(page)).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('essai-interrompu')).toHaveText(
     'L’essai a été coupé avant « Stop » : il est annulé. Recommence-le depuis le début.',
   );
@@ -236,7 +236,7 @@ test('un essai coupé par un rechargement est annulé et recommence, même repri
   await page.goto('./');
   await expect(page.getByText('Une partie du Chrono à l’aveugle est en cours.')).toBeVisible();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(titre(page)).toHaveText('À toi, Bruno !');
+  await expect(titre(page)).toHaveText('À toi, Bruno');
   await arreterLHorloge(page);
   await toucher(page, 'Partir');
   await expect(page.getByTestId('essai-interrompu')).toHaveCount(0);
@@ -245,7 +245,7 @@ test('un essai coupé par un rechargement est annulé et recommence, même repri
   await avancer(page, UN_RIEN);
   await jouerUnEssai(page, 'Chloé', 12_000);
   expect(await lignesDeLaRevelation(page)).toEqual([
-    'Bruno | Rang 1 | Pile ! | 10,00 s, pile sur la cible | +6 points',
+    'Bruno | Rang 1 | Pile | 10,00 s, pile sur la cible | +6 points',
     'Alice | Rang 2 | 9,62 s, à 0,38 s de la cible | +2 points',
     'Chloé | Rang 3 | 12,00 s, à 2,00 s de la cible | +1 point',
   ]);
@@ -477,7 +477,7 @@ test('« Sans dépasser » : personne ne remporte la manche, ex æquo, retour ar
   ).toBeVisible();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
   await avancer(page, UN_RIEN);
-  await expect(titre(page)).toHaveText('À toi, Bruno !');
+  await expect(titre(page)).toHaveText('À toi, Bruno');
   await expect(page.getByTestId('essai-interrompu')).toBeVisible();
   await avancer(page, UN_INSTANT);
   await page.getByRole('button', { name: 'Partir', exact: true }).click();

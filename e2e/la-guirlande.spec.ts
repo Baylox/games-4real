@@ -76,7 +76,7 @@ async function jouerUnTour(
   await expect(page.getByTestId('ampoule-a-toucher')).toHaveCount(0);
   await verifier(`passage-${prenom}`);
   await toucher(page, 'C’est moi');
-  await expect(titre(page)).toHaveText(`À toi, ${prenom} !`);
+  await expect(titre(page)).toHaveText(`À toi, ${prenom}`);
   await expect(page.getByTestId('eclat')).toHaveCount(0);
   await verifier(`jeu-${prenom}`);
   await page.clock.fastForward(UN_INSTANT);
@@ -111,7 +111,9 @@ async function constaterLErreur(
   texte: string,
   verifier: Verification = rienAVerifier,
 ): Promise<void> {
-  await expect(titre(page)).toHaveText(`Raté, ${prenom} !`);
+  await expect(titre(page)).toHaveText(
+    `Erreur ${/^[AEÉIOUYH]/.test(prenom) ? 'd’' : 'de '}${prenom}`,
+  );
   await expect(page.getByTestId('texte-erreur')).toHaveText(texte);
   await expect(page.getByTestId('ampoule-attendue')).toHaveAttribute('data-couleur', attendue);
   await expect(page.getByTestId('ampoule-touchee')).toHaveAttribute('data-couleur', touchee);
@@ -263,7 +265,7 @@ test('la partie reprend à la même ampoule après un rechargement, et depuis l�
   );
 
   await page.reload();
-  await expect(titre(page)).toHaveText('À toi, Chloé !');
+  await expect(titre(page)).toHaveText('À toi, Chloé');
   await expect(page.getByTestId('consigne-jeu')).toHaveText(
     'Rejoue la guirlande de mémoire, ampoule 2 sur 2.',
   );
@@ -271,7 +273,7 @@ test('la partie reprend à la même ampoule après un rechargement, et depuis l�
   await page.goto('./');
   await expect(page.getByText('Une partie de La guirlande est en cours.')).toBeVisible();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(titre(page)).toHaveText('À toi, Chloé !');
+  await expect(titre(page)).toHaveText('À toi, Chloé');
   await page.clock.fastForward(UN_INSTANT);
   await page.getByRole('button', { name: 'Ampoule verte', exact: true }).click();
   await page.getByRole('button', { name: 'Ampoule bleue', exact: true }).click();
@@ -387,7 +389,7 @@ test('abandon en pleine manche : « Continuer » ne change rien, « Abandonner �
   await expect(page.getByRole('dialog')).toContainText('personne ne marque de points');
   await page.getByRole('dialog').getByRole('button', { name: 'Continuer la partie' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(titre(page)).toHaveText('À toi, Chloé !');
+  await expect(titre(page)).toHaveText('À toi, Chloé');
   await expect(page.getByTestId('consigne-jeu')).toHaveText(
     'Rejoue la guirlande de mémoire, ampoule 1 sur 1.',
   );
@@ -418,7 +420,7 @@ test('retour arrière du navigateur en plein tour, puis pendant l’accrochage :
   await expect(page.getByRole('heading', { name: 'La guirlande', level: 1 })).toBeVisible();
   await expect(page.getByTestId('partie-en-cours')).toContainText('Une partie est déjà en cours.');
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await expect(titre(page)).toHaveText('À toi, Chloé !');
+  await expect(titre(page)).toHaveText('À toi, Chloé');
   await expect(page.getByTestId('consigne-jeu')).toHaveText(
     'Rejoue la guirlande de mémoire, ampoule 2 sur 2.',
   );
@@ -535,7 +537,7 @@ test('« Deux ampoules à la fois » et « À rebours » : rechargé entre les d
   await page.getByRole('button', { name: NOMS.rouge, exact: true }).click();
   await expect(page.getByTestId('consigne-jeu')).toHaveText('Ajoute encore une ampoule.');
   await page.reload();
-  await expect(titre(page)).toHaveText('À toi, Alice !');
+  await expect(titre(page)).toHaveText('À toi, Alice');
   await expect(page.getByTestId('consigne-jeu')).toHaveText('Ajoute encore une ampoule.');
   await page.clock.fastForward(UN_INSTANT);
   await page.getByRole('button', { name: NOMS.vert, exact: true }).click();

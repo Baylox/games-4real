@@ -22,7 +22,7 @@
 
   <p class="etat-vide" data-testid="verdict-devinette" role="status">
     @if (rendu.juste) {
-      C’est le bon mot&nbsp;! {{ devinette().prenom }} a renversé la partie.
+      C’est le bon mot&nbsp;: {{ devinette().prenom }} a renversé la partie.
     } @else {
       {{ devinette().prenom }} a écrit «&nbsp;{{ rendu.reponse }}&nbsp;». Ce n’est pas le mot des
       civils.

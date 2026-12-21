@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Teinte } from '../../../shared/ui/teintes';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, DEBUT, demarrer, MINUTE } from '../session/aides-test';
+import { apres, auTourDeBruno, commencee, DEBUT, demarrer, MINUTE } from '../session/aides-test';
 import { constaterChute, declarerFin, interrompre, mettreEnPause } from '../session/session';
 import { vueDeLaPartie } from './vue-partie';
 
@@ -26,7 +26,7 @@ describe('vueDeLaPartie', () => {
         },
         {
           id: 1,
-          prenom: 'Papi',
+          prenom: 'Bruno',
           teinte: 'or',
           camp: 'noirs',
           affichage: '5:00',
@@ -37,8 +37,8 @@ describe('vueDeLaPartie', () => {
     });
   });
 
-  it('pendant le tour de Papi : son temps s’écoule, en rouge sous 10 secondes', () => {
-    const session = auTourDePapi();
+  it('pendant le tour de Bruno : son temps s’écoule, en rouge sous 10 secondes', () => {
+    const session = auTourDeBruno();
     const vue = vueDeLaPartie(session, apres(20_000 + 5 * MINUTE - 9_500), teinteDe);
 
     assert.equal(vue.phase, 'pendule');
@@ -55,7 +55,7 @@ describe('vueDeLaPartie', () => {
 
   it('en pause, et le dit après un rechargement', () => {
     const enPause = vueDeLaPartie(
-      figer(mettreEnPause(auTourDePapi(), apres(30_000))),
+      figer(mettreEnPause(auTourDeBruno(), apres(30_000))),
       DEBUT,
       teinteDe,
     );
@@ -65,7 +65,7 @@ describe('vueDeLaPartie', () => {
     assert.equal(enPause.moities[1].auTrait, true);
 
     const recharge = vueDeLaPartie(
-      figer(interrompre(auTourDePapi(), DEBUT.murale + 40_000)),
+      figer(interrompre(auTourDeBruno(), DEBUT.murale + 40_000)),
       DEBUT,
       teinteDe,
     );
@@ -74,16 +74,16 @@ describe('vueDeLaPartie', () => {
   });
 
   it('à la fin : comment elle s’est finie, le vainqueur et les temps restants', () => {
-    const session = figer(constaterChute(auTourDePapi(), apres(6 * MINUTE)));
+    const session = figer(constaterChute(auTourDeBruno(), apres(6 * MINUTE)));
 
     assert.deepEqual(vueDeLaPartie(session, apres(7 * MINUTE), teinteDe), {
       phase: 'fin',
       comment: 'temps',
       gagnant: 'Léa',
-      perdant: 'Papi',
+      perdant: 'Bruno',
       joueurs: [
         { id: 0, prenom: 'Léa', teinte: 'sapin', camp: 'blancs', affichage: '14:40', points: 3 },
-        { id: 1, prenom: 'Papi', teinte: 'or', camp: 'noirs', affichage: '0,0', points: 0 },
+        { id: 1, prenom: 'Bruno', teinte: 'or', camp: 'noirs', affichage: '0,0', points: 0 },
       ],
     });
   });

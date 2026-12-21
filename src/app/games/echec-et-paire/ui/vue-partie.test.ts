@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
 import {
   apres,
-  auTourDePapi,
+  auTourDeBruno,
   commencee,
   DEBUT,
   demarrer,
@@ -71,7 +71,7 @@ describe('vueDeLaPartie', () => {
         resultat.moities.map(({ prenom, camp, auTrait }) => ({ prenom, camp, auTrait })),
         [
           { prenom: 'Léa', camp: 'blancs', auTrait: true },
-          { prenom: 'Papi', camp: 'noirs', auTrait: false },
+          { prenom: 'Bruno', camp: 'noirs', auTrait: false },
         ],
       );
       assert.deepEqual(resultat.cotes, [
@@ -82,7 +82,7 @@ describe('vueDeLaPartie', () => {
     });
 
     it('ne propose « J’ai pris… » et « J’accuse » qu’au joueur au trait, pendant son tour', () => {
-      const resultat = pendule(auTourDePapi());
+      const resultat = pendule(auTourDeBruno());
 
       assert.equal(resultat.cotes[LEA].actions, null);
       assert.deepEqual(resultat.cotes[PAPI].actions, {
@@ -96,12 +96,12 @@ describe('vueDeLaPartie', () => {
         accuserPossible: true,
       });
 
-      const enPause = pendule(figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))));
+      const enPause = pendule(figer(mettreEnPause(auTourDeBruno(AVEC_PENDULE), apres(30_000))));
       assert.equal(enPause.cotes[PAPI].actions, null);
     });
 
     it('montre les temps avec la pendule', () => {
-      const resultat = pendule(auTourDePapi(AVEC_PENDULE), apres(30_000));
+      const resultat = pendule(auTourDeBruno(AVEC_PENDULE), apres(30_000));
 
       assert.equal(resultat.avecPendule, true);
       assert.deepEqual(
@@ -114,7 +114,7 @@ describe('vueDeLaPartie', () => {
       const session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
       const resultat = pendule(session);
 
-      assert.equal(resultat.annonce, `Raté${NBSP}! La paire de Léa devient fragile`);
+      assert.equal(resultat.annonce, `Accusation fausse${NBSP}: la paire de Léa devient fragile`);
       assert.equal(resultat.cotes[LEA].etat, 'Paire fragile');
       assert.equal(resultat.cotes[PAPI].etat, 'Paire secrète');
       assert.equal(resultat.cotes[LEA].actions?.accusations, 0);
@@ -125,7 +125,7 @@ describe('vueDeLaPartie', () => {
       const session = figer(declarerPrise(commencee(), LEA, 'fou', apres(1_000)));
       const resultat = pendule(session);
 
-      assert.equal(resultat.annonce, `Touché, Léa${NBSP}! Plus qu’une`);
+      assert.equal(resultat.annonce, `Touché, Léa${NBSP}: plus qu’une`);
       assert.equal(resultat.cotes[PAPI].etat, `Touché${NBSP}: les fous`);
       assert.equal(resultat.cotes[LEA].etat, 'Paire secrète');
       assert.equal(resultat.cotes[LEA].actions?.accuserPossible, false);
@@ -162,7 +162,7 @@ describe('vueDeLaPartie', () => {
     });
 
     it('grise « J’accuse » quand sa propre paire n’est plus intacte', () => {
-      let session = figer(declarerPrise(auTourDePapi(), PAPI, 'tour', apres(21_000)));
+      let session = figer(declarerPrise(auTourDeBruno(), PAPI, 'tour', apres(21_000)));
       session = figer(toucher(session, PAPI, apres(22_000)));
 
       assert.equal(pendule(session).cotes[LEA].actions?.accusations, 1);
@@ -204,7 +204,7 @@ describe('vueDeLaPartie', () => {
     });
 
     it('laisse « J’accuse » au joueur touché, et dit « Paire fragile » après une fausse accusation', () => {
-      let session = figer(declarerPrise(auTourDePapi(SILENCE), PAPI, 'tour', apres(21_000)));
+      let session = figer(declarerPrise(auTourDeBruno(SILENCE), PAPI, 'tour', apres(21_000)));
       session = figer(toucher(session, PAPI, apres(22_000)));
       assert.equal(pendule(session).cotes[LEA].etat, 'Paire secrète');
       assert.equal(pendule(session).cotes[LEA].actions?.accuserPossible, true);
@@ -224,7 +224,7 @@ describe('vueDeLaPartie', () => {
         phase: 'fin',
         comment: 'paire',
         gagnant: 'Léa',
-        perdant: 'Papi',
+        perdant: 'Bruno',
         avecPendule: true,
         joueurs: [
           {
@@ -238,7 +238,7 @@ describe('vueDeLaPartie', () => {
           },
           {
             id: PAPI,
-            prenom: 'Papi',
+            prenom: 'Bruno',
             teinte: 'sapin',
             camp: 'noirs',
             paire: 'Les fous',

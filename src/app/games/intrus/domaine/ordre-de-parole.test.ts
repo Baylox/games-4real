@@ -50,7 +50,7 @@ describe('ordreDeParole', () => {
     assert.deepEqual([...premiers].sort(), [0, 1, 2, 3, 4]);
   });
 
-  it('fait parler le dindon comme un civil, à n’importe quelle position, première comprise', () => {
+  it('fait parler le provocateur comme un civil, à n’importe quelle position, première comprise', () => {
     const partie = construirePartie({ roles: ['civil', 'sans-mot', 'intrus', 'dindon', 'civil', 'civil'] });
     const positions = new Set<number>();
     pourChaqueGraine((alea) => {

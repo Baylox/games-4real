@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, DEBUT, demarrer, LEA, MINUTE, prete } from './aides-test';
+import { apres, auTourDeBruno, commencee, DEBUT, demarrer, LEA, MINUTE, prete } from './aides-test';
 import {
   accuser,
   constaterChute,
@@ -28,13 +28,13 @@ describe('estSessionPaire', () => {
       figer(prendreEnMain(demarrer())),
       prete(),
       commencee(),
-      auTourDePapi(AVEC_PENDULE),
+      auTourDeBruno(AVEC_PENDULE),
       figer(declarerPrise(commencee(), LEA, 'cavalier', apres(1_000))),
       figer(accuser(commencee(), LEA, 'fou', apres(1_000))),
-      figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))),
-      figer(interrompre(auTourDePapi(AVEC_PENDULE), DEBUT.murale + 40_000)),
-      figer(constaterChute(auTourDePapi(AVEC_PENDULE), apres(6 * MINUTE))),
-      figer(declarerFin(auTourDePapi(), apres(25_000), { comment: 'mat', gagnant: 1 })),
+      figer(mettreEnPause(auTourDeBruno(AVEC_PENDULE), apres(30_000))),
+      figer(interrompre(auTourDeBruno(AVEC_PENDULE), DEBUT.murale + 40_000)),
+      figer(constaterChute(auTourDeBruno(AVEC_PENDULE), apres(6 * MINUTE))),
+      figer(declarerFin(auTourDeBruno(), apres(25_000), { comment: 'mat', gagnant: 1 })),
       figer(declarerFin(commencee(), apres(1_000), { comment: 'nulle' })),
     ]) {
       assert.equal(estSessionPaire(copie(session)), true, JSON.stringify(session.etape));
@@ -77,7 +77,7 @@ describe('estSessionPaire', () => {
   it('reprend une partie enregistrée avant la règle d’une action par tour : aucune accusation ce tour-ci', () => {
     for (const session of [
       commencee(),
-      figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))),
+      figer(mettreEnPause(auTourDeBruno(AVEC_PENDULE), apres(30_000))),
     ]) {
       const ancienne = copie(session);
       delete (ancienne['etape'] as Record<string, unknown>)['accusationFaite'];

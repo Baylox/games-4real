@@ -21,7 +21,7 @@ import type { Piece } from './types';
 const LEA = 0;
 const PAPI = 1;
 
-/** L'exemple des règles : Léa (les blancs) a les tours, Papi (les noirs) les fous. */
+/** L'exemple des règles : Léa (les blancs) a les tours, Bruno (les noirs) les fous. */
 const exemple = (): Duel => figer(nouveauDuel(['tour', 'fou']));
 
 describe('le tirage des paires', () => {
@@ -74,7 +74,7 @@ describe('le tirage des paires', () => {
 });
 
 describe('les prises déclarées', () => {
-  it('« Raté » quand la pièce prise n’est pas de la paire adverse : Léa prend un cavalier', () => {
+  it('« Manqué » quand la pièce prise n’est pas de la paire adverse : Léa prend un cavalier', () => {
     const { duel, effet } = prendre(exemple(), LEA, 'cavalier');
 
     assert.equal(effet, 'rate');
@@ -137,7 +137,7 @@ describe('les accusations', () => {
     assert.deepEqual(duel.fragiles, [true, false]);
     assert.deepEqual(duel.accusations, [0, 1]);
     assert.equal(paireAdverseConnue(duel, LEA), false);
-    // Papi n'a plus besoin que d'une tour.
+    // Bruno n'a plus besoin que d'une tour.
     assert.equal(prendre(figer(duel), PAPI, 'tour').effet, 'paire-prise');
   });
 
@@ -147,7 +147,7 @@ describe('les accusations', () => {
     assert.equal(duel.accusations[LEA], 0);
     assert.equal(peutAccuser(duel, LEA), false);
     assert.throws(() => accuser(duel, LEA, 'tour'), erreurDeCode('PLUS_D_ACCUSATION'));
-    // Papi a toujours la sienne, et sa paire est intacte.
+    // Bruno a toujours la sienne, et sa paire est intacte.
     assert.equal(peutAccuser(duel, PAPI), true);
   });
 
@@ -170,7 +170,7 @@ describe('les accusations', () => {
 });
 
 describe('l’option « Touché en silence »', () => {
-  /** L'exemple des règles, avec l'option : Léa a les tours, Papi les fous. */
+  /** L'exemple des règles, avec l'option : Léa a les tours, Bruno les fous. */
   const enSilence = (): Duel => figer(nouveauDuel(['tour', 'fou'], true));
 
   it('annonce de la même façon une prise ratée et une première pièce de la paire', () => {

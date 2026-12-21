@@ -556,13 +556,13 @@ describe('session de L’intrus', () => {
   describe('dindon', () => {
     const AVEC_DINDON = { prenoms: prenoms(6), dindon: true } as const;
 
-    it('garde l’option dans la configuration de la session et attribue un dindon', () => {
+    it('garde l’option dans la configuration de la session et attribue un provocateur', () => {
       const session = demarrer(AVEC_DINDON);
       assert.equal(session.configuration.dindon, true);
       assert.equal(idsDeRole(session, 'dindon').length, 1);
     });
 
-    it('signale au seul dindon qu’il est le dindon, avec le mot des civils', () => {
+    it('signale au seul dindon qu’il est le provocateur, avec le mot des civils', () => {
       pourChaqueGraine((alea) => {
         let session = demarrer(
           { prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, dindon: true },
@@ -580,7 +580,7 @@ describe('session de L’intrus', () => {
       });
     });
 
-    it('donne au dindon la même forme de vue qu’aux autres joueurs', () => {
+    it('donne au provocateur la même forme de vue qu’aux autres joueurs', () => {
       const session = demarrer(AVEC_DINDON);
       const idDindon = idsDeRole(session, 'dindon')[0];
       const auTourDe = (joueur: number): SessionIntrus => ({
@@ -593,7 +593,7 @@ describe('session de L’intrus', () => {
       }
     });
 
-    it('révèle le dindon éliminé puis lance le tour suivant', () => {
+    it('révèle le provocateur éliminé puis lance le tour suivant', () => {
       const alea = mulberry32(17);
       const vote = enVote(AVEC_DINDON, alea);
       const idDindon = idsDeRole(vote, 'dindon')[0];
@@ -611,7 +611,7 @@ describe('session de L’intrus', () => {
       assert.ok(!ordreDuTour(tour2).some((joueur) => joueur.id === idDindon));
     });
 
-    it('termine la partie si l’élimination du dindon laisse un seul joueur du camp des civils', () => {
+    it('termine la partie si l’élimination du provocateur laisse un seul joueur du camp des civils', () => {
       const alea = mulberry32(18);
       let session = enVote({ prenoms: prenoms(5), dindon: true }, alea);
       session = passerAuVote(
@@ -630,7 +630,7 @@ describe('session de L’intrus', () => {
       assert.equal(dindon?.points, 6);
     });
 
-    it('donne en fin de partie 6 points au dindon éliminé, 0 à celui resté en jeu', () => {
+    it('donne en fin de partie 6 points au provocateur éliminé, 0 à celui resté en jeu', () => {
       const alea = mulberry32(19);
       const vote = enVote(AVEC_DINDON, alea);
       const apresDindon = passerAuVote(
@@ -654,7 +654,7 @@ describe('session de L’intrus', () => {
       }
     });
 
-    it('rejoue avec un dindon', () => {
+    it('rejoue avec un provocateur', () => {
       const alea = mulberry32(20);
       const fin = raterLaDevinette(eliminerRole(enVote(AVEC_DINDON, alea), 'intrus'), alea);
       const nouvelle = rejouer(fin, DONNEES, alea);

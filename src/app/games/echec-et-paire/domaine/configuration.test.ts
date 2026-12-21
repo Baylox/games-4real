@@ -74,7 +74,7 @@ describe('configuration d’Échec et paire', () => {
   it('inverse les couleurs : chacun garde son temps', () => {
     assert.deepEqual(
       inverserLesCouleurs(configuration({ avecPendule: true, minutes: [15, 5], ajout: 2 })),
-      { prenoms: ['Papi', 'Léa'], avecPendule: true, minutes: [5, 15], ajout: 2 },
+      { prenoms: ['Bruno', 'Léa'], avecPendule: true, minutes: [5, 15], ajout: 2 },
     );
   });
 

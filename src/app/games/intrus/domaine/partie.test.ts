@@ -96,7 +96,7 @@ describe('creerPartie', () => {
     assert.deepEqual([...sansMot].sort(), [0, 1, 2, 3, 4]);
   });
 
-  describe('avec un dindon', () => {
+  describe('avec un provocateur', () => {
     it('attribue un seul dindon en plus des autres rôles, aux dépens d’un civil', () => {
       const cas: Array<[number, number, boolean]> = [
         [5, 1, false], [6, 1, true], [6, 2, false], [8, 2, true], [12, 2, true], [12, 1, false],
@@ -120,7 +120,7 @@ describe('creerPartie', () => {
       });
     });
 
-    it('donne le mot des civils au dindon', () => {
+    it('donne le mot des civils au provocateur', () => {
       pourChaqueGraine((alea) => {
         const partie = creer(configuration({ prenoms: prenoms(8), nombreIntrus: 2, joueurSansMot: true, dindon: true }), alea);
         const dindon = partie.joueurs.find((joueur) => joueur.role === 'dindon');

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, DEBUT, demarrer, MINUTE } from './aides-test';
+import { apres, auTourDeBruno, commencee, DEBUT, demarrer, MINUTE } from './aides-test';
 import { constaterChute, declarerFin, interrompre, mettreEnPause } from './session';
 import type { SessionPendule } from './types';
 import { estSessionPendule } from './validation';
@@ -15,11 +15,11 @@ describe('estSessionPendule', () => {
     for (const session of [
       demarrer(),
       commencee(),
-      auTourDePapi({ ajout: 5 }),
-      figer(mettreEnPause(auTourDePapi(), apres(30_000))),
-      figer(interrompre(auTourDePapi(), DEBUT.murale + 40_000)),
-      figer(constaterChute(auTourDePapi(), apres(6 * MINUTE))),
-      figer(declarerFin(auTourDePapi(), apres(25_000), { comment: 'mat', gagnant: 1 })),
+      auTourDeBruno({ ajout: 5 }),
+      figer(mettreEnPause(auTourDeBruno(), apres(30_000))),
+      figer(interrompre(auTourDeBruno(), DEBUT.murale + 40_000)),
+      figer(constaterChute(auTourDeBruno(), apres(6 * MINUTE))),
+      figer(declarerFin(auTourDeBruno(), apres(25_000), { comment: 'mat', gagnant: 1 })),
       figer(declarerFin(commencee(), apres(1_000), { comment: 'nulle' })),
     ]) {
       assert.equal(estSessionPendule(copie(session)), true, JSON.stringify(session.etape));

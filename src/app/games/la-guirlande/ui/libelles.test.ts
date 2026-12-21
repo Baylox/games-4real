@@ -57,7 +57,7 @@ describe('règles de La guirlande', () => {
       `Quand il ne reste qu’un joueur, la manche s’arrête${NBSP}: il marque 3 points de plus. 1 point par ampoule rejouée juste, pour tout le monde.`,
       `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
       `Les six ampoules se reconnaissent aussi sans leur couleur, à leur symbole et à leur nom${NBSP}: cœur rouge, sapin vert, étoile or, flocon bleu, lune violette, cloche orange.`,
-      `Pour corser le jeu, l’option «${NBSP}Deux ampoules à la fois${NBSP}»${NBSP}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième ampoule${NBSP}; les points ne changent pas.`,
+      `Option «${NBSP}Deux ampoules à la fois${NBSP}»${NBSP}: chacun rejoue la guirlande puis en accroche deux au bout au lieu d’une, le premier joueur de la manche aussi. Le téléphone passe après la deuxième ampoule${NBSP}; les points ne changent pas.`,
       `Autre option, «${NBSP}À rebours${NBSP}»${NBSP}: chacun rejoue la guirlande de la dernière ampoule à la première, puis en ajoute une au bout comme d’habitude. Avec «${NBSP}Deux ampoules à la fois${NBSP}», les deux dernières accrochées se rejouent donc en premier, la dernière d’abord. Les points ne changent pas.`,
     ]);
   });
@@ -198,20 +198,17 @@ describe('écrans de la partie', () => {
     assert.equal(consigneJeu(0, 0, 0, 2), 'Touche deux ampoules pour commencer la guirlande.');
     assert.equal(consigneJeu(0, 0, 1, 2), 'Ajoute encore une ampoule.');
     assert.equal(consigneJeu(1, 4, 0, 2), 'Rejoue la guirlande de mémoire, ampoule 2 sur 4.');
-    assert.equal(
-      consigneJeu(4, 4, 0, 2),
-      `Bravo${NBSP}! Ajoute deux ampoules au bout de la guirlande.`,
-    );
+    assert.equal(consigneJeu(4, 4, 0, 2), `Juste. Ajoute deux ampoules au bout de la guirlande.`);
     assert.equal(consigneJeu(4, 4, 1, 2), 'Ajoute encore une ampoule.');
     assert.equal(consigneJeu(3, 3, 0, 1), consigneJeu(3, 3));
   });
 
   it('guide le joueur pendant son tour sans jamais montrer la guirlande', () => {
-    assert.equal(tourDe('Alice'), `À toi, Alice${NBSP}!`);
+    assert.equal(tourDe('Alice'), `À toi, Alice`);
     assert.equal(consigneJeu(0, 0), 'Touche une ampoule pour commencer la guirlande.');
     assert.equal(consigneJeu(0, 3), 'Rejoue la guirlande de mémoire, ampoule 1 sur 3.');
     assert.equal(consigneJeu(2, 3), 'Rejoue la guirlande de mémoire, ampoule 3 sur 3.');
-    assert.equal(consigneJeu(3, 3), `Bravo${NBSP}! Ajoute une ampoule au bout de la guirlande.`);
+    assert.equal(consigneJeu(3, 3), `Juste. Ajoute une ampoule au bout de la guirlande.`);
   });
 
   it('avec « À rebours », le rappelle au passage du téléphone et pendant le tour', () => {
@@ -249,7 +246,7 @@ describe('écrans de la partie', () => {
   });
 
   it('annonce l’erreur, la bonne ampoule et la suite', () => {
-    assert.equal(titreErreur('Alice'), `Raté, Alice${NBSP}!`);
+    assert.equal(titreErreur('Alice'), `Erreur d’Alice`);
     assert.equal(
       texteErreur('Alice', ampouleDe('or'), ampouleDe('vert'), 1),
       'La 2e ampoule était verte, pas or. Alice quitte la manche.',

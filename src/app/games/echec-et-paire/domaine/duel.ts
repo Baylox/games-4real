@@ -41,7 +41,7 @@ export interface Duel {
 
 /**
  * Ce qu'annonce le téléphone après une prise déclarée. En silence, « Prise notée » remplace
- * « Raté » et « Touché ».
+ * « Manqué » et « Touché ».
  */
 export type EffetPrise = 'rate' | 'touche' | 'prise-notee' | 'paire-prise';
 

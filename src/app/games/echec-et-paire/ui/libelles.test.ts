@@ -35,7 +35,7 @@ describe('règles d’Échec et paire', () => {
       `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${NBSP}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé.`,
       `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${NBSP}; on touche sa moitié de l’écran pour finir son tour.`,
       `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${NBSP}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
-      `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}! Plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire${NBSP}!`)} Le mat gagne aussi, comme aux échecs.`,
+      `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}: plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire`)} Le mat gagne aussi, comme aux échecs.`,
       `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${NBSP}: la paire adverse devient fragile, une seule prise suffit. Faux${NBSP}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
       `Pour accuser, ta paire doit être intacte${NBSP}: ni fragile, ni touchée.`,
       `Une prise ou une accusation par tour, pas les deux${NBSP}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
@@ -57,15 +57,15 @@ describe('règles d’Échec et paire', () => {
   it('raconte la partie de l’exemple, coup par coup', () => {
     const exemple = exempleDePartie();
 
-    assert.equal(exemple.intro, 'Papi joue contre Léa, qui a les blancs.');
+    assert.equal(exemple.intro, 'Bruno joue contre Léa, qui a les blancs.');
     assert.deepEqual(exemple.etapes, [
-      `Papi a les fous comme paire, Léa a les tours. Chacun le voit en secret sur le téléphone.`,
-      `Au 4ᵉ coup, Léa prend un cavalier et le déclare${NBSP}: ${cite('Raté, Léa')}.`,
-      `Au 9ᵉ coup, Papi garde ses fous collés à son roi. Léa touche ${cite('J’accuse : les fous').replace(' :', `${NBSP}:`)}.`,
-      `Le téléphone répond${NBSP}: ${cite(`Bien vu${NBSP}! La paire de Papi est fragile`)}${NBSP}: une seule prise suffira.`,
-      `Au 12ᵉ coup, Papi prend une tour à Léa${NBSP}: ${cite(`Touché, Papi${NBSP}! Plus qu’une`)}.`,
+      `Bruno a les fous comme paire, Léa a les tours. Chacun le voit en secret sur le téléphone.`,
+      `Au 4ᵉ coup, Léa prend un cavalier et le déclare${NBSP}: ${cite('Manqué, Léa')}.`,
+      `Au 9ᵉ coup, Bruno garde ses fous collés à son roi. Léa touche ${cite('J’accuse : les fous').replace(' :', `${NBSP}:`)}.`,
+      `Le téléphone répond${NBSP}: ${cite(`Accusation juste${NBSP}: la paire de Bruno est fragile`)}${NBSP}: une seule prise suffira.`,
+      `Au 12ᵉ coup, Bruno prend une tour à Léa${NBSP}: ${cite(`Touché, Bruno${NBSP}: plus qu’une`)}.`,
       'Léa cache sa dernière tour derrière ses pions.',
-      `Au 15ᵉ coup, Léa prend un fou${NBSP}: ${cite(`Échec et paire${NBSP}! Léa gagne`)}.`,
+      `Au 15ᵉ coup, Léa prend un fou${NBSP}: ${cite(`Échec et paire${NBSP}: Léa gagne`)}.`,
     ]);
   });
 });
@@ -117,34 +117,34 @@ describe('libellés d’Échec et paire', () => {
   });
 
   it('annonce chaque prise et chaque accusation', () => {
-    const prenoms = ['Léa', 'Papi'];
+    const prenoms = ['Léa', 'Bruno'];
     assert.equal(texteAnnonce({ effet: 'prise-notee', joueur: 0 }, prenoms), 'Prise notée, Léa');
-    assert.equal(texteAnnonce({ effet: 'prise-notee', joueur: 1 }, prenoms), 'Prise notée, Papi');
-    assert.equal(texteAnnonce({ effet: 'rate', joueur: 0 }, prenoms), 'Raté, Léa');
-    assert.equal(texteAnnonce({ effet: 'rate', joueur: 1 }, prenoms), 'Raté, Papi');
+    assert.equal(texteAnnonce({ effet: 'prise-notee', joueur: 1 }, prenoms), 'Prise notée, Bruno');
+    assert.equal(texteAnnonce({ effet: 'rate', joueur: 0 }, prenoms), 'Manqué, Léa');
+    assert.equal(texteAnnonce({ effet: 'rate', joueur: 1 }, prenoms), 'Manqué, Bruno');
     assert.equal(
       texteAnnonce({ effet: 'touche', joueur: 1 }, prenoms),
-      `Touché, Papi${NBSP}! Plus qu’une`,
+      `Touché, Bruno${NBSP}: plus qu’une`,
     );
     assert.equal(
       texteAnnonce({ effet: 'touche', joueur: 0 }, prenoms),
-      `Touché, Léa${NBSP}! Plus qu’une`,
+      `Touché, Léa${NBSP}: plus qu’une`,
     );
     assert.equal(
       texteAnnonce({ effet: 'bien-vu', joueur: 0 }, prenoms),
-      `Bien vu${NBSP}! La paire de Papi est fragile`,
+      `Accusation juste${NBSP}: la paire de Bruno est fragile`,
     );
     assert.equal(
-      texteAnnonce({ effet: 'bien-vu', joueur: 1 }, ['Anne', 'Papi']),
-      `Bien vu${NBSP}! La paire d’Anne est fragile`,
+      texteAnnonce({ effet: 'bien-vu', joueur: 1 }, ['Anne', 'Bruno']),
+      `Accusation juste${NBSP}: la paire d’Anne est fragile`,
     );
     assert.equal(
       texteAnnonce({ effet: 'fausse-accusation', joueur: 0 }, prenoms),
-      `Raté${NBSP}! La paire de Léa devient fragile`,
+      `Accusation fausse${NBSP}: la paire de Léa devient fragile`,
     );
     assert.equal(
       texteAnnonce({ effet: 'fausse-accusation', joueur: 1 }, ['Léa', 'Anne']),
-      `Raté${NBSP}! La paire d’Anne devient fragile`,
+      `Accusation fausse${NBSP}: la paire d’Anne devient fragile`,
     );
   });
 
@@ -168,14 +168,14 @@ describe('libellés d’Échec et paire', () => {
   });
 
   it('dit comment la partie s’est finie', () => {
-    assert.equal(titreFin('paire', 'Léa'), `Échec et paire${NBSP}! Léa gagne`);
+    assert.equal(titreFin('paire', 'Léa'), `Échec et paire${NBSP}: Léa gagne`);
     assert.equal(titreFin('temps', 'Léa'), 'Léa gagne au temps');
-    assert.equal(titreFin('mat', 'Papi'), 'Papi gagne');
+    assert.equal(titreFin('mat', 'Bruno'), 'Bruno gagne');
     assert.equal(titreFin('nulle', null), 'Nulle');
-    assert.equal(bilanFin('paire', 'Léa', 'Papi'), 'Léa a pris la paire de Papi.');
-    assert.equal(bilanFin('paire', 'Papi', 'Anne'), 'Papi a pris la paire d’Anne.');
-    assert.equal(bilanFin('temps', 'Léa', 'Papi'), 'Le temps de Papi est tombé à zéro.');
-    assert.equal(bilanFin('mat', 'Léa', 'Papi'), 'Mat ou abandon, sur l’échiquier.');
+    assert.equal(bilanFin('paire', 'Léa', 'Bruno'), 'Léa a pris la paire de Bruno.');
+    assert.equal(bilanFin('paire', 'Bruno', 'Anne'), 'Bruno a pris la paire d’Anne.');
+    assert.equal(bilanFin('temps', 'Léa', 'Bruno'), 'Le temps de Bruno est tombé à zéro.');
+    assert.equal(bilanFin('mat', 'Léa', 'Bruno'), 'Mat ou abandon, sur l’échiquier.');
     assert.equal(bilanFin('nulle', null, null), 'Personne ne gagne.');
   });
 

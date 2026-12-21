@@ -761,7 +761,7 @@ describe('ConfigurationBombeComponent', () => {
         'Les joueurs',
         'Le nombre de manches',
         'La mèche',
-        'Pour pimenter',
+        'Les variantes',
         'Les thèmes',
       ]);
     });

@@ -79,17 +79,17 @@ describe('l’exemple de partie', () => {
   const { intro } = exempleDePartie();
   const etapes = exempleDePartie().etapes.map(propre);
 
-  it('raconte la partie de Léa et Papi en neuf étapes', () => {
+  it('raconte la partie de Léa et Bruno en neuf étapes', () => {
     assert.match(intro, /Léa/);
     assert.equal(etapes.length, 9);
-    assert.match(etapes[0], /Léa a les blancs, Papi les noirs/);
+    assert.match(etapes[0], /Léa a les blancs, Bruno les noirs/);
     assert.match(etapes[0], /« Cavalier »/);
     assert.match(etapes[2], /« Relancer »/);
     assert.match(etapes[2], /« Pion »/);
     assert.doesNotMatch(etapes.join(' '), /Je ne peux pas la jouer|son tour passe/);
     assert.match(etapes[3], /Personne n’annonce « échec »/);
-    assert.match(etapes[7], /Il prend le roi de Léa/);
-    assert.match(etapes[8], /Papi gagne et marque 3 points/);
+    assert.match(etapes[7], /il prend le roi de Léa/);
+    assert.match(etapes[8], /Bruno gagne et marque 3 points/);
   });
 });
 
@@ -107,8 +107,8 @@ describe('les pièces du dé', () => {
 
   it('s’annoncent aux lecteurs d’écran', () => {
     assert.equal(annonceDeLaPiece('Léa', 'cavalier'), `Léa doit jouer un cavalier.`);
-    assert.equal(annonceDeLaPiece('Papi', 'tour'), `Papi doit jouer une tour.`);
-    assert.equal(annonceDeLaPiece('Papi', 'roi'), `Papi doit jouer son roi.`);
+    assert.equal(annonceDeLaPiece('Bruno', 'tour'), `Bruno doit jouer une tour.`);
+    assert.equal(annonceDeLaPiece('Bruno', 'roi'), `Bruno doit jouer son roi.`);
   });
 });
 
@@ -136,7 +136,7 @@ describe('les autres libellés', () => {
   });
 
   it('annoncent la fin : le vainqueur, ou la nulle', () => {
-    assert.equal(titreFin('Papi'), 'Papi gagne');
+    assert.equal(titreFin('Bruno'), 'Bruno gagne');
     assert.equal(titreFin(null), 'Nulle');
     assert.equal(bilanFin('victoire'), 'Roi pris ou abandon, sur l’échiquier.');
     assert.equal(bilanFin('nulle'), 'Personne ne gagne.');

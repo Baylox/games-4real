@@ -213,31 +213,34 @@ describe('libellés de L’intrus', () => {
   });
 
   describe('dindon', () => {
-    it('nomme le rôle du dindon', () => {
-      assert.equal(libelleRole('dindon'), 'Dindon');
+    it('nomme le rôle du provocateur', () => {
+      assert.equal(libelleRole('dindon'), 'Provocateur');
     });
 
-    it('révèle le dindon éliminé et annonce ses points', () => {
-      assert.equal(titreRevelation('Alice', 'dindon'), 'Alice était le dindon');
+    it('révèle le provocateur éliminé et annonce ses points', () => {
+      assert.equal(titreRevelation('Alice', 'dindon'), 'Alice était le provocateur');
       assert.equal(
         texteRevelation('Alice', 'dindon', 'tour-suivant'),
-        'Le dindon a réussi son coup : 6 points. La partie continue.',
+        'Le provocateur a réussi son coup : 6 points. La partie continue.',
       );
       assert.equal(
         texteRevelation('Alice', 'dindon', 'fin'),
-        'Le dindon a réussi son coup : 6 points. Mais il ne reste plus assez de civils : la partie est finie.',
+        'Le provocateur a réussi son coup : 6 points. Mais il ne reste plus assez de civils : la partie est finie.',
       );
     });
 
-    it('dit en fin de partie qui était le dindon et s’il a réussi, sans genrer le joueur', () => {
-      assert.equal(annonceDindon('Joris', true), 'Le dindon était Joris, qui s’est fait éliminer');
+    it('dit en fin de partie qui était le provocateur et s’il a réussi, sans genrer le joueur', () => {
+      assert.equal(
+        annonceDindon('Joris', true),
+        'Le provocateur était Joris, qui s’est fait éliminer',
+      );
       assert.equal(
         annonceDindon('Joris', false),
-        'Le dindon était Joris, qui ne s’est pas fait éliminer',
+        'Le provocateur était Joris, qui ne s’est pas fait éliminer',
       );
     });
 
-    it('annonce le dindon après les intrus et le joueur sans mot', () => {
+    it('annonce le provocateur après les intrus et le joueur sans mot', () => {
       const camille = { prenom: 'Camille' };
       const joris = { prenom: 'Joris', elimine: true };
       const lea = { prenom: 'Léa', elimine: true };
@@ -245,7 +248,11 @@ describe('libellés de L’intrus', () => {
         annoncesDeFin({ vainqueur: 'civils', intrus: [camille], sansMot: null, dindon: lea }),
         [
           { role: 'intrus', joueurs: [camille], texte: 'L’intrus était Camille' },
-          { role: 'dindon', joueurs: [lea], texte: 'Le dindon était Léa, qui s’est fait éliminer' },
+          {
+            role: 'dindon',
+            joueurs: [lea],
+            texte: 'Le provocateur était Léa, qui s’est fait éliminer',
+          },
         ],
       );
       assert.deepEqual(
@@ -265,7 +272,7 @@ describe('libellés de L’intrus', () => {
       );
     });
 
-    it('explique pourquoi le dindon est indisponible, joueur sans mot compris', () => {
+    it('explique pourquoi le provocateur est indisponible, joueur sans mot compris', () => {
       assert.equal(
         explicationIndisponible(5, 1, false),
         'Possible à partir de 5 joueurs avec 1 intrus.',
@@ -280,8 +287,8 @@ describe('libellés de L’intrus', () => {
   it('résume les rôles en jeu, le nombre d’intrus d’abord', () => {
     assert.equal(resumeRoles(1, false, false), '1 intrus');
     assert.equal(resumeRoles(2, true, false), '2 intrus · joueur sans mot');
-    assert.equal(resumeRoles(1, false, true), '1 intrus · dindon');
-    assert.equal(resumeRoles(2, true, true), '2 intrus · joueur sans mot · dindon');
+    assert.equal(resumeRoles(1, false, true), '1 intrus · provocateur');
+    assert.equal(resumeRoles(2, true, true), '2 intrus · joueur sans mot · provocateur');
   });
 
   it('résume les catégories cochées sans obliger à les compter', () => {
@@ -312,10 +319,10 @@ describe('libellés de L’intrus', () => {
     );
   });
 
-  it('décrit le dindon : ce qu’il sait et comment il marque, sans promettre que la partie continue', () => {
+  it('décrit le provocateur : ce qu’il sait et comment il marque, sans promettre que la partie continue', () => {
     assert.equal(
       descriptionRoleEnOption('dindon'),
-      'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.',
+      'Il reçoit le mot des civils et sait qu’il est le provocateur. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.',
     );
   });
 
@@ -335,14 +342,14 @@ describe('libellés de L’intrus', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: true, dindon: true }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
       'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
-      'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+      'Le provocateur a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
   });
 
   it('ne rappelle pas un rôle absent de la partie', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: true }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-      'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+      'Le provocateur a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
   });
 
@@ -425,7 +432,7 @@ describe('minuteur de discussion', () => {
   });
 
   it('invite à voter quand le temps est écoulé', () => {
-    assert.equal(messageFinDeDiscussion(), 'Fin de la discussion, on vote\u00a0!');
+    assert.equal(messageFinDeDiscussion(), 'Fin de la discussion, place au vote.');
   });
 
   it('ne dit rien du minuteur dans le rappel quand la variante n’est pas choisie', () => {
@@ -450,7 +457,7 @@ describe('minuteur de discussion', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+        'Le provocateur a le même mot que tout le monde et cherche à se faire éliminer.',
         'Avant chaque vote, vous avez 1 minute pour discuter.',
       ],
     );
@@ -539,7 +546,7 @@ describe('inséparables', () => {
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
         'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
-        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+        'Le provocateur a le même mot que tout le monde et cherche à se faire éliminer.',
         'Deux civils sont inséparables : si l’un est éliminé, l’autre sort avec lui.',
         'Avant chaque vote, vous avez 2 minutes pour discuter.',
       ],
@@ -570,7 +577,7 @@ describe('inséparables', () => {
     assert.equal(titreRevelation('Alice', 'civil', null), 'Alice avait le mot des civils');
     assert.equal(libelleRoleRevele('civil', true), 'Civils');
     assert.equal(libelleRoleRevele('civil', false), 'Civil');
-    assert.equal(libelleRoleRevele('dindon', false), 'Dindon');
+    assert.equal(libelleRoleRevele('dindon', false), 'Provocateur');
   });
 
   it('explique à la révélation pourquoi le second sort, puis la suite de la partie', () => {
@@ -606,7 +613,11 @@ describe('inséparables', () => {
         inseparables: [alice, bruno],
       }).slice(1),
       [
-        { role: 'dindon', joueurs: [lea], texte: 'Le dindon était Léa, qui s’est fait éliminer' },
+        {
+          role: 'dindon',
+          joueurs: [lea],
+          texte: 'Le provocateur était Léa, qui s’est fait éliminer',
+        },
         {
           role: 'inseparables',
           joueurs: [alice, bruno],
@@ -629,9 +640,9 @@ describe('inséparables', () => {
     assert.equal(resumeRoles(1, false, false, true), '1 intrus · inséparables');
     assert.equal(
       resumeRoles(2, true, true, true),
-      '2 intrus · joueur sans mot · dindon · inséparables',
+      '2 intrus · joueur sans mot · provocateur · inséparables',
     );
-    assert.equal(resumeRoles(1, false, true, false), '1 intrus · dindon');
+    assert.equal(resumeRoles(1, false, true, false), '1 intrus · provocateur');
   });
 
   it('explique pourquoi les inséparables sont indisponibles, autres rôles choisis compris', () => {
@@ -641,11 +652,11 @@ describe('inséparables', () => {
     );
     assert.equal(
       explicationIndisponible(6, 1, false, true),
-      'Possible à partir de 6 joueurs avec 1 intrus et un dindon.',
+      'Possible à partir de 6 joueurs avec 1 intrus et un provocateur.',
     );
     assert.equal(
       explicationIndisponible(7, 1, true, true),
-      'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un dindon.',
+      'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un provocateur.',
     );
   });
 });
@@ -763,7 +774,7 @@ describe('enquêteur', () => {
   it('décrit le rôle : un civil, une enquête, une réponse que lui seul voit, pendant le vote secret', () => {
     assert.equal(
       descriptionRoleEnOption('enqueteur'),
-      'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.',
+      'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le provocateur, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.',
     );
   });
 
@@ -797,14 +808,14 @@ describe('enquêteur', () => {
     assert.equal(resumeRoles(1, false, false, false, true), '1 intrus · enquêteur');
     assert.equal(
       resumeRoles(2, true, true, true, true),
-      '2 intrus · joueur sans mot · dindon · inséparables · enquêteur',
+      '2 intrus · joueur sans mot · provocateur · inséparables · enquêteur',
     );
   });
 
   it('explique pourquoi l’enquêteur est indisponible, inséparables compris', () => {
     assert.equal(
       explicationIndisponible(9, 2, true, true, true),
-      'Possible à partir de 9 joueurs avec 2 intrus, un joueur sans mot, un dindon et des inséparables.',
+      'Possible à partir de 9 joueurs avec 2 intrus, un joueur sans mot, un provocateur et des inséparables.',
     );
     assert.equal(explicationIndisponible(5, 1), 'Possible à partir de 5 joueurs avec 1 intrus.');
   });

@@ -22,7 +22,7 @@ import {
 import { SessionPaireStore } from '../session-paire.store';
 import { ConfigurationPaireComponent } from './configuration-paire.component';
 
-const FAMILLE = ['Papi', 'Léa', 'Tom'];
+const FAMILLE = ['Bruno', 'Léa', 'Tom'];
 
 interface Montage {
   readonly fixture: ComponentFixture<ConfigurationPaireComponent>;
@@ -157,7 +157,7 @@ describe('ConfigurationPaireComponent', () => {
 
   describe('réglages', () => {
     it('propose les deux premiers présents, sans limite de temps, sans option d’accusation', async () => {
-      const { racine } = await monter(['Papi', 'Léa', 'Tom'], { enPause: ['Papi'] });
+      const { racine } = await monter(['Bruno', 'Léa', 'Tom'], { enPause: ['Bruno'] });
 
       expect(element<HTMLSelectElement>(racine, 'choix-blancs').value).toBe('Léa');
       expect(element<HTMLSelectElement>(racine, 'choix-noirs').value).toBe('Tom');
@@ -176,7 +176,7 @@ describe('ConfigurationPaireComponent', () => {
       await lancer(montage);
 
       expect(sessionEnregistree(montage.stockage)?.configuration).toEqual({
-        prenoms: ['Papi', 'Léa'],
+        prenoms: ['Bruno', 'Léa'],
         avecPendule: true,
         minutes: [15, 5],
         ajout: 2,
@@ -190,12 +190,12 @@ describe('ConfigurationPaireComponent', () => {
       await montage.fixture.whenStable();
 
       expect(element<HTMLSelectElement>(montage.racine, 'choix-blancs').value).toBe('Léa');
-      expect(element<HTMLSelectElement>(montage.racine, 'choix-noirs').value).toBe('Papi');
+      expect(element<HTMLSelectElement>(montage.racine, 'choix-noirs').value).toBe('Bruno');
     });
 
     it('refuse le même joueur des deux côtés', async () => {
       const montage = await monter();
-      await choisir(montage, 'choix-noirs', 'Papi');
+      await choisir(montage, 'choix-noirs', 'Bruno');
 
       expect(propre(montage.racine.querySelector('[role="alert"]')?.textContent)).toBe(
         'Choisis deux joueurs différents.',
@@ -260,7 +260,7 @@ describe('ConfigurationPaireComponent', () => {
 
     it('retombe sur « désactivée » quand le réglage retenu est illisible', async () => {
       const { racine } = await monter(FAMILLE, {
-        reglages: { prenoms: ['Léa', 'Papi'], toucheEnSilence: 'oui' },
+        reglages: { prenoms: ['Léa', 'Bruno'], toucheEnSilence: 'oui' },
       });
 
       expect(option(racine).checked).toBe(false);
@@ -272,7 +272,7 @@ describe('ConfigurationPaireComponent', () => {
       const montage = await monter();
       const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate');
       await choisir(montage, 'choix-blancs', 'Léa');
-      await choisir(montage, 'choix-noirs', 'Papi');
+      await choisir(montage, 'choix-noirs', 'Bruno');
       await lancer(montage);
 
       const session = sessionEnregistree(montage.stockage);
@@ -280,7 +280,7 @@ describe('ConfigurationPaireComponent', () => {
       expect(session?.duel.paires).toEqual(['fou', 'fou']);
       expect(naviguer).toHaveBeenCalledWith(['/echec-et-paire/partie']);
       expect(lireReglages(montage.stockage)).toEqual({
-        prenoms: ['Léa', 'Papi'],
+        prenoms: ['Léa', 'Bruno'],
         avecPendule: false,
         minutes: [5, 5],
         ajout: 0,
@@ -292,7 +292,7 @@ describe('ConfigurationPaireComponent', () => {
     it('reprend les réglages de la partie précédente', async () => {
       const { racine } = await monter(FAMILLE, {
         reglages: {
-          prenoms: ['Léa', 'Papi'],
+          prenoms: ['Léa', 'Bruno'],
           avecPendule: true,
           minutes: [15, 5],
           ajout: 5,
@@ -309,7 +309,7 @@ describe('ConfigurationPaireComponent', () => {
     });
 
     it('demande d’ajouter des joueurs quand il n’y en a qu’un de présent', async () => {
-      const { racine } = await monter(['Papi', 'Léa'], { enPause: ['Léa'] });
+      const { racine } = await monter(['Bruno', 'Léa'], { enPause: ['Léa'] });
 
       expect(propre(element(racine, 'joueurs-manquants').textContent)).toContain(
         'Il faut au moins 2 joueurs pour jouer à Échec et paire.',

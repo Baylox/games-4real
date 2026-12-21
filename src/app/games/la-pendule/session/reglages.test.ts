@@ -18,16 +18,16 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
 
   it('retient les deux joueurs, leurs couleurs, leurs temps et l’ajout de la partie lancée', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerReglages(stockage, { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 2 });
+    enregistrerReglages(stockage, { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 2 });
 
     assert.deepEqual(lireReglages(stockage), {
-      prenoms: ['Léa', 'Papi'],
+      prenoms: ['Léa', 'Bruno'],
       minutes: [15, 5],
       ajout: 2,
       armageddon: false,
     });
     assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_PENDULE, null, quelconque), {
-      prenoms: ['Léa', 'Papi'],
+      prenoms: ['Léa', 'Bruno'],
       minutes: [15, 5],
       ajout: 2,
       armageddon: false,
@@ -37,14 +37,14 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
   it('retient l’option « Armageddon » de la partie lancée', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, {
-      prenoms: ['Léa', 'Papi'],
+      prenoms: ['Léa', 'Bruno'],
       minutes: [5, 3],
       ajout: 0,
       armageddon: true,
     });
 
     assert.equal(lireReglages(stockage).armageddon, true);
-    assert.equal(configurationRetenue(stockage, ['Léa', 'Papi'])?.armageddon, true);
+    assert.equal(configurationRetenue(stockage, ['Léa', 'Bruno'])?.armageddon, true);
     assert.equal(configurationRetenue(stockage, ['Maman', 'Tom'])?.armageddon, true);
   });
 
@@ -72,10 +72,10 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
   describe('configuration d’une nouvelle partie', () => {
     it('reprend les deux joueurs retenus, leurs couleurs et leurs temps, quand ils sont présents', () => {
       const stockage = creerStockageEnMemoire();
-      enregistrerReglages(stockage, { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 2 });
+      enregistrerReglages(stockage, { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 2 });
 
-      assert.deepEqual(configurationRetenue(stockage, ['Maman', 'papi', 'Tom', 'Léa']), {
-        prenoms: ['Léa', 'papi'],
+      assert.deepEqual(configurationRetenue(stockage, ['Maman', 'bruno', 'Tom', 'Léa']), {
+        prenoms: ['Léa', 'bruno'],
         minutes: [15, 5],
         ajout: 2,
         armageddon: false,
@@ -84,7 +84,7 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
 
     it('prend les deux premiers présents, à 5 minutes chacun, si l’un des joueurs retenus manque', () => {
       const stockage = creerStockageEnMemoire();
-      enregistrerReglages(stockage, { prenoms: ['Léa', 'Papi'], minutes: [15, 5], ajout: 2 });
+      enregistrerReglages(stockage, { prenoms: ['Léa', 'Bruno'], minutes: [15, 5], ajout: 2 });
 
       assert.deepEqual(configurationRetenue(stockage, ['Maman', 'Tom', 'Léa']), {
         prenoms: ['Maman', 'Tom'],
@@ -95,8 +95,8 @@ describe('réglages de La pendule d’échecs retenus sur l’appareil', () => {
     });
 
     it('part des réglages par défaut sur un appareil neuf', () => {
-      assert.deepEqual(configurationRetenue(creerStockageEnMemoire(), ['Léa', 'Papi', 'Tom']), {
-        prenoms: ['Léa', 'Papi'],
+      assert.deepEqual(configurationRetenue(creerStockageEnMemoire(), ['Léa', 'Bruno', 'Tom']), {
+        prenoms: ['Léa', 'Bruno'],
         minutes: [5, 5],
         ajout: 0,
         armageddon: false,
