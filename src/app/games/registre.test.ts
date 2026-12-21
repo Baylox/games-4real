@@ -188,7 +188,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof guirlande.routes, 'function');
       assert.equal(
         guirlande.accroche,
-        'Rejoue de mémoire la guirlande de papillotes, puis ajoutes-en une. Gare à l’erreur !',
+        'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Gare à l’erreur !',
       );
     });
 
