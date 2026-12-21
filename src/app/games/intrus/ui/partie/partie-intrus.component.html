@@ -31,12 +31,24 @@
       (voter)="store.passerAuVote()"
     />
   } @else if (vue.phase === 'vote') {
-    <app-vote
-      [tour]="vue.tour"
-      [joueurs]="vue.joueurs"
-      [finDiscussion]="vue.finDiscussion"
-      (eliminer)="store.eliminer($event)"
-    />
+    @if (vue.secret !== null && vue.secret.etape !== 'discussion') {
+      <app-vote-secret
+        [etat]="vue.secret"
+        (cEstMoi)="store.prendreLeTelephone()"
+        (voter)="store.voterEnSecret($event)"
+        (revoter)="store.revoterEntreExAequo()"
+        (eliminer)="store.eliminerLeDesigne()"
+      />
+    } @else {
+      <app-vote
+        [tour]="vue.tour"
+        [joueurs]="vue.joueurs"
+        [finDiscussion]="vue.finDiscussion"
+        [secret]="vue.secret !== null"
+        (eliminer)="store.eliminer($event)"
+        (commencerVoteSecret)="store.commencerVoteSecret()"
+      />
+    }
   } @else if (vue.phase === 'revelation') {
     <app-revelation [joueur]="vue.joueur" (revele)="reveler()" (continuer)="continuer()" />
   } @else if (vue.phase === 'devinette') {

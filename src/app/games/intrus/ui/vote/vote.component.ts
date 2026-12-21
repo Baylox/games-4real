@@ -23,8 +23,11 @@ export class VoteComponent {
   readonly joueurs = input.required<readonly JoueurAffiche[]>();
   /** Heure de fin du minuteur de discussion, en millisecondes, `null` sans la variante. */
   readonly finDiscussion = input<number | null>(null);
+  /** Vote secret : la table discute ici, puis le téléphone fait le tour des votants. */
+  readonly secret = input(false);
 
   readonly eliminer = output<number>();
+  readonly commencerVoteSecret = output<void>();
 
   protected readonly selection = signal<JoueurAffiche | null>(null);
   protected readonly libelleElimination = computed(

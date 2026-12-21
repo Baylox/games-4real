@@ -22,6 +22,7 @@ import {
   descriptionMinuteurDeDiscussion,
   descriptionRoleEnOption,
   descriptionSons,
+  descriptionVoteSecret,
   explicationIndisponible,
   libelleDureeMinuteur,
   libelleModeAffichage,
@@ -77,6 +78,7 @@ export class ConfigurationComponent {
   protected readonly inseparablesChoisis = signal(this.retenus.inseparables);
   protected readonly intrusLeSait = signal(this.retenus.intrusLeSait);
   protected readonly contrainteDuTour = signal(this.retenus.contrainteDuTour);
+  protected readonly voteSecret = signal(this.retenus.voteSecret);
   protected readonly choixMinuteur = CHOIX_MINUTEUR;
   protected readonly minuteurDiscussion = signal<DureeMinuteur | null>(
     this.retenus.minuteurDiscussion,
@@ -140,7 +142,12 @@ export class ConfigurationComponent {
     resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon(), this.inseparables()),
   );
   protected readonly resumeVariantes = computed(() =>
-    resumeVariantes(this.contrainteDuTour(), this.minuteurDiscussion(), this.intrusLeSait()),
+    resumeVariantes(
+      this.contrainteDuTour(),
+      this.minuteurDiscussion(),
+      this.intrusLeSait(),
+      this.voteSecret(),
+    ),
   );
   protected readonly resumeCategories = computed(() => {
     const choisies = this.categoriesChoisies();
@@ -165,6 +172,7 @@ export class ConfigurationComponent {
       contrainteDuTour: this.contrainteDuTour(),
       // Sans minuteur, le champ reste absent : c'est aussi la forme des anciennes sessions.
       ...(minuteurDiscussion === null ? {} : { minuteurDiscussion }),
+      voteSecret: this.voteSecret(),
       categories: this.categoriesChoisies(),
     };
   });
@@ -191,6 +199,7 @@ export class ConfigurationComponent {
   protected readonly descriptionContrainteDuTour = descriptionContrainteDuTour;
   protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
   protected readonly descriptionMinuteurDeDiscussion = descriptionMinuteurDeDiscussion;
+  protected readonly descriptionVoteSecret = descriptionVoteSecret;
   protected readonly libelleDureeMinuteur = libelleDureeMinuteur;
 
   protected estCochee(evenement: Event): boolean {

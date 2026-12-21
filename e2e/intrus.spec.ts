@@ -412,6 +412,55 @@ test('partie avec le minuteur de discussion, qui reprend après un rechargement'
   ).toBeVisible();
 });
 
+test('partie avec le vote secret, qui reprend au même votant après un rechargement', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page);
+  await ouvrirLIntrus(page);
+  await ouvrirVolet(page, 'Les variantes');
+  await page.getByLabel('Vote secret').check();
+  await expect(page.getByTestId('resume-variantes')).toHaveText('Vote secret');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+
+  const { civils } = trouverLIntrus(await distribuerLesMots(page));
+  await expect(page.getByTestId('rappel-regles')).toContainText(
+    'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
+  );
+  await toucher(page, 'Passer au vote');
+  await expect(page.getByTestId('choix-vote')).toHaveCount(0);
+  await toucher(page, 'Commencer le vote secret');
+
+  // Tout le monde vote contre le premier civil, qui vote lui-même contre le deuxième.
+  const titre = page.getByRole('heading', { level: 1 });
+  for (const [rang, votant] of PRENOMS.entries()) {
+    if (rang === 2) {
+      await page.reload();
+    }
+    await expect(titre).toHaveText(`Passe le téléphone à ${votant}`);
+    await expect(page.getByTestId('choix-vote')).toHaveCount(0);
+    await toucher(page, 'C’est moi');
+    await expect(page.getByTestId('choix-vote')).toHaveCount(4);
+    await expect(page.getByTestId('choix-vote').filter({ hasText: votant })).toHaveCount(0);
+    const cible = votant === civils[0] ? civils[1] : civils[0];
+    await page.getByTestId('choix-vote').filter({ hasText: cible }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: `Voter contre ${cible}` })
+      .click();
+  }
+
+  await expect(titre).toHaveText('Le résultat du vote');
+  await expect(page.getByTestId('annonce-depouillement')).toHaveText(
+    `${civils[0]} a reçu le plus de voix.`,
+  );
+  await expect(page.getByTestId('decompte-voix').first()).toHaveText('4 voix');
+  await toucher(page, `Révéler le rôle de ${civils[0]}`);
+  await expect(
+    page.getByRole('heading', { name: `${civils[0]} avait le mot des civils` }),
+  ).toBeVisible();
+});
+
 test('reprend la partie en cours après un rechargement de la page', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await lancerUnePartie(page);
