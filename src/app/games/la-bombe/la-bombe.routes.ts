@@ -11,7 +11,7 @@ export const ROUTES_BOMBE: Routes = [
     path: '',
     providers: [SessionBombeStore],
     children: [
-      { path: '', title: 'La bombe – Papillotes', component: ConfigurationBombeComponent },
+      { path: '', title: 'La bombe – La Veillée', component: ConfigurationBombeComponent },
       {
         path: 'rejouer',
         canActivate: [rejouerGuard('la-bombe', SessionBombeStore, configurationRetenue)],
@@ -19,7 +19,7 @@ export const ROUTES_BOMBE: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie de La bombe – Papillotes',
+        title: 'Partie de La bombe – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartieBombeComponent,
       },

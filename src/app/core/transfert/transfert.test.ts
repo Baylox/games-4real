@@ -174,7 +174,7 @@ describe('refus d’un texte', () => {
     assert.equal(refuse('   \n '), 'TEXTE_VIDE');
   });
 
-  it('refuse un texte qui ne vient pas de Papillotes', () => {
+  it('refuse un texte qui ne vient pas de La Veillée', () => {
     assert.equal(refuse('Bonjour mamie'), 'TEXTE_INCONNU');
     assert.equal(refuse('https://baylox.github.io/games-4real/'), 'TEXTE_INCONNU');
   });

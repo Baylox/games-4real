@@ -70,7 +70,7 @@ async function terminerLaSoiree(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Le podium', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Nouvelle soirée' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nouvelle soirée' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
 }
 
 /** Rien ne dépasse : ni la page, ni une ligne du palmarès hors de l'écran. */
@@ -183,7 +183,7 @@ test('« Effacer le palmarès » confirmé le vide et retire son lien de l’acc
   await page.getByRole('button', { name: 'Effacer le palmarès' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Effacer le palmarès' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Le palmarès des soirées' })).toHaveCount(0);
   await page.goto('./#/palmares');
   await expect(page).toHaveURL(/#\/$/);

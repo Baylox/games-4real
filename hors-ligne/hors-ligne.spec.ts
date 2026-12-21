@@ -55,7 +55,7 @@ test('après une visite en ligne, le site se recharge et se joue sans réseau', 
   context,
 }) => {
   await page.goto('./');
-  await expect(page).toHaveTitle(/Papillotes/);
+  await expect(page).toHaveTitle(/La Veillée/);
   await attendreLeSiteEnCache(page);
   await inscrireLesJoueurs(page);
 
@@ -71,7 +71,7 @@ test('après une visite en ligne, le site se recharge et se joue sans réseau', 
   // L'accueil aussi, avec ses polices.
   await page.goto('./');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Modifier les joueurs' })).toBeVisible();
   const polices = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -84,12 +84,12 @@ test('après une visite en ligne, le site se recharge et se joue sans réseau', 
   // Une partie se lance : les écrans du jeu, chargés à la demande, viennent du cache.
   await page.getByRole('link', { name: /^L’intrus/ }).click();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
   await expect(page.getByTestId('bouton-mot')).toBeVisible();
 
   // La partie en cours survit à un rechargement sans réseau.
   await page.reload();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
   await expect(page.getByTestId('bouton-mot')).toBeVisible();
 
   expect(requetesEchouees, 'requêtes parties sur le réseau').toEqual([]);

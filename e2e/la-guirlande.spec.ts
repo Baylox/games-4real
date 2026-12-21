@@ -47,7 +47,7 @@ const tours = (nombre: 1 | 2): string => (nombre === 1 ? '1 tour de table' : '2 
 async function lancerUnePartie(page: Page, nombreDeTours: 1 | 2): Promise<void> {
   await page.getByLabel(tours(nombreDeTours), { exact: true }).check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de La guirlande – Papillotes');
+  await expect(page).toHaveTitle('Partie de La guirlande – La Veillée');
 }
 
 /** Touche un bouton de la zone du pouce, une fois passé le délai anti double toucher. */
@@ -241,7 +241,7 @@ test('partie complète de 3 manches à 3 joueurs : éliminations, dernier en lic
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
 
@@ -304,7 +304,7 @@ function tableeDeLaManche(manche: number): string[] {
 async function abandonnerLaPartie(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
 }
 
 test('égalité parfaite : chacun remporte sa manche, puis revanche et podium partagé', async ({

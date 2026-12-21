@@ -11,7 +11,7 @@ export const ROUTES_GUIRLANDE: Routes = [
     path: '',
     providers: [SessionGuirlandeStore],
     children: [
-      { path: '', title: 'La guirlande – Papillotes', component: ConfigurationGuirlandeComponent },
+      { path: '', title: 'La guirlande – La Veillée', component: ConfigurationGuirlandeComponent },
       {
         path: 'rejouer',
         canActivate: [rejouerGuard('la-guirlande', SessionGuirlandeStore, configurationRetenue)],
@@ -19,7 +19,7 @@ export const ROUTES_GUIRLANDE: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie de La guirlande – Papillotes',
+        title: 'Partie de La guirlande – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartieGuirlandeComponent,
       },

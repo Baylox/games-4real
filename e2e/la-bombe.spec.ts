@@ -37,7 +37,7 @@ async function ouvrirLaBombe(page: Page): Promise<void> {
 async function lancerUnePartie(page: Page, manches: 3 | 5 | 10): Promise<void> {
   await page.getByLabel(`${manches} manches`).check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de La bombe – Papillotes');
+  await expect(page).toHaveTitle('Partie de La bombe – La Veillée');
 }
 
 /**
@@ -161,7 +161,7 @@ test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async 
 
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
@@ -883,7 +883,7 @@ test('abandon en pleine partie : « Continuer la partie » ne change rien, aband
 
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await dialogue.getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
   await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
 

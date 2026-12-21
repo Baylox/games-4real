@@ -13,7 +13,7 @@ export const ROUTES_PAIRE: Routes = [
     children: [
       {
         path: '',
-        title: 'Échec et paire – Papillotes',
+        title: 'Échec et paire – La Veillée',
         component: ConfigurationPaireComponent,
       },
       {
@@ -23,7 +23,7 @@ export const ROUTES_PAIRE: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie d’Échec et paire – Papillotes',
+        title: 'Partie d’Échec et paire – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartiePaireComponent,
       },

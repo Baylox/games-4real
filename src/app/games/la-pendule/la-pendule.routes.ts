@@ -13,7 +13,7 @@ export const ROUTES_PENDULE: Routes = [
     children: [
       {
         path: '',
-        title: 'La pendule d’échecs – Papillotes',
+        title: 'La pendule d’échecs – La Veillée',
         component: ConfigurationPenduleComponent,
       },
       {
@@ -23,7 +23,7 @@ export const ROUTES_PENDULE: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie de La pendule d’échecs – Papillotes',
+        title: 'Partie de La pendule d’échecs – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartiePenduleComponent,
       },

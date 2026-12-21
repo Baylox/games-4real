@@ -8,25 +8,25 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Papillotes',
+    title: 'La Veillée',
     // Importé directement : page d’arrivée de presque toutes les visites, elle
     // s’affiche dès que main est chargé, sans attendre un autre morceau.
     component: AccueilComponent,
   },
   {
     path: 'joueurs',
-    title: 'Joueurs – Papillotes',
+    title: 'Joueurs – La Veillée',
     loadComponent: () => import('./joueurs/joueurs.component').then((m) => m.JoueursComponent),
   },
   {
     path: 'podium',
-    title: 'Le podium – Papillotes',
+    title: 'Le podium – La Veillée',
     canActivate: [podiumOuvert],
     loadComponent: () => import('./podium/podium.component').then((m) => m.PodiumComponent),
   },
   {
     path: 'palmares',
-    title: 'Le palmarès – Papillotes',
+    title: 'Le palmarès – La Veillée',
     canActivate: [palmaresOuvert],
     loadComponent: () => import('./palmares/palmares.component').then((m) => m.PalmaresComponent),
   },

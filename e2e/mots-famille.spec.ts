@@ -86,7 +86,7 @@ for (const confort of ['habituel', 'grand texte', 'fort contraste'] as const) {
     await ouvrirLesMots(page);
     await expect(page.getByRole('checkbox', { name: 'Mots de la famille' })).toHaveCount(0);
     await page.getByRole('link', { name: 'Mots de la famille', exact: true }).click();
-    await expect(page).toHaveTitle('Mots de la famille – Papillotes');
+    await expect(page).toHaveTitle('Mots de la famille – La Veillée');
     await expect(page.getByTestId('avertissement')).toContainText('Celui qui écrit les mots');
 
     await ajouterUnePaire(page, PREMIER_MOT, PREMIER_MOT.toUpperCase());
@@ -121,7 +121,7 @@ for (const confort of ['habituel', 'grand texte', 'fort contraste'] as const) {
     await attendreAucunDebordement(page);
 
     await page.getByRole('button', { name: 'Lancer la partie' }).click();
-    await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+    await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
     await page.getByTestId('bouton-mot').hover();
     await page.mouse.down();
     await expect(page.getByTestId('mot')).toHaveText(

@@ -110,7 +110,7 @@ describe('InstallationComponent', () => {
     simulerLeNavigateur({});
     await afficher(InstallationComponent, {}, () => signalerInstallable());
 
-    expect(carte()?.textContent).toContain('Installer Papillotes sur ton téléphone');
+    expect(carte()?.textContent).toContain('Installer La Veillée sur ton téléphone');
     expect(bouton('Installer')).toBeDefined();
     expect(bouton('Plus tard')).toBeDefined();
   });
@@ -172,7 +172,7 @@ describe('InstallationComponent', () => {
     await afficher();
 
     const texte = carte()?.textContent?.replace(/\s+/g, ' ') ?? '';
-    expect(texte).toContain('Installer Papillotes sur ton téléphone');
+    expect(texte).toContain('Installer La Veillée sur ton téléphone');
     expect(texte).toContain('Touche le bouton Partager');
     expect(texte).toContain('Sur l’écran d’accueil');
     expect(carte()?.querySelectorAll('ol > li')).toHaveLength(2);
@@ -238,6 +238,6 @@ describe('InstallationComponent', () => {
     simulerLeNavigateur({});
     await afficher(AccueilComponent, {}, () => signalerInstallable());
 
-    expect(carte()?.textContent).toContain('Installer Papillotes sur ton téléphone');
+    expect(carte()?.textContent).toContain('Installer La Veillée sur ton téléphone');
   });
 });
