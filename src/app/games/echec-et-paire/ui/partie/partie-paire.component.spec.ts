@@ -607,6 +607,18 @@ describe('PartiePaireComponent', () => {
 
       expect(document.activeElement).toBe(bouton(montage.racine, 'Fin de partie'));
     });
+
+    it('« J’ai vu ma paire » du 2ᵉ joueur passe le focus à « Commencer »', async () => {
+      const montage = await monter(paireVue(prendreEnMain(auDebut())));
+      await activerAuClavier(montage, 'C’est moi');
+      const appui = element(montage.racine, 'bouton-mot');
+      await declencher(montage, appui, 'pointerdown');
+      await declencher(montage, appui, 'pointerup');
+
+      await activerAuClavier(montage, 'J’ai vu ma paire');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Commencer'));
+    });
   });
 
   describe('avec la pendule', () => {
