@@ -10,6 +10,16 @@ import {
 } from './aides-test';
 import { cibleEnCours, resultatDeLaManche, resultatDeLaPartie } from './lecture';
 import { mancheSuivante } from './session';
+import type { SessionChrono } from './types';
+
+/** Toutes les manches d'une partie de trois joueurs, chacun avec la même durée à chaque manche. */
+function jouerChaqueMancheAvec(...durees: number[]): SessionChrono {
+  let session = demarrer();
+  while (session.etape.phase !== 'fin') {
+    session = figer(mancheSuivante(jouerLaManche(session, ...durees)));
+  }
+  return session;
+}
 
 describe('resultatDeLaManche', () => {
   it('donne le temps, l’écart, le rang et les points de chacun, comme dans l’exemple', () => {
@@ -113,6 +123,34 @@ describe('resultatDeLaPartie', () => {
         { points: 18, piles: 3 },
       ],
     );
+  });
+
+  it('désigne tous les ex æquo en tête, et pas les autres', () => {
+    // À chaque manche, Alice et Bruno s'arrêtent à 1 s, Chloé à 0,5 s : la plus loin.
+    const session = jouerChaqueMancheAvec(1_000, 1_000, 500);
+
+    assert.deepEqual(
+      resultatDeLaPartie(session).joueurs.map(({ prenom, points, gagnant }) => ({
+        prenom,
+        points,
+        gagnant,
+      })),
+      [
+        { prenom: 'Alice', points: 9, gagnant: true },
+        { prenom: 'Bruno', points: 9, gagnant: true },
+        { prenom: 'Chloé', points: 3, gagnant: false },
+      ],
+    );
+  });
+
+  it('désigne tout le monde en cas d’égalité parfaite', () => {
+    const { joueurs } = resultatDeLaPartie(jouerChaqueMancheAvec(1_000, 1_000, 1_000));
+
+    assert.deepEqual(
+      joueurs.map(({ gagnant }) => gagnant),
+      [true, true, true],
+    );
+    assert.equal(new Set(joueurs.map(({ points }) => points)).size, 1);
   });
 
   it('ne se lit qu’à la fin de la partie', () => {
