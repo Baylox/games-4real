@@ -576,6 +576,33 @@ describe('JoueursComponent', () => {
       ]);
     });
 
+    it('change l’annonce à chaque toucher, même quand le même joueur ressort', async () => {
+      await monterPourTirer(QUATRE, [], () => 0);
+
+      await tirer();
+      expect(joueursInscrits()).toEqual(QUATRE);
+      expect(annonce()).toBe('C’est Alice qui commence !');
+
+      await tirer();
+      expect(joueursInscrits()).toEqual(QUATRE);
+      expect(annonce()).toBe('Encore Alice, 2 fois de suite ! C’est toujours Alice qui commence.');
+
+      await tirer();
+      expect(annonce()).toBe('Encore Alice, 3 fois de suite ! C’est toujours Alice qui commence.');
+    });
+
+    it('repart du premier message quand un autre joueur est tiré entre-temps', async () => {
+      const tirages = [0, 0, 0.5, 0.5];
+      await monterPourTirer(QUATRE, [], () => tirages.shift() ?? 0);
+
+      await tirer();
+      await tirer();
+      expect(annonce()).toBe('Encore Alice, 2 fois de suite ! C’est toujours Alice qui commence.');
+
+      await tirer();
+      expect(annonce()).toBe('C’est Chloé qui commence !');
+    });
+
     it('ne tire jamais un joueur en pause, qui garde sa place dans la tablée', async () => {
       await monterPourTirer(QUATRE, ['Chloé'], () => 0.5);
 
