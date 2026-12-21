@@ -52,7 +52,7 @@
       data-testid="ordre-joueur"
     >
       <span class="rangee__numero">{{ position + 1 }}</span>
-      <app-papillote taille="mini" [teinte]="joueur.teinte" />
+      <app-carte taille="mini" [teinte]="joueur.teinte" />
       <span class="rangee__prenom">
         {{ joueur.prenom }}
         @if (parole() === null && premier) {

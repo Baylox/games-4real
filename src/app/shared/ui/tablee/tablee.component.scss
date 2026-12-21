@@ -4,15 +4,10 @@
   gap: var(--espace-2);
 }
 
-.tablee__papillotes {
+.tablee__cartes {
   display: flex;
   flex-wrap: wrap;
-  row-gap: var(--espace-1);
-  padding-left: 1rem;
-
-  app-papillote {
-    margin-left: -1rem;
-  }
+  gap: var(--espace-1);
 }
 
 .tablee__texte {
@@ -25,7 +20,7 @@
 }
 
 // La pause se lit d'abord dans le texte « (en pause) » : l'estompage ne fait que l'appuyer.
-.tablee__papillote--en-pause {
+.tablee__carte--en-pause {
   opacity: 0.35;
   filter: grayscale(1);
 }

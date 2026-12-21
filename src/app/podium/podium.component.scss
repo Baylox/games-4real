@@ -15,7 +15,7 @@
 
 .marche {
   --hauteur-socle: 5rem;
-  --unite-papillote: 0.24rem;
+  --unite-carte: 0.24rem;
 
   position: relative;
   display: flex;
@@ -28,7 +28,7 @@
 // À l'écran : 2e, 1re, 3e. L'ordre du document, lui, reste celui du classement.
 .marche[data-rang='1'] {
   --hauteur-socle: 9.5rem;
-  --unite-papillote: 0.28rem;
+  --unite-carte: 0.28rem;
 
   order: 2;
 }
@@ -43,7 +43,7 @@
   order: 3;
 }
 
-// La largeur de la marche sert de mesure à ses joueurs : papillote et prénom s'y ajustent.
+// La largeur de la marche sert de mesure à ses joueurs : carte et prénom s'y ajustent.
 .marche__joueurs {
   display: flex;
   flex-direction: column;
@@ -61,8 +61,8 @@
   gap: var(--espace-1);
   text-align: center;
 
-  app-papillote {
-    --u: min(var(--unite-papillote), calc(100cqi / 19));
+  app-carte {
+    --largeur-carte: min(calc(9 * var(--unite-carte)), 45cqi);
   }
 }
 
@@ -224,7 +224,7 @@
 
   .marche__socle {
     transform-origin: bottom;
-    animation: marche-monte 480ms var(--courbe-papillote) var(--delai) both;
+    animation: marche-monte 480ms var(--courbe-carte) var(--delai) both;
   }
 
   .marche__joueurs {

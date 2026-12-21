@@ -17,8 +17,8 @@ export const MOMENTS_DE_SON = [
 
 /**
  * Les moments où le téléphone se fait entendre : le tic-tac de la mèche et l'explosion de La
- * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, les six notes des papillotes
- * de La guirlande et sa papillote fausse, le « Stop » du Chrono à l’aveugle, le bip des 10 dernières
+ * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, les six notes des ampoules
+ * de La guirlande et son ampoule fausse, le « Stop » du Chrono à l’aveugle, le bip des 10 dernières
  * secondes de La pendule d’échecs.
  */
 export type MomentDeSon = (typeof MOMENTS_DE_SON)[number];
@@ -96,7 +96,7 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
   'note-4': [note(783.99, 0, 260)],
   'note-5': [note(880, 0, 260)],
   'note-6': [note(1046.5, 0, 260)],
-  // Un bourdon grave et rêche qui tombe : rien à voir avec une note de papillote.
+  // Un bourdon grave et rêche qui tombe : rien à voir avec une note d’ampoule.
   erreur: [
     {
       forme: 'carre',

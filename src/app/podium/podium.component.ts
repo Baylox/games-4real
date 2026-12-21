@@ -17,7 +17,7 @@ import { ScoresService } from '../core/scores/scores.service';
 import { ClassementComponent } from '../shared/ui/classement/classement.component';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { formaterPoints } from '../shared/ui/format';
-import { PapilloteComponent } from '../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { PartageClassementComponent } from '../shared/ui/partage-classement/partage-classement.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { TitresSoireeComponent } from '../shared/ui/titres-soiree/titres-soiree.component';
@@ -33,7 +33,7 @@ const GAGES: readonly string[] = donnees.gages;
   imports: [
     ClassementComponent,
     ConfirmationComponent,
-    PapilloteComponent,
+    CarteComponent,
     PartageClassementComponent,
     RouterLink,
     TitresSoireeComponent,

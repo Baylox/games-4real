@@ -4,14 +4,14 @@ import {
   type LigneClassementAffichee,
 } from '../../../../shared/ui/classement/classement.component';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { annoncesDeFin, libelleRole, titreVictoire } from '../libelles';
 import type { ResultatAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin',
-  imports: [ClassementComponent, PapilloteComponent],
+  imports: [ClassementComponent, CarteComponent],
   templateUrl: './fin.component.html',
   styleUrl: './fin.component.scss',
   host: { class: 'ecran' },

@@ -41,7 +41,7 @@
 }
 
 // La pause se lit d'abord dans la mention « en pause » : l'estompage ne fait que l'appuyer.
-.joueurs__papillote--en-pause {
+.joueurs__carte--en-pause {
   opacity: 0.35;
   filter: grayscale(1);
 }

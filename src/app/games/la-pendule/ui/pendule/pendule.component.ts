@@ -11,7 +11,7 @@ import {
   type TemplateRef,
   viewChild,
 } from '@angular/core';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Joueur } from '../../domaine/types';
 import { annonceAuTrait, consignePret, libelleCamp, messagePause } from '../libelles';
 import type { MoitieAffichee } from '../vue-partie';
@@ -32,7 +32,7 @@ export interface ContexteMoitie {
  */
 @Component({
   selector: 'app-pendule',
-  imports: [NgTemplateOutlet, PapilloteComponent],
+  imports: [NgTemplateOutlet, CarteComponent],
   template: `
     @for (moitie of ordre(); track moitie.id) {
       @if (moitie.camp === 'blancs') {
@@ -109,7 +109,7 @@ export interface ContexteMoitie {
           (click)="toucher.emit(moitie.id)"
         >
           <span class="moitie__joueur">
-            <app-papillote taille="mini" [teinte]="moitie.teinte" />
+            <app-carte taille="mini" [teinte]="moitie.teinte" />
             <span class="moitie__prenom">{{ moitie.prenom }}</span>
             <span class="moitie__camp">{{ libelleCamp(moitie.camp) }}</span>
             @if (moitie.auTrait && etat() === 'tour') {

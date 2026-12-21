@@ -45,19 +45,19 @@ describe('TableeComponent', () => {
     expect(enPauseAffiches(racine)).toEqual(['Bruno (en pause)']);
   });
 
-  it('garde une papillote par joueur inscrit, en pause ou non', async () => {
+  it('garde une carte par joueur inscrit, en pause ou non', async () => {
     const racine = (await monter(TROIS, ['Bruno'])).nativeElement as HTMLElement;
 
-    expect(racine.querySelectorAll('app-papillote')).toHaveLength(3);
+    expect(racine.querySelectorAll('app-carte')).toHaveLength(3);
   });
 
-  it('colore chaque papillote de la couleur du joueur, et non de sa place', async () => {
+  it('colore chaque carte de la couleur du joueur, et non de sa place', async () => {
     const couleurs = accorderCouleurs(TROIS, []);
     const racine = (await monter(['Chloé', 'Alice', 'Bruno'], [], couleurs))
       .nativeElement as HTMLElement;
 
-    const teintes = Array.from(racine.querySelectorAll('app-papillote')).map((papillote) =>
-      papillote.getAttribute('data-teinte'),
+    const teintes = Array.from(racine.querySelectorAll('app-carte')).map((carte) =>
+      carte.getAttribute('data-teinte'),
     );
     expect(teintes).toEqual(['sapin', 'or', 'griotte']);
   });

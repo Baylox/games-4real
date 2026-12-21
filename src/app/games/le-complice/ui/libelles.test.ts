@@ -200,7 +200,7 @@ describe('tour des rôles', () => {
     assert.equal(consigneLecture('toucher', true), 'Touche encore pour cacher ton rôle');
   });
 
-  it('annonce le rôle en quelques mots, qui tiennent sur le petit papier sans le faire grandir', () => {
+  it('annonce le rôle en quelques mots, qui tiennent sur la face de la carte sans le faire grandir', () => {
     assert.equal(texteRole(true), 'Tu es complice');
     assert.equal(texteRole(false), 'Tu n’es pas complice');
     assert.equal(legendeRole(), 'Ton rôle');

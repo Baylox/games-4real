@@ -23,7 +23,7 @@
   --texte-sur-danger: var(--couleur-papier);
   --texte-erreur: var(--couleur-alerte);
   --focus: var(--couleur-givre);
-  // Encre atténuée des légendes du petit papier.
+  // Encre atténuée des légendes de la face des cartes.
   --encre-douce: rgb(27 27 47 / 75%);
   --ombre: 0 0.75rem 2rem rgb(5 10 25 / 55%);
 
@@ -60,6 +60,8 @@
 
   // Mouvement
   --duree-retour: 90ms;
-  --duree-papillote: 340ms;
-  --courbe-papillote: cubic-bezier(0.2, 0.9, 0.25, 1.1);
+  --duree-carte: 340ms;
+  --courbe-carte: cubic-bezier(0.2, 0.9, 0.25, 1.1);
+  // Ancien nom, encore lu par La guirlande.
+  --courbe-carte: var(--courbe-carte);
 }

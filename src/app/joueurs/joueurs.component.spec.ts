@@ -567,7 +567,7 @@ describe('JoueursComponent', () => {
       await tirer();
 
       expect(joueursInscrits()).toEqual(['Chloé', 'David', 'Alice', 'Bruno']);
-      expect(annonce()).toBe('C’est Chloé qui commence !');
+      expect(annonce()).toBe('C’est Chloé qui commence.');
       expect(stockage.lire<unknown>(CLE_JOUEURS, null, estQuelconque)).toEqual([
         'Chloé',
         'David',
@@ -581,14 +581,14 @@ describe('JoueursComponent', () => {
 
       await tirer();
       expect(joueursInscrits()).toEqual(QUATRE);
-      expect(annonce()).toBe('C’est Alice qui commence !');
+      expect(annonce()).toBe('C’est Alice qui commence.');
 
       await tirer();
       expect(joueursInscrits()).toEqual(QUATRE);
-      expect(annonce()).toBe('Encore Alice, 2 fois de suite ! C’est toujours Alice qui commence.');
+      expect(annonce()).toBe('Encore Alice, 2 fois de suite. C’est toujours Alice qui commence.');
 
       await tirer();
-      expect(annonce()).toBe('Encore Alice, 3 fois de suite ! C’est toujours Alice qui commence.');
+      expect(annonce()).toBe('Encore Alice, 3 fois de suite. C’est toujours Alice qui commence.');
     });
 
     it('repart du premier message quand un autre joueur est tiré entre-temps', async () => {
@@ -597,10 +597,10 @@ describe('JoueursComponent', () => {
 
       await tirer();
       await tirer();
-      expect(annonce()).toBe('Encore Alice, 2 fois de suite ! C’est toujours Alice qui commence.');
+      expect(annonce()).toBe('Encore Alice, 2 fois de suite. C’est toujours Alice qui commence.');
 
       await tirer();
-      expect(annonce()).toBe('C’est Chloé qui commence !');
+      expect(annonce()).toBe('C’est Chloé qui commence.');
     });
 
     it('ne tire jamais un joueur en pause, qui garde sa place dans la tablée', async () => {
@@ -610,7 +610,7 @@ describe('JoueursComponent', () => {
 
       expect(joueursInscrits()).toEqual(['Bruno', 'Chloé', 'David', 'Alice']);
       expect(joueursEnPause()).toEqual(['Chloé']);
-      expect(annonce()).toBe('C’est Bruno qui commence !');
+      expect(annonce()).toBe('C’est Bruno qui commence.');
     });
 
     it('n’enregistre que l’ordre des joueurs : classement, pauses, historique et partie en cours ne bougent pas', async () => {
@@ -651,7 +651,7 @@ describe('JoueursComponent', () => {
 
   describe('couleur des joueurs', () => {
     const teinteDe = (prenom: string): string | null | undefined =>
-      ligneDe(prenom).querySelector('app-papillote')?.getAttribute('data-teinte');
+      ligneDe(prenom).querySelector('app-carte')?.getAttribute('data-teinte');
 
     const teintes = (): Record<string, string | null | undefined> =>
       Object.fromEntries(joueursInscrits().map((prenom) => [prenom, teinteDe(prenom)]));

@@ -498,7 +498,7 @@ describe('ConfigurationComponent', () => {
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes).toHaveLength(5);
-      expect(etapes[0]).toContain('lit son mot en secret');
+      expect(etapes[0]).toBe('Chacun lit son mot en secret sur sa carte, puis passe le téléphone.');
       expect(etapes[1]).toContain('un seul mot qui évoque le sien');
       expect(etapes[2]).toContain('Vous votez');
       expect(etapes[3]).toBe(

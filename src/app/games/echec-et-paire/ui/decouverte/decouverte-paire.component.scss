@@ -23,7 +23,7 @@
   font-weight: 400;
 }
 
-// La papillote ne fait qu'afficher la paire : l'appui se fait sur le bouton en dessous.
+// La carte ne fait qu'afficher la paire : l'appui se fait sur le bouton en dessous.
 .decouverte__zone {
   display: flex;
   flex-direction: column;
@@ -38,7 +38,7 @@
   -webkit-user-select: none;
 }
 
-// Bouton d'appui sous la papillote : le doigt ne couvre jamais la paire.
+// Bouton d'appui sous la carte : le doigt ne couvre jamais la paire.
 .decouverte__appui {
   display: flex;
   align-items: center;
@@ -68,7 +68,7 @@
   }
 }
 
-// Les boutons suivent la papillote : la paire s'ouvre toujours juste au-dessus du doigt.
+// Les boutons suivent la carte : la paire s'ouvre toujours juste au-dessus du doigt.
 .decouverte__pouce {
   position: static;
   background: none;

@@ -13,7 +13,7 @@
         data-testid="suspect"
         (click)="selection.set(suspect)"
       >
-        <app-papillote taille="mini" [teinte]="suspect.teinte" />
+        <app-carte taille="mini" [teinte]="suspect.teinte" />
         <span class="vote__prenom">{{ suspect.prenom }}</span>
         <span class="vote__score">{{ libelleScore(suspect.bonnesReponses, total()) }}</span>
       </button>

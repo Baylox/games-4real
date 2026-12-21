@@ -6,27 +6,22 @@
   padding-top: var(--espace-2);
 }
 
-// Trois papillotes qui tiennent toujours dans la largeur de l'écran, frange comprise.
-.accueil__papillotes {
+// Trois cartes en éventail, posées sur la table.
+.accueil__cartes {
   display: flex;
   justify-content: center;
   padding-block: var(--espace-2) var(--espace-3);
 
-  app-papillote {
-    --u: min(0.34rem, calc((100vw - 2 * var(--espace-5)) / 50));
+  app-carte:nth-child(1) {
+    transform: rotate(-14deg) translate(0.5rem, 0.25rem);
   }
 
-  app-papillote:nth-child(1) {
-    transform: rotate(-12deg) translateY(0.3rem);
-  }
-
-  app-papillote:nth-child(2) {
+  app-carte:nth-child(2) {
     z-index: 1;
-    margin-inline: calc(-1.6 * var(--u));
   }
 
-  app-papillote:nth-child(3) {
-    transform: rotate(10deg) translateY(0.4rem);
+  app-carte:nth-child(3) {
+    transform: rotate(14deg) translate(-0.5rem, 0.25rem);
   }
 }
 

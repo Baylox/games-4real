@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import {
   annonceDepouillement,
   chapeauPassageVote,
@@ -41,7 +41,7 @@ function etapeDe<E extends EtapeAffichee>(
  */
 @Component({
   selector: 'app-vote-secret',
-  imports: [ConfirmationComponent, PapilloteComponent],
+  imports: [ConfirmationComponent, CarteComponent],
   templateUrl: './vote-secret.component.html',
   styleUrl: '../vote/vote.component.scss',
   host: { class: 'ecran' },

@@ -25,8 +25,8 @@ export function messageErreurJoueurs(code: CodeErreurJoueurs, prenomExistant: st
  */
 export function messageQuiCommence(prenom: string, fois = 1): string {
   return fois <= 1
-    ? `C’est ${prenom} qui commence\u00a0!`
-    : `Encore ${prenom}, ${fois}\u00a0fois de suite\u00a0! C’est toujours ${prenom} qui commence.`;
+    ? `C’est ${prenom} qui commence.`
+    : `Encore ${prenom}, ${fois}\u00a0fois de suite. C’est toujours ${prenom} qui commence.`;
 }
 
 /** Un prénom vide n'est signalé qu'après une tentative d'ajout ou d'enregistrement. */

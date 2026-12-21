@@ -11,7 +11,7 @@ export const MOMENTS_DE_VIBRATION = [
 
 /**
  * Les moments forts où le téléphone vibre : le mot qui apparaît, un rôle révélé, la bombe qui
- * explose, une papillote fausse dans La guirlande, le « Stop » du Chrono à l’aveugle, la chute
+ * explose, une ampoule fausse dans La guirlande, le « Stop » du Chrono à l’aveugle, la chute
  * du temps dans La pendule d’échecs.
  */
 export type MomentDeVibration = (typeof MOMENTS_DE_VIBRATION)[number];

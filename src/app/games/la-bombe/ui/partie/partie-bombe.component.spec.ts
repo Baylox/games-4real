@@ -346,7 +346,7 @@ describe('PartieBombeComponent', () => {
       const { racine } = await monter(session, { stockage, horloge: a(ALLUMAGE + 1_000) });
 
       expect(texte(racine, 'joueur-en-cours')).toBe('À toi, Chloé\u00a0!');
-      expect(racine.querySelector('app-papillote')?.getAttribute('data-teinte')).toBe('sapin');
+      expect(racine.querySelector('app-carte')?.getAttribute('data-teinte')).toBe('sapin');
     });
 
     it('affiche le thème, le joueur en cours et celui qui suit', async () => {

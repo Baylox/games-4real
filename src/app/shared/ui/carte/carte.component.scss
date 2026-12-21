@@ -1,0 +1,113 @@
+// Carte à jouer dessinée en CSS : un dos à la couleur du joueur, liseré clair et losange au centre.
+// En grande taille, le dos pivote et la face, couleur papier, se retourne pour montrer le secret.
+:host {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  perspective: 60rem;
+}
+
+.carte__dos,
+.carte__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.carte__dos {
+  // Largeur imposée par l'écran qui place la carte (--largeur-carte), sinon celle de sa taille.
+  --l: var(--largeur-carte, var(--largeur-dos, 2.2rem));
+  --liseret: calc(0.09 * var(--l));
+
+  position: relative;
+  display: block;
+  width: var(--l);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(0.12 * var(--l));
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgb(255 255 255 / 28%), transparent 60%),
+    linear-gradient(160deg, var(--teinte-claire), var(--teinte) 45%, var(--teinte-sombre));
+  box-shadow: 0 calc(0.06 * var(--l)) calc(0.14 * var(--l)) rgb(5 10 25 / 50%);
+  transition:
+    transform var(--duree-carte) var(--courbe-carte),
+    opacity var(--duree-carte) ease-out;
+
+  // Liseré clair à quelques pixels du bord.
+  &::before {
+    position: absolute;
+    inset: var(--liseret);
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: calc(0.06 * var(--l));
+    content: '';
+  }
+
+  // Losange discret au centre du dos.
+  &::after {
+    position: absolute;
+    inset: 32% 30%;
+    border: 1px solid rgb(255 255 255 / 45%);
+    background: rgb(255 255 255 / 12%);
+    transform: rotate(45deg) scale(0.72);
+    content: '';
+  }
+}
+
+:host(.carte--mini) .carte__dos {
+  --largeur-dos: 0.95rem;
+
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 40%),
+    0 1px 0 rgb(5 10 25 / 60%);
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+:host(.carte--moyenne) .carte__dos {
+  --largeur-dos: 2.3rem;
+}
+
+// En grande taille, le dos prend la place exacte de la face, qui fixe les dimensions.
+:host(.carte--grande) .carte__dos {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  align-self: stretch;
+  justify-self: stretch;
+  border-radius: 0.6rem;
+
+  &::before {
+    inset: 0.45rem;
+    border-radius: 0.3rem;
+  }
+
+  &::after {
+    inset: 50% auto auto 50%;
+    width: 3.2rem;
+    height: 3.2rem;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+}
+
+.carte__face {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transform: rotateY(-90deg);
+  transition:
+    transform var(--duree-carte) var(--courbe-carte),
+    opacity calc(var(--duree-carte) * 0.6) ease-out;
+}
+
+:host(.carte--ouverte) {
+  .carte__dos {
+    opacity: 0;
+    transform: rotateY(90deg);
+  }
+
+  .carte__face {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -8,22 +8,22 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { JoueurRevele } from '../../session/lecture';
 import { libelleRoleRevele, libelleSuite, texteRevelation, titreRevelation } from '../libelles';
 import type { AvecTeinte } from '../vue-partie';
 
 @Component({
   selector: 'app-revelation',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './revelation.component.html',
   host: { class: 'ecran' },
 })
 export class RevelationComponent {
   readonly joueur = input.required<AvecTeinte<JoueurRevele>>();
 
-  /** Émis une seule fois, quand la papillote s'ouvre sur le rôle. */
+  /** Émis une seule fois, quand la carte se retourne sur le rôle. */
   readonly revele = output<void>();
   readonly continuer = output<void>();
 

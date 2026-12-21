@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import {
   chapeauVote,
   libelleConfirmationVote,
@@ -23,7 +23,7 @@ import type { JoueurAffiche, ScoreAffiche } from '../vue-partie';
 /** Le téléphone fait le tour : chacun désigne en secret son suspect, puis confirme. */
 @Component({
   selector: 'app-vote',
-  imports: [ConfirmationComponent, PapilloteComponent],
+  imports: [ConfirmationComponent, CarteComponent],
   templateUrl: './vote.component.html',
   styleUrl: './vote.component.scss',
   host: { class: 'ecran' },

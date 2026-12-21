@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import { BombeComponent } from '../bombe/bombe.component';
 import { annonceDemiTour, annonceSuivant, libelleManche, tourDe } from '../libelles';
@@ -10,7 +10,7 @@ import { annonceDemiTour, annonceSuivant, libelleManche, tourDe } from '../libel
  */
 @Component({
   selector: 'app-meche',
-  imports: [BombeComponent, PapilloteComponent],
+  imports: [BombeComponent, CarteComponent],
   templateUrl: './meche.component.html',
   styleUrl: './meche.component.scss',
   host: { class: 'ecran', 'data-testid': 'ecran-meche' },

@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Joueur } from '../../domaine/types';
 import type { MoitieAffichee } from '../vue-partie';
 
@@ -9,7 +9,7 @@ import type { MoitieAffichee } from '../vue-partie';
  */
 @Component({
   selector: 'app-declaration-pendule',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   template: `
     <header class="ecran__entete">
       <h1>Fin de partie</h1>
@@ -31,7 +31,7 @@ import type { MoitieAffichee } from '../vue-partie';
           class="bouton bouton--secondaire declaration__joueur"
           (click)="gagnant.emit(joueur.id)"
         >
-          <app-papillote taille="mini" [teinte]="joueur.teinte" />
+          <app-carte taille="mini" [teinte]="joueur.teinte" />
           <span class="declaration__prenom">{{ joueur.prenom }}</span>
         </button>
       }

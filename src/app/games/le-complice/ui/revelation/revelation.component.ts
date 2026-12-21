@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { formaterPoints } from '../../../../shared/ui/format';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { JoueurDevoile } from '../../session/lecture';
 import {
   detailDesPoints,
@@ -14,7 +14,7 @@ import type { AvecTeinte, JoueurAffiche } from '../vue-partie';
 /** Le complice est dévoilé, avec les votes et les points de la manche. */
 @Component({
   selector: 'app-revelation',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './revelation.component.html',
   styleUrl: './revelation.component.scss',
   host: { class: 'ecran' },

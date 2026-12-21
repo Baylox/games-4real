@@ -1,14 +1,14 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { dePrenom } from '../../../../shared/ui/format';
-import { longueurDuPlusLongSegment } from '../../../../shared/ui/papillote/mesure';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { DevinetteEnCours } from '../../session/lecture';
 import { enjeuDevinette } from '../libelles';
 import type { AvecTeinte } from '../vue-partie';
 
 @Component({
   selector: 'app-devinette',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './devinette.component.html',
   styleUrl: './devinette.component.scss',
   host: { class: 'ecran' },

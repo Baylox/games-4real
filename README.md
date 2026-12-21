@@ -150,7 +150,7 @@ src/app/
     transfert/          texte des réglages à emporter sur un autre téléphone : encodage, décodage et
                         validation purs + TransfertService ; les mots de la famille passent par le
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
-  shared/ui/            composants de présentation : papillote, modale, classement et son partage,
+  shared/ui/            composants de présentation : carte (et `papillote`, son ancien nom), modale, classement et son partage,
                         titres de la soirée, tablée
   accueil/              liste des jeux en trois groupes, joueurs, classement, reprise de partie,
                         carte d'installation
@@ -245,7 +245,7 @@ la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est 
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
 La session du Complice passe par les états `roles` (chacun lit son rôle avec le bouton sous la
-papillote), `quiz` (le téléphone passe de main en main, puis le joueur répond seul aux cinq
+carte), `quiz` (le téléphone passe de main en main, puis le joueur répond seul aux cinq
 questions, ou trois à partir de 7 joueurs : le nombre est fixé au début de la partie), `scores`, `vote`, `revelation` et `fin`. La vue donnée aux écrans (`ui/vue-partie.ts`)
 ne contient, avant la révélation, que ce que peut voir celui qui tient le téléphone : son rôle, ses
 questions, et la bonne réponse s'il est le complice ; jamais le rôle, les réponses ou le vote d'un

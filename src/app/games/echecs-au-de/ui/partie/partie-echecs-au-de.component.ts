@@ -17,7 +17,7 @@ import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
 import { DeclarationComponent } from '../../../la-pendule/ui/declaration/declaration.component';
 import type { Joueur } from '../../domaine/types';
@@ -35,7 +35,7 @@ import { vueDeLaPartie } from '../vue-partie';
  */
 @Component({
   selector: 'app-partie-echecs-au-de',
-  imports: [DeclarationComponent, FinEchecsAuDeComponent, PapilloteComponent],
+  imports: [DeclarationComponent, FinEchecsAuDeComponent, CarteComponent],
   template: `
     @if (vue(); as vue) {
       @if (vue.phase === 'fin') {
@@ -60,7 +60,7 @@ import { vueDeLaPartie } from '../vue-partie';
       } @else {
         <header class="ecran__entete trait">
           <p class="trait__camp">
-            <app-papillote taille="mini" [teinte]="vue.auTrait.teinte" />
+            <app-carte taille="mini" [teinte]="vue.auTrait.teinte" />
             <span data-testid="camp-au-trait">{{ libelleCamp(vue.auTrait.camp) }}</span>
           </p>
           <h1 class="trait__titre" data-testid="trait">À {{ vue.auTrait.prenom }} de jouer</h1>

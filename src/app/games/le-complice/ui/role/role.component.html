@@ -3,13 +3,13 @@
   <p class="chapeau">{{ chapeau() }}</p>
 </header>
 
-<div class="role__zone" data-testid="papillote-role">
-  <app-papillote [teinte]="teinte()" [ouverte]="ouverte()">
+<div class="role__zone" data-testid="carte-role">
+  <app-carte [teinte]="teinte()" [ouverte]="ouverte()">
     @if (ouverte()) {
-      <span class="petit-papier__legende">{{ legende }}</span>
+      <span class="face-carte__legende">{{ legende }}</span>
       <span class="mot-secret" data-testid="role" [style.--lettres]="lettres()">{{ role() }}</span>
     }
-  </app-papillote>
+  </app-carte>
 </div>
 
 <div class="zone-pouce role__pouce">

@@ -69,7 +69,7 @@ const MENTION_ENQUETEUR =
 const MENTION_INSEPARABLE =
   /^Ton inséparable\u00a0: (.+)\. Si l’un de vous est éliminé, l’autre sort aussi\.$/;
 
-/** Appui maintenu sur le bouton sous la papillote : le mot et les lignes du dindon et de l'inséparable n'existent que pendant l'appui. */
+/** Appui maintenu sur le bouton sous la carte : le mot et les lignes du dindon et de l'inséparable n'existent que pendant l'appui. */
 async function lireSonPapier(page: Page): Promise<Papier> {
   const mot = page.getByTestId('mot');
   const dindon = page.getByTestId('dindon');

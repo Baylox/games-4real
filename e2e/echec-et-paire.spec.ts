@@ -62,7 +62,7 @@ async function toucher(page: Page, libelle: string): Promise<void> {
 }
 
 /**
- * Le joueur qui tient le téléphone garde le doigt sur le bouton sous la papillote : sa paire
+ * Le joueur qui tient le téléphone garde le doigt sur le bouton sous la carte : sa paire
  * n'est dans la page que pendant l'appui.
  */
 async function lireSaPaire(page: Page): Promise<Paire> {
@@ -73,7 +73,7 @@ async function lireSaPaire(page: Page): Promise<Paire> {
   const avant = await bouton.boundingBox();
   await page.mouse.down();
   const texte = (await secret.textContent())?.trim() ?? '';
-  // La papillote qui s'ouvre ne fait pas bouger le bouton sous le doigt.
+  // La carte qui se retourne ne fait pas bouger le bouton sous le doigt.
   expect(await bouton.boundingBox()).toEqual(avant);
   await page.mouse.up();
   await expect(secret).toHaveCount(0);

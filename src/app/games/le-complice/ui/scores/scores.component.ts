@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { CorrigeVisible } from '../../session/lecture';
 import { chapeauScores, libelleManche, libelleScore, titreScores } from '../libelles';
 import type { ScoreAffiche } from '../vue-partie';
@@ -7,7 +7,7 @@ import type { ScoreAffiche } from '../vue-partie';
 /** Le quiz est fini : toute la table voit les scores et discute. */
 @Component({
   selector: 'app-scores',
-  imports: [PapilloteComponent],
+  imports: [CarteComponent],
   templateUrl: './scores.component.html',
   styleUrl: './scores.component.scss',
   host: { class: 'ecran' },
