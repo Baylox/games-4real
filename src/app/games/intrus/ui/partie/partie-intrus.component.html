@@ -28,7 +28,10 @@
       [ordre]="vue.ordre"
       [rappel]="vue.rappel"
       [contrainte]="vue.contrainte"
+      [parole]="vue.parole"
       (voter)="store.passerAuVote()"
+      (passerLaParole)="store.passerLaParole()"
+      (tempsEcoule)="signalerFinDuTemps()"
     />
   } @else if (vue.phase === 'vote') {
     @if (vue.secret !== null && vue.secret.etape !== 'discussion') {

@@ -87,6 +87,29 @@ export function ordreDuTour(session: SessionIntrus): JoueurVisible[] {
   return etape.ordre.map((id) => visible(session.partie.joueurs[id]));
 }
 
+/** Indices chronométrés : qui parle, qui parlera ensuite, et quand son chrono est parti. */
+export interface ParoleEnCours {
+  readonly joueur: JoueurVisible;
+  /** `null` pour le dernier de l'ordre : après lui, on passe au vote. */
+  readonly suivant: JoueurVisible | null;
+  /** Départ du chrono, en millisecondes, `null` pour une session sans instant d'arrivée. */
+  readonly debut: number | null;
+}
+
+/** La parole en cours aux indices, `null` sans la variante. */
+export function paroleEnCours(session: SessionIntrus): ParoleEnCours | null {
+  const { ordre, parole } = exigerPhase(session, 'indices');
+  if (parole === undefined) {
+    return null;
+  }
+  const suivant = ordre[parole + 1];
+  return {
+    joueur: visible(session.partie.joueurs[ordre[parole]]),
+    suivant: suivant === undefined ? null : visible(session.partie.joueurs[suivant]),
+    debut: session.arriveeEcran ?? null,
+  };
+}
+
 /** Contrainte que les indices du tour doivent respecter, `null` sans la variante. */
 export function contrainteDuTour(session: SessionIntrus): IdContrainte | null {
   exigerPhase(session, 'indices');

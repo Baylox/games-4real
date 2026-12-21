@@ -11,7 +11,10 @@ D'ordinaire, l'intrus ne sait pas qu'il l'est ; avec l'option « L’intrus le s
 l’intrus » sous son mot et doit bluffer pour ne pas se faire repérer. Avec l'option « Vote secret »,
 la table ne vote plus à main levée : chacun vote à son tour sur le téléphone qu'on se passe, jamais
 pour soi, puis le téléphone révèle le nombre de voix de chacun et l'éliminé ; une égalité se revote
-en secret entre les ex æquo.
+en secret entre les ex æquo. Avec l'option « Indices chronométrés », chacun a 10 secondes pour
+donner son indice, compte à rebours à l'écran ; le temps ne bloque rien, un dépassement s'affiche,
+et « Au tour de … » passe la parole au suivant (un bip marque la fin du temps si les sons sont
+activés).
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à

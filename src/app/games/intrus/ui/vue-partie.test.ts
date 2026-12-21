@@ -11,7 +11,13 @@ import {
 } from '../session/aides-test';
 import { accorderCouleurs } from '../../../core/joueurs/couleurs';
 import { teinteDuPrenom, type TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { continuerApresRevelation, eliminer, passerAuVote } from '../session/session';
+import {
+  arriverSurLEcran,
+  continuerApresRevelation,
+  eliminer,
+  passerAuVote,
+  passerLaParole,
+} from '../session/session';
 import { commencerVoteSecret, prendreLeTelephone, voterEnSecret } from '../session/vote-secret';
 import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
@@ -115,6 +121,7 @@ describe('vueDeLaPartie', () => {
       intrusLeSait: false,
       minuteurDiscussion: null,
       voteSecret: false,
+      indicesChronometres: false,
     });
   });
 
@@ -129,6 +136,7 @@ describe('vueDeLaPartie', () => {
       intrusLeSait: false,
       minuteurDiscussion: null,
       voteSecret: false,
+      indicesChronometres: false,
     });
   });
 
@@ -327,6 +335,7 @@ describe('vueDeLaPartie et le minuteur de discussion', () => {
       intrusLeSait: false,
       minuteurDiscussion: 3,
       voteSecret: false,
+      indicesChronometres: false,
     });
   });
 });
@@ -388,6 +397,7 @@ describe('vueDeLaPartie et les inséparables', () => {
       intrusLeSait: false,
       minuteurDiscussion: null,
       voteSecret: false,
+      indicesChronometres: false,
     });
   });
 
@@ -467,5 +477,40 @@ describe('vueDeLaPartie et le vote secret', () => {
     const vue = vueDeLaPartie(distribuerTout(demarrer({ voteSecret: true })));
 
     assert.equal(vue.phase === 'indices' && vue.rappel?.voteSecret, true);
+  });
+});
+
+describe('vueDeLaPartie et les indices chronométrés', () => {
+  const DEBUT = 1_700_000_000_000;
+  const auxIndices = (): SessionIntrus =>
+    arriverSurLEcran(
+      distribuerTout(demarrer({ indicesChronometres: true }, mulberry32(7)), mulberry32(8)),
+      horlogeFigee(DEBUT),
+    );
+
+  it('ne donne la parole à personne quand la variante n’est pas choisie', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer()));
+
+    assert.equal(vue.phase === 'indices' && vue.parole, null);
+  });
+
+  it('donne la parole, habillée des teintes, et le départ du chrono', () => {
+    const session = passerLaParole(auxIndices());
+    const ordre = session.etape.phase === 'indices' ? session.etape.ordre : [];
+    const [parle, suivant] = [ordre[1], ordre[2]].map((id) => session.partie.joueurs[id].prenom);
+
+    const vue = vueDeLaPartie(session);
+
+    assert.deepEqual(vue.phase === 'indices' && vue.parole, {
+      joueur: { id: ordre[1], prenom: parle, teinte: teinteDe(parle) },
+      suivant: { id: ordre[2], prenom: suivant, teinte: teinteDe(suivant) },
+      debut: DEBUT,
+    });
+  });
+
+  it('rappelle aux indices du premier tour les 10 secondes par indice', () => {
+    const vue = vueDeLaPartie(auxIndices());
+
+    assert.equal(vue.phase === 'indices' && vue.rappel?.indicesChronometres, true);
   });
 });

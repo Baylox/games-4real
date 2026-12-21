@@ -61,4 +61,11 @@ describe('cleDeLEcran', () => {
       cleDeLEcran(vue({ phase: 'vote', tour: 1, finDiscussion: null, secret: null })),
     );
   });
+
+  it('ne change pas quand la parole passe d’un joueur à l’autre aux indices chronométrés', () => {
+    assert.equal(
+      cleDeLEcran(vue({ phase: 'indices', tour: 2, parole: { joueur: { id: 0 } } })),
+      cleDeLEcran(vue({ phase: 'indices', tour: 2, parole: { joueur: { id: 3 } } })),
+    );
+  });
 });
