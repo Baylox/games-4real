@@ -51,7 +51,7 @@ async function avancer(page: Page, millisecondes: number): Promise<void> {
 async function lancerUnePartie(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await avancer(page, UN_RIEN);
-  await expect(page).toHaveTitle('Partie du Chrono à l’aveugle – Papillotes');
+  await expect(page).toHaveTitle('Partie du Chrono à l’aveugle – La Veillée');
 }
 
 /** Touche un bouton, une fois passé le délai anti double toucher. */
@@ -207,7 +207,7 @@ test('partie complète de 3 manches à 3 joueurs : l’exemple, un « pile », d
   await expect(page.getByTestId('consigne-passage')).toContainText('la cible de la manche est 10');
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
 
@@ -502,7 +502,7 @@ test('« Sans dépasser » : personne ne remporte la manche, ex æquo, retour ar
   // Abandonner en pleine partie ne compte aucun point.
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
   await expect(page.getByText(/est en cours/)).toHaveCount(0);
 });

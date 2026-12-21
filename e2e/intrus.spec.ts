@@ -46,7 +46,7 @@ async function ouvrirLIntrus(page: Page): Promise<void> {
 async function lancerUnePartie(page: Page): Promise<void> {
   await ouvrirLIntrus(page);
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 }
 
 async function prenomQuiTientLeTelephone(page: Page): Promise<string> {
@@ -234,7 +234,7 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await ouvrirVolet(page, 'Les rôles');
   await page.getByLabel('Ajouter un dindon').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const papiers = await distribuerLesPapiers(page);
   const dindons = [...papiers].filter(([, papier]) => papier.dindon).map(([prenom]) => prenom);
@@ -293,7 +293,7 @@ test('partie avec des inséparables, qui sortent ensemble au premier vote', asyn
   await page.getByLabel('Ajouter des inséparables').check();
   await expect(page.getByTestId('resume-roles')).toHaveText('1 intrus · inséparables');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const papiers = await distribuerLesPapiers(page, SIX_PRENOMS.length);
   const lies = [...papiers].filter(([, papier]) => papier.inseparable !== null);
@@ -360,7 +360,7 @@ test('partie avec la contrainte du tour, qui change à chaque tour', async ({ pa
   await page.getByLabel('Jouer avec la contrainte du tour').check();
   await expect(page.getByTestId('resume-variantes')).toHaveText('Contrainte du tour');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const { civils } = trouverLIntrus(await distribuerLesMots(page));
 
@@ -390,7 +390,7 @@ test('partie avec le minuteur de discussion, qui reprend après un rechargement'
   await page.getByLabel('2 min').check();
   await expect(page.getByTestId('resume-variantes')).toHaveText('Minuteur de 2 min');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const { civils } = trouverLIntrus(await distribuerLesMots(page));
   await expect(page.getByTestId('rappel-regles')).toContainText(
@@ -433,7 +433,7 @@ test('partie avec les indices chronométrés, qui reprennent après un rechargem
   await page.getByLabel('Indices chronométrés').check();
   await expect(page.getByTestId('resume-variantes')).toHaveText('Indices chronométrés');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const { civils } = trouverLIntrus(await distribuerLesMots(page));
   await expect(page.getByTestId('rappel-regles')).toContainText(
@@ -484,7 +484,7 @@ test('partie avec le vote secret, qui reprend au même votant après un recharge
   await page.getByRole('checkbox', { name: /^Vote secret/ }).check();
   await expect(page.getByTestId('resume-variantes')).toHaveText('Vote secret');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const { civils } = trouverLIntrus(await distribuerLesMots(page));
   await expect(page.getByTestId('rappel-regles')).toContainText(
@@ -534,7 +534,7 @@ test('partie avec un enquêteur, dont l’enquête reste après un rechargement'
   await page.getByLabel('Ajouter un enquêteur').check();
   await expect(page.getByTestId('resume-roles')).toHaveText('1 intrus · enquêteur');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+  await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
   const papiers = await distribuerLesPapiers(page);
   const enqueteurs = [...papiers].filter(([, papier]) => papier.enqueteur);
@@ -688,7 +688,7 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     await passerEnGrandTexte(page);
     await page.goto('./#/intrus');
     await page.getByRole('button', { name: 'Lancer la partie' }).click();
-    await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+    await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
     /** Écrans plus hauts que le téléphone : ceux qu'on a pu faire défiler avant de les quitter. */
     const ecransDefiles: string[] = [];
@@ -855,7 +855,7 @@ test.describe('cas limites d’une partie', () => {
 
     // Retour arrière puis avant depuis l'écran de fin : rien n'est recompté.
     await page.goBack();
-    await expect(page).toHaveTitle('L’intrus – Papillotes');
+    await expect(page).toHaveTitle('L’intrus – La Veillée');
     await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
     await page.goForward();
     await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
@@ -881,13 +881,13 @@ test.describe('cas limites d’une partie', () => {
 
     await page.getByRole('button', { name: 'Abandonner la partie' }).click();
     await dialogue.getByRole('button', { name: 'Abandonner la partie' }).click();
-    await expect(page).toHaveTitle('Papillotes');
+    await expect(page).toHaveTitle('La Veillée');
     await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
     await expect(page.getByText('Le classement de la soirée')).toHaveCount(0);
 
     // La partie abandonnée ne se rouvre pas par son adresse.
     await page.goto('./#/intrus/partie');
-    await expect(page).toHaveTitle('L’intrus – Papillotes');
+    await expect(page).toHaveTitle('L’intrus – La Veillée');
     await expect(page.getByText('Une partie est déjà en cours.')).toHaveCount(0);
   });
 
@@ -902,7 +902,7 @@ test.describe('cas limites d’une partie', () => {
     await expect(page.getByTestId('choix-vote')).toHaveCount(4);
 
     await page.goBack();
-    await expect(page).toHaveTitle('L’intrus – Papillotes');
+    await expect(page).toHaveTitle('L’intrus – La Veillée');
     await expect(page.getByText('Une partie est déjà en cours.')).toBeVisible();
     await page.getByRole('link', { name: 'Reprendre la partie' }).click();
 
@@ -944,7 +944,7 @@ test.describe('cas limites d’une partie', () => {
     await ouvrirVolet(page, 'Les rôles');
     await page.getByLabel('Ajouter un joueur sans mot').check();
     await page.getByRole('button', { name: 'Lancer la partie' }).click();
-    await expect(page).toHaveTitle('Partie de L’intrus – Papillotes');
+    await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
     const mots = await distribuerLesMots(page);
     const sansMot = [...mots].find(([, mot]) => mot.startsWith('Tu n’as pas de mot'))?.[0];

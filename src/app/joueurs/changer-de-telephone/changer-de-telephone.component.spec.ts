@@ -399,7 +399,7 @@ describe('ChangerDeTelephoneComponent', () => {
       expect(texte(parTestId('erreur-reprise'))).toBe('');
 
       await toucher('Reprendre ces réglages');
-      expect(texte(parTestId('erreur-reprise'))).toContain('ne vient pas de Papillotes');
+      expect(texte(parTestId('erreur-reprise'))).toContain('ne vient pas de La Veillée');
 
       await coller(encoderReglages(APPORTES));
       expect(texte(parTestId('erreur-reprise'))).toBe('');

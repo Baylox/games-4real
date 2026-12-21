@@ -65,7 +65,7 @@ async function avancerJusquA(page: Page, element: Locator): Promise<void> {
 async function lancerLaPartie(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await avancer(page, UN_RIEN);
-  await expect(page).toHaveTitle('Partie de La pendule d’échecs – Papillotes');
+  await expect(page).toHaveTitle('Partie de La pendule d’échecs – La Veillée');
   await expect(moitie(page, 'blancs')).toBeVisible();
 }
 
@@ -154,7 +154,7 @@ test('partie au temps : le temps de Papi tombe, Léa gagne, puis la revanche et 
   // « Rejouer » relance la revanche, telle qu'elle a été retenue.
   await page.getByRole('link', { name: 'Rejouer à La pendule d’échecs' }).click();
   await avancer(page, UN_RIEN);
-  await expect(page).toHaveTitle('Partie de La pendule d’échecs – Papillotes');
+  await expect(page).toHaveTitle('Partie de La pendule d’échecs – La Veillée');
   await expect(moitie(page, 'blancs')).toContainText('Papi');
   await expect(temps(page, 'noirs')).toHaveText('15:00');
 });

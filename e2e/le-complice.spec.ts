@@ -42,7 +42,7 @@ async function ouvrirLeComplice(page: Page): Promise<void> {
 async function lancerUnePartie(page: Page, manches: 3 | 5): Promise<void> {
   await page.getByLabel(`${manches} manches`).check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie du Complice – Papillotes');
+  await expect(page).toHaveTitle('Partie du Complice – La Veillée');
 }
 
 /** Touche un bouton de la zone du pouce, une fois passé le délai anti double toucher. */
@@ -322,7 +322,7 @@ test('partie complète de 3 manches à 4 joueurs : complice démasqué, puis pas
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
 
@@ -734,7 +734,7 @@ test('abandonner en plein vote : « Continuer » ne change rien, « Abandonner �
 
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByText('Une partie du Complice est en cours.')).toHaveCount(0);
   // Même la manche déjà jouée ne rapporte rien.
   expect(premiere.points.size).toBe(4);

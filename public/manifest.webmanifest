@@ -1,7 +1,7 @@
 {
-  "name": "Papillotes",
-  "short_name": "Papillotes",
-  "description": "Des mini-jeux de Noël à jouer en famille sur un seul téléphone.",
+  "name": "La Veillée",
+  "short_name": "La Veillée",
+  "description": "Des jeux de veillée pour une tablée d’adultes, sur un seul téléphone qu’on se passe.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

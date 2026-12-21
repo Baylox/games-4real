@@ -15,6 +15,7 @@ import { estModeAffichageMot, type ModeAffichageMot } from '../preferences/affic
  * réglages en base64url et le contrôle une somme FNV-1a de 32 bits en hexadécimal, qui repère un
  * texte abîmé ou tronqué en route.
  */
+/** Ancien nom du site, gardé tel quel : un texte copié sur une version plus ancienne doit rester lisible. */
 export const PREFIXE_TRANSFERT = 'PAPILLOTES';
 export const VERSION_TRANSFERT = 1;
 

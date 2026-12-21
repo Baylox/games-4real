@@ -1,27 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f7e09e"/>
-      <stop offset=".22" stop-color="#e2b04a"/>
-      <stop offset=".5" stop-color="#8f6418"/>
-      <stop offset=".68" stop-color="#e2b04a"/>
-      <stop offset=".84" stop-color="#f7e09e"/>
+    <radialGradient id="halo" cx="32" cy="22" r="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e2b04a" stop-opacity=".45"/>
+      <stop offset=".45" stop-color="#e2b04a" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#e2b04a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flamme" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2b04a"/>
+      <stop offset=".6" stop-color="#f7e09e"/>
+      <stop offset="1" stop-color="#fff7dc"/>
+    </linearGradient>
+    <linearGradient id="cire" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9963a"/>
+      <stop offset=".35" stop-color="#f7e09e"/>
+      <stop offset=".7" stop-color="#e2b04a"/>
       <stop offset="1" stop-color="#8f6418"/>
     </linearGradient>
-    <radialGradient id="reflet" cx=".5" cy=".26" r=".5" gradientTransform="matrix(1 0 0 .3 0 .18)">
-      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <g id="cote">
-      <path d="M18.6 31.1L7.45 21.23L6.24 22.65L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L8.65 24.77L7.85 26.01L18.6 32.9z" fill="#e2b04a"/><path d="M18.6 31.1L4.91 24.72L4.14 26.42L18.6 32.9z" fill="#c9963a"/><path d="M18.6 31.1L6.10 27.45L5.65 28.98L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L4.42 28.99L4.16 30.71L18.6 32.9z" fill="#e2b04a"/><path d="M18.6 31.1L5.33 31.07L5.32 32.67L18.6 32.9z" fill="#c9963a"/><path d="M18.6 31.1L3.14 33.08L3.38 34.93L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L6.57 34.56L6.96 35.98L18.6 32.9z" fill="#e2b04a"/><path d="M18.6 31.1L4.03 37.30L4.77 39.01L18.6 32.9z" fill="#c9963a"/><path d="M18.6 31.1L6.86 38.24L7.69 39.61L18.6 32.9z" fill="#f7e09e"/><path d="M18.6 31.1L6.87 40.52L7.97 41.87L18.6 32.9z" fill="#e2b04a"/>
-      <circle cx="18.6" cy="32" r="1.6" fill="#8f6418"/>
-      <path d="M18.2 30.9l3.6-1.6v5.4l-3.6-1.6z" fill="#c9963a"/>
-      <path d="M19.4 30.4l1.2-.5v4.2l-1.2-.5z" fill="#f7e09e"/>
-    </g>
   </defs>
   <rect width="64" height="64" rx="14" fill="#16233f"/>
-  <use href="#cote"/>
-  <use href="#cote" transform="matrix(-1 0 0 1 64 0)"/>
-  <rect x="21" y="23.5" width="22" height="17" rx="4.6" fill="url(#corps)"/>
-  <rect x="21" y="23.5" width="22" height="17" rx="4.6" fill="url(#reflet)"/>
+  <circle cx="32" cy="22" r="22" fill="url(#halo)"/>
+  <path d="M32 9c3.6 4.6 5.6 8 5.6 11.2a5.6 5.6 0 0 1-11.2 0C26.4 17 28.4 13.6 32 9z" fill="url(#flamme)"/>
+  <path d="M32 17.5c1.3 1.7 2 3 2 4.1a2 2 0 0 1-4 0c0-1.1.7-2.4 2-4.1z" fill="#fff7dc"/>
+  <rect x="31.3" y="25.2" width="1.4" height="4" rx=".7" fill="#0d1628"/>
+  <path d="M25 30.5h14V53H25z" fill="url(#cire)"/>
+  <ellipse cx="32" cy="30.5" rx="7" ry="1.6" fill="#f7e09e"/>
+  <path d="M36.2 30.8c0 3 .9 4.6.9 6.2a1.1 1.1 0 0 1-2.2 0c0-1.3.4-3 .4-6z" fill="#f7e09e"/>
+  <rect x="19" y="52" width="26" height="3.4" rx="1.7" fill="#8f6418"/>
 </svg>

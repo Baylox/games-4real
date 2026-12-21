@@ -1,4 +1,4 @@
-# Papillotes (dépôt games-4real)
+# La Veillée (dépôt games-4real)
 
 Mini-jeux de Noël à jouer en famille, entre adultes (le plus jeune a la trentaine), sur un seul téléphone qu'on se passe. Application Angular statique, sans serveur ni compte : tout reste dans le `localStorage` de l'appareil. Publiée sur https://baylox.github.io/games-4real/.
 

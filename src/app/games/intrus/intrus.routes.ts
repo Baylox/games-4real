@@ -12,10 +12,10 @@ export const ROUTES_INTRUS: Routes = [
     path: '',
     providers: [SessionIntrusStore],
     children: [
-      { path: '', title: 'L’intrus – Papillotes', component: ConfigurationComponent },
+      { path: '', title: 'L’intrus – La Veillée', component: ConfigurationComponent },
       {
         path: 'mots-de-la-famille',
-        title: 'Mots de la famille – Papillotes',
+        title: 'Mots de la famille – La Veillée',
         component: MotsFamilleComponent,
       },
       {
@@ -25,7 +25,7 @@ export const ROUTES_INTRUS: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie de L’intrus – Papillotes',
+        title: 'Partie de L’intrus – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartieIntrusComponent,
       },
