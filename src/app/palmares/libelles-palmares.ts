@@ -1,5 +1,5 @@
 import type { PartiesDuJeu } from '../core/palmares/palmares';
-import { listerPrenoms } from '../shared/ui/format';
+import { aJeu, listerPrenoms } from '../shared/ui/format';
 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
@@ -29,7 +29,7 @@ const formaterParties = (nombre: number): string =>
   `${nombre} ${nombre >= 2 ? 'parties' : 'partie'}`;
 
 /**
- * « 5 parties : 3 à L’intrus et 2 à La bombe ». Un jeu retiré depuis n'a plus de titre :
+ * « 5 parties : 3 à L’intrus et 2 au Complice ». Un jeu retiré depuis n'a plus de titre :
  * ses parties comptent, sous « un ancien jeu ».
  */
 export function libelleDesParties(
@@ -40,12 +40,12 @@ export function libelleDesParties(
   const anciennes = parties.filter((compte) => !titres.has(compte.jeu));
   const details = connues.map((compte) => ({
     nombre: compte.nombre,
-    destination: titres.get(compte.jeu) ?? '',
+    destination: aJeu(titres.get(compte.jeu) ?? ''),
   }));
   if (anciennes.length > 0) {
     details.push({
       nombre: anciennes.reduce((total, compte) => total + compte.nombre, 0),
-      destination: anciennes.length === 1 ? 'un ancien jeu' : 'd’anciens jeux',
+      destination: anciennes.length === 1 ? 'à un ancien jeu' : 'à d’anciens jeux',
     });
     // L'ancien jeu garde sa place : celle de sa première apparition dans la soirée.
     const premier = parties.findIndex((compte) => !titres.has(compte.jeu));
@@ -55,11 +55,11 @@ export function libelleDesParties(
     return '';
   }
   if (details.length === 1) {
-    return `${formaterParties(details[0].nombre)} à ${details[0].destination}`;
+    return `${formaterParties(details[0].nombre)} ${details[0].destination}`;
   }
   const total = details.reduce((somme, detail) => somme + detail.nombre, 0);
   return `${formaterParties(total)} : ${listerPrenoms(
-    details.map((detail) => `${detail.nombre} à ${detail.destination}`),
+    details.map((detail) => `${detail.nombre} ${detail.destination}`),
   )}`;
 }
 
