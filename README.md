@@ -14,7 +14,10 @@ pour soi, puis le téléphone révèle le nombre de voix de chacun et l'élimin�
 en secret entre les ex æquo. Avec l'option « Indices chronométrés », chacun a 10 secondes pour
 donner son indice, compte à rebours à l'écran ; le temps ne bloque rien, un dépassement s'affiche,
 et « Au tour de … » passe la parole au suivant (un bip marque la fin du temps si les sons sont
-activés).
+activés). Avec le rôle de l'enquêteur (dès 5 joueurs, avec le vote secret), un civil tiré au sort
+lit « Tu es l’enquêteur » sous son mot ; une seule fois dans la partie, devant son bulletin, il
+demande au téléphone si un joueur a le mot des civils, et lui seul voit la réponse : oui pour le
+dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à

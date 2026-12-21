@@ -32,6 +32,7 @@ const TOUT_EN_OPTION: Configuration = {
   minuteurDiscussion: 2,
   voteSecret: true,
   indicesChronometres: true,
+  enqueteur: true,
   categories: [DEUXIEME],
 };
 
@@ -47,6 +48,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       minuteurDiscussion: null,
       voteSecret: false,
       indicesChronometres: false,
+      enqueteur: false,
       categories: CATEGORIES_DU_JEU,
     });
     assert.deepEqual(lireReglages(creerStockageEnMemoire()), REGLAGES_PAR_DEFAUT);
@@ -66,6 +68,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       minuteurDiscussion: 2,
       voteSecret: true,
       indicesChronometres: true,
+      enqueteur: true,
       categories: [DEUXIEME],
     };
     assert.deepEqual(lireReglages(stockage), attendus);
@@ -95,6 +98,33 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
 
     stockage.ecrire(CLE_REGLAGES_INTRUS, { indicesChronometres: 'oui' });
     assert.equal(lireReglages(stockage).indicesChronometres, false);
+  });
+
+  it('lit l’enquêteur comme décoché dans des réglages enregistrés avant l’option, ou illisibles', () => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { nombreIntrus: 1, voteSecret: true });
+    assert.equal(lireReglages(stockage).enqueteur, false);
+
+    stockage.ecrire(CLE_REGLAGES_INTRUS, { enqueteur: 1 });
+    assert.equal(lireReglages(stockage).enqueteur, false);
+  });
+
+  describe('enquêteur retenu', () => {
+    it('le reprend avec le vote secret quand les joueurs présents le permettent', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_INTRUS, { enqueteur: true, voteSecret: true });
+
+      assert.equal(configurationRetenue(stockage, CINQ)?.enqueteur, true);
+    });
+
+    it('le laisse de côté sans le vote secret, ou avec trop peu de joueurs', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_INTRUS, { enqueteur: true, voteSecret: false });
+      assert.equal(configurationRetenue(stockage, CINQ)?.enqueteur, false);
+
+      stockage.ecrire(CLE_REGLAGES_INTRUS, { enqueteur: true, voteSecret: true });
+      assert.equal(configurationRetenue(stockage, SIX.slice(0, 4))?.enqueteur, false);
+    });
   });
 
   it('remplace par décoché un vote secret illisible', () => {
@@ -194,6 +224,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         minuteurDiscussion: 2,
         voteSecret: true,
         indicesChronometres: true,
+        enqueteur: true,
         categories: [DEUXIEME],
       });
       assert.doesNotThrow(() => validerConfiguration(configuration!, DONNEES_INTRUS));
@@ -210,6 +241,7 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
         contrainteDuTour: false,
         voteSecret: false,
         indicesChronometres: false,
+        enqueteur: false,
         categories: CATEGORIES_DU_JEU,
       });
     });

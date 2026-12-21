@@ -18,7 +18,12 @@ import {
   passerAuVote,
   passerLaParole,
 } from '../session/session';
-import { commencerVoteSecret, prendreLeTelephone, voterEnSecret } from '../session/vote-secret';
+import {
+  commencerVoteSecret,
+  prendreLeTelephone,
+  votants,
+  voterEnSecret,
+} from '../session/vote-secret';
 import { contrainteDuTour } from '../session/lecture';
 import type { SessionIntrus } from '../session/types';
 import { texteContrainte } from './libelles';
@@ -122,6 +127,7 @@ describe('vueDeLaPartie', () => {
       minuteurDiscussion: null,
       voteSecret: false,
       indicesChronometres: false,
+      enqueteur: false,
     });
   });
 
@@ -137,6 +143,7 @@ describe('vueDeLaPartie', () => {
       minuteurDiscussion: null,
       voteSecret: false,
       indicesChronometres: false,
+      enqueteur: false,
     });
   });
 
@@ -336,6 +343,7 @@ describe('vueDeLaPartie et le minuteur de discussion', () => {
       minuteurDiscussion: 3,
       voteSecret: false,
       indicesChronometres: false,
+      enqueteur: false,
     });
   });
 });
@@ -398,6 +406,7 @@ describe('vueDeLaPartie et les inséparables', () => {
       minuteurDiscussion: null,
       voteSecret: false,
       indicesChronometres: false,
+      enqueteur: false,
     });
   });
 
@@ -512,5 +521,34 @@ describe('vueDeLaPartie et les indices chronométrés', () => {
     const vue = vueDeLaPartie(auxIndices());
 
     assert.equal(vue.phase === 'indices' && vue.rappel?.indicesChronometres, true);
+  });
+});
+
+describe('vueDeLaPartie et l’enquêteur', () => {
+  const CONFIGURATION = { prenoms: prenoms(6), enqueteur: true, voteSecret: true } as const;
+
+  it('rappelle aux indices du premier tour qu’un civil est l’enquêteur', () => {
+    const vue = vueDeLaPartie(distribuerTout(demarrer(CONFIGURATION)));
+
+    assert.equal(vue.phase === 'indices' && vue.rappel?.enqueteur, true);
+  });
+
+  it('habille de leur teinte les joueurs sur qui l’enquêteur peut enquêter', () => {
+    const vote = enVote(CONFIGURATION, mulberry32(9));
+    const enqueteur = vote.partie.joueurs.findIndex((joueur) => joueur.enqueteur === true);
+    let session = commencerVoteSecret(vote);
+    for (const votant of votants(session)) {
+      session = prendreLeTelephone(session);
+      if (votant === enqueteur) break;
+      session = voterEnSecret(session, votants(session).find((id) => id !== votant) ?? -1);
+    }
+
+    const vue = vueDeLaPartie(session);
+    const secret = vue.phase === 'vote' ? vue.secret : null;
+    const enquete = secret?.etape === 'bulletin' ? secret.enquete : null;
+    assert.equal(enquete?.etat, 'possible');
+    if (enquete?.etat === 'possible') {
+      assert.ok(enquete.joueurs.every((joueur) => joueur.teinte === teinteDe(joueur.prenom)));
+    }
   });
 });

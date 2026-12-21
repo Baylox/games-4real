@@ -124,6 +124,7 @@ describe('session de L’intrus', () => {
         mot: session.partie.joueurs[0].mot,
         dindon: false,
         intrus: false,
+        enqueteur: false,
         inseparable: null,
         motVu: false,
         dernier: false,
@@ -188,6 +189,7 @@ describe('session de L’intrus', () => {
           assert.deepEqual(Object.keys(visible).sort(), [
             'dernier',
             'dindon',
+            'enqueteur',
             'id',
             'inseparable',
             'intrus',
@@ -504,6 +506,7 @@ describe('session de L’intrus', () => {
           role: joueur.role,
           elimine: joueur.elimine,
           inseparable: false,
+          enqueteur: false,
           points: points[joueur.id].points,
         })),
       );
@@ -922,6 +925,7 @@ describe('session de L’intrus avec les inséparables', () => {
       assert.deepEqual(Object.keys(joueurADistribuer(auTourDe(joueur.id))).sort(), [
         'dernier',
         'dindon',
+        'enqueteur',
         'id',
         'inseparable',
         'intrus',

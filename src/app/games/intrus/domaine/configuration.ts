@@ -7,6 +7,8 @@ const MINIMUM_JOUEURS_POUR_DEUX_INTRUS = 6;
 const MINIMUM_JOUEURS_POUR_SANS_MOT = 4;
 const MINIMUM_JOUEURS_POUR_DINDON = 5;
 const MINIMUM_JOUEURS_POUR_INSEPARABLES = 6;
+/** En dessous, une seule enquête dévoile presque toute la table. */
+const MINIMUM_JOUEURS_POUR_ENQUETEUR = 5;
 
 export function validerConfiguration(configuration: Configuration, donnees: DonneesPaires): void {
   validerJoueurs(configuration.prenoms);
@@ -34,6 +36,8 @@ function validerRoles({
   joueurSansMot,
   dindon = false,
   inseparables = false,
+  enqueteur = false,
+  voteSecret = false,
 }: Configuration): void {
   const nombreJoueurs = prenoms.length;
   const intrusAutorises = nombreJoueurs >= MINIMUM_JOUEURS_POUR_DEUX_INTRUS ? [1, 2] : [1];
@@ -48,6 +52,13 @@ function validerRoles({
   }
   if (inseparables && nombreJoueurs < MINIMUM_JOUEURS_POUR_INSEPARABLES) {
     throw new ErreurJeu('INSEPARABLES_INTERDITS');
+  }
+  if (enqueteur && nombreJoueurs < MINIMUM_JOUEURS_POUR_ENQUETEUR) {
+    throw new ErreurJeu('ENQUETEUR_INTERDIT');
+  }
+  // L'enquête se fait pendant le vote secret, quand chacun tient le téléphone seul.
+  if (enqueteur && !voteSecret) {
+    throw new ErreurJeu('ENQUETEUR_SANS_VOTE_SECRET');
   }
   const adversaires = nombreIntrus + (joueurSansMot ? 1 : 0);
   const civils = nombreJoueurs - adversaires - (dindon ? 1 : 0);

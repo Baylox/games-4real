@@ -29,6 +29,11 @@ export interface Configuration {
   readonly contrainteDuTour?: boolean;
   /** Variante : minutes de discussion avant chaque vote. Absent : pas de minuteur, comme dans les anciennes sessions. */
   readonly minuteurDiscussion?: DureeMinuteur;
+  /**
+   * Un civil, l'enquêteur, demande une fois au téléphone si un joueur a le mot des civils. Se joue
+   * avec le vote secret. Absent des anciennes sessions : vaut `false`.
+   */
+  readonly enqueteur?: boolean;
   /** Variante : 10 secondes par indice, compte à rebours à l'écran. Absent des anciennes sessions : vaut `false`. */
   readonly indicesChronometres?: boolean;
   /** Variante : chacun vote en secret sur le téléphone, à son tour. Absent des anciennes sessions : vaut `false`. */
@@ -54,6 +59,8 @@ export interface Joueur {
   readonly elimine: boolean;
   /** `id` de son inséparable : si l'un des deux est éliminé, l'autre sort avec lui. Absent pour les autres joueurs. */
   readonly inseparable?: number;
+  /** Vrai pour l'enquêteur, un civil ordinaire. Absent pour les autres joueurs. */
+  readonly enqueteur?: true;
 }
 
 /** Une élimination par vote : `joueur` est celui que la table a désigné. */
@@ -94,6 +101,8 @@ export type CodeErreur =
   | 'SANS_MOT_INTERDIT'
   | 'DINDON_INTERDIT'
   | 'INSEPARABLES_INTERDITS'
+  | 'ENQUETEUR_INTERDIT'
+  | 'ENQUETEUR_SANS_VOTE_SECRET'
   | 'CIVILS_INSUFFISANTS'
   | 'AUCUNE_CATEGORIE'
   | 'CATEGORIE_INCONNUE'

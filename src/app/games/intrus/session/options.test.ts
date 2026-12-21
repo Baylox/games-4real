@@ -13,6 +13,7 @@ describe('optionsDeConfiguration', () => {
       sansMot: { possible: false, joueursRequis: 5 },
       dindon: { possible: false, joueursRequis: 5 },
       inseparables: { possible: false, joueursRequis: 6 },
+      enqueteur: { possible: false, joueursRequis: 5 },
     });
   });
 
@@ -135,6 +136,31 @@ describe('optionsDeConfiguration', () => {
           assert.deepEqual(avec.dindon, sans.dindon);
         }
       }
+    });
+  });
+
+  describe('enquêteur', () => {
+    it('se joue à partir de 5 joueurs avec un intrus', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(4), 1, DONNEES).enqueteur, {
+        possible: false,
+        joueursRequis: 5,
+      });
+      assert.equal(optionsDeConfiguration(prenoms(5), 1, DONNEES).enqueteur.possible, true);
+    });
+
+    it('tient compte des autres rôles choisis, inséparables compris', () => {
+      assert.deepEqual(optionsDeConfiguration(prenoms(6), 2, DONNEES, true).enqueteur, {
+        possible: false,
+        joueursRequis: 7,
+      });
+      assert.deepEqual(optionsDeConfiguration(prenoms(8), 2, DONNEES, true, true, true).enqueteur, {
+        possible: false,
+        joueursRequis: 9,
+      });
+    });
+
+    it('ne dépend pas du vote secret pour le nombre de joueurs : l’écran le demande à part', () => {
+      assert.equal(optionsDeConfiguration(prenoms(5), 1, DONNEES).enqueteur.possible, true);
     });
   });
 });

@@ -22,14 +22,24 @@ export function estSessionIntrus(valeur: unknown): valeur is SessionIntrus {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { version, configuration, partie, pairesJouees, tour, etape, contraintes, arriveeEcran } =
-    valeur;
+  const {
+    version,
+    configuration,
+    partie,
+    pairesJouees,
+    tour,
+    etape,
+    contraintes,
+    arriveeEcran,
+    enquete,
+  } = valeur;
   return (
     version === VERSION_SESSION &&
     estConfiguration(configuration) &&
     estPartie(partie) &&
     configuration.prenoms.length === partie.joueurs.length &&
     sontInseparablesCoherents(partie, configuration) &&
+    estEnqueteurCoherent(partie, configuration, enquete) &&
     estListeDeTextes(pairesJouees) &&
     estEntier(tour) &&
     tour >= 1 &&
@@ -52,6 +62,7 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
     (valeur['minuteurDiscussion'] === undefined ||
       estDureeMinuteur(valeur['minuteurDiscussion'])) &&
     (valeur['voteSecret'] === undefined || typeof valeur['voteSecret'] === 'boolean') &&
+    (valeur['enqueteur'] === undefined || typeof valeur['enqueteur'] === 'boolean') &&
     (valeur['indicesChronometres'] === undefined ||
       typeof valeur['indicesChronometres'] === 'boolean') &&
     estListeDeTextes(valeur['categories'])
@@ -85,7 +96,8 @@ function estJoueur(valeur: unknown, position: number): valeur is Joueur {
     ROLES.includes(valeur['role'] as Role) &&
     (valeur['mot'] === null || typeof valeur['mot'] === 'string') &&
     typeof valeur['elimine'] === 'boolean' &&
-    (valeur['inseparable'] === undefined || estEntier(valeur['inseparable']))
+    (valeur['inseparable'] === undefined || estEntier(valeur['inseparable'])) &&
+    (valeur['enqueteur'] === undefined || valeur['enqueteur'] === true)
   );
 }
 
@@ -134,6 +146,35 @@ function sontInseparablesCoherents(partie: Partie, configuration: Configuration)
     eliminations.every(
       (elimination) => elimination.emporte === joueurs[elimination.joueur].inseparable,
     )
+  );
+}
+
+/**
+ * Avec l'option, et seulement avec elle, un seul enquêteur, civil ordinaire (ni dindon ni
+ * inséparable). Son enquête, s'il l'a faite, porte sur un autre joueur de la partie.
+ */
+function estEnqueteurCoherent(
+  partie: Partie,
+  configuration: Configuration,
+  enquete: unknown,
+): boolean {
+  const enqueteurs = partie.joueurs.filter((joueur) => joueur.enqueteur === true);
+  if (configuration.enqueteur !== true) {
+    return enqueteurs.length === 0 && enquete === undefined;
+  }
+  const [enqueteur] = enqueteurs;
+  if (
+    enqueteurs.length !== 1 ||
+    enqueteur.role !== 'civil' ||
+    enqueteur.inseparable !== undefined
+  ) {
+    return false;
+  }
+  return (
+    enquete === undefined ||
+    (estObjet(enquete) &&
+      estPosition(enquete['cible'], partie.joueurs.length) &&
+      enquete['cible'] !== enqueteur.id)
   );
 }
 

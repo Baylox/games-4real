@@ -1,5 +1,5 @@
 import { validerConfiguration } from './configuration';
-import { melanger } from './hasard';
+import { entierAleatoire, melanger } from './hasard';
 import { tirerPaire } from './tirage';
 import type { Alea, Configuration, DonneesPaires, IdentifiantPaire, Joueur, PaireTiree, Partie, Role } from './types';
 
@@ -13,6 +13,7 @@ export function creerPartie(
   const paire = tirerPaire(donnees, configuration.categories, dejaJouees, alea);
   const roles = distribuerRoles(configuration, alea);
   const liens = configuration.inseparables === true ? lierInseparables(roles, alea) : new Map<number, number>();
+  const enqueteur = configuration.enqueteur === true ? tirerEnqueteur(roles, liens, alea) : null;
   const joueurs: Joueur[] = configuration.prenoms.map((prenom, id) => {
     const role = roles[id];
     const inseparable = liens.get(id);
@@ -24,6 +25,7 @@ export function creerPartie(
       elimine: false,
       // Sans lien, le champ reste absent : c'est aussi la forme des anciennes sessions.
       ...(inseparable === undefined ? {} : { inseparable }),
+      ...(id === enqueteur ? { enqueteur: true as const } : {}),
     };
   });
   return { joueurs, paire, statut: 'en-cours', vainqueur: null, eliminations: [] };
@@ -59,4 +61,10 @@ function lierInseparables(roles: readonly Role[], alea: Alea): Map<number, numbe
     [premier, second],
     [second, premier],
   ]);
+}
+
+/** Tire l'enquêteur parmi les civils ordinaires : ni intrus, ni joueur sans mot, ni dindon, ni inséparable. */
+function tirerEnqueteur(roles: readonly Role[], liens: ReadonlyMap<number, number>, alea: Alea): number {
+  const civils = roles.flatMap((role, id) => (role === 'civil' && !liens.has(id) ? [id] : []));
+  return civils[entierAleatoire(civils.length, alea)];
 }

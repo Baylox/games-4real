@@ -17,6 +17,7 @@ import { donneesAvecFamille } from '../../session/mots-famille';
 import { categoriesRetenues, lireReglages } from '../../session/reglages';
 import { rangerParFamilles } from '../familles';
 import {
+  conditionEnqueteur,
   descriptionContrainteDuTour,
   descriptionIndicesChronometres,
   descriptionIntrusLeSait,
@@ -77,6 +78,7 @@ export class ConfigurationComponent {
   protected readonly sansMotChoisi = signal(this.retenus.joueurSansMot);
   protected readonly dindonChoisi = signal(this.retenus.dindon);
   protected readonly inseparablesChoisis = signal(this.retenus.inseparables);
+  protected readonly enqueteurChoisi = signal(this.retenus.enqueteur);
   protected readonly intrusLeSait = signal(this.retenus.intrusLeSait);
   protected readonly contrainteDuTour = signal(this.retenus.contrainteDuTour);
   protected readonly voteSecret = signal(this.retenus.voteSecret);
@@ -135,13 +137,37 @@ export class ConfigurationComponent {
   protected readonly inseparables = computed(
     () => this.inseparablesChoisis() && this.optionInseparables().possible,
   );
+  protected readonly optionEnqueteur = computed(
+    () =>
+      optionsDeConfiguration(
+        this.presents(),
+        this.nombreIntrus(),
+        DONNEES_INTRUS,
+        this.joueurSansMot(),
+        this.dindon(),
+        this.inseparables(),
+      ).enqueteur,
+  );
+  /** L'enquêteur se joue avec le vote secret, seul moment où chacun tient le téléphone seul. */
+  protected readonly enqueteurDisponible = computed(
+    () => this.voteSecret() && this.optionEnqueteur().possible,
+  );
+  protected readonly enqueteur = computed(
+    () => this.enqueteurChoisi() && this.enqueteurDisponible(),
+  );
   protected readonly toutesCochees = computed(
     () => this.categoriesChoisies().length === this.toutesLesCategories().length,
   );
 
   protected readonly aucuneCategorie = computed(() => this.categoriesChoisies().length === 0);
   protected readonly resumeRoles = computed(() =>
-    resumeRoles(this.nombreIntrus(), this.joueurSansMot(), this.dindon(), this.inseparables()),
+    resumeRoles(
+      this.nombreIntrus(),
+      this.joueurSansMot(),
+      this.dindon(),
+      this.inseparables(),
+      this.enqueteur(),
+    ),
   );
   protected readonly resumeVariantes = computed(() =>
     resumeVariantes(
@@ -171,6 +197,7 @@ export class ConfigurationComponent {
       joueurSansMot: this.joueurSansMot(),
       dindon: this.dindon(),
       inseparables: this.inseparables(),
+      enqueteur: this.enqueteur(),
       intrusLeSait: this.intrusLeSait(),
       contrainteDuTour: this.contrainteDuTour(),
       // Sans minuteur, le champ reste absent : c'est aussi la forme des anciennes sessions.
@@ -204,6 +231,7 @@ export class ConfigurationComponent {
   protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
   protected readonly descriptionMinuteurDeDiscussion = descriptionMinuteurDeDiscussion;
   protected readonly descriptionVoteSecret = descriptionVoteSecret;
+  protected readonly conditionEnqueteur = conditionEnqueteur;
   protected readonly descriptionIndicesChronometres = descriptionIndicesChronometres;
   protected readonly libelleDureeMinuteur = libelleDureeMinuteur;
 

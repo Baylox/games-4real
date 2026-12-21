@@ -34,7 +34,14 @@ import {
   voirMot,
 } from '../../session/session';
 import type { SessionIntrus } from '../../session/types';
-import { commencerVoteSecret, prendreLeTelephone, voterEnSecret } from '../../session/vote-secret';
+import {
+  commencerVoteSecret,
+  eliminerLeDesigne,
+  enqueter,
+  prendreLeTelephone,
+  votants,
+  voterEnSecret,
+} from '../../session/vote-secret';
 import { estSessionIntrus } from '../../session/validation';
 import { texteContrainte } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
@@ -90,6 +97,16 @@ const DEBUT_DU_VOTE = 1_700_000_000_000;
 const AVEC_CHRONO: Configuration = { ...CONFIGURATION, indicesChronometres: true };
 
 const AVEC_VOTE_SECRET: Configuration = { ...CONFIGURATION, voteSecret: true };
+
+const AVEC_ENQUETEUR: Configuration = { ...AVEC_VOTE_SECRET, enqueteur: true };
+
+function idDeLEnqueteur(session: SessionIntrus): number {
+  const joueur = session.partie.joueurs.find((j) => j.enqueteur === true);
+  if (joueur === undefined) {
+    throw new Error('Aucun enquêteur en jeu');
+  }
+  return joueur.id;
+}
 
 function horlogeFigee(instant = 0): Horloge {
   return () => instant;
@@ -1467,6 +1484,137 @@ describe('PartieIntrusComponent', () => {
 
       expect(racine.querySelector('[data-testid="chrono-indice"]')).toBeNull();
       expect(bouton(racine, 'Passer au vote')).toBeTruthy();
+    });
+  });
+
+  describe('enquêteur', () => {
+    /** Le téléphone fait le tour jusqu'à l'enquêteur, qui tient le téléphone devant son bulletin. */
+    function bulletinDeLEnqueteur(session: SessionIntrus): SessionIntrus {
+      const enqueteur = idDeLEnqueteur(session);
+      let courante = commencerVoteSecret(session);
+      for (const votant of votants(courante)) {
+        courante = prendreLeTelephone(courante);
+        if (votant === enqueteur) {
+          return courante;
+        }
+        const cible = votants(courante).find((id) => id !== votant && id !== enqueteur) ?? -1;
+        courante = voterEnSecret(courante, cible);
+      }
+      throw new Error('Enquêteur introuvable');
+    }
+
+    const auVote = (): SessionIntrus => enVote(nouvelleSession(1, AVEC_ENQUETEUR));
+
+    it('dit à l’enquêteur son rôle sous son mot, et à lui seul, pendant que le mot est affiché', async () => {
+      const session = nouvelleSession(1, AVEC_ENQUETEUR);
+      const enqueteur = idDeLEnqueteur(session);
+      for (const joueur of session.partie.joueurs) {
+        const montage = await monter(auTourDe(session, joueur.id));
+        const { racine } = montage;
+        const zone = element(racine, 'bouton-mot');
+        expect(racine.querySelector('[data-testid="enqueteur"]')).toBeNull();
+
+        await declencher(montage, zone, 'pointerdown');
+        if (joueur.id === enqueteur) {
+          expect(element(racine, 'enqueteur').textContent?.trim()).toBe(
+            'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.',
+          );
+          expect(suit(element(racine, 'mot'), element(racine, 'enqueteur'))).toBe(true);
+        } else {
+          expect(racine.querySelector('[data-testid="enqueteur"]')).toBeNull();
+        }
+
+        await declencher(montage, zone, 'pointerup');
+        expect(racine.querySelector('[data-testid="enqueteur"]')).toBeNull();
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('ne propose l’enquête que sur le bulletin de l’enquêteur', async () => {
+      const session = auVote();
+      const enqueteur = idDeLEnqueteur(session);
+      let courante = prendreLeTelephone(commencerVoteSecret(session));
+      if (votants(courante)[0] === enqueteur) {
+        courante = prendreLeTelephone(voterEnSecret(courante, votants(courante)[1]));
+      }
+
+      const { racine } = await monter(courante);
+      expect(racine.querySelectorAll('[data-testid="choix-vote"]')).toHaveLength(4);
+
+      expect(racine.textContent).not.toContain('Enquêter');
+      expect(racine.textContent).not.toContain('enquêteur');
+    });
+
+    it('laisse l’enquêteur enquêter sur un joueur, lui montre la réponse, puis voter', async () => {
+      const session = bulletinDeLEnqueteur(auVote());
+      const enqueteur = idDeLEnqueteur(session);
+      const intrus = idDeRole(session, 'intrus');
+      const prenomIntrus = session.partie.joueurs[intrus].prenom;
+      const montage = await monter(session);
+
+      await appuyer(montage, 'Enquêter avant de voter');
+      const choix = Array.from(
+        montage.racine.querySelectorAll('[data-testid="choix-enquete"]'),
+      ).map((bouton) => bouton.textContent?.trim());
+      expect(choix).toHaveLength(4);
+      expect(choix).not.toContain(session.partie.joueurs[enqueteur].prenom);
+      expect(montage.racine.querySelectorAll('[data-testid="choix-vote"]')).toHaveLength(0);
+
+      const cible = Array.from(
+        montage.racine.querySelectorAll<HTMLButtonElement>('[data-testid="choix-enquete"]'),
+      ).find((bouton) => bouton.textContent?.trim() === prenomIntrus);
+      cible?.click();
+      await montage.fixture.whenStable();
+      expect(montage.racine.querySelector('dialog h2')?.textContent?.trim()).toBe(
+        `Enquêter sur ${prenomIntrus}\u00a0?`,
+      );
+      bouton(montage.racine, `Enquêter sur ${prenomIntrus}`).click();
+      await montage.fixture.whenStable();
+
+      expect(element(montage.racine, 'resultat-enquete').textContent?.trim()).toBe(
+        `${prenomIntrus} n’a pas le mot des civils.`,
+      );
+      expect(montage.store.session()?.enquete).toEqual({ cible: intrus });
+      expect(montage.racine.querySelectorAll('[data-testid="choix-vote"]')).toHaveLength(4);
+      expect(montage.racine.textContent).not.toContain('Enquêter avant de voter');
+    });
+
+    it('garde la réponse de l’enquête après un rechargement', async () => {
+      const bulletin = bulletinDeLEnqueteur(auVote());
+      const civil = bulletin.partie.joueurs.find(
+        (joueur) => joueur.role === 'civil' && joueur.enqueteur !== true,
+      );
+      if (civil === undefined) {
+        throw new Error('Aucun civil');
+      }
+      const { racine } = await monter(enqueter(bulletin, civil.id));
+
+      expect(element(racine, 'resultat-enquete').textContent?.trim()).toBe(
+        `${civil.prenom} a le mot des civils.`,
+      );
+      expect(racine.textContent).not.toContain('Enquêter avant de voter');
+    });
+
+    it('annonce l’enquêteur à la fin de la partie', async () => {
+      const vote = auVote();
+      const intrus = idDeRole(vote, 'intrus');
+      const voix = votants(vote).map((votant) =>
+        votant === intrus ? (votants(vote).find((id) => id !== intrus) ?? -1) : intrus,
+      );
+      const depouille = voix.reduce(
+        (courante, cible) => voterEnSecret(prendreLeTelephone(courante), cible),
+        commencerVoteSecret(vote),
+      );
+      const fin = deviner(
+        continuerApresRevelation(eliminerLeDesigne(depouille), alea(5)),
+        false,
+        alea(5),
+      );
+      const { racine } = await monter(fin);
+
+      expect(element(racine, 'annonce-enqueteur').textContent?.trim()).toBe(
+        `L’enquêteur était ${fin.partie.joueurs[idDeLEnqueteur(fin)].prenom}`,
+      );
     });
   });
 
