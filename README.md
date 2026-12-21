@@ -33,7 +33,7 @@ désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se d
 Nature et animaux, À table, Fêtes et Noël, Loisirs et culture, Voyages, Souvenirs, Travail et
 quotidien, Jeux de lettres), pensés pour des adultes.
 
-Troisième jeu : **Le complice**. Chacun répond en secret à un petit quiz de cinq questions à trois
+Troisième jeu : **Le complice**. Chacun répond en secret à un quiz de culture générale de cinq questions à trois
 choix (trois à partir de 7 joueurs), mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
 les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le vote) : 1 point par
 bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
@@ -366,8 +366,9 @@ et sans navigateur :
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
   texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Le complice (`e2e/le-complice.spec.ts`) : une partie complète de
   3 manches à 4 joueurs, où le complice est démasqué puis passe inaperçu, en lisant les rôles et en
-  retrouvant les bonnes réponses dans `questions.json` ; une manche avec la seule famille « Pour les
-  petits » (choix gardé après rechargement, lancement bloqué sans famille) ; la reprise à la même
+  retrouvant les bonnes réponses dans `questions.json` ; une manche avec la seule famille
+  « Géographie » (choix gardé après rechargement, lancement bloqué sans famille) ; un appareil qui ne
+  gardait que l'ancienne famille « Pour les petits » et repart avec toutes les familles ; la reprise à la même
   question après un rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
   affichages, chaque écran ouvert en haut de page, sans mot coupé ni débordement, le bouton de
   lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
@@ -509,23 +510,26 @@ Les questions sont dans `src/app/games/le-complice/data/questions.json`, rangée
 
 ```json
 {
-  "id": "pour-tout-le-monde",
-  "nom": "Pour tout le monde",
+  "id": "nature-et-sciences",
+  "nom": "Nature et sciences",
   "questions": [
-    { "question": "Combien de pattes a une araignée ?", "choix": ["6", "8", "10"], "reponse": "8" }
+    { "question": "Combien de cœurs a une pieuvre ?", "choix": ["1", "3", "2"], "reponse": "3" }
   ]
 }
 ```
 
-Deux familles : « Pour tout le monde » et « Pour les petits », des questions faciles dès 6 ans
-(animaux, couleurs, formes, contes, Noël, corps, nombres jusqu'à 20). Une question porte sur un
-fait indiscutable et intemporel : pas d'actualité, de chiffre approximatif, de record qui change,
-ni de « le plus » discutable. Dans le doute, on l'écarte. Le test `questions.test.ts` vérifie le
-fichier (familles connues, dans l'ordre de l'écran, au moins 150 questions pour tout le monde et 60
-pour les petits, trois choix différents dont la bonne réponse, aucun doublon même d'une famille à
-l'autre, 90 caractères au plus par question et 28 par choix, aucun mot de plus de 14 lettres,
-typographie française avec une espace insécable avant « ? ») : lancez `npm run test:domaine` après
-chaque modification. Une nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
+Quatre familles de culture générale, pensées pour une tablée d'adultes : « Nature et sciences »,
+« Géographie », « Histoire et culture » et « Chiffres et jeux ». Pas de question de comptine ni de
+dessin animé : une question que toute la table réussit ne sert à rien, puisque c'est sur les scores
+qu'on démasque le complice. Une question porte sur un fait indiscutable et intemporel : pas
+d'actualité, de chiffre approximatif, de record qui change, ni de « le plus » discutable. Les deux
+mauvais choix sont des pièges plausibles. Dans le doute, on l'écarte. Le test `questions.test.ts`
+vérifie le fichier (familles connues, dans l'ordre de l'écran, au moins 25 questions par famille
+pour qu'une famille cochée seule suffise à la plus longue partie, au moins 120 en tout, trois
+choix différents dont la bonne réponse, aucun doublon même d'une famille à l'autre, 90 caractères
+au plus par question et 28 par choix, aucun mot de plus de 14 lettres, typographie française avec
+une espace insécable avant « ? ») : lancez `npm run test:domaine` après chaque modification. Une
+nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
 
 Dans la configuration du Complice, le volet « Les questions » propose les familles à cocher, toutes
 cochées par défaut. Le choix est gardé sur l'appareil (clé `le-complice:familles-ecartees`, qui
@@ -533,6 +537,9 @@ retient les familles décochées : une famille ajoutée plus tard arrive cochée
 la partie ne se lance pas. Les questions d'une manche sont tirées dans les familles cochées ; une
 question n'est pas reposée tant qu'il en reste de nouvelles, et l'ordre des choix est tiré à chaque
 manche. Une partie enregistrée avant les familles se reprend avec toutes les questions.
+L'ancienne famille « Pour les petits » a été retirée : un appareil qui ne gardait qu'elle revient à
+toutes les familles, et une partie en cours lancée avec elle finit sa manche avec les questions déjà
+tirées, puis tire les suivantes dans toutes les familles.
 
 ## Ajouter ou modifier des mots
 

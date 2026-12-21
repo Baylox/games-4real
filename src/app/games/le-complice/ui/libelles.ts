@@ -46,7 +46,7 @@ export function reglesDuJeu(): readonly string[] {
     `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), en ${enumerer(MANCHES_POSSIBLES)} manches. Un seul complice par manche, tiré au hasard à chaque manche.`,
     'Trois tours du téléphone par manche : les rôles, le quiz, le vote. Rôle, réponses et vote se font en secret ; l’écran de chacun se referme avant de passer le téléphone.',
     `Une manche compte ${QUESTIONS_PAR_MANCHE} questions, ${QUESTIONS_PAR_MANCHE_A_UNE_GRANDE_TABLE} à partir de ${JOUEURS_D_UNE_GRANDE_TABLE} joueurs, les mêmes pour toute la table. Pendant le quiz, le complice voit la bonne réponse de chaque question surlignée ; les autres non.`,
-    'Les questions sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des questions faciles, dès 6 ans.',
+    'Les questions de culture générale sont tirées au sort dans les familles cochées, et ne reviennent pas tant qu’il en reste d’autres.',
     'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
     `Points : ${bareme('le')}`,
     `Avec l’option ${OPTION_COMPLICE_RUINE}, ${effetCompliceDemasqueRuine()}.`,
@@ -65,7 +65,7 @@ export function exempleDeManche(): Exemple {
     intro: 'Alice, Bruno, Chloé et David jouent.',
     etapes: [
       'Le téléphone fait le tour : chacun lit en secret son rôle. Chloé est la complice.',
-      `Le téléphone refait le tour : chacun répond seul aux ${QUESTIONS_PAR_MANCHE} mêmes questions à trois choix (« Combien de pattes a une araignée ? 6, 8 ou 10 »). Chloé voit la bonne réponse surlignée.`,
+      `Le téléphone refait le tour : chacun répond seul aux ${QUESTIONS_PAR_MANCHE} mêmes questions à trois choix (« Combien de cœurs a une pieuvre ? 1, 2 ou 3 »). Chloé voit la bonne réponse surlignée.`,
       'Le téléphone affiche les scores : Alice 3/5, Bruno 2/5, Chloé 4/5, David 5/5.',
       'La table discute : « David, 5 sur 5, c’est louche… »',
       'Le téléphone refait le tour : chacun désigne en secret son suspect (pas soi-même).',
