@@ -841,14 +841,28 @@ describe('départage des ex æquo', () => {
     assert.equal(resultatDeLaManche(exploser(allumer(session))).points, 0);
   });
 
-  it('repart dans le sens de la tablée à chaque manche de départage', () => {
+  it('ouvre le départage chez le suivant du perdant dans le sens de la tablée, même après un demi-tour', () => {
+    // Alice perd les manches 1 et 2. À la manche 3, elle passe à Bruno avec un tirage qui
+    // inverse le sens, et la bombe explose chez Bruno : Chloé et David restent ex æquo en tête.
     let session = demarrer({ prenoms: prenoms(4), manches: 3, demiTour: true });
-    for (let manche = 1; manche <= 3; manche++) {
-      session = suivante(exploser(allumer(session)));
-    }
+    session = suivante(exploser(allumer(session)));
+    session = suivante(exploser(allumer(session)));
+    const meche = allumer(session);
+    const demiTour = figer(
+      passerLeTelephone(meche, () => 0, horlogeFigee(meche.dernierGeste + 600)),
+    );
+    assert.equal(joueurEnCours(demiTour).prenom, 'Bruno');
+    assert.equal(demiTour.sens, 'inverse');
 
-    assert.equal(session.sens, 'tablee');
-    assert.equal(session.demiTour, false);
+    const departage = suivante(exploser(demiTour));
+
+    assert.equal(departageEnCours(departage), true);
+    assert.deepEqual(joueursEnLice(departage), [2, 3]);
+    // À rebours, ce serait David : Alice, hors du départage, est sautée.
+    assert.equal(joueurEnCours(departage).prenom, 'Chloé');
+    assert.equal(departage.sens, 'tablee');
+    assert.equal(departage.demiTour, false);
+    assert.equal(joueurAVenir(departage).prenom, 'David');
   });
 
   it('se relit après un rechargement, à chaque étape du départage', () => {
