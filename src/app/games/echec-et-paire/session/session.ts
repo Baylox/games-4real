@@ -34,6 +34,9 @@ import {
 const MS_PAR_MINUTE = 60_000;
 const MS_PAR_SECONDE = 1_000;
 
+/** Au début de chaque tour : ni prise déclarée, ni accusation. */
+const AUCUNE_ACTION = { priseDeclaree: false, accusationFaite: false } as const;
+
 export function demarrerSession(configuration: Configuration, alea: Alea): SessionPaire {
   validerConfiguration(configuration);
   const copie: Configuration = {
@@ -69,7 +72,7 @@ export function paireVue(session: SessionPaire): SessionPaire {
 /** « Commencer » : les blancs ont le trait. */
 export function commencer(session: SessionPaire, instant: Instant): SessionPaire {
   exigerPhase(session, 'pret');
-  return { ...session, etape: { phase: 'tour', joueur: 0, debut: instant, priseDeclaree: false } };
+  return { ...session, etape: { phase: 'tour', joueur: 0, debut: instant, ...AUCUNE_ACTION } };
 }
 
 /** Les temps restants à cet instant. Sans la pendule, ils ne bougent pas. */
@@ -108,14 +111,15 @@ export function toucher(session: SessionPaire, joueur: Joueur, instant: Instant)
     ...session,
     restants,
     annonce: session.annonce?.joueur === suivant ? null : session.annonce,
-    etape: { phase: 'tour', joueur: suivant, debut: instant, priseDeclaree: false },
+    etape: { phase: 'tour', joueur: suivant, debut: instant, ...AUCUNE_ACTION },
   };
 }
 
 /**
  * « J’ai pris… » : `joueur` déclare, pendant son tour, la pièce qu'il vient de prendre, une seule
- * par tour : on ne sonde pas la paire adverse, et deux pièces ne se déclarent pas d'un coup. Si
- * c'est la deuxième pièce de la paire adverse (ou la première d'une paire fragile), il gagne.
+ * par tour : on ne sonde pas la paire adverse, et deux pièces ne se déclarent pas d'un coup. Pas
+ * après une accusation dans le même tour : une prise ou une accusation, pas les deux. Si c'est la
+ * deuxième pièce de la paire adverse (ou la première d'une paire fragile), il gagne.
  */
 export function declarerPrise(
   session: SessionPaire,
@@ -131,6 +135,9 @@ export function declarerPrise(
   if (etape.priseDeclaree) {
     throw new ErreurJeu('PRISE_DEJA_DECLAREE');
   }
+  if (etape.accusationFaite === true) {
+    throw new ErreurJeu('UNE_ACTION_PAR_TOUR');
+  }
   const { duel, effet } = prendre(session.duel, joueur, piece);
   if (effet === 'paire-prise') {
     return {
@@ -144,21 +151,27 @@ export function declarerPrise(
   return { ...session, duel, annonce: { effet, joueur }, etape: { ...etape, priseDeclaree: true } };
 }
 
-/** « J’accuse » : `joueur` nomme, pendant son tour, le type de la paire adverse. */
+/**
+ * « J’accuse » : `joueur` nomme, pendant son tour, le type de la paire adverse. Pas après une
+ * prise déclarée dans le même tour : une prise ou une accusation, pas les deux.
+ */
 export function accuser(
   session: SessionPaire,
   joueur: Joueur,
   piece: Piece,
   instant: Instant,
 ): SessionPaire {
-  exigerSonTour(session, joueur);
+  const etape = exigerSonTour(session, joueur);
   const chute = constaterChute(session, instant);
   if (chute !== session) {
     return chute;
   }
+  if (etape.priseDeclaree) {
+    throw new ErreurJeu('UNE_ACTION_PAR_TOUR');
+  }
   const { duel, effet } = accuserDansLeDuel(session.duel, joueur, piece);
   const annonce: Annonce = { effet, joueur };
-  return { ...session, duel, annonce };
+  return { ...session, duel, annonce, etape: { ...etape, accusationFaite: true } };
 }
 
 /** Avec la pendule, si le temps du joueur au trait est tombé à zéro, il a perdu. */
@@ -176,7 +189,7 @@ export function constaterChute(session: SessionPaire, instant: Instant): Session
 
 /** « Pause » : les deux temps s'arrêtent. Si le temps était déjà tombé, la partie est perdue. */
 export function mettreEnPause(session: SessionPaire, instant: Instant): SessionPaire {
-  const { joueur, priseDeclaree } = exigerPhase(session, 'tour');
+  const { joueur, priseDeclaree, accusationFaite = false } = exigerPhase(session, 'tour');
   const chute = constaterChute(session, instant);
   if (chute !== session) {
     return chute;
@@ -184,14 +197,17 @@ export function mettreEnPause(session: SessionPaire, instant: Instant): SessionP
   return {
     ...session,
     restants: restantsA(session, instant),
-    etape: { phase: 'pause', joueur, apresRechargement: false, priseDeclaree },
+    etape: { phase: 'pause', joueur, apresRechargement: false, priseDeclaree, accusationFaite },
   };
 }
 
 /** « Reprendre » : le temps du joueur au trait repart. */
 export function reprendre(session: SessionPaire, instant: Instant): SessionPaire {
-  const { joueur, priseDeclaree } = exigerPhase(session, 'pause');
-  return { ...session, etape: { phase: 'tour', joueur, debut: instant, priseDeclaree } };
+  const { joueur, priseDeclaree, accusationFaite = false } = exigerPhase(session, 'pause');
+  return {
+    ...session,
+    etape: { phase: 'tour', joueur, debut: instant, priseDeclaree, accusationFaite },
+  };
 }
 
 /**
@@ -217,6 +233,7 @@ export function interrompre(session: SessionPaire, murale: number): SessionPaire
       joueur: etape.joueur,
       apresRechargement: true,
       priseDeclaree: etape.priseDeclaree,
+      accusationFaite: etape.accusationFaite ?? false,
     },
   };
 }

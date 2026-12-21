@@ -10,6 +10,7 @@ import {
   interrompre,
   mettreEnPause,
   prendreEnMain,
+  toucher,
 } from './session';
 import type { SessionPaire } from './types';
 import { estSessionPaire } from './validation';
@@ -42,7 +43,8 @@ describe('estSessionPaire', () => {
 
   it('accepte la partie gagnée par la paire', () => {
     let session = figer(accuser(commencee(), LEA, 'fou', apres(1_000)));
-    session = figer(declarerPrise(session, LEA, 'fou', apres(2_000)));
+    session = figer(toucher(figer(toucher(session, LEA, apres(2_000))), 1, apres(3_000)));
+    session = figer(declarerPrise(session, LEA, 'fou', apres(4_000)));
 
     assert.equal(estSessionPaire(copie(session)), true);
   });
@@ -61,6 +63,39 @@ describe('estSessionPaire', () => {
     delete (session['duel'] as Record<string, unknown>)['enSilence'];
 
     assert.equal(estSessionPaire(session), true);
+  });
+
+  it('garde l’accusation du tour, en cours ou en pause, à la relecture', () => {
+    const accusee = figer(accuser(commencee(AVEC_PENDULE), LEA, 'fou', apres(1_000)));
+    for (const session of [accusee, figer(mettreEnPause(accusee, apres(2_000)))]) {
+      const relue = copie(session);
+      assert.equal(estSessionPaire(relue), true);
+      assert.equal((relue['etape'] as Record<string, unknown>)['accusationFaite'], true);
+    }
+  });
+
+  it('reprend une partie enregistrée avant la règle d’une action par tour : aucune accusation ce tour-ci', () => {
+    for (const session of [
+      commencee(),
+      figer(mettreEnPause(auTourDePapi(AVEC_PENDULE), apres(30_000))),
+    ]) {
+      const ancienne = copie(session);
+      delete (ancienne['etape'] as Record<string, unknown>)['accusationFaite'];
+      assert.equal(estSessionPaire(ancienne), true);
+    }
+  });
+
+  it('refuse un tour illisible, ou à la fois une prise et une accusation', () => {
+    const debut = { phase: 'tour', joueur: 0, debut: DEBUT };
+    const pause = { phase: 'pause', joueur: 0, apresRechargement: false };
+    for (const etape of [
+      { ...debut, priseDeclaree: false, accusationFaite: 'oui' },
+      { ...pause, priseDeclaree: false, accusationFaite: 1 },
+      { ...debut, priseDeclaree: true, accusationFaite: true },
+      { ...pause, priseDeclaree: true, accusationFaite: true },
+    ]) {
+      assert.equal(estSessionPaire({ ...copie(commencee()), etape }), false, JSON.stringify(etape));
+    }
   });
 
   it('refuse ce qui n’est pas une session', () => {

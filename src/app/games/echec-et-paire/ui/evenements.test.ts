@@ -1,7 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { apres, auTourDePapi, commencee, LEA, MINUTE, PAPI } from '../session/aides-test';
+import {
+  apres,
+  auTourDePapi,
+  commencee,
+  fragileAuTourDeLea,
+  LEA,
+  MINUTE,
+  PAPI,
+} from '../session/aides-test';
 import { accuser, constaterChute, declarerFin, declarerPrise, toucher } from '../session/session';
 import { evenementEntre } from './evenements';
 
@@ -24,9 +32,9 @@ describe('evenementEntre : ce qui fait sonner et vibrer le téléphone', () => {
   });
 
   it('la victoire, par la paire ou par le mat ; la chute du temps à part', () => {
-    const fragile = figer(accuser(commencee(), LEA, 'fou', apres(1)));
+    const fragile = fragileAuTourDeLea();
     assert.equal(
-      evenementEntre(fragile, figer(declarerPrise(fragile, LEA, 'fou', apres(2)))),
+      evenementEntre(fragile, figer(declarerPrise(fragile, LEA, 'fou', apres(4_000)))),
       'victoire',
     );
     const enCours = auTourDePapi();
