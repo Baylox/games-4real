@@ -521,8 +521,8 @@ Les questions sont dans `src/app/games/le-complice/data/questions.json`, rangée
 ```
 
 Quatre familles de culture générale, pensées pour une tablée d'adultes : « Nature et sciences »,
-« Géographie », « Histoire et culture » et « Chiffres et jeux ». Pas de question de comptine ni de
-dessin animé : une question que toute la table réussit ne sert à rien, puisque c'est sur les scores
+« Géographie », « Histoire et culture » et « Chiffres et jeux ». Pas de question de cahier d'école
+(calcul mental, figures, cris et pattes d'animaux), de comptine ni de dessin animé : une question que toute la table réussit ne sert à rien, puisque c'est sur les scores
 qu'on démasque le complice. Une question porte sur un fait indiscutable et intemporel : pas
 d'actualité, de chiffre approximatif, de record qui change, ni de « le plus » discutable. Les deux
 mauvais choix sont des pièges plausibles. Dans le doute, on l'écarte. Le test `questions.test.ts`
