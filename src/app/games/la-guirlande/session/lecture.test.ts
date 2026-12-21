@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
-import { demarrer, jouerJusquALaFin, jusquALErreurDAlice, jusquAuBilan } from './aides-test';
+import { demarrer, jouer, jouerJusquALaFin, jusquALErreurDAlice, jusquAuBilan } from './aides-test';
 import { resultatDeLaManche, resultatDeLaPartie } from './lecture';
-import { mancheSuivante } from './session';
+import { continuer, mancheSuivante } from './session';
 import type { SessionGuirlande } from './types';
 
 describe('resultatDeLaManche', () => {
@@ -43,6 +43,47 @@ describe('resultatDeLaPartie', () => {
         { prenom: 'Alice', points: 1, derniersEnLice: 0, gagnant: false },
         { prenom: 'Bruno', points: 10, derniersEnLice: 2, gagnant: true },
         { prenom: 'Chloé', points: 7, derniersEnLice: 1, gagnant: false },
+      ],
+    );
+  });
+
+  it('désigne tous les ex æquo en tête, et pas les autres', () => {
+    // Manche 1 : Alice accroche « rouge » ; Bruno le rejoue et ajoute « vert » ; Chloé rejoue
+    // « rouge » puis se trompe ; Alice rejoue tout et ajoute « or » ; Bruno rejoue « rouge » puis
+    // se trompe. Alice reste seule : 2 + 3 = 5, Bruno 2, Chloé 1.
+    let session = demarrer();
+    session = jouer(session, 'rouge');
+    session = jouer(session, 'rouge', 'vert');
+    session = figer(continuer(jouer(session, 'rouge', 'bleu')));
+    session = jouer(session, 'rouge', 'vert', 'or');
+    session = figer(continuer(jouer(session, 'rouge', 'bleu')));
+    // Manches 2 et 3 éclair, ouvertes par Bruno puis Chloé : +3 chacun.
+    session = jouerJusquALaFin(figer(mancheSuivante(session)));
+
+    assert.deepEqual(
+      resultatDeLaPartie(session).joueurs.map(({ prenom, points, gagnant }) => ({
+        prenom,
+        points,
+        gagnant,
+      })),
+      [
+        { prenom: 'Alice', points: 5, gagnant: true },
+        { prenom: 'Bruno', points: 5, gagnant: true },
+        { prenom: 'Chloé', points: 4, gagnant: false },
+      ],
+    );
+  });
+
+  it('désigne tout le monde en cas d’égalité parfaite', () => {
+    // Trois manches éclair : chacun en ouvre une et finit dernier en lice, 3 points chacun.
+    const { joueurs } = resultatDeLaPartie(jouerJusquALaFin(demarrer()));
+
+    assert.deepEqual(
+      joueurs.map(({ points, gagnant }) => ({ points, gagnant })),
+      [
+        { points: 3, gagnant: true },
+        { points: 3, gagnant: true },
+        { points: 3, gagnant: true },
       ],
     );
   });
