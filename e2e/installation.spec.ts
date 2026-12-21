@@ -80,7 +80,7 @@ test.describe('sur un téléphone Android', () => {
     await expect(page.getByRole('link', { name: /L’intrus/ }).first()).toBeVisible();
 
     await signalerInstallable(page);
-    await expect(carte(page)).toContainText('Installer Papillotes sur ton téléphone');
+    await expect(carte(page)).toContainText('Installer La Veillée sur ton téléphone');
     await carte(page).getByRole('button', { name: 'Installer' }).click();
 
     await expect.poll(() => inviteOuverte(page)).toBe('oui');
@@ -149,7 +149,7 @@ test.describe('sur un iPhone, avec Safari', () => {
   }) => {
     await page.goto('./');
 
-    await expect(carte(page)).toContainText('Installer Papillotes sur ton téléphone');
+    await expect(carte(page)).toContainText('Installer La Veillée sur ton téléphone');
     const etapes = carte(page).getByRole('listitem');
     await expect(etapes).toHaveCount(2);
     await expect(etapes.first()).toContainText('Touche le bouton Partager');

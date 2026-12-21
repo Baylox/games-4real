@@ -13,7 +13,7 @@ export const ROUTES_CHRONO: Routes = [
     children: [
       {
         path: '',
-        title: 'Le chrono à l’aveugle – Papillotes',
+        title: 'Le chrono à l’aveugle – La Veillée',
         component: ConfigurationChronoComponent,
       },
       {
@@ -23,7 +23,7 @@ export const ROUTES_CHRONO: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie du Chrono à l’aveugle – Papillotes',
+        title: 'Partie du Chrono à l’aveugle – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartieChronoComponent,
       },

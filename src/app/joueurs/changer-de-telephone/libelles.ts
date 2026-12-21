@@ -27,9 +27,9 @@ export function messageErreurTransfert(code: CodeErreurTransfert): string {
     case 'TEXTE_VIDE':
       return 'Colle d’abord le texte copié sur l’autre téléphone.';
     case 'TEXTE_INCONNU':
-      return `Ce texte ne vient pas de Papillotes. Sur l’autre téléphone, touche « Copier mes réglages ». ${RIEN_N_A_CHANGE}`;
+      return `Ce texte ne vient pas de La Veillée. Sur l’autre téléphone, touche « Copier mes réglages ». ${RIEN_N_A_CHANGE}`;
     case 'VERSION_INCONNUE':
-      return `Ce texte vient d’une autre version de Papillotes. Mets le site à jour sur les deux téléphones, puis recopie-le. ${RIEN_N_A_CHANGE}`;
+      return `Ce texte vient d’une autre version de La Veillée. Mets le site à jour sur les deux téléphones, puis recopie-le. ${RIEN_N_A_CHANGE}`;
     case 'TEXTE_ABIME':
       return `Ce texte est abîmé ou incomplet. Recopie-le en entier, sans rien y changer. ${RIEN_N_A_CHANGE}`;
   }

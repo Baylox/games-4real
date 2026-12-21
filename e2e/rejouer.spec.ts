@@ -5,7 +5,7 @@ const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David'];
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Maximilien', 'Jean-Baptiste', 'Anne-Charlotte'];
 
-const accueil = (page: Page) => page.getByRole('heading', { name: 'Papillotes', level: 1 });
+const accueil = (page: Page) => page.getByRole('heading', { name: 'La Veillée', level: 1 });
 
 async function inscrireLesJoueurs(page: Page, prenoms: readonly string[]): Promise<void> {
   await page.goto('./');
@@ -36,7 +36,7 @@ test('La bombe retient ses manches, et « Rejouer à La bombe » relance d’emb
   await expect(page.getByLabel('5 manches')).toBeChecked();
   await page.getByLabel('3 manches').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie de La bombe – Papillotes');
+  await expect(page).toHaveTitle('Partie de La bombe – La Veillée');
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
 
   // Partie en cours : « Reprendre » passe avant « Rejouer ».
@@ -56,7 +56,7 @@ test('La bombe retient ses manches, et « Rejouer à La bombe » relance d’emb
   const rejouer = page.getByRole('link', { name: 'Rejouer à La bombe' });
   await expect(rejouer).toBeVisible();
   await rejouer.click();
-  await expect(page).toHaveTitle('Partie de La bombe – Papillotes');
+  await expect(page).toHaveTitle('Partie de La bombe – La Veillée');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Passe le téléphone à Alice');
   await expect(page.getByTestId('manche')).toHaveText('Manche 1 sur 3');
 });
@@ -67,7 +67,7 @@ test('« Rejouer » s’efface quand les joueurs présents ne permettent plus le
   await inscrireLesJoueurs(page, PRENOMS);
   await page.goto('./#/le-complice');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie du Complice – Papillotes');
+  await expect(page).toHaveTitle('Partie du Complice – La Veillée');
   await abandonner(page);
   await expect(page.getByRole('link', { name: 'Rejouer au Complice' })).toBeVisible();
 
@@ -108,7 +108,7 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms', () => {
       await choisirLeMode(page, mode);
       await page.goto('./#/la-guirlande');
       await page.getByRole('button', { name: 'Lancer la partie' }).click();
-      await expect(page).toHaveTitle('Partie de La guirlande – Papillotes');
+      await expect(page).toHaveTitle('Partie de La guirlande – La Veillée');
       await abandonner(page);
 
       const rejouer = page.getByRole('link', { name: 'Rejouer à La guirlande' });

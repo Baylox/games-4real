@@ -1,6 +1,6 @@
 # games-4real
 
-Mini-jeux de Noël à jouer en famille, entre adultes, autour de la table, sur un seul téléphone qu'on se passe de
+**La Veillée** : mini-jeux de Noël à jouer en famille, entre adultes, autour de la table, sur un seul téléphone qu'on se passe de
 main en main. Le site est entièrement statique (pas de serveur, pas de base de données) : les joueurs,
 les scores, l'historique des parties, le palmarès des soirées passées et la partie en cours sont
 gardés dans le `localStorage` du téléphone.
@@ -582,7 +582,7 @@ ces réglages ».
 - **Ce qui voyage** : les joueurs, les joueurs en pause, les mots de la famille et les préférences
   (affichage du mot, sons, vibrations, grand texte, fort contraste s'il a été choisi). Jamais les
   scores, l'historique ni une partie en cours.
-- **Le texte** : `PAPILLOTES:<version>:<données>:<contrôle>`, les données étant le JSON des réglages en
+- **Le texte** : `PAPILLOTES:<version>:<données>:<contrôle>` (le préfixe garde l'ancien nom du site, pour rester lisible par les téléphones pas encore à jour), les données étant le JSON des réglages en
   base64url et le contrôle une somme FNV-1a de 32 bits qui repère un texte abîmé ou tronqué. Les
   espaces et retours à la ligne ajoutés par une messagerie, ou du texte autour, sont tolérés.
 - **La validation** (`core/transfert/transfert.ts`) se fait en entier avant tout changement, avec les
@@ -637,7 +637,7 @@ Après une première visite avec du réseau, le site se recharge et se joue enti
 
 ### Installer sur l'écran d'accueil
 
-L'accueil propose d'installer Papillotes avec une carte discrète, « Installer Papillotes sur ton
+L'accueil propose d'installer La Veillée avec une carte discrète, « Installer La Veillée sur ton
 téléphone ». La décision est une règle pure (`core/installation/installation.ts`,
 `carteAMontrer`) :
 

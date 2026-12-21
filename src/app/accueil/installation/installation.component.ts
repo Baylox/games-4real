@@ -2,7 +2,7 @@ import { afterNextRender, Component, inject, Injector, input } from '@angular/co
 import { InstallationService } from '../../core/installation/installation.service';
 
 /**
- * Carte discrète de l'accueil qui propose d'installer Papillotes sur l'écran d'accueil :
+ * Carte discrète de l'accueil qui propose d'installer La Veillée sur l'écran d'accueil :
  * l'invite du navigateur quand il en a une, le chemin par le bouton Partager sur iPhone et iPad.
  */
 @Component({

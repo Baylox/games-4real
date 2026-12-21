@@ -112,7 +112,7 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   await toucher(page, 'Inverser les couleurs');
   await expect(page.getByLabel('Joueur avec les blancs')).toHaveValue('Marie-Christine');
   await toucher(page, 'Commencer');
-  await expect(page).toHaveTitle('Partie d’Échecs au dé – Papillotes');
+  await expect(page).toHaveTitle('Partie d’Échecs au dé – La Veillée');
 
   const trait = page.getByTestId('trait');
   await expect(trait).toHaveText('À Marie-Christine de jouer');
@@ -235,7 +235,7 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
 
   // Une partie finie ne se reprend pas depuis l'accueil.
   await toucher(page, 'Retour à l’accueil');
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByText(/est en cours/)).toHaveCount(0);
 
   // « Rejouer » relance Léa contre Papi ; Léa abandonne avant d'avoir lancé le dé.
@@ -250,7 +250,7 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
 
   // Retour arrière puis avant depuis l'écran de fin : ni nouvelle partie, ni points redonnés.
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await page.goForward();
   await expect(page.getByTestId('titre-fin')).toHaveText('Papi gagne');
   expect(await lignesDuClassement(page)).toEqual(['1Papi3points', '2Léa0point']);

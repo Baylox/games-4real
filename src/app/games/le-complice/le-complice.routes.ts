@@ -11,7 +11,7 @@ export const ROUTES_COMPLICE: Routes = [
     path: '',
     providers: [SessionCompliceStore],
     children: [
-      { path: '', title: 'Le complice – Papillotes', component: ConfigurationCompliceComponent },
+      { path: '', title: 'Le complice – La Veillée', component: ConfigurationCompliceComponent },
       {
         path: 'rejouer',
         canActivate: [rejouerGuard('le-complice', SessionCompliceStore, configurationRetenue)],
@@ -19,7 +19,7 @@ export const ROUTES_COMPLICE: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie du Complice – Papillotes',
+        title: 'Partie du Complice – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartieCompliceComponent,
       },

@@ -54,7 +54,7 @@ async function reglerLExemple(page: Page): Promise<void> {
 
 async function lancerLaPartie(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie d’Échec et paire – Papillotes');
+  await expect(page).toHaveTitle('Partie d’Échec et paire – La Veillée');
 }
 
 async function toucher(page: Page, libelle: string): Promise<void> {
@@ -240,7 +240,7 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
 
   // « Rejouer » relance la revanche telle qu'elle a été retenue : Papi a les blancs.
   await page.getByRole('link', { name: 'Rejouer à Échec et paire' }).click();
-  await expect(page).toHaveTitle('Partie d’Échec et paire – Papillotes');
+  await expect(page).toHaveTitle('Partie d’Échec et paire – La Veillée');
   await expect(titre(page)).toHaveText('Passe le téléphone à Papi');
 });
 

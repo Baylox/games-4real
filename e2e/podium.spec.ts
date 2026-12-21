@@ -334,19 +334,19 @@ test('« Retour » garde la soirée, « Nouvelle soirée » l’efface et ferme 
   await terminerLaSoiree(page);
 
   await page.getByRole('link', { name: 'Retour' }).click();
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByTestId('ligne-classement')).toHaveCount(5);
 
   await terminerLaSoiree(page);
   await page.getByRole('button', { name: 'Nouvelle soirée' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nouvelle soirée' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Terminer la soirée' })).toHaveCount(0);
   await expect(page.getByText('5 joueurs')).toBeVisible();
 
   await page.goto('./#/podium');
-  await expect(page.getByRole('heading', { name: 'Papillotes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/#\/$/);
 });

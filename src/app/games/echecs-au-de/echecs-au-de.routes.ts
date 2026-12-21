@@ -13,7 +13,7 @@ export const ROUTES_ECHECS_AU_DE: Routes = [
     children: [
       {
         path: '',
-        title: 'Échecs au dé – Papillotes',
+        title: 'Échecs au dé – La Veillée',
         component: ConfigurationEchecsAuDeComponent,
       },
       {
@@ -23,7 +23,7 @@ export const ROUTES_ECHECS_AU_DE: Routes = [
       },
       {
         path: 'partie',
-        title: 'Partie d’Échecs au dé – Papillotes',
+        title: 'Partie d’Échecs au dé – La Veillée',
         canActivate: [partieEnCoursGuard],
         component: PartieEchecsAuDeComponent,
       },
