@@ -73,7 +73,7 @@ describe('configuration du Complice', () => {
   });
 
   it('accepte une ou plusieurs familles de questions cochées', () => {
-    for (const familles of [['pour-les-petits'], ['pour-tout-le-monde', 'pour-les-petits']]) {
+    for (const familles of [['geographie'], ['nature-et-sciences', 'geographie']]) {
       assert.doesNotThrow(() => validerConfiguration(configuration({ familles })));
     }
   });

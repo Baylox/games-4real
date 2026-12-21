@@ -219,12 +219,17 @@ describe('estSessionComplice', () => {
   });
 
   it('accepte une session qui retient ses familles de questions', () => {
+    const session = demarrer({ prenoms: prenoms(4), manches: 3, familles: ['geographie'] });
+    assert.equal(estSessionComplice(copie(session)), true);
+  });
+
+  it('reprend une partie lancée avec l’ancienne famille « Pour les petits »', () => {
     const session = demarrer({ prenoms: prenoms(4), manches: 3, familles: ['pour-les-petits'] });
     assert.equal(estSessionComplice(copie(session)), true);
   });
 
   it('refuse des familles abîmées ou vides', () => {
-    for (const familles of [null, 'pour-les-petits', [3], []]) {
+    for (const familles of [null, 'geographie', [3], []]) {
       assert.equal(
         estSessionComplice({
           ...copie(PASSAGE),
