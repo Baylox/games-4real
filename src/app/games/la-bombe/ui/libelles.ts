@@ -39,7 +39,7 @@ export function reglesDuJeu(): readonly string[] {
   const { normale, courte } = DUREES_DE_MECHE;
   const secondes = `entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes, ou entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes si l’on a choisi la mèche courte`;
   return [
-    'Le téléphone affiche un thème, par exemple «\u00a0Un animal de la ferme\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
+    'Le téléphone affiche un thème, par exemple «\u00a0Une excuse pour arriver en retard\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient\u00a0: si elle refuse ton mot, garde le téléphone et trouve-en un autre.',
     'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres.',
     `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
