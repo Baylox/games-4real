@@ -1,5 +1,5 @@
 import type { Alea, DonneesPaires, Paire } from '../domaine/types';
-import { donneesAvecFamille, ID_CATEGORIE_FAMILLE } from './mots-famille';
+import { donneesAvecFamille } from './mots-famille';
 import { rejouer } from './session';
 import type { SessionIntrus } from './types';
 
@@ -10,9 +10,10 @@ import type { SessionIntrus } from './types';
  */
 
 /**
- * Rejoue avec les paires de la famille du moment. Si elles ont toutes été retirées depuis la
- * partie précédente, la catégorie quitte les réglages ; s'il ne restait qu'elle, on rejoue avec
- * toutes les catégories du jeu plutôt que de bloquer la table.
+ * Rejoue avec les paires de la famille du moment. Une catégorie qui n'a plus de paire quitte les
+ * réglages : les mots de la famille tous retirés depuis la partie précédente, ou une catégorie
+ * retirée du jeu (« Pour les petits »). S'il ne restait qu'elle, on rejoue avec toutes les
+ * catégories jouables plutôt que de bloquer la table.
  */
 export function rejouerAvecFamille(
   session: SessionIntrus,
@@ -22,10 +23,8 @@ export function rejouerAvecFamille(
 ): SessionIntrus {
   const donnees = donneesAvecFamille(donneesDuJeu, paires);
   const jouables = donnees.categories.filter((c) => c.paires.length > 0).map((c) => c.id);
-  const sansFamille = session.configuration.categories.filter(
-    (id) => id !== ID_CATEGORIE_FAMILLE || paires.length > 0,
-  );
-  const categories = sansFamille.length > 0 ? sansFamille : jouables;
+  const encoreJouables = session.configuration.categories.filter((id) => jouables.includes(id));
+  const categories = encoreJouables.length > 0 ? encoreJouables : jouables;
   return rejouer(
     { ...session, configuration: { ...session.configuration, categories } },
     donnees,
