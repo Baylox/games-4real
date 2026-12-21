@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
-import { CLE_MODE_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
+import {
+  CLE_MODE_AFFICHAGE_MOT,
+  DELAI_MASQUAGE_MS,
+} from '../../../../core/preferences/affichage-mot';
 import { CLE_SONS } from '../../../../core/preferences/sons';
 import { motifDeVibration } from '../../../../core/preferences/vibrations';
 import { ScoresService } from '../../../../core/scores/scores.service';
@@ -319,6 +322,35 @@ describe('PartieCompliceComponent', () => {
       expect(texte(montage.racine, 'role')).toContain('Tu es complice');
       await toucher(montage, boutonRole);
       expect(absent(montage.racine, 'role')).toBe(true);
+    });
+
+    it('cache le rôle quand la page passe en arrière-plan, le doigt encore posé', async () => {
+      const montage = await monter(auxRoles(ALICE));
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+      expect(texte(montage.racine, 'role')).toContain('Tu es complice');
+
+      document.dispatchEvent(new Event('visibilitychange'));
+      await montage.fixture.whenStable();
+      expect(absent(montage.racine, 'role')).toBe(true);
+    });
+
+    it('en mode toucher, cache le rôle de lui-même au bout de 10 secondes, et pas avant', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        const montage = await monter(auxRoles(ALICE), { modeToucher: true });
+        await toucher(montage, element(montage.racine, 'bouton-mot'));
+        expect(texte(montage.racine, 'role')).toContain('Tu es complice');
+
+        vi.advanceTimersByTime(DELAI_MASQUAGE_MS - 1);
+        await montage.fixture.whenStable();
+        expect(texte(montage.racine, 'role')).toContain('Tu es complice');
+
+        vi.advanceTimersByTime(1);
+        await montage.fixture.whenStable();
+        expect(absent(montage.racine, 'role')).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('ne laisse passer le téléphone qu’une fois le rôle lu, puis le referme pour le suivant', async () => {
