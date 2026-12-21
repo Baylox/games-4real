@@ -184,6 +184,13 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       assert.deepEqual(categoriesRetenues([], DONNEES_INTRUS), CATEGORIES_DU_JEU);
     });
 
+    it('écarte l’ancienne catégorie « Pour les petits », retirée du jeu', () => {
+      assert.deepEqual(categoriesRetenues(['pour-les-petits'], DONNEES_INTRUS), CATEGORIES_DU_JEU);
+      assert.deepEqual(categoriesRetenues(['pour-les-petits', 'a-table'], DONNEES_INTRUS), [
+        'a-table',
+      ]);
+    });
+
     it('garde les mots de la famille tant qu’il en reste', () => {
       const donnees = donneesAvecFamille(DONNEES_INTRUS, [['Pépé', 'Mémé']]);
 
@@ -252,6 +259,19 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       enregistrerReglages(stockage, { ...TOUT_EN_OPTION, categories: [ID_CATEGORIE_FAMILLE] });
 
       assert.deepEqual(configurationRetenue(stockage, CINQ)?.categories, [ID_CATEGORIE_FAMILLE]);
+    });
+
+    it('revient aux catégories du jeu quand les réglages ne gardaient que « Pour les petits », retirée', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_INTRUS, {
+        ...REGLAGES_PAR_DEFAUT,
+        categories: ['pour-les-petits'],
+      });
+
+      const configuration = configurationRetenue(stockage, CINQ);
+
+      assert.deepEqual(configuration?.categories, CATEGORIES_DU_JEU);
+      assert.doesNotThrow(() => validerConfiguration(configuration!, DONNEES_INTRUS));
     });
 
     it('ne monte aucune partie quand les joueurs présents ne permettent pas le jeu', () => {
