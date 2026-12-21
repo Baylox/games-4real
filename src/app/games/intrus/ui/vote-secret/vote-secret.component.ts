@@ -1,4 +1,15 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  output,
+  viewChild,
+} from '@angular/core';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
 import { PapilloteComponent } from '../../../../shared/ui/papillote/papillote.component';
 import {
@@ -47,6 +58,12 @@ export class VoteSecretComponent {
   readonly revoter = output<void>();
   readonly eliminer = output<void>();
 
+  private readonly injector = inject(Injector);
+  /** Le titre de la vue affichée, bulletin ou liste d'enquête. */
+  private readonly titre = viewChild<ElementRef<HTMLElement>>('titre');
+  /** La réponse de l'enquête, sur le bulletin de l'enquêteur qui a enquêté. */
+  private readonly reponse = viewChild<ElementRef<HTMLElement>>('reponse');
+
   /** Le candidat touché, en attente de confirmation. Oublié quand le téléphone change de mains. */
   protected readonly selection = linkedSignal<unknown, JoueurAffiche | null>({
     source: () => this.etat(),
@@ -91,12 +108,33 @@ export class VoteSecretComponent {
         );
   });
 
+  protected enqueterAvantDeVoter(): void {
+    this.enEnquete.set(true);
+    this.apresAffichage(() => this.titre()?.nativeElement.focus());
+  }
+
+  protected revenirAuVote(): void {
+    this.enEnquete.set(false);
+    this.apresAffichage(() => this.titre()?.nativeElement.focus());
+  }
+
   protected confirmerEnquete(): void {
     const joueur = this.cibleEnquete();
     this.cibleEnquete.set(null);
     if (joueur !== null) {
       this.enqueter.emit(joueur.id);
+      // La réponse n'est dite qu'une fois, à l'enquêteur seul : elle reçoit le focus pour que le
+      // lecteur d'écran la lise aussitôt, à défaut le titre du bulletin.
+      this.apresAffichage(() => (this.reponse() ?? this.titre())?.nativeElement.focus());
     }
+  }
+
+  /**
+   * Le bouton touché disparaît avec la vue qu'il quitte, et le focus retomberait sur `<body>` : la
+   * clé d'écran ne change pas, le rattrapage commun ne s'applique donc pas ici.
+   */
+  private apresAffichage(action: () => void): void {
+    afterNextRender({ read: action }, { injector: this.injector });
   }
 
   protected confirmer(): void {
