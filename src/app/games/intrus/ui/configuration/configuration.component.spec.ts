@@ -30,6 +30,7 @@ import {
   descriptionSons,
   descriptionVoteSecret,
   descriptionIndicesChronometres,
+  conditionEnqueteur,
 } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { ConfigurationComponent } from './configuration.component';
@@ -575,6 +576,14 @@ describe('ConfigurationComponent', () => {
       ]);
     });
 
+    it('présente l’enquêteur parmi les rôles en option, avec les mêmes mots que sous l’option', async () => {
+      const { racine } = await monter();
+
+      expect(texte(element(racine, 'regles-options'))).toContain(
+        `L’enquêteur : ${descriptionRoleEnOption('enqueteur').replace('\u00a0', ' ')}`,
+      );
+    });
+
     it('range les inséparables en dernier dans les rôles en option', async () => {
       const { racine } = await monter();
 
@@ -585,6 +594,7 @@ describe('ConfigurationComponent', () => {
         'Le joueur sans mot',
         'Le dindon',
         'Les inséparables',
+        'L’enquêteur',
       ]);
     });
 
@@ -592,7 +602,7 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       expect(texte(element(racine, 'regles-points'))).toBe(
-        '2 par civil gagnant, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le dindon s’il se fait éliminer.',
+        '2 par civil gagnant, enquêteur compris, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le dindon s’il se fait éliminer.',
       );
     });
 
@@ -730,6 +740,77 @@ describe('ConfigurationComponent', () => {
     it('reprend les indices chronométrés retenus de la partie précédente', async () => {
       const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], {
         reglages: { indicesChronometres: true },
+      });
+
+      expect(champ(racine, OPTION).checked).toBe(true);
+    });
+  });
+
+  describe('rôle de l’enquêteur', () => {
+    const OPTION = 'Ajouter un enquêteur';
+    const configuration = () => TestBed.inject(SessionIntrusStore).session()?.configuration;
+
+    it('se coche dans le volet des rôles, décoché par défaut et expliqué', async () => {
+      const { racine } = await monter();
+
+      expect(volet(racine, 'roles').contains(champ(racine, OPTION))).toBe(true);
+      expect(champ(racine, OPTION).checked).toBe(false);
+      expect(rangee(racine, OPTION)).toContain(
+        descriptionRoleEnOption('enqueteur').replace('\u00a0', ' '),
+      );
+    });
+
+    it('reste indisponible tant que le vote secret n’est pas coché, et dit pourquoi', async () => {
+      const montage = await monter();
+
+      expect(champ(montage.racine, OPTION).disabled).toBe(true);
+      expect(rangee(montage.racine, OPTION)).toContain(conditionEnqueteur().replace('\u00a0', ' '));
+
+      await basculer(montage, 'Vote secret');
+
+      expect(champ(montage.racine, OPTION).disabled).toBe(false);
+      expect(rangee(montage.racine, OPTION)).not.toContain(
+        conditionEnqueteur().replace('\u00a0', ' '),
+      );
+    });
+
+    it('demande au moins 5 joueurs, comme le disent les autres rôles', async () => {
+      const montage = await monter(TROIS_JOUEURS);
+      await basculer(montage, 'Vote secret');
+
+      expect(champ(montage.racine, OPTION).disabled).toBe(true);
+      expect(rangee(montage.racine, OPTION)).toContain(
+        'Possible à partir de 5 joueurs avec 1 intrus.',
+      );
+    });
+
+    it('lance la partie avec un enquêteur, résumé dans le volet des rôles', async () => {
+      const montage = await monter();
+      await basculer(montage, 'Vote secret');
+      await basculer(montage, OPTION);
+
+      expect(texte(resume(montage.racine, 'roles'))).toBe('1 intrus · enquêteur');
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.enqueteur).toBe(true);
+      expect(lireReglages(montage.stockage).enqueteur).toBe(true);
+    });
+
+    it('retire l’enquêteur quand on décoche le vote secret', async () => {
+      const montage = await monter();
+      await basculer(montage, 'Vote secret');
+      await basculer(montage, OPTION);
+      await basculer(montage, 'Vote secret');
+
+      expect(champ(montage.racine, OPTION).checked).toBe(false);
+      await cliquer(montage, 'Lancer la partie');
+
+      expect(configuration()?.enqueteur).toBe(false);
+    });
+
+    it('reprend l’enquêteur retenu avec le vote secret', async () => {
+      const { racine } = await monter(HUIT_JOUEURS, 'maintenir', [], {
+        reglages: { enqueteur: true, voteSecret: true },
       });
 
       expect(champ(racine, OPTION).checked).toBe(true);
@@ -1216,6 +1297,7 @@ describe('ConfigurationComponent', () => {
         minuteurDiscussion: 2,
         voteSecret: false,
         indicesChronometres: false,
+        enqueteur: false,
         categories: [DEUXIEME],
       });
     });

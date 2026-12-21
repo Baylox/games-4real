@@ -33,6 +33,7 @@ import { estSessionIntrus } from '../session/validation';
 import {
   commencerVoteSecret,
   eliminerLeDesigne,
+  enqueter,
   prendreLeTelephone,
   revoterEntreExAequo,
   voterEnSecret,
@@ -124,6 +125,11 @@ export class SessionIntrusStore {
 
   voterEnSecret(idJoueur: number): void {
     this.appliquerEtArriver((session) => voterEnSecret(session, idJoueur));
+  }
+
+  /** L'enquêteur, devant son bulletin, apprend si ce joueur a le mot des civils. */
+  enqueter(idJoueur: number): void {
+    this.appliquerEtArriver((session) => enqueter(session, idJoueur));
   }
 
   revoterEntreExAequo(): void {

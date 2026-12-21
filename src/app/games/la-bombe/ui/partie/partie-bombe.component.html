@@ -1,7 +1,7 @@
 @if (vueCourante(); as vue) {
   @if (vue.phase !== 'fin') {
     <div class="partie__barre">
-      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+      <button type="button" class="bouton bouton--discret" (click)="demanderLAbandon()">
         Abandonner la partie
       </button>
     </div>
@@ -60,7 +60,7 @@
   libelleAnnuler="Continuer la partie"
   [danger]="true"
   (confirme)="abandonner()"
-  (annule)="abandonDemande.set(false)"
+  (annule)="continuer()"
 >
   <p>La partie en cours s’arrête et personne ne marque de points.</p>
 </app-confirmation>

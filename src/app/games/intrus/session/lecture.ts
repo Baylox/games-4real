@@ -1,5 +1,6 @@
 import type { IdContrainte } from '../domaine/contraintes';
 import { reponseJuste } from '../domaine/devinette';
+import { aLeMotDesCivils } from '../domaine/enqueteur';
 import { calculerPoints } from '../domaine/points';
 import type { Joueur, Role, Vainqueur } from '../domaine/types';
 import { ErreurSession } from './erreurs';
@@ -19,6 +20,8 @@ export interface JoueurADistribuer extends JoueurVisible {
   readonly dindon: boolean;
   /** Avec la variante « L'intrus le sait », vrai pour chaque intrus, qui ne lit que son propre rôle. */
   readonly intrus: boolean;
+  /** Vrai pour l'enquêteur, qui ne lit que son propre rôle. */
+  readonly enqueteur: boolean;
   /** Prénom de son inséparable, que lui seul lit sous son mot : `null` pour tous les autres joueurs. */
   readonly inseparable: string | null;
   readonly motVu: boolean;
@@ -55,6 +58,7 @@ export interface ResultatJoueur extends JoueurVisible {
   readonly elimine: boolean;
   /** Vrai pour les deux joueurs liés de la partie. */
   readonly inseparable: boolean;
+  readonly enqueteur: boolean;
   readonly points: number;
 }
 
@@ -76,6 +80,7 @@ export function joueurADistribuer(session: SessionIntrus): JoueurADistribuer {
     mot: joueur.mot,
     dindon: joueur.role === 'dindon',
     intrus: session.configuration.intrusLeSait === true && joueur.role === 'intrus',
+    enqueteur: joueur.enqueteur === true,
     inseparable: inseparableDe(session, joueur)?.prenom ?? null,
     motVu: etape.motVu,
     dernier: etape.joueur === session.partie.joueurs.length - 1,
@@ -146,6 +151,8 @@ export type EtatVoteSecret =
       /** Les candidats, sauf le votant lui-même, dans l'ordre de la table. */
       readonly candidats: readonly JoueurVisible[];
       readonly revote: boolean;
+      /** L'enquête, pour l'enquêteur seulement : `null` sur le bulletin des autres. */
+      readonly enquete: EnqueteVisible | null;
     }
   | {
       readonly etape: 'depouillement';
@@ -156,6 +163,30 @@ export type EtatVoteSecret =
       /** Les ex æquo en tête, vide quand un joueur est désigné. */
       readonly exAequo: readonly JoueurVisible[];
     };
+
+/** Ce que l'enquêteur lit sur son bulletin : sur qui enquêter, ou la réponse, qui reste en mémoire. */
+export type EnqueteVisible =
+  | { readonly etat: 'possible'; readonly joueurs: readonly JoueurVisible[] }
+  | { readonly etat: 'faite'; readonly cible: JoueurVisible; readonly aLeMotDesCivils: boolean };
+
+function enqueteDe(
+  session: SessionIntrus,
+  votant: number,
+  enJeu: readonly number[],
+): EnqueteVisible | null {
+  if (session.partie.joueurs[votant].enqueteur !== true) {
+    return null;
+  }
+  const { enquete } = session;
+  if (enquete === undefined) {
+    return {
+      etat: 'possible',
+      joueurs: enJeu.filter((id) => id !== votant).map((id) => visible(session.partie.joueurs[id])),
+    };
+  }
+  const cible = session.partie.joueurs[enquete.cible];
+  return { etat: 'faite', cible: visible(cible), aLeMotDesCivils: aLeMotDesCivils(cible) };
+}
 
 /** L'état du vote secret, `null` sans la variante : le vote se fait alors à main levée. */
 export function etatDuVoteSecret(session: SessionIntrus): EtatVoteSecret | null {
@@ -188,6 +219,7 @@ export function etatDuVoteSecret(session: SessionIntrus): EtatVoteSecret | null 
         votant: joueur(votant),
         candidats: scrutin.candidats.filter((id) => id !== votant).map(joueur),
         revote: scrutin.revote,
+        enquete: enqueteDe(session, votant, tous),
       }
     : {
         etape: 'passage',
@@ -248,6 +280,7 @@ export function resultatDeLaPartie(session: SessionIntrus): ResultatPartie {
       role: joueur.role,
       elimine: joueur.elimine,
       inseparable: joueur.inseparable !== undefined,
+      enqueteur: joueur.enqueteur === true,
       points: points.find((ligne) => ligne.joueur === joueur.id)?.points ?? 0,
     })),
   };

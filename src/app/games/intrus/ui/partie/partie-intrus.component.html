@@ -15,6 +15,7 @@
       [dindon]="vue.joueur.dindon"
       [intrus]="vue.joueur.intrus"
       [inseparable]="vue.joueur.inseparable"
+      [enqueteur]="vue.joueur.enqueteur"
       [motVu]="vue.joueur.motVu"
       [dernier]="vue.joueur.dernier"
       [mode]="modeAffichageMot()"
@@ -39,6 +40,7 @@
         [etat]="vue.secret"
         (cEstMoi)="store.prendreLeTelephone()"
         (voter)="store.voterEnSecret($event)"
+        (enqueter)="store.enqueter($event)"
         (revoter)="store.revoterEntreExAequo()"
         (eliminer)="store.eliminerLeDesigne()"
       />

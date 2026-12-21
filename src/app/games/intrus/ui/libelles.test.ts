@@ -46,11 +46,32 @@ import {
   descriptionIndicesChronometres,
   libellePasserLaParole,
   libelleTempsDeParole,
+  annonceEnqueteur,
+  conditionEnqueteur,
+  libelleEnqueterSur,
+  mentionEnqueteur,
+  texteEnquete,
 } from './libelles';
 
 const joueurs: ResultatJoueur[] = [
-  { id: 0, prenom: 'Alice', role: 'civil', elimine: false, inseparable: false, points: 0 },
-  { id: 1, prenom: 'Bruno', role: 'sans-mot', elimine: true, inseparable: false, points: 8 },
+  {
+    id: 0,
+    prenom: 'Alice',
+    role: 'civil',
+    elimine: false,
+    inseparable: false,
+    enqueteur: false,
+    points: 0,
+  },
+  {
+    id: 1,
+    prenom: 'Bruno',
+    role: 'sans-mot',
+    elimine: true,
+    inseparable: false,
+    enqueteur: false,
+    points: 8,
+  },
 ];
 
 describe('libellés de L’intrus', () => {
@@ -735,5 +756,81 @@ describe('indices chronométrés', () => {
     assert.equal(libelleTempsDeParole({ restantes: 1, depassement: 0 }), '1 s');
     assert.equal(libelleTempsDeParole({ restantes: 0, depassement: 0 }), 'Temps écoulé');
     assert.equal(libelleTempsDeParole({ restantes: 0, depassement: 4 }), 'Temps dépassé de 4 s');
+  });
+});
+
+describe('enquêteur', () => {
+  it('décrit le rôle : un civil, une enquête, une réponse que lui seul voit, pendant le vote secret', () => {
+    assert.equal(
+      descriptionRoleEnOption('enqueteur'),
+      'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.',
+    );
+  });
+
+  it('dit sous l’option qu’il se joue avec le vote secret', () => {
+    assert.equal(
+      conditionEnqueteur(),
+      'Se joue avec le vote secret\u00a0: coche-le dans les variantes.',
+    );
+  });
+
+  it('rappelle au premier tour qu’un civil est l’enquêteur, après les inséparables', () => {
+    assert.deepEqual(
+      rappelDeLaPartie({
+        nombreIntrus: 1,
+        joueurSansMot: false,
+        dindon: false,
+        inseparables: true,
+        enqueteur: true,
+        voteSecret: true,
+      }),
+      [
+        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
+        'Un civil est l’enquêteur\u00a0: une fois dans la partie, pendant son vote, il apprend si un joueur a le mot des civils.',
+        'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
+      ],
+    );
+  });
+
+  it('résume le volet des rôles avec l’enquêteur, en dernier', () => {
+    assert.equal(resumeRoles(1, false, false, false, true), '1 intrus · enquêteur');
+    assert.equal(
+      resumeRoles(2, true, true, true, true),
+      '2 intrus · joueur sans mot · dindon · inséparables · enquêteur',
+    );
+  });
+
+  it('explique pourquoi l’enquêteur est indisponible, inséparables compris', () => {
+    assert.equal(
+      explicationIndisponible(9, 2, true, true, true),
+      'Possible à partir de 9 joueurs avec 2 intrus, un joueur sans mot, un dindon et des inséparables.',
+    );
+    assert.equal(explicationIndisponible(5, 1), 'Possible à partir de 5 joueurs avec 1 intrus.');
+  });
+
+  it('écrit sous le mot de l’enquêteur ce qu’il pourra faire', () => {
+    assert.equal(
+      mentionEnqueteur(),
+      'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.',
+    );
+  });
+
+  it('donne la réponse de l’enquête, et le geste qui la demande', () => {
+    assert.equal(texteEnquete('Bruno', true), 'Bruno a le mot des civils.');
+    assert.equal(texteEnquete('Chloé', false), 'Chloé n’a pas le mot des civils.');
+    assert.equal(libelleEnqueterSur('David'), 'Enquêter sur David');
+  });
+
+  it('annonce l’enquêteur à l’écran de fin, après les autres rôles', () => {
+    const camille = { prenom: 'Camille' };
+    const joris = { prenom: 'Joris' };
+    assert.equal(annonceEnqueteur('Joris'), 'L’enquêteur était Joris');
+    assert.deepEqual(
+      annoncesDeFin({ vainqueur: 'civils', intrus: [camille], sansMot: null, enqueteur: joris }).at(
+        -1,
+      ),
+      { role: 'enqueteur', joueurs: [joris], texte: 'L’enquêteur était Joris' },
+    );
   });
 });

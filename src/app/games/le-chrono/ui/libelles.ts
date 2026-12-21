@@ -52,7 +52,7 @@ export function reglesDuJeu(): readonly string[] {
     `Option ${cite('Sans dépasser')}${INS}: qui touche ${cite('Stop')} après la cible ne marque rien dans la manche et n’est pas classé${INS}; les points vont aux plus proches restés sous la cible. Un ${cite('pile')} n’a pas dépassé.`,
     `Option ${cite('Sans repère')}${INS}: le chrono reste caché dès que le joueur touche ${cite('Partir')}, et il compte seul depuis zéro.`,
     `Les points vont au classement de la soirée${INS}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
-    `Un essai coupé avant ${cite('Stop')} (page rechargée, écran quitté, téléphone verrouillé, appel reçu, autre appli ouverte) est annulé et recommence.`,
+    `Un essai coupé avant ${cite('Stop')} (page rechargée, écran quitté, téléphone verrouillé, appel reçu, autre appli ouverte, ${cite('Abandonner la partie')} touché) est annulé et recommence.`,
   ];
 }
 

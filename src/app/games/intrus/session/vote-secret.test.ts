@@ -75,6 +75,7 @@ describe('vote secret', () => {
           { id: 4, prenom: 'Emma' },
         ],
         revote: false,
+        enquete: null,
       });
     });
 
@@ -201,6 +202,7 @@ describe('vote secret', () => {
           { id: 3, prenom: 'David' },
         ],
         revote: true,
+        enquete: null,
       });
     });
 

@@ -44,7 +44,7 @@ export function reglesDuJeu(): readonly string[] {
     'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres. La famille «\u00a0Pour les petits\u00a0» réunit des thèmes simples, dès 5 ans.',
     `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
     'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
-    'Si l’écran de la partie est quitté pendant que la mèche brûle (téléphone verrouillé, appel, retour arrière…), la mèche se met en pause. Au retour, elle repart avec le temps qui lui restait, toujours secret.',
+    'Si l’écran de la partie est quitté pendant que la mèche brûle (téléphone verrouillé, appel, retour arrière…), ou si l’on touche «\u00a0Abandonner la partie\u00a0», la mèche se met en pause. Au retour, ou si l’on continue la partie, elle repart avec le temps qui lui restait, toujours secret.',
     `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
     'Le perdant commence la manche suivante.',
     `Avec l’option ${OPTION_DERNIERE_MANCHE}, ${effetDerniereMancheExplosive()}.`,
