@@ -18,22 +18,7 @@
   <p class="chapeau">
     Des cartes, et un contrat secret pour chacun. Remplis le tien sans que personne le devine.
   </p>
-  <details class="configuration__regles" data-testid="regles">
-    <summary>Les règles du jeu</summary>
-    <ol>
-      @for (regle of regles; track regle) {
-        <li data-testid="regle">{{ regle }}</li>
-      }
-    </ol>
-    <div class="configuration__exemple" data-testid="exemple">
-      <p><strong>Une manche, en exemple&nbsp;:</strong> {{ exemple.intro }}</p>
-      <ol>
-        @for (etape of exemple.etapes; track etape) {
-          <li>{{ etape }}</li>
-        }
-      </ol>
-    </div>
-  </details>
+  <app-regles [regles]="regles" [exemple]="exemple" />
 </header>
 
 @if (!assezDeJoueurs()) {

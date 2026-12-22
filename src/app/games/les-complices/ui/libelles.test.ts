@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import {
   aideDeLaCarte,
   chapeauFin,
@@ -21,7 +23,11 @@ const phrases = (texte: string): string[] =>
   texte.split(/(?<=[.!?])\s+(?=[\p{Lu}«])/u).filter((phrase) => phrase !== '');
 
 describe('la lecture facile', () => {
-  const textes = [...reglesDuJeu(), exempleDePartie().intro, ...exempleDePartie().etapes];
+  const textes = [
+    ...textesDesRegles(reglesDuJeu()),
+    exempleDePartie().intro,
+    ...exempleDePartie().etapes,
+  ];
 
   it('garde des phrases courtes dans les règles et l’exemple', () => {
     for (const phrase of textes.flatMap(phrases)) {
@@ -43,7 +49,7 @@ describe('la lecture facile', () => {
 });
 
 describe('les règles des Complices', () => {
-  const regles = reglesDuJeu().join(' ').replaceAll('\u00a0', ' ');
+  const regles = textesDesRegles(reglesDuJeu()).join(' ').replaceAll('\u00a0', ' ');
 
   it('disent tout ce qu’il faut pour jouer et gagner', () => {
     for (const passage of [
@@ -66,7 +72,15 @@ describe('les règles des Complices', () => {
 
 describe('la première règle', () => {
   it('dit tout de suite ce qui change par rapport à L’intrus', () => {
-    assert.match(reglesDuJeu()[0], /^Dans L’intrus, .*Ici, deux complices se cherchent/u);
+    assert.match(reglesDuJeu().but, /Deux complices se cherchent/u);
+    assert.match(
+      textesDesRegles(reglesDuJeu()).join(' '),
+      /Dans L’intrus, la table cherche un seul joueur/u,
+    );
+  });
+
+  it('se lisent facilement', () => {
+    assert.deepEqual(fautesDeLectureFacile(reglesDuJeu()), []);
   });
 });
 
