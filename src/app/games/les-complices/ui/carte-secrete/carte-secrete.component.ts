@@ -37,7 +37,10 @@ export class CarteSecreteComponent {
   readonly mode = input.required<ModeAffichageMot>();
 
   readonly lu = output<void>();
-  /** Émis à chaque fois que la carte s'ouvre, une seule fois par apparition. */
+  /**
+   * Émis à la première ouverture de la carte pour ce joueur, pour faire vibrer. Relire sa carte,
+   * au tour des cartes comme en pleine partie, ne vibre jamais : la table ne doit pas l'entendre.
+   */
   readonly apparition = output<void>();
   readonly suivant = output<void>();
 
@@ -62,8 +65,8 @@ export class CarteSecreteComponent {
     if (!ouverte) {
       return;
     }
-    this.apparition.emit();
     if (!this.vu()) {
+      this.apparition.emit();
       this.lu.emit();
     }
   }
