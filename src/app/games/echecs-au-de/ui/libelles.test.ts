@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PIECES } from '../domaine/de';
 import {
   annonceDeLaPiece,
+  annonceDuTrait,
   bilanFin,
   descriptionSons,
   descriptionVibrations,
@@ -109,6 +110,13 @@ describe('les pièces du dé', () => {
     assert.equal(annonceDeLaPiece('Léa', 'cavalier'), `Léa doit jouer un cavalier.`);
     assert.equal(annonceDeLaPiece('Bruno', 'tour'), `Bruno doit jouer une tour.`);
     assert.equal(annonceDeLaPiece('Bruno', 'roi'), `Bruno doit jouer son roi.`);
+  });
+});
+
+describe('le changement de joueur', () => {
+  it('s’annonce aux lecteurs d’écran, avec le prénom et le camp', () => {
+    assert.equal(annonceDuTrait('Bruno', 'noirs'), 'À Bruno de jouer, les noirs.');
+    assert.equal(annonceDuTrait('Léa', 'blancs'), 'À Léa de jouer, les blancs.');
   });
 });
 

@@ -101,6 +101,11 @@ export function annonceDeLaPiece(prenom: string, piece: Piece): string {
   return `${prenom} doit jouer ${AVEC_ARTICLE[piece]}.`;
 }
 
+/** Lu par les lecteurs d'écran quand le trait passe, après « Coup joué ». */
+export function annonceDuTrait(prenom: string, camp: Camp): string {
+  return `À ${prenom} de jouer, les ${camp}.`;
+}
+
 export function libelleCamp(camp: Camp): string {
   return camp === 'blancs' ? 'Blancs' : 'Noirs';
 }
