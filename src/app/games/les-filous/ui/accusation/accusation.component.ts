@@ -1,10 +1,11 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, inject, input, linkedSignal, output } from '@angular/core';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import type { Accusation, Contrat } from '../../domaine/types';
 import { ContratComponent } from '../contrat/contrat.component';
 import { contratEnBref, formaterPlis, libelleManchesReussies } from '../libelles';
 import { PassageComponent } from '../passage/passage.component';
+import { SessionFilousStore } from '../session-filous.store';
 import type { Cible, JoueurAffiche } from '../vue-partie';
 
 /** En secret : un joueur, puis le contrat qu'on lui prête. Mêmes gestes pour tous. */
@@ -41,6 +42,8 @@ export class AccusationComponent {
   protected readonly libelleManchesReussies = libelleManchesReussies;
   protected readonly contratEnBref = contratEnBref;
 
+  private readonly store = inject(SessionFilousStore);
+
   constructor() {
     // Chaque temps de l'écran s'ouvre en haut, comme un nouvel écran.
     revenirEnHautAChaqueEcran(() => `${this.cle()}:${this.pret()}:${this.cible()?.id ?? ''}`);
@@ -50,6 +53,13 @@ export class AccusationComponent {
     const [cible, contrat] = [this.cible(), this.contrat()];
     if (cible !== null && contrat !== null) {
       this.accuse.emit({ cible: cible.id, contrat });
+    }
+  }
+
+  /** « C’est moi » : un double toucher venu de l'écran précédent ne dévoile rien. */
+  protected devoiler(): void {
+    if (this.store.toucherAccepte()) {
+      this.pret.set(true);
     }
   }
 }
