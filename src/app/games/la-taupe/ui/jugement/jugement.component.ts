@@ -15,6 +15,8 @@ import type { VueJugement } from '../vue-partie';
 
     <p class="jugement__debat" role="timer" data-testid="debat">{{ debat() }}</p>
 
+    <p class="jugement__votants">{{ votants() }}</p>
+
     <section class="section" aria-labelledby="titre-temps-pris">
       <h2 id="titre-temps-pris">Le temps qu’ils ont pris</h2>
       <ul class="liste" role="list">
@@ -27,8 +29,6 @@ import type { VueJugement } from '../vue-partie';
         }
       </ul>
     </section>
-
-    <p class="jugement__votants">{{ votants() }}</p>
 
     <div class="zone-pouce">
       <button type="button" class="bouton bouton--principal" (click)="voter.emit()">

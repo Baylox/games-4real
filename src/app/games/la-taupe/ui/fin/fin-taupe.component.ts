@@ -40,12 +40,13 @@ import type { VueFin } from '../vue-partie';
       }
     </ul>
 
+    <button type="button" class="bouton bouton--secondaire" (click)="places.emit()">
+      Changer les places
+    </button>
+
     <div class="zone-pouce">
       <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">
         Rejouer
-      </button>
-      <button type="button" class="bouton bouton--secondaire" (click)="places.emit()">
-        Changer les places
       </button>
       <button type="button" class="bouton bouton--discret" (click)="accueil.emit()">
         Retour à l’accueil

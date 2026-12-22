@@ -12,6 +12,7 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_TAUPE } from '../../session/cles';
 import { demarrerSession } from '../../session/session';
 import type { SessionTaupe } from '../../session/types';
+import { estSessionTaupe } from '../../session/validation';
 import { SessionTaupeStore } from '../session-taupe.store';
 import { PartieTaupeComponent } from './partie-taupe.component';
 
@@ -30,7 +31,7 @@ interface Montage {
   readonly stockage: Stockage;
 }
 
-async function monter(session: SessionTaupe | null): Promise<Montage> {
+async function monter(session: SessionTaupe): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_SESSION_TAUPE, session);
   TestBed.resetTestingModule();
@@ -58,12 +59,7 @@ async function attendre({ fixture }: Montage, millisecondes: number): Promise<vo
 
 /** La page se recharge d'un coup : la session reste telle qu'au dernier geste. */
 async function recharger({ stockage }: Montage): Promise<Montage> {
-  const session = stockage.lire<SessionTaupe | null>(
-    CLE_SESSION_TAUPE,
-    null,
-    (_): _ is SessionTaupe => true,
-  );
-  return monter(session);
+  return monter(stockage.lire(CLE_SESSION_TAUPE, nouvelle(), estSessionTaupe));
 }
 
 const parId = ({ racine }: Montage, id: string): HTMLElement | null =>
@@ -128,12 +124,6 @@ describe('PartieTaupeComponent', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     ecoule = 0;
-    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-      this.open = false;
-    };
   });
   afterEach(() => vi.useRealTimers());
 

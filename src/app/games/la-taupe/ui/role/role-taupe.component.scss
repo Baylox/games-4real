@@ -12,7 +12,7 @@
   justify-content: center;
   width: 100%;
   // Assez haut pour la carte ouverte : le bouton ne bouge pas sous le doigt.
-  min-height: 15rem;
+  min-height: 12rem;
   padding: var(--espace-4);
   border-radius: var(--rayon-grand);
   background:
@@ -73,6 +73,11 @@
 
   .role__zone {
     padding-block: var(--espace-3);
+  }
+
+  // La consigne tient sur une ligne ou deux selon l'état : la place est prise d'avance.
+  .role__appui {
+    min-height: 4.75rem;
   }
 
   .role__pouce {
