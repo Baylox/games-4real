@@ -377,7 +377,7 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
     });
 
-    it('victoire : le vainqueur, les tours joués, et 3 points au classement et à l’historique', async () => {
+    it('victoire : le vainqueur, les tours joués, et 3 points gardés pour la soirée sans être affichés', async () => {
       const montage = await monter();
       await jouerUnTour(montage, HASARD.cavalier);
       await jouerUnTour(montage, HASARD.pion);
@@ -387,6 +387,7 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne');
       expect(texte(montage.racine, 'bilan-fin')).toBe('Roi pris ou abandon, sur l’échiquier.');
       expect(texte(montage.racine, 'tours-fin')).toBe('2 tours joués');
+      expect(montage.racine.textContent).not.toMatch(/points|classement/);
       expect(bouton(montage.racine, 'Revanche')).toBeDefined();
       expect(bouton(montage.racine, 'Retour à l’accueil')).toBeDefined();
       const classement = TestBed.inject(ScoresService).classement();

@@ -33,7 +33,7 @@ export function reglesDuJeu(): readonly string[] {
     'Si la taupe a plus de voix que son partenaire, elle est démasquée et tous les autres gagnent. Sinon, elle gagne seule. À égalité, elle s’en sort.',
     'Si le camp de la taupe gagne la partie d’échecs, elle a perdu, et seul son partenaire gagne.',
     `Partie nulle (pat, répétition, plus assez de pièces)${INS}: personne ne gagne. On ne peut pas convenir d’une nulle.`,
-    'Ce jeu ne rapporte pas de points. Pour l’équilibre, mélangez les niveaux dans chaque camp.',
+    'Pour l’équilibre, mélangez les niveaux dans chaque camp.',
   ];
 }
 

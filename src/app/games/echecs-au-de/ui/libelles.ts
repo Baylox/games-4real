@@ -1,5 +1,4 @@
 import { JOUEURS_MINIMUM } from '../domaine/configuration';
-import { POINTS_DE_LA_VICTOIRE } from '../domaine/points';
 import type { CodeErreur, Piece } from '../domaine/types';
 import type { Camp } from '../session/lecture';
 import type { Issue } from '../session/types';
@@ -50,7 +49,7 @@ export function reglesDuJeu(): readonly string[] {
     `Si aucune pièce de ce type ne peut bouger (ou s’il n’en reste plus), on touche ${cite('Relancer')}${INS}: le dé tire une autre pièce, pas encore écartée ce tour-ci, à jouer à la place. On relance autant de fois qu’il le faut.`,
     `Il n’y a ni échec ni mat${INS}: on a le droit de laisser son roi en prise. On gagne en prenant le roi adverse.`,
     `Le roque compte comme un coup du roi${INS}; la prise en passant, comme un coup de pion${INS}; un pion arrivé au bout se change en la pièce de son choix.`,
-    `On peut aussi abandonner, ou se mettre d’accord sur une nulle, avec ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points, la nulle rien.`,
+    `On peut aussi abandonner, ou se mettre d’accord sur une nulle, avec ${cite('Fin de partie')}. Nulle${INS}: personne ne gagne.`,
   ];
 }
 
@@ -72,7 +71,7 @@ export function exempleDePartie(): Exemple {
       `Bruno lance${INS}: ${cite('Dame')}. Il avance sa dame.`,
       `Léa lance${INS}: ${cite('Pion')}, avance un pion… et laisse son roi à portée de la dame.`,
       `Bruno lance${INS}: ${cite('Dame')}${INS}: il prend le roi de Léa.`,
-      `Il touche ${cite('Fin de partie')}, puis ${cite('Bruno')}${INS}: Bruno gagne et marque ${POINTS_DE_LA_VICTOIRE} points.`,
+      `Il touche ${cite('Fin de partie')}, puis ${cite('Bruno')}${INS}: Bruno gagne.`,
     ],
   };
 }

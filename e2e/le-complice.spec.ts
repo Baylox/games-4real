@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 import donnees from '../src/app/games/le-complice/data/questions.json' with { type: 'json' };
 
 interface Question {
@@ -260,12 +261,6 @@ async function jouerUneManche(
   }
   await verifier('revelation');
   return { complice, points };
-}
-
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
 }
 
 test('partie complète de 3 manches à 4 joueurs : complice démasqué, puis passé inaperçu', async ({

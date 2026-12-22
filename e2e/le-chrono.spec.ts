@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
 
@@ -97,12 +98,6 @@ async function jouerUnEssai(
   }
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await avancer(page, UN_RIEN);
-}
-
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
 }
 
 /** Les lignes de la révélation, du plus proche au plus loin, espaces resserrées. */
@@ -503,7 +498,7 @@ test('« Sans dépasser » : personne ne remporte la manche, ex æquo, retour ar
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner la partie' }).click();
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
-  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual([]);
   await expect(page.getByText(/est en cours/)).toHaveCount(0);
 });
 

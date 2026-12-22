@@ -15,7 +15,6 @@ import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration } from '../../../../core/preferences/vibrations';
-import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
@@ -46,7 +45,6 @@ export const RAFRAICHISSEMENT_EN_MS = 100;
           [gagnant]="vue.gagnant"
           [perdant]="vue.perdant"
           [joueurs]="vue.joueurs"
-          [classement]="classement()"
           (revanche)="revanche()"
           (accueil)="quitter()"
         />
@@ -75,7 +73,6 @@ export const RAFRAICHISSEMENT_EN_MS = 100;
 })
 export class PartiePenduleComponent {
   protected readonly store = inject(SessionPenduleStore);
-  private readonly scores = inject(ScoresService);
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
@@ -99,13 +96,6 @@ export class PartiePenduleComponent {
 
   /** « Fin de partie » : on dit comment elle s'est finie. */
   protected readonly declaration = signal(false);
-
-  protected readonly classement = computed(() =>
-    this.scores.classement().map((ligne) => ({
-      ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
-    })),
-  );
 
   private readonly ecran = computed(() => {
     const vue = this.vue();

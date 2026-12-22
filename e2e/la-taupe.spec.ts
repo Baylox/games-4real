@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 /** L'exemple des règles, dans l'ordre de jeu : blancs, noirs, blancs, noirs. */
 const QUATRE = ['Léa', 'Bruno', 'Tom', 'Chloé'];
@@ -171,7 +172,7 @@ test('la taupe s’échappe : à égalité de voix, elle gagne seule, sans point
   await lireLesRoles(page, QUATRE);
   await page.goto('./#/');
   await expect(page.getByText('Une partie de La taupe est en cours.')).toBeVisible();
-  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual([]);
 });
 
 test('la taupe est démasquée : tous les autres gagnent, jurés compris', async ({ page }) => {

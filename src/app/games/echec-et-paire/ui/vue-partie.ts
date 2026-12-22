@@ -45,7 +45,6 @@ export interface ResultatJoueurAffiche {
   readonly paire: string;
   /** Le temps qui lui restait, s'il y avait la pendule. */
   readonly affichage: string;
-  readonly points: number;
 }
 
 export type VuePartie =
@@ -114,14 +113,13 @@ export function vueDeLaPartie(
       gagnant: resultat.gagnant?.prenom ?? null,
       perdant: perdant?.prenom ?? null,
       avecPendule: configuration.avecPendule,
-      joueurs: resultat.joueurs.map(({ id, prenom, camp, paire, restant, points }) => ({
+      joueurs: resultat.joueurs.map(({ id, prenom, camp, paire, restant }) => ({
         id,
         prenom,
         teinte: teinteDe(prenom),
         camp,
         paire: texteSecret(paire),
         affichage: formaterPendule(restant),
-        points,
       })),
     };
   }

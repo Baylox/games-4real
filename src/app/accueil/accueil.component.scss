@@ -89,16 +89,6 @@
   margin-block: calc(-1 * var(--espace-2));
 }
 
-// La fin de soirée se propose sous le partage, à la même largeur que lui.
-.accueil__terminer {
-  align-self: flex-start;
-}
-
-// Le palmarès ne s'affiche qu'une fois une soirée archivée : un lien parmi les autres.
-.accueil__palmares {
-  align-self: flex-start;
-}
-
 .accueil__bientot {
   display: flex;
   flex-direction: column;
@@ -177,6 +167,12 @@
   flex-direction: column;
   gap: var(--espace-2);
   padding: var(--espace-2) var(--espace-4) var(--espace-5);
+}
+
+// Le classement ne fait pas la soirée : un simple lien, tout en bas.
+.accueil__classement {
+  align-self: center;
+  margin-bottom: calc(-1 * var(--espace-3));
 }
 
 .accueil__mentions {

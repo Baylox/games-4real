@@ -64,13 +64,19 @@ async function preparerLaSoiree(
   await page.reload();
 }
 
-/** Du classement de l'accueil au podium, puis « Nouvelle soirée » confirmée. */
+/** De l'accueil au classement, puis au podium, puis « Nouvelle soirée » confirmée. */
 async function terminerLaSoiree(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
   await page.getByRole('link', { name: 'Terminer la soirée' }).click();
   await expect(page.getByRole('heading', { name: 'Le podium', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Nouvelle soirée' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nouvelle soirée' }).click();
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
+}
+
+async function ouvrirLePalmares(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
+  await page.getByRole('link', { name: 'Le palmarès des soirées' }).click();
 }
 
 /** Rien ne dépasse : ni la page, ni une ligne du palmarès hors de l'écran. */
@@ -129,7 +135,6 @@ for (const [nom, confort] of MODES) {
       ['intrus', 'intrus', 'la-bombe', 'de-1-a-10'],
       confort,
     );
-    await expect(page.getByRole('link', { name: 'Le palmarès des soirées' })).toHaveCount(0);
     await terminerLaSoiree(page);
 
     await preparerLaSoiree(
@@ -141,7 +146,7 @@ for (const [nom, confort] of MODES) {
     );
     await terminerLaSoiree(page);
 
-    await page.getByRole('link', { name: 'Le palmarès des soirées' }).click();
+    await ouvrirLePalmares(page);
     await expect(page.getByRole('heading', { name: 'Le palmarès', level: 1 })).toBeVisible();
 
     await expect(page.getByTestId('date-soiree')).toHaveText([
@@ -179,12 +184,12 @@ test('« Effacer le palmarès » confirmé le vide et retire son lien de l’acc
   await preparerLaSoiree(page, '2026-12-24T23:30:00+01:00', NOEL, ['intrus'], {});
   await terminerLaSoiree(page);
 
-  await page.getByRole('link', { name: 'Le palmarès des soirées' }).click();
+  await ouvrirLePalmares(page);
   await page.getByRole('button', { name: 'Effacer le palmarès' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Effacer le palmarès' }).click();
 
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Le palmarès des soirées' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Le classement de la soirée' })).toHaveCount(0);
   await page.goto('./#/palmares');
   await expect(page).toHaveURL(/#\/$/);
 });

@@ -1,6 +1,5 @@
 import { DELAI_MASQUAGE_MS, type ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom } from '../../../shared/ui/format';
-import { POINTS_DE_LA_VICTOIRE } from '../../la-pendule/domaine/points';
 import { messageConfiguration as messageDeLaPendule } from '../../la-pendule/ui/libelles';
 import { JOUEURS_MINIMUM } from '../domaine/configuration';
 import { adversaire } from '../../la-pendule/domaine/horloge';
@@ -60,7 +59,7 @@ export function reglesDuJeu(): readonly string[] {
     `Une prise ou une accusation par tour, pas les deux${INS}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
     'Un pion qui arrive au bout devient toujours une dame.',
     `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${INS}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
-    `Mat, abandon ou nulle${INS}: on touche ${cite('Fin de partie')}. La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée${INS}; une nulle ne compte pas.`,
+    `Mat, abandon ou nulle${INS}: on touche ${cite('Fin de partie')}. Nulle${INS}: personne ne gagne.`,
     `Si la page est rechargée, les paires, les prises et les accusations sont gardées${INS}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
     `Option ${cite('Touché en silence')}${INS}: ${descriptionToucheEnSilence()}`,
   ];

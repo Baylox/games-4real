@@ -11,7 +11,7 @@ describe('Route de l’accueil', () => {
   });
 
   it('garde les autres écrans chargés à la demande', () => {
-    for (const chemin of ['joueurs', 'podium', 'palmares']) {
+    for (const chemin of ['joueurs', 'soiree', 'podium', 'palmares']) {
       const route = routes.find((r) => r.path === chemin);
       expect(route?.loadComponent, chemin).toBeTypeOf('function');
       expect(route?.component, chemin).toBeUndefined();

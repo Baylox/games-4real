@@ -491,7 +491,7 @@ describe('PartiePenduleComponent', () => {
       expect(aUnBouton(montage.racine, 'Reprendre')).toBe(true);
     });
 
-    it('mat ou abandon : le vainqueur désigné gagne et marque 3 points', async () => {
+    it('mat ou abandon : le vainqueur désigné gagne, sans points à l’écran', async () => {
       const montage = await monter(auDebut());
       await toucherLeBouton(montage, 'Commencer');
       await montage.attendre(5_000);
@@ -503,7 +503,8 @@ describe('PartiePenduleComponent', () => {
       expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne');
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
-      ).toEqual(['Léa Blancs 14:55', 'Bruno Noirs 4:56 +3 points']);
+      ).toEqual(['Léa Blancs 14:55', 'Bruno Noirs 4:56']);
+      expect(montage.racine.textContent).not.toMatch(/points|classement/);
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement[0]).toEqual({ rang: 1, prenom: 'Bruno', points: 3 });
     });
@@ -522,7 +523,7 @@ describe('PartiePenduleComponent', () => {
       ).toBe(true);
     });
 
-    it('nulle avec l’option « Armageddon » : les noirs gagnent et marquent 3 points', async () => {
+    it('nulle avec l’option « Armageddon » : les noirs gagnent', async () => {
       const montage = await monter(auDebut({ ...EXEMPLE, armageddon: true }));
       await toucherLeBouton(montage, 'Fin de partie');
       await toucherLeBouton(montage, 'Nulle');
@@ -533,7 +534,7 @@ describe('PartiePenduleComponent', () => {
       );
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
-      ).toEqual(['Léa Blancs 15:00', 'Bruno Noirs 5:00 +3 points']);
+      ).toEqual(['Léa Blancs 15:00', 'Bruno Noirs 5:00']);
       expect(TestBed.inject(ScoresService).classement()[0]).toEqual({
         rang: 1,
         prenom: 'Bruno',

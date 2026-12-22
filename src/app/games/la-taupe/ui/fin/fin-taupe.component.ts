@@ -3,7 +3,7 @@ import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { bilanFin, libelleRole, titreFin } from '../libelles';
 import type { VueFin } from '../vue-partie';
 
-/** La taupe est révélée, avec les gagnants et les votes. Pas de points : pas de classement. */
+/** La taupe est révélée, avec les gagnants et les votes. Le jeu ne donne pas de points. */
 @Component({
   selector: 'app-fin-taupe',
   imports: [CarteComponent],

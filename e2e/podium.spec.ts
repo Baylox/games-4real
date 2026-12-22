@@ -62,6 +62,7 @@ async function ouvrirAccueilApresLaSoiree(
 }
 
 async function terminerLaSoiree(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
   await page.getByRole('link', { name: 'Terminer la soirée' }).click();
   await expect(page.getByRole('heading', { name: 'Le podium', level: 1 })).toBeVisible();
 }
@@ -334,19 +335,59 @@ test('« Retour » garde la soirée, « Nouvelle soirée » l’efface et ferme 
   await terminerLaSoiree(page);
 
   await page.getByRole('link', { name: 'Retour' }).click();
-  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Le classement de la soirée', level: 1 }),
+  ).toBeVisible();
   await expect(page.getByTestId('ligne-classement')).toHaveCount(5);
 
-  await terminerLaSoiree(page);
+  await page.getByRole('link', { name: 'Terminer la soirée' }).click();
+  await expect(page.getByRole('heading', { name: 'Le podium', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Nouvelle soirée' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nouvelle soirée' }).click();
 
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
+  await expect(page.getByText('5 joueurs')).toBeVisible();
+  // La soirée est archivée : le lien reste, pour le palmarès, mais le classement est vide.
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
+  await expect(page.getByText('Personne n’a encore de points.')).toBeVisible();
   await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Terminer la soirée' })).toHaveCount(0);
-  await expect(page.getByText('5 joueurs')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Le palmarès des soirées' })).toBeVisible();
 
   await page.goto('./#/podium');
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/#\/$/);
+});
+
+for (const [nom, confort] of MODES) {
+  test(`à 360 px ${nom}, la page du classement tient à l’écran avec de longs prénoms`, async ({
+    page,
+  }) => {
+    await ouvrirAccueilApresLaSoiree(page, SOIREE, confort);
+    await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
+
+    await expect(page.getByTestId('ligne-classement')).toHaveCount(5);
+    await expect(page.getByRole('button', { name: 'Partager le classement' })).toBeVisible();
+    await attendreAucunDebordement(page);
+  });
+}
+
+test('« Remettre les scores à zéro » vide le classement et retire son lien de l’accueil', async ({
+  page,
+}) => {
+  await ouvrirAccueilApresLaSoiree(page, SOIREE);
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
+  await page.getByRole('button', { name: 'Remettre les scores à zéro' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Remettre les scores à zéro' })
+    .click();
+
+  const titre = page.getByRole('heading', { name: 'Le classement de la soirée', level: 1 });
+  await expect(titre).toBeFocused();
+  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Retour' }).click();
+  await expect(page.getByText('5 joueurs')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Le classement de la soirée' })).toHaveCount(0);
 });

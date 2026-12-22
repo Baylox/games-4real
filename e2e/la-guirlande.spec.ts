@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
 
@@ -119,12 +120,6 @@ async function constaterLErreur(
   await expect(page.getByTestId('ampoule-touchee')).toHaveAttribute('data-couleur', touchee);
   await expect(page.getByTestId('ampoule-guirlande')).toHaveCount(0);
   await verifier(`erreur-${prenom}`);
-}
-
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
 }
 
 /** La manche de l'exemple des règles, jusqu'au bilan : Bruno reste le dernier en lice. */
@@ -368,6 +363,7 @@ test('égalité parfaite : chacun remporte sa manche, puis revanche et podium pa
 
   // Au classement de la soirée, les deux parties s'additionnent : 10, 6 et 3.
   await toucher(page, 'Retour à l’accueil');
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
   await page.getByRole('link', { name: 'Terminer la soirée' }).click();
   await expect(page.getByRole('heading', { name: 'Le podium', level: 1 })).toBeVisible();
   await expect(page.getByTestId('prenom-podium')).toHaveText(['Alice', 'Chloé', 'Bruno']);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 
@@ -177,6 +178,32 @@ async function raterLaDevinette(page: Page, prenom: string): Promise<void> {
   await toucher(page, 'Continuer');
 }
 
+/** Les points de la soirée, prénom par prénom, lus sur la page du classement. */
+async function pointsAuClassement(page: Page): Promise<Map<string, number>> {
+  const lignes = await lignesDuClassement(page);
+  return new Map(
+    lignes.map((ligne) => {
+      const [, prenom, points] = /^\d+(\D+)(\d+)points?$/.exec(ligne) ?? [];
+      return [prenom, Number(points)];
+    }),
+  );
+}
+
+/** Sur l'écran de fin, qui gagne et qui perd. */
+async function attendreLesGagnants(
+  page: Page,
+  gagnants: readonly string[],
+  perdants: readonly string[],
+): Promise<void> {
+  const lignes = page.getByTestId('resultat-joueur');
+  for (const prenom of gagnants) {
+    await expect(lignes.filter({ hasText: prenom })).toContainText('Gagne');
+  }
+  for (const prenom of perdants) {
+    await expect(lignes.filter({ hasText: prenom })).toContainText('Perd');
+  }
+}
+
 test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await lancerUnePartie(page);
@@ -215,6 +242,15 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await expect(page.getByTestId('mot-civils')).toContainText(mots.get(civils[0]) ?? '');
   await expect(page.getByTestId('mot-intrus')).toContainText(mots.get(intrus) ?? '');
 
+  await attendreLesGagnants(page, civils, [intrus]);
+  await expect(page.getByText(/points?\b|classement/)).toHaveCount(0);
+
+  await toucher(page, 'Retour à l’accueil');
+  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Le classement de la soirée', level: 1 }),
+  ).toBeVisible();
   const classement = page.getByTestId('ligne-classement');
   await expect(classement).toHaveCount(5);
   for (const civil of civils) {
@@ -222,9 +258,8 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   }
   await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
   await expect(classement.last()).toContainText(intrus);
-
-  await toucher(page, 'Retour à l’accueil');
-  await expect(page.getByRole('heading', { name: 'Le classement de la soirée' })).toBeVisible();
+  await page.getByRole('link', { name: 'Retour' }).click();
+  await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
 });
 
@@ -252,7 +287,7 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await expect(page.getByRole('heading', { name: `${dindon} était le dindon` })).toBeVisible();
   await expect(page.getByTestId('role-revele')).toHaveText('Dindon');
   await expect(
-    page.getByText('Le dindon a réussi son coup\u00a0: 6 points. La partie continue.'),
+    page.getByText('Le dindon a réussi son coup\u00a0: il gagne. La partie continue.'),
   ).toBeVisible();
   await toucher(page, 'Commencer le tour suivant');
 
@@ -274,16 +309,14 @@ test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   );
   const ligneDindon = page.getByTestId('resultat-joueur').filter({ hasText: dindon });
   await expect(ligneDindon).toContainText('Dindon');
-  await expect(ligneDindon).toContainText('+6 points');
+  await attendreLesGagnants(page, [dindon, ...vraisCivils], [intrus]);
 
-  const classement = page.getByTestId('ligne-classement');
-  await expect(classement).toHaveCount(5);
-  await expect(classement.first()).toContainText(dindon);
-  await expect(classement.filter({ hasText: dindon })).toContainText('6 points');
+  const points = await pointsAuClassement(page);
+  expect([...points][0]).toEqual([dindon, 6]);
+  expect(points.get(intrus)).toBe(0);
   for (const civil of vraisCivils) {
-    await expect(classement.filter({ hasText: civil })).toContainText('2 points');
+    expect(points.get(civil), civil).toBe(2);
   }
-  await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
 });
 
 test('partie avec des inséparables, qui sortent ensemble au premier vote', async ({ page }) => {
@@ -345,12 +378,13 @@ test('partie avec des inséparables, qui sortent ensemble au premier vote', asyn
   await expect(page.getByTestId('annonce-inseparables')).toHaveText(
     `Les inséparables étaient ${premier} et ${second}`,
   );
-  const classement = page.getByTestId('ligne-classement');
-  await expect(classement).toHaveCount(6);
+  await attendreLesGagnants(page, civils, [intrus]);
+  const points = await pointsAuClassement(page);
+  expect(points.size).toBe(6);
+  expect(points.get(intrus)).toBe(0);
   for (const civil of civils) {
-    await expect(classement.filter({ hasText: civil })).toContainText('2 points');
+    expect(points.get(civil), civil).toBe(2);
   }
-  await expect(classement.filter({ hasText: intrus })).toContainText('0 point');
 });
 
 test('partie avec la contrainte du tour, qui change à chaque tour', async ({ page }) => {
@@ -595,9 +629,8 @@ test('partie avec un enquêteur, dont l’enquête reste après un rechargement'
 
   await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
   await expect(page.getByTestId('annonce-enqueteur')).toHaveText(`L’enquêteur était ${enqueteur}`);
-  await expect(page.getByTestId('ligne-classement').filter({ hasText: enqueteur })).toContainText(
-    '2 points',
-  );
+  await attendreLesGagnants(page, [enqueteur], [intrus]);
+  expect((await pointsAuClassement(page)).get(enqueteur)).toBe(2);
 });
 
 test('reprend la partie en cours après un rechargement de la page', async ({ page }) => {
@@ -781,17 +814,6 @@ test.describe('cas limites d’une partie', () => {
     return { mots, ...trouverLIntrus(mots) };
   }
 
-  /** Le classement de l'écran de fin, prénom par prénom. */
-  async function pointsAuClassement(page: Page): Promise<Map<string, string>> {
-    const lignes = page.getByTestId('ligne-classement');
-    const points = new Map<string, string>();
-    for (const prenom of PRENOMS) {
-      const texte = (await lignes.filter({ hasText: prenom }).textContent()) ?? '';
-      points.set(prenom, /(\d+) points?/.exec(texte)?.[1] ?? '?');
-    }
-    return points;
-  }
-
   test('l’intrus survit jusqu’à ce qu’il ne reste qu’un civil, et les civils ex æquo partagent le rang', async ({
     page,
   }) => {
@@ -814,19 +836,11 @@ test.describe('cas limites d’une partie', () => {
     await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
     const ligneIntrus = page.getByTestId('resultat-joueur').filter({ hasText: intrus });
     await expect(ligneIntrus).toContainText('Intrus');
-    await expect(ligneIntrus).toContainText('+6 points');
-    for (const civil of civils) {
-      await expect(page.getByTestId('resultat-joueur').filter({ hasText: civil })).toContainText(
-        '0 point',
-      );
-    }
-    const classement = page.getByTestId('ligne-classement');
-    await expect(classement.first()).toContainText(intrus);
-    await expect(classement.first()).toContainText('6 points');
+    await attendreLesGagnants(page, [intrus], civils);
     // Les quatre civils, ex æquo à 0, partagent la deuxième place.
-    for (const civil of civils) {
-      await expect(classement.filter({ hasText: civil })).toContainText(/^\s*2\D/);
-    }
+    expect((await lignesDuClassement(page)).sort()).toEqual(
+      [`1${intrus}6points`, ...civils.map((civil) => `2${civil}0point`)].sort(),
+    );
   });
 
   test('la devinette juste renverse la partie, sans seconde chance ni points doublés au rechargement', async ({
@@ -851,9 +865,9 @@ test.describe('cas limites d’une partie', () => {
 
     await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
     const avant = await pointsAuClassement(page);
-    expect(avant.get(intrus)).toBe('6');
+    expect(avant.get(intrus)).toBe(6);
     for (const civil of civils) {
-      expect(avant.get(civil)).toBe('0');
+      expect(avant.get(civil)).toBe(0);
     }
 
     await page.reload();
@@ -880,7 +894,7 @@ test.describe('cas limites d’une partie', () => {
 
     await page.getByRole('button', { name: 'Abandonner la partie' }).click();
     const dialogue = page.getByRole('dialog');
-    await expect(dialogue).toContainText('personne ne marque de points');
+    await expect(dialogue).toContainText('personne ne gagne');
     await dialogue.getByRole('button', { name: 'Continuer la partie' }).click();
     await expect(dialogue).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
@@ -890,7 +904,7 @@ test.describe('cas limites d’une partie', () => {
     await dialogue.getByRole('button', { name: 'Abandonner la partie' }).click();
     await expect(page).toHaveTitle('La Veillée');
     await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
-    await expect(page.getByText('Le classement de la soirée')).toHaveCount(0);
+    expect(await lignesDuClassement(page)).toEqual([]);
 
     // La partie abandonnée ne se rouvre pas par son adresse.
     await page.goto('./#/intrus/partie');
@@ -941,7 +955,7 @@ test.describe('cas limites d’une partie', () => {
     for (const prenom of PRENOMS) {
       const attendu =
         (premiere.civils.includes(prenom) ? 2 : 0) + (seconde.civils.includes(prenom) ? 2 : 0);
-      expect(points.get(prenom), prenom).toBe(String(attendu));
+      expect(points.get(prenom), prenom).toBe(attendu);
     }
   });
 
@@ -979,9 +993,9 @@ test.describe('cas limites d’une partie', () => {
       `Le joueur sans mot était ${sansMot}, qui a deviné le mot des civils`,
     );
     const points = await pointsAuClassement(page);
-    expect(points.get(sansMot ?? '')).toBe('8');
+    expect(points.get(sansMot ?? '')).toBe(8);
     for (const prenom of [intrus, ...civils]) {
-      expect(points.get(prenom), prenom).toBe('0');
+      expect(points.get(prenom), prenom).toBe(0);
     }
   });
 
@@ -1021,9 +1035,9 @@ test.describe('cas limites d’une partie', () => {
       `Le joueur sans mot était ${sansMot}, qui a tenu jusqu’au bout`,
     );
     const points = await pointsAuClassement(page);
-    expect(points.get(sansMot)).toBe('8');
+    expect(points.get(sansMot)).toBe(8);
     for (const prenom of [intrus, ...civils]) {
-      expect(points.get(prenom), prenom).toBe('0');
+      expect(points.get(prenom), prenom).toBe(0);
     }
   });
 
@@ -1062,10 +1076,10 @@ test.describe('cas limites d’une partie', () => {
 
     await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
     const points = await pointsAuClassement(page);
-    expect(points.get(intrus)).toBe('6');
-    expect(points.get(dindon)).toBe('6');
+    expect(points.get(intrus)).toBe(6);
+    expect(points.get(dindon)).toBe(6);
     for (const civil of vraisCivils) {
-      expect(points.get(civil), civil).toBe('0');
+      expect(points.get(civil), civil).toBe(0);
     }
   });
 });

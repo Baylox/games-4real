@@ -613,7 +613,7 @@ describe('PartiePaireComponent', () => {
   });
 
   describe('la fin', () => {
-    it('la paire prise : les deux paires révélées, 3 points, le signal de fin et l’historique', async () => {
+    it('la paire prise : les deux paires révélées sans points à l’écran, le signal de fin et l’historique', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
       await prendre(montage, 'Fou');
@@ -625,7 +625,8 @@ describe('PartiePaireComponent', () => {
       expect(texte(montage.racine, 'bilan-fin')).toBe('Léa a pris la paire de Bruno.');
       expect(
         Array.from(montage.racine.querySelectorAll('[data-testid="resultat-joueur"]')).map(lu),
-      ).toEqual(['Léa Blancs Les tours +3 points', 'Bruno Noirs Les fous']);
+      ).toEqual(['Léa Blancs Les tours', 'Bruno Noirs Les fous']);
+      expect(montage.racine.textContent).not.toMatch(/points|classement/);
       expect(montage.sons.at(-1)).toEqual(sonDuMoment('fin', true));
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement[0]).toEqual({ rang: 1, prenom: 'Léa', points: 3 });

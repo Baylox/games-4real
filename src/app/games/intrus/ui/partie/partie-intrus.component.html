@@ -63,12 +63,7 @@
       (continuer)="validerDevinette()"
     />
   } @else if (vue.phase === 'fin') {
-    <app-fin
-      [resultat]="vue.resultat"
-      [classement]="classement()"
-      (rejouer)="store.rejouer()"
-      (accueil)="retourALAccueil()"
-    />
+    <app-fin [resultat]="vue.resultat" (rejouer)="store.rejouer()" (accueil)="retourALAccueil()" />
   }
 }
 
@@ -81,5 +76,5 @@
   (confirme)="abandonner()"
   (annule)="abandonDemande.set(false)"
 >
-  <p>La partie en cours s’arrête et personne ne marque de points.</p>
+  <p>La partie en cours s’arrête et personne ne gagne.</p>
 </app-confirmation>

@@ -25,7 +25,6 @@ export interface ResultatJoueurAffiche {
   readonly teinte: Teinte;
   readonly camp: Camp;
   readonly affichage: string;
-  readonly points: number;
 }
 
 export type VuePartie =
@@ -66,13 +65,12 @@ export function vueDeLaPartie(
       comment: resultat.comment,
       gagnant: resultat.gagnant?.prenom ?? null,
       perdant: perdant?.prenom ?? null,
-      joueurs: resultat.joueurs.map(({ id, prenom, camp, restant, points }) => ({
+      joueurs: resultat.joueurs.map(({ id, prenom, camp, restant }) => ({
         id,
         prenom,
         teinte: teinteDe(prenom),
         camp,
         affichage: formaterPendule(restant),
-        points,
       })),
     };
   }

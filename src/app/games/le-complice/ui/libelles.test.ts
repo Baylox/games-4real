@@ -64,7 +64,7 @@ describe('règles du Complice', () => {
       'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
       'Points : 1 point par bonne réponse ; 2 points de plus pour chaque joueur qui a désigné le complice ; 3 points de plus pour le complice si moins de la moitié des autres l’ont désigné.',
       'Avec l’option «\u00a0Complice démasqué, complice ruiné\u00a0», le complice démasqué (désigné par au moins la moitié des autres) ne marque rien de la manche, pas même ses bonnes réponses.',
-      'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
+      'À la fin, celui qui a le plus de points gagne la partie.',
     ]);
   });
 

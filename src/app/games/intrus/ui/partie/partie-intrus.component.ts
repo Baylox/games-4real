@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration, type MomentDeVibration } from '../../../../core/preferences/vibrations';
-import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
@@ -40,7 +39,6 @@ import { vueDeLaPartie } from '../vue-partie';
 })
 export class PartieIntrusComponent {
   protected readonly store = inject(SessionIntrusStore);
-  private readonly scores = inject(ScoresService);
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
@@ -53,12 +51,6 @@ export class PartieIntrusComponent {
       ? null
       : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
-  protected readonly classement = computed(() =>
-    this.scores.classement().map((ligne) => ({
-      ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
-    })),
-  );
   protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
   protected readonly abandonDemande = signal(false);
 

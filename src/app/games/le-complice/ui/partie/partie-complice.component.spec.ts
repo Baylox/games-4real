@@ -712,6 +712,7 @@ describe('PartieCompliceComponent', () => {
         'Chloé complice 3 fois +15 points',
         'Bruno jamais complice +9 points',
       ]);
+      expect(montage.racine.textContent).not.toContain('classement');
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement.map(({ prenom, points }) => [prenom, points])).toEqual([
         ['Alice', 21],

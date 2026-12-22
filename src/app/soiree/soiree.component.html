@@ -1,0 +1,70 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Retour
+</a>
+
+<header class="ecran__entete">
+  <h1 #titre tabindex="-1">Le classement de la soirée</h1>
+  <p class="chapeau">
+    @if (classement().length > 0) {
+      Pour ceux qui comptent&nbsp;: les points de toutes les parties de la soirée.
+    } @else {
+      Personne n’a encore de points. Ils s’ajoutent tout seuls à la fin des parties.
+    }
+  </p>
+</header>
+
+@if (classement().length > 0) {
+  <section class="section" aria-label="Les points">
+    <app-classement [lignes]="classement()" />
+    <app-partage-classement [lignes]="classement()" />
+  </section>
+}
+
+@if (soireeTerminable()) {
+  <div class="soiree__fin">
+    <a class="bouton bouton--principal" routerLink="/podium">Terminer la soirée</a>
+    <p class="soiree__aide">Le podium, le gage du dernier et «&nbsp;Nouvelle soirée&nbsp;».</p>
+  </div>
+}
+
+@if (titres().length > 0) {
+  <app-titres-soiree [titres]="titres()" />
+}
+
+@if (palmaresOuvert()) {
+  <a class="bouton bouton--secondaire soiree__lien" routerLink="/palmares"
+    >Le palmarès des soirées</a
+  >
+}
+
+@if (classement().length > 0) {
+  <button
+    type="button"
+    class="bouton bouton--discret soiree__lien"
+    (click)="remiseAZeroDemandee.set(true)"
+  >
+    Remettre les scores à zéro
+  </button>
+}
+
+<app-confirmation
+  [ouverte]="remiseAZeroDemandee()"
+  titre="Remettre les scores à zéro&#8239;?"
+  libelleConfirmer="Remettre les scores à zéro"
+  [danger]="true"
+  (confirme)="remettreAZero()"
+  (annule)="remiseAZeroDemandee.set(false)"
+>
+  <p>Tous les points et les titres de la soirée seront effacés. Les joueurs restent inscrits.</p>
+</app-confirmation>

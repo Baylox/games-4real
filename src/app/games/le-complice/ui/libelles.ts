@@ -50,7 +50,7 @@ export function reglesDuJeu(): readonly string[] {
     'Le téléphone corrige seul, affiche les scores de la manche à toute la table, puis recueille les votes et les compte seul.',
     `Points : ${bareme('le')}`,
     `Avec l’option ${OPTION_COMPLICE_RUINE}, ${effetCompliceDemasqueRuine()}.`,
-    'À la fin de la partie, chacun voit les points qu’il a gagnés ; ils rejoignent le classement de la soirée.',
+    'À la fin, celui qui a le plus de points gagne la partie.',
   ];
 }
 

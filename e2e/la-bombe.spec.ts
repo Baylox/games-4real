@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 import donnees from '../src/app/games/la-bombe/data/themes.json' with { type: 'json' };
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
@@ -75,12 +76,6 @@ async function attendreLExplosion(page: Page, perdant: string): Promise<void> {
   await expect(page.getByTestId('texte-explosion')).toHaveText(
     new RegExp(`^Elle était dans les mains (de |d’)${perdant}\\.$`),
   );
-}
-
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
 }
 
 test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async ({ page }) => {
@@ -885,7 +880,7 @@ test('abandon en pleine partie : « Continuer la partie » ne change rien, aband
   await dialogue.getByRole('button', { name: 'Abandonner la partie' }).click();
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
-  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual([]);
 
   // L'adresse de la partie ne la rouvre pas : retour à la configuration.
   await page.goto('./#/la-bombe/partie');

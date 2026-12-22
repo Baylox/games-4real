@@ -598,12 +598,11 @@ describe('ConfigurationComponent', () => {
       ]);
     });
 
-    it('donne les points sur une ligne à part, dindon compris', async () => {
+    it('dit comment on gagne, sans parler de points', async () => {
       const { racine } = await monter();
 
-      expect(texte(element(racine, 'regles-points'))).toBe(
-        '2 par civil gagnant, enquêteur compris, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le dindon s’il se fait éliminer.',
-      );
+      expect(texte(element(racine, 'regles'))).toContain('Les civils gagnent s’ils éliminent');
+      expect(texte(element(racine, 'regles'))).not.toMatch(/points|marque/);
     });
 
     it('dit d’où viennent les mots, et que l’on peut ajouter les siens', async () => {

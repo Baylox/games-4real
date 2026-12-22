@@ -112,13 +112,12 @@
   color: var(--texte-doux);
 }
 
-.fin__points {
+.fin__sort {
   color: var(--texte-doux);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.fin__points--gagnes {
+.fin__sort--gagne {
   color: var(--action);
   font-weight: 650;
 }
