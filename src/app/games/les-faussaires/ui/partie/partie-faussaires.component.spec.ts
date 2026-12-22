@@ -1,0 +1,390 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ALEA } from '../../../../core/alea.token';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_MODE_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { CLE_SESSION_FAUSSAIRES } from '../../session/cles';
+import {
+  BRUNO,
+  demarrer,
+  EMMA,
+  horloge,
+  jouer,
+  MAINTENANT,
+  passerLaNuit,
+  toutLeMondeVote,
+} from '../../session/aides-test';
+import {
+  faireConfiance,
+  passerAuVote,
+  poserLaCarte,
+  voirTelegramme,
+  voter,
+} from '../../session/session';
+import type { SessionFaussaires } from '../../session/types';
+import { SessionFaussairesStore } from '../session-faussaires.store';
+import { PartieFaussairesComponent } from './partie-faussaires.component';
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartieFaussairesComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+  readonly sons: readonly Son[];
+  readonly attendre: (millisecondes?: number) => void;
+}
+
+/** `session` à `null` : on repart du stockage tel qu'il est, comme après un rechargement. */
+async function monter(
+  session: SessionFaussaires | null,
+  stockage: Stockage = creerStockageEnMemoire(),
+): Promise<Montage> {
+  if (session !== null) {
+    stockage.ecrire(CLE_SESSION_FAUSSAIRES, session);
+  }
+  let maintenant = MAINTENANT;
+  const sons: Son[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: ALEA, useValue: () => 0.4 },
+      { provide: HORLOGE, useValue: () => maintenant },
+      {
+        provide: SonService,
+        useValue: { disponible: true, jouer: (son: Son) => void sons.push(son) },
+      },
+      { provide: VibrationService, useValue: { disponible: true, vibrer: () => undefined } },
+      {
+        provide: VeilleService,
+        useValue: { activer: () => undefined, desactiver: () => undefined },
+      },
+      SessionFaussairesStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartieFaussairesComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    sons,
+    attendre: (millisecondes = 1_000) => {
+      maintenant += millisecondes;
+    },
+  };
+}
+
+const elements = (racine: HTMLElement, testId: string): HTMLElement[] =>
+  Array.from(racine.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`));
+
+function element(racine: HTMLElement, testId: string): HTMLElement {
+  const [trouve] = elements(racine, testId);
+  if (trouve === undefined) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/[ \t\r\n]+/g, ' ').trim() ?? '';
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
+  const trouve = Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  if (trouve === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
+
+/** Les textes d'une rangée, séparés d'une espace comme à l'écran. */
+const morceaux = (rangee: HTMLElement): string =>
+  Array.from(rangee.children)
+    .map((enfant) => propre(enfant.textContent))
+    .filter((morceau) => morceau !== '')
+    .join(' ');
+
+const prenoms = (racine: HTMLElement): string[] =>
+  elements(racine, 'choix').map((choix) => propre(choix.textContent));
+
+async function declencher({ fixture }: Montage, cible: HTMLElement, type: string): Promise<void> {
+  cible.dispatchEvent(new Event(type, { bubbles: true }));
+  await fixture.whenStable();
+}
+
+/** Un toucher, un peu après l'arrivée de l'écran. */
+async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
+  montage.attendre();
+  cible.click();
+  await montage.fixture.whenStable();
+}
+
+/** Le joueur maintient le bouton sous la carte, puis le relâche. */
+async function lire(montage: Montage): Promise<string> {
+  const appui = element(montage.racine, 'bouton-mot');
+  await declencher(montage, appui, 'pointerdown');
+  const lu = propre(element(montage.racine, 'telegramme').textContent);
+  await declencher(montage, appui, 'pointerup');
+  return lu;
+}
+
+async function choisir(montage: Montage, prenom: string, libelle: string): Promise<void> {
+  const choix = elements(montage.racine, 'choix').find((c) => propre(c.textContent) === prenom);
+  if (choix === undefined) {
+    throw new Error(`Prénom ${prenom} introuvable`);
+  }
+  await toucher(montage, choix);
+  await toucher(montage, bouton(montage.racine, libelle));
+}
+
+/** L'écran tel qu'on le voit par-dessus l'épaule, prénoms mis à part. */
+const squelette = (racine: HTMLElement): string =>
+  propre(racine.textContent).replace(/Alice|Bruno|Chloé|David|Emma|Fanny/g, '…');
+
+const chezBruno = (): SessionFaussaires =>
+  faireConfiance(poserLaCarte(voirTelegramme(demarrer()), horloge), 2, horloge);
+
+describe('PartieFaussairesComponent', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  describe('la nuit', () => {
+    it('ne met le camp et le télégramme dans la page que pendant l’appui', async () => {
+      const montage = await monter(chezBruno());
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      expect(montage.racine.textContent).not.toContain('faussaire');
+      expect(await lire(montage)).toMatch(/^Tu es faussaire, avec Emma.* est (honnête|faussaire)/);
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(0);
+      expect(montage.racine.textContent).not.toContain('faussaire');
+    });
+
+    it('un honnête lit qu’il est honnête, et que son télégramme peut être faux', async () => {
+      const montage = await monter(demarrer());
+
+      const lu = await lire(montage);
+      expect(lu).toContain('Tu es honnête');
+      expect(lu).toContain('vrai ou faux');
+    });
+
+    it('attend que le télégramme soit lu', async () => {
+      const montage = await monter(demarrer());
+
+      expect(bouton(montage.racine, 'C’est lu').disabled).toBe(true);
+      await lire(montage);
+      expect(bouton(montage.racine, 'C’est lu').disabled).toBe(false);
+    });
+
+    it('montre à un honnête et à un faussaire le même écran, hors de la carte', async () => {
+      const honnete = await monter(demarrer());
+      const lectureHonnete = squelette(honnete.racine);
+      await lire(honnete);
+      await toucher(honnete, bouton(honnete.racine, 'C’est lu'));
+      const choixHonnete = squelette(honnete.racine);
+      TestBed.resetTestingModule();
+
+      const faussaire = await monter(chezBruno());
+      expect(squelette(faussaire.racine)).toBe(lectureHonnete);
+      await lire(faussaire);
+      await toucher(faussaire, bouton(faussaire.racine, 'C’est lu'));
+      expect(squelette(faussaire.racine)).toBe(choixHonnete);
+    });
+
+    it('fait toucher un prénom, puis passe au suivant sans garder trace du choix', async () => {
+      const montage = await monter(demarrer());
+      await lire(montage);
+      await toucher(montage, bouton(montage.racine, 'C’est lu'));
+
+      expect(titre(montage.racine)).toBe('À qui fais-tu le plus confiance\u00a0?');
+      expect(prenoms(montage.racine)).toEqual(['Bruno', 'Chloé', 'David', 'Emma', 'Fanny']);
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+      await choisir(montage, 'David', 'Joueur suivant');
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      expect(montage.racine.textContent).not.toContain('David');
+    });
+
+    it('ignore un double toucher à l’arrivée d’un écran', async () => {
+      const montage = await monter(demarrer());
+      await lire(montage);
+      await toucher(montage, bouton(montage.racine, 'C’est lu'));
+      elements(montage.racine, 'choix')[0].click();
+      await montage.fixture.whenStable();
+      bouton(montage.racine, 'Joueur suivant').click();
+      await montage.fixture.whenStable();
+
+      expect(titre(montage.racine)).toBe('À qui fais-tu le plus confiance\u00a0?');
+    });
+
+    it('en mode toucher, un toucher ouvre la carte et le suivant la ferme', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
+      const montage = await monter(demarrer(), stockage);
+      const appui = element(montage.racine, 'bouton-mot');
+
+      await toucher(montage, appui);
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(1);
+      await toucher(montage, appui);
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(0);
+    });
+
+    it('cache le télégramme quand la page passe en arrière-plan', async () => {
+      const montage = await monter(demarrer());
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await montage.fixture.whenStable();
+
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(0);
+    });
+
+    it('reprend carte fermée après un rechargement', async () => {
+      const { stockage } = await monter(voirTelegramme(chezBruno()));
+      TestBed.resetTestingModule();
+      const { racine } = await monter(null, stockage);
+
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+      expect(racine.textContent).not.toContain('faussaire');
+    });
+  });
+
+  describe('le débat', () => {
+    it('décompte le temps, puis invite au vote sans rien bloquer', async () => {
+      vi.useFakeTimers();
+      try {
+        const montage = await monter(passerLaNuit(demarrer()));
+        const { racine, fixture } = montage;
+        expect(propre(element(racine, 'temps-restant').textContent)).toBe('4:00');
+
+        montage.attendre(61_000);
+        await vi.advanceTimersByTimeAsync(300);
+        fixture.detectChanges();
+        expect(propre(element(racine, 'temps-restant').textContent)).toBe('2:59');
+
+        montage.attendre(180_000);
+        await vi.advanceTimersByTimeAsync(300);
+        fixture.detectChanges();
+        expect(propre(element(racine, 'fin-debat').textContent)).toBe(
+          'Le temps est écoulé, place au vote.',
+        );
+        expect(montage.sons).toEqual([sonDuMoment('bip', true)]);
+
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(montage.sons).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('rappelle les camps déjà révélés et l’enjeu du vote', async () => {
+      const { racine } = await monter(passerLaNuit(jouer([0, BRUNO])));
+
+      expect(propre(element(racine, 'enjeu').textContent)).toBe(
+        'Encore un faussaire à démasquer\u00a0: le prochain vote décide de tout.',
+      );
+      expect(elements(racine, 'revele').map(morceaux)).toEqual([
+        'Alice honnête',
+        'Bruno faussaire',
+      ]);
+    });
+  });
+
+  describe('le vote', () => {
+    it('fait voter chacun, compte les voix, puis révèle le camp devant toute la table', async () => {
+      let session = passerAuVote(passerLaNuit());
+      for (const suspect of [1, 0, 1, 1, 1]) {
+        session = voter(session, suspect);
+      }
+      const montage = await monter(session);
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Fanny');
+      await choisir(montage, 'Bruno', 'Compter les voix');
+
+      expect(titre(montage.racine)).toBe('La table désigne Bruno');
+      expect(montage.racine.textContent).not.toContain('faussaire');
+      expect(elements(montage.racine, 'voix').map(morceaux)).toEqual([
+        'Bruno 5 voix',
+        'Alice 1 voix',
+      ]);
+
+      await toucher(montage, bouton(montage.racine, 'Révéler le camp de Bruno'));
+      expect(titre(montage.racine)).toBe('Bruno est faussaire');
+      expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
+      await toucher(montage, bouton(montage.racine, 'Commencer la nuit 2'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+    });
+
+    it('fait départager les ex æquo par la table', async () => {
+      let session = passerAuVote(passerLaNuit());
+      for (const suspect of [1, 0, 1, 1, 0, 0]) {
+        session = voter(session, suspect);
+      }
+      const montage = await monter(session);
+
+      expect(titre(montage.racine)).toBe('Égalité entre Alice et Bruno');
+      expect(propre(montage.racine.textContent)).toMatch(/S’il y a encore égalité, \S+ tranche\./);
+      expect(prenoms(montage.racine)).toEqual(['Alice', 'Bruno']);
+      await choisir(montage, 'Alice', 'Révéler le camp d’Alice');
+      expect(titre(montage.racine)).toBe('Alice est honnête');
+    });
+  });
+
+  describe('la fin', () => {
+    const avantLaFin = (): SessionFaussaires =>
+      toutLeMondeVote(passerLaNuit(jouer([0, BRUNO], (joueur) => (joueur === 3 ? 0 : 3))), EMMA);
+
+    it('raconte la partie, ne donne aucun point et l’inscrit une seule fois à l’historique', async () => {
+      const montage = await monter(avantLaFin());
+      const ajouter = vi.spyOn(TestBed.inject(ScoresService), 'ajouter');
+      await toucher(montage, bouton(montage.racine, 'Révéler le camp d’Emma'));
+      await toucher(montage, bouton(montage.racine, 'Voir toute l’histoire'));
+
+      const { racine } = montage;
+      expect(titre(racine)).toBe('Les honnêtes gagnent');
+      expect(propre(racine.textContent)).toContain('Les faussaires étaient Bruno et Emma.');
+      expect(elements(racine, 'journee')).toHaveLength(3);
+      expect(propre(elements(racine, 'journee')[1].textContent)).toContain(
+        'C’était faux, truqué par Bruno et Emma à la fois.',
+      );
+      expect(propre(elements(racine, 'journee')[0].textContent)).toContain('truqué d’avance');
+      expect(ajouter).not.toHaveBeenCalled();
+      expect(racine.textContent).not.toMatch(/\d points?/);
+      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
+
+      TestBed.resetTestingModule();
+      await monter(null, montage.stockage);
+      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
+    });
+
+    it('rejoue avec les mêmes joueurs', async () => {
+      const montage = await monter(jouer([0, 2]));
+      expect(titre(montage.racine)).toBe('Les faussaires gagnent');
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+    });
+  });
+
+  it('abandonne après confirmation et revient à l’accueil', async () => {
+    const montage = await monter(demarrer());
+    const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await toucher(montage, bouton(montage.racine, 'Abandonner la partie'));
+    const dialogue = montage.racine.querySelector('dialog');
+    expect(propre(dialogue?.textContent)).toContain('aucun camp ne gagne');
+    await toucher(montage, bouton(dialogue as HTMLElement, 'Abandonner la partie'));
+
+    expect(naviguer).toHaveBeenCalledWith(['/']);
+    expect(TestBed.inject(SessionFaussairesStore).enCours()).toBe(false);
+  });
+});

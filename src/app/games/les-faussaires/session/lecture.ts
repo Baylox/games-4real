@@ -58,6 +58,7 @@ export interface VoteVisible {
   readonly numero: number;
   readonly votant: JoueurVisible;
   readonly suspects: readonly JoueurVisible[];
+  readonly dernier: boolean;
 }
 
 export interface EgaliteVisible {
@@ -169,6 +170,7 @@ export function voteEnCours(session: SessionFaussaires): VoteVisible {
     numero: session.nuits.length,
     votant: visible(session, joueur),
     suspects: suspectsDe(session, joueur).map((id) => visible(session, id)),
+    dernier: joueur === joueursAuTelephone(session).at(-1),
   };
 }
 

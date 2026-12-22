@@ -1,0 +1,33 @@
+<header class="ecran__entete">
+  <p class="moment" data-testid="moment">{{ moment() }}</p>
+  <h1 class="choix__titre">{{ titre() }}</h1>
+  <p class="chapeau" data-testid="chapeau-choix">{{ chapeau() }}</p>
+</header>
+
+<ul class="choix__joueurs" role="list" [attr.aria-label]="titre()">
+  @for (joueur of joueurs(); track joueur.id) {
+    <li>
+      <button
+        type="button"
+        class="choix__joueur"
+        data-testid="choix"
+        [attr.aria-pressed]="selection() === joueur.id"
+        (click)="selection.set(joueur.id)"
+      >
+        <app-carte taille="mini" [teinte]="joueur.teinte" />
+        <span class="choix__prenom">{{ joueur.prenom }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+<div class="zone-pouce">
+  <button
+    type="button"
+    class="bouton bouton--principal"
+    [disabled]="selection() === null"
+    (click)="valider()"
+  >
+    {{ libelleValider()(prenomChoisi()) }}
+  </button>
+</div>

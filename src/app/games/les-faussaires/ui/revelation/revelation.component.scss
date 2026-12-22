@@ -1,0 +1,13 @@
+@use '../commun';
+
+.moment {
+  @include commun.etiquette;
+}
+
+.revelation__titre {
+  @include commun.mots-entiers;
+}
+
+.revelation__texte {
+  font-weight: 650;
+}

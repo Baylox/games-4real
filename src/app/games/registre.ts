@@ -35,6 +35,12 @@ import {
 } from './echecs-au-de/domaine/joueurs';
 import { CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
 import { partieAReprendre as partieDEchecsAuDeAReprendre } from './echecs-au-de/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_FAUSSAIRES,
+  JOUEURS_MINIMUM as MINIMUM_FAUSSAIRES,
+} from './les-faussaires/domaine/joueurs';
+import { CLE_SESSION_FAUSSAIRES } from './les-faussaires/session/cles';
+import { partieAReprendre as partieDesFaussairesAReprendre } from './les-faussaires/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
@@ -104,6 +110,22 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDeBombeAReprendre,
     chargerConfigurationRetenue: () =>
       import('./la-bombe/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'les-faussaires',
+    titre: 'Les faussaires',
+    accroche:
+      'Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais deux faussaires en truquent, peut-être le tien.',
+    joueursMin: MINIMUM_FAUSSAIRES,
+    joueursMax: MAXIMUM_FAUSSAIRES,
+    famille: 'soiree',
+    disponible: true,
+    routes: () =>
+      import('./les-faussaires/les-faussaires.routes').then((module) => module.ROUTES_FAUSSAIRES),
+    cleSession: CLE_SESSION_FAUSSAIRES,
+    partieAReprendre: partieDesFaussairesAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./les-faussaires/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-pendule',

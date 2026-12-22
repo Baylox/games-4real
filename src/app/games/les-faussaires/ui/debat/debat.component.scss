@@ -1,0 +1,52 @@
+@use '../commun';
+
+.moment {
+  @include commun.etiquette;
+}
+
+.debat__titre {
+  @include commun.mots-entiers;
+}
+
+.debat__sous-titre {
+  font-size: var(--taille-intertitre);
+}
+
+.debat__enjeu {
+  font-weight: 650;
+}
+
+// Le minuteur se lit de toute la table, sans jamais empêcher de passer au vote.
+.debat__minuteur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+  padding: var(--espace-3) var(--espace-5);
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+}
+
+.debat__minuteur-titre {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+}
+
+.debat__minuteur-temps {
+  font-family: var(--police-titre);
+  font-size: var(--taille-titre);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.debat__minuteur--fini {
+  justify-content: center;
+  box-shadow: inset 0 0 0 2px var(--action);
+  color: var(--action);
+  font-family: var(--police-titre);
+  font-size: var(--taille-intertitre);
+  line-height: 1.25;
+  text-align: center;
+}

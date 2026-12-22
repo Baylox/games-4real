@@ -115,7 +115,7 @@ describe('le jour', () => {
     const vote = voteEnCours(passerAuVote(passerLaNuit(continuer(jouerLaJournee(demarrer(), 2)))));
     assert.equal(vote.votant.prenom, 'Alice');
     assert.deepEqual(noms(vote.suspects), ['Bruno', 'David', 'Emma', 'Fanny']);
-    assert.deepEqual(Object.keys(vote).sort(), ['numero', 'suspects', 'votant']);
+    assert.deepEqual(Object.keys(vote).sort(), ['dernier', 'numero', 'suspects', 'votant']);
   });
 
   it('à égalité, nomme les ex æquo, leurs voix et celui qui tranche', () => {

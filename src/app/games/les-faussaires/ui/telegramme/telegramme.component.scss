@@ -1,0 +1,117 @@
+@use '../commun';
+
+.telegramme__titre {
+  @include commun.mots-entiers;
+}
+
+.nuit {
+  @include commun.etiquette;
+}
+
+// La carte ne fait qu'afficher le télégramme : l'appui se fait sur le bouton en dessous.
+.telegramme__zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(90% 70% at 50% 40%, rgb(226 176 74 / 12%), transparent 70%),
+    var(--surface-creuse);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// Bouton d'appui sous la carte : le doigt ne couvre jamais le télégramme.
+.telegramme__appui {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--espace-3) var(--espace-5);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon-grand);
+  background: transparent;
+  color: var(--texte);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+  // Le doigt reste posé : ni défilement, ni sélection, ni loupe, ni menu contextuel.
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  // Écart net avec « Joueur suivant » : le pouce qui lâche ne doit pas tomber dessus.
+  margin-bottom: var(--espace-4);
+
+  &[aria-pressed='true'] {
+    background: var(--surface);
+  }
+}
+
+// Les boutons ne restent pas collés en bas, où ils couvriraient la carte sur un petit
+// téléphone : ils la suivent, et le télégramme s'ouvre toujours juste au-dessus du doigt.
+.telegramme__pouce {
+  position: static;
+  background: none;
+}
+
+// En grand texte, le titre et le chapeau prennent plus de lignes : l'écran se resserre autour de
+// la carte pour que le bouton de lecture reste à l'écran dès l'arrivée, à 360 × 740.
+:host-context(:root[data-grand-texte]) {
+  gap: var(--espace-5);
+
+  .telegramme__zone {
+    padding-block: var(--espace-3);
+  }
+
+  .telegramme__pouce {
+    padding-top: var(--espace-3);
+  }
+}
+
+// La face garde la même hauteur qu'on soit honnête ou faussaire, carte fermée ou ouverte : le bouton
+// ne bouge pas sous le doigt, et la taille de la carte ne trahit personne.
+.telegramme__face {
+  display: grid;
+  // Quatre lignes à loger : la face prend un peu sur les marges du papier.
+  margin: -0.3rem -0.75rem;
+  width: calc(100% + 1.5rem);
+  height: calc(11.1rem * var(--echelle-texte));
+}
+
+.telegramme__contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.telegramme__camp {
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.telegramme__texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+}
+
+.telegramme__phrase {
+  font-family: var(--police-titre);
+  font-size: calc(1.5rem * var(--echelle-titre));
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.telegramme__aide {
+  font-size: var(--taille-detail);
+  line-height: 1.3;
+  text-wrap: balance;
+}

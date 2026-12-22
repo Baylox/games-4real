@@ -1,0 +1,47 @@
+<header class="ecran__entete">
+  <h1 class="telegramme__titre" data-testid="titre-passage">{{ titre() }}</h1>
+  <p class="chapeau">{{ chapeau }}</p>
+</header>
+
+<div class="telegramme__zone" data-testid="carte-telegramme">
+  <app-carte [teinte]="teinte()" [ouverte]="ouverte()">
+    <span class="telegramme__face">
+      @if (ouverte()) {
+        <span class="telegramme__contenu" data-testid="telegramme">
+          <span class="telegramme__camp" data-testid="camp">{{ texteCamp() }}</span>
+          <span class="telegramme__texte">
+            <span class="face-carte__legende">{{ legende() }}</span>
+            <span class="telegramme__phrase" data-testid="texte-telegramme">{{ texte() }}</span>
+          </span>
+          <span class="telegramme__aide">{{ aide() }}</span>
+        </span>
+      }
+    </span>
+  </app-carte>
+</div>
+
+<div class="zone-pouce telegramme__pouce">
+  <button
+    type="button"
+    class="telegramme__appui"
+    data-testid="bouton-mot"
+    [attr.aria-pressed]="ouverte()"
+    (pointerdown)="appliquer('appui')"
+    (pointerup)="appliquer('relachement')"
+    (pointercancel)="appliquer('relachement')"
+    (pointerleave)="appliquer('relachement')"
+    (click)="appliquer('toucher')"
+    (keydown)="surToucheEnfoncee($event)"
+    (keyup)="surToucheRelachee($event)"
+    (blur)="appliquer('perte-de-focus')"
+    (contextmenu)="$event.preventDefault()"
+  >
+    {{ consigne() }}
+  </button>
+  <button type="button" class="bouton bouton--principal" [disabled]="!vu()" (click)="passer()">
+    {{ libelleSuite() }}
+  </button>
+</div>
+
+<!-- La nuit passe sous les boutons : le bouton de lecture reste sous la main dès l'arrivée. -->
+<p class="nuit" data-testid="moment">{{ nuit() }}</p>

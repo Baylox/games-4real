@@ -1,0 +1,106 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner la partie
+      </button>
+    </div>
+  }
+
+  @if (vue.phase === 'lecture') {
+    <app-telegramme
+      [prenom]="vue.joueur.prenom"
+      [teinte]="vue.joueur.teinte"
+      [numero]="vue.numero"
+      [camp]="vue.camp"
+      [complice]="vue.complice"
+      [sujet]="vue.sujet"
+      [dit]="vue.dit"
+      [vu]="vue.vu"
+      [dernier]="vue.dernier"
+      [derniereNuit]="vue.derniereNuit"
+      [mode]="modeLecture()"
+      (lu)="store.voirTelegramme()"
+      (apparition)="vibrer('mot')"
+      (suivant)="store.poserLaCarte()"
+    />
+  } @else if (vue.phase === 'confiance') {
+    <app-choix
+      [cle]="cle()"
+      [moment]="libelles.libelleNuit(vue.numero)"
+      [titre]="libelles.titreConfiance()"
+      [chapeau]="libelles.chapeauConfiance(vue.joueur.prenom)"
+      [joueurs]="vue.autres"
+      [libelleValider]="libelleSuite(vue.dernier, 'confiance')"
+      (choisi)="store.faireConfiance($event)"
+    />
+  } @else if (vue.phase === 'debat') {
+    <app-debat
+      [numero]="vue.numero"
+      [fin]="vue.fin"
+      [premier]="vue.premier.prenom"
+      [bilan]="vue.bilan"
+      [reveles]="vue.reveles"
+      (tempsEcoule)="jouer('bip')"
+      (voter)="store.passerAuVote()"
+    />
+  } @else if (vue.phase === 'vote') {
+    <app-choix
+      [cle]="cle()"
+      [moment]="libelles.libelleJour(vue.numero)"
+      [titre]="libelles.titrePassage(vue.votant.prenom)"
+      [chapeau]="libelles.chapeauVote(vue.votant.prenom)"
+      [joueurs]="vue.suspects"
+      [libelleValider]="libelleSuite(vue.dernier, 'vote')"
+      (choisi)="store.voter($event)"
+    />
+  } @else if (vue.phase === 'egalite') {
+    <app-choix
+      [cle]="cle()"
+      [moment]="libelles.libelleJour(vue.numero)"
+      [titre]="libelles.titreEgalite(prenomsDe(vue.exAequo))"
+      [chapeau]="libelles.chapeauEgalite(vue.voix, vue.arbitre)"
+      [joueurs]="vue.exAequo"
+      [libelleValider]="libelles.libelleDesigner"
+      (choisi)="departager($event)"
+    />
+  } @else if (vue.phase === 'depouillement') {
+    <app-depouillement
+      [numero]="vue.numero"
+      [designe]="vue.designe"
+      [decompte]="vue.decompte"
+      (reveler)="reveler()"
+    />
+  } @else if (vue.phase === 'revelation') {
+    <app-revelation
+      [numero]="vue.numero"
+      [joueur]="vue.designe"
+      [camp]="vue.camp"
+      [bilan]="vue.bilan"
+      [termine]="vue.termine"
+      (suite)="suite()"
+    />
+  } @else if (vue.phase === 'fin') {
+    <app-fin-faussaires
+      [vainqueur]="vue.vainqueur"
+      [faussaires]="vue.faussaires"
+      [journees]="vue.journees"
+      [plusCrus]="vue.plusCrus"
+      [fois]="vue.fois"
+      (rejouer)="store.rejouer()"
+      (accueil)="retourALAccueil()"
+    />
+  }
+}
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie en cours s’arrête et aucun camp ne gagne.</p>
+</app-confirmation>
