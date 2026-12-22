@@ -3,7 +3,7 @@
     [numero]="numero()"
     [joueur]="joueur()"
     consigne="Tu vas accuser un seul joueur, à l’abri des regards."
-    (pret)="pret.set(true)"
+    (pret)="devoiler()"
   />
 } @else if (cible(); as visee) {
   <header class="ecran__entete">

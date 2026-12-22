@@ -146,6 +146,37 @@ describe('PartieFilousComponent', () => {
     expect(mancheEnCours(enregistree(montage)).plis).toEqual([0]);
   });
 
+  it('ne dévoile pas les contrats du suivant sur un double toucher de « Garder ce contrat »', async () => {
+    const montage = await monter(auChoix());
+    const { fixture, racine } = montage;
+    await toucher(montage, 'C’est moi');
+    await toucher(montage, 'Le doublé');
+    await toucher(montage, 'Garder ce contrat');
+    bouton(racine, 'C’est moi').click();
+    await fixture.whenStable();
+    expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+    expect(elements(racine, 'offre')).toEqual([]);
+
+    await toucher(montage, 'C’est moi');
+    expect(titre(racine)).toBe('Choisis ton contrat');
+  });
+
+  it('n’ouvre pas l’accusation du suivant sur un double toucher de « Accuser »', async () => {
+    const montage = await monter(aLAccusation());
+    const { fixture, racine } = montage;
+    await toucher(montage, 'C’est moi');
+    await toucher(montage, 'David');
+    await toucher(montage, 'Le dernier');
+    await toucher(montage, 'Accuser');
+    bouton(racine, 'C’est moi').click();
+    await fixture.whenStable();
+    expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+    expect(elements(racine, 'cible')).toEqual([]);
+
+    await toucher(montage, 'C’est moi');
+    expect(titre(racine)).toBe('Qui accuses-tu ?');
+  });
+
   it('note les plis d’un toucher, et annule le dernier', async () => {
     const montage = await monter(commencerLesPlis(distribuer()));
     const { racine } = montage;
