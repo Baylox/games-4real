@@ -7,12 +7,16 @@
 html {
   // 18px par défaut, en respectant la taille choisie dans le navigateur.
   font-size: 112.5%;
-  // WCAG 2.4.11 : l'élément qui reçoit le focus défile au-dessus de la barre du bas
-  // (.zone-pouce), avec la place de son contour de focus.
-  scroll-padding-bottom: calc(var(--hauteur-zone-pouce) + var(--espace-3));
   text-size-adjust: 100%;
   color-scheme: dark;
   background: var(--fond);
+}
+
+// WCAG 2.4.11 : au clavier, l'élément qui reçoit le focus défile au-dessus de la barre du
+// bas (.zone-pouce), avec la place de son contour de focus. Réservé au focus visible : au
+// doigt, rien ne bouge, et un élément touché n'est pas recentré plus bas qu'avant.
+html:has(:focus-visible) {
+  scroll-padding-bottom: calc(var(--hauteur-zone-pouce) + var(--espace-3));
 }
 
 body {
