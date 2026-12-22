@@ -55,8 +55,12 @@ describe('les contrats à l’écran', () => {
       'Deux plis de suite',
       'Moins de plis que Paul',
       'Paul a au moins 2 plis',
-      'Autant de plis qu’un autre',
+      'Au moins un pli, autant qu’un autre',
     ]);
+  });
+
+  it('rappellent que le jumeau doit avoir au moins un pli, comme le verdict', () => {
+    assert.match(contratEnBref('jumeau', 'Paul'), /au moins un pli/i);
   });
 
   it('chaque consigne est une phrase courte', () => {
