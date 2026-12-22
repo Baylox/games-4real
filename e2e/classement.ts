@@ -10,7 +10,10 @@ export async function lignesDuClassement(page: Page): Promise<string[]> {
   const depart = (await titre.textContent())?.trim() ?? '';
 
   await page.goto('./#/soiree');
-  await attendreLeTitre(page, 'Le classement de la soirée');
+  // Le titre s'écrit avant le reste : c'est cette phrase qui dit que le classement est affiché.
+  await attendreQue(page, () =>
+    expect(page.getByTestId('chapeau-classement')).toHaveText(/points/, { timeout: 500 }),
+  );
   const lignes = await page
     .getByTestId('ligne-classement')
     .evaluateAll((elements) =>
@@ -18,18 +21,17 @@ export async function lignesDuClassement(page: Page): Promise<string[]> {
     );
 
   await page.goBack();
-  await attendreLeTitre(page, depart);
+  await attendreQue(page, () => expect(titre).toHaveText(depart, { timeout: 500 }));
   return lignes;
 }
 
 /** Une horloge arrêtée par le scénario arrête aussi l'affichage : on la pousse jusqu'au nouvel écran. */
-async function attendreLeTitre(page: Page, attendu: string): Promise<void> {
-  const titre = page.getByRole('heading', { level: 1 });
+async function attendreQue(page: Page, verifier: () => Promise<void>): Promise<void> {
   await expect(async () => {
     if (await horlogeSimulee(page)) {
       await page.clock.runFor(50);
     }
-    expect((await titre.textContent({ timeout: 500 }))?.trim()).toBe(attendu);
+    await verifier();
   }).toPass({ intervals: [50, 100, 250], timeout: 15_000 });
 }
 

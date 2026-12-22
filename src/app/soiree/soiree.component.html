@@ -15,7 +15,7 @@
 
 <header class="ecran__entete">
   <h1 #titre tabindex="-1">Le classement de la soirée</h1>
-  <p class="chapeau">
+  <p class="chapeau" data-testid="chapeau-classement">
     @if (classement().length > 0) {
       Pour ceux qui comptent&nbsp;: les points de toutes les parties de la soirée.
     } @else {

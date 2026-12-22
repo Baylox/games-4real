@@ -134,7 +134,7 @@ test('partie au temps : le temps de Bruno tombe, Léa gagne, puis la revanche et
   await avancer(page, 10_000);
   await expect(page.getByTestId('titre-fin')).toHaveText('Léa gagne au temps');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Le temps de Bruno est tombé à zéro.');
-  await expect(page.getByTestId('resultat-joueur')).not.toContainText(['point', 'point']);
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
   expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
 
   // La revanche : couleurs inversées, chacun garde son temps.
@@ -181,7 +181,7 @@ test('mat, puis nulle : on dit au téléphone comment la partie s’est finie', 
   await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Mat ou abandon, sur l’échiquier.');
   await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('4:55');
-  await expect(page.getByTestId('resultat-joueur')).not.toContainText(['point', 'point']);
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
 
   // Recharger l'écran de fin ne redonne pas les points.
   const classement = await lignesDuClassement(page);
@@ -379,7 +379,7 @@ test('Armageddon : la nulle fait gagner les noirs ; « Fin de partie » avant «
   await expect(page.getByTestId('bilan-fin')).toHaveText(
     'Nulle avec l’option « Armageddon » : les noirs gagnent.',
   );
-  await expect(page.getByTestId('resultat-joueur')).not.toContainText(['point', 'point']);
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
   expect(await lignesDuClassement(page)).toEqual(['1Bruno3points', '2Léa0point']);
 });
 

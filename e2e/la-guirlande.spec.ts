@@ -382,7 +382,7 @@ test('abandon en pleine manche : « Continuer » ne change rien, « Abandonner �
   await toucher(page, 'C’est moi');
 
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
-  await expect(page.getByRole('dialog')).toContainText('personne ne marque de points');
+  await expect(page.getByRole('dialog')).toContainText('personne ne gagne');
   await page.getByRole('dialog').getByRole('button', { name: 'Continuer la partie' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(titre(page)).toHaveText('À toi, Chloé');

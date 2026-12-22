@@ -220,7 +220,7 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   await expect(page.getByTestId('titre-fin')).toHaveText('Échec et paire : Léa gagne');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Léa a pris la paire de Bruno.');
   await expect(page.getByTestId('paire-revelee')).toHaveText([paireDeLea, paireDeBruno]);
-  await expect(page.getByTestId('resultat-joueur')).not.toContainText(['point', 'point']);
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
   expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
 
   // La revanche : couleurs inversées, nouvelles paires, Bruno découvre la sienne d'abord.

@@ -720,7 +720,7 @@ test('abandonner en plein vote : « Continuer » ne change rien, « Abandonner �
 
   await page.getByRole('button', { name: 'Abandonner la partie' }).click();
   const dialogue = page.getByRole('dialog');
-  await expect(dialogue).toContainText('personne ne marque de points');
+  await expect(dialogue).toContainText('personne ne gagne');
   await dialogue.getByRole('button', { name: 'Continuer la partie' }).click();
   await expect(dialogue).toBeHidden();
   await expect(page.getByTestId('chapeau-vote')).toHaveText(
