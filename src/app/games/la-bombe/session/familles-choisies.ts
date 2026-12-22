@@ -1,6 +1,6 @@
 import type { Stockage } from '../../../core/stockage/stockage';
 import { famillesCochees, famillesEcartees } from '../domaine/familles';
-import { CLE_FAMILLES_ECARTEES_BOMBE } from './cles';
+import { CLE_FAMILLES_ECARTEES_BOMBE, CLE_REGLAGES_BOMBE, CLE_THEMES_JOUES_BOMBE } from './cles';
 import { FAMILLES_BOMBE } from './donnees';
 
 /** La famille « Pour les petits », retirée : le jeu s'adresse à des adultes. */
@@ -22,6 +22,18 @@ const estListeDeTextes = (valeur: unknown): valeur is string[] =>
 
 const toutes = (): string[] => FAMILLES_BOMBE.map((famille) => famille.id);
 
+/** « Commence par », « finit par » : ces thèmes demandent d'épeler, ils se cochent exprès. */
+const FAMILLES_DECOCHEES_PAR_DEFAUT: readonly string[] = ['jeux-de-lettres'];
+
+const existe = (valeur: unknown): valeur is unknown => valeur !== null;
+
+/** Une partie a déjà été lancée sur cet appareil, avec les familles telles qu'elles étaient. */
+function aDejaJoue(stockage: Stockage): boolean {
+  return [CLE_REGLAGES_BOMBE, CLE_THEMES_JOUES_BOMBE].some(
+    (cle) => stockage.lire<unknown>(cle, null, existe) !== null,
+  );
+}
+
 /**
  * Un appareil qui ne gardait que « Pour les petits » avait écarté toutes les autres familles de
  * l'époque, sans elle. Depuis le retrait, chaque choix enregistré la compte parmi les écartées :
@@ -34,9 +46,16 @@ function neGardaitQueLaFamilleRetiree(ecartees: readonly string[]): boolean {
   );
 }
 
-/** Les familles cochées sur l'appareil, dans l'ordre des familles. Toutes sur un appareil neuf. */
+/**
+ * Les familles cochées sur l'appareil, dans l'ordre des familles. Sur un appareil neuf, toutes sauf
+ * « Jeux de lettres » ; sur un appareil qui a déjà joué sans y toucher, toutes, comme avant.
+ */
 export function lireFamillesCochees(stockage: Stockage): string[] {
-  const ecartees = stockage.lire<string[]>(CLE_FAMILLES_ECARTEES_BOMBE, [], estListeDeTextes);
+  const ecartees = stockage.lire<string[]>(
+    CLE_FAMILLES_ECARTEES_BOMBE,
+    aDejaJoue(stockage) ? [] : [...FAMILLES_DECOCHEES_PAR_DEFAUT],
+    estListeDeTextes,
+  );
   if (neGardaitQueLaFamilleRetiree(ecartees)) {
     return toutes();
   }
@@ -48,4 +67,12 @@ export function enregistrerFamillesCochees(stockage: Stockage, cochees: readonly
     ...famillesEcartees(toutes(), cochees),
     FAMILLE_RETIREE,
   ]);
+}
+
+/**
+ * Au lancement d'une partie, écrit les familles cochées même si personne n'y a touché : l'appareil
+ * n'est plus neuf ensuite, et ses familles ne doivent pas changer pour autant.
+ */
+export function fixerLesFamilles(stockage: Stockage): void {
+  enregistrerFamillesCochees(stockage, lireFamillesCochees(stockage));
 }

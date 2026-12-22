@@ -139,6 +139,16 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
   });
 
   describe('configuration d’une nouvelle partie', () => {
+    it('relance avec les familles par défaut de l’appareil neuf après une première partie', () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerReglages(stockage, { prenoms: TROIS, manches: 3 });
+
+      assert.equal(
+        configurationRetenue(stockage, TROIS)?.familles?.includes('jeux-de-lettres'),
+        false,
+      );
+    });
+
     it('reprend les manches retenues, les familles cochées et les joueurs présents', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerReglages(stockage, {
@@ -180,7 +190,7 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
         meche: 'normale',
         derniereMancheExplosive: false,
         demiTour: false,
-        familles: TOUTES,
+        familles: TOUTES.filter((id) => id !== 'jeux-de-lettres'),
       });
     });
 

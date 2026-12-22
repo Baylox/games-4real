@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { allumer, demarrer, exploser, jouerJusquALaFin } from './aides-test';
+import { allumer, demarrer, exploser, jouerJusquALaFin, montrer } from './aides-test';
 import { partieAReprendre } from './reprise';
 
 describe('partieAReprendre', () => {
@@ -8,7 +8,7 @@ describe('partieAReprendre', () => {
     const passage = demarrer();
     const meche = allumer(passage);
 
-    for (const session of [passage, meche, exploser(meche)]) {
+    for (const session of [passage, montrer(passage), meche, exploser(meche)]) {
       assert.equal(
         partieAReprendre(JSON.parse(JSON.stringify(session))),
         true,

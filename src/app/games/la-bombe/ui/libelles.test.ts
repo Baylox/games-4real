@@ -47,7 +47,8 @@ describe('règles de La bombe', () => {
 
   it('affiche exactement ces règles', () => {
     assert.deepEqual(regles, [
-      'Le téléphone affiche un thème, par exemple «\u00a0Une excuse pour arriver en retard\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
+      'Celui qui commence lit le thème à toute la table, par exemple «\u00a0Une excuse pour arriver en retard\u00a0». Prenez le temps qu’il faut\u00a0: la mèche ne brûle pas encore.',
+      'Il allume la mèche. Le thème reste affiché. Celui qui tient le téléphone dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
       'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient\u00a0: si elle refuse ton mot, garde le téléphone et trouve-en un autre.',
       'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres.',
       'La mèche brûle un temps secret, entre 20 et 60 secondes, ou entre 10 et 30 secondes si l’on a choisi la mèche courte. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.',
@@ -275,7 +276,7 @@ describe('libellés de la manche', () => {
     assert.equal(titrePassage('Bruno'), 'Passe le téléphone à Bruno');
     assert.equal(
       consignePassage('Bruno'),
-      'Bruno, quand tout le monde est prêt, allume la mèche\u00a0: le thème apparaît et c’est à toi de jouer.',
+      'Bruno, quand tout le monde écoute, touche «\u00a0Voir le thème\u00a0» et lis-le à voix haute.',
     );
   });
 

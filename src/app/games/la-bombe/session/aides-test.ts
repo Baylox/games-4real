@@ -1,6 +1,12 @@
 import { configuration, figer, horlogeFigee, mulberry32, THEMES } from '../domaine/aides-test';
 import type { Alea, Configuration } from '../domaine/types';
-import { actualiser, allumerLaMeche, demarrerSession, mancheSuivante } from './session';
+import {
+  actualiser,
+  allumerLaMeche,
+  demarrerSession,
+  mancheSuivante,
+  montrerLeTheme,
+} from './session';
 import type { EtapeDe, SessionBombe } from './types';
 
 /** Heure du lancement de la partie dans les tests. */
@@ -19,9 +25,15 @@ export function demarrer(
   );
 }
 
-/** Mèche allumée `PLUS_TARD` après le dernier geste de la session. */
+/** Le thème est à l'écran, à lire à voix haute, `PLUS_TARD` après le dernier geste de la session. */
+export function montrer(session: SessionBombe): SessionBombe {
+  return figer(montrerLeTheme(session, horlogeFigee(session.dernierGeste + PLUS_TARD)));
+}
+
+/** Thème lu, puis mèche allumée `PLUS_TARD` après. */
 export function allumer(session: SessionBombe, alea: Alea = mulberry32(2)): SessionBombe {
-  return figer(allumerLaMeche(session, alea, horlogeFigee(session.dernierGeste + PLUS_TARD)));
+  const lu = montrer(session);
+  return figer(allumerLaMeche(lu, alea, horlogeFigee(lu.dernierGeste + PLUS_TARD)));
 }
 
 export function heureExplosion(session: SessionBombe): number {

@@ -513,7 +513,9 @@ describe('ConfigurationBombeComponent', () => {
         meche: 'normale',
         derniereMancheExplosive: false,
         demiTour: false,
-        familles: FAMILLES_BOMBE.map((famille) => famille.id),
+        familles: FAMILLES_BOMBE.map((famille) => famille.id).filter(
+          (id) => id !== 'jeux-de-lettres',
+        ),
       });
       expect(session?.manche).toBe(1);
       expect(session?.etape).toEqual({ phase: 'passage' });
@@ -576,23 +578,25 @@ describe('ConfigurationBombeComponent', () => {
 
       expect(volet.open).toBe(false);
       expect(propre(volet.querySelector('summary')?.textContent)).toBe(
-        'Les thèmes Toutes les familles',
+        `Les thèmes ${TOUTES.length - 1} familles`,
       );
     });
 
-    it('propose chaque famille à cocher, toutes cochées par défaut, sans « Pour les petits »', async () => {
+    it('propose chaque famille à cocher, toutes cochées par défaut sauf « Jeux de lettres », sans « Pour les petits »', async () => {
       const montage = await monter();
       await ouvrirLeVolet(montage);
 
       for (const famille of FAMILLES_BOMBE) {
-        expect(champ(montage.racine, famille.nom).checked, famille.nom).toBe(true);
+        expect(champ(montage.racine, famille.nom).checked, famille.nom).toBe(
+          famille.id !== 'jeux-de-lettres',
+        );
       }
       expect(propre(element(montage.racine, 'volet-themes').textContent)).not.toContain('petits');
-      expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout décocher');
+      expect(propre(boutonTout(montage.racine).textContent)).toBe('Tout cocher');
     });
 
     it('résume et mémorise le choix quand on décoche une famille', async () => {
-      const montage = await monter();
+      const montage = await monter(QUATRE_JOUEURS, { familles: TOUTES });
       await ouvrirLeVolet(montage);
 
       await basculer(montage, 'Voyages');
@@ -616,7 +620,7 @@ describe('ConfigurationBombeComponent', () => {
     });
 
     it('décoche tout puis recoche tout', async () => {
-      const montage = await monter();
+      const montage = await monter(QUATRE_JOUEURS, { familles: TOUTES });
       await ouvrirLeVolet(montage);
 
       boutonTout(montage.racine).click();
@@ -647,7 +651,7 @@ describe('ConfigurationBombeComponent', () => {
     });
 
     it('lance la partie avec la seule famille « Souvenirs » et tire un de ses thèmes', async () => {
-      const montage = await monter();
+      const montage = await monter(QUATRE_JOUEURS, { familles: TOUTES });
       await ouvrirLeVolet(montage);
       boutonTout(montage.racine).click();
       await montage.fixture.whenStable();
