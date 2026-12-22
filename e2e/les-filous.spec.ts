@@ -66,6 +66,7 @@ async function toucher(page: Page, libelle: string): Promise<void> {
 
 /** Les prénoms dans l'ordre du jeu de cette manche, lus sur l'écran de la donne. */
 async function ordreDuJeu(page: Page, prenoms: readonly string[]): Promise<string[]> {
+  await expect(page.getByTestId('ordre')).toHaveCount(prenoms.length);
   const lignes = await page.getByTestId('ordre').allTextContents();
   return lignes.map((ligne) => prenoms.find((prenom) => ligne.trim().startsWith(prenom)) ?? '');
 }
@@ -291,11 +292,12 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
 
   // L'offre dévoilée se referme, et reste la même.
   await toucher(page, 'C’est moi');
+  await expect(page.getByTestId('offre')).toHaveCount(2);
   const offre = await page.getByTestId('offre').allTextContents();
   await page.getByTestId('offre').first().click();
   await recharger(`Passe le téléphone à ${ordre[0]}`);
   await toucher(page, 'C’est moi');
-  expect(await page.getByTestId('offre').allTextContents()).toEqual(offre);
+  await expect(page.getByTestId('offre')).toHaveText(offre);
   await expect(page.getByRole('button', { name: 'Garder ce contrat' })).toBeDisabled();
   for (const prenom of ordre) {
     if (prenom !== ordre[0]) {
@@ -336,8 +338,8 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   }
 
   // Une révélation rechargée montre toujours le même contrat.
+  await expect(titre(page)).toContainText(`${ordre[0]} avait `);
   const devoile = (await titre(page).textContent()) ?? '';
-  expect(devoile).toContain(`${ordre[0]} avait `);
   await page.reload();
   await expect(titre(page)).toHaveText(devoile);
 });
