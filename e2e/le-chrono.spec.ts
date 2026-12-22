@@ -211,6 +211,40 @@ test('partie complète de 3 manches à 3 joueurs : l’exemple, un « pile », d
   expect(await lignesDuClassement(page)).toEqual(classement);
 });
 
+test('au clavier : le focus est sur « Stop » dès « Partir », une touche maintenue n’arrête rien', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await ouvrirLeChrono(page);
+  await arreterLHorloge(page);
+  await lancerUnePartie(page);
+  await toucher(page, 'C’est moi');
+  await expect(titre(page)).toHaveText('À toi, Alice');
+  await avancer(page, UN_INSTANT);
+
+  const stop = page.getByRole('button', { name: 'Stop', exact: true });
+  await page.getByRole('button', { name: 'Partir', exact: true }).focus();
+  await page.keyboard.down('Enter');
+  await avancer(page, UN_RIEN);
+  await expect(stop).toBeFocused();
+  await expect(stop).toHaveAccessibleDescription('À toi, Alice Cible : 10 secondes');
+
+  // Entrée reste enfoncée : sa répétition automatique arrive sur « Stop » sans l’arrêter.
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await avancer(page, UN_RIEN);
+  await expect(stop).toBeFocused();
+  await expect(page.getByTestId('cadran')).toHaveText(/^0,\d\d\u00a0s$/);
+
+  // Un vrai appui l’arrête aussitôt.
+  await avancer(page, 9_620 - 2 * UN_RIEN);
+  await page.keyboard.press('Enter');
+  await avancer(page, UN_RIEN);
+  await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
+});
+
 test('un essai coupé par un rechargement est annulé et recommence, même repris depuis l’accueil', async ({
   page,
 }) => {
