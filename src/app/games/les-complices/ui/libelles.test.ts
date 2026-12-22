@@ -7,7 +7,9 @@ import {
   exempleDePartie,
   introDeLAlibi,
   libelleApresLecture,
+  libelleApresQuestion,
   libelleApresVote,
+  libelleQuestion,
   messageConfiguration,
   reglesDuJeu,
   texteDesSoupcons,
@@ -48,16 +50,23 @@ describe('les règles des Complices', () => {
       '4 à 10',
       'le même alibi',
       'ne savent pas qui est l’autre',
-      'deux questions',
+      'trois choses',
+      'un seul mot',
       'le droit de mentir',
       'deux prénoms',
       'son prénom et celui de l’autre',
-      'deux innocents',
-      'trois à partir de 7',
+      'Plus de complices que d’innocents',
+      'même à égalité',
       'aucun point',
     ]) {
       assert.ok(regles.includes(passage), passage);
     }
+  });
+});
+
+describe('la première règle', () => {
+  it('dit tout de suite ce qui change par rapport à L’intrus', () => {
+    assert.match(reglesDuJeu()[0], /^Dans L’intrus, .*Ici, deux complices se cherchent/u);
   });
 });
 
@@ -82,7 +91,11 @@ describe('la carte', () => {
 describe('les boutons', () => {
   it('annoncent la suite sans rien trahir', () => {
     assert.equal(libelleApresLecture(false), 'Joueur suivant');
-    assert.equal(libelleApresLecture(true), 'Première question');
+    assert.equal(libelleApresLecture(true), 'Premier mot');
+    assert.equal(libelleQuestion(2, 3), 'Mot 2 sur 3');
+    assert.equal(libelleApresQuestion(2, 3), 'Mot suivant');
+    assert.equal(libelleApresQuestion(3, 3), 'Ouvrir le débat');
+    assert.equal(libelleApresQuestion(2, 2), 'Ouvrir le débat');
     assert.equal(libelleApresVote(false), 'Joueur suivant');
     assert.equal(libelleApresVote(true), 'Finir le vote');
   });
@@ -94,33 +107,27 @@ describe('la fin', () => {
     assert.equal(titreFin('innocents'), 'Les innocents gagnent');
   });
 
-  it('dit pourquoi, en une ou deux phrases courtes', () => {
-    const fin = (
-      vainqueur: 'complices' | 'innocents',
-      seSontTrouves: boolean,
-      temoins: number,
-      requis = 2,
-    ): string => chapeauFin({ vainqueur, seSontTrouves, temoins, requis });
-
-    assert.equal(fin('complices', true, 0), 'Ils se sont trouvés. Personne ne les a démasqués.');
-    assert.equal(
-      fin('complices', true, 1),
-      'Ils se sont trouvés. Un seul innocent les a démasqués, il en fallait 2.',
-    );
-    assert.equal(
-      fin('complices', true, 2, 3),
-      'Ils se sont trouvés. Seuls 2 innocents les ont démasqués, il en fallait 3.',
-    );
-    assert.equal(fin('innocents', false, 0), 'Les complices se sont manqués.');
-    assert.equal(fin('innocents', false, 1), 'Les complices se sont manqués.');
-    assert.equal(
-      fin('innocents', false, 2),
-      'Les complices se sont manqués. En plus, 2 innocents les ont démasqués.',
-    );
-    assert.equal(
-      fin('innocents', true, 3),
-      'Les complices se sont trouvés. Mais 3 innocents les ont démasqués.',
-    );
+  it('dit pourquoi : combien ont trouvé dans chaque camp', () => {
+    for (const [trouveurs, temoins, attendu] of [
+      [2, 0, 'Les deux complices se sont trouvés. Aucun innocent ne les a démasqués.'],
+      [2, 1, 'Les deux complices se sont trouvés. Un seul innocent les a démasqués.'],
+      [
+        2,
+        2,
+        'Les deux complices se sont trouvés. 2 innocents les ont démasqués. À égalité, les innocents gagnent.',
+      ],
+      [2, 3, 'Les deux complices se sont trouvés. 3 innocents les ont démasqués.'],
+      [1, 0, 'Un seul complice a trouvé l’autre. Aucun innocent ne les a démasqués.'],
+      [
+        1,
+        1,
+        'Un seul complice a trouvé l’autre. Un seul innocent les a démasqués. À égalité, les innocents gagnent.',
+      ],
+      [0, 0, 'Aucun complice n’a trouvé l’autre.'],
+      [0, 1, 'Aucun complice n’a trouvé l’autre. Un seul innocent les a démasqués.'],
+    ] as const) {
+      assert.equal(chapeauFin(trouveurs, temoins), attendu);
+    }
   });
 
   it('compte ceux qui ont cru au bluff', () => {

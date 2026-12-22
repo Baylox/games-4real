@@ -23,11 +23,11 @@
     }
     @case ('question') {
       <app-discussion
-        [moment]="libelles.libelleQuestion(vue.numero)"
+        [moment]="libelles.libelleQuestion(vue.numero, vue.nombre)"
         [titre]="vue.texte"
         [premier]="vue.premier"
-        consigne="Ensuite, chacun son tour, en une phrase. Mentir est permis."
-        [libelleSuite]="libelles.libelleApresQuestion(vue.numero)"
+        consigne="Pense à ton alibi. Chacun dit un seul mot. Mentir est permis."
+        [libelleSuite]="libelles.libelleApresQuestion(vue.numero, vue.nombre)"
         (suite)="store.passerALaSuite()"
         (relire)="store.relireUneCarte()"
       />

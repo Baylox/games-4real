@@ -16,12 +16,13 @@ export const LIEUX: readonly string[] = [
   'au bowling',
   'dans un phare',
   'à la patinoire',
-  'en prison',
+  'à la gare',
 ];
 export const LISTE_DE_QUESTIONS: readonly string[] = [
-  'Qu’est-ce qui sentait fort\u00a0?',
-  'Qui commandait là-bas\u00a0?',
-  'Qu’est-ce qui brillait\u00a0?',
+  'Un bruit',
+  'Une couleur',
+  'Une chose ronde',
+  'Un vêtement',
 ];
 
 /** Bruno (1) et Emma (4) sont les complices de toutes les parties de test. */
@@ -44,18 +45,27 @@ export function demarrer(): SessionComplices {
     ...session,
     complices: JUSTE,
     alibis: ['au zoo', 'au casino', 'au bowling', 'dans un phare', 'au casino'],
-    questions: [LISTE_DE_QUESTIONS[0], LISTE_DE_QUESTIONS[1]] as const,
-    premiers: [2, 0] as const,
+    questions: LISTE_DE_QUESTIONS.slice(0, 3),
+    premiers: [2, 0, 3],
   });
 }
 
-/** Chacun a lu sa carte : la première question est posée. */
+/** Une partie d'avant les consignes : deux questions, auxquelles on répondait par une phrase. */
+export function demarrerAncienne(): SessionComplices {
+  return figer({
+    ...demarrer(),
+    questions: ['Qu’est-ce qui sentait fort\u00a0?', 'De quoi as-tu eu honte\u00a0?'],
+    premiers: [2, 0],
+  });
+}
+
+/** Chacun a lu sa carte : la première consigne est donnée. */
 export function lireLesCartes(session: SessionComplices = demarrer()): SessionComplices {
   return figer(session.configuration.prenoms.reduce((s) => passerLaCarte(voirLaCarte(s)), session));
 }
 
-export function passerAuDebat(): SessionComplices {
-  return figer(passerALaSuite(passerALaSuite(lireLesCartes())));
+export function passerAuDebat(session: SessionComplices = demarrer()): SessionComplices {
+  return figer(session.questions.reduce(passerALaSuite, lireLesCartes(session)));
 }
 
 export function passerAuVote(): SessionComplices {

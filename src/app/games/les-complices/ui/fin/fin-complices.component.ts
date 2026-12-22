@@ -19,13 +19,8 @@ export class FinComplicesComponent {
 
   protected readonly titre = computed(() => titreFin(this.fin().vainqueur));
   protected readonly chapeau = computed(() => {
-    const { vainqueur, complices, temoins, requis } = this.fin();
-    return chapeauFin({
-      vainqueur,
-      seSontTrouves: complices.every((complice) => complice.trouve),
-      temoins: temoins.length,
-      requis,
-    });
+    const { complices, temoins } = this.fin();
+    return chapeauFin(complices.filter(({ trouve }) => trouve).length, temoins.length);
   });
   protected readonly texteDesSoupcons = texteDesSoupcons;
 }

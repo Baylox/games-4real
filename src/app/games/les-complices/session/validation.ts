@@ -17,17 +17,34 @@ export function estSessionComplices(valeur: unknown): valeur is SessionComplices
     estPaire(complices, nombre) &&
     estListeDeTextes(alibis, nombre) &&
     alibis[complices[0]] === alibis[complices[1]] &&
-    estListeDeTextes(questions, 2) &&
-    estPaire(premiers, nombre) &&
+    estUnTourDeConsignes(questions, premiers, nombre) &&
     Array.isArray(votes) &&
     votes.length === nombre &&
     votes.every((vote) => vote === null || estPaire(vote, nombre)) &&
-    estEtapeCoherente(valeur['etape'], votes as readonly (Paire | null)[])
+    estEtapeCoherente(
+      valeur['etape'],
+      votes as readonly (Paire | null)[],
+      (questions as string[]).length,
+    )
+  );
+}
+
+/** Trois consignes, ou les deux questions d'une ancienne partie, et qui répond en premier à chacune. */
+function estUnTourDeConsignes(questions: unknown, premiers: unknown, nombre: number): boolean {
+  return (
+    Array.isArray(premiers) &&
+    premiers.every((joueur) => estPosition(joueur, nombre)) &&
+    [2, 3].includes(premiers.length) &&
+    estListeDeTextes(questions, premiers.length)
   );
 }
 
 /** Chaque étape suppose ce qui la précède : autant de votes que de votants passés. */
-function estEtapeCoherente(valeur: unknown, votes: readonly (Paire | null)[]): boolean {
+function estEtapeCoherente(
+  valeur: unknown,
+  votes: readonly (Paire | null)[],
+  consignes: number,
+): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
@@ -40,10 +57,10 @@ function estEtapeCoherente(valeur: unknown, votes: readonly (Paire | null)[]): b
       return estPosition(joueur, nombre) && typeof valeur['vu'] === 'boolean' && votesJusqua(0);
     case 'question':
     case 'debat':
-      return estEtapeDeDiscussion(valeur) && votesJusqua(0);
+      return estEtapeDeDiscussion(valeur, consignes) && votesJusqua(0);
     case 'relecture':
       return (
-        estEtapeDeDiscussion(valeur['retour']) &&
+        estEtapeDeDiscussion(valeur['retour'], consignes) &&
         (joueur === null || estPosition(joueur, nombre)) &&
         votesJusqua(0)
       );
@@ -57,11 +74,11 @@ function estEtapeCoherente(valeur: unknown, votes: readonly (Paire | null)[]): b
   }
 }
 
-function estEtapeDeDiscussion(valeur: unknown): valeur is EtapeDeDiscussion {
+function estEtapeDeDiscussion(valeur: unknown, consignes: number): valeur is EtapeDeDiscussion {
   return (
     estObjet(valeur) &&
     (valeur['phase'] === 'debat' ||
-      (valeur['phase'] === 'question' && (valeur['numero'] === 0 || valeur['numero'] === 1)))
+      (valeur['phase'] === 'question' && estPosition(valeur['numero'], consignes)))
   );
 }
 
