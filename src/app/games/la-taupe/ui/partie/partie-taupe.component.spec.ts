@@ -220,7 +220,8 @@ describe('PartieTaupeComponent', () => {
     const montage = await monter(nouvelle());
     await lireLesRoles(montage);
     await toucher(montage, 'Commencer');
-    await attendre(montage, 5 * 60_000 + 200);
+    ecoule += 5 * 60_000;
+    await attendre(montage, 200);
     expect(titre(montage)).toBe('Léa et Tom passent en jugement');
     expect(montage.racine.textContent).toContain('Les blancs n’ont plus de temps');
     expect(montage.racine.textContent).not.toContain('Reprendre la partie');
