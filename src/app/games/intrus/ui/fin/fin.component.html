@@ -26,7 +26,7 @@
 </div>
 
 <section class="section" aria-labelledby="titre-roles">
-  <h2 id="titre-roles">Les rôles et les points</h2>
+  <h2 id="titre-roles">Les rôles</h2>
   <ul class="liste" role="list">
     @for (joueur of resultat().joueurs; track joueur.id) {
       <li class="rangee" data-testid="resultat-joueur">
@@ -42,20 +42,14 @@
             }
           </span>
         </span>
-        <span class="fin__points" [class.fin__points--gagnes]="joueur.points > 0">
-          {{ joueur.points > 0 ? '+' : '' }}{{ formaterPoints(joueur.points) }}
-        </span>
+        <!-- Seuls les gagnants marquent : le dindon éliminé gagne, même quand son camp perd. -->
+        <span class="fin__sort" [class.fin__sort--gagne]="joueur.points > 0">{{
+          joueur.points > 0 ? 'Gagne' : 'Perd'
+        }}</span>
       </li>
     }
   </ul>
 </section>
-
-@if (classement().length > 0) {
-  <section class="section" aria-labelledby="titre-classement">
-    <h2 id="titre-classement">Le classement de la soirée</h2>
-    <app-classement [lignes]="classement()" />
-  </section>
-}
 
 <div class="zone-pouce">
   <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">Rejouer</button>

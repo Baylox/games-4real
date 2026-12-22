@@ -1,9 +1,4 @@
 import { Component, computed, input, output } from '@angular/core';
-import {
-  ClassementComponent,
-  type LigneClassementAffichee,
-} from '../../../../shared/ui/classement/classement.component';
-import { formaterPoints } from '../../../../shared/ui/format';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { annoncesDeFin, libelleRole, titreVictoire } from '../libelles';
@@ -11,14 +6,13 @@ import type { ResultatAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin',
-  imports: [ClassementComponent, CarteComponent],
+  imports: [CarteComponent],
   templateUrl: './fin.component.html',
   styleUrl: './fin.component.scss',
   host: { class: 'ecran' },
 })
 export class FinComponent {
   readonly resultat = input.required<ResultatAffiche>();
-  readonly classement = input.required<readonly LigneClassementAffichee[]>();
 
   readonly rejouer = output<void>();
   readonly accueil = output<void>();
@@ -33,5 +27,4 @@ export class FinComponent {
   );
 
   protected readonly libelleRole = libelleRole;
-  protected readonly formaterPoints = formaterPoints;
 }

@@ -217,15 +217,15 @@ describe('libellés de L’intrus', () => {
       assert.equal(libelleRole('dindon'), 'Dindon');
     });
 
-    it('révèle le dindon éliminé et annonce ses points', () => {
+    it('révèle le dindon éliminé et annonce qu’il gagne', () => {
       assert.equal(titreRevelation('Alice', 'dindon'), 'Alice était le dindon');
       assert.equal(
         texteRevelation('Alice', 'dindon', 'tour-suivant'),
-        'Le dindon a réussi son coup : 6 points. La partie continue.',
+        'Le dindon a réussi son coup : il gagne. La partie continue.',
       );
       assert.equal(
         texteRevelation('Alice', 'dindon', 'fin'),
-        'Le dindon a réussi son coup : 6 points. Mais il ne reste plus assez de civils : la partie est finie.',
+        'Le dindon a réussi son coup : il gagne. Mais il ne reste plus assez de civils : la partie est finie.',
       );
     });
 
@@ -312,14 +312,14 @@ describe('libellés de L’intrus', () => {
   it('décrit le joueur sans mot : ce qu’il reçoit, son camp et comment il gagne', () => {
     assert.equal(
       descriptionRoleEnOption('sans-mot'),
-      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il marque 8 points. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.',
+      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne avec eux. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.',
     );
   });
 
-  it('décrit le dindon : ce qu’il sait et comment il marque, sans promettre que la partie continue', () => {
+  it('décrit le dindon : ce qu’il sait et comment il gagne, sans promettre que la partie continue', () => {
     assert.equal(
       descriptionRoleEnOption('dindon'),
-      'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il marque 6 points, quel que soit le camp qui gagne.',
+      'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il gagne, quel que soit le camp vainqueur.',
     );
   });
 
@@ -527,7 +527,7 @@ describe('inséparables', () => {
   it('décrit les inséparables : ce qu’ils savent, ce qui leur arrive et avec qui ils gagnent', () => {
     assert.equal(
       descriptionRoleEnOption('inseparables'),
-      'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent et marquent avec les civils.',
+      'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent avec les civils.',
     );
   });
 
@@ -771,7 +771,7 @@ describe('enquêteur', () => {
   it('décrit le rôle : un civil, une enquête, une réponse que lui seul voit, pendant le vote secret', () => {
     assert.equal(
       descriptionRoleEnOption('enqueteur'),
-      'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.',
+      'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne avec les civils.',
     );
   });
 

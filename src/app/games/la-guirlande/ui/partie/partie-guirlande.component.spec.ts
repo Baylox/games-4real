@@ -451,6 +451,7 @@ describe('PartieGuirlandeComponent', () => {
       await toucher(montage, bouton(montage.racine, 'Voir les résultats'));
 
       expect(texte(montage.racine, 'titre-fin')).toBe('Égalité parfaite');
+      expect(montage.racine.textContent).not.toContain('classement');
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement.map(({ prenom }) => prenom).sort()).toEqual(PRENOMS);
       expect(classement.every(({ points }) => points === 3)).toBe(true);

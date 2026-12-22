@@ -215,7 +215,7 @@ describe('vueDeLaPartie', () => {
   });
 
   describe('la fin', () => {
-    it('révèle les deux paires, le vainqueur et ses points', () => {
+    it('révèle les deux paires et le vainqueur', () => {
       const session = figer(
         declarerPrise(fragileAuTourDeLea(AVEC_PENDULE), LEA, 'fou', apres(4_000)),
       );
@@ -234,7 +234,6 @@ describe('vueDeLaPartie', () => {
             camp: 'blancs',
             paire: 'Les tours',
             affichage: '14:57',
-            points: 3,
           },
           {
             id: PAPI,
@@ -243,7 +242,6 @@ describe('vueDeLaPartie', () => {
             camp: 'noirs',
             paire: 'Les fous',
             affichage: '4:59',
-            points: 0,
           },
         ],
       });

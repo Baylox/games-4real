@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration } from '../../../../core/preferences/vibrations';
-import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import {
   momentDuTicTac,
@@ -46,7 +45,6 @@ const BATTEMENT_EN_MS = 200;
 })
 export class PartieBombeComponent {
   protected readonly store = inject(SessionBombeStore);
-  private readonly scores = inject(ScoresService);
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
@@ -65,12 +63,6 @@ export class PartieBombeComponent {
     const etape = this.store.session()?.etape;
     return etape?.phase === 'meche' && etape.tempsRestant === undefined;
   });
-  protected readonly classement = computed(() =>
-    this.scores.classement().map((ligne) => ({
-      ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
-    })),
-  );
   protected readonly abandonDemande = signal(false);
 
   private readonly ecran = computed(() => {

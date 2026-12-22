@@ -53,7 +53,6 @@
       [joueurs]="vue.joueurs"
       [gagnants]="vue.gagnants"
       [manches]="vue.manches"
-      [classement]="classement()"
       (rejouer)="store.rejouer()"
       (accueil)="retourALAccueil()"
     />
@@ -69,5 +68,5 @@
   (confirme)="abandonner()"
   (annule)="abandonDemande.set(false)"
 >
-  <p>La partie en cours s’arrête et personne ne marque de points.</p>
+  <p>La partie en cours s’arrête et personne ne gagne.</p>
 </app-confirmation>

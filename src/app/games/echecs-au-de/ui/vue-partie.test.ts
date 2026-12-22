@@ -47,7 +47,7 @@ describe('la vue de la partie', () => {
     assert.equal(vue.tours, 1);
   });
 
-  it('montre la fin : le vainqueur, les tours joués et les points', () => {
+  it('montre la fin : le vainqueur et les tours joués', () => {
     const vue = vueDeLaPartie(
       declarerFin(auTourDeBruno(), { comment: 'victoire', gagnant: 1 }),
       teinteDe,
@@ -59,8 +59,8 @@ describe('la vue de la partie', () => {
       gagnant: 'Bruno',
       tours: 1,
       joueurs: [
-        { id: 0, prenom: 'Léa', teinte: 'or', camp: 'blancs', points: 0 },
-        { id: 1, prenom: 'Bruno', teinte: 'sapin', camp: 'noirs', points: 3 },
+        { id: 0, prenom: 'Léa', teinte: 'or', camp: 'blancs' },
+        { id: 1, prenom: 'Bruno', teinte: 'sapin', camp: 'noirs' },
       ],
     });
   });

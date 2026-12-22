@@ -152,6 +152,17 @@ describe('PalmaresComponent', () => {
     expect(adresse()).toBe('/');
   });
 
+  it('« Retour » ramène au classement de la soirée', async () => {
+    await ouvrirLePalmares([NOEL]);
+
+    Array.from(racine.querySelectorAll('a'))
+      .find((lien) => texte(lien) === 'Retour')
+      ?.click();
+    await banc.fixture.whenStable();
+
+    expect(adresse()).toBe('/soiree');
+  });
+
   it('« Effacer le palmarès » demande confirmation et ne touche à rien si on annule', async () => {
     await ouvrirLePalmares([NOEL]);
 

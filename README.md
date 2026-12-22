@@ -17,8 +17,9 @@ et « Au tour de … » passe la parole au suivant (un bip marque la fin du temp
 activés). Avec le rôle de l'enquêteur (dès 5 joueurs, avec le vote secret), un civil tiré au sort
 lit « Tu es l’enquêteur » sous son mot ; une seule fois dans la partie, devant son bulletin, il
 demande au téléphone si un joueur a le mot des civils, et lui seul voit la réponse : oui pour le
-dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.
-Avec le rôle du dindon, un joueur reçoit le mot des civils et cherche à se faire éliminer.
+dindon, non pour le joueur sans mot et les intrus. Il gagne avec les civils.
+Avec le rôle du dindon, un joueur reçoit le mot des civils et cherche à se faire éliminer : s'il y
+arrive, il gagne, quel que soit le camp vainqueur.
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
@@ -62,8 +63,8 @@ Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour u
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
 perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 minutes) et un ajout
 après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
-partie » ; la victoire rapporte 3 points, une nulle rien. Avec l’option « Armageddon », décochée par
-défaut, il n’y a pas de nulle : une nulle fait gagner les noirs (3 points), et les règles conseillent
+partie ». Avec l’option « Armageddon », décochée par
+défaut, il n’y a pas de nulle : une nulle fait gagner les noirs, et les règles conseillent
 de donner plus de temps aux blancs ; quand on inverse les couleurs, avant la partie ou à la revanche,
 les temps restent aux couleurs.
 
@@ -71,8 +72,7 @@ Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échi
 à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
 les deux pièces de la paire adverse, ou qui fait mat, gagne. On déclare ses prises avec « J’ai
 pris… » avant de finir son tour ; « J’accuse », une fois par partie, rend fragile la paire adverse si
-l’on a deviné juste, la sienne sinon. Une prise ou une accusation par tour, pas les deux. Avec la pendule ou sans limite de temps ; la victoire rapporte
-3 points, une nulle rien. L’option « Touché en silence », dans les variantes, fait taire le
+l’on a deviné juste, la sienne sinon. Une prise ou une accusation par tour, pas les deux. Avec la pendule ou sans limite de temps. L’option « Touché en silence », dans les variantes, fait taire le
 « Touché » : toute prise qui ne gagne pas s’annonce « Prise notée », la paire touchée reste secrète,
 et chacun peut toujours accuser et être accusé.
 
@@ -81,7 +81,7 @@ côté : à chaque tour, « Lancer le dé » tire une pièce (pion, cavalier, fo
 chance sur six chacune) et l’on doit jouer une pièce de ce type, puis toucher « Coup joué ». Si
 aucune ne peut bouger, « Relancer » tire une autre pièce, pas encore écartée ce tour-ci, autant de fois qu’il le faut. Il n’y a ni échec ni mat : on
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
-victoire rapporte 3 points, une nulle rien ; la revanche inverse les couleurs.
+revanche inverse les couleurs.
 
 Neuvième jeu : **La taupe**. Une vraie partie d’échecs à deux contre deux : dans chaque camp, on
 joue un coup sur deux, et l’un des quatre joueurs, tiré en secret, est la taupe. Le téléphone sert
@@ -106,6 +106,14 @@ plus près de 8, 12 puis 16 secondes, mais un saboteur tiré en secret doit rate
 table débat d’une question lue à voix haute. Ensuite, le téléphone montre les écarts sans les prénoms,
 chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare. Deux manches sans grain
 de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
+
+Seule la partie compte : l’écran de fin dit qui gagne et ce qui s’est passé, sans classement. Les
+points ne s’y affichent que dans les jeux où ils désignent le gagnant (La bombe, La guirlande, Le
+chrono à l’aveugle, Le complice). Pour les familles qui veulent quand même compter, les points de
+toutes les parties s’additionnent en silence (une victoire aux échecs à deux en vaut 3, une nulle
+rien ; à L’intrus, 2 par civil gagnant, 6 par intrus ou dindon gagnant, 8 pour le joueur sans mot) :
+le lien « Le classement de la soirée », en bas de l’accueil, mène à la page qui les montre, puis au
+podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
 faussaires, Le grain de sable),
@@ -179,13 +187,15 @@ src/app/
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée
-  accueil/              liste des jeux en trois groupes, joueurs, classement, reprise de partie,
-                        carte d'installation
+  accueil/              liste des jeux en trois groupes, joueurs, reprise de partie, carte
+                        d'installation, et un lien discret vers le classement s'il y a de quoi
+  soiree/               page du classement de la soirée (#/soiree) : points, partage, titres, remise à
+                        zéro, et liens vers le podium et le palmarès
   podium/               fin de soirée : répartition des joueurs sur les marches (pure), écran du podium
                         et gage du dernier : tirage pur (gage.ts), gages dans data/gages.json ;
                         « Nouvelle soirée » archive la soirée au palmarès avant la remise à zéro
-  palmares/             écran du palmarès (#/palmares, lien depuis l'accueil dès qu'une soirée est
-                        archivée) : soirées passées et leur podium, victoires par prénom
+  palmares/             écran du palmarès (#/palmares, lien depuis la page du classement dès qu'une
+                        soirée est archivée) : soirées passées et leur podium, victoires par prénom
   joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; tirage au sort de
                         qui commence (la tablée tourne, l'ordre reste) ; volet « Changer de téléphone »
   games/
@@ -267,8 +277,8 @@ La session de L'intrus est une suite d'états sérialisables (`distribution`, `i
 `revelation`, `devinette`, `fin`). Chaque action est une fonction pure `(session, …) => session`
 qui lève une `ErreurSession` (ou une `ErreurJeu` du domaine) si elle est interdite à ce moment.
 Le `SessionIntrusStore`, fourni sur la route du jeu, applique ces transitions, enregistre la
-session après chacune d'elles et, en fin de partie, ajoute les points au classement et la partie
-à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
+session après chacune d'elles et, en fin de partie, ajoute les points au classement (jamais
+montré sur l'écran de fin) et la partie à l'historique de la soirée : une partie reprend telle quelle après un rechargement de la page.
 Un signal discret marque le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne
 le rejoue pas. La session retient l'instant d'arrivée de chaque écran (`arriveeEcran`) : « Joueur
 suivant », « Passer aux indices », « Passer au vote », « Continuer » et la fin de la devinette sont
@@ -420,8 +430,8 @@ et sans navigateur :
   gâcherait une partie. Le mot n'existe dans le DOM que pendant l'appui (ou, en mode toucher, entre
   deux touchers, et disparaît au passage du téléphone), « Joueur suivant » reste
   désactivé tant qu'on n'a pas vu son mot, un civil et un intrus voient le même écran hormis le mot,
-  le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne vainqueur,
-  mots et points, un doublon de prénom est refusé avec le bon message.
+  le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne le vainqueur
+  et les mots, sans classement, un doublon de prénom est refusé avec le bon message.
 - **`e2e/` avec Playwright** (`npm run e2e`) : une partie complète à 5 joueurs dans un téléphone
   simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
@@ -431,7 +441,7 @@ et sans navigateur :
   deux soirées terminées jusqu'à « Nouvelle soirée », à des dates fixées par `page.clock`, puis lues
   au palmarès avec de longs prénoms, en affichage habituel, grand texte et fort contraste. Pour La bombe
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
-  complète de 3 manches à 3 joueurs jusqu'au classement, des manches jouées avec la seule famille
+  complète de 3 manches à 3 joueurs jusqu'au gagnant, des manches jouées avec la seule famille
   « Pour les petits » (choix gardé après rechargement, lancement bloqué sans famille), la reprise après rechargement, la
   mèche en pause quand l'écran est quitté, le départage des ex æquo, un écran de mèche qui ne change pas d'un caractère tant que
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
@@ -486,6 +496,9 @@ et sans navigateur :
   retrouvés en comparant les télégrammes lus aux camps, une égalité tranchée par la table, la reprise en
   pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
   prénoms dans les trois affichages.
+  Les scénarios lisent les points avec `lignesDuClassement` (`e2e/classement.ts`), qui ouvre la page du
+  classement puis revient : ils prouvent ainsi que recharger ou rouvrir un écran de fin ne les compte
+  pas deux fois.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
   coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
@@ -519,7 +532,8 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    joueurs, sauf pour les jeux à deux joueurs choisis, qui retiennent les deux et leurs couleurs)
    et le dernier jeu lancé (`enregistrerDernierJeu`, `core/dernier-jeu/`).
 4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
-   à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
+   à tous les jeux. Il ne s'affiche que sur sa page (#/soiree) : l'écran de fin et les règles n'en
+   parlent pas, et ne montrent des points que s'ils désignent le gagnant de la partie. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
    joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans

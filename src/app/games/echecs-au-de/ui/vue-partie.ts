@@ -21,10 +21,6 @@ export interface PieceAffichee {
   readonly annonce: string;
 }
 
-export interface ResultatJoueurAffiche extends JoueurAffiche {
-  readonly points: number;
-}
-
 export type VuePartie =
   | {
       readonly phase: 'tour';
@@ -45,7 +41,7 @@ export type VuePartie =
       readonly gagnant: string | null;
       readonly tours: number;
       /** Les blancs, puis les noirs. */
-      readonly joueurs: readonly ResultatJoueurAffiche[];
+      readonly joueurs: readonly JoueurAffiche[];
     };
 
 /**
@@ -65,7 +61,7 @@ export function vueDeLaPartie(session: SessionEchecsAuDe, teinteDe: TeinteDuPren
       comment: resultat.comment,
       gagnant: resultat.gagnant?.prenom ?? null,
       tours: resultat.tours,
-      joueurs: resultat.joueurs.map(({ id, points }) => ({ ...joueur(id), points })),
+      joueurs: resultat.joueurs.map(({ id }) => joueur(id)),
     };
   }
   const auTrait = joueur(etape.joueur);

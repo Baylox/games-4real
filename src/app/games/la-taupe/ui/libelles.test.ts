@@ -39,10 +39,10 @@ describe('les règles affichées', () => {
       /seul son partenaire gagne/,
       /personne ne gagne/,
       /on ne peut pas convenir d’une nulle/i,
-      /ne rapporte pas de points/,
     ]) {
       assert.match(regles, attendu);
     }
+    assert.doesNotMatch(regles, /points|classement/);
   });
 
   it('racontent une partie en dix lignes au plus', () => {

@@ -1082,7 +1082,7 @@ describe('PartieBombeComponent', () => {
       ]);
     });
 
-    it('ajoute les points au classement de la soirée et l’affiche', async () => {
+    it('garde les points pour la soirée, sans en montrer le classement', async () => {
       const { racine } = await jusquALaFin();
 
       expect(TestBed.inject(ScoresService).scores()).toEqual([
@@ -1091,11 +1091,7 @@ describe('PartieBombeComponent', () => {
         { prenom: 'Chloé', points: 2 },
         { prenom: 'Emma', points: 3 },
       ]);
-      // Rang, prénom et points de chaque ligne du classement, sans les espaces de mise en page.
-      const lignes = Array.from(racine.querySelectorAll('[data-testid="ligne-classement"]')).map(
-        (ligne) => ligne.textContent?.replace(/\s+/g, '') ?? '',
-      );
-      expect(lignes).toEqual(['1Emma3points', '2Alice2points', '2Bruno2points', '2Chloé2points']);
+      expect(racine.textContent).not.toContain('classement');
     });
 
     it('ne compte les points qu’une fois, même après un rechargement sur l’écran de fin', async () => {

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -79,12 +80,6 @@ async function toucherLaMoitie(page: Page, camp: 'blancs' | 'noirs'): Promise<vo
   await avancer(page, UN_RIEN);
 }
 
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
-}
-
 test('partie au temps : le temps de Bruno tombe, Léa gagne, puis la revanche et « Rejouer »', async ({
   page,
 }) => {
@@ -139,7 +134,7 @@ test('partie au temps : le temps de Bruno tombe, Léa gagne, puis la revanche et
   await avancer(page, 10_000);
   await expect(page.getByTestId('titre-fin')).toHaveText('Léa gagne au temps');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Le temps de Bruno est tombé à zéro.');
-  await expect(page.getByTestId('resultat-joueur').nth(0)).toContainText('+3 points');
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
   expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
 
   // La revanche : couleurs inversées, chacun garde son temps.
@@ -186,7 +181,7 @@ test('mat, puis nulle : on dit au téléphone comment la partie s’est finie', 
   await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Mat ou abandon, sur l’échiquier.');
   await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('4:55');
-  await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+3 points');
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
 
   // Recharger l'écran de fin ne redonne pas les points.
   const classement = await lignesDuClassement(page);
@@ -384,7 +379,7 @@ test('Armageddon : la nulle fait gagner les noirs ; « Fin de partie » avant «
   await expect(page.getByTestId('bilan-fin')).toHaveText(
     'Nulle avec l’option « Armageddon » : les noirs gagnent.',
   );
-  await expect(page.getByTestId('resultat-joueur').nth(1)).toContainText('+3 points');
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
   expect(await lignesDuClassement(page)).toEqual(['1Bruno3points', '2Léa0point']);
 });
 

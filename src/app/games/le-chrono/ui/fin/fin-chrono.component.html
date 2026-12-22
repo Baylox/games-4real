@@ -27,13 +27,6 @@
   </ul>
 </section>
 
-@if (classement().length > 0) {
-  <section class="section" aria-labelledby="titre-classement">
-    <h2 id="titre-classement">Le classement de la soirée</h2>
-    <app-classement [lignes]="classement()" />
-  </section>
-}
-
 <div class="zone-pouce">
   <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">Rejouer</button>
   <button type="button" class="bouton bouton--discret" (click)="accueil.emit()">

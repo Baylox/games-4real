@@ -32,7 +32,6 @@ describe('règles de La pendule d’échecs', () => {
       `Sous 10 secondes, le temps passe en rouge et le téléphone bipe à chaque seconde.`,
       `Temps écoulé${NBSP}: perdu. Mat ou abandon${NBSP}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${NBSP}: personne ne gagne.`,
       `Une pause arrête les deux temps (pour un coup de fil, un café…).`,
-      `La victoire rapporte 3 points au classement de la soirée, comme dans les autres jeux${NBSP}; une nulle ne compte pas.`,
       `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${NBSP}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs. Quand on inverse les couleurs, avant la partie ou à la ${cite('Revanche')}, les joueurs changent de couleur mais les temps restent aux couleurs${NBSP}: les blancs gardent le temps le plus long.`,
       `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
     ]);

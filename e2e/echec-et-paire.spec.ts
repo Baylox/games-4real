@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -139,12 +140,6 @@ async function annonce(page: Page, texte: string): Promise<void> {
   await expect(page.getByTestId('annonce-noirs')).toHaveText(texte);
 }
 
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
-}
-
 /** Arrête l'horloge de la page : le temps n'avance plus qu'à la demande. */
 async function arreterLHorloge(page: Page): Promise<void> {
   const maintenant = await page.evaluate(() => Date.now());
@@ -225,7 +220,7 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   await expect(page.getByTestId('titre-fin')).toHaveText('Échec et paire : Léa gagne');
   await expect(page.getByTestId('bilan-fin')).toHaveText('Léa a pris la paire de Bruno.');
   await expect(page.getByTestId('paire-revelee')).toHaveText([paireDeLea, paireDeBruno]);
-  await expect(page.getByTestId('resultat-joueur').nth(0)).toContainText('+3 points');
+  await expect(page.locator('body')).not.toContainText(/points?\b|classement/);
   expect(await lignesDuClassement(page)).toEqual(['1Léa3points', '2Bruno0point']);
 
   // La revanche : couleurs inversées, nouvelles paires, Bruno découvre la sienne d'abord.

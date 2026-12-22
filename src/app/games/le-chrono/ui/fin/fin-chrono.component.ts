@@ -1,8 +1,4 @@
 import { Component, computed, input, output } from '@angular/core';
-import {
-  ClassementComponent,
-  type LigneClassementAffichee,
-} from '../../../../shared/ui/classement/classement.component';
 import { formaterPoints } from '../../../../shared/ui/format';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { bilanFin, libellePiles, titreFin } from '../libelles';
@@ -10,7 +6,7 @@ import type { ResultatJoueurAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin-chrono',
-  imports: [ClassementComponent, CarteComponent],
+  imports: [CarteComponent],
   templateUrl: './fin-chrono.component.html',
   styleUrl: './fin-chrono.component.scss',
   host: { class: 'ecran' },
@@ -19,7 +15,6 @@ export class FinChronoComponent {
   readonly joueurs = input.required<readonly ResultatJoueurAffiche[]>();
   readonly gagnants = input.required<readonly string[]>();
   readonly manches = input.required<number>();
-  readonly classement = input.required<readonly LigneClassementAffichee[]>();
 
   readonly rejouer = output<void>();
   readonly accueil = output<void>();

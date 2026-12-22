@@ -13,7 +13,6 @@ import {
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
-import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
@@ -44,7 +43,6 @@ import { vueDeLaPartie } from '../vue-partie';
           [gagnant]="vue.gagnant"
           [nombreDeTours]="vue.tours"
           [joueurs]="vue.joueurs"
-          [classement]="classement()"
           (revanche)="revanche()"
           (accueil)="quitter()"
         />
@@ -204,7 +202,6 @@ import { vueDeLaPartie } from '../vue-partie';
 })
 export class PartieEchecsAuDeComponent {
   protected readonly store = inject(SessionEchecsAuDeStore);
-  private readonly scores = inject(ScoresService);
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -249,13 +246,6 @@ export class PartieEchecsAuDeComponent {
 
   /** « Fin de partie » : on dit comment elle s'est finie. */
   protected readonly declaration = signal(false);
-
-  protected readonly classement = computed(() =>
-    this.scores.classement().map((ligne) => ({
-      ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
-    })),
-  );
 
   private readonly ecran = computed(() => {
     const vue = this.vue();

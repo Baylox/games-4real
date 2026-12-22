@@ -45,7 +45,7 @@ describe('règles d’Échec et paire', () => {
       `Une prise ou une accusation par tour, pas les deux${NBSP}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
       'Un pion qui arrive au bout devient toujours une dame.',
       `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${NBSP}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
-      `Mat, abandon ou nulle${NBSP}: on touche ${cite('Fin de partie')}. La victoire rapporte 3 points au classement de la soirée${NBSP}; une nulle ne compte pas.`,
+      `Mat, abandon ou nulle${NBSP}: on touche ${cite('Fin de partie')}. Nulle${NBSP}: personne ne gagne.`,
       `Si la page est rechargée, les paires, les prises et les accusations sont gardées${NBSP}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
       `Option ${cite('Touché en silence')}${NBSP}: ${descriptionToucheEnSilence()}`,
     ]);

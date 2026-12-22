@@ -55,7 +55,7 @@ describe('règles du Chrono à l’aveugle', () => {
       `Classement de la manche par écart à la cible${NBSP}: 3 points au plus proche, 2 au deuxième, 1 au troisième${NBSP}; des ex æquo au centième marquent autant (et le rang suivant est sauté). «${NBSP}Pile${NBSP}» (moins de 0,01${NBSP}s d’écart)${NBSP}: 3 points de plus.`,
       `Option «${NBSP}Sans dépasser${NBSP}»${NBSP}: qui touche «${NBSP}Stop${NBSP}» après la cible ne marque rien dans la manche et n’est pas classé${NBSP}; les points vont aux plus proches restés sous la cible. Un «${NBSP}pile${NBSP}» n’a pas dépassé.`,
       `Option «${NBSP}Sans repère${NBSP}»${NBSP}: le chrono reste caché dès que le joueur touche «${NBSP}Partir${NBSP}», et il compte seul depuis zéro.`,
-      `Les points vont au classement de la soirée${NBSP}; en fin de partie, le téléphone montre les points de chacun et le classement.`,
+      'À la fin, celui qui a le plus de points gagne la partie.',
       'Un essai coupé avant « Stop » (page rechargée, écran quitté, téléphone verrouillé, appel reçu, autre appli ouverte, « Abandonner la partie » touché) est annulé et recommence.',
     ]);
   });

@@ -5,7 +5,6 @@ import {
   MINUTES_PAR_DEFAUT,
   MINUTES_POSSIBLES,
 } from '../domaine/configuration';
-import { POINTS_DE_LA_VICTOIRE } from '../domaine/points';
 import { SEUIL_ALERTE_EN_MS } from '../domaine/temps';
 import type { Ajout, CodeErreur } from '../domaine/types';
 import type { Camp } from '../session/lecture';
@@ -44,7 +43,6 @@ export function reglesDuJeu(): readonly string[] {
     `Sous ${SECONDES_D_ALERTE} secondes, le temps passe en rouge et le téléphone bipe à chaque seconde.`,
     `Temps écoulé${INS}: perdu. Mat ou abandon${INS}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${INS}: personne ne gagne.`,
     `Une pause arrête les deux temps (pour un coup de fil, un café…).`,
-    `La victoire rapporte ${POINTS_DE_LA_VICTOIRE} points au classement de la soirée, comme dans les autres jeux${INS}; une nulle ne compte pas.`,
     `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${INS}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs. Quand on inverse les couleurs, avant la partie ou à la ${cite('Revanche')}, les joueurs changent de couleur mais les temps restent aux couleurs${INS}: les blancs gardent le temps le plus long.`,
     `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
   ];

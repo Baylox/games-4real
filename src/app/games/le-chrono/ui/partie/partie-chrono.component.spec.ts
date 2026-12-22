@@ -616,6 +616,7 @@ describe('PartieChronoComponent', () => {
       await toucher(montage, 'Voir les résultats');
 
       expect(texte(montage.racine, 'titre-fin')).toBe('Chloé gagne la partie');
+      expect(montage.racine.textContent).not.toContain('classement');
       const classement = TestBed.inject(ScoresService).classement();
       expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
         { prenom: 'Chloé', points: 9 },

@@ -82,8 +82,8 @@ describe('vueDeLaPartie', () => {
       gagnant: 'Léa',
       perdant: 'Bruno',
       joueurs: [
-        { id: 0, prenom: 'Léa', teinte: 'sapin', camp: 'blancs', affichage: '14:40', points: 3 },
-        { id: 1, prenom: 'Bruno', teinte: 'or', camp: 'noirs', affichage: '0,0', points: 0 },
+        { id: 0, prenom: 'Léa', teinte: 'sapin', camp: 'blancs', affichage: '14:40' },
+        { id: 1, prenom: 'Bruno', teinte: 'or', camp: 'noirs', affichage: '0,0' },
       ],
     });
   });

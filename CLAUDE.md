@@ -43,7 +43,7 @@ Commencer par les tests des règles, et dire dans la PR ce qui a changé dans le
 
 ## Public : des adultes
 
-Les joueurs sont une famille d'adultes, pas des enfants. Pas d'option, de famille de mots ou de réglage « pour les petits », pas de ton enfantin ; des thèmes, des mots et des durées pensés pour des adultes qui aiment se chambrer. Un jeu où chacun attend son tour en regardant les autres est à revoir : toute la table doit avoir quelque chose à faire ou à miser à chaque tour.
+Les joueurs sont une famille d'adultes, pas des enfants. Pas d'option, de famille de mots ou de réglage « pour les petits », pas de ton enfantin ; des thèmes, des mots et des durées pensés pour des adultes qui aiment se chambrer. Un jeu où chacun attend son tour en regardant les autres est à revoir : toute la table doit avoir quelque chose à faire ou à miser à chaque tour. On conçoit pour le plaisir de la partie, pas pour le classement de la soirée : gagner ou perdre la partie suffit, ne pas inventer de points pour alimenter le total.
 
 ## Concevoir un nouveau jeu
 

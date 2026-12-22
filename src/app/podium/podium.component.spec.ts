@@ -229,7 +229,7 @@ describe('PodiumComponent', () => {
     expect(texte(message)).toBe('Classement copié');
   });
 
-  it('« Retour » ramène à l’accueil sans rien effacer', async () => {
+  it('« Retour » ramène au classement de la soirée sans rien effacer', async () => {
     await ouvrirLePodium(CINQ_JOUEURS, [BRUNO_GAGNE]);
 
     const retour = Array.from(racine.querySelectorAll('a')).find(
@@ -238,7 +238,7 @@ describe('PodiumComponent', () => {
     retour?.click();
     await banc.fixture.whenStable();
 
-    expect(adresse()).toBe('/');
+    expect(adresse()).toBe('/soiree');
     expect(stockage.lire<unknown>('scores', null, estQuelconque)).toEqual(CINQ_JOUEURS);
     expect(stockage.lire<unknown>(CLE_HISTORIQUE, null, estQuelconque)).toEqual([BRUNO_GAGNE]);
   });

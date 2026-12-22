@@ -69,36 +69,6 @@
   }
 </section>
 
-@if (classement().length > 0) {
-  <section class="section" aria-labelledby="titre-classement">
-    <h2 id="titre-classement">Le classement de la soirée</h2>
-    <app-classement [lignes]="classement()" />
-    <app-partage-classement [lignes]="classement()" />
-    @if (soireeTerminable()) {
-      <a class="bouton bouton--secondaire accueil__terminer" routerLink="/podium"
-        >Terminer la soirée</a
-      >
-    }
-    <button
-      type="button"
-      class="bouton bouton--discret accueil__lien"
-      (click)="remiseAZeroDemandee.set(true)"
-    >
-      Remettre les scores à zéro
-    </button>
-  </section>
-}
-
-@if (titres().length > 0) {
-  <app-titres-soiree [titres]="titres()" />
-}
-
-@if (palmaresOuvert()) {
-  <a class="bouton bouton--secondaire accueil__palmares" routerLink="/palmares"
-    >Le palmarès des soirées</a
-  >
-}
-
 @if (jeuxAVenir.length > 0) {
   <section class="accueil__bientot" aria-labelledby="titre-bientot">
     <h2 id="titre-bientot" class="accueil__bientot-titre">Bientôt</h2>
@@ -163,20 +133,15 @@
   </div>
 </details>
 
+@if (classementAMontrer()) {
+  <a class="bouton bouton--discret accueil__classement" routerLink="/soiree"
+    >Le classement de la soirée</a
+  >
+}
+
 <footer class="accueil__mentions">
   <p>Site personnel. Aucune donnée ne quitte ton appareil.</p>
   <p>
     Hébergé par GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.
   </p>
 </footer>
-
-<app-confirmation
-  [ouverte]="remiseAZeroDemandee()"
-  titre="Remettre les scores à zéro&#8239;?"
-  libelleConfirmer="Remettre les scores à zéro"
-  [danger]="true"
-  (confirme)="remettreAZero()"
-  (annule)="remiseAZeroDemandee.set(false)"
->
-  <p>Tous les points et les titres de la soirée seront effacés. Les joueurs restent inscrits.</p>
-</app-confirmation>

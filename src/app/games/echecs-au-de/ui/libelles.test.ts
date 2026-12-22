@@ -61,11 +61,12 @@ describe('les règles d’Échecs au dé', () => {
     assert.match(regles[4], /pièce de son choix/);
   });
 
-  it('6. abandon ou nulle avec « Fin de partie » ; 3 points pour la victoire, rien pour la nulle', () => {
+  it('6. abandon ou nulle avec « Fin de partie » ; une nulle ne fait pas de gagnant', () => {
     assert.match(regles[5], /abandonner/);
     assert.match(regles[5], /nulle/);
     assert.match(regles[5], /« Fin de partie »/);
-    assert.match(regles[5], /3 points/);
+    assert.match(regles[5], /personne ne gagne/);
+    assert.doesNotMatch(regles.join(' '), /points|classement/);
   });
 
   it('respectent la typographie française : espace insécable avant « : » et « ; »', () => {
@@ -90,7 +91,7 @@ describe('l’exemple de partie', () => {
     assert.doesNotMatch(etapes.join(' '), /Je ne peux pas la jouer|son tour passe/);
     assert.match(etapes[3], /Personne n’annonce « échec »/);
     assert.match(etapes[7], /il prend le roi de Léa/);
-    assert.match(etapes[8], /Bruno gagne et marque 3 points/);
+    assert.match(etapes[8], /: Bruno gagne\.$/);
   });
 });
 

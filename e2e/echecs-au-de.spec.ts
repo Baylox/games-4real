@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lignesDuClassement } from './classement';
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
@@ -36,12 +37,6 @@ async function jouerUnTour(page: Page): Promise<void> {
   expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
   await page.waitForTimeout(APRES_LE_LANCER);
   await toucher(page, 'Coup joué');
-}
-
-async function lignesDuClassement(page: Page): Promise<string[]> {
-  return page
-    .getByTestId('ligne-classement')
-    .evaluateAll((lignes) => lignes.map((ligne) => (ligne.textContent ?? '').replace(/\s+/g, '')));
 }
 
 /** Un mot ne passe à la ligne qu'à une espace ou après un trait d'union, et reste à l'écran. */
@@ -103,7 +98,7 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   await expect(page.getByTestId('regle').first()).toBeHidden();
   await page.getByText('Les règles du jeu').click();
   await expect(page.getByTestId('regle')).toHaveCount(6);
-  await expect(page.getByTestId('exemple')).toContainText('Bruno gagne et marque 3 points');
+  await expect(page.getByTestId('exemple')).toContainText('puis « Bruno » : Bruno gagne.');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await verifier(page, 'regles');
 

@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration } from '../../../../core/preferences/vibrations';
-import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
@@ -45,7 +44,6 @@ type VueDeJeu = Extract<VuePartie, { readonly phase: 'jeu' }>;
 })
 export class PartieGuirlandeComponent {
   protected readonly store = inject(SessionGuirlandeStore);
-  private readonly scores = inject(ScoresService);
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
@@ -67,12 +65,6 @@ export class PartieGuirlandeComponent {
   private numeroDEclat = 0;
   private minuterie: ReturnType<typeof setTimeout> | undefined;
 
-  protected readonly classement = computed(() =>
-    this.scores.classement().map((ligne) => ({
-      ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
-    })),
-  );
   protected readonly abandonDemande = signal(false);
 
   private readonly ecran = computed(() => {

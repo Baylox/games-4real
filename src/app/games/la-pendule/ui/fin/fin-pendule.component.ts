@@ -1,9 +1,4 @@
 import { Component, computed, input, output } from '@angular/core';
-import {
-  ClassementComponent,
-  type LigneClassementAffichee,
-} from '../../../../shared/ui/classement/classement.component';
-import { formaterPoints } from '../../../../shared/ui/format';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Issue } from '../../session/types';
 import { bilanFin, libelleCamp, titreFin } from '../libelles';
@@ -11,7 +6,7 @@ import type { ResultatJoueurAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin-pendule',
-  imports: [ClassementComponent, CarteComponent],
+  imports: [CarteComponent],
   template: `
     <header class="ecran__entete">
       <h1 class="fin__titre" data-testid="titre-fin">{{ titre() }}</h1>
@@ -29,22 +24,12 @@ import type { ResultatJoueurAffiche } from '../vue-partie';
               <span class="fin__details">
                 <span>{{ libelleCamp(joueur.camp) }}</span>
                 <span class="fin__temps">{{ joueur.affichage }}</span>
-                @if (joueur.points > 0) {
-                  <span class="fin__points">+{{ formaterPoints(joueur.points) }}</span>
-                }
               </span>
             </span>
           </li>
         }
       </ul>
     </section>
-
-    @if (classement().length > 0) {
-      <section class="section" aria-labelledby="titre-classement">
-        <h2 id="titre-classement">Le classement de la soirée</h2>
-        <app-classement [lignes]="classement()" />
-      </section>
-    }
 
     <div class="zone-pouce">
       <button type="button" class="bouton bouton--principal" (click)="revanche.emit()">
@@ -86,13 +71,6 @@ import type { ResultatJoueurAffiche } from '../vue-partie';
     .fin__temps {
       font-variant-numeric: tabular-nums;
     }
-
-    .fin__points {
-      margin-left: auto;
-      color: var(--action);
-      font-weight: 650;
-      white-space: nowrap;
-    }
   `,
   host: { class: 'ecran' },
 })
@@ -101,7 +79,6 @@ export class FinPenduleComponent {
   readonly gagnant = input.required<string | null>();
   readonly perdant = input.required<string | null>();
   readonly joueurs = input.required<readonly ResultatJoueurAffiche[]>();
-  readonly classement = input.required<readonly LigneClassementAffichee[]>();
 
   readonly revanche = output<void>();
   readonly accueil = output<void>();
@@ -110,5 +87,4 @@ export class FinPenduleComponent {
   protected readonly bilan = computed(() => bilanFin(this.comment(), this.perdant()));
 
   protected readonly libelleCamp = libelleCamp;
-  protected readonly formaterPoints = formaterPoints;
 }

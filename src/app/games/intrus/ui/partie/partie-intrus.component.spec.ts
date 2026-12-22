@@ -1098,7 +1098,7 @@ describe('PartieIntrusComponent', () => {
   });
 
   describe('révélation du dindon', () => {
-    it('révèle le dindon, annonce ses points et laisse la partie continuer', async () => {
+    it('révèle le dindon, annonce sa victoire et laisse la partie continuer', async () => {
       const vote = enVote(nouvelleSession(1, AVEC_DINDON));
       const idDindon = idDeRole(vote, 'dindon');
       const montage = await monter(eliminer(vote, idDindon));
@@ -1108,7 +1108,7 @@ describe('PartieIntrusComponent', () => {
         `${vote.partie.joueurs[idDindon].prenom} était le dindon`,
       );
       expect(element(racine, 'role-revele').textContent?.trim()).toBe('Dindon');
-      expect(racine.textContent).toContain('Le dindon a réussi son coup');
+      expect(racine.textContent).toContain('Le dindon a réussi son coup : il gagne.');
       expect(racine.textContent).toContain('La partie continue.');
       bouton(racine, 'Commencer le tour suivant').click();
       await montage.fixture.whenStable();
@@ -1910,7 +1910,7 @@ describe('PartieIntrusComponent', () => {
   });
 
   describe('fin', () => {
-    it('annonce le camp gagnant et l’intrus, puis donne les deux mots et les points de chacun', async () => {
+    it('annonce le camp gagnant et l’intrus, puis donne les deux mots, et qui gagne', async () => {
       const vote = enVote(nouvelleSession());
       const idIntrus = idDeRole(vote, 'intrus');
       const fin = deviner(
@@ -1934,12 +1934,13 @@ describe('PartieIntrusComponent', () => {
       expect(lignes[0].textContent).toContain('Intrus');
       for (const joueur of fin.partie.joueurs) {
         const ligne = lignes.find((candidat) => candidat.textContent?.includes(joueur.prenom));
-        expect(ligne?.textContent).toContain(joueur.role === 'civil' ? '+2 points' : '0 point');
+        expect(ligne?.textContent).toContain(joueur.role === 'civil' ? 'Gagne' : 'Perd');
         expect(ligne?.textContent?.includes('hors jeu')).toBe(joueur.elimine);
       }
+      expect(racine.textContent).not.toMatch(/points?|classement/);
     });
 
-    it('annonce le dindon et lui donne 6 points s’il s’est fait éliminer', async () => {
+    it('annonce le dindon, qui gagne lui aussi s’il s’est fait éliminer', async () => {
       const vote = enVote(nouvelleSession(1, AVEC_DINDON));
       const idDindon = idDeRole(vote, 'dindon');
       const tour2 = continuerApresRevelation(eliminer(vote, idDindon), alea(6));
@@ -1963,13 +1964,13 @@ describe('PartieIntrusComponent', () => {
       expect(lignes[0].textContent).toContain(fin.partie.joueurs[idIntrus].prenom);
       expect(lignes[1].textContent).toContain(prenomDindon);
       expect(lignes[1].textContent).toContain('Dindon');
-      expect(lignes[1].textContent).toContain('+6 points');
+      expect(lignes[1].textContent).toContain('Gagne');
       expect(lignes[1].querySelector('[data-role="dindon"]')).not.toBeNull();
       for (const ligne of lignes.slice(2)) {
-        expect(ligne.textContent).toContain('+2 points');
+        expect(ligne.textContent).toContain('Gagne');
       }
     });
-    it('dit qui étaient les inséparables, qui marquent comme les civils', async () => {
+    it('dit qui étaient les inséparables, qui gagnent avec les civils', async () => {
       const vote = enVote(nouvelleSession(1, AVEC_INSEPARABLES));
       const fin = deviner(
         continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
@@ -1988,7 +1989,7 @@ describe('PartieIntrusComponent', () => {
       for (const prenom of prenoms) {
         const ligne = lignes.find((candidat) => candidat.textContent?.includes(prenom));
         expect(ligne?.textContent).toContain('Civil');
-        expect(ligne?.textContent).toContain('+2 points');
+        expect(ligne?.textContent).toContain('Gagne');
       }
     });
 

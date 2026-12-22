@@ -15,7 +15,6 @@ import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { motifDeVibration, type MomentDeVibration } from '../../../../core/preferences/vibrations';
-import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
@@ -91,7 +90,6 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
             [perdant]="vue.perdant"
             [avecPendule]="vue.avecPendule"
             [joueurs]="vue.joueurs"
-            [classement]="classement()"
             (revanche)="revanche()"
             (accueil)="quitter()"
           />
@@ -137,7 +135,6 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
 })
 export class PartiePaireComponent {
   protected readonly store = inject(SessionPaireStore);
-  private readonly scores = inject(ScoresService);
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
@@ -162,13 +159,6 @@ export class PartiePaireComponent {
 
   /** « Fin de partie » : on dit comment elle s'est finie. */
   protected readonly declaration = signal(false);
-
-  protected readonly classement = computed(() =>
-    this.scores.classement().map((ligne) => ({
-      ...ligne,
-      teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
-    })),
-  );
 
   private readonly ecran = computed(() => {
     const vue = this.vue();

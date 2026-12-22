@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./joueurs/joueurs.component').then((m) => m.JoueursComponent),
   },
   {
+    path: 'soiree',
+    title: 'Le classement de la soirée – La Veillée',
+    loadComponent: () => import('./soiree/soiree.component').then((m) => m.SoireeComponent),
+  },
+  {
     path: 'podium',
     title: 'Le podium – La Veillée',
     canActivate: [podiumOuvert],
