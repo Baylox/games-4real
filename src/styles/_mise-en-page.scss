@@ -32,6 +32,14 @@
 }
 
 // Zone du pouce : l'action principale reste à portée, au-dessus de la barre système.
+// Sa hauteur (un bouton et ses marges) est reprise par le scroll-padding de <html>
+// (voir _base.scss) : au clavier, l'élément qui reçoit le focus ne passe pas dessous.
+:root {
+  --hauteur-zone-pouce: calc(
+    var(--espace-5) + var(--cible-tactile) + var(--espace-4) + env(safe-area-inset-bottom)
+  );
+}
+
 .zone-pouce {
   position: sticky;
   bottom: 0;
