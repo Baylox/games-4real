@@ -24,10 +24,10 @@ describe('sonDuMoment', () => {
     }
   });
 
-  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fin, erreur et bip', () => {
+  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fin, erreur, bip et sonnerie', () => {
     assert.deepEqual(
       [...MOMENTS_DE_SON],
-      ['tic', 'tac', 'explosion', 'elimination', 'fin', 'erreur', 'bip'],
+      ['tic', 'tac', 'explosion', 'elimination', 'fin', 'erreur', 'bip', 'sonnerie'],
     );
     for (const moment of MOMENTS_DE_SON) {
       assert.ok(son(moment).length > 0, moment);
@@ -173,5 +173,19 @@ describe('bip des 10 dernières secondes de La pendule d’échecs', () => {
     assert.ok(dureeDuSon(bip) <= 200);
     assert.notEqual(bip[0].forme, 'bruit');
     assert.ok(bip[0].frequence >= 800);
+  });
+});
+
+describe('sonnerie de Ne quittez pas', () => {
+  it('sonne deux coups sobres, séparés par un silence', () => {
+    const sonnerie = son('sonnerie');
+    assert.ok(volumeMaximal(sonnerie) <= 0.3);
+    assert.ok(sonnerie.every((note) => note.forme === 'sinus' || note.forme === 'triangle'));
+    const notes = [...sonnerie].sort((a, b) => a.debutEnMs - b.debutEnMs);
+    const silences = notes
+      .slice(1)
+      .map((note, rang) => note.debutEnMs - notes[rang].debutEnMs - notes[rang].dureeEnMs)
+      .filter((silence) => silence >= 200);
+    assert.equal(silences.length, 1);
   });
 });

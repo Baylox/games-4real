@@ -1,0 +1,67 @@
+<header class="ecran__entete">
+  <h1 class="recit__titre"><app-prenom [joueur]="joueur()" /> raconte</h1>
+  <p class="chapeau">Dis ton tuyau à voix haute. Touche ensuite ce que tu as dit.</p>
+</header>
+
+<section class="section" aria-labelledby="titre-prenoms">
+  <h2 id="titre-prenoms">Quels prénoms&nbsp;?</h2>
+  <ul class="recit__liste" role="list">
+    @for (autre of autres(); track autre.id) {
+      <li>
+        <button
+          type="button"
+          class="recit__case"
+          data-testid="choix"
+          [attr.aria-pressed]="touches().includes(autre.id)"
+          (click)="toucher(autre.id)"
+        >
+          <app-prenom [joueur]="autre" />
+          <span class="recit__coche" aria-hidden="true"></span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="titre-camps">
+  <h2 id="titre-camps">Quel camp&nbsp;?</h2>
+  <ul class="recit__liste" role="list">
+    <li>
+      <button
+        type="button"
+        class="recit__case"
+        [attr.aria-pressed]="memeCamp() === true"
+        (click)="memeCamp.set(true)"
+      >
+        <span>Même camp</span><span class="recit__coche" aria-hidden="true"></span>
+      </button>
+    </li>
+    <li>
+      <button
+        type="button"
+        class="recit__case"
+        [attr.aria-pressed]="memeCamp() === false"
+        (click)="memeCamp.set(false)"
+      >
+        <span>Camps opposés</span><span class="recit__coche" aria-hidden="true"></span>
+      </button>
+    </li>
+  </ul>
+</section>
+
+<div class="recit__boutons">
+  @if (message(); as texte) {
+    <p class="message-erreur" role="alert">{{ texte }}</p>
+  }
+  <button
+    type="button"
+    class="bouton bouton--principal"
+    [disabled]="recit() === null"
+    (click)="valider()"
+  >
+    Valider mon récit
+  </button>
+  <button type="button" class="bouton bouton--discret" (click)="relire.emit()">
+    Relire mon tuyau
+  </button>
+</div>

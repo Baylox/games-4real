@@ -1,0 +1,53 @@
+<header class="ecran__entete">
+  <h1 class="carte-role__titre">Passe le téléphone à <app-prenom [joueur]="joueur()" /></h1>
+  <p class="chapeau">Lis ta carte sans la montrer.</p>
+</header>
+
+<div class="carte-role__zone">
+  <app-carte [teinte]="joueur().teinte" [ouverte]="ouverte()">
+    <span class="carte-role__face">
+      @if (ouverte()) {
+        <span class="carte-role__contenu" data-testid="carte">
+          <span class="carte-role__camp" data-testid="camp">{{ camp() }}</span>
+          <span class="carte-role__voleurs" data-testid="voleurs">
+            @if (voleur()) {
+              Avec
+              @for (complice of complices(); track complice.id) {
+                @if (!$first) {
+                  et
+                }
+                <app-prenom [joueur]="complice" />
+              }
+            } @else {
+              {{ voleurs() }}
+            }
+          </span>
+          <span class="carte-role__aide">{{ aide() }}</span>
+        </span>
+      }
+    </span>
+  </app-carte>
+</div>
+
+<div class="zone-pouce carte-role__pouce">
+  <button
+    type="button"
+    class="carte-role__appui"
+    data-testid="bouton-mot"
+    [attr.aria-pressed]="ouverte()"
+    (pointerdown)="appliquer('appui')"
+    (pointerup)="appliquer('relachement')"
+    (pointercancel)="appliquer('relachement')"
+    (pointerleave)="appliquer('relachement')"
+    (click)="appliquer('toucher')"
+    (keydown)="surToucheEnfoncee($event)"
+    (keyup)="surToucheRelachee($event)"
+    (blur)="appliquer('perte-de-focus')"
+    (contextmenu)="$event.preventDefault()"
+  >
+    {{ consigne() }}
+  </button>
+  <button type="button" class="bouton bouton--principal" [disabled]="!vu()" (click)="passer()">
+    {{ libelleSuite() }}
+  </button>
+</div>

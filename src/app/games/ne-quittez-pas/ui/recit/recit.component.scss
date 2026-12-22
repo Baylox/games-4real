@@ -1,0 +1,35 @@
+@use '../../../../shared/ui/ecrans-de-jeu' as commun;
+@use '../cases';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.section {
+  gap: var(--espace-3);
+}
+
+.recit__titre {
+  @include commun.mots-entiers;
+}
+
+.recit__liste {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.recit__case {
+  @include cases.case;
+}
+
+.recit__coche {
+  @include cases.coche;
+}
+
+.recit__boutons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-3);
+}

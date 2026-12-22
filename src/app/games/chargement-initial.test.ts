@@ -90,6 +90,7 @@ describe('Les jeux dans le chargement initial', () => {
     for (const jeu of [
       'les-faussaires',
       'les-filous',
+      'ne-quittez-pas',
       'le-grain-de-sable',
       'la-pendule',
       'echec-et-paire',

@@ -1,0 +1,25 @@
+<ul class="choix" role="list" aria-label="Les joueurs">
+  @for (joueur of joueurs(); track joueur.id) {
+    <li>
+      <button
+        type="button"
+        class="choix__joueur"
+        data-testid="choix"
+        [attr.aria-pressed]="touches().includes(joueur.id)"
+        (click)="toucher(joueur.id)"
+      >
+        <app-prenom class="choix__prenom" [joueur]="joueur" />
+        <span class="choix__coche" aria-hidden="true"></span>
+      </button>
+    </li>
+  }
+</ul>
+
+<button
+  type="button"
+  class="bouton bouton--principal"
+  [disabled]="!pret()"
+  (click)="valide.emit(touches())"
+>
+  {{ libelle() }}
+</button>

@@ -1,0 +1,12 @@
+:host {
+  gap: var(--espace-5);
+}
+
+.configuration__section {
+  gap: var(--espace-3);
+}
+
+.configuration__lien {
+  align-self: flex-start;
+  margin-block: calc(-1 * var(--espace-2));
+}

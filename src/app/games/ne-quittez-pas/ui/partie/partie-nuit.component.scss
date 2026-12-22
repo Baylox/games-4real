@@ -1,0 +1,33 @@
+@use '../../../../shared/ui/ecrans-de-jeu' as commun;
+
+.partie__barre {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: calc(-1 * var(--espace-4)) calc(-1 * var(--espace-5));
+}
+
+.moment {
+  @include commun.etiquette;
+}
+
+.partie__appele {
+  font-size: calc(1.5rem * var(--echelle-titre));
+}
+
+.partie__annonce {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  margin: 0;
+  padding: 0;
+  font-size: calc(1.15rem * var(--echelle-titre));
+  list-style: none;
+}
+
+// Après une liste, les boutons la suivent : collés en bas, ils la couvriraient.
+.partie__boutons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-3);
+}

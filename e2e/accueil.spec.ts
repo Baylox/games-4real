@@ -34,7 +34,7 @@ test('l’accueil range les jeux en trois groupes : les jeux, les échecs, puis 
   ]);
 
   const titres = [
-    ['L’intrus', 'La bombe', 'Les faussaires', 'Les complices', 'Les filous'],
+    ['L’intrus', 'La bombe', 'Les faussaires', 'Les complices', 'Les filous', 'Ne quittez pas'],
     ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe'],
     ['Le grain de sable'],
   ];

@@ -42,6 +42,12 @@ import {
 import { CLE_SESSION_FILOUS } from './les-filous/session/cles';
 import { partieAReprendre as partieDesFilousAReprendre } from './les-filous/session/reprise';
 import {
+  JOUEURS_MAXIMUM as MAXIMUM_NUIT,
+  JOUEURS_MINIMUM as MINIMUM_NUIT,
+} from './ne-quittez-pas/domaine/joueurs';
+import { CLE_SESSION_NUIT } from './ne-quittez-pas/session/cles';
+import { partieAReprendre as partieDeNuitAReprendre } from './ne-quittez-pas/session/reprise';
+import {
   JOUEURS_MAXIMUM as MAXIMUM_TAUPE,
   JOUEURS_MINIMUM as MINIMUM_TAUPE,
 } from './la-taupe/domaine/joueurs';
@@ -168,6 +174,23 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDesFilousAReprendre,
     chargerConfigurationRetenue: () =>
       import('./les-filous/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'ne-quittez-pas',
+    titre: 'Ne quittez pas',
+    accroche: 'Le téléphone sonne. Qui décroche\u00a0? Et qui ment en raccrochant\u00a0?',
+    joueursMin: MINIMUM_NUIT,
+    joueursMax: MAXIMUM_NUIT,
+    famille: 'soiree',
+    disponible: true,
+    routes: () =>
+      import('./ne-quittez-pas/ne-quittez-pas.routes').then((module) => module.ROUTES_NUIT),
+    cleSession: CLE_SESSION_NUIT,
+    partieAReprendre: partieDeNuitAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./ne-quittez-pas/session/configuration-retenue').then(
+        (module) => module.configurationRetenue,
+      ),
   },
   {
     id: 'la-pendule',

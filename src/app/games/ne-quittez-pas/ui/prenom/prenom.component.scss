@@ -1,0 +1,15 @@
+@use '../../../../shared/ui/ecrans-de-jeu' as commun;
+
+// La couleur et le prénom ne se séparent jamais, même en bout de ligne.
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  max-width: 100%;
+  font-weight: 650;
+  vertical-align: bottom;
+}
+
+.prenom__texte {
+  @include commun.mots-entiers;
+}

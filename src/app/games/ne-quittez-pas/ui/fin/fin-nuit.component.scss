@@ -1,0 +1,29 @@
+:host {
+  gap: var(--espace-5);
+}
+
+.fin__bloc {
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
+
+.fin__sous-titre {
+  font-size: var(--taille-intertitre);
+}
+
+.fin__details {
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--cible-tactile);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .fin__bloc {
+    margin-bottom: var(--espace-3);
+  }
+}

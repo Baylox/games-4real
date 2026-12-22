@@ -103,6 +103,16 @@ puis en annonce un à voix haute, vrai ou faux. Qui ramasse un pli touche son pr
 est rempli et que personne ne l’a deviné. Le premier seul en tête avec 2 manches réussies gagne (ou 3).
 Ce jeu ne rapporte aucun point.
 
+Onzième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
+fois, en secret : la maison, ou la bande des voleurs, qui se connaissent (deux voleurs jusqu’à 6 joueurs,
+trois à 7 et 8). Puis le téléphone sonne : le sort désigne le premier, et la table choisit les suivants en
+pointant du doigt. Celui qui décroche répond à voix haute à des questions que lui seul voit, et lit un
+tuyau toujours vrai sur deux autres personnes : même camp, ou camps opposés. Il raccroche et raconte. La
+maison dit toujours vrai, la bande peut mentir, et un voleur qui décroche vole un tableau. À l’aube, le
+téléphone dit combien de tableaux ont disparu : autant de voleurs à trouver parmi ceux qui ont décroché.
+Un seul innocent accusé, et la bande gagne. À 4, un cinquième client dort : il a un camp, mais ne décroche
+pas. L’écran de fin rejoue la nuit, questions comprises. Ce jeu ne rapporte aucun point.
+
 Seule la partie compte : l’écran de fin dit qui gagne et ce qui s’est passé, sans classement. Les
 points ne s’y affichent que dans le jeu où ils désignent le gagnant (La bombe). Pour les familles qui veulent quand même compter, les points de
 toutes les parties s’additionnent en silence (une victoire aux échecs à deux en vaut 3, une nulle
@@ -111,7 +121,7 @@ le lien « Le classement de la soirée », en bas de l’accueil, mène à la pa
 podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
-faussaires, Les complices, Les filous),
+faussaires, Les complices, Les filous, Ne quittez pas),
 « Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
 La taupe), puis « Les autres jeux »
 (Le grain de sable). Chaque jeu porte sa `famille` dans le registre ;
@@ -224,6 +234,11 @@ src/app/
       data/             alibis (alibis.json) et questions posées à la table (questions.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionComplicesStore
+    ne-quittez-pas/
+      domaine/          partage selon la tablée, voleurs, tuyaux toujours vrais, verdict : TypeScript pur
+      data/             questions de l’informateur, réactions et petits jeux (informateur.json)
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionNuitStore
     le-grain-de-sable/
       domaine/          cibles, mesure du temps, écart à la demi-seconde, liste et annonces, verdict : TypeScript pur
       data/             questions lues à la table (questions.json)
@@ -304,6 +319,16 @@ avant la fin, que la carte de celui qui tient le téléphone. Au vote, complices
 écran, la même consigne et la même liste, votant compris ; le téléphone ne refuse aucun choix, car un
 refus trahirait un camp. Le prénom d’un joueur passe toujours par `app-prenom`, qui l’accompagne de sa
 couleur, et une carte ouverte ne se referme pas toute seule. Rien ne va au classement ni à l’historique.
+
+La session de Ne quittez pas passe par les états `cartes`, `annonce`, puis `sonnerie`, `appel` (cinq
+écrans) et `recit` pour chaque appel, avec `debat` et `designation` entre deux (`repondeur` à 7 et 8),
+enfin `aube`, `compte`, `accusation`, `accuses`, `nuit` (la nuit rejouée appel par appel) et `fin` ;
+`relecture` rouvre une carte pendant un débat. Les deux camps voient les mêmes écrans d’appel, dans le même
+ordre, sans aucun temps limité. Un appel interrompu (rechargement, page en arrière-plan) revient couvert :
+le tuyau attend « Reprendre l’appel ». Un tuyau ne reprend jamais une paire déjà racontée, et personne ne
+peut la redire : un doublon ne trahit donc personne. La vue (`ui/vue-partie.ts`) ne contient aucun camp
+avant que la nuit soit rejouée, sauf sur la carte de celui qui la lit. L’appel se joue à l’écran, pas à
+l’oreille : une page web ne choisit pas l’écouteur du téléphone.
 
 La session du Grain de sable passe par les états `roles`, puis `passage`, `essai`, `chrono` et
 `ecart` pour chaque joueur, `annonces` et `bilan` pour chaque manche, enfin `debat`, `vote` et `fin`.
@@ -441,7 +466,11 @@ et sans navigateur :
   texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Les complices (`e2e/les-complices.spec.ts`) :
   une victoire de chaque camp, des complices qui se trompent de partenaire, une carte relue, un rechargement
   à chaque étape sans rien révéler, une partie commencée avec les anciennes questions, un téléphone qui a
-  joué à l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages. Pour La pendule d’échecs
+  joué à l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
+  Pour Ne quittez pas (`e2e/ne-quittez-pas.spec.ts`) :
+  une victoire de chaque camp à 5, un mensonge, une égalité tirée au sort, deux égalités à l’aube, un
+  rechargement en plein appel, le dormeur à 4, le répondeur à 7, et chaque écran à 360 × 740 dans tous les
+  affichages. Pour La pendule d’échecs
   (`e2e/la-pendule.spec.ts`), l'horloge de la page est arrêtée puis avancée par `page.clock` : une
   partie perdue au temps (les 10 dernières secondes en rouge, la victoire au classement, la revanche
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
@@ -515,7 +544,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points, comme La taupe, Les faussaires, Les complices, Les filous et Le grain de sable, n'appelle ni l'un ni l'autre.
+   Un jeu sans points, comme La taupe, Les faussaires, Les complices, Les filous, Ne quittez pas et Le grain de sable, n'appelle ni l'un ni l'autre.
 
 Retirer un jeu, c'est supprimer son dossier, ses scénarios et son entrée du registre, puis ajouter son
 nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son ancienne adresse ramène
@@ -528,7 +557,7 @@ nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son
 `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
 `la-taupe:reglages`, `les-faussaires:reglages`, `les-filous:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Les complices n’a pas de réglage. Le
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Les complices et Ne quittez pas n’ont pas de réglage. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
 qui retiennent les deux joueurs à leurs couleurs (La taupe retient ses quatre places) : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
@@ -592,6 +621,15 @@ consigne a, pour tous les alibis, des réponses vagues qui vont à beaucoup de l
 qui trahissent. Une partie enregistrée avec les deux questions d’avant se termine avec elles. Le
 test `donnees.test.ts` vérifie les deux fichiers. Un alibi ou une consigne déjà passés sur l’appareil ne
 reviennent pas tant qu’il en reste assez de nouveaux (`les-complices:deja-vus`).
+
+## Ajouter ou modifier des questions de Ne quittez pas
+
+Tout est dans `src/app/games/ne-quittez-pas/data/informateur.json`. Les `questions` et les `reactions`
+(posées juste après le tuyau) sont banales pour celui qui répond, et étranges pour la table qui n’entend
+que ses réponses : « C’est lourd, à votre avis ? ». Huit mots au plus, une réponse libre et courte, rien
+d’intime, et rien qui parle des camps. Les `jeux` (« Parle tout bas. ») sont demandés aux deux camps, sans
+jamais presser personne. Le test `donnees.test.ts` vérifie le fichier. Une question déjà passée sur
+l’appareil ne revient pas tant qu’il en reste assez de nouvelles (`ne-quittez-pas:deja-vus`).
 
 ## Ajouter ou modifier des mots
 

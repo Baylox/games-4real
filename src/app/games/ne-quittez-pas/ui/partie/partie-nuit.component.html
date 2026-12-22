@@ -1,0 +1,291 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner la partie
+      </button>
+    </div>
+  }
+
+  @switch (vue.phase) {
+    @case ('cartes') {
+      <app-carte-role
+        [joueur]="vue.joueur"
+        [voleur]="vue.voleur"
+        [complices]="vue.complices"
+        [nombreDeVoleurs]="vue.nombreDeVoleurs"
+        [vu]="vue.vu"
+        [libelleSuite]="libelles.libelleApresLecture(vue.dernier)"
+        [mode]="modeLecture()"
+        (lu)="store.voirLaCarte()"
+        (apparition)="vibrer('mot')"
+        (suivant)="store.passerLaCarte()"
+      />
+    }
+    @case ('annonce') {
+      <header class="ecran__entete">
+        <h1>La nuit tombe</h1>
+        <p class="chapeau">Posez le téléphone au milieu. Quelqu’un lit à voix haute.</p>
+      </header>
+      <ul class="partie__annonce" role="list">
+        @for (ligne of libelles.annonceDeLaNuit(vue.nombre); track ligne) {
+          <li data-testid="annonce">{{ ligne }}</li>
+        }
+      </ul>
+      <div class="partie__boutons">
+        <button type="button" class="bouton bouton--principal" (click)="commencer()">
+          Commencer la nuit
+        </button>
+        <button type="button" class="bouton bouton--discret" (click)="store.relireUneCarte()">
+          Relire une carte
+        </button>
+      </div>
+    }
+    @case ('sonnerie') {
+      <header class="ecran__entete">
+        <p class="moment" data-testid="moment">
+          {{ libelles.libelleNumeroDAppel(vue.numero, vue.total) }}
+        </p>
+        <h1>Le téléphone sonne</h1>
+        <p class="partie__appele" data-testid="appele">
+          <app-prenom [joueur]="vue.joueur" /> décroche.
+        </p>
+        <p class="chapeau">
+          @if (vue.tirage) {
+            Le téléphone a tiré au sort.
+          }
+          Tiens l’écran vers toi. Prends ton temps.
+        </p>
+      </header>
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="store.decrocher()">
+          Décrocher
+        </button>
+        @if (!vue.tirage) {
+          <button type="button" class="bouton bouton--discret" (click)="store.revenirEnArriere()">
+            Choisir quelqu’un d’autre
+          </button>
+        }
+      </div>
+    }
+    @case ('appel') {
+      <app-appel
+        [joueur]="vue.joueur"
+        [contenu]="vue.contenu"
+        [couvert]="store.appelCouvert()"
+        (suite)="store.avancerLAppel()"
+        (reprendre)="store.reprendreLAppel()"
+        (couvrir)="store.couvrirLAppel()"
+      />
+    }
+    @case ('recit') {
+      <app-recit
+        [joueur]="vue.joueur"
+        [autres]="vue.autres"
+        [racontees]="vue.racontees"
+        (raconte)="raconter($event)"
+        (relire)="store.relireLeTuyau()"
+      />
+    }
+    @case ('repondeur') {
+      <header class="ecran__entete">
+        <h1>Un message sur le répondeur</h1>
+        <p class="chapeau">Il est pour toute la table. Il est toujours vrai.</p>
+      </header>
+      <app-tuyau data-testid="repondeur" [tuyau]="vue.message" [grand]="true" />
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="store.passerLeRepondeur()">
+          Continuer
+        </button>
+      </div>
+    }
+    @case ('debat') {
+      <header class="ecran__entete">
+        <p class="moment" data-testid="moment">
+          {{ libelles.libelleNumeroDAppel(vue.numero, vue.total) }}
+        </p>
+        <h1>Qui décroche&nbsp;?</h1>
+        <p class="chapeau">
+          Parlez-en. Puis, à trois, chacun pointe une autre personne qui n’a pas encore décroché.
+        </p>
+      </header>
+      <app-recits [entendu]="vue" />
+      <div class="partie__boutons">
+        <button
+          type="button"
+          class="bouton bouton--principal"
+          (click)="store.passerALaDesignation()"
+        >
+          Choisir qui décroche
+        </button>
+        <button type="button" class="bouton bouton--discret" (click)="store.relireUneCarte()">
+          Relire une carte
+        </button>
+      </div>
+    }
+    @case ('designation') {
+      @if (exAequo()) {
+        <header class="ecran__entete">
+          <h1>Égalité</h1>
+          <p class="chapeau">Touche toutes les personnes à égalité.</p>
+        </header>
+        <app-choix-joueurs
+          [joueurs]="vue.candidats"
+          [minimum]="2"
+          [maximum]="vue.candidats.length"
+          libelle="Tirer au sort"
+          (valide)="departager($event)"
+        />
+        <button type="button" class="bouton bouton--discret" (click)="exAequo.set(false)">
+          Il n’y a pas égalité
+        </button>
+      } @else {
+        <header class="ecran__entete">
+          <h1>Qui est le plus pointé&nbsp;?</h1>
+          <p class="chapeau">Touche son prénom.</p>
+        </header>
+        <app-choix-joueurs
+          [joueurs]="vue.candidats"
+          libelle="Faire sonner"
+          (valide)="designer($event)"
+        />
+        <div class="partie__boutons">
+          @if (vue.candidats.length > 1) {
+            <button type="button" class="bouton bouton--discret" (click)="exAequo.set(true)">
+              Il y a égalité
+            </button>
+          }
+          <button type="button" class="bouton bouton--discret" (click)="store.revenirEnArriere()">
+            Revenir au débat
+          </button>
+        </div>
+      }
+    }
+    @case ('choix-relecture') {
+      <header class="ecran__entete">
+        <h1>Qui veut relire sa carte&nbsp;?</h1>
+        <p class="chapeau">Touche ton prénom.</p>
+      </header>
+      <app-choix-joueurs
+        [joueurs]="vue.joueurs"
+        libelle="Relire cette carte"
+        (valide)="store.choisirLaCarteARelire($event[0])"
+      />
+      <button type="button" class="bouton bouton--discret" (click)="store.reprendre()">
+        Reprendre la partie
+      </button>
+    }
+    @case ('relecture') {
+      <app-carte-role
+        [joueur]="vue.joueur"
+        [voleur]="vue.voleur"
+        [complices]="vue.complices"
+        [nombreDeVoleurs]="vue.nombreDeVoleurs"
+        [vu]="true"
+        libelleSuite="Reprendre la partie"
+        [mode]="modeLecture()"
+        (apparition)="vibrer('mot')"
+        (suivant)="store.reprendre()"
+      />
+    }
+    @case ('aube') {
+      <header class="ecran__entete">
+        <h1>C’est l’aube</h1>
+        <p class="chapeau">
+          Le téléphone ne sonnera plus. Il va dire combien il manque de tableaux.
+        </p>
+      </header>
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="store.compterLesTableaux()">
+          Compter les tableaux
+        </button>
+      </div>
+    }
+    @case ('compte') {
+      <header class="ecran__entete">
+        <h1>{{ libelles.texteDuCompte(vue.vols) }}</h1>
+        <p class="chapeau">{{ libelles.chapeauDuCompte(vue.vols, vue.decide) }}</p>
+      </header>
+      <div class="zone-pouce">
+        <button
+          type="button"
+          class="bouton bouton--principal"
+          (click)="store.passerApresLeCompte()"
+        >
+          {{
+            vue.decide
+              ? 'Revoir la nuit'
+              : vue.vols === 1
+                ? 'Chercher le voleur'
+                : 'Chercher les voleurs'
+          }}
+        </button>
+      </div>
+    }
+    @case ('accusation') {
+      <header class="ecran__entete">
+        @if (vue.tour === 2) {
+          <p class="moment" data-testid="moment">Égalité&nbsp;: dernier essai</p>
+        }
+        <h1>Qui a volé&nbsp;?</h1>
+        <p class="chapeau">{{ libelles.texteDeLAccusation(vue.vols) }}</p>
+      </header>
+      <app-recits [entendu]="vue" />
+      <div class="partie__boutons">
+        <button type="button" class="bouton bouton--principal" (click)="store.passerAuxAccuses()">
+          {{ vue.vols === 1 ? 'Désigner l’accusé' : 'Désigner les accusés' }}
+        </button>
+        <button type="button" class="bouton bouton--discret" (click)="store.relireUneCarte()">
+          Relire une carte
+        </button>
+      </div>
+    }
+    @case ('accuses') {
+      <header class="ecran__entete">
+        <h1>Qui accusez-vous&nbsp;?</h1>
+        <p class="chapeau">{{ libelles.consigneDesAccuses(vue.vols) }}</p>
+      </header>
+      <app-choix-joueurs
+        [joueurs]="vue.candidats"
+        [minimum]="vue.vols"
+        [maximum]="vue.vols"
+        libelle="Accuser"
+        (valide)="store.accuser($event)"
+      />
+      <div class="partie__boutons">
+        @if (vue.tour === 2) {
+          <p>Encore une égalité, et la bande s’échappe.</p>
+        }
+        <button type="button" class="bouton bouton--discret" (click)="store.egaliteALAccusation()">
+          {{ vue.tour === 1 ? 'Il y a égalité' : 'Encore une égalité' }}
+        </button>
+        <button type="button" class="bouton bouton--discret" (click)="store.revenirEnArriere()">
+          Revenir au débat
+        </button>
+      </div>
+    }
+    @case ('nuit') {
+      <app-nuit
+        [appel]="vue.appel"
+        [moment]="libelles.libelleNumeroDAppel(vue.numero, vue.total)"
+        [libelleSuite]="libelles.libelleApresLAppel(vue.numero, vue.total)"
+        (suite)="poursuivreLeRecit()"
+      />
+    }
+    @case ('fin') {
+      <app-fin-nuit [fin]="vue" (rejouer)="store.rejouer()" (accueil)="retourALAccueil()" />
+    }
+  }
+}
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie s’arrête. Personne ne gagne.</p>
+</app-confirmation>
