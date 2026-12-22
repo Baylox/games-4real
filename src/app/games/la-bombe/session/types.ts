@@ -1,8 +1,13 @@
 import type { Configuration, Sens } from '../domaine/types';
 
 export type Etape =
-  /** « Passe le téléphone à … » : la mèche ne part qu'au toucher de « Allumer la mèche ». */
+  /** « Passe le téléphone à … » : le thème reste caché tant que le téléphone change de mains. */
   | { readonly phase: 'passage' }
+  /**
+   * Celui qui commence lit le thème à toute la table, sans limite de temps : la mèche ne part qu'au
+   * toucher de « Allumer la mèche ».
+   */
+  | { readonly phase: 'theme' }
   /**
    * `heureExplosion` : heure secrète de l'explosion, en millisecondes. Jamais affichée.
    * `tempsRestant` : présent quand l'écran a été quitté pendant la mèche, qui est alors en pause ;
@@ -26,7 +31,7 @@ export interface SessionBombe {
   readonly manche: number;
   /** Position, dans `configuration.prenoms`, du joueur qui tient le téléphone. */
   readonly joueur: number;
-  /** Thème de la manche en cours, montré une fois la mèche allumée. */
+  /** Thème de la manche en cours, montré à toute la table avant d'allumer la mèche. */
   readonly theme: string;
   /** Historique des thèmes joués sur l'appareil, celui de la manche en cours compris. */
   readonly themesJoues: readonly string[];

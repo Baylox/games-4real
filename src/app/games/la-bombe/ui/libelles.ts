@@ -39,7 +39,8 @@ export function reglesDuJeu(): readonly string[] {
   const { normale, courte } = DUREES_DE_MECHE;
   const secondes = `entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes, ou entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes si l’on a choisi la mèche courte`;
   return [
-    'Le téléphone affiche un thème, par exemple «\u00a0Une excuse pour arriver en retard\u00a0». Celui qui le tient dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
+    'Celui qui commence lit le thème à toute la table, par exemple «\u00a0Une excuse pour arriver en retard\u00a0». Prenez le temps qu’il faut\u00a0: la mèche ne brûle pas encore.',
+    'Il allume la mèche. Le thème reste affiché. Celui qui tient le téléphone dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
     'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient\u00a0: si elle refuse ton mot, garde le téléphone et trouve-en un autre.',
     'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres.',
     `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
@@ -145,7 +146,16 @@ export function titrePassage(prenom: string): string {
 }
 
 export function consignePassage(prenom: string): string {
-  return `${prenom}, quand tout le monde est prêt, allume la mèche\u00a0: le thème apparaît et c’est à toi de jouer.`;
+  return `${prenom}, quand tout le monde écoute, touche «\u00a0Voir le thème\u00a0» et lis-le à voix haute.`;
+}
+
+/** Le thème est affiché, la mèche attend. */
+export function titreTheme(): string {
+  return 'Lis le thème à toute la table';
+}
+
+export function consigneTheme(prenom: string): string {
+  return `La mèche ne brûle pas encore. Quand tu l’allumes, c’est à toi de jouer, ${prenom}.`;
 }
 
 export function libelleManche(manche: number, manches: number, departage = false): string {

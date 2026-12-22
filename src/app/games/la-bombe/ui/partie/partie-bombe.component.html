@@ -14,6 +14,15 @@
       [manches]="vue.manches"
       [explosive]="vue.explosive"
       [departage]="vue.departage"
+      (voirLeTheme)="store.montrerLeTheme()"
+    />
+  } @else if (vue.phase === 'theme') {
+    <app-theme-bombe
+      [theme]="vue.theme"
+      [prenom]="vue.joueur.prenom"
+      [manche]="vue.manche"
+      [manches]="vue.manches"
+      [departage]="vue.departage"
       (allumer)="store.allumerLaMeche()"
     />
   } @else if (vue.phase === 'meche') {

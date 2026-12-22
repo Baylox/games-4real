@@ -21,7 +21,8 @@ dindon, non pour le joueur sans mot et les intrus. Il gagne avec les civils.
 Avec le rôle du dindon, un joueur reçoit le mot des civils et cherche à se faire éliminer : s'il y
 arrive, il gagne, quel que soit le camp vainqueur.
 
-Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
+Deuxième jeu : **La bombe**. Celui qui commence lit le thème à toute la table, sans se presser, puis
+allume la mèche ; le thème reste affiché. Celui qui tient le téléphone dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
 60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour un
 rythme plus nerveux ou quand on est peu nombreux : celui qui tient le téléphone quand la bombe explose perd la
@@ -277,7 +278,7 @@ le voit et tranche ; sinon (`motMontrableATous`, `domaine/devinette.ts`), seul l
 par un appui, puisqu'un autre joueur aura peut-être à le deviner à son tour.
 
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
-à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
+à … »), `theme` (le thème à lire à voix haute, rien ne brûle encore), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
 dans les bornes de la mèche choisie, et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la
 bombe a explosé dans les mains du joueur en cours. Quand l'écran de la partie est quitté pendant
 la mèche (page cachée, `pagehide`, retour arrière), la session garde le temps restant à la place
@@ -554,7 +555,9 @@ l'autre, longueur) : lancez `npm run test:domaine` après
 chaque modification. Une nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
 
 Dans la configuration de La bombe, le volet « Les thèmes » propose les familles à cocher, toutes
-cochées par défaut. Le choix est gardé sur l'appareil (clé `la-bombe:familles-ecartees`, qui
+cochées par défaut sauf « Jeux de lettres », qui demande d'épeler. Un appareil qui a déjà joué garde
+ses familles : seul un appareil neuf part de ce choix, écrit au lancement de sa première partie
+(`fixerLesFamilles`). Le choix est gardé sur l'appareil (clé `la-bombe:familles-ecartees`, qui
 retient les familles décochées : une famille ajoutée plus tard arrive cochée). Seuls les thèmes
 des familles cochées sont tirés, et un thème n'est pas rejoué tant qu'il en reste de nouveaux dans
 la sélection : les thèmes déjà joués sont gardés sur l'appareil. Une partie enregistrée avant les

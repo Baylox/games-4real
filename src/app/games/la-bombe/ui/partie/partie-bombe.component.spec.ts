@@ -23,6 +23,7 @@ import {
   allumerLaMeche,
   demarrerSession,
   mancheSuivante,
+  montrerLeTheme,
   passerLeTelephone,
 } from '../../session/session';
 import type { SessionBombe } from '../../session/types';
@@ -53,16 +54,25 @@ function auPassage(configuration = CONFIGURATION): SessionBombe {
   return demarrerSession(configuration, THEMES_BOMBE, [], alea(1), a(DEBUT));
 }
 
-/** Mèche allumée à `DEBUT + PLUS_TARD`, qui explose à l'heure donnée. */
+/** Thème lu, mèche allumée à `ALLUMAGE`, qui explose à l'heure donnée. */
 function mecheAllumee(explosionDans = 30_000, session = auPassage()): SessionBombe {
-  const allumee = allumerLaMeche(session, alea(2), a(session.dernierGeste + PLUS_TARD));
+  const lecture =
+    session.etape.phase === 'theme'
+      ? session
+      : montrerLeTheme(session, a(session.dernierGeste + PLUS_TARD));
+  const allumee = allumerLaMeche(lecture, alea(2), a(session.dernierGeste + 2 * PLUS_TARD));
   return {
     ...allumee,
     etape: { phase: 'meche', heureExplosion: allumee.dernierGeste + explosionDans },
   };
 }
 
-const ALLUMAGE = DEBUT + PLUS_TARD;
+/** Le thème est à l'écran, la mèche attend. */
+function aLaLecture(session = auPassage()): SessionBombe {
+  return montrerLeTheme(session, a(session.dernierGeste + PLUS_TARD));
+}
+
+const ALLUMAGE = DEBUT + 2 * PLUS_TARD;
 
 function heureExplosion(session: SessionBombe): number {
   if (session.etape.phase !== 'meche') {
@@ -243,14 +253,29 @@ describe('PartieBombeComponent', () => {
       expect(racine.textContent).not.toContain(session.theme);
     });
 
-    it('n’allume la mèche qu’au toucher de « Allumer la mèche », et garde l’heure de l’explosion', async () => {
+    it('donne le thème à lire à toute la table avant d’allumer la mèche', async () => {
       let maintenant = DEBUT + 60_000;
       const montage = await monter(auPassage(), { horloge: () => maintenant });
-      expect(montage.store.session()?.etape.phase).toBe('passage');
 
-      maintenant += 60_000;
+      await toucher(montage, bouton(montage.racine, 'Voir le thème'));
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session.etape).toEqual({ phase: 'theme' });
+      expect(texte(montage.racine, 'theme')).toBe(session.theme);
+      expect(texte(montage.racine, 'titre-theme')).toBe('Lis le thème à toute la table');
+      expect(absent(montage.racine, 'bouton-passe')).toBe(true);
+
+      // On lit aussi lentement qu'on veut : rien ne brûle.
+      maintenant += 600_000;
       await montage.fixture.whenStable();
-      expect(montage.store.session()?.etape.phase).toBe('passage');
+      expect(sessionEnregistree(montage.stockage).etape.phase).toBe('theme');
+    });
+
+    it('n’allume la mèche qu’au toucher de « Allumer la mèche », et garde l’heure de l’explosion', async () => {
+      const lecture = aLaLecture();
+      const maintenant = lecture.dernierGeste + 60_000;
+      const montage = await monter(lecture, { horloge: () => maintenant });
+      expect(montage.store.session()?.etape.phase).toBe('theme');
 
       await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
 
@@ -262,16 +287,22 @@ describe('PartieBombeComponent', () => {
       expect(texte(montage.racine, 'joueur-en-cours')).toBe('À toi, Alice');
     });
 
-    it('ignore un toucher sur « Allumer la mèche » trop rapproché de l’arrivée sur l’écran', async () => {
+    it('ignore un toucher sur « Allumer la mèche » trop rapproché de « Voir le thème »', async () => {
       let maintenant = DEBUT + 200;
       const montage = await monter(auPassage(), { horloge: () => maintenant });
 
-      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      await toucher(montage, bouton(montage.racine, 'Voir le thème'));
       expect(absent(montage.racine, 'theme')).toBe(true);
 
       maintenant = DEBUT + 500;
-      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      await toucher(montage, bouton(montage.racine, 'Voir le thème'));
       expect(absent(montage.racine, 'theme')).toBe(false);
+
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      expect(montage.store.session()?.etape.phase).toBe('theme');
+      maintenant += 500;
+      await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
+      expect(montage.store.session()?.etape.phase).toBe('meche');
     });
   });
 
@@ -614,9 +645,9 @@ describe('PartieBombeComponent', () => {
       await montage.fixture.whenStable();
     }
 
-    it('ne fait aucun bruit tant que la mèche n’est pas allumée', async () => {
+    it('ne fait aucun bruit tant que la mèche n’est pas allumée, même le thème à l’écran', async () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-      const montage = await monter(auPassage());
+      const montage = await monter(aLaLecture());
 
       await attendre(montage, 5 * PERIODE_DU_TIC_TAC_EN_MS);
 
@@ -625,7 +656,7 @@ describe('PartieBombeComponent', () => {
 
     it('bat un tic-tac régulier dès que la mèche est allumée', async () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-      const montage = await monter(auPassage(), { horloge: a(DEBUT + PLUS_TARD) });
+      const montage = await monter(aLaLecture(), { horloge: a(DEBUT + 2 * PLUS_TARD) });
 
       await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
       expect(montage.sons).toEqual([TIC]);
@@ -1008,7 +1039,7 @@ describe('PartieBombeComponent', () => {
     });
 
     it('ne passe le téléphone qu’entre les ex æquo pendant la mèche du départage', async () => {
-      const departage = apresExplosion(exAequo());
+      const departage = aLaLecture(apresExplosion(exAequo()));
       let maintenant = departage.dernierGeste + PLUS_TARD;
       const montage = await monter(departage, { horloge: () => maintenant });
       await toucher(montage, bouton(montage.racine, 'Allumer la mèche'));
