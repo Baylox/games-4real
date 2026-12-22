@@ -30,14 +30,14 @@ import {
   continuerApresRevelation,
   DELAI_ENTRE_DEUX_TOUCHERS,
   demarrerSession,
+  direLaReponse,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
-  proposerMot,
   rejouer,
   toucherDuPouce,
   toucherTropTot,
-  validerDevinette,
+  trancherDevinette,
   voirMot,
 } from './session';
 import {
@@ -360,9 +360,8 @@ describe('session de L’intrus', () => {
       assert.deepEqual(devinetteEnCours(devinette), {
         id: idSansMot,
         prenom: revelation.partie.joueurs[idSansMot].prenom,
-        motCivil: revelation.partie.paire.motCivil,
         role: 'sans-mot',
-        verdict: null,
+        verification: null,
       });
     });
 
@@ -376,9 +375,8 @@ describe('session de L’intrus', () => {
       assert.deepEqual(devinetteEnCours(devinette), {
         id: idIntrus,
         prenom: revelation.partie.joueurs[idIntrus].prenom,
-        motCivil: revelation.partie.paire.motCivil,
         role: 'intrus',
-        verdict: null,
+        verification: null,
       });
     });
 
@@ -398,53 +396,56 @@ describe('session de L’intrus', () => {
       return figer(continuerApresRevelation(revelation, alea));
     }
 
-    it('retient la réponse proposée et son verdict, juste comme faux', () => {
+    it('ne donne pas le mot des civils tant que la réponse n’a pas été dite', () => {
       const devinette = enDevinette();
-      const motCivil = devinette.partie.paire.motCivil;
+      assert.equal(devinetteEnCours(devinette).verification, null);
+      assert.ok(
+        !JSON.stringify(devinetteEnCours(devinette)).includes(devinette.partie.paire.motCivil),
+      );
+    });
 
-      const juste = figer(proposerMot(devinette, `  ${motCivil.toUpperCase()} `));
-      assert.deepEqual(juste.etape, {
+    it('retient que la réponse est dite, et donne alors le mot des civils', () => {
+      const devinette = enDevinette();
+      const dite = figer(direLaReponse(devinette));
+      assert.deepEqual(dite.etape, {
         phase: 'devinette',
         joueur: devinette.etape.phase === 'devinette' ? devinette.etape.joueur : -1,
-        reponse: motCivil.toUpperCase(),
+        reponseDite: true,
       });
-      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(juste))), true);
-      assert.deepEqual(devinetteEnCours(juste).verdict, {
-        reponse: motCivil.toUpperCase(),
-        juste: true,
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(dite))), true);
+      assert.deepEqual(devinetteEnCours(dite).verification, {
+        motCivil: devinette.partie.paire.motCivil,
+        pourTous: false,
       });
-
-      const faux = figer(proposerMot(devinette, 'Cornichon'));
-      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(faux))), true);
-      assert.deepEqual(devinetteEnCours(faux).verdict, { reponse: 'Cornichon', juste: false });
     });
 
-    it('ne laisse qu’une seule proposition par devinette', () => {
-      const proposee = figer(proposerMot(enDevinette(), 'Cornichon'));
-      const seconde = proposerMot(proposee, proposee.partie.paire.motCivil);
-      assert.equal(seconde, proposee);
-      assert.deepEqual(devinetteEnCours(seconde).verdict, { reponse: 'Cornichon', juste: false });
+    it('montre le mot à toute la table quand la partie finit de toute façon', () => {
+      const alea = mulberry32(15);
+      const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+      assert.equal(devinetteEnCours(direLaReponse(devinette)).verification?.pourTous, true);
     });
 
-    it('ignore une proposition vide', () => {
-      const devinette = enDevinette();
-      assert.equal(proposerMot(devinette, '   '), devinette);
-      assert.equal(devinetteEnCours(devinette).verdict, null);
+    it('ne change rien si l’on redit que la réponse est dite', () => {
+      const dite = figer(direLaReponse(enDevinette()));
+      assert.equal(direLaReponse(dite), dite);
     });
 
-    it('refuse de valider une devinette sans réponse proposée', () => {
+    it('refuse de trancher avant que la réponse soit dite', () => {
       assert.throws(
-        () => validerDevinette(enDevinette(), mulberry32(1)),
+        () => trancherDevinette(enDevinette(), true, mulberry32(1)),
         erreurSession('REPONSE_MANQUANTE'),
       );
     });
 
-    it('tranche d’après la réponse retenue', () => {
-      const devinette = enDevinette();
-      const juste = proposerMot(devinette, devinette.partie.paire.motCivil);
-      assert.equal(validerDevinette(juste, mulberry32(1)).partie.vainqueur, 'sans-mot');
-      const fausse = validerDevinette(proposerMot(devinette, 'Cornichon'), mulberry32(1));
-      assert.equal(fausse.etape.phase, 'indices');
+    it('reprend une partie de l’ancienne version, où la réponse était écrite', () => {
+      const ancienne = JSON.parse(JSON.stringify(enDevinette())) as {
+        etape: Record<string, unknown>;
+      };
+      ancienne.etape['reponse'] = 'Cornichon';
+      assert.ok(estSessionIntrus(ancienne));
+      assert.notEqual(devinetteEnCours(ancienne).verification, null);
+      const suivante = trancherDevinette(ancienne, false, mulberry32(1));
+      assert.equal(suivante.etape.phase, 'indices');
     });
 
     it('fait gagner le joueur sans mot s’il a trouvé le mot des civils', () => {
@@ -485,12 +486,12 @@ describe('session de L’intrus', () => {
       assert.equal(suivante.tour, devinette.tour + 1);
     });
 
-    it('refuse de valider une devinette hors de cette phase', () => {
+    it('refuse de trancher une devinette hors de cette phase', () => {
       assert.throws(
-        () => validerDevinette(enVote(), mulberry32(1)),
+        () => trancherDevinette(enVote(), true, mulberry32(1)),
         erreurSession('PHASE_INCORRECTE'),
       );
-      assert.throws(() => proposerMot(enVote(), 'Cornichon'), erreurSession('PHASE_INCORRECTE'));
+      assert.throws(() => direLaReponse(enVote()), erreurSession('PHASE_INCORRECTE'));
       assert.throws(() => devinetteEnCours(enVote()), erreurSession('PHASE_INCORRECTE'));
     });
   });
@@ -1122,7 +1123,6 @@ describe('double toucher', () => {
       eliminerRole(enVote({ joueurSansMot: true }, mulberry32(3)), 'sans-mot'),
       alea,
     );
-    const { motIntrus } = devinette.partie.paire;
     const depuisChaqueEcran: Geste[] = [
       {
         nom: 'Joueur suivant',
@@ -1140,9 +1140,14 @@ describe('double toucher', () => {
         transition: (session) => continuerApresRevelation(session, alea),
       },
       {
-        nom: 'la validation de la devinette',
-        session: proposerMot(devinette, motIntrus),
-        transition: (session) => validerDevinette(session, alea),
+        nom: 'la réponse dite à la devinette',
+        session: devinette,
+        transition: direLaReponse,
+      },
+      {
+        nom: 'le verdict de la devinette',
+        session: direLaReponse(devinette),
+        transition: (session) => trancherDevinette(session, false, alea),
       },
     ];
     return depuisChaqueEcran.map((geste) => ({

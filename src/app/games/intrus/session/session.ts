@@ -1,5 +1,5 @@
 import { tirerContrainte } from '../domaine/contraintes';
-import { reponseJuste, resoudreDevinette } from '../domaine/devinette';
+import { resoudreDevinette } from '../domaine/devinette';
 import { eliminerJoueur } from '../domaine/elimination';
 import { finDeDiscussion } from '../domaine/minuteur';
 import { ordreDeParole } from '../domaine/ordre-de-parole';
@@ -15,7 +15,7 @@ import type {
 } from '../domaine/types';
 import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
-import { VERSION_SESSION, type SessionIntrus } from './types';
+import { VERSION_SESSION, type EtapeDe, type SessionIntrus } from './types';
 
 export type SuiteRevelation = 'devinette' | 'fin' | 'tour-suivant';
 
@@ -173,26 +173,29 @@ export function continuerApresRevelation(session: SessionIntrus, alea: Alea): Se
   }
 }
 
-/**
- * Une seule proposition par devinette : la réponse est retenue dans la session, si bien qu'un
- * rechargement de la page ne donne pas de seconde chance. Une proposition vide est ignorée.
- */
-export function proposerMot(session: SessionIntrus, reponse: string): SessionIntrus {
-  const etape = exigerPhase(session, 'devinette');
-  const mot = reponse.trim();
-  if (etape.reponse !== undefined || mot === '') {
-    return session;
-  }
-  return { ...session, etape: { ...etape, reponse: mot } };
+/** Vrai quand l'éliminé a dit son mot : le téléphone peut montrer celui des civils. */
+export function reponseDonnee(etape: EtapeDe<'devinette'>): boolean {
+  return etape.reponseDite === true || etape.reponse !== undefined;
 }
 
-/** Tranche la devinette d'après la réponse retenue par `proposerMot`. */
-export function validerDevinette(session: SessionIntrus, alea: Alea): SessionIntrus {
-  const { reponse } = exigerPhase(session, 'devinette');
-  if (reponse === undefined) {
+/**
+ * L'éliminé a dit son mot à voix haute. Le retenir dans la session interdit un second essai, même
+ * en rechargeant la page.
+ */
+export function direLaReponse(session: SessionIntrus): SessionIntrus {
+  const etape = exigerPhase(session, 'devinette');
+  return reponseDonnee(etape) ? session : { ...session, etape: { ...etape, reponseDite: true } };
+}
+
+/** « C’est ça » ou « Ce n’est pas ça », une fois le mot des civils comparé à celui qui a été dit. */
+export function trancherDevinette(
+  session: SessionIntrus,
+  motTrouve: boolean,
+  alea: Alea,
+): SessionIntrus {
+  if (!reponseDonnee(exigerPhase(session, 'devinette'))) {
     throw new ErreurSession('REPONSE_MANQUANTE');
   }
-  const motTrouve = reponseJuste(reponse, session.partie.paire.motCivil);
   const partie = resoudreDevinette(session.partie, motTrouve);
   return partie.statut === 'terminee'
     ? { ...session, partie, etape: { phase: 'fin' } }

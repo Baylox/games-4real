@@ -36,7 +36,7 @@ export function nettoyerMot(mot: string): string {
 /**
  * Sans la casse, les accents ni les espaces en trop : « Pépé » et « pepe » sont le même mot.
  * Les apostrophes « ' », « ’ » et « ʼ » valent le même caractère : le clavier tape l’une ou
- * l’autre selon le téléphone, comme à la devinette.
+ * l’autre selon le téléphone.
  */
 function comparable(mot: string): string {
   return nettoyerMot(mot)

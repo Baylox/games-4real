@@ -1,40 +1,17 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  linkedSignal,
-  output,
-} from '@angular/core';
-import {
-  affichageApres,
-  DELAI_MASQUAGE_MS,
-  type EvenementAffichage,
-  type ModeAffichageMot,
-} from '../../../../core/preferences/affichage-mot';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import type { ModeAffichageMot } from '../../../../core/preferences/affichage-mot';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
-import {
-  consigneAffichage,
-  mentionEnqueteur,
-  mentionInseparable,
-  mentionIntrus,
-} from '../libelles';
-
-const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
-  evenement.key === ' ' || evenement.key === 'Enter';
+import { AppuiMotComponent } from '../appui-mot/appui-mot.component';
+import { mentionEnqueteur, mentionInseparable, mentionIntrus } from '../libelles';
 
 @Component({
   selector: 'app-distribution',
-  imports: [CarteComponent],
+  imports: [AppuiMotComponent, CarteComponent],
   templateUrl: './distribution.component.html',
   styleUrl: './distribution.component.scss',
-  host: {
-    class: 'ecran',
-    '(document:visibilitychange)': 'appliquer("arriere-plan")',
-  },
+  host: { class: 'ecran' },
 })
 export class DistributionComponent {
   readonly prenom = input.required<string>();
@@ -65,50 +42,16 @@ export class DistributionComponent {
   });
   protected readonly mentionIntrus = mentionIntrus();
   protected readonly mentionEnqueteur = mentionEnqueteur();
-  protected readonly consigne = computed(() => consigneAffichage(this.mode(), this.ouverte()));
 
-  private minuterie: ReturnType<typeof setTimeout> | undefined;
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.minuterie));
-  }
-
-  protected appliquer(evenement: EvenementAffichage): void {
-    const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
-    if (ouverte === this.ouverte()) {
-      return;
-    }
-    clearTimeout(this.minuterie);
-    this.ouverte.set(ouverte);
-    if (!ouverte) {
-      return;
-    }
+  protected surApparition(): void {
     this.apparition.emit();
     if (!this.motVu()) {
       this.vu.emit();
     }
-    if (this.mode() === 'toucher') {
-      this.minuterie = setTimeout(() => this.appliquer('delai'), DELAI_MASQUAGE_MS);
-    }
   }
 
   protected passer(): void {
-    this.appliquer('suivant');
+    this.ouverte.set(false);
     this.suivant.emit();
-  }
-
-  // Au clavier, le mode toucher passe par le clic natif du bouton (Entrée ou Espace).
-  protected surToucheEnfoncee(evenement: KeyboardEvent): void {
-    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
-      evenement.preventDefault();
-      this.appliquer('touche-enfoncee');
-    }
-  }
-
-  protected surToucheRelachee(evenement: KeyboardEvent): void {
-    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
-      evenement.preventDefault();
-      this.appliquer('touche-relachee');
-    }
   }
 }

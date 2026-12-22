@@ -14,7 +14,8 @@ describe('cleDeLEcran', () => {
       cleDeLEcran(vue({ phase: 'revelation', joueur: { id: 0 } })),
       cleDeLEcran(vue({ phase: 'indices', tour: 2 })),
       cleDeLEcran(vue({ phase: 'vote', tour: 2 })),
-      cleDeLEcran(vue({ phase: 'devinette', devinette: { id: 0 } })),
+      cleDeLEcran(vue({ phase: 'devinette', devinette: { id: 0, verification: null } })),
+      cleDeLEcran(vue({ phase: 'devinette', devinette: { id: 0, verification: {} } })),
       cleDeLEcran(vue({ phase: 'fin' })),
     ];
     assert.equal(new Set(cles).size, cles.length);

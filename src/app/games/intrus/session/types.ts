@@ -15,8 +15,17 @@ export type Etape =
    */
   | { readonly phase: 'vote'; readonly finDiscussion?: number; readonly scrutin?: Scrutin }
   | { readonly phase: 'revelation'; readonly joueur: number }
-  /** `reponse` : le mot proposé, retenu dès qu'il est validé pour qu'on ne puisse pas en proposer un autre. */
-  | { readonly phase: 'devinette'; readonly joueur: number; readonly reponse?: string }
+  /**
+   * `reponseDite` : l'éliminé a dit son mot à voix haute. Retenu avant de montrer le mot des civils,
+   * pour qu'on ne puisse plus revenir en arrière. `reponse` ne vient que des parties d'une ancienne
+   * version, où le mot s'écrivait : il vaut une réponse dite.
+   */
+  | {
+      readonly phase: 'devinette';
+      readonly joueur: number;
+      readonly reponseDite?: true;
+      readonly reponse?: string;
+    }
   | { readonly phase: 'fin' };
 
 /**

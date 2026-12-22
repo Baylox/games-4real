@@ -1,11 +1,11 @@
 import type { IdContrainte } from '../domaine/contraintes';
-import { reponseJuste } from '../domaine/devinette';
+import { motMontrableATous } from '../domaine/devinette';
 import { aLeMotDesCivils } from '../domaine/enqueteur';
 import { calculerPoints } from '../domaine/points';
 import type { Joueur, Role, Vainqueur } from '../domaine/types';
 import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
-import { suiteApresRevelation, type SuiteRevelation } from './session';
+import { reponseDonnee, suiteApresRevelation, type SuiteRevelation } from './session';
 import type { SessionIntrus } from './types';
 import { depouillement, votants } from './vote-secret';
 
@@ -41,16 +41,16 @@ export interface JoueurRevele extends JoueurVisible {
 }
 
 export interface DevinetteEnCours extends JoueurVisible {
-  readonly motCivil: string;
   /** Rôle de celui qui devine : il décide de qui gagne si le mot est trouvé. */
   readonly role: 'intrus' | 'sans-mot';
-  /** La réponse proposée et son verdict, ou `null` tant que rien n'a été proposé. */
-  readonly verdict: VerdictDevinette | null;
+  /** De quoi trancher, ou `null` tant que la réponse n'est pas dite : rien ne doit la souffler. */
+  readonly verification: VerificationDevinette | null;
 }
 
-export interface VerdictDevinette {
-  readonly reponse: string;
-  readonly juste: boolean;
+export interface VerificationDevinette {
+  readonly motCivil: string;
+  /** Faux si la partie peut continuer : seul l'éliminé regarde alors le mot. */
+  readonly pourTous: boolean;
 }
 
 export interface ResultatJoueur extends JoueurVisible {
@@ -251,15 +251,13 @@ export function devinetteEnCours(session: SessionIntrus): DevinetteEnCours {
   const joueur = session.partie.joueurs[etape.joueur];
   return {
     ...visible(joueur),
-    motCivil: session.partie.paire.motCivil,
     role: joueur.role === 'intrus' ? 'intrus' : 'sans-mot',
-    verdict:
-      etape.reponse === undefined
-        ? null
-        : {
-            reponse: etape.reponse,
-            juste: reponseJuste(etape.reponse, session.partie.paire.motCivil),
-          },
+    verification: reponseDonnee(etape)
+      ? {
+          motCivil: session.partie.paire.motCivil,
+          pourTous: motMontrableATous(session.partie),
+        }
+      : null,
   };
 }
 

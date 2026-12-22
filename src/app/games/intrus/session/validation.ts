@@ -210,6 +210,7 @@ function estEtapeCoherente(valeur: unknown, partie: Partie, configuration: Confi
         partie.statut === 'attente-devinette' &&
         (derniereElimination?.role === 'sans-mot' || derniereElimination?.role === 'intrus') &&
         valeur['joueur'] === derniereElimination.joueur &&
+        (valeur['reponseDite'] === undefined || valeur['reponseDite'] === true) &&
         estReponseCoherente(valeur['reponse'])
       );
     case 'fin':
@@ -219,7 +220,7 @@ function estEtapeCoherente(valeur: unknown, partie: Partie, configuration: Confi
   }
 }
 
-/** Une devinette n'a pas encore de réponse, ou elle a le mot proposé, jamais vide. */
+/** Le mot écrit dans une ancienne version, jamais vide ; absent depuis que la réponse se dit. */
 function estReponseCoherente(valeur: unknown): boolean {
   return valeur === undefined || (typeof valeur === 'string' && valeur.trim() !== '');
 }
