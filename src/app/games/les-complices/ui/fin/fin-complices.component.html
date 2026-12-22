@@ -1,0 +1,57 @@
+<header class="ecran__entete">
+  <h1>{{ titre() }}</h1>
+  <p class="chapeau" data-testid="chapeau-fin">{{ chapeau() }}</p>
+</header>
+
+<section class="section fin__bloc" aria-labelledby="titre-complices">
+  <h2 id="titre-complices" class="fin__sous-titre">Les complices</h2>
+  <p data-testid="alibi-commun">
+    Tous les deux étaient <strong>{{ fin().alibiCommun }}</strong
+    >.
+  </p>
+  @for (complice of fin().complices; track complice.joueur.id) {
+    <!-- prettier-ignore -->
+    <p data-testid="complice"><app-prenom [joueur]="complice.joueur" /> a touché @for (touche of complice.touches; track touche.id) {@if (!$first) { et }<app-prenom [joueur]="touche" />}. <strong>{{ complice.trouve ? 'C’est juste.' : 'C’est faux.' }}</strong></p>
+  }
+</section>
+
+@if (fin().bluffs.length > 0) {
+  <section class="section fin__bloc" aria-labelledby="titre-bluff">
+    <h2 id="titre-bluff" class="fin__sous-titre">Le plus beau bluff</h2>
+    @for (bluff of fin().bluffs; track bluff.joueur.id) {
+      <!-- prettier-ignore -->
+      <p data-testid="bluff"><app-prenom [joueur]="bluff.joueur" />@if (bluff.trompes.length > 0) { a trompé @for (trompe of bluff.trompes; track trompe.id) {@if (!$first) { et }<app-prenom [joueur]="trompe" />}.} @else { a semé le doute.}@if (bluff.soupcons > 0) { {{ texteDesSoupcons(bluff.soupcons) }}}</p>
+    }
+  </section>
+}
+
+@if (fin().temoins.length > 0) {
+  <section class="section fin__bloc" aria-labelledby="titre-temoins">
+    <h2 id="titre-temoins" class="fin__sous-titre">Qui les a démasqués</h2>
+    @for (temoin of fin().temoins; track temoin.id) {
+      <p data-testid="temoin"><app-prenom [joueur]="temoin" /></p>
+    }
+  </section>
+}
+
+<section class="section fin__bloc" aria-labelledby="titre-alibis">
+  <h2 id="titre-alibis" class="fin__sous-titre">Les vrais alibis</h2>
+  @for (ligne of fin().joueurs; track ligne.joueur.id) {
+    <p data-testid="alibi"><app-prenom [joueur]="ligne.joueur" /> {{ ligne.alibi }}</p>
+  }
+</section>
+
+<details class="fin__details">
+  <summary>Tous les votes</summary>
+  @for (ligne of fin().joueurs; track ligne.joueur.id) {
+    <!-- prettier-ignore -->
+    <p data-testid="vote"><app-prenom [joueur]="ligne.joueur" /> a touché @for (touche of ligne.touches; track touche.id) {@if (!$first) { et }<app-prenom [joueur]="touche" />}.</p>
+  }
+</details>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">Rejouer</button>
+  <button type="button" class="bouton bouton--discret" (click)="accueil.emit()">
+    Retour à l’accueil
+  </button>
+</div>

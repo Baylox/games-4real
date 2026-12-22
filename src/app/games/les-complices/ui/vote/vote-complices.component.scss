@@ -1,0 +1,54 @@
+@use '../commun';
+
+.vote {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.vote__joueur {
+  @include commun.grande-cible;
+
+  min-height: 3.5rem;
+
+  &[aria-pressed='true'] {
+    border-color: var(--action);
+  }
+}
+
+.vote__prenom {
+  flex: 1;
+  min-width: 0;
+}
+
+.vote__toi {
+  color: var(--texte-doux);
+  font-weight: 400;
+}
+
+// La coche double la bordure : un prénom choisi ne se repère pas qu'à une couleur.
+.vote__coche {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--texte-doux);
+  border-radius: 0.35rem;
+
+  [aria-pressed='true'] > & {
+    position: relative;
+    border-color: var(--action);
+    background: var(--action);
+
+    &::after {
+      position: absolute;
+      top: 0.05rem;
+      left: 0.4rem;
+      width: 0.45rem;
+      height: 0.85rem;
+      border: solid var(--fond);
+      border-width: 0 3px 3px 0;
+      transform: rotate(45deg);
+      content: '';
+    }
+  }
+}

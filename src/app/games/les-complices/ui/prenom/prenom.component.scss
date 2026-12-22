@@ -1,0 +1,14 @@
+@use '../commun';
+
+:host {
+  display: inline;
+  font-weight: 650;
+}
+
+app-carte {
+  vertical-align: -0.12em;
+}
+
+.prenom__texte {
+  @include commun.mots-entiers;
+}
