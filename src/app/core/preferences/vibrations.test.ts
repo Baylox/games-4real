@@ -78,21 +78,13 @@ describe('motifDeVibration', () => {
     assert.ok(Math.max(...explosion) > Math.max(...revelation));
   });
 
-  it('fait vibrer une ampoule fausse de La guirlande : deux secousses, moins que l’explosion', () => {
+  it('fait vibrer une fausse accusation d’Échec et paire : deux secousses, moins que l’explosion', () => {
     assert.ok((MOMENTS_DE_VIBRATION as readonly string[]).includes('erreur'));
     const erreur = motifDeVibration('erreur', true);
     const explosion = motifDeVibration('explosion', true);
     assert.ok(erreur !== null && explosion !== null);
     assert.equal(erreur.length, 3);
     assert.ok(dureeTotale(erreur) < dureeTotale(explosion));
-  });
-
-  it('marque le « Stop » du Chrono à l’aveugle d’une seule secousse brève', () => {
-    assert.ok((MOMENTS_DE_VIBRATION as readonly string[]).includes('stop'));
-    const stop = motifDeVibration('stop', true);
-    assert.ok(stop !== null);
-    assert.equal(stop.length, 1);
-    assert.ok(stop[0] > 0 && stop[0] <= 80);
   });
 
   it('marque la chute du temps de La pendule d’échecs de trois secousses, moins que l’explosion', () => {
@@ -110,6 +102,13 @@ describe('motifDeVibration', () => {
       const limite = moment === 'explosion' ? 2_000 : 500;
       assert.ok(motif !== null && dureeTotale(motif) < limite, moment);
     }
+  });
+
+  it('ne garde aucun motif sans emploi : le « Stop » du chrono, retiré, n’en a plus', () => {
+    assert.deepEqual(
+      [...MOMENTS_DE_VIBRATION],
+      ['mot', 'revelation', 'explosion', 'erreur', 'chute'],
+    );
   });
 
   it('ne dépend que du moment : le même motif pour tous les joueurs', () => {

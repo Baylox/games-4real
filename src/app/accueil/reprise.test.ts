@@ -15,9 +15,9 @@ function jeuDeTest(id: string): JeuReprenable {
 }
 
 const intrus = jeuDeTest('intrus');
-const chrono = jeuDeTest('le-chrono');
+const complice = jeuDeTest('le-complice');
 const bombe = jeuDeTest('la-bombe');
-const JEUX = [intrus, bombe, chrono];
+const JEUX = [intrus, bombe, complice];
 
 function stockageAvecSessions(...ids: string[]): Stockage {
   const stockage = creerStockageEnMemoire();
@@ -33,42 +33,42 @@ describe('partie à reprendre depuis l’accueil', () => {
   });
 
   it('propose la seule partie en cours, quel que soit le dernier jeu lancé', () => {
-    const stockage = stockageAvecSessions('le-chrono');
+    const stockage = stockageAvecSessions('le-complice');
     enregistrerDernierJeu(stockage, 'intrus');
 
-    assert.equal(partieEnCours(JEUX, stockage), chrono);
+    assert.equal(partieEnCours(JEUX, stockage), complice);
   });
 
   it('ignore une partie terminée', () => {
     const stockage = creerStockageEnMemoire();
-    stockage.ecrire('le-chrono:session', { terminee: true });
-    enregistrerDernierJeu(stockage, 'le-chrono');
+    stockage.ecrire('le-complice:session', { terminee: true });
+    enregistrerDernierJeu(stockage, 'le-complice');
 
     assert.equal(partieEnCours(JEUX, stockage), undefined);
   });
 
   it('préfère la partie du dernier jeu lancé quand plusieurs sont en cours', () => {
-    const stockage = stockageAvecSessions('intrus', 'le-chrono');
-    enregistrerDernierJeu(stockage, 'le-chrono');
+    const stockage = stockageAvecSessions('intrus', 'le-complice');
+    enregistrerDernierJeu(stockage, 'le-complice');
 
-    assert.equal(partieEnCours(JEUX, stockage), chrono);
+    assert.equal(partieEnCours(JEUX, stockage), complice);
   });
 
   it('revient au premier jeu du registre quand le dernier jeu lancé n’a pas de partie en cours', () => {
-    const stockage = stockageAvecSessions('le-chrono', 'la-bombe');
+    const stockage = stockageAvecSessions('le-complice', 'la-bombe');
     enregistrerDernierJeu(stockage, 'intrus');
 
     assert.equal(partieEnCours(JEUX, stockage), bombe);
   });
 
   it('revient au premier jeu du registre sans dernier jeu connu', () => {
-    const stockage = stockageAvecSessions('le-chrono', 'intrus');
+    const stockage = stockageAvecSessions('le-complice', 'intrus');
 
     assert.equal(partieEnCours(JEUX, stockage), intrus);
   });
 
   it('revient au premier jeu du registre quand le dernier jeu lancé n’est plus proposé', () => {
-    const stockage = stockageAvecSessions('le-chrono', 'la-bombe');
+    const stockage = stockageAvecSessions('le-complice', 'la-bombe');
     enregistrerDernierJeu(stockage, 'de-1-a-10');
 
     assert.equal(partieEnCours(JEUX, stockage), bombe);

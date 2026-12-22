@@ -129,6 +129,22 @@ describe('PalmaresComponent', () => {
     );
   });
 
+  it('nomme encore La guirlande et Le chrono à l’aveugle, retirés, dans une soirée passée', async () => {
+    await ouvrirLePalmares([
+      {
+        ...NOEL,
+        parties: [
+          { jeu: 'la-guirlande', nombre: 2 },
+          { jeu: 'le-chrono', nombre: 1 },
+        ],
+      },
+    ]);
+
+    expect(textes('[data-testid="parties-soiree"]')).toEqual([
+      '3 parties : 2 à La guirlande et 1 au Chrono à l’aveugle',
+    ]);
+  });
+
   it('compte les soirées gagnées par prénom, ex æquo compris', async () => {
     await ouvrirLePalmares([NOUVEL_AN, NOEL]);
 

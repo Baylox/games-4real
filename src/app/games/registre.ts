@@ -6,18 +6,6 @@ import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
 import {
-  JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
-  JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
-} from './la-guirlande/domaine/joueurs';
-import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
-import { partieAReprendre as partieDeGuirlandeAReprendre } from './la-guirlande/session/reprise';
-import {
-  JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
-  JOUEURS_MINIMUM as MINIMUM_CHRONO,
-} from './le-chrono/domaine/joueurs';
-import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
-import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
-import {
   JOUEURS_MAXIMUM as MAXIMUM_GRAIN,
   JOUEURS_MINIMUM as MINIMUM_GRAIN,
 } from './le-grain-de-sable/domaine/joueurs';
@@ -140,24 +128,6 @@ export const JEUX: readonly Jeu[] = [
       import('./les-faussaires/session/reglages').then((module) => module.configurationRetenue),
   },
   {
-    id: 'le-grain-de-sable',
-    titre: 'Le grain de sable',
-    accroche:
-      'Tout le monde compte dans sa tête, mais quelqu’un rate exprès. À vous de le démasquer.',
-    joueursMin: MINIMUM_GRAIN,
-    joueursMax: MAXIMUM_GRAIN,
-    famille: 'soiree',
-    disponible: true,
-    routes: () =>
-      import('./le-grain-de-sable/le-grain-de-sable.routes').then(
-        (module) => module.ROUTES_GRAIN_DE_SABLE,
-      ),
-    cleSession: CLE_SESSION_GRAIN,
-    partieAReprendre: partieDeGrainAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./le-grain-de-sable/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
     id: 'la-pendule',
     titre: 'La pendule d’échecs',
     accroche:
@@ -220,36 +190,6 @@ export const JEUX: readonly Jeu[] = [
       import('./la-taupe/session/reglages').then((module) => module.configurationRetenue),
   },
   {
-    id: 'la-guirlande',
-    titre: 'La guirlande',
-    accroche:
-      'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Une erreur, et tu quittes la manche.',
-    joueursMin: MINIMUM_GUIRLANDE,
-    joueursMax: MAXIMUM_GUIRLANDE,
-    famille: 'autres',
-    disponible: true,
-    routes: () =>
-      import('./la-guirlande/la-guirlande.routes').then((module) => module.ROUTES_GUIRLANDE),
-    cleSession: CLE_SESSION_GUIRLANDE,
-    partieAReprendre: partieDeGuirlandeAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./la-guirlande/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
-    id: 'le-chrono',
-    titre: 'Le chrono à l’aveugle',
-    accroche: 'Arrête le chrono le plus près possible de la cible, sans le voir.',
-    joueursMin: MINIMUM_CHRONO,
-    joueursMax: MAXIMUM_CHRONO,
-    famille: 'autres',
-    disponible: true,
-    routes: () => import('./le-chrono/le-chrono.routes').then((module) => module.ROUTES_CHRONO),
-    cleSession: CLE_SESSION_CHRONO,
-    partieAReprendre: partieDeChronoAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./le-chrono/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
     id: 'le-complice',
     titre: 'Le complice',
     accroche:
@@ -265,8 +205,41 @@ export const JEUX: readonly Jeu[] = [
     chargerConfigurationRetenue: () =>
       import('./le-complice/session/reglages').then((module) => module.configurationRetenue),
   },
+  {
+    id: 'le-grain-de-sable',
+    titre: 'Le grain de sable',
+    accroche:
+      'Tout le monde compte dans sa tête, mais quelqu’un rate exprès. À vous de le démasquer.',
+    joueursMin: MINIMUM_GRAIN,
+    joueursMax: MAXIMUM_GRAIN,
+    famille: 'autres',
+    disponible: true,
+    routes: () =>
+      import('./le-grain-de-sable/le-grain-de-sable.routes').then(
+        (module) => module.ROUTES_GRAIN_DE_SABLE,
+      ),
+    cleSession: CLE_SESSION_GRAIN,
+    partieAReprendre: partieDeGrainAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./le-grain-de-sable/session/reglages').then((module) => module.configurationRetenue),
+  },
 ];
 
 export const JEUX_DISPONIBLES: readonly JeuDisponible[] = JEUX.filter(
   (jeu): jeu is JeuDisponible => jeu.disponible,
 );
+
+/**
+ * Le nom des jeux retirés du site : ils ne se jouent plus, mais les soirées archivées sur les
+ * téléphones les citent encore.
+ */
+const JEUX_RETIRES: readonly (readonly [id: string, titre: string])[] = [
+  ['la-guirlande', 'La guirlande'],
+  ['le-chrono', 'Le chrono à l’aveugle'],
+];
+
+/** Le titre de chaque jeu par identifiant, jeux retirés compris, pour lire les soirées passées. */
+export const TITRES_DES_JEUX: ReadonlyMap<string, string> = new Map([
+  ...JEUX_RETIRES,
+  ...JEUX.map((jeu) => [jeu.id, jeu.titre] as const),
+]);

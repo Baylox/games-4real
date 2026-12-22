@@ -34,9 +34,9 @@ test('l’accueil range les jeux en trois groupes : les jeux, les échecs, puis 
   ]);
 
   const titres = [
-    ['L’intrus', 'La bombe', 'Les faussaires', 'Le grain de sable'],
+    ['L’intrus', 'La bombe', 'Les faussaires'],
     ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe'],
-    ['La guirlande', 'Le chrono à l’aveugle', 'Le complice'],
+    ['Le complice', 'Le grain de sable'],
   ];
   for (const [rang, attendus] of titres.entries()) {
     const liens = groupes.nth(rang).getByRole('link');

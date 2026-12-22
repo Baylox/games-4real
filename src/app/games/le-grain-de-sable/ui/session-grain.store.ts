@@ -3,7 +3,7 @@ import { ALEA } from '../../../core/alea.token';
 import { enregistrerDernierJeu } from '../../../core/dernier-jeu/dernier-jeu';
 import { HORLOGE_MONOTONE } from '../../../core/horloge-monotone.token';
 import { StockageService } from '../../../core/stockage/stockage.service';
-import { toucherTropRapproche } from '../../le-chrono/domaine/toucher';
+import { toucherTropRapproche } from '../domaine/toucher';
 import type { Configuration, Ecart } from '../domaine/types';
 import { CLE_QUESTIONS_POSEES_GRAIN, CLE_SESSION_GRAIN } from '../session/cles';
 import { QUESTIONS_GRAIN } from '../session/donnees';

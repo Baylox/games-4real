@@ -42,24 +42,7 @@ bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le co
 moitié des autres l’ont désigné. Avec l’option « Complice démasqué, complice ruiné », le complice
 démasqué ne marque rien de la manche, pas même ses bonnes réponses : de quoi l’inciter à bluffer.
 
-Quatrième jeu : **La guirlande**. Chacun rejoue de mémoire la guirlande d’ampoules, puis en
-ajoute une ; qui se trompe est éliminé de la manche. L’écran ne montre jamais la guirlande à
-rejouer : chaque ampoule touchée s’allume en grand, et la table la retient. Après une erreur,
-il montre seulement l’ampoule qu’il fallait toucher et celle qui a été touchée. La partie dure
-1 ou 2 tours de table : chacun ouvre autant de manches. 1 point par ampoule rejouée juste, 3 de
-plus pour le dernier en lice. L’option « Deux
-ampoules à la fois » fait accrocher deux ampoules à chacun au lieu d’une, et l’option
-« À rebours » fait rejouer la guirlande de la dernière ampoule à la première ; les deux se
-combinent.
-
-Cinquième jeu : **Le chrono à l’aveugle**. Chacun touche « Partir » : le chrono s’affiche 3 secondes,
-puis se cache, et il faut toucher « Stop » le plus près possible de la cible (10, 15 puis 20 secondes,
-selon la manche) en comptant dans sa tête. 3, 2 et 1 points aux trois plus proches, ex æquo au centième compris, et 3 de plus pour un
-« pile » (moins de 0,01 s d’écart). Avec l’option « Sans dépasser », qui touche « Stop » après la
-cible ne marque rien dans la manche et n’est pas classé. Avec l’option « Sans repère », le chrono reste caché
-dès « Partir » : chacun compte seul depuis zéro.
-
-Sixième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
+Quatrième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
 perdu. Deux joueurs choisis parmi les présents, chacun avec son temps (1 à 30 minutes) et un ajout
 après chaque coup (aucun, 2 ou 5 secondes). Le mat, l’abandon et la nulle se déclarent avec « Fin de
@@ -68,7 +51,7 @@ défaut, il n’y a pas de nulle : une nulle fait gagner les noirs, et les règl
 de donner plus de temps aux blancs ; quand on inverse les couleurs, avant la partie ou à la revanche,
 les temps restent aux couleurs.
 
-Septième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé
+Cinquième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé
 à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
 les deux pièces de la paire adverse, ou qui fait mat, gagne. On déclare ses prises avec « J’ai
 pris… » avant de finir son tour ; « J’accuse », une fois par partie, rend fragile la paire adverse si
@@ -76,14 +59,14 @@ l’on a deviné juste, la sienne sinon. Une prise ou une accusation par tour, p
 « Touché » : toute prise qui ne gagne pas s’annonce « Prise notée », la paire touchée reste secrète,
 et chacun peut toujours accuser et être accusé.
 
-Huitième jeu : **Échecs au dé**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé à
+Sixième jeu : **Échecs au dé**. Une variante d’échecs, sur un vrai échiquier, le téléphone posé à
 côté : à chaque tour, « Lancer le dé » tire une pièce (pion, cavalier, fou, tour, dame ou roi, une
 chance sur six chacune) et l’on doit jouer une pièce de ce type, puis toucher « Coup joué ». Si
 aucune ne peut bouger, « Relancer » tire une autre pièce, pas encore écartée ce tour-ci, autant de fois qu’il le faut. Il n’y a ni échec ni mat : on
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
 revanche inverse les couleurs.
 
-Neuvième jeu : **La taupe**. Une vraie partie d’échecs à deux contre deux : dans chaque camp, on
+Septième jeu : **La taupe**. Une vraie partie d’échecs à deux contre deux : dans chaque camp, on
 joue un coup sur deux, et l’un des quatre joueurs, tiré en secret, est la taupe. Le téléphone sert
 de pendule (5, 10 ou 15 minutes par camp) et dit à qui de jouer. À plus de quatre, les autres sont
 jurés : chacun peut arrêter la pendule deux fois pour faire justifier un coup déjà joué. Le camp
@@ -92,7 +75,7 @@ contre l’un des deux battus. Si la taupe a plus de voix que son partenaire, to
 sinon, elle gagne seule. Si son camp gagne aux échecs, seul son partenaire gagne ; une nulle ne fait
 gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement ni dans l’historique.
 
-Dixième jeu : **Les faussaires**. De 6 à 10 joueurs, deux faussaires qui se connaissent, et trois
+Huitième jeu : **Les faussaires**. De 6 à 10 joueurs, deux faussaires qui se connaissent, et trois
 nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
 être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
 qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le jour, la table débat, puis
@@ -100,7 +83,7 @@ vote en secret ; le camp du joueur désigné est révélé, et personne n’est 
 en démasquant les deux faussaires, les faussaires à la seconde erreur. Comme La taupe, ce jeu ne rapporte aucun point : l’écran de fin
 raconte qui a truqué quoi.
 
-Onzième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
+Neuvième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
 plus près de 8, 12 puis 16 secondes, mais un saboteur tiré en secret doit rater d’au moins 2 secondes
 (« poser un grain de sable ») dans deux manches sur trois sans se faire démasquer. Pendant l’essai, la
 table débat d’une question lue à voix haute. Ensuite, le téléphone montre les écarts sans les prénoms,
@@ -108,18 +91,17 @@ chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare
 de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
 
 Seule la partie compte : l’écran de fin dit qui gagne et ce qui s’est passé, sans classement. Les
-points ne s’y affichent que dans les jeux où ils désignent le gagnant (La bombe, La guirlande, Le
-chrono à l’aveugle, Le complice). Pour les familles qui veulent quand même compter, les points de
+points ne s’y affichent que dans les jeux où ils désignent le gagnant (La bombe, Le complice). Pour les familles qui veulent quand même compter, les points de
 toutes les parties s’additionnent en silence (une victoire aux échecs à deux en vaut 3, une nulle
 rien ; à L’intrus, 2 par civil gagnant, 6 par intrus ou dindon gagnant, 8 pour le joueur sans mot) :
 le lien « Le classement de la soirée », en bas de l’accueil, mène à la page qui les montre, puis au
 podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
-faussaires, Le grain de sable),
+faussaires),
 « Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
 La taupe), puis « Les autres jeux »
-(La guirlande, Le chrono à l’aveugle, Le complice). Chaque jeu porte sa `famille` dans le registre ;
+(Le complice, Le grain de sable). Chaque jeu porte sa `famille` dans le registre ;
 les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 
 ## Prérequis
@@ -199,7 +181,8 @@ src/app/
   joueurs/              ajout, renommage, ordre, pause et retrait des joueurs ; tirage au sort de
                         qui commence (la tablée tourne, l'ordre reste) ; volet « Changer de téléphone »
   games/
-    registre.ts         les jeux proposés à l'accueil, leur famille et leurs routes
+    registre.ts         les jeux proposés à l'accueil, leur famille et leurs routes ; le nom des jeux
+                        retirés, que les soirées archivées citent encore
     groupes.ts          groupes de l'accueil (« Les jeux », « Les échecs », « Les autres jeux »)
                         et leur ordre, pur
     intrus/
@@ -221,20 +204,11 @@ src/app/
       data/             questions à trois choix, rangées par famille (questions.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionCompliceStore
-    la-guirlande/
-      domaine/          six ampoules (couleur, nom, symbole), tablée, points, anti double toucher : TypeScript pur
-      session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionGuirlandeStore
-    le-chrono/
-      domaine/          cibles, mesure au centième, classement et points, anti double toucher : TypeScript pur
-      session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionChronoStore
     le-grain-de-sable/
-      domaine/          cibles, écart à la demi-seconde, liste et annonces, verdict : TypeScript pur
+      domaine/          cibles, mesure du temps, écart à la demi-seconde, liste et annonces, verdict : TypeScript pur
       data/             questions lues à la table (questions.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionGrainStore ; reprend du Chrono à l'aveugle la
-                        mesure du temps et le délai entre deux touchers, sans copie
+      ui/               écrans Angular et SessionGrainStore
     la-pendule/
       domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points, et
                         l'horloge à deux temps (horloge.ts) : TypeScript pur, partagé avec Échec et paire
@@ -305,47 +279,13 @@ questions, et la bonne réponse s'il est le complice ; jamais le rôle, les rép
 autre. Un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré : les
 réponses se succèdent au même endroit, un double toucher ne répond pas à la question suivante.
 
-La session de La guirlande passe par les états `passage` (« Passe le téléphone à … », rien ne se
-touche avant « C’est moi »), `jeu`, `erreur`, `bilan` et `fin`. Elle garde la guirlande, les joueurs
-encore en lice et la progression du joueur en cours : après un rechargement, il reprend à la même
-ampoule. Aucun hasard : chaque manche est ouverte par le voisin de celui qui a ouvert la
-précédente. Le nombre de manches vient des tours de table (`tours`, lu par `nombreDeManches()`) ;
-une session enregistrée avant, avec `manches: 3` ou `5`, se termine dans ses 3 ou 5 manches, et
-« Rejouer » la relance en 1 tour. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient, pendant un tour, que la
-longueur de la guirlande et la progression du joueur ; la guirlande n'y apparaît jamais : après une
-erreur, la vue ne contient que l’ampoule attendue et celle qui a été touchée. Les six ampoules se distinguent sans la couleur (un symbole et un nom chacune) et ont
-chacune leur note ; une ampoule fausse sonne autrement et fait vibrer. L’ampoule accrochée au
-bout reste allumée un instant (`DUREE_ACCROCHAGE_EN_MS`) avant le passage du téléphone, et un
-toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré. Avec « Deux ampoules à la fois », la session compte les ampoules déjà accrochées pendant
-le tour (`ajoutees`) et ne passe le téléphone qu'après la deuxième ; une session enregistrée avant
-l'option, sans ce champ ni l'option, se joue avec une ampoule par tour. Dans la session et les réglages enregistrés, l'option garde
-son ancien nom de champ, `deuxPapillotes`, d'avant les ampoules : les parties en cours se
-reprennent telles quelles. Avec « À rebours »,
-l’ampoule attendue se lit dans `guirlandeARejouer` (`domaine/configuration.ts`), qui retourne la
-guirlande. Une session enregistrée sans cette
-option se joue dans l'ordre. Un signal discret marque
-le passage à l'écran de fin, une seule fois : réafficher une partie déjà finie ne le rejoue pas.
-
-La session du Chrono à l’aveugle passe par les états `passage`, `essai` (la cible et « Partir »),
-`chrono`, `revelation` et `fin`. Le temps est lu sur une horloge monotone injectée
-(`HORLOGE_MONOTONE`, `core/horloge-monotone.token.ts`, `performance.now()`) ; l'heure du départ est
-gardée dans la session, et le temps de chacun y est retenu en centièmes, arrondi au plus près : c'est
-lui qui est affiché et qui compte. Ces heures ne valent que dans la page qui les a lues : un essai
-trouvé en cours à la création du store (page rechargée, écran quitté puis repris) est annulé et
-recommence à « Partir », et l'écran le dit ; de même quand la page passe en arrière-plan pendant
-l'essai (`visibilitychange`, téléphone verrouillé, appel, autre appli). La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient
-aucun temps avant la révélation. Le chrono s'affiche pendant `DUREE_VISIBLE_EN_MS` après « Partir »,
-puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractère, sans animation.
-« Partir » est en haut de l'écran et « Stop » dans la zone du pouce, pour qu'un double toucher
-n'arrête rien ; un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré, sauf
-« Stop », jamais bloqué. Un signal discret marque la révélation de chaque manche, puis le passage à
-l'écran de fin, une seule fois : réafficher une partie déjà finie ne le rejoue pas.
-
 La session du Grain de sable passe par les états `roles`, puis `passage`, `essai`, `chrono` et
 `ecart` pour chaque joueur, `annonces` et `bilan` pour chaque manche, enfin `debat`, `vote` et `fin`.
 Un essai dure la même chose pour tous, jusqu’à 3 secondes après la cible (`dureeDeLEssai`) : « Stop »
 retient l’écart sans changer d’écran, et l’essai n’a ni son ni vibration. Un essai coupé (rechargement,
-arrière-plan) recommence avant « Stop », et garde son écart après. L’écart se compte en demi-secondes :
+arrière-plan) recommence avant « Stop », et garde son écart après ; le temps se lit sur une horloge
+monotone injectée (`HORLOGE_MONOTONE`, `core/horloge-monotone.token.ts`, `performance.now()`), dont
+les heures ne valent que dans la page qui les a lues. L’écart se compte en demi-secondes :
 plusieurs joueurs partagent le même, et un mensonge désigne un groupe, pas une personne. Une manche
 propre (aucun écart de 2 secondes ou plus) n’a pas d’annonces. La vue donnée aux écrans ne contient,
 avant la fin, que le rôle ou l’écart de celui qui tient le téléphone. Rien ne va au classement ni à
@@ -447,7 +387,10 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil,
-  qui range les jeux en trois groupes, dans l'ordre (`e2e/accueil.spec.ts`). La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
+  qui range les jeux en trois groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
+  l’aveugle, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
+  ni la reprise ni « Rejouer », leurs adresses ramènent à l'accueil, la soirée entamée se termine, le
+  palmarès nomme encore ces jeux, et un ancien texte de « Changer de téléphone » se reprend. La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
   simulé, « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone
   et ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les trois affichages. « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
@@ -459,19 +402,7 @@ et sans navigateur :
   question après un rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
   affichages, chaque écran ouvert en haut de page, sans mot coupé ni débordement, le bouton de
   lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
-  en grandes cibles espacées. Pour La guirlande (`e2e/la-guirlande.spec.ts`) : une partie complète de 3
-  manches à 3 joueurs (éliminations, dernier en lice, fin, classement, « Rejouer »), la reprise à la
-  même ampoule après un rechargement et depuis l'accueil, et, à 360 × 740 avec de longs prénoms
-  dans les trois affichages, chaque écran ouvert en haut, sans débordement, la grille des six
-  ampoules entièrement à l'écran sans défilement, immobile quand une ampoule s'allume, en grandes
-  cibles espacées, six symboles et six noms différents, le nom contrasté (7:1 en fort contraste). Pour Le
-  chrono à l’aveugle (`e2e/le-chrono.spec.ts`), l'horloge de la page est arrêtée puis avancée par
-  `page.clock` : chaque essai dure exactement ce que le scénario décide. Une partie complète de 3
-  manches à 3 joueurs (l'exemple des règles, un « pile », des ex æquo, la fin et « Rejouer »), un essai
-  coupé par un rechargement puis repris depuis l'accueil, et, à 360 × 740 avec de longs prénoms dans les
-  trois affichages, chaque écran ouvert en haut sans débordement, « Partir » et « Stop » qui ne se
-  recouvrent pas, « Stop » immobile quand le chrono se cache, et l'écran caché sans aucun chiffre de
-  temps, sans animation, identique quand le temps passe. Pour La pendule d’échecs
+  en grandes cibles espacées. Pour La pendule d’échecs
   (`e2e/la-pendule.spec.ts`), l'horloge de la page est arrêtée puis avancée par `page.clock` : une
   partie perdue au temps (les 10 dernières secondes en rouge, la victoire au classement, la revanche
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
@@ -540,15 +471,18 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    l'historique, et ne reçoit pas les points de cette partie-là.
    Un jeu sans points, comme La taupe, Les faussaires et Le grain de sable, n'appelle ni l'un ni l'autre.
 
+Retirer un jeu, c'est supprimer son dossier, ses scénarios et son entrée du registre, puis ajouter son
+nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son ancienne adresse ramène
+à l'accueil d'elle-même, et ce qu'il a laissé dans le stockage du téléphone est ignoré.
+
 ## Réglages retenus et « Rejouer »
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
-(`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
-`le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
+(`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`,
+`la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
 `la-taupe:reglages`, `les-faussaires:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de tours de table (1 sur un appareil neuf, et pour des réglages retenus avant ce choix) et les options « Deux
-ampoules à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
 enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
@@ -558,11 +492,7 @@ les reprend, sinon elle prend les deux premiers présents. La pendule d’échec
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il
-n'en reste aucune, ce sont les mots du jeu. Le chrono à l’aveugle retient le nombre de manches
-et les options « Sans dépasser » et « Sans repère ». Le choix des cibles « Pour les petits » (6, 8
-puis 10 secondes) a été retiré : des réglages retenus qui le choisissaient reviennent à 10, 15 puis
-20 secondes, et une partie enregistrée avec ces cibles se termine avec elles avant que « Rejouer »
-reparte sur les cibles habituelles. Une partie enregistrée avant l’une des options se joue sans elle.
+n'en reste aucune, ce sont les mots du jeu.
 
 En tête de l'accueil, « Rejouer à La bombe » (nom du dernier jeu lancé) ouvre `/<jeu>/rejouer`, qui
 lance aussitôt une partie avec les réglages retenus et les joueurs présents. Le bouton ne s'affiche
