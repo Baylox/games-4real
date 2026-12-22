@@ -6,8 +6,10 @@
     </p>
     @if (contrat(); as sien) {
       <app-contrat
+        #contratRelu
         class="relecture__contrat"
         data-testid="contrat-relu"
+        tabindex="-1"
         [contrat]="sien.id"
         [texte]="sien.consigne"
       />
@@ -16,7 +18,7 @@
       </button>
     } @else {
       <p class="relecture__consigne">Prends le téléphone. Personne d’autre ne regarde.</p>
-      <button type="button" class="bouton bouton--principal" (click)="visible.set(true)">
+      <button #voirMonContrat type="button" class="bouton bouton--principal" (click)="voir()">
         Voir mon contrat
       </button>
     }
@@ -29,7 +31,7 @@
             type="button"
             class="relecture__choix"
             data-testid="lecteur"
-            (click)="lecteur.set(joueur)"
+            (click)="choisir(joueur)"
           >
             <app-carte taille="mini" [teinte]="joueur.teinte" />
             <span>{{ joueur.prenom }}</span>
