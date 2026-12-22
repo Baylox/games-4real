@@ -149,39 +149,39 @@ describe('validerConfiguration', () => {
   });
 
   describe('dindon', () => {
-    it('accepte le provocateur à partir de 5 joueurs avec 1 intrus', () => {
+    it('accepte le dindon à partir de 5 joueurs avec 1 intrus', () => {
       attendreAcceptation(configuration({ prenoms: prenoms(5), dindon: true }));
       attendreAcceptation(configuration({ prenoms: prenoms(12), nombreIntrus: 2, joueurSansMot: true, dindon: true }));
     });
 
-    it('refuse le provocateur à 4 joueurs, même si les civils restent assez nombreux', () => {
+    it('refuse le dindon à 4 joueurs, même si les civils restent assez nombreux', () => {
       attendreRefus(configuration({ prenoms: prenoms(4), dindon: true }), 'DINDON_INTERDIT');
     });
 
-    it('refuse le provocateur à 3 joueurs (ce code prime sur CIVILS_INSUFFISANTS)', () => {
+    it('refuse le dindon à 3 joueurs (ce code prime sur CIVILS_INSUFFISANTS)', () => {
       attendreRefus(configuration({ prenoms: prenoms(3), dindon: true }), 'DINDON_INTERDIT');
     });
 
-    it('vérifie le nombre d’intrus et le joueur sans mot avant le provocateur', () => {
+    it('vérifie le nombre d’intrus et le joueur sans mot avant le dindon', () => {
       attendreRefus(configuration({ prenoms: prenoms(4), nombreIntrus: 2, dindon: true }), 'NOMBRE_INTRUS_INVALIDE');
       attendreRefus(configuration({ prenoms: prenoms(3), joueurSansMot: true, dindon: true }), 'SANS_MOT_INTERDIT');
     });
 
-    it('vérifie les joueurs avant le provocateur', () => {
+    it('vérifie les joueurs avant le dindon', () => {
       attendreRefus(configuration({ prenoms: prenoms(2), dindon: true }), 'NOMBRE_JOUEURS_INVALIDE');
       attendreRefus(configuration({ prenoms: ['Alice', 'Bruno', 'Alice', 'David'], dindon: true }), 'PRENOM_EN_DOUBLE');
     });
 
-    it('vérifie le provocateur avant les catégories', () => {
+    it('vérifie le dindon avant les catégories', () => {
       attendreRefus(configuration({ prenoms: prenoms(4), dindon: true, categories: [] }), 'DINDON_INTERDIT');
     });
 
-    it('ne compte pas le provocateur parmi les civils : 5 joueurs avec un intrus, un joueur sans mot et un provocateur sont refusés (2 civils contre 2)', () => {
+    it('ne compte pas le dindon parmi les civils : 5 joueurs avec un intrus, un joueur sans mot et un dindon sont refusés (2 civils contre 2)', () => {
       attendreRefus(configuration({ prenoms: prenoms(5), joueurSansMot: true, dindon: true }), 'CIVILS_INSUFFISANTS');
       attendreAcceptation(configuration({ prenoms: prenoms(6), joueurSansMot: true, dindon: true }));
     });
 
-    it('ne compte pas le provocateur parmi les civils avec 2 intrus et un joueur sans mot (3 civils contre 3 à 7 joueurs)', () => {
+    it('ne compte pas le dindon parmi les civils avec 2 intrus et un joueur sans mot (3 civils contre 3 à 7 joueurs)', () => {
       attendreRefus(
         configuration({ prenoms: prenoms(7), nombreIntrus: 2, joueurSansMot: true, dindon: true }),
         'CIVILS_INSUFFISANTS',
@@ -197,7 +197,7 @@ describe('validerConfiguration', () => {
       assert.deepEqual(config, avant);
     });
 
-    it('traite un provocateur absent comme un provocateur à false', () => {
+    it('traite un dindon absent comme un dindon à false', () => {
       attendreAcceptation(configuration({ prenoms: prenoms(3), dindon: false }));
       attendreAcceptation(configuration({ prenoms: prenoms(4), joueurSansMot: false, dindon: undefined }));
     });

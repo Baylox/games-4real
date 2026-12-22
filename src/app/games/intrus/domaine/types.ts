@@ -19,7 +19,7 @@ export interface Configuration {
   readonly prenoms: readonly string[];
   readonly nombreIntrus: number;
   readonly joueurSansMot: boolean;
-  /** Absent dans les sessions enregistrées avant l'arrivée du provocateur : vaut alors `false`. */
+  /** Absent dans les sessions enregistrées avant l'arrivée du dindon : vaut alors `false`. */
   readonly dindon?: boolean;
   /** Deux civils liés, qui sortent ensemble. Absent des sessions enregistrées avant leur arrivée : vaut `false`. */
   readonly inseparables?: boolean;
@@ -48,11 +48,6 @@ export interface PaireTiree {
   readonly motIntrus: string;
 }
 
-/**
- * `dindon` est le rôle que les joueurs lisent « provocateur ». La valeur garde son ancien nom, comme le
- * champ `dindon` de la configuration et des réglages : elle est enregistrée sur l'appareil, et les
- * parties, l'historique et les réglages d'avant doivent se relire.
- */
 export type Role = 'civil' | 'intrus' | 'sans-mot' | 'dindon';
 
 /** `id` = position du joueur dans `Configuration.prenoms` (0, 1, 2…). */

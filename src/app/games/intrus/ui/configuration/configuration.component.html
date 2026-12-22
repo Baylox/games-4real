@@ -40,7 +40,7 @@
       </li>
       <li>
         Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un.
-        Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le provocateur
+        Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le dindon
         compris. Si tous les intrus sont déjà éliminés à ce moment-là, le joueur sans mot gagne
         seul.
       </li>
@@ -48,7 +48,7 @@
     <h2 class="configuration__regles-titre">Les rôles en option</h2>
     <ul data-testid="regles-options">
       <li><strong>Le joueur sans mot</strong>&nbsp;: {{ descriptionRoleEnOption('sans-mot') }}</li>
-      <li><strong>Le provocateur</strong>&nbsp;: {{ descriptionRoleEnOption('dindon') }}</li>
+      <li><strong>Le dindon</strong>&nbsp;: {{ descriptionRoleEnOption('dindon') }}</li>
       <li>
         <strong>Les inséparables</strong>&nbsp;: {{ descriptionRoleEnOption('inseparables') }}
       </li>
@@ -69,8 +69,8 @@
     <h2 class="configuration__regles-titre">Les points</h2>
     <p data-testid="regles-points">
       2 par civil gagnant, enquêteur compris, 6 par intrus gagnant, 8 pour le joueur sans mot s’il
-      gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le provocateur s’il se
-      fait éliminer.
+      gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le dindon s’il se fait
+      éliminer.
     </p>
     <h2 class="configuration__regles-titre">Les mots</h2>
     <p data-testid="regles-mots">
@@ -180,7 +180,7 @@
               (change)="dindonChoisi.set(estCochee($event))"
             />
             <span class="option__texte">
-              <span>Ajouter un provocateur</span>
+              <span>Ajouter un dindon</span>
               <span class="option__aide">{{ descriptionRoleEnOption('dindon') }}</span>
               @if (!optionDindon().possible) {
                 <span class="option__aide option__aide--condition">
