@@ -5,7 +5,10 @@ import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
-import { CLE_MODE_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
+import {
+  CLE_MODE_AFFICHAGE_MOT,
+  DELAI_MASQUAGE_MS,
+} from '../../../../core/preferences/affichage-mot';
 import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
 import { ScoresService } from '../../../../core/scores/scores.service';
@@ -306,17 +309,89 @@ describe('PartiePaireComponent', () => {
       expect(absent(montage.racine, 'paire-secrete')).toBe(true);
     });
 
-    it('ne montre pas la paire sur un simple toucher, même avec l’affichage du mot réglé sur « toucher »', async () => {
-      const stockage = creerStockageEnMemoire();
-      stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
-      const montage = await monter(auDebut(), stockage);
-      await toucherLeBouton(montage, 'C’est moi');
-      const appui = element(montage.racine, 'bouton-mot');
-      expect(propre(appui.textContent)).toBe('Maintiens ici pour voir ta paire');
+    describe('avec l’affichage du mot réglé sur « toucher »', () => {
+      async function enMainEnModeToucher(): Promise<Montage> {
+        const stockage = creerStockageEnMemoire();
+        stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
+        const montage = await monter(auDebut(), stockage);
+        await toucherLeBouton(montage, 'C’est moi');
+        return montage;
+      }
 
-      appui.click();
-      await montage.fixture.whenStable();
-      expect(absent(montage.racine, 'paire-secrete')).toBe(true);
+      it('un toucher montre la paire, un second la cache', async () => {
+        const montage = await enMainEnModeToucher();
+        const appui = element(montage.racine, 'bouton-mot');
+        expect(propre(appui.textContent)).toBe('Touche ici pour voir ta paire');
+        expect(bouton(montage.racine, 'J’ai vu ma paire').disabled).toBe(true);
+
+        appui.click();
+        await montage.fixture.whenStable();
+        expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
+        expect(propre(appui.textContent)).toBe('Touche pour cacher ta paire');
+        expect(appui.getAttribute('aria-pressed')).toBe('true');
+        expect(bouton(montage.racine, 'J’ai vu ma paire').disabled).toBe(false);
+
+        appui.click();
+        await montage.fixture.whenStable();
+        expect(absent(montage.racine, 'paire-secrete')).toBe(true);
+        expect(propre(appui.textContent)).toBe('Touche ici pour voir ta paire');
+      });
+
+      it('le doigt relevé ou qui glisse ne cache pas la paire', async () => {
+        const montage = await enMainEnModeToucher();
+        const appui = element(montage.racine, 'bouton-mot');
+        await declencher(montage, appui, 'pointerdown');
+        expect(absent(montage.racine, 'paire-secrete')).toBe(true);
+        appui.click();
+        await montage.fixture.whenStable();
+        await declencher(montage, appui, 'pointerup');
+        await declencher(montage, appui, 'pointerleave');
+        expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
+      });
+
+      it('cache la paire de lui-même au bout de 10 secondes', async () => {
+        const montage = await enMainEnModeToucher();
+        // Le rendu attend lui aussi des minuteries : on le force à chaque étape.
+        vi.useFakeTimers({
+          toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'],
+        });
+        const appui = element(montage.racine, 'bouton-mot');
+        appui.click();
+        montage.fixture.detectChanges();
+        expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
+
+        vi.advanceTimersByTime(DELAI_MASQUAGE_MS - 1);
+        montage.fixture.detectChanges();
+        expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
+        vi.advanceTimersByTime(1);
+        montage.fixture.detectChanges();
+        expect(absent(montage.racine, 'paire-secrete')).toBe(true);
+      });
+
+      it('cache la paire quand la page passe en arrière-plan', async () => {
+        const montage = await enMainEnModeToucher();
+        const appui = element(montage.racine, 'bouton-mot');
+        appui.click();
+        await montage.fixture.whenStable();
+
+        document.dispatchEvent(new Event('visibilitychange'));
+        await montage.fixture.whenStable();
+        expect(absent(montage.racine, 'paire-secrete')).toBe(true);
+      });
+
+      it('cache la paire quand le téléphone change de mains, paire encore affichée', async () => {
+        const montage = await enMainEnModeToucher();
+        element(montage.racine, 'bouton-mot').click();
+        await montage.fixture.whenStable();
+
+        await toucherLeBouton(montage, 'J’ai vu ma paire');
+        await toucherLeBouton(montage, 'C’est moi');
+        expect(titre(montage.racine)).toBe('Bruno, ta paire secrète');
+        expect(absent(montage.racine, 'paire-secrete')).toBe(true);
+        expect(propre(element(montage.racine, 'bouton-mot').textContent)).toBe(
+          'Touche ici pour voir ta paire',
+        );
+      });
     });
 
     it('après Bruno, la pendule attend « Commencer », sans rien dire des paires', async () => {

@@ -1,7 +1,17 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import {
   affichageApres,
+  DELAI_MASQUAGE_MS,
   type EvenementAffichage,
+  type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
@@ -21,8 +31,8 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
 
 /**
  * Chacun découvre sa paire : « Passe le téléphone à … », « C’est moi », puis la paire, qui
- * n'existe dans la page que tant qu'on garde le doigt sur le bouton sous la carte, quel que
- * soit le réglage d'affichage du mot : un simple toucher ne la montre pas.
+ * n'existe dans la page que le temps de sa lecture, avec le bouton sous la carte : tant qu'on
+ * garde le doigt appuyé, ou entre deux touchers, selon le réglage d'affichage du mot.
  */
 @Component({
   selector: 'app-decouverte-paire',
@@ -50,7 +60,7 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
     } @else {
       <header class="ecran__entete">
         <h1 class="decouverte__titre" data-testid="titre-lecture">{{ titreLecture() }}</h1>
-        <p class="chapeau">{{ chapeauLecture }}</p>
+        <p class="chapeau">{{ chapeauLecture() }}</p>
       </header>
 
       <div class="decouverte__zone">
@@ -74,6 +84,7 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
           (pointerup)="appliquer('relachement')"
           (pointercancel)="appliquer('relachement')"
           (pointerleave)="appliquer('relachement')"
+          (click)="appliquer('toucher')"
           (keydown)="surToucheEnfoncee($event)"
           (keyup)="surToucheRelachee($event)"
           (blur)="appliquer('perte-de-focus')"
@@ -104,6 +115,7 @@ export class DecouvertePaireComponent {
   readonly enMain = input.required<boolean>();
   /** La paire du joueur qui tient le téléphone ; `null` avant « C’est moi ». */
   readonly paire = input.required<Piece | null>();
+  readonly mode = input.required<ModeAffichageMot>();
 
   readonly cEstMoi = output<void>();
   /** Émis à chaque fois que la paire apparaît. */
@@ -120,23 +132,34 @@ export class DecouvertePaireComponent {
   protected readonly titrePassage = computed(() => titrePassage(this.prenom()));
   protected readonly chapeauPassage = computed(() => chapeauPassage(this.prenom()));
   protected readonly titreLecture = computed(() => titreLecture(this.prenom()));
-  protected readonly chapeauLecture = chapeauLecture();
-  protected readonly consigne = computed(() => consigneLecture(this.ouverte()));
+  protected readonly chapeauLecture = computed(() => chapeauLecture(this.mode()));
+  protected readonly consigne = computed(() => consigneLecture(this.mode(), this.ouverte()));
   protected readonly legende = legendeSecret();
   protected readonly secret = computed(() => {
     const paire = this.paire();
     return paire === null ? null : texteSecret(paire);
   });
 
+  private minuterie: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.minuterie));
+  }
+
   protected appliquer(evenement: EvenementAffichage): void {
-    const ouverte = affichageApres('maintenir', this.ouverte(), evenement);
+    const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
     if (ouverte === this.ouverte()) {
       return;
     }
+    clearTimeout(this.minuterie);
     this.ouverte.set(ouverte);
-    if (ouverte) {
-      this.vue.set(true);
-      this.apparition.emit();
+    if (!ouverte) {
+      return;
+    }
+    this.vue.set(true);
+    this.apparition.emit();
+    if (this.mode() === 'toucher') {
+      this.minuterie = setTimeout(() => this.appliquer('delai'), DELAI_MASQUAGE_MS);
     }
   }
 
@@ -145,15 +168,16 @@ export class DecouvertePaireComponent {
     this.vu.emit();
   }
 
+  // Au clavier, le mode toucher passe par le clic natif du bouton (Entrée ou Espace).
   protected surToucheEnfoncee(evenement: KeyboardEvent): void {
-    if (estToucheDAppui(evenement)) {
+    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
       evenement.preventDefault();
       this.appliquer('touche-enfoncee');
     }
   }
 
   protected surToucheRelachee(evenement: KeyboardEvent): void {
-    if (estToucheDAppui(evenement)) {
+    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
       evenement.preventDefault();
       this.appliquer('touche-relachee');
     }

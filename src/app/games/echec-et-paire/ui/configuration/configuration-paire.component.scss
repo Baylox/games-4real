@@ -91,7 +91,7 @@
   }
 }
 
-// Volet replié des variantes, sur le modèle des volets de L'intrus.
+// Volets repliés (variantes, affichage du mot), sur le modèle des volets de L'intrus.
 .volet {
   border-radius: var(--rayon);
   background: var(--surface-creuse);
@@ -148,4 +148,9 @@
   flex-direction: column;
   gap: var(--espace-4);
   padding: var(--espace-2) var(--espace-4) var(--espace-5);
+}
+
+// Les deux façons de lire sa paire, serrées comme à L'intrus.
+fieldset.volet__contenu {
+  gap: var(--espace-2);
 }
