@@ -263,6 +263,8 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
     ...(await lireToutesLesCartes(page, PRENOMS.slice(1))),
   ]);
   const { complices } = camps(cartes);
+  // L'écran de la question doit être arrivé avant qu'on en lise le titre.
+  await expect(page.getByTestId('moment')).toHaveText('Question 1 sur 2');
   const texteDeLaQuestion = await titre(page).innerText();
   await recharger(texteDeLaQuestion);
 
