@@ -18,6 +18,15 @@ describe('les alibis', () => {
     }
   });
 
+  it('ne mettent personne mal à l’aise', () => {
+    for (const lieu of ALIBIS) {
+      assert.doesNotMatch(
+        lieu,
+        /enterrement|cimetière|hôpital|prison|tribunal|commissariat|bunker|dentiste|sauna|motel/u,
+      );
+    }
+  });
+
   it('se lisent d’un coup d’œil : quelques mots courts', () => {
     for (const lieu of ALIBIS) {
       const mots = lieu.split(/[ ’]/);
@@ -28,17 +37,22 @@ describe('les alibis', () => {
   });
 });
 
-describe('les questions', () => {
-  it('sont au moins vingt-quatre, toutes différentes', () => {
-    assert.ok(QUESTIONS.length >= 24);
+describe('les consignes', () => {
+  it('sont trente-deux, toutes différentes', () => {
+    assert.equal(QUESTIONS.length, 32);
     assert.equal(new Set(QUESTIONS).size, QUESTIONS.length);
   });
 
-  it('sont courtes, et bien ponctuées', () => {
-    for (const question of QUESTIONS) {
-      assert.match(question, /^\p{Lu}.*\u00a0\?$/u, question);
-      assert.doesNotMatch(question, /'/, question);
-      assert.ok(question.split(/\s/).length <= 9, question);
+  it('demandent une chose, en quelques mots, sans poser de question', () => {
+    for (const consigne of QUESTIONS) {
+      assert.match(consigne, /^(Un|Une|Quelqu’un|Quelque chose) \p{Ll}[^.?!']*$/u, consigne);
+      assert.ok(consigne.split(/\s/).length <= 6, consigne);
+    }
+  });
+
+  it('ne demandent rien d’intime', () => {
+    for (const consigne of QUESTIONS) {
+      assert.doesNotMatch(consigne, /honte|peur|secret|amour|corps|argent|regret/iu, consigne);
     }
   });
 });

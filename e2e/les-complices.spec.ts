@@ -96,16 +96,18 @@ async function lireToutesLesCartes(
     await expect(titre(page)).toHaveText(passeA(prenom));
     await verifier(`lecture-${rang + 1}`);
     cartes.set(prenom, await lireSaCarte(page, () => verifier(`carte-${rang + 1}`)));
-    await toucher(page, rang === prenoms.length - 1 ? 'Première question' : 'Joueur suivant');
+    await toucher(page, rang === prenoms.length - 1 ? 'Premier mot' : 'Joueur suivant');
   }
   return cartes;
 }
 
 async function discuter(page: Page, verifier: Verification = rienAVerifier): Promise<void> {
-  await expect(page.getByTestId('moment')).toHaveText('Question 1 sur 2');
-  await verifier('question');
-  await toucher(page, 'Question suivante');
-  await expect(page.getByTestId('moment')).toHaveText('Question 2 sur 2');
+  await expect(page.getByTestId('moment')).toHaveText('Mot 1 sur 3');
+  await verifier('consigne');
+  await toucher(page, 'Mot suivant');
+  await expect(page.getByTestId('moment')).toHaveText('Mot 2 sur 3');
+  await toucher(page, 'Mot suivant');
+  await expect(page.getByTestId('moment')).toHaveText('Mot 3 sur 3');
   await toucher(page, 'Ouvrir le débat');
   await expect(titre(page)).toHaveText('Qui sont les deux complices\u00a0?');
   await verifier('debat');
@@ -174,7 +176,7 @@ test('les complices gagnent : ils se trouvent, un seul innocent les a vus', asyn
 
   await expect(titre(page)).toHaveText('Les complices gagnent');
   await expect(page.getByTestId('chapeau-fin')).toHaveText(
-    'Ils se sont trouvés. Un seul innocent les a démasqués, il en fallait 2.',
+    'Les deux complices se sont trouvés. Un seul innocent les a démasqués.',
   );
   await expect(page.getByTestId('alibi-commun')).toContainText(
     cartes.get(complices[0])?.lieu ?? '',
@@ -208,7 +210,7 @@ test('les innocents gagnent : les complices se trouvent, mais deux innocents les
   );
   await expect(titre(page)).toHaveText('Les innocents gagnent');
   await expect(page.getByTestId('chapeau-fin')).toHaveText(
-    'Les complices se sont trouvés. Mais 2 innocents les ont démasqués.',
+    'Les deux complices se sont trouvés. 2 innocents les ont démasqués. À égalité, les innocents gagnent.',
   );
   await expect(page.getByTestId('temoin')).toHaveCount(2);
 
@@ -232,7 +234,7 @@ test('les complices se trompent de partenaire : l’innocent qui les a trompés 
     complices.includes(prenom) ? [prenom, menteur] : [innocents[0], innocents[2]],
   );
   await expect(titre(page)).toHaveText('Les innocents gagnent');
-  await expect(page.getByTestId('chapeau-fin')).toHaveText('Les complices se sont manqués.');
+  await expect(page.getByTestId('chapeau-fin')).toHaveText('Aucun complice n’a trouvé l’autre.');
   expect(await lignes(page, 'complice')).toEqual(
     complices.map((prenom) => `${prenom} a touché ${menteur}. C’est faux.`),
   );
@@ -263,10 +265,10 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
     ...(await lireToutesLesCartes(page, PRENOMS.slice(1))),
   ]);
   const { complices } = camps(cartes);
-  // L'écran de la question doit être arrivé avant qu'on en lise le titre.
-  await expect(page.getByTestId('moment')).toHaveText('Question 1 sur 2');
-  const texteDeLaQuestion = await titre(page).innerText();
-  await recharger(texteDeLaQuestion);
+  // L'écran de la consigne doit être arrivé avant qu'on en lise le titre.
+  await expect(page.getByTestId('moment')).toHaveText('Mot 1 sur 3');
+  const texteDeLaConsigne = await titre(page).innerText();
+  await recharger(texteDeLaConsigne);
 
   // Emma relit sa carte pendant la discussion : elle seule se rouvre.
   await toucher(page, 'Relire une carte');
@@ -276,7 +278,7 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   await recharger(passeA('Emma'));
   expect(await lireSaCarte(page)).toEqual(cartes.get('Emma'));
   await toucher(page, 'Reprendre la discussion');
-  await expect(titre(page)).toHaveText(texteDeLaQuestion);
+  await expect(titre(page)).toHaveText(texteDeLaConsigne);
 
   await discuter(page);
   await voter(page, complices, 'Joueur suivant');
@@ -293,6 +295,29 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   }
   await recharger('Tout le monde a voté');
   await expect(page.getByText(cartes.get('Emma')?.lieu ?? '')).toHaveCount(0);
+});
+
+test('une partie enregistrée avec les deux questions d’avant se termine normalement', async ({
+  page,
+}) => {
+  await commencerUnePartie(page, PRENOMS);
+  const { complices } = camps(await lireToutesLesCartes(page, PRENOMS));
+  await expect(page.getByTestId('moment')).toHaveText('Mot 1 sur 3');
+  await page.evaluate(() => {
+    const cle = 'games-4real:v1:les-complices:session';
+    const session = JSON.parse(localStorage.getItem(cle) ?? '{}');
+    session.questions = ['Qui commandait là-bas\u00a0?', 'Qu’est-ce qui brillait\u00a0?'];
+    session.premiers = [2, 0];
+    localStorage.setItem(cle, JSON.stringify(session));
+  });
+  await page.reload();
+  await expect(titre(page)).toHaveText('Qui commandait là-bas\u00a0?');
+  await expect(page.getByTestId('moment')).toHaveText('Mot 1 sur 2');
+  await toucher(page, 'Mot suivant');
+  await toucher(page, 'Ouvrir le débat');
+  await toucher(page, 'Passer au vote');
+  await toutLeMondeVote(page, PRENOMS, () => complices);
+  await expect(titre(page)).toHaveText('Les innocents gagnent');
 });
 
 test('un téléphone qui a joué à l’ancien quiz : ses adresses mènent au nouveau jeu, rien ne casse', async ({

@@ -1,20 +1,21 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
 import type { Camp, CodeErreur } from '../domaine/types';
-import { GRANDE_TABLEE } from '../domaine/verdict';
 
 /** Les règles affichées sur l'écran de configuration : une idée par ligne, des phrases courtes. */
 export function reglesDuJeu(): readonly string[] {
   return [
+    'Dans L’intrus, la table cherche un seul joueur. Ici, deux complices se cherchent, et les autres se font passer pour eux.',
     `Le jeu se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM}. Deux joueurs, tirés en secret, sont complices.`,
     'Chacun lit sa carte en secret. Elle dit son camp et son alibi : le lieu où il a passé la soirée.',
     'Les deux complices ont le même alibi. Mais ils ne savent pas qui est l’autre. Chaque innocent a un alibi différent.',
-    'Le téléphone pose deux questions sur la soirée. Chacun répond à voix haute, en une phrase.',
+    'Le téléphone demande trois choses, une par une. Par exemple : un bruit, puis une couleur, puis un objet.',
+    'À chaque fois, chacun répond à voix haute, en un seul mot. Ce mot va avec son alibi, ou il ment.',
     'Tout le monde a le droit de mentir. Un complice reste discret. Un innocent peut se faire passer pour un complice.',
     'Une carte oubliée se relit pendant la discussion.',
     'Puis chacun touche deux prénoms en secret : ceux des deux complices. Un complice touche son prénom et celui de l’autre.',
-    `Les complices gagnent s’ils se sont trouvés tous les deux, sans être démasqués. Il suffit que deux innocents les trouvent pour les démasquer. Il en faut trois à partir de ${GRANDE_TABLEE} joueurs.`,
-    'Sinon, les innocents gagnent. Il n’y a aucun point à compter.',
+    'On compte ceux qui ont trouvé la bonne paire. Plus de complices que d’innocents : les complices gagnent.',
+    'Sinon, les innocents gagnent, même à égalité. Il n’y a aucun point à compter.',
   ].map(avecInsecables);
 }
 
@@ -29,15 +30,16 @@ export function exempleDePartie(): Exemple {
     intro:
       'Alice, Bruno, Chloé, David et Emma jouent. Bruno et Emma étaient tous les deux au casino.',
     etapes: [
-      'Première question : « Qu’est-ce qu’on entendait là-bas ? »',
-      'Alice était au zoo. Elle dit la vérité : « Des cris. »',
-      'Bruno reste discret : « Beaucoup de bruit, et quelqu’un qui râlait. »',
-      'Chloé est innocente, mais elle ment pour l’attirer : « Chez moi aussi, ça râlait ! »',
-      'David était dans un phare : « Le vent. » Emma répond : « Des petites sonneries. »',
-      'Seconde question : « Qu’as-tu rapporté de ta soirée ? » Emma : « Rien. J’y ai laissé des plumes. »',
-      'Chloé enchaîne : « Un mal de tête et des dettes. » La table l’accuse. Chacun vote en secret.',
-      'Emma a bien trouvé Bruno. Mais Bruno a choisi Chloé : son mensonge a marché.',
-      'Les complices ne se sont pas trouvés tous les deux. Les innocents gagnent.',
+      'Le téléphone demande un bruit. Alice était au zoo. Elle dit la vérité : « Des cris. »',
+      'Bruno reste discret : « Des voix. » Emma aussi : « Une sonnerie. »',
+      'David était dans un phare : « Le vent. »',
+      'Chloé était au bowling : « Un choc. »',
+      'Le téléphone demande une couleur. Emma dit : « Rouge. » Bruno ose : « Vert. »',
+      'Chloé est innocente, mais elle ment pour attirer Bruno : « Vert aussi. »',
+      'Le téléphone demande une chose qu’on peut perdre. Emma dit : « Sa chemise. » Chloé dit : « Un pari. »',
+      'La table accuse Chloé, qui proteste. Puis chacun vote en secret.',
+      'Emma a trouvé Bruno. Mais Bruno a choisi Chloé : son mensonge a marché.',
+      'David a trouvé Bruno et Emma. Un complice, un innocent : c’est l’égalité. Les innocents gagnent.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
@@ -93,45 +95,48 @@ export const aideDeLaCarte = (complice: boolean): string =>
   complice ? 'Trouve l’autre complice.' : 'Tu as le droit de mentir.';
 
 export const libelleApresLecture = (dernier: boolean): string =>
-  dernier ? 'Première question' : 'Joueur suivant';
+  dernier ? 'Premier mot' : 'Joueur suivant';
 
 export const libelleApresVote = (dernier: boolean): string =>
   dernier ? 'Finir le vote' : 'Joueur suivant';
 
-export const libelleQuestion = (numero: number): string => `Question ${numero} sur 2`;
+export const libelleQuestion = (numero: number, nombre: number): string =>
+  `Mot ${numero} sur ${nombre}`;
 
-export const libelleApresQuestion = (numero: number): string =>
-  numero === 1 ? 'Question suivante' : 'Ouvrir le débat';
+export const libelleApresQuestion = (numero: number, nombre: number): string =>
+  numero < nombre ? 'Mot suivant' : 'Ouvrir le débat';
 
 export const titreFin = (vainqueur: Camp): string =>
   vainqueur === 'complices' ? 'Les complices gagnent' : 'Les innocents gagnent';
 
-export interface RaisonDeLaFin {
-  readonly vainqueur: Camp;
-  readonly seSontTrouves: boolean;
-  /** Combien d'innocents ont trouvé la paire, et combien il en fallait. */
-  readonly temoins: number;
-  readonly requis: number;
+/** Combien de complices ont trouvé l'autre, puis combien d'innocents ont trouvé la paire. */
+export function chapeauFin(trouveurs: number, temoins: number): string {
+  const phrases = [texteDesTrouveurs(trouveurs)];
+  if (temoins > 0 || trouveurs > 0) {
+    phrases.push(texteDesTemoins(temoins));
+  }
+  if (temoins > 0 && temoins === trouveurs) {
+    phrases.push('À égalité, les innocents gagnent.');
+  }
+  return phrases.join(' ');
 }
 
-export function chapeauFin({ vainqueur, seSontTrouves, temoins, requis }: RaisonDeLaFin): string {
-  if (vainqueur === 'complices') {
-    return `Ils se sont trouvés. ${texteDesTemoins(temoins, requis)}`;
+function texteDesTrouveurs(trouveurs: number): string {
+  if (trouveurs === 0) {
+    return 'Aucun complice n’a trouvé l’autre.';
   }
-  if (seSontTrouves) {
-    return `Les complices se sont trouvés. Mais ${temoins} innocents les ont démasqués.`;
-  }
-  const rate = 'Les complices se sont manqués.';
-  return temoins >= requis ? `${rate} En plus, ${temoins} innocents les ont démasqués.` : rate;
+  return trouveurs === 1
+    ? 'Un seul complice a trouvé l’autre.'
+    : 'Les deux complices se sont trouvés.';
 }
 
-function texteDesTemoins(temoins: number, requis: number): string {
+function texteDesTemoins(temoins: number): string {
   if (temoins === 0) {
-    return 'Personne ne les a démasqués.';
+    return 'Aucun innocent ne les a démasqués.';
   }
   return temoins === 1
-    ? `Un seul innocent les a démasqués, il en fallait ${requis}.`
-    : `Seuls ${temoins} innocents les ont démasqués, il en fallait ${requis}.`;
+    ? 'Un seul innocent les a démasqués.'
+    : `${temoins} innocents les ont démasqués.`;
 }
 
 /** Combien d'innocents ont touché le prénom de celui qui bluffait. */

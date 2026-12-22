@@ -44,7 +44,6 @@ export interface FinAffichee {
   readonly complices: readonly CompliceAffiche[];
   readonly alibiCommun: string;
   readonly temoins: readonly JoueurAffiche[];
-  readonly requis: number;
   readonly bluffs: readonly BluffAffiche[];
   readonly joueurs: readonly JoueurRaconteAffiche[];
 }
@@ -62,6 +61,7 @@ export type VuePartie =
   | {
       readonly phase: 'question';
       readonly numero: number;
+      readonly nombre: number;
       readonly texte: string;
       readonly premier: JoueurAffiche;
     }

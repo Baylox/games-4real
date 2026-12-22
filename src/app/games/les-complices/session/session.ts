@@ -6,6 +6,9 @@ import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
 import { VERSION_SESSION, type Etape, type Listes, type SessionComplices } from './types';
 
+/** Un mot en dit peu : il en faut trois pour que les complices aient une chance de se trouver. */
+const NOMBRE_DE_CONSIGNES = 3;
+
 export function demarrerSession(
   configuration: Configuration,
   listes: Listes,
@@ -15,16 +18,18 @@ export function demarrerSession(
   validerConfiguration(configuration);
   const nombre = configuration.prenoms.length;
   const complices = tirerComplices(nombre, alea);
-  const [premiere, seconde] = tirerNouveaux(listes.questions, dejaVus.questions, 2, alea);
+  const questions = tirerNouveaux(listes.questions, dejaVus.questions, NOMBRE_DE_CONSIGNES, alea);
   const premier = Math.floor(alea() * nombre);
   return {
     version: VERSION_SESSION,
     configuration: { prenoms: [...configuration.prenoms] },
     complices,
     alibis: distribuerAlibis(listes.alibis, dejaVus.alibis, complices, nombre, alea),
-    questions: [premiere, seconde],
-    // La seconde question part de l'autre bout de la table : personne ne parle deux fois en dernier.
-    premiers: [premier, (premier + Math.floor(nombre / 2)) % nombre],
+    questions,
+    // Le tour part chaque fois d'ailleurs : personne ne parle deux fois en premier ni en dernier.
+    premiers: questions.map(
+      (_, numero) => (premier + Math.floor((numero * nombre) / questions.length)) % nombre,
+    ),
     votes: configuration.prenoms.map(() => null),
     etape: { phase: 'cartes', joueur: 0, vu: false },
   };
@@ -36,7 +41,7 @@ export function voirLaCarte(session: SessionComplices): SessionComplices {
   return etape.vu ? session : vers(session, { ...etape, vu: true });
 }
 
-/** Carte lue : au suivant, ou à la première question. */
+/** Carte lue : au suivant, ou à la première consigne. */
 export function passerLaCarte(session: SessionComplices): SessionComplices {
   const { joueur, vu } = exigerPhase(session, 'cartes');
   if (!vu) {
@@ -50,13 +55,17 @@ export function passerLaCarte(session: SessionComplices): SessionComplices {
   );
 }
 
-/** Tout le monde a répondu : question suivante, débat, puis vote. */
+/** Tout le monde a répondu : consigne suivante, débat, puis vote. */
 export function passerALaSuite(session: SessionComplices): SessionComplices {
   const etape = exigerPhase(session, 'question', 'debat');
   if (etape.phase === 'debat') {
     return vers(session, { phase: 'vote', joueur: 0 });
   }
-  return vers(session, etape.numero === 0 ? { phase: 'question', numero: 1 } : { phase: 'debat' });
+  const numero = etape.numero + 1;
+  return vers(
+    session,
+    numero < session.questions.length ? { phase: 'question', numero } : { phase: 'debat' },
+  );
 }
 
 /** Quelqu'un a oublié sa carte : la table s'interrompt, sans perdre le fil. */
