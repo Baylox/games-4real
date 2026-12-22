@@ -27,16 +27,18 @@ describe('la carte d’un joueur', () => {
   });
 });
 
-describe('la question en cours', () => {
+describe('la consigne en cours', () => {
   it('porte son texte et qui répond en premier', () => {
     const premiere = lireLesCartes();
     assert.deepEqual(questionEnCours(premiere), {
       numero: 1,
+      nombre: 3,
       texte: LISTE_DE_QUESTIONS[0],
       premier: CHLOE,
     });
     assert.deepEqual(questionEnCours(passerALaSuite(premiere)), {
       numero: 2,
+      nombre: 3,
       texte: LISTE_DE_QUESTIONS[1],
       premier: ALICE,
     });
@@ -63,13 +65,13 @@ describe('le récit de la partie', () => {
     ]);
     assert.equal(recit.alibiCommun, 'au casino');
     assert.deepEqual(recit.temoins, [ALICE]);
-    assert.equal(recit.requis, 2);
     assert.deepEqual(recit.bluffs, [{ joueur: ALICE, trompes: [], soupcons: 2 }]);
   });
 
   it('raconte qui a trompé un complice', () => {
     const recit = recitDeLaPartie(jouer([[1, 2], [1, 2], FAUSSE, FAUSSE, JUSTE]));
-    assert.equal(recit.vainqueur, 'innocents');
+    // Emma, elle, a trouvé Bruno, et aucun innocent n'a la paire.
+    assert.equal(recit.vainqueur, 'complices');
     assert.deepEqual(recit.complices[0], { joueur: BRUNO, trouve: false, touches: [CHLOE] });
     assert.deepEqual(recit.bluffs, [{ joueur: CHLOE, trompes: [BRUNO], soupcons: 2 }]);
   });

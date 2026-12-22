@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   demarrer,
+  demarrerAncienne,
   FAUSSE,
   jouer,
   JUSTE,
@@ -44,6 +45,16 @@ describe('estSessionComplices', () => {
     }
   });
 
+  it('relit une partie d’avant les consignes, à deux questions, jusqu’au débat', () => {
+    const ancienne = demarrerAncienne();
+    const premiere = lireLesCartes(ancienne);
+    for (const session of [ancienne, premiere, passerALaSuite(premiere), passerAuDebat(ancienne)]) {
+      assert.equal(estSessionComplices(relire(session)), true, JSON.stringify(session.etape));
+    }
+    const trop = { ...ancienne, etape: { phase: 'question', numero: 2 } };
+    assert.equal(estSessionComplices(relire(trop)), false);
+  });
+
   it('refuse ce qui n’est pas une partie, comme une partie de l’ancien quiz', () => {
     for (const valeur of [
       null,
@@ -69,11 +80,13 @@ describe('estSessionComplices', () => {
       { ...debut, alibis: ['au zoo'] },
       { ...debut, alibis: [1, 2, 3, 4, 5] },
       { ...debut, questions: ['une seule'] },
-      { ...debut, premiers: [0, 9] },
+      { ...debut, questions: ['a', 'b', 'c', 'd'], premiers: [0, 1, 2, 3] },
+      { ...debut, premiers: [0, 1] },
+      { ...debut, premiers: [0, 1, 9] },
       { ...debut, votes: [null] },
       { ...debut, etape: { phase: 'cartes', joueur: 5, vu: false } },
       { ...debut, etape: { phase: 'cartes', joueur: 0 } },
-      { ...debut, etape: { phase: 'question', numero: 2 } },
+      { ...debut, etape: { phase: 'question', numero: 3 } },
       { ...debut, etape: { phase: 'relecture', retour: { phase: 'fin' }, joueur: null } },
       { ...debut, etape: { phase: 'relecture', retour: { phase: 'debat' }, joueur: 8 } },
       { ...debut, etape: { phase: 'fin' } },

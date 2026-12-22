@@ -19,6 +19,8 @@ export interface CarteVisible {
 export interface QuestionVisible {
   /** À partir de 1. */
   readonly numero: number;
+  /** Combien de consignes dans la partie. */
+  readonly nombre: number;
   readonly texte: string;
   readonly premier: JoueurVisible;
 }
@@ -59,8 +61,6 @@ export interface RecitDeLaPartie {
   readonly alibiCommun: string;
   /** Les innocents qui ont trouvé la paire. */
   readonly temoins: readonly JoueurVisible[];
-  /** Combien il en fallait. */
-  readonly requis: number;
   readonly bluffs: readonly BluffRaconte[];
   readonly joueurs: readonly JoueurRaconte[];
 }
@@ -77,6 +77,7 @@ export function questionEnCours(session: SessionComplices): QuestionVisible {
   const { numero } = exigerPhase(session, 'question');
   return {
     numero: numero + 1,
+    nombre: session.questions.length,
     texte: session.questions[numero],
     premier: visible(session, session.premiers[numero]),
   };
@@ -101,7 +102,7 @@ export function recitDeLaPartie(session: SessionComplices): RecitDeLaPartie {
   exigerPhase(session, 'fin');
   const { complices, alibis } = session;
   const votes = session.votes as readonly Paire[];
-  const { vainqueur, temoins, requis } = verdict(complices, votes);
+  const { vainqueur, temoins } = verdict(complices, votes);
   const voir = (id: number): JoueurVisible => visible(session, id);
   return {
     vainqueur,
@@ -112,7 +113,6 @@ export function recitDeLaPartie(session: SessionComplices): RecitDeLaPartie {
     })),
     alibiCommun: alibis[complices[0]],
     temoins: temoins.map(voir),
-    requis,
     bluffs: meilleursBluffs(complices, votes).map(({ joueur, trompes, soupcons }) => ({
       joueur: voir(joueur),
       trompes: trompes.map(voir),
