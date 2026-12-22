@@ -37,6 +37,16 @@ export type VuePartie =
       readonly departage?: readonly string[];
     }
   | {
+      /** Le thème à lire à voix haute, la mèche pas encore allumée. */
+      readonly phase: 'theme';
+      readonly manche: number;
+      readonly manches: number;
+      readonly theme: string;
+      readonly joueur: JoueurAffiche;
+      /** Manche de départage : ceux qui la jouent. Absent hors départage. */
+      readonly departage?: readonly string[];
+    }
+  | {
       readonly phase: 'meche';
       readonly manche: number;
       readonly manches: number;
@@ -92,6 +102,15 @@ export function vueDeLaPartie(session: SessionBombe, teinteDe: TeinteDuPrenom): 
         manches,
         joueur: avecTeinte(joueurEnCours(session)),
         explosive: mancheExplosive(session),
+        ...enLice(session),
+      };
+    case 'theme':
+      return {
+        phase: 'theme',
+        manche,
+        manches,
+        theme: themeDeLaManche(session),
+        joueur: avecTeinte(joueurEnCours(session)),
         ...enLice(session),
       };
     case 'meche':

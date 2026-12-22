@@ -22,39 +22,15 @@
 
 // Le thème, sur une carte : ce que toute la table doit pouvoir lire d'un coup d'œil.
 .meche__papier {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--espace-2);
-  min-height: 9rem;
-  margin: 0;
-  padding: var(--espace-5) var(--espace-4);
-  border-radius: 0.3rem;
-  background:
-    radial-gradient(140% 90% at 50% 0%, rgb(255 255 255 / 65%), transparent 70%),
-    var(--couleur-papier);
-  box-shadow:
-    inset 0 0 0 0.45rem var(--couleur-papier),
-    inset 0 0 0 0.52rem rgb(27 27 47 / 30%),
-    var(--ombre);
-  color: var(--couleur-encre);
-  text-align: center;
+  @include commun.papier;
 }
 
 .meche__legende {
-  color: var(--encre-douce);
-  font-size: var(--taille-detail);
-  font-weight: 600;
+  @include commun.legende;
 }
 
 .meche__theme {
-  @include commun.mots-entiers;
-
-  font-family: var(--police-titre);
-  font-size: calc(1.667rem * var(--echelle-titre));
-  line-height: 1.15;
-  text-wrap: balance;
+  @include commun.theme;
 }
 
 .meche__scene {

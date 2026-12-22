@@ -18,6 +18,7 @@ import {
   demarrerSession,
   mancheSuivante,
   mettreLaMecheEnPause,
+  montrerLeTheme,
   passerLeTelephone,
   reprendreLaMeche,
   rejouer,
@@ -79,6 +80,10 @@ export class SessionBombeStore {
         this.horloge,
       ),
     );
+  }
+
+  montrerLeTheme(): void {
+    this.appliquer((session) => montrerLeTheme(session, this.horloge));
   }
 
   allumerLaMeche(): void {

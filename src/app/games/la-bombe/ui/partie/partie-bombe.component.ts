@@ -21,6 +21,7 @@ import { ExplosionComponent } from '../explosion/explosion.component';
 import { FinBombeComponent } from '../fin/fin-bombe.component';
 import { MecheComponent } from '../meche/meche.component';
 import { PassageComponent } from '../passage/passage.component';
+import { ThemeBombeComponent } from '../theme/theme-bombe.component';
 import { SessionBombeStore } from '../session-bombe.store';
 import { vueDeLaPartie } from '../vue-partie';
 
@@ -38,6 +39,7 @@ const BATTEMENT_EN_MS = 200;
     FinBombeComponent,
     MecheComponent,
     PassageComponent,
+    ThemeBombeComponent,
   ],
   templateUrl: './partie-bombe.component.html',
   styleUrl: './partie-bombe.component.scss',

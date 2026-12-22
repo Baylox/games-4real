@@ -1,11 +1,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { CLE_FAMILLES_ECARTEES_BOMBE } from './cles';
+import { CLE_FAMILLES_ECARTEES_BOMBE, CLE_REGLAGES_BOMBE, CLE_THEMES_JOUES_BOMBE } from './cles';
 import { FAMILLES_BOMBE } from './donnees';
-import { enregistrerFamillesCochees, lireFamillesCochees } from './familles-choisies';
+import {
+  enregistrerFamillesCochees,
+  fixerLesFamilles,
+  lireFamillesCochees,
+} from './familles-choisies';
 
 const TOUTES = FAMILLES_BOMBE.map((famille) => famille.id);
+
+const PAR_DEFAUT = TOUTES.filter((id) => id !== 'jeux-de-lettres');
 
 /** Les familles proposées avant le retrait de « Pour les petits », hors celle-ci. */
 const FAMILLES_D_AVANT = [
@@ -19,8 +25,33 @@ const FAMILLES_D_AVANT = [
 ];
 
 describe('familles de thèmes mémorisées sur l’appareil', () => {
-  it('coche toutes les familles sur un appareil neuf', () => {
-    assert.deepEqual(lireFamillesCochees(creerStockageEnMemoire()), TOUTES);
+  it('coche toutes les familles sauf « Jeux de lettres » sur un appareil neuf', () => {
+    assert.deepEqual(lireFamillesCochees(creerStockageEnMemoire()), PAR_DEFAUT);
+  });
+
+  it('ne décoche rien sur un appareil qui a déjà joué sans toucher aux familles', () => {
+    for (const cle of [CLE_REGLAGES_BOMBE, CLE_THEMES_JOUES_BOMBE]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(cle, cle === CLE_REGLAGES_BOMBE ? { manches: 3 } : ['Un légume']);
+
+      assert.deepEqual(lireFamillesCochees(stockage), TOUTES, cle);
+    }
+  });
+
+  it('garde les familles par défaut d’un appareil neuf une fois sa première partie lancée', () => {
+    const stockage = creerStockageEnMemoire();
+    fixerLesFamilles(stockage);
+    stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3 });
+
+    assert.deepEqual(lireFamillesCochees(stockage), PAR_DEFAUT);
+  });
+
+  it('laisse recocher « Jeux de lettres »', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerFamillesCochees(stockage, TOUTES);
+    fixerLesFamilles(stockage);
+
+    assert.deepEqual(lireFamillesCochees(stockage), TOUTES);
   });
 
   it('relit le choix enregistré', () => {
@@ -81,12 +112,12 @@ describe('familles de thèmes mémorisées sur l’appareil', () => {
     ]);
   });
 
-  it('ignore une valeur abîmée et coche tout', () => {
+  it('ignore une valeur abîmée et revient aux familles par défaut', () => {
     for (const valeur of [null, 'voyages', [3], { voyages: true }]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_FAMILLES_ECARTEES_BOMBE, valeur);
 
-      assert.deepEqual(lireFamillesCochees(stockage), TOUTES, JSON.stringify(valeur));
+      assert.deepEqual(lireFamillesCochees(stockage), PAR_DEFAUT, JSON.stringify(valeur));
     }
   });
 });

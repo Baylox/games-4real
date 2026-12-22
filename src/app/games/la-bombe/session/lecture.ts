@@ -90,9 +90,14 @@ export function demiTourAnnonce(session: SessionBombe): boolean {
   return session.demiTour ?? false;
 }
 
-/** Le thème ne se lit qu'une fois la mèche allumée : personne n'y réfléchit en avance. */
+/**
+ * Le thème reste caché tant que le téléphone change de mains. Celui qui commence le lit ensuite à
+ * toute la table : chacun le découvre en même temps, et personne ne lit contre la montre.
+ */
 export function themeDeLaManche(session: SessionBombe): string {
-  exigerPhase(session, 'meche');
+  if (session.etape.phase !== 'theme') {
+    exigerPhase(session, 'meche');
+  }
   return session.theme;
 }
 
