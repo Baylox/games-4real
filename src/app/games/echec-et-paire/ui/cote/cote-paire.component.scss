@@ -66,6 +66,8 @@
   justify-content: center;
   color: var(--texte-doux);
   font-size: var(--taille-detail);
+  // Deux lignes tiennent dans la rangée, même en grand texte : rien ne bouge sous le doigt.
+  line-height: 1.2;
   text-align: center;
 }
 
@@ -76,5 +78,23 @@
 
   .bouton {
     flex: none;
+  }
+}
+
+// Lecture facile et grand texte : une annonce passe sous l'état de la paire. Sa ligne est gardée,
+// pour que rien ne bouge sous le doigt quand elle apparaît ou s'efface.
+:host-context(:root[data-lecture-facile][data-grand-texte]) {
+  .cote__entete {
+    align-content: flex-start;
+    min-height: 3.2rem;
+  }
+
+  .cote__annonce {
+    font-size: 1rem;
+  }
+
+  .cote__ligne .bouton {
+    padding-inline: var(--espace-1);
+    font-size: 1.1rem;
   }
 }

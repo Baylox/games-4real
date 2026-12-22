@@ -50,6 +50,12 @@ h2 {
   font-size: var(--taille-intertitre);
 }
 
+p,
+li {
+  // Une ligne trop longue fait perdre le fil : 60 caractères au plus.
+  max-width: 60ch;
+}
+
 p {
   margin: 0;
   text-wrap: pretty;

@@ -4,6 +4,7 @@ import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import { formatDe } from '../domaine/format';
 import {
+  aideDesignation,
   aideDuChoix,
   aideDuree,
   chapeauConfiguration,
@@ -298,9 +299,10 @@ describe('le jour', () => {
   it('au vote au doigt, dit quoi faire et qui tranche', () => {
     assert.equal(titreDesignation(), 'Qui est faussaire\u00a0?');
     assert.equal(
-      chapeauDesignation('Luc'),
-      'Comptez jusqu’à trois. Chacun montre du doigt celui qu’il soupçonne. Touchez le plus montré. En cas d’égalité, Luc tranche.',
+      chapeauDesignation(),
+      'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.',
     );
+    assert.equal(aideDesignation('Luc'), 'En cas d’égalité, Luc tranche.');
   });
 
   it('à 4, la révélation décide de tout', () => {

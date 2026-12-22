@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { couleursDuBloc, rapportDeContraste } from './contraste';
 
 describe('rapportDeContraste', () => {
@@ -47,6 +48,51 @@ describe('couleursDuBloc', () => {
 
   it('refuse un bloc introuvable', () => {
     assert.throws(() => couleursDuBloc(feuille, '.absent'));
+  });
+});
+
+describe('lecture facile', () => {
+  const feuille = readFileSync(new URL('../../../styles/_confort.scss', import.meta.url), 'utf8');
+  const SELECTEUR = ":root[data-lecture-facile]:not([data-contraste='fort'])";
+  const couleurs = couleursDuBloc(feuille, SELECTEUR);
+  const FOND = '#16233f';
+  const FOND_CREUX = '#0f1a30';
+  const SURFACE = '#1d2d4f';
+
+  it('adoucit le contraste habituel sans descendre sous 7:1 pour le texte, 4,5:1 pour le texte doux', () => {
+    assert.ok(rapportDeContraste(couleurs['--texte'], FOND) < rapportDeContraste('#fbf6ea', FOND));
+    for (const fond of [FOND, FOND_CREUX, SURFACE]) {
+      assert.ok(rapportDeContraste(couleurs['--texte'], fond) >= 7, `texte sur ${fond}`);
+      assert.ok(rapportDeContraste(couleurs['--texte-doux'], fond) >= 4.5, `doux sur ${fond}`);
+    }
+    assert.ok(rapportDeContraste(couleurs['--couleur-encre'], couleurs['--couleur-papier']) >= 7);
+  });
+
+  it('écrit tout sans empattement et espace lettres, mots et lignes', () => {
+    const debut = feuille.indexOf(':root[data-lecture-facile] {');
+    const bloc = feuille.slice(debut, feuille.indexOf('\n}', debut));
+    assert.match(bloc, /--police-titre:\s*var\(--police-texte\)/);
+    const lettres = Number(/letter-spacing:\s*([\d.]+)em/.exec(bloc)?.[1]);
+    assert.ok(lettres >= 0.05 && lettres <= 0.12, `lettres : ${lettres}em`);
+    assert.ok(Number(/word-spacing:\s*([\d.]+)em/.exec(bloc)?.[1]) >= 0.1);
+    assert.ok(Number(/--interligne:\s*([\d.]+)/.exec(bloc)?.[1]) > 1.5);
+  });
+});
+
+/** Toutes les feuilles de style du site. */
+const feuillesDeStyle = (): string[] => {
+  const src = new URL('../../../', import.meta.url);
+  return readdirSync(src, { recursive: true, encoding: 'utf8' })
+    .filter((chemin) => chemin.endsWith('.scss'))
+    .map((chemin) => join(src.pathname, chemin));
+};
+
+describe('affichage par défaut', () => {
+  it('n’emploie ni italique ni texte tout en capitales, plus lents à lire', () => {
+    const fautives = feuillesDeStyle().filter((chemin) =>
+      /font-style:\s*italic|text-transform:\s*uppercase/.test(readFileSync(chemin, 'utf8')),
+    );
+    assert.deepEqual(fautives, []);
   });
 });
 

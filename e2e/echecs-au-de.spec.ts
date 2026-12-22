@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
@@ -85,105 +86,108 @@ async function verifier(page: Page, nom: string): Promise<void> {
 
 test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
 
-test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après rechargement, victoire et points', async ({
-  page,
-}) => {
-  await inscrireLesJoueurs(page, PRENOMS_LONGS);
-  await page.getByRole('link', { name: 'Choisir un jeu' }).click();
-  await page.getByRole('link', { name: /^Échecs au dé/ }).click();
-  await expect(page.getByRole('heading', { name: 'Échecs au dé', level: 1 })).toBeVisible();
-  await verifier(page, 'configuration');
+for (const affichage of AFFICHAGES) {
+  test(`une partie à 360 × 740 avec de longs prénoms : tours, reprise après rechargement, victoire et points, affichage ${affichage}`, async ({
+    page,
+  }) => {
+    await choisirLAffichage(page, affichage);
+    await inscrireLesJoueurs(page, PRENOMS_LONGS);
+    await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+    await page.getByRole('link', { name: /^Échecs au dé/ }).click();
+    await expect(page.getByRole('heading', { name: 'Échecs au dé', level: 1 })).toBeVisible();
+    await verifier(page, 'configuration');
 
-  // Les règles sont repliées à l'arrivée ; dépliées, elles racontent l'exemple.
-  await expect(page.getByTestId('regle').first()).toBeHidden();
-  await page.getByText('Les règles du jeu').click();
-  await expect(page.getByTestId('regle')).toHaveCount(5);
-  await expect(page.getByTestId('exemple')).toContainText('puis « Bruno » : Bruno gagne.');
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  // Tout déplié : les détails et l'exemple compris.
-  await page.locator('app-regles details').evaluateAll((volets) => {
-    volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+    // Les règles sont repliées à l'arrivée ; dépliées, elles racontent l'exemple.
+    await expect(page.getByTestId('regle').first()).toBeHidden();
+    await page.getByText('Les règles du jeu').click();
+    await expect(page.getByTestId('regle')).toHaveCount(5);
+    await expect(page.getByTestId('exemple')).toContainText('puis « Bruno » : Bruno gagne.');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    // Tout déplié : les détails et l'exemple compris.
+    await page.locator('app-regles details').evaluateAll((volets) => {
+      volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+    });
+    await verifier(page, 'regles');
+
+    await page.getByLabel('Joueur avec les blancs').selectOption('Jean-Baptiste');
+    await page.getByLabel('Joueur avec les noirs').selectOption('Marie-Christine');
+    await toucher(page, 'Inverser les couleurs');
+    await expect(page.getByLabel('Joueur avec les blancs')).toHaveValue('Marie-Christine');
+    await toucher(page, 'Commencer');
+    await expect(page).toHaveTitle('Partie d’Échecs au dé – La Veillée');
+
+    const trait = page.getByTestId('trait');
+    await expect(trait).toHaveText('À Marie-Christine de jouer');
+    await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
+    await verifier(page, 'avant-le-lancer');
+
+    await toucher(page, 'Lancer le dé');
+    await expect(page.getByTestId('piece-tiree')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
+    await verifier(page, 'piece-tiree');
+    await page.waitForTimeout(APRES_LE_LANCER);
+    await toucher(page, 'Coup joué');
+
+    await expect(trait).toHaveText('À Jean-Baptiste de jouer');
+    await expect(page.getByTestId('camp-au-trait')).toHaveText('Noirs');
+
+    // La pièce tirée ne peut pas bouger : « Relancer » en tire une autre, Jean-Baptiste garde le trait.
+    await toucher(page, 'Lancer le dé');
+    const premiere = (await page.getByTestId('nom-piece').textContent())?.trim() ?? '';
+    await expect(page.getByRole('button', { name: 'Je ne peux pas la jouer' })).toHaveCount(0);
+    await page.waitForTimeout(APRES_LE_LANCER);
+    await toucher(page, 'Relancer');
+    await expect(page.getByTestId('nom-piece')).toBeVisible();
+    await expect(page.getByTestId('nom-piece')).not.toHaveText(premiere);
+    expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
+    await expect(trait).toHaveText('À Jean-Baptiste de jouer');
+    await expect(page.getByTestId('tours-joues')).toHaveText('1\u00a0tour joué');
+    await verifier(page, 'piece-relancee');
+    await page.waitForTimeout(APRES_LE_LANCER);
+    await toucher(page, 'Coup joué');
+    await expect(trait).toHaveText('À Marie-Christine de jouer');
+    await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
+
+    // La pièce tirée ne se retire pas en rechargeant la page.
+    await toucher(page, 'Lancer le dé');
+    const piece = (await page.getByTestId('nom-piece').textContent())?.trim();
+    await page.reload();
+    await expect(trait).toHaveText('À Marie-Christine de jouer');
+    await expect(page.getByTestId('nom-piece')).toHaveText(piece ?? '');
+    await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
+    await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
+    // L'heure du lancer est gardée aussi : rechargée vite, la page ignore encore un double toucher.
+    await page.waitForTimeout(APRES_LE_LANCER);
+    await toucher(page, 'Coup joué');
+    await expect(trait).toHaveText('À Jean-Baptiste de jouer');
+
+    // Jean-Baptiste prend le roi.
+    await jouerUnTour(page);
+    await toucher(page, 'Fin de partie');
+    await verifier(page, 'fin-de-partie');
+    await toucher(page, 'Jean-Baptiste');
+    await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne');
+    await expect(page.getByTestId('tours-fin')).toHaveText('4\u00a0tours joués');
+    await verifier(page, 'fin');
+    expect(await lignesDuClassement(page)).toEqual([
+      '1Jean-Baptiste3points',
+      '2Marie-Christine0point',
+    ]);
+
+    // Recharger l'écran de fin ne redonne pas les points.
+    await page.reload();
+    await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne');
+    expect(await lignesDuClassement(page)).toEqual([
+      '1Jean-Baptiste3points',
+      '2Marie-Christine0point',
+    ]);
+
+    // La revanche inverse les couleurs.
+    await toucher(page, 'Revanche');
+    await expect(trait).toHaveText('À Jean-Baptiste de jouer');
+    await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
   });
-  await verifier(page, 'regles');
-
-  await page.getByLabel('Joueur avec les blancs').selectOption('Jean-Baptiste');
-  await page.getByLabel('Joueur avec les noirs').selectOption('Marie-Christine');
-  await toucher(page, 'Inverser les couleurs');
-  await expect(page.getByLabel('Joueur avec les blancs')).toHaveValue('Marie-Christine');
-  await toucher(page, 'Commencer');
-  await expect(page).toHaveTitle('Partie d’Échecs au dé – La Veillée');
-
-  const trait = page.getByTestId('trait');
-  await expect(trait).toHaveText('À Marie-Christine de jouer');
-  await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
-  await verifier(page, 'avant-le-lancer');
-
-  await toucher(page, 'Lancer le dé');
-  await expect(page.getByTestId('piece-tiree')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
-  await verifier(page, 'piece-tiree');
-  await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Coup joué');
-
-  await expect(trait).toHaveText('À Jean-Baptiste de jouer');
-  await expect(page.getByTestId('camp-au-trait')).toHaveText('Noirs');
-
-  // La pièce tirée ne peut pas bouger : « Relancer » en tire une autre, Jean-Baptiste garde le trait.
-  await toucher(page, 'Lancer le dé');
-  const premiere = (await page.getByTestId('nom-piece').textContent())?.trim() ?? '';
-  await expect(page.getByRole('button', { name: 'Je ne peux pas la jouer' })).toHaveCount(0);
-  await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Relancer');
-  await expect(page.getByTestId('nom-piece')).toBeVisible();
-  await expect(page.getByTestId('nom-piece')).not.toHaveText(premiere);
-  expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
-  await expect(trait).toHaveText('À Jean-Baptiste de jouer');
-  await expect(page.getByTestId('tours-joues')).toHaveText('1\u00a0tour joué');
-  await verifier(page, 'piece-relancee');
-  await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Coup joué');
-  await expect(trait).toHaveText('À Marie-Christine de jouer');
-  await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
-
-  // La pièce tirée ne se retire pas en rechargeant la page.
-  await toucher(page, 'Lancer le dé');
-  const piece = (await page.getByTestId('nom-piece').textContent())?.trim();
-  await page.reload();
-  await expect(trait).toHaveText('À Marie-Christine de jouer');
-  await expect(page.getByTestId('nom-piece')).toHaveText(piece ?? '');
-  await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
-  await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
-  // L'heure du lancer est gardée aussi : rechargée vite, la page ignore encore un double toucher.
-  await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Coup joué');
-  await expect(trait).toHaveText('À Jean-Baptiste de jouer');
-
-  // Jean-Baptiste prend le roi.
-  await jouerUnTour(page);
-  await toucher(page, 'Fin de partie');
-  await verifier(page, 'fin-de-partie');
-  await toucher(page, 'Jean-Baptiste');
-  await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne');
-  await expect(page.getByTestId('tours-fin')).toHaveText('4\u00a0tours joués');
-  await verifier(page, 'fin');
-  expect(await lignesDuClassement(page)).toEqual([
-    '1Jean-Baptiste3points',
-    '2Marie-Christine0point',
-  ]);
-
-  // Recharger l'écran de fin ne redonne pas les points.
-  await page.reload();
-  await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne');
-  expect(await lignesDuClassement(page)).toEqual([
-    '1Jean-Baptiste3points',
-    '2Marie-Christine0point',
-  ]);
-
-  // La revanche inverse les couleurs.
-  await toucher(page, 'Revanche');
-  await expect(trait).toHaveText('À Jean-Baptiste de jouer');
-  await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
-});
+}
 
 test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie reprend au même point', async ({
   page,

@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
+import { VoixService } from '../../../core/voix/voix.service';
 import { ReglesComponent } from './regles.component';
 import { ecrireRegles, type ExempleDePartie } from './regles';
 
@@ -12,8 +14,28 @@ const REGLES = ecrireRegles({
   ],
 });
 
-async function monter(exemple: ExempleDePartie | null = null): Promise<HTMLElement> {
-  TestBed.configureTestingModule({ imports: [ReglesComponent] });
+const enLecture = signal(false);
+const lus: (readonly string[])[] = [];
+
+async function monter(
+  exemple: ExempleDePartie | null = null,
+  saitParler = false,
+): Promise<HTMLElement> {
+  lus.length = 0;
+  enLecture.set(false);
+  const doublure: Pick<VoixService, 'disponible' | 'enLecture' | 'lire' | 'arreter'> = {
+    disponible: signal(saitParler),
+    enLecture,
+    lire: (textes) => {
+      lus.push(textes);
+      enLecture.set(true);
+    },
+    arreter: () => enLecture.set(false),
+  };
+  TestBed.configureTestingModule({
+    imports: [ReglesComponent],
+    providers: [{ provide: VoixService, useValue: doublure }],
+  });
   const fixture = TestBed.createComponent(ReglesComponent);
   fixture.componentRef.setInput('regles', REGLES);
   fixture.componentRef.setInput('exemple', exemple);
@@ -59,5 +81,40 @@ describe('ReglesComponent', () => {
     expect(textes(racine, '[data-testid="exemple"] summary')).toEqual(['Une partie, en exemple']);
     expect(textes(racine, '[data-testid="exemple"] p')).toEqual(['Léa joue.']);
     expect(textes(racine, '[data-testid="exemple"] li')).toEqual(['Elle gagne.']);
+  });
+
+  const ecouter = (racine: HTMLElement): HTMLButtonElement | null =>
+    racine.querySelector<HTMLButtonElement>('[data-testid="ecouter-regles"]');
+
+  it('ne propose pas d’écouter quand le téléphone ne sait pas lire à voix haute', async () => {
+    expect(ecouter(await monter())).toBeNull();
+  });
+
+  it('lit le but et les étapes à voix haute, puis s’arrête au même bouton', async () => {
+    const racine = await monter(null, true);
+    const bouton = ecouter(racine);
+    expect(bouton?.textContent.trim()).toBe('Écouter');
+
+    bouton?.click();
+    TestBed.tick();
+    expect(lus).toEqual([['Démasque l’intrus.', 'Lis ton mot.', 'Vote.']]);
+    expect(bouton?.textContent.trim()).toBe('Arrêter');
+
+    bouton?.click();
+    TestBed.tick();
+    expect(enLecture()).toBe(false);
+    expect(lus).toHaveLength(1);
+  });
+
+  it('se tait quand on replie les règles ou qu’on quitte l’écran', async () => {
+    const racine = await monter(null, true);
+    ecouter(racine)?.click();
+    racine.querySelector('[data-testid="regles"]')?.dispatchEvent(new Event('toggle'));
+    expect(enLecture()).toBe(false);
+
+    ecouter(racine)?.click();
+    expect(enLecture()).toBe(true);
+    TestBed.resetTestingModule();
+    expect(enLecture()).toBe(false);
   });
 });

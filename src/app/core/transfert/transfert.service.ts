@@ -45,6 +45,7 @@ export class TransfertService {
         grandTexte: this.confort.grandTexte(),
         // Le choix du joueur, pas ce que le système impose à ce téléphone-ci.
         fortContraste: lireChoixFortContraste(this.stockage),
+        lectureFacile: this.confort.lectureFacile(),
       },
     };
   }
@@ -64,13 +65,17 @@ export class TransfertService {
   reprendre(reglages: Reglages): FusionDesMots {
     this.joueurs.remplacer(reglages.joueurs, reglages.enPause);
     const fusion = this.motsFamille.fusionner(reglages.motsFamille);
-    const { affichageMot, sons, vibrations, grandTexte, fortContraste } = reglages.preferences;
+    const { affichageMot, sons, vibrations, grandTexte, fortContraste, lectureFacile } =
+      reglages.preferences;
     this.preferences.choisirModeAffichageMot(affichageMot);
     this.preferences.choisirSons(sons);
     this.preferences.choisirVibrations(vibrations);
     this.confort.reglerGrandTexte(grandTexte);
     if (fortContraste !== null) {
       this.confort.reglerFortContraste(fortContraste);
+    }
+    if (lectureFacile !== undefined) {
+      this.confort.reglerLectureFacile(lectureFacile);
     }
     return fusion;
   }

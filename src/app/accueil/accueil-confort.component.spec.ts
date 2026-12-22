@@ -2,7 +2,11 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AppComponent } from '../app.component';
-import { CLE_FORT_CONTRASTE, CLE_GRAND_TEXTE } from '../core/preferences/confort-lecture';
+import {
+  CLE_FORT_CONTRASTE,
+  CLE_GRAND_TEXTE,
+  CLE_LECTURE_FACILE,
+} from '../core/preferences/confort-lecture';
 import { creerStockageEnMemoire, type Stockage } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
 import { AccueilComponent } from './accueil.component';
@@ -32,6 +36,7 @@ describe('AccueilComponent, confort de lecture', () => {
     Reflect.deleteProperty(window, 'matchMedia');
     page.removeAttribute('data-grand-texte');
     page.removeAttribute('data-contraste');
+    page.removeAttribute('data-lecture-facile');
   });
 
   async function afficherAccueil(reglages: Readonly<Record<string, unknown>> = {}): Promise<void> {
@@ -79,7 +84,7 @@ describe('AccueilComponent, confort de lecture', () => {
   const enregistre = (cle: string): boolean | null =>
     stockage.lire<boolean | null>(cle, null, estBooleen);
 
-  it('range les deux bascules, éteintes, dans un volet replié', async () => {
+  it('range les trois bascules, éteintes, dans un volet replié', async () => {
     await afficherAccueil();
 
     expect(volet().open).toBe(false);
@@ -87,7 +92,9 @@ describe('AccueilComponent, confort de lecture', () => {
     expect(resume()).toBe('Affichage habituel');
     expect(bascule('Grand texte').checked).toBe(false);
     expect(bascule('Fort contraste').checked).toBe(false);
+    expect(bascule('Lecture facile').checked).toBe(false);
     expect(page.hasAttribute('data-grand-texte')).toBe(false);
+    expect(page.hasAttribute('data-lecture-facile')).toBe(false);
     expect(page.hasAttribute('data-contraste')).toBe(false);
   });
 
@@ -114,6 +121,24 @@ describe('AccueilComponent, confort de lecture', () => {
     expect(page.getAttribute('data-contraste')).toBe('fort');
     expect(enregistre(CLE_FORT_CONTRASTE)).toBe(true);
     expect(resume()).toBe('Fort contraste');
+  });
+
+  it('applique « Lecture facile » à toute la page, seule ou avec le grand texte, et la mémorise', async () => {
+    await afficherAccueil();
+
+    await basculer('Lecture facile');
+    expect(page.getAttribute('data-lecture-facile')).toBe('oui');
+    expect(page.hasAttribute('data-grand-texte')).toBe(false);
+    expect(enregistre(CLE_LECTURE_FACILE)).toBe(true);
+    expect(resume()).toBe('Lecture facile');
+
+    await basculer('Grand texte');
+    expect(page.getAttribute('data-lecture-facile')).toBe('oui');
+    expect(resume()).toBe('Grand texte et lecture facile');
+
+    await basculer('Lecture facile');
+    expect(page.hasAttribute('data-lecture-facile')).toBe(false);
+    expect(enregistre(CLE_LECTURE_FACILE)).toBe(false);
   });
 
   it('retrouve les deux réglages après un rechargement', async () => {
@@ -161,6 +186,7 @@ describe('AppComponent, confort de lecture', () => {
   afterEach(() => {
     page.removeAttribute('data-grand-texte');
     page.removeAttribute('data-contraste');
+    page.removeAttribute('data-lecture-facile');
   });
 
   it('applique les réglages mémorisés dès l’ouverture du site, quel que soit l’écran', async () => {

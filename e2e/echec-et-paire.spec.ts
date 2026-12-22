@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -367,86 +368,89 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await page.screenshot({ path: info.outputPath(`${nom}.png`) });
   }
 
-  test('chaque écran s’ouvre en haut, sans débordement, les deux moitiés sans recouvrement', async ({
-    page,
-  }, info) => {
-    await inscrireLesJoueurs(page, PRENOMS_LONGS);
-    await page.goto('./#/echec-et-paire');
-    await expect(page.getByRole('heading', { name: 'Échec et paire', level: 1 })).toBeVisible();
-    await verifier(page, 'configuration', info);
-    await page.getByText('Les règles du jeu').click();
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    // Tout déplié : les détails et l'exemple compris.
-    await page.locator('app-regles details').evaluateAll((volets) => {
-      volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
-    });
-    await verifier(page, 'regles', info);
-
-    await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
-    await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
-    await page.getByRole('radio', { name: 'Avec la pendule' }).check();
-    await lancerLaPartie(page);
-    const [, paireDesNoirs] = await decouvrirLesPaires(
+  for (const affichage of AFFICHAGES) {
+    test(`chaque écran s’ouvre en haut, sans débordement, les deux moitiés sans recouvrement, affichage ${affichage}`, async ({
       page,
-      'Marie-Christine',
-      'Jean-Baptiste',
-      (nom) => verifier(page, nom, info),
-    );
-    await verifier(page, 'pendule', info);
+    }, info) => {
+      await choisirLAffichage(page, affichage);
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await page.goto('./#/echec-et-paire');
+      await expect(page.getByRole('heading', { name: 'Échec et paire', level: 1 })).toBeVisible();
+      await verifier(page, 'configuration', info);
+      await page.getByText('Les règles du jeu').click();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      // Tout déplié : les détails et l'exemple compris.
+      await page.locator('app-regles details').evaluateAll((volets) => {
+        volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+      });
+      await verifier(page, 'regles', info);
 
-    await toucher(page, 'Commencer');
-    await prendre(page, 'blancs', PIECE[autreQue(paireDesNoirs)]);
-    await verifier(page, 'annonce', info);
-    await moitie(page, 'blancs').click();
-    await moitie(page, 'noirs').click();
-    // On mesure une fois le tour des blancs affiché : avant, l'écran montre encore le tour des
-    // noirs et l'annonce « Manqué, Marie-Christine », qui passe à la ligne en 360 px et fait
-    // déborder la page d'une fraction de pixel.
-    await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
-    // Ouvrir un choix ou passer le tour ne déplace rien sous le doigt.
-    const centre = () => page.getByRole('button', { name: 'Fin de partie' }).boundingBox();
-    const centreAvant = await centre();
-    await cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' }).click();
-    await verifier(page, 'choix-de-la-prise', info);
-    expect(await centre()).toEqual(centreAvant);
-    await toucher(page, 'Annuler');
-    await moitie(page, 'blancs').click();
-    await expect(cote(page, 'noirs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
-    expect(await centre()).toEqual(centreAvant);
-    await moitie(page, 'noirs').click();
-    expect(await centre()).toEqual(centreAvant);
-
-    // Les deux moitiés ne se recouvrent pas, et la moitié d'en haut est retournée avec ses
-    // actions.
-    const cadres = await page
-      .locator('[data-testid^="moitie-"], [data-testid^="complement-"]')
-      .evaluateAll((elements) =>
-        elements.map((element) => {
-          const { top, bottom } = element.getBoundingClientRect();
-          return { haut: top, bas: bottom };
-        }),
+      await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
+      await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
+      await page.getByRole('radio', { name: 'Avec la pendule' }).check();
+      await lancerLaPartie(page);
+      const [, paireDesNoirs] = await decouvrirLesPaires(
+        page,
+        'Marie-Christine',
+        'Jean-Baptiste',
+        (nom) => verifier(page, nom, info),
       );
-    expect(cadres).toHaveLength(4);
-    for (let rang = 1; rang < cadres.length; rang++) {
-      expect(cadres[rang - 1].bas).toBeLessThanOrEqual(cadres[rang].haut);
-    }
-    for (const cadre of [cadres[1], cadres[2]]) {
-      expect(cadre.bas - cadre.haut).toBeGreaterThanOrEqual(100);
-    }
-    await expect(moitie(page, 'noirs')).toHaveCSS('transform', /^matrix\(-1, /);
-    await expect(page.getByTestId('complement-noirs')).toHaveCSS('transform', /^matrix\(-1, /);
+      await verifier(page, 'pendule', info);
 
-    await accuser(page, 'blancs', paireDesNoirs);
-    // Une prise ou une accusation par tour : la prise attend le tour suivant.
-    await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
-    await moitie(page, 'blancs').click();
-    await moitie(page, 'noirs').click();
-    await prendre(page, 'blancs', PIECE[paireDesNoirs]);
-    await expect(page.getByTestId('titre-fin')).toHaveText(
-      'Échec et paire : Marie-Christine gagne',
-    );
-    await verifier(page, 'fin', info);
-  });
+      await toucher(page, 'Commencer');
+      await prendre(page, 'blancs', PIECE[autreQue(paireDesNoirs)]);
+      await verifier(page, 'annonce', info);
+      await moitie(page, 'blancs').click();
+      await moitie(page, 'noirs').click();
+      // On mesure une fois le tour des blancs affiché : avant, l'écran montre encore le tour des
+      // noirs et l'annonce « Manqué, Marie-Christine », qui passe à la ligne en 360 px et fait
+      // déborder la page d'une fraction de pixel.
+      await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
+      // Ouvrir un choix ou passer le tour ne déplace rien sous le doigt.
+      const centre = () => page.getByRole('button', { name: 'Fin de partie' }).boundingBox();
+      const centreAvant = await centre();
+      await cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' }).click();
+      await verifier(page, 'choix-de-la-prise', info);
+      expect(await centre()).toEqual(centreAvant);
+      await toucher(page, 'Annuler');
+      await moitie(page, 'blancs').click();
+      await expect(cote(page, 'noirs').getByRole('button', { name: 'J’ai pris…' })).toBeVisible();
+      expect(await centre()).toEqual(centreAvant);
+      await moitie(page, 'noirs').click();
+      expect(await centre()).toEqual(centreAvant);
+
+      // Les deux moitiés ne se recouvrent pas, et la moitié d'en haut est retournée avec ses
+      // actions.
+      const cadres = await page
+        .locator('[data-testid^="moitie-"], [data-testid^="complement-"]')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const { top, bottom } = element.getBoundingClientRect();
+            return { haut: top, bas: bottom };
+          }),
+        );
+      expect(cadres).toHaveLength(4);
+      for (let rang = 1; rang < cadres.length; rang++) {
+        expect(cadres[rang - 1].bas).toBeLessThanOrEqual(cadres[rang].haut);
+      }
+      for (const cadre of [cadres[1], cadres[2]]) {
+        expect(cadre.bas - cadre.haut).toBeGreaterThanOrEqual(100);
+      }
+      await expect(moitie(page, 'noirs')).toHaveCSS('transform', /^matrix\(-1, /);
+      await expect(page.getByTestId('complement-noirs')).toHaveCSS('transform', /^matrix\(-1, /);
+
+      await accuser(page, 'blancs', paireDesNoirs);
+      // Une prise ou une accusation par tour : la prise attend le tour suivant.
+      await expect(cote(page, 'blancs').getByRole('button', { name: 'J’ai pris…' })).toBeDisabled();
+      await moitie(page, 'blancs').click();
+      await moitie(page, 'noirs').click();
+      await prendre(page, 'blancs', PIECE[paireDesNoirs]);
+      await expect(page.getByTestId('titre-fin')).toHaveText(
+        'Échec et paire : Marie-Christine gagne',
+      );
+      await verifier(page, 'fin', info);
+    });
+  }
 });
 
 test('rechargement pendant la découverte, retour arrière, « Annuler », puis mat et nulle', async ({

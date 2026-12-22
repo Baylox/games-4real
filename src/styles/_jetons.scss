@@ -39,6 +39,8 @@
   --taille-titre: calc(clamp(1.778rem, 1.2rem + 3vw, 2.222rem) * var(--echelle-titre));
   --mot-secret-min: 1.25rem;
   --mot-secret-max: 3.25rem;
+  // Largeur moyenne d'une lettre du mot secret, en part de sa taille : elle le fait tenir sur la carte.
+  --largeur-de-lettre: 0.7;
   --interligne: 1.5;
 
   // Espacements

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David'];
 
@@ -83,29 +84,12 @@ test('« Rejouer » s’efface quand les joueurs présents ne permettent plus le
 test.describe('sur un téléphone de 360 px, avec de longs prénoms', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
-
-  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
-    if (mode === 'habituel') {
-      return;
-    }
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page
-      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
-      .check();
-    await expect(page.locator('html')).toHaveAttribute(
-      mode === 'grand-texte' ? 'data-grand-texte' : 'data-contraste',
-      mode === 'grand-texte' ? 'oui' : 'fort',
-    );
-  }
-
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : « Rejouer au Grain de sable » tient dans l’écran, sans débordement`, async ({
       page,
     }) => {
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
-      await choisirLeMode(page, mode);
+      await choisirLAffichage(page, mode);
       await page.goto('./#/le-grain-de-sable');
       await page.getByRole('button', { name: 'Lancer la partie' }).click();
       await expect(page).toHaveTitle('Partie du Grain de sable – La Veillée');

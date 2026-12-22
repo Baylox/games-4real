@@ -16,6 +16,7 @@ import { DepouillementComponent } from '../depouillement/depouillement.component
 import { cleDeLEcran } from '../ecran';
 import { FinFaussairesComponent } from '../fin/fin-faussaires.component';
 import {
+  aideDesignation,
   chapeauConfiance,
   chapeauDesignation,
   chapeauEgalite,
@@ -73,6 +74,7 @@ export class PartieFaussairesComponent {
   });
 
   protected readonly libelles = {
+    aideDesignation,
     chapeauConfiance,
     chapeauDesignation,
     chapeauEgalite,

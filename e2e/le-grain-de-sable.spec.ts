@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage, estAgrandi } from './confort';
 
 // Une partie compte douze essais ou plus, chacun joué du début à la fin.
 test.describe.configure({ timeout: 90_000 });
@@ -401,23 +402,6 @@ test.describe('sur un téléphone de 360 × 740, à dix ou cinq joueurs aux long
   const HAUTEUR = 740;
   test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
 
-  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
-
-  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
-    if (mode === 'habituel') {
-      return;
-    }
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page
-      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
-      .check();
-    await expect(page.locator('html')).toHaveAttribute(
-      mode === 'grand-texte' ? 'data-grand-texte' : 'data-contraste',
-      mode === 'grand-texte' ? 'oui' : 'fort',
-    );
-  }
-
   interface Defauts {
     readonly motsCoupes: string[];
     readonly horsEcran: string[];
@@ -466,16 +450,16 @@ test.describe('sur un téléphone de 360 × 740, à dix ou cinq joueurs aux long
     }, LARGEUR);
   }
 
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : chaque écran s’ouvre en haut, sans rien qui dépasse`, async ({
       page,
     }, info) => {
       test.setTimeout(180_000);
       await page.clock.install();
       // Le cas le plus chargé, dix joueurs en grand texte ; cinq suffisent aux deux autres.
-      const tablee = mode === 'grand-texte' ? GRANDE_TABLEE : GRANDE_TABLEE.slice(0, 5);
+      const tablee = estAgrandi(mode) ? GRANDE_TABLEE : GRANDE_TABLEE.slice(0, 5);
       await inscrireLesJoueurs(page, tablee);
-      await choisirLeMode(page, mode);
+      await choisirLAffichage(page, mode);
       await page.goto('./#/le-grain-de-sable');
       await expect(titre(page)).toHaveText('Le grain de sable');
 

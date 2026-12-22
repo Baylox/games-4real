@@ -339,8 +339,12 @@ export function titreDesignation(): string {
   return 'Qui est faussaire\u00a0?';
 }
 
-export function chapeauDesignation(arbitre: string): string {
-  return `Comptez jusqu’à trois. Chacun montre du doigt celui qu’il soupçonne. Touchez le plus montré. En cas d’égalité, ${arbitre} tranche.`;
+export function chapeauDesignation(): string {
+  return 'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.';
+}
+
+export function aideDesignation(arbitre: string): string {
+  return `En cas d’égalité, ${arbitre} tranche.`;
 }
 
 export function chapeauVote(prenom: string): string {

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire } from '../stockage/stockage';
+import { ConfortLectureService } from '../preferences/confort-lecture.service';
 import { StockageService } from '../stockage/stockage.service';
 import { MOTS_A_EMPORTER } from './mots-a-emporter.token';
 import {
@@ -90,6 +91,17 @@ describe('TransfertService et les mots à emporter', () => {
       ok: false,
       erreur: 'TEXTE_ABIME',
     });
+  });
+
+  it('emporte « Lecture facile », et n’y touche pas si le texte n’en dit rien', () => {
+    const confort = TestBed.inject(ConfortLectureService);
+    const { preferences } = APPORTES;
+    transfert.reprendre({ ...APPORTES, preferences: { ...preferences, lectureFacile: true } });
+    expect(confort.lectureFacile()).toBe(true);
+    expect(transfert.reglagesDuTelephone().preferences.lectureFacile).toBe(true);
+
+    transfert.reprendre(APPORTES);
+    expect(confort.lectureFacile()).toBe(true);
   });
 
   it('laisse le jeu ajouter les paires reprises et rend son bilan', () => {
