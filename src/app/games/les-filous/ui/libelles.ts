@@ -1,4 +1,5 @@
 import { listerPrenoms } from '../../../shared/ui/format';
+import { avecInsecables, ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
 import { PLIS_PAR_MANCHE } from '../domaine/contrats';
 import type { CodeErreur, Contrat, Objectif, Verdict } from '../domaine/types';
@@ -66,23 +67,49 @@ export function contratEnBref(contrat: Contrat, voisin: string): string {
 }
 
 /** Les règles affichées sur l'écran de configuration. */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    'Remplis ton contrat secret aux cartes, sans que personne le devine.',
-    `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, un jeu de 32 ou de 52 cartes, sans joker. Asseyez-vous dans l’ordre affiché.`,
-    `Distribuez ${PLIS_PAR_MANCHE} cartes chacun. Les autres cartes restent cachées.`,
-    'Regarde tes cartes. Puis, sur le téléphone, garde un contrat secret parmi deux.',
-    'Chacun annonce un contrat à voix haute. Dis vrai, ou mens.',
-    'Jouez les plis. On suit la couleur demandée si on peut. La plus forte carte de cette couleur ramasse. Il n’y a pas d’atout.',
-    'Qui ramasse touche son prénom, garde le pli devant lui et rejoue.',
-    'Un joueur n’a pas suivi alors qu’il pouvait ? Vu tout de suite, on rejoue le pli. Sinon, tant pis.',
-    'Après les plis, discutez. Puis chacun accuse en secret un seul joueur : « tu avais ce contrat ».',
-    'Tu réussis la manche si ton contrat est rempli et que personne ne l’a deviné.',
-    'Pour gagner, il faut 2 manches réussies et être seul en tête. Dans la partie longue, il en faut 3.',
-    `La partie s’arrête à la manche ${mancheLaPlusLongue(2)}, ou ${mancheLaPlusLongue(3)} dans la partie longue. Les joueurs en tête gagnent.`,
-    'On peut tout dire. On ne montre ni ses cartes, ni son contrat.',
-    'Ton voisin, c’est celui qui joue juste après toi.',
-  ].map(avecInsecables);
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Remplis ton contrat secret aux cartes, sans que personne le devine.',
+    etapes: [
+      `Distribuez ${PLIS_PAR_MANCHE} cartes chacun. Regarde les tiennes.`,
+      'Sur le téléphone, garde un contrat secret parmi deux.',
+      'Chacun annonce un contrat à voix haute. Dis vrai, ou mens.',
+      'Jouez les plis. Qui ramasse touche son prénom.',
+      'Discutez. Puis chacun accuse en secret un seul joueur d’avoir tel contrat.',
+      'Ta manche est réussie si ton contrat est rempli et que personne ne l’a deviné.',
+    ],
+    details: [
+      {
+        titre: 'Avant de jouer',
+        lignes: [
+          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, avec un jeu de 32 ou de 52 cartes, sans joker.`,
+          'Asseyez-vous dans l’ordre affiché.',
+          'Les cartes en trop restent cachées.',
+          'Ton voisin, c’est celui qui joue juste après toi.',
+        ],
+      },
+      {
+        titre: 'Jouer un pli',
+        lignes: [
+          'On suit la couleur demandée si on peut.',
+          'La plus forte carte de cette couleur ramasse. Il n’y a pas d’atout.',
+          'Qui ramasse garde le pli devant lui et rejoue.',
+          'Un joueur n’a pas suivi alors qu’il pouvait ? Vu tout de suite, on rejoue le pli. Sinon, tant pis.',
+        ],
+      },
+      {
+        titre: 'Le droit de mentir',
+        lignes: ['On peut tout dire.', 'On ne montre ni ses cartes, ni son contrat.'],
+      },
+      {
+        titre: 'Gagner la partie',
+        lignes: [
+          'Il faut 2 manches réussies et être seul en tête. Dans la partie longue, il en faut 3.',
+          `La partie s’arrête à la manche ${mancheLaPlusLongue(2)}, ou ${mancheLaPlusLongue(3)} dans la partie longue. Les joueurs en tête gagnent.`,
+        ],
+      },
+    ],
+  });
 }
 
 export interface Exemple {
@@ -108,11 +135,6 @@ export function exempleDeManche(): Exemple {
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
-}
-
-/** L'espace insécable avant « : », « ; », « ? », « ! » et à l'intérieur des guillemets. */
-function avecInsecables(texte: string): string {
-  return texte.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 }
 
 export function messageJoueursManquants(): string {
