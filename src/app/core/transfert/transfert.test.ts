@@ -48,6 +48,7 @@ const REGLAGES: Reglages = {
     vibrations: true,
     grandTexte: true,
     fortContraste: null,
+    lectureFacile: true,
   },
 };
 
@@ -94,6 +95,9 @@ describe('encoderReglages et decoderReglages', () => {
   });
 
   it('relit un texte copié sur la toute première version, du 16 décembre 2026', () => {
+    // « Lecture facile » n'existait pas : le texte n'en dit rien.
+    const { affichageMot, sons, vibrations, grandTexte, fortContraste } = REGLAGES.preferences;
+    const preferencesDeLEpoque = { affichageMot, sons, vibrations, grandTexte, fortContraste };
     const ancien =
       'PAPILLOTES:1:eyJqIjpbIkNobG_DqSIsIkplYW4tQmFwdGlzdGUiLCJCcnVubyJdLCJwIjpbIkJydW5vIl0sIm0iOltbIk1hbWllIEplYW5uZSIsIlRhdGEgT2RpbGUiXV0sInIiOnsiYSI6InRvdWNoZXIiLCJzIjpmYWxzZSwidiI6dHJ1ZSwiZyI6dHJ1ZSwiYyI6bnVsbH19:034a81cb';
 
@@ -103,6 +107,7 @@ describe('encoderReglages et decoderReglages', () => {
         ...REGLAGES,
         joueurs: ['Chloé', 'Jean-Baptiste', 'Bruno'],
         motsFamille: [['Mamie Jeanne', 'Tata Odile']],
+        preferences: preferencesDeLEpoque,
       },
     });
   });
@@ -253,11 +258,20 @@ describe('refus d’un texte', () => {
       { ...CONTENU_VALIDE.r, v: null },
       { ...CONTENU_VALIDE.r, g: 1 },
       { ...CONTENU_VALIDE.r, c: 'fort' },
+      { ...CONTENU_VALIDE.r, l: 'oui' },
+      { ...CONTENU_VALIDE.r, l: null },
       { a: 'maintenir', s: true, v: true, g: false },
       null,
     ]) {
       assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, r })), 'TEXTE_ABIME', JSON.stringify(r));
     }
+  });
+
+  it('accepte un texte d’avant « Lecture facile », sans rien dire de ce réglage', () => {
+    const resultat = decoderReglages(texteAutour(CONTENU_VALIDE));
+
+    assert.ok(resultat.ok);
+    assert.equal('lectureFacile' in resultat.reglages.preferences, false);
   });
 
   it('laisse le fort contraste au système quand l’autre téléphone n’a rien choisi', () => {

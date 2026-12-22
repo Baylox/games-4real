@@ -1,4 +1,4 @@
-// Confort de lecture : deux réglages de l'accueil, reportés en attributs sur <html>
+// Confort de lecture : trois réglages de l'accueil, reportés en attributs sur <html>
 // par ConfortLectureService (voir core/preferences/confort-lecture.ts).
 
 // Grand texte : seules les tailles de texte grossissent, les marges restent, pour que
@@ -57,4 +57,39 @@
   .saisie {
     border-color: var(--texte-doux);
   }
+}
+
+// Lecture facile : lettres sans empattement partout, titres et mots secrets compris, et de l'air
+// entre les lettres, les mots et les lignes. Se combine avec les deux autres réglages.
+:root[data-lecture-facile] {
+  --police-titre: var(--police-texte);
+  --interligne: 1.75;
+  --largeur-de-lettre: 0.74;
+
+  * {
+    letter-spacing: 0.06em;
+    word-spacing: 0.16em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .mot-secret {
+    font-weight: 700;
+    line-height: 1.25;
+  }
+}
+
+// Contraste adouci : le blanc sur la nuit éblouit moins, et chaque texte reste au-dessus du seuil de
+// lisibilité (contraste.test.ts). Le fort contraste, s'il est choisi, garde ses couleurs.
+:root[data-lecture-facile]:not([data-contraste='fort']) {
+  --texte: #ebe4d4;
+  --texte-doux: #c2c9d8;
+  --couleur-papier: #f3ecdb;
+  --couleur-encre: #2a2a3d;
 }

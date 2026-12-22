@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, DestroyRef, inject, input } from '@angular/core';
+import { VoixService } from '../../../core/voix/voix.service';
 import type { ExempleDePartie, LigneDeRegle, ReglesDuJeu } from './regles';
 
 /**
@@ -11,8 +12,31 @@ import type { ExempleDePartie, LigneDeRegle, ReglesDuJeu } from './regles';
   styleUrl: './regles.component.scss',
 })
 export class ReglesComponent {
+  protected readonly voix = inject(VoixService);
+
   readonly regles = input.required<ReglesDuJeu>();
   readonly exemple = input<ExempleDePartie | null>(null);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.voix.arreter());
+  }
+
+  /** L'essentiel seulement : le but et les étapes. */
+  protected ecouterOuArreter(): void {
+    if (this.voix.enLecture()) {
+      this.voix.arreter();
+      return;
+    }
+    const { but, etapes } = this.regles();
+    this.voix.lire([but, ...etapes]);
+  }
+
+  /** Règles repliées, lecture finie. */
+  protected surBascule(evenement: Event): void {
+    if (!(evenement.target as HTMLDetailsElement).open) {
+      this.voix.arreter();
+    }
+  }
 
   protected nomDe(ligne: LigneDeRegle): string | null {
     return typeof ligne === 'string' ? null : ligne.nom;

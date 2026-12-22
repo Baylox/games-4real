@@ -130,6 +130,19 @@
         <span class="option__aide">Des couleurs plus tranchées, plus faciles à lire.</span>
       </span>
     </label>
+    <label class="option">
+      <input
+        #lectureFacile
+        type="checkbox"
+        role="switch"
+        [checked]="confort.lectureFacile()"
+        (change)="confort.reglerLectureFacile(lectureFacile.checked)"
+      />
+      <span class="option__texte">
+        <span>Lecture facile</span>
+        <span class="option__aide">Des lettres plus simples, des mots et des lignes espacés.</span>
+      </span>
+    </label>
   </div>
 </details>
 
