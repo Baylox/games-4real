@@ -35,7 +35,8 @@ interface Montage {
   readonly fixture: ComponentFixture<PartieFilousComponent>;
   readonly racine: HTMLElement;
   readonly stockage: Stockage;
-  readonly attendre: () => void;
+  /** Avance l'horloge simulée, d'une seconde par défaut. */
+  readonly attendre: (millisecondes?: number) => void;
 }
 
 async function monter(session: SessionFilous): Promise<Montage> {
@@ -62,8 +63,8 @@ async function monter(session: SessionFilous): Promise<Montage> {
     fixture,
     racine: fixture.nativeElement as HTMLElement,
     stockage,
-    attendre: () => {
-      maintenant += 1_000;
+    attendre: (millisecondes = 1_000) => {
+      maintenant += millisecondes;
     },
   };
 }
@@ -223,6 +224,34 @@ describe('PartieFilousComponent', () => {
     );
     await toucher(montage, 'Cacher mon contrat');
     expect(elements(racine, 'contrat-relu')).toHaveLength(0);
+  });
+
+  it('ne dévoile pas le contrat sur un double toucher du prénom', async () => {
+    const montage = await monter(distribuer());
+    const { fixture, racine, attendre } = montage;
+    await toucher(montage, 'Relire mon contrat');
+    await toucher(montage, 'David');
+    attendre(100);
+    bouton(racine, 'Voir mon contrat').click();
+    await fixture.whenStable();
+    expect(elements(racine, 'contrat-relu')).toHaveLength(0);
+
+    attendre(500);
+    bouton(racine, 'Voir mon contrat').click();
+    await fixture.whenStable();
+    expect(elements(racine, 'contrat-relu')).toHaveLength(1);
+  });
+
+  it('au clavier, le focus suit chaque étape de la relecture', async () => {
+    const montage = await monter(distribuer());
+    const { racine } = montage;
+    await toucher(montage, 'Relire mon contrat');
+    bouton(racine, 'David').focus();
+    await toucher(montage, 'David');
+    expect(document.activeElement).toBe(bouton(racine, 'Voir mon contrat'));
+
+    await toucher(montage, 'Voir mon contrat');
+    expect(document.activeElement).toBe(elements(racine, 'contrat-relu')[0]);
   });
 
   it('accuse un seul joueur, d’un contrat que les plis permettent', async () => {
