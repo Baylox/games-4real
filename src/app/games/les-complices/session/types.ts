@@ -1,10 +1,8 @@
 import type { Configuration, Paire } from '../domaine/types';
 
-export type NumeroDeQuestion = 0 | 1;
-
-/** La table parle : une question, puis l'autre, puis le débat. */
+/** La table parle : chaque consigne à son tour, puis le débat. `numero` : à partir de 0. */
 export type EtapeDeDiscussion =
-  | { readonly phase: 'question'; readonly numero: NumeroDeQuestion }
+  | { readonly phase: 'question'; readonly numero: number }
   | { readonly phase: 'debat' };
 
 export type Etape =
@@ -39,15 +37,16 @@ export interface SessionComplices {
   readonly complices: Paire;
   /** L'alibi de chaque joueur ; les deux complices ont le même. */
   readonly alibis: readonly string[];
-  readonly questions: readonly [string, string];
-  /** Qui répond en premier à chaque question. */
-  readonly premiers: Paire;
+  /** Les consignes, dans l'ordre (« Un bruit »). Une ancienne partie garde ses deux questions. */
+  readonly questions: readonly string[];
+  /** Qui répond en premier à chaque consigne. */
+  readonly premiers: readonly number[];
   /** Les deux prénoms touchés par chaque joueur, `null` s'il n'a pas voté. */
   readonly votes: readonly (Paire | null)[];
   readonly etape: Etape;
 }
 
-/** Des alibis et des questions : toute la liste, ou ce que l'appareil en a déjà montré. */
+/** Des alibis et des consignes : toute la liste, ou ce que l'appareil en a déjà montré. */
 export interface Listes {
   readonly alibis: readonly string[];
   readonly questions: readonly string[];

@@ -37,14 +37,14 @@ désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se d
 Nature et animaux, À table, Fêtes et Noël, Loisirs et culture, Voyages, Souvenirs, Travail et
 quotidien, Jeux de lettres), pensés pour des adultes.
 
-Troisième jeu : **Les complices**, de 4 à 10 joueurs, le contraire de L’intrus. Deux complices tirés en
-secret ont le même alibi (« au casino »), sans savoir qui est l’autre ; chaque innocent a un alibi à lui.
-Le téléphone pose deux questions sur la soirée, chacun répond à voix haute, et tout le monde a le droit
-de mentir. Puis chacun touche deux prénoms en secret : un complice, le sien et celui de l’autre ; un
-innocent, les deux qu’il soupçonne. Les complices gagnent s’ils se sont trouvés tous les deux et si
-moins de deux innocents (trois à partir de 7 joueurs) ont trouvé la paire ; sinon, les innocents
-gagnent. Ce jeu ne rapporte aucun point : l’écran de fin raconte qui a trompé qui. Il remplace Le
-complice, un quiz.
+Troisième jeu : **Les complices**, de 4 à 10 joueurs, le contraire de L’intrus : deux joueurs se
+cherchent, et les autres se font passer pour eux. Deux complices tirés en secret ont le même alibi (« au
+casino »), sans savoir qui est l’autre ; chaque innocent a un alibi à lui. Le téléphone demande trois
+choses (« Un bruit », « Une couleur »), chacun répond à voix haute, en un seul mot, et tout le monde a
+le droit de mentir. Puis chacun touche deux prénoms en secret : un complice, le sien et celui de l’autre
+; un innocent, les deux qu’il soupçonne. Les complices gagnent s’ils sont plus nombreux que les
+innocents à avoir trouvé la paire ; sinon, même à égalité, les innocents gagnent. Ce jeu ne rapporte
+aucun point : l’écran de fin raconte qui a trompé qui. Il remplace Le complice, un quiz.
 
 Quatrième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -310,7 +310,7 @@ vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
-La session des Complices passe par les états `cartes` (chacun lit la sienne), `question` (deux fois),
+La session des Complices passe par les états `cartes` (chacun lit la sienne), `question` (trois fois),
 `debat`, `vote`, `depouillement` et `fin` ; `relecture` interrompt la discussion pour rouvrir une seule
 carte, puis revient où la table en était. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient,
 avant la fin, que la carte de celui qui tient le téléphone. Au vote, complices et innocents ont le même
@@ -457,8 +457,9 @@ et sans navigateur :
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
   texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Les complices (`e2e/les-complices.spec.ts`) :
   une victoire de chaque camp, des complices qui se trompent de partenaire, une carte relue, un rechargement
-  à chaque étape sans rien révéler, un téléphone qui a joué à l’ancien quiz, et chaque écran à 360 × 740 avec
-  de longs prénoms dans les trois affichages. Pour Ne quittez pas (`e2e/ne-quittez-pas.spec.ts`) :
+  à chaque étape sans rien révéler, une partie commencée avec les anciennes questions, un téléphone qui a
+  joué à l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
+  Pour Ne quittez pas (`e2e/ne-quittez-pas.spec.ts`) :
   une victoire de chaque camp à 5, un mensonge, une égalité tirée au sort, deux égalités à l’aube, un
   rechargement en plein appel, le dormeur à 4, le répondeur à 7, et chaque écran à 360 × 740 dans tous les
   affichages. Pour La pendule d’échecs
@@ -601,13 +602,15 @@ comptent. Un appareil qui ne gardait qu'elle revient aux familles par défaut, t
 Pour les distinguer d'un choix récent, chaque choix enregistré depuis compte `pour-les-petits`
 parmi les familles écartées.
 
-## Ajouter ou modifier des alibis et des questions des Complices
+## Ajouter ou modifier des alibis et des consignes des Complices
 
 Les alibis sont dans `src/app/games/les-complices/data/alibis.json`. Chacun se lit après « Tu étais » :
 « au casino », « sur une péniche ». Un bon alibi évoque des bruits, des odeurs, des gens, et tient en
-quelques mots courts (30 caractères au plus). Les questions, dans `questions.json`, doivent avoir une
-réponse possible pour tous les alibis, sans obliger à nommer le lieu : « Qu’est-ce qui sentait fort ? ». Le
-test `donnees.test.ts` vérifie les deux fichiers. Un alibi ou une question déjà passés sur l’appareil ne
+quelques mots courts (30 caractères au plus), sans mettre personne mal à l’aise. Les consignes, dans
+`questions.json`, demandent une chose concrète, jamais intime, à dire en un mot : « Un bruit ». Une bonne
+consigne a, pour tous les alibis, des réponses vagues qui vont à beaucoup de lieux et des réponses précises
+qui trahissent. Une partie enregistrée avec les deux questions d’avant se termine avec elles. Le
+test `donnees.test.ts` vérifie les deux fichiers. Un alibi ou une consigne déjà passés sur l’appareil ne
 reviennent pas tant qu’il en reste assez de nouveaux (`les-complices:deja-vus`).
 
 ## Ajouter ou modifier des questions de Ne quittez pas
