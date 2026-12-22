@@ -349,7 +349,7 @@ describe('PartiePaireComponent', () => {
         expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
       });
 
-      it('cache la paire de lui-même au bout de 10 secondes', async () => {
+      it('cache la paire de lui-même au bout de 30 secondes', async () => {
         const montage = await enMainEnModeToucher();
         // Le rendu attend lui aussi des minuteries : on le force à chaque étape.
         vi.useFakeTimers({

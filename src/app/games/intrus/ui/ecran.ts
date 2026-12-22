@@ -12,7 +12,7 @@ export function cleDeLEcran(vue: VuePartie): string {
     case 'revelation':
       return `${vue.phase}:${vue.joueur.id}`;
     case 'indices':
-      return `${vue.phase}:${vue.tour}`;
+      return `${vue.phase}:${vue.tour}${vue.parole === null ? '' : ':chrono'}`;
     case 'vote':
       return `vote:${vue.tour}${etapeDuVoteSecret(vue.secret)}`;
     case 'devinette':

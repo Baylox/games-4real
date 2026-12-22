@@ -1,0 +1,63 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ReglesComponent } from './regles.component';
+import { ecrireRegles, type ExempleDePartie } from './regles';
+
+const REGLES = ecrireRegles({
+  but: 'Démasque l’intrus.',
+  etapes: ['Lis ton mot.', 'Vote.'],
+  details: [
+    { titre: 'Le vote', lignes: ['À égalité, on revote.'] },
+    { titre: 'Les rôles', repere: 'roles', lignes: [{ nom: 'Le dindon', texte: 'Il sort.' }] },
+  ],
+});
+
+async function monter(exemple: ExempleDePartie | null = null): Promise<HTMLElement> {
+  TestBed.configureTestingModule({ imports: [ReglesComponent] });
+  const fixture = TestBed.createComponent(ReglesComponent);
+  fixture.componentRef.setInput('regles', REGLES);
+  fixture.componentRef.setInput('exemple', exemple);
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
+
+const textes = (racine: HTMLElement, selecteur: string): string[] =>
+  Array.from(racine.querySelectorAll(selecteur), (e) => e.textContent.trim());
+
+describe('ReglesComponent', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('replie tout, puis donne le but, les étapes, et les détails repliés dessous', async () => {
+    const racine = await monter();
+    const volet = racine.querySelector<HTMLDetailsElement>('[data-testid="regles"]');
+
+    expect(volet?.open).toBe(false);
+    expect(volet?.querySelector('summary')?.textContent.trim()).toBe('Les règles du jeu');
+    expect(textes(racine, '[data-testid="regles-but"]')).toEqual(['Démasque l’intrus.']);
+    expect(textes(racine, '[data-testid="regle"]')).toEqual(['Lis ton mot.', 'Vote.']);
+
+    const details = racine.querySelector<HTMLDetailsElement>('[data-testid="regles-details"]');
+    expect(details?.open).toBe(false);
+    expect(volet?.contains(details)).toBe(true);
+    expect(textes(racine, '[data-testid="regles-details"] h3')).toEqual(['Le vote', 'Les rôles']);
+    expect(textes(racine, '[data-testid="regles-roles"] li')).toEqual([
+      'Le dindon\u00a0: Il sort.',
+    ]);
+  });
+
+  it('se passe d’exemple', async () => {
+    expect((await monter()).querySelector('[data-testid="exemple"]')).toBeNull();
+  });
+
+  it('raconte l’exemple dans son propre volet replié', async () => {
+    const racine = await monter({ intro: 'Léa joue.', etapes: ['Elle gagne.'] });
+    const exemple = racine.querySelector<HTMLDetailsElement>('[data-testid="exemple"]');
+
+    expect(exemple?.open).toBe(false);
+    expect(textes(racine, '[data-testid="exemple"] summary')).toEqual(['Une partie, en exemple']);
+    expect(textes(racine, '[data-testid="exemple"] p')).toEqual(['Léa joue.']);
+    expect(textes(racine, '[data-testid="exemple"] li')).toEqual(['Elle gagne.']);
+  });
+});

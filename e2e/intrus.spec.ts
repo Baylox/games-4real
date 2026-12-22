@@ -64,11 +64,9 @@ interface Papier {
   readonly enqueteur: boolean;
 }
 
-const MENTION_ENQUETEUR =
-  'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.';
+const MENTION_ENQUETEUR = 'Tu es l’enquêteur\u00a0: en votant, tu pourras enquêter une fois.';
 
-const MENTION_INSEPARABLE =
-  /^Ton inséparable\u00a0: (.+)\. Si l’un de vous est éliminé, l’autre sort aussi\.$/;
+const MENTION_INSEPARABLE = /^Ton inséparable\u00a0: (.+)\. Vous sortez ensemble\.$/;
 
 /** Appui maintenu sur le bouton sous la carte : le mot et les lignes du dindon et de l'inséparable n'existent que pendant l'appui. */
 async function lireSonPapier(page: Page): Promise<Papier> {
@@ -356,7 +354,7 @@ test('partie avec des inséparables, qui sortent ensemble au premier vote', asyn
 
   await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
   await expect(page.getByTestId('rappel-regles')).toContainText(
-    'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
+    'Deux civils sont inséparables. Si l’un est éliminé, l’autre sort avec lui.',
   );
   await toucher(page, 'Passer au vote');
   await expect(page.getByTestId('choix-vote')).toHaveCount(6);
@@ -490,13 +488,19 @@ test('partie avec les indices chronométrés, qui reprennent après un rechargem
   const ordre = (await page.getByTestId('ordre-joueur').allTextContents()).map((ligne) =>
     ligne
       .replace(/^\s*\d+/, '')
-      .replace('à toi', '')
+      .replace('commence', '')
       .trim(),
   );
   expect(ordre).toHaveLength(5);
 
   const chrono = page.getByTestId('chrono-indice');
   const consigne = page.getByTestId('consigne-parole');
+  // Rien ne court pendant que la table lit l'écran.
+  await expect(chrono).toHaveCount(0);
+  const lancer = page.getByRole('button', { name: /^Lancer le chrono (de |d’)/ });
+  await expect(lancer).toContainText(ordre[0]);
+  await page.clock.fastForward(UN_INSTANT);
+  await lancer.click();
   await expect(consigne).toHaveText(`À toi, ${ordre[0]}\u00a0: ton indice en 10 secondes.`);
   await expect(chrono).toHaveText(/^(10|9) s$/);
   await page.clock.fastForward(4_000);
@@ -527,7 +531,8 @@ test('partie avec les indices chronométrés, qui reprennent après un rechargem
   ).toBeVisible();
   await toucher(page, 'Commencer le tour suivant');
   await expect(page.getByTestId('ordre-joueur')).toHaveCount(4);
-  await expect(chrono).toHaveText(/^(10|9) s$/);
+  await expect(lancer).toBeVisible();
+  await expect(chrono).toHaveCount(0);
 });
 
 test('partie avec le vote secret, qui reprend au même votant après un rechargement', async ({
@@ -543,7 +548,7 @@ test('partie avec le vote secret, qui reprend au même votant après un recharge
 
   const { civils } = trouverLIntrus(await distribuerLesMots(page));
   await expect(page.getByTestId('rappel-regles')).toContainText(
-    'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
+    'Le vote est secret, sur le téléphone. On ne vote pas pour soi.',
   );
   await toucher(page, 'Passer au vote');
   await expect(page.getByTestId('choix-vote')).toHaveCount(0);
@@ -600,7 +605,7 @@ test('partie avec un enquêteur, dont l’enquête reste après un rechargement'
   );
   expect(civils).toContain(enqueteur);
   await expect(page.getByTestId('rappel-regles')).toContainText(
-    'Un civil est l’enquêteur\u00a0: une fois dans la partie, pendant son vote, il apprend si un joueur a le mot des civils.',
+    'Un civil est l’enquêteur. Une fois, en votant, il apprend si un joueur a le mot des civils.',
   );
   await toucher(page, 'Passer au vote');
   await toucher(page, 'Commencer le vote secret');
@@ -986,7 +991,7 @@ test.describe('cas limites d’une partie', () => {
     const { intrus, civils } = trouverLIntrus(autres);
 
     await expect(page.getByTestId('rappel-regles')).toContainText(
-      'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
+      'Le joueur sans mot bluffe. Il joue avec les intrus, puis pour lui seul s’ils sont tous éliminés.',
     );
     await toucher(page, 'Passer au vote');
     await eliminer(page, sansMot ?? '');

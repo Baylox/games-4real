@@ -85,7 +85,7 @@ test('partie complète de 3 manches à 3 joueurs, jusqu’au classement', async 
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaBombe(page);
-  await expect(page.getByTestId('regles')).toContainText('tous les autres marquent 1 point');
+  await expect(page.getByTestId('regles')).toContainText('Tous les autres marquent 1 point');
   await expect(page.getByTestId('regles')).toContainText('entre 20 et 60 secondes');
   await expect(page.getByLabel('5 manches')).toBeChecked();
   await lancerUnePartie(page, 3);
@@ -210,7 +210,7 @@ test('la manche reprend après un rechargement, et la mèche attend la table qua
   await page.clock.install();
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaBombe(page);
-  await expect(page.getByTestId('regles')).toContainText('la mèche se met en pause');
+  await expect(page.getByTestId('regles')).toContainText('La mèche se met en pause');
   await lancerUnePartie(page, 5);
   const theme = await allumerLaMeche(page);
   await passer(page, 'Bruno');
@@ -373,7 +373,7 @@ test('la mèche fait tic-tac une fois par seconde et l’explosion claque, sans 
   await inscrireLesJoueurs(page, PRENOMS);
   await ouvrirLaBombe(page);
   await expect(page.getByTestId('regles')).toContainText(
-    'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche : lui non plus ne dit rien du temps qui reste.',
+    'Le tic-tac garde le même rythme jusqu’au bout. Il ne dit rien du temps qui reste.',
   );
   await expect(page.getByTestId('reglage-sons').getByRole('switch')).toBeChecked();
   await lancerUnePartie(page, 3);
@@ -727,7 +727,7 @@ test('« Dernière manche explosive » : annoncée, comptée double, puis deux e
   await inscrireLesJoueurs(page, [...PRENOMS, 'Dorian']);
   await ouvrirLaBombe(page);
   await expect(page.getByTestId('regles')).toContainText(
-    'la dernière manche rapporte 2\u00a0points à chaque joueur épargné au lieu de 1',
+    'La dernière manche rapporte 2\u00a0points à chaque joueur épargné au lieu de 1',
   );
   await page.getByRole('checkbox', { name: /^Dernière manche explosive/ }).check();
   await lancerUnePartie(page, 3);

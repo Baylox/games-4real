@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { figer, horlogeFigee, mulberry32, prenoms } from '../domaine/aides-test';
 import { demarrer, distribuerTout, idsDeRole } from './aides-test';
 import { ErreurSession, type CodeErreurSession } from './erreurs';
-import { paroleEnCours } from './lecture';
+import { chronoALancer, paroleEnCours } from './lecture';
 import {
   arriverSurLEcran,
   continuerApresRevelation,
   eliminer,
+  lancerLeChrono,
   passerAuVote,
   passerLaParole,
   toucherDuPouce,
@@ -22,17 +23,21 @@ const erreurSession =
 
 const DEBUT = 1_700_000_000_000;
 
-/** Cinq joueurs, indices chronométrés : l'écran des indices du premier tour vient d'arriver. */
-const auxIndices = (surcharge = {}): SessionIntrus =>
+/** Cinq joueurs, indices chronométrés : l'écran des indices vient d'arriver, rien ne court encore. */
+const avantLeChrono = (): SessionIntrus =>
   figer(
     arriverSurLEcran(
       distribuerTout(
-        demarrer({ prenoms: prenoms(5), indicesChronometres: true, ...surcharge }, mulberry32(41)),
+        demarrer({ prenoms: prenoms(5), indicesChronometres: true }, mulberry32(41)),
         mulberry32(42),
       ),
-      horlogeFigee(DEBUT),
+      horlogeFigee(DEBUT - 60_000),
     ),
   );
+
+/** Le chrono du premier joueur est parti à DEBUT. */
+const auxIndices = (): SessionIntrus =>
+  figer(toucherDuPouce(avantLeChrono(), lancerLeChrono, horlogeFigee(DEBUT)));
 
 const ordre = (session: SessionIntrus): readonly number[] =>
   session.etape.phase === 'indices' ? session.etape.ordre : [];
@@ -46,7 +51,25 @@ const jusquAuDernier = (session: SessionIntrus): SessionIntrus =>
 const relire = (session: SessionIntrus): unknown => JSON.parse(JSON.stringify(session));
 
 describe('indices chronométrés', () => {
-  it('donne la parole au premier joueur de l’ordre, chrono parti à l’arrivée de l’écran', () => {
+  it('laisse la table lire l’écran des indices : aucun chrono ne court avant qu’on le lance', () => {
+    const session = avantLeChrono();
+
+    assert.equal(paroleEnCours(session), null);
+    assert.equal(chronoALancer(session), true);
+    assert.equal(estSessionIntrus(relire(session)), true);
+    assert.throws(() => passerLaParole(session), erreurSession('PAROLE_INCORRECTE'));
+    assert.throws(() => passerAuVote(session, horlogeFigee()), erreurSession('PAROLE_INCORRECTE'));
+  });
+
+  it('ne lance le chrono qu’une fois par tour, et jamais sans la variante', () => {
+    assert.equal(chronoALancer(auxIndices()), false);
+    assert.throws(() => lancerLeChrono(auxIndices()), erreurSession('PAROLE_INCORRECTE'));
+    const sans = distribuerTout(demarrer({ prenoms: prenoms(5) }));
+    assert.equal(chronoALancer(sans), false);
+    assert.throws(() => lancerLeChrono(sans), erreurSession('PAROLE_INCORRECTE'));
+  });
+
+  it('donne la parole au premier joueur de l’ordre, chrono parti au toucher', () => {
     const session = auxIndices();
     const [premier, second] = ordre(session);
 
@@ -95,13 +118,14 @@ describe('indices chronométrés', () => {
     );
   });
 
-  it('redonne la parole au premier joueur à chaque tour', () => {
+  it('attend de nouveau la table à chaque tour', () => {
     const vote = passerAuVote(jusquAuDernier(auxIndices()), horlogeFigee());
     const civil = idsDeRole(vote, 'civil')[0];
 
     const tour2 = continuerApresRevelation(eliminer(vote, civil), mulberry32(5));
 
-    assert.equal(tour2.etape.phase === 'indices' && tour2.etape.parole, 0);
+    assert.equal(chronoALancer(tour2), true);
+    assert.equal(paroleEnCours(tour2), null);
     assert.equal(ordre(tour2).length, 4);
   });
 
@@ -133,11 +157,7 @@ describe('indices chronométrés', () => {
       return brut;
     };
 
-    it('refuse des indices sans parole avec la variante, ou avec une parole sans elle', () => {
-      assert.equal(
-        estSessionIntrus(altere(auxIndices(), (brut) => delete brut['etape']['parole'])),
-        false,
-      );
+    it('refuse une parole sans la variante', () => {
       assert.equal(
         estSessionIntrus(
           altere(distribuerTout(demarrer()), (brut) => (brut['etape']['parole'] = 0)),

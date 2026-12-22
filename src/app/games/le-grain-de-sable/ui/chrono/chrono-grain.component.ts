@@ -7,7 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { consigneChrono, formaterTemps, libelleCible, libelleManche, tourDe } from '../libelles';
+import { confirmationStop, formaterTemps, libelleCible, libelleManche, tourDe } from '../libelles';
 
 /**
  * L'essai court. `ecoule` : le temps écoulé en centièmes tant que le chrono s'affiche, `null` une
@@ -26,7 +26,9 @@ import { consigneChrono, formaterTemps, libelleCible, libelleManche, tourDe } fr
 
     <div class="cadran" [class.cadran--cache]="!visible()">
       <p class="cadran__affichage" data-testid="cadran">{{ affichage() }}</p>
-      <p class="cadran__consigne" data-testid="consigne-chrono">{{ consigne() }}</p>
+      <p class="cadran__consigne" data-testid="confirmation-stop">
+        {{ arrete() ? confirmationStop : '' }}
+      </p>
     </div>
 
     <div class="zone-pouce">
@@ -52,7 +54,7 @@ export class ChronoGrainComponent {
   readonly cible = input.required<number>();
   readonly ecoule = input.required<number | null>();
   readonly manche = input.required<number>();
-  /** « Stop » a été touché : seule la consigne change, l'essai court toujours. */
+  /** « Stop » a été touché : seul « Noté » s'ajoute, l'essai court toujours. */
   readonly arrete = input.required<boolean>();
 
   readonly stop = output<void>();
@@ -75,7 +77,7 @@ export class ChronoGrainComponent {
     const ecoule = this.ecoule();
     return ecoule === null ? 'Chrono caché' : formaterTemps(ecoule);
   });
-  protected readonly consigne = computed(() => consigneChrono(this.visible(), this.arrete()));
+  protected readonly confirmationStop = confirmationStop();
   protected readonly titre = computed(() => tourDe(this.prenom()));
   protected readonly libelleCible = computed(() => libelleCible(this.cible()));
   protected readonly libelleManche = computed(() => libelleManche(this.manche()));

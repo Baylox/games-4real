@@ -1,5 +1,6 @@
+import { ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
-import { listerPrenoms } from '../../../shared/ui/format';
+import { dePrenom, listerPrenoms } from '../../../shared/ui/format';
 import type { IdContrainte } from '../domaine/contraintes';
 import { DUREE_INDICE_EN_SECONDES, type TempsDeParole } from '../domaine/chrono-indice';
 import type { DureeMinuteur } from '../domaine/minuteur';
@@ -141,7 +142,7 @@ export function annonceEnqueteur(prenom: string): string {
 
 /** Ligne lue par l'enquêteur sous son mot, sur son papier. */
 export function mentionEnqueteur(): string {
-  return 'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.';
+  return 'Tu es l’enquêteur\u00a0: en votant, tu pourras enquêter une fois.';
 }
 
 /** Sous l'option de l'enquêteur, tant que le vote secret n'est pas coché. */
@@ -162,7 +163,7 @@ export function libelleEnqueterSur(prenom: string): string {
 
 /** Ligne lue par un inséparable sous son mot, sur son papier. */
 export function mentionInseparable(prenom: string): string {
-  return `Ton inséparable\u00a0: ${prenom}. Si l’un de vous est éliminé, l’autre sort aussi.`;
+  return `Ton inséparable\u00a0: ${prenom}. Vous sortez ensemble.`;
 }
 
 /** `inseparable` : prénom de l'inséparable qui sort avec le joueur éliminé, toujours un civil comme lui. */
@@ -320,22 +321,22 @@ export function descriptionRoleEnOption(
 ): string {
   switch (role) {
     case 'sans-mot':
-      return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne avec eux. Il gagne seul s’il trouve le mot des civils une fois éliminé, en un seul essai à voix haute, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.';
+      return 'Il n’a pas de mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne aussi. Éliminé, il a un seul essai pour dire le mot des civils\u00a0: s’il le trouve, il gagne seul. Il gagne seul aussi s’il tient jusqu’au bout, une fois tous les intrus éliminés.';
     case 'dindon':
-      return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il gagne, quel que soit le camp vainqueur.';
+      return 'Il a le mot des civils et sait qu’il est le dindon. Il veut se faire éliminer. S’il y arrive, il gagne, quel que soit le camp vainqueur.';
     case 'inseparables':
-      return 'Deux civils tirés au sort sont liés, et chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort aussitôt avec lui. Ils gagnent avec les civils.';
+      return 'Deux civils tirés au sort sont liés. Chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort avec lui. Ils gagnent avec les civils.';
     case 'enqueteur':
-      return 'Un civil tiré au sort, qui le sait. Une seule fois dans la partie, devant son bulletin du vote secret, il demande au téléphone si un joueur de son choix a le mot des civils, et lui seul voit la réponse\u00a0: oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne avec les civils.';
+      return 'C’est un civil tiré au sort, et il le sait. Une seule fois dans la partie, pendant le vote secret, il choisit un joueur. Le téléphone lui dit, à lui seul, si ce joueur a le mot des civils. C’est oui pour le dindon, non pour le joueur sans mot et les intrus. Il gagne avec les civils.';
   }
 }
 
 export function descriptionContrainteDuTour(): string {
-  return 'À chaque tour, le téléphone tire une contrainte que tous les indices doivent respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
+  return 'À chaque tour, le téléphone tire une contrainte. Tous les indices doivent la respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
 }
 
 export function descriptionIntrusLeSait(): string {
-  return 'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot, sans savoir qui sont les autres. À lui de bluffer pour ne pas se faire repérer, et d’écouter les indices pour deviner le mot des civils.';
+  return 'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot. Il ne sait pas qui sont les autres. Il bluffe, et écoute les indices pour deviner le mot des civils.';
 }
 
 /** Sous le mot de chaque intrus, avec la variante « L'intrus le sait ». */
@@ -349,7 +350,7 @@ export function descriptionSons(): string {
 }
 
 export function descriptionMinuteurDeDiscussion(): string {
-  return 'Un compte à rebours d’une, deux ou trois minutes borne la discussion avant chaque vote. Il ne bloque rien\u00a0: vous pouvez voter avant la fin, et après.';
+  return 'Vous avez une, deux ou trois minutes pour discuter avant chaque vote. Le temps ne bloque rien\u00a0: vous pouvez voter avant la fin, et après.';
 }
 
 /** Libellé d'un choix de durée, `null` pour jouer sans minuteur. */
@@ -378,7 +379,7 @@ export function resumeVariantes(
 }
 
 export function descriptionIndicesChronometres(): string {
-  return `Chacun a ${DUREE_INDICE_EN_SECONDES} secondes pour donner son indice, avec un compte à rebours sur le téléphone. Le temps ne bloque rien\u00a0: un dépassement s’affiche, et la table en tire ses conclusions.`;
+  return `Chacun a ${DUREE_INDICE_EN_SECONDES} secondes pour donner son indice. Le chrono part quand la table est prête. Le temps ne bloque rien\u00a0: un dépassement s’affiche, et la table en tire ses conclusions.`;
 }
 
 /** Au-dessus du chrono, à l'écran des indices : à qui est la parole. */
@@ -400,7 +401,7 @@ export function libelleTempsDeParole({ restantes, depassement }: TempsDeParole):
 }
 
 export function descriptionVoteSecret(): string {
-  return 'Chacun vote à son tour, en secret, sur le téléphone qu’on se passe, sans pouvoir voter pour soi. Le téléphone révèle ensuite le nombre de voix de chacun et l’éliminé. En cas d’égalité, vous revotez en secret entre les ex æquo.';
+  return 'Chacun vote à son tour, en secret, sur le téléphone. On ne vote pas pour soi. Le téléphone donne ensuite les voix et l’éliminé. En cas d’égalité, vous revotez en secret entre les ex æquo.';
 }
 
 /** Sous « Passe le téléphone à … », au vote secret. */
@@ -485,35 +486,25 @@ export function rappelDeLaPartie({
   minuteurDiscussion = null,
   voteSecret = false,
 }: RolesEnJeu): string[] {
-  const savoir =
-    nombreIntrus > 1
-      ? intrusLeSait
-        ? 'savent'
-        : 'ne savent pas'
-      : intrusLeSait
-        ? 'sait'
-        : 'ne sait pas';
   const exception =
     nombreIntrus > 1
-      ? `sauf les ${nombreIntrus} intrus, qui ${savoir} qu’ils le sont.`
-      : `sauf l’intrus, qui ${savoir} qu’il l’est.`;
+      ? `sauf les ${nombreIntrus} intrus. Ils ${intrusLeSait ? 'savent' : 'ne savent pas'} qu’ils le sont.`
+      : `sauf l’intrus. Il ${intrusLeSait ? 'sait' : 'ne sait pas'} qu’il l’est.`;
   return [
     `Tout le monde a le même mot, ${exception}`,
-    `Éliminé, un intrus ${joueurSansMot ? 'ou le joueur sans mot ' : ''}a un seul essai, à voix haute, pour trouver le mot des civils et gagner.`,
+    `Un intrus éliminé a un seul essai pour dire le mot des civils et gagner.${joueurSansMot ? ' Le joueur sans mot aussi.' : ''}`,
     ...(joueurSansMot
       ? [
-          'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
+          'Le joueur sans mot bluffe. Il joue avec les intrus, puis pour lui seul s’ils sont tous éliminés.',
         ]
       : []),
-    ...(dindon
-      ? ['Le dindon a le même mot que tout le monde et cherche à se faire éliminer.']
-      : []),
+    ...(dindon ? ['Le dindon a le mot des civils. Il veut se faire éliminer.'] : []),
     ...(inseparables
-      ? ['Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.']
+      ? ['Deux civils sont inséparables. Si l’un est éliminé, l’autre sort avec lui.']
       : []),
     ...(enqueteur
       ? [
-          'Un civil est l’enquêteur\u00a0: une fois dans la partie, pendant son vote, il apprend si un joueur a le mot des civils.',
+          'Un civil est l’enquêteur. Une fois, en votant, il apprend si un joueur a le mot des civils.',
         ]
       : []),
     ...(indicesChronometres
@@ -524,9 +515,7 @@ export function rappelDeLaPartie({
       : [
           `Avant chaque vote, vous avez ${minuteurDiscussion} ${minuteurDiscussion > 1 ? 'minutes' : 'minute'} pour discuter.`,
         ]),
-    ...(voteSecret
-      ? ['Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.']
-      : []),
+    ...(voteSecret ? ['Le vote est secret, sur le téléphone. On ne vote pas pour soi.'] : []),
   ];
 }
 
@@ -538,4 +527,90 @@ export function enjeuDevinette(prenom: string, role: 'intrus' | 'sans-mot'): str
 /** Les cas limites de la devinette, dans les règles et au moment de trancher. */
 export function regleDuMotJuste(): string {
   return 'Singulier ou pluriel, avec ou sans article, c’est juste\u00a0; un synonyme, non.';
+}
+
+/** Le bouton qui lance le premier chrono du tour, une fois l'écran lu par la table. */
+export function libelleLancerLeChrono(prenom: string): string {
+  return `Lancer le chrono ${dePrenom(prenom)}`;
+}
+
+/** Les règles de l'écran de configuration. */
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Démasquez l’intrus : il n’a pas le même mot que vous.',
+    etapes: [
+      'Chacun lit son mot en secret, puis passe le téléphone.',
+      'Les civils ont tous le même mot. L’intrus en a un proche, et il ne le sait pas.',
+      'Chacun à son tour dit un seul mot qui évoque le sien, sans le trahir.',
+      'Votez pour éliminer un joueur. Son rôle est révélé.',
+      'Un intrus éliminé a une dernière chance : dire le mot des civils à voix haute. S’il le trouve, son camp gagne.',
+      'Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste qu’un joueur avec le mot des civils.',
+    ],
+    details: [
+      {
+        titre: 'Les camps',
+        lignes: [
+          'Personne ne connaît son camp au départ.',
+          'Avec la variante « L’intrus le sait », l’intrus sait qui il est.',
+        ],
+      },
+      {
+        titre: 'Les indices',
+        lignes: ['Ne dis jamais ton mot, ni un mot de la même famille.'],
+      },
+      {
+        titre: 'Le vote',
+        lignes: [
+          'On vote à main levée, ou sur le téléphone avec la variante « Vote secret ».',
+          'En cas d’égalité, vous revotez entre les ex æquo.',
+        ],
+      },
+      {
+        titre: 'La dernière chance',
+        lignes: [
+          'L’éliminé a un seul essai.',
+          'Le téléphone montre ensuite le mot des civils, et la table tranche.',
+          'Si la partie peut encore continuer, l’éliminé vérifie le mot seul, en secret.',
+          regleDuMotJuste(),
+        ],
+      },
+      {
+        titre: 'La fin de la partie',
+        lignes: [
+          'Avec un joueur sans mot, les civils doivent l’éliminer aussi.',
+          'Le dindon compte parmi les civils.',
+          'S’il ne reste qu’un joueur avec le mot des civils, et plus aucun intrus, le joueur sans mot gagne seul.',
+        ],
+      },
+      {
+        titre: 'Les rôles en option',
+        repere: 'options',
+        lignes: [
+          { nom: 'Le joueur sans mot', texte: descriptionRoleEnOption('sans-mot') },
+          { nom: 'Le dindon', texte: descriptionRoleEnOption('dindon') },
+          { nom: 'Les inséparables', texte: descriptionRoleEnOption('inseparables') },
+          { nom: 'L’enquêteur', texte: descriptionRoleEnOption('enqueteur') },
+        ],
+      },
+      {
+        titre: 'Les variantes',
+        repere: 'variantes',
+        lignes: [
+          { nom: 'L’intrus le sait', texte: descriptionIntrusLeSait() },
+          { nom: 'La contrainte du tour', texte: descriptionContrainteDuTour() },
+          { nom: 'Les indices chronométrés', texte: descriptionIndicesChronometres() },
+          { nom: 'Le minuteur de discussion', texte: descriptionMinuteurDeDiscussion() },
+          { nom: 'Le vote secret', texte: descriptionVoteSecret() },
+        ],
+      },
+      {
+        titre: 'Les mots',
+        repere: 'mots',
+        lignes: [
+          'Le mot est tiré au sort dans les catégories cochées.',
+          'Tu peux ajouter tes propres paires, les mots de la famille : prénoms, lieux de vacances, blagues maison.',
+        ],
+      },
+    ],
+  });
 }

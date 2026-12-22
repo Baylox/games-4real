@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import { PIECES } from '../domaine/de';
 import {
   annonceDeLaPiece,
@@ -21,58 +23,59 @@ import {
 const INS = '\u00a0';
 const propre = (texte: string): string => texte.replace(/\s+/g, ' ');
 
-describe('les règles d’Échecs au dé', () => {
-  const regles = reglesDuJeu().map(propre);
+describe('les règles de Échecs au dé', () => {
+  const regles = reglesDuJeu();
+  const texte = textesDesRegles(regles)
+    .join('\n')
+    .replace(/\u00a0/g, ' ');
 
-  it('tiennent en six points', () => {
-    assert.equal(regles.length, 6);
+  it('commencent par le but du jeu, en une phrase', () => {
+    assert.equal(
+      regles.but.replace(/\u00a0/g, ' '),
+      'Prends le roi adverse, avec les pièces que le dé te donne.',
+    );
   });
 
-  it('1. les blancs commencent, le dé tire une pièce sur six', () => {
-    assert.match(regles[0], /Les blancs commencent/);
-    assert.match(regles[0], /« Lancer le dé »/);
-    assert.match(regles[0], /pion, cavalier, fou, tour, dame et roi/);
-    assert.match(regles[0], /une chance sur six/);
+  it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
+    assert.deepEqual(fautesDeLectureFacile(regles), []);
   });
 
-  it('2. on joue une pièce de ce type, à sa marche habituelle, puis « Coup joué »', () => {
-    assert.match(regles[1], /une pièce de ce type/);
-    assert.match(regles[1], /marche habituelle/);
-    assert.match(regles[1], /« Coup joué »/);
+  it('n’oublient rien de ce qui change le jeu', () => {
+    for (const morceau of [
+      'Les blancs commencent',
+      '« Lancer le dé »',
+      'une pièce de ce type',
+      '« Coup joué »',
+      'ne peut bouger',
+      '« Relancer »',
+      'ni échec ni mat',
+      'en prenant le roi',
+      'Pion, cavalier, fou, tour, dame ou roi',
+      'une chance sur six',
+      'marche habituelle',
+      'ou s’il n’en reste plus',
+      'pas encore écartée ce tour-ci',
+      'autant de fois qu’il le faut',
+      'laisser son roi en prise',
+      'Le roque compte comme un coup du roi',
+      'La prise en passant compte comme un coup de pion',
+      'la pièce de ton choix',
+      'abandonner',
+      '« Fin de partie »',
+      'Nulle : personne ne gagne',
+    ]) {
+      assert.ok(texte.includes(morceau), morceau);
+    }
   });
 
-  it('3. si elle ne peut pas bouger, « Relancer » tire une autre pièce, autant de fois qu’il faut', () => {
-    assert.match(regles[2], /ne peut bouger/);
-    assert.match(regles[2], /« Relancer »/);
-    assert.match(regles[2], /une autre pièce/);
-    assert.match(regles[2], /autant de fois qu’il le faut/);
-    assert.match(regles[2], /pas encore écartée ce tour-ci/);
-    assert.doesNotMatch(regles[2], /Je ne peux pas la jouer|le tour passe/);
+  it('ne parlent ni de points ni de classement', () => {
+    assert.doesNotMatch(texte, /points?\b|classement/);
   });
 
-  it('4. ni échec ni mat : on gagne en prenant le roi adverse', () => {
-    assert.match(regles[3], /ni échec ni mat/);
-    assert.match(regles[3], /prenant le roi adverse/);
-  });
-
-  it('5. roque, prise en passant et promotion', () => {
-    assert.match(regles[4], /roque compte comme un coup du roi/);
-    assert.match(regles[4], /prise en passant, comme un coup de pion/);
-    assert.match(regles[4], /pièce de son choix/);
-  });
-
-  it('6. abandon ou nulle avec « Fin de partie » ; une nulle ne fait pas de gagnant', () => {
-    assert.match(regles[5], /abandonner/);
-    assert.match(regles[5], /nulle/);
-    assert.match(regles[5], /« Fin de partie »/);
-    assert.match(regles[5], /personne ne gagne/);
-    assert.doesNotMatch(regles.join(' '), /points|classement/);
-  });
-
-  it('respectent la typographie française : espace insécable avant « : » et « ; »', () => {
-    for (const regle of reglesDuJeu()) {
-      assert.doesNotMatch(regle, / [:;?!]/, regle);
-      assert.doesNotMatch(regle, /'/, regle);
+  it('respectent la typographie française', () => {
+    for (const ligne of textesDesRegles(regles)) {
+      assert.doesNotMatch(ligne, /['"]/, ligne);
+      assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
     }
   });
 });

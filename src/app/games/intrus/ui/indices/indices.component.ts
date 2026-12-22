@@ -4,6 +4,7 @@ import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { tempsDeParole } from '../../domaine/chrono-indice';
 import {
   consigneParole,
+  libelleLancerLeChrono,
   libellePasserLaParole,
   libelleTempsDeParole,
   rappelDeLaPartie,
@@ -30,15 +31,19 @@ export class IndicesComponent {
   readonly contrainte = input.required<string | null>();
   /** Indices chronométrés : qui parle et depuis quand, `null` sans la variante. */
   readonly parole = input<ParoleAffichee | null>(null);
+  /** Indices chronométrés : rien ne court encore, la table lit l'écran. */
+  readonly chronoALancer = input(false);
 
   readonly voter = output<void>();
+  readonly lancerLeChrono = output<void>();
   readonly passerLaParole = output<void>();
   /** Émis une fois quand le temps de celui qui parle s'écoule sous les yeux de la table. */
   readonly tempsEcoule = output<void>();
 
   protected readonly lignesDuRappel = computed(() => {
     const roles = this.rappel();
-    return roles === null ? [] : rappelDeLaPartie(roles);
+    // Une fois le chrono lancé, l'écran ne garde que ce qui sert à parler.
+    return roles === null || this.parole() !== null ? [] : rappelDeLaPartie(roles);
   });
 
   /** Heure relue à chaque battement : le temps restant se déduit toujours du départ du chrono. */
@@ -58,12 +63,17 @@ export class IndicesComponent {
   });
   protected readonly libelleSuivant = computed(() => {
     const suivant = this.parole()?.suivant ?? null;
-    return suivant === null ? null : libellePasserLaParole(suivant.prenom);
+    if (this.chronoALancer()) {
+      return libelleLancerLeChrono(this.ordre()[0].prenom);
+    }
+    return suivant === null ? 'Passer au vote' : libellePasserLaParole(suivant.prenom);
   });
 
-  /** Passe la parole au suivant, ou au vote quand le dernier joueur a parlé. */
+  /** Lance le premier chrono, passe la parole au suivant, ou au vote quand tout le monde a parlé. */
   protected avancer(): void {
-    if (this.libelleSuivant() === null) {
+    if (this.chronoALancer()) {
+      this.lancerLeChrono.emit();
+    } else if ((this.parole()?.suivant ?? null) === null) {
       this.voter.emit();
     } else {
       this.passerLaParole.emit();

@@ -1,6 +1,8 @@
 <header class="ecran__entete">
   <h1>Les indices du tour {{ tour() }}</h1>
-  <p class="chapeau">Chacun à votre tour, dites un seul mot qui évoque le vôtre, sans le trahir.</p>
+  @if (parole() === null) {
+    <p class="chapeau">Chacun à son tour dit un seul mot qui évoque le sien, sans le trahir.</p>
+  }
 </header>
 
 @if (contrainte(); as consigne) {
@@ -65,13 +67,15 @@
   }
 </ol>
 
-<p class="etat-vide">
-  Un seul mot par personne. Pas le mot lui-même, ni un mot de la même famille.
-</p>
+@if (parole() === null) {
+  <p class="etat-vide" data-testid="consigne-indices">
+    Pas le mot lui-même, ni un mot de la même famille.
+  </p>
+}
 
 <div class="zone-pouce">
   <!-- Un seul bouton dont le libellé change : le focus y reste quand la parole arrive au dernier. -->
   <button type="button" class="bouton bouton--principal" (click)="avancer()">
-    {{ libelleSuivant() ?? 'Passer au vote' }}
+    {{ libelleSuivant() }}
   </button>
 </div>

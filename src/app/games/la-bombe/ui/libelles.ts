@@ -1,3 +1,4 @@
+import { ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
 import { dePrenom, formaterPoints, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
@@ -16,44 +17,85 @@ function enumerer(nombres: readonly number[]): string {
 
 const OPTION_DERNIERE_MANCHE = '«\u00a0Dernière manche explosive\u00a0»';
 
-/** Ce que change « Dernière manche explosive », sans majuscule : repris sous la case et dans les règles. */
-function effetDerniereMancheExplosive(): string {
-  return `la dernière manche rapporte ${formaterPoints(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE)} à chaque joueur épargné au lieu de ${POINTS_PAR_EXPLOSION_EVITEE}`;
-}
-
 const OPTION_DEMI_TOUR = '«\u00a0Demi-tour\u00a0»';
-
-/**
- * Ce que change « Demi-tour », sans majuscule : repris sous la case et dans les règles.
- * « Une fois sur cinq » : `CHANCE_DE_DEMI_TOUR`, vérifié par les tests.
- */
-function effetDemiTour(): string {
-  return 'à chaque «\u00a0Passé\u00a0!\u00a0» le téléphone peut, une fois sur cinq, inverser le sens du passage';
-}
 
 /**
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
  * qui change dans le jeu change ici aussi.
  */
-export function reglesDuJeu(): readonly string[] {
+export function reglesDuJeu(): ReglesDuJeu {
   const { normale, courte } = DUREES_DE_MECHE;
-  const secondes = `entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes, ou entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes si l’on a choisi la mèche courte`;
-  return [
-    'Celui qui commence lit le thème à toute la table, par exemple «\u00a0Une excuse pour arriver en retard\u00a0». Prenez le temps qu’il faut\u00a0: la mèche ne brûle pas encore.',
-    'Il allume la mèche. Le thème reste affiché. Celui qui tient le téléphone dit à voix haute un mot qui convient, touche «\u00a0Passé\u00a0!\u00a0» et donne le téléphone à son voisin.',
-    'Un mot déjà dit dans la manche ne compte pas. C’est la table qui juge si un mot convient\u00a0: si elle refuse ton mot, garde le téléphone et trouve-en un autre.',
-    'Le thème est tiré au sort dans les familles cochées, et ne revient pas tant qu’il en reste d’autres.',
-    `La mèche brûle un temps secret, ${secondes}. Pas de compte à rebours\u00a0: rien à l’écran ne dit quand elle va sauter.`,
-    'Le tic-tac bat toujours au même rythme, du début à la fin de la mèche\u00a0: lui non plus ne dit rien du temps qui reste.',
-    'Si l’écran de la partie est quitté pendant que la mèche brûle (téléphone verrouillé, appel, retour arrière…), ou si l’on touche «\u00a0Abandonner la partie\u00a0», la mèche se met en pause. Au retour, ou si l’on continue la partie, elle repart avec le temps qui lui restait, toujours secret.',
-    `Quand la bombe explose, celui qui tient le téléphone perd la manche\u00a0: tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
-    'Le perdant commence la manche suivante.',
-    `Avec l’option ${OPTION_DERNIERE_MANCHE}, ${effetDerniereMancheExplosive()}.`,
-    `Avec l’option ${OPTION_DEMI_TOUR}, ${effetDemiTour()}\u00a0: l’écran annonce «\u00a0Demi-tour\u00a0» et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour, et chaque manche repart dans le sens de la tablée.`,
-    `Une partie se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée, en ${enumerer(MANCHES_POSSIBLES)} manches.`,
-    'À la fin, celui qui a le plus de points gagne.',
-    'En cas d’égalité en tête, une manche de départage se joue entre les ex æquo seuls\u00a0: celui qui tient le téléphone quand la bombe explose sort du départage, et l’on recommence jusqu’à ce qu’il n’en reste qu’un. Il gagne la partie\u00a0; le départage ne rapporte aucun point. Si tout le monde est à égalité, pas de départage\u00a0: c’est une égalité parfaite.',
-  ];
+  return ecrireRegles({
+    but: 'Ne tiens pas le téléphone quand la bombe explose.',
+    etapes: [
+      'Celui qui commence lit le thème à toute la table. Prenez votre temps : la mèche ne brûle pas encore.',
+      'Il allume la mèche. Le thème reste affiché.',
+      'Celui qui tient le téléphone dit un mot qui convient. Il touche « Passé ! » et donne le téléphone à son voisin.',
+      `Quand la bombe explose, celui qui tient le téléphone perd la manche. Tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
+      'Le perdant commence la manche suivante.',
+      'À la fin, celui qui a le plus de points gagne.',
+    ],
+    details: [
+      {
+        titre: 'Les mots',
+        lignes: [
+          'Un mot déjà dit dans la manche ne compte pas.',
+          'La table juge si un mot convient. Si elle le refuse, garde le téléphone et trouve un autre mot.',
+        ],
+      },
+      {
+        titre: 'Le thème',
+        lignes: [
+          'Un exemple : « Une excuse pour arriver en retard ».',
+          'Il est tiré au sort dans les familles cochées.',
+          'Il ne revient pas tant qu’il en reste d’autres.',
+        ],
+      },
+      {
+        titre: 'La mèche',
+        lignes: [
+          `Elle brûle un temps secret, entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes.`,
+          `La mèche courte brûle entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes.`,
+          'Rien à l’écran ne dit quand elle va sauter.',
+          'Le tic-tac garde le même rythme jusqu’au bout. Il ne dit rien du temps qui reste.',
+        ],
+      },
+      {
+        titre: 'Les pauses',
+        lignes: [
+          'La mèche se met en pause si l’écran est quitté : téléphone verrouillé, appel, retour arrière…',
+          '« Abandonner la partie » la met aussi en pause.',
+          'Au retour, elle repart avec le temps qui lui restait, toujours secret.',
+        ],
+      },
+      {
+        titre: 'Les options',
+        lignes: [
+          { nom: 'Dernière manche explosive', texte: aideDerniereMancheExplosive() },
+          {
+            nom: 'Demi-tour',
+            texte: `${aideDemiTour()} L’écran l’annonce et dit à qui rendre le téléphone. Le sens reste inversé jusqu’au prochain demi-tour. Chaque manche repart dans le sens de la tablée.`,
+          },
+        ],
+      },
+      {
+        titre: 'La partie',
+        lignes: [
+          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée.`,
+          `En ${enumerer(MANCHES_POSSIBLES)} manches.`,
+        ],
+      },
+      {
+        titre: 'Les égalités',
+        lignes: [
+          'Si plusieurs joueurs sont en tête, eux seuls jouent une manche de départage.',
+          'Celui qui tient le téléphone à l’explosion sort. On recommence jusqu’à ce qu’il n’en reste qu’un : il gagne la partie.',
+          'Le départage ne rapporte aucun point.',
+          'Si tout le monde est à égalité, pas de départage : c’est une égalité parfaite.',
+        ],
+      },
+    ],
+  });
 }
 
 export function libelleNombreDeManches(manches: number): string {
@@ -66,16 +108,17 @@ export function aideManches(meche: Meche): string {
   return `Une manche dure de ${minimum / 1000} à ${maximum / 1000} secondes, le temps que la mèche brûle.`;
 }
 
-/** Sous la case « Dernière manche explosive ». */
+/** Sous la case « Dernière manche explosive », et dans les règles. */
 export function aideDerniereMancheExplosive(): string {
-  const effet = effetDerniereMancheExplosive();
-  return `${effet.charAt(0).toLocaleUpperCase('fr')}${effet.slice(1)}.`;
+  return `La dernière manche rapporte ${formaterPoints(POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE)} à chaque joueur épargné au lieu de ${POINTS_PAR_EXPLOSION_EVITEE}.`;
 }
 
-/** Sous la case « Demi-tour ». */
+/**
+ * Sous la case « Demi-tour », et dans les règles. « Une fois sur cinq » : `CHANCE_DE_DEMI_TOUR`,
+ * vérifié par les tests.
+ */
 export function aideDemiTour(): string {
-  const effet = effetDemiTour();
-  return `${effet.charAt(0).toLocaleUpperCase('fr')}${effet.slice(1)}.`;
+  return 'Une fois sur cinq, «\u00a0Passé\u00a0!\u00a0» inverse le sens du passage.';
 }
 
 /** À l'écran de la mèche, quand le « Passé ! » qui a amené le téléphone a inversé le sens. */

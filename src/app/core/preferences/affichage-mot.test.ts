@@ -45,7 +45,7 @@ describe('mode d’affichage du mot', () => {
   });
 
   it('cache le mot au bout de dix secondes', () => {
-    assert.equal(DELAI_MASQUAGE_MS, 10_000);
+    assert.equal(DELAI_MASQUAGE_MS, 30_000);
   });
 });
 

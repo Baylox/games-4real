@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import type { CodeErreur } from '../domaine/types';
 import {
   annonceAuTrait,
@@ -21,22 +23,71 @@ import {
 const NBSP = ' ';
 const cite = (texte: string): string => `«${NBSP}${texte}${NBSP}»`;
 
-describe('règles de La pendule d’échecs', () => {
-  it('affiche exactement ces règles, celles de l’issue', () => {
-    assert.deepEqual(reglesDuJeu(), [
-      `Ton temps ne s’écoule que pendant ton tour${NBSP}; s’il tombe à zéro, tu as perdu.`,
-      `On joue une vraie partie d’échecs sur un vrai échiquier, avec les vraies règles${NBSP}: le téléphone ne juge que le temps.`,
-      `Deux joueurs choisis parmi les joueurs présents (les joueurs en pause ne jouent pas), l’un avec les blancs, l’autre avec les noirs${NBSP}; un bouton inverse les couleurs.`,
-      `Temps de chacun, réglable séparément${NBSP}: 1, 3, 5, 10, 15 ou 30 minutes (5 par défaut). Ajout après chaque coup${NBSP}: aucun, 2 ou 5 secondes (aucun par défaut).`,
-      `Les blancs commencent. Après son coup, on touche sa propre moitié de l’écran${NBSP}; si un ajout est réglé, il s’ajoute à ce moment à son temps. Toucher la moitié de l’autre ne fait rien.`,
-      `Sous 10 secondes, le temps passe en rouge et le téléphone bipe à chaque seconde.`,
-      `Temps écoulé${NBSP}: perdu. Mat ou abandon${NBSP}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${NBSP}: personne ne gagne.`,
-      `Une pause arrête les deux temps (pour un coup de fil, un café…).`,
-      `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${NBSP}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs. Quand on inverse les couleurs, avant la partie ou à la ${cite('Revanche')}, les joueurs changent de couleur mais les temps restent aux couleurs${NBSP}: les blancs gardent le temps le plus long.`,
-      `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
-    ]);
+describe('les règles de La pendule d’échecs', () => {
+  const regles = reglesDuJeu();
+  const texte = textesDesRegles(regles)
+    .join('\n')
+    .replace(/\u00a0/g, ' ');
+
+  it('commencent par le but du jeu, en une phrase', () => {
+    assert.equal(
+      regles.but.replace(/\u00a0/g, ' '),
+      'Gagne ta partie d’échecs avant que ton temps tombe à zéro.',
+    );
   });
 
+  it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
+    assert.deepEqual(fautesDeLectureFacile(regles), []);
+  });
+
+  it('n’oublient rien de ce qui change le jeu', () => {
+    for (const morceau of [
+      'vrai échiquier',
+      'Les blancs commencent',
+      'touche ta moitié de l’écran',
+      'Ton temps s’arrête',
+      'tu as perdu',
+      '« Fin de partie »',
+      'désignez le vainqueur',
+      'avec les vraies règles',
+      'Le téléphone ne juge que le temps',
+      'Nulle : personne ne gagne',
+      'Deux joueurs',
+      'Les joueurs en pause ne jouent pas',
+      'Un bouton inverse les couleurs',
+      '1, 3, 5, 10, 15 ou 30 minutes',
+      '5 par défaut',
+      'aucun, 2 ou 5 secondes',
+      'aucun par défaut',
+      'Toucher la moitié de l’autre ne fait rien',
+      'Sous 10 secondes, le temps passe en rouge',
+      'bipe à chaque seconde',
+      'Une pause arrête les deux temps',
+      'Si la page est rechargée',
+      'la partie reprend en pause',
+      '« Armageddon »',
+      'ne nulle fait gagner les noirs',
+      'donnez plus de temps aux blancs',
+      '« Revanche »',
+      'les blancs gardent le temps le plus long',
+    ]) {
+      assert.ok(texte.includes(morceau), morceau);
+    }
+  });
+
+  it('ne parlent ni de points ni de classement', () => {
+    assert.doesNotMatch(texte, /points?\b|classement/);
+  });
+
+  it('respectent la typographie française', () => {
+    for (const ligne of textesDesRegles(regles)) {
+      assert.doesNotMatch(ligne, /['"]/, ligne);
+      assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
+    }
+  });
+});
+
+describe('l’exemple et l’option de La pendule d’échecs', () => {
   it('raconte la partie de l’exemple en huit étapes, option « Armageddon » comprise', () => {
     const exemple = exempleDePartie();
 

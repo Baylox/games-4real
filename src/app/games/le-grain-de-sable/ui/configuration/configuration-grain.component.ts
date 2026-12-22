@@ -4,6 +4,7 @@ import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
@@ -20,7 +21,7 @@ import { SessionGrainStore } from '../session-grain.store';
 
 @Component({
   selector: 'app-configuration-grain',
-  imports: [RouterLink, TableeComponent],
+  imports: [RouterLink, TableeComponent, ReglesComponent],
   templateUrl: './configuration-grain.component.html',
   styleUrl: './configuration-grain.component.scss',
   host: { class: 'ecran' },

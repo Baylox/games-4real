@@ -1,3 +1,8 @@
+import {
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import { dePrenom } from '../../../shared/ui/format';
 import {
   AJOUTS_POSSIBLES,
@@ -33,28 +38,62 @@ const AJOUTS_EN_TOUTES_LETTRES = AJOUTS_POSSIBLES.map((ajout) =>
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
  * qui change dans le jeu change ici aussi.
  */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    `Ton temps ne s’écoule que pendant ton tour${INS}; s’il tombe à zéro, tu as perdu.`,
-    `On joue une vraie partie d’échecs sur un vrai échiquier, avec les vraies règles${INS}: le téléphone ne juge que le temps.`,
-    `Deux joueurs choisis parmi les joueurs présents (les joueurs en pause ne jouent pas), l’un avec les blancs, l’autre avec les noirs${INS}; un bouton inverse les couleurs.`,
-    `Temps de chacun, réglable séparément${INS}: ${enumerer(MINUTES_POSSIBLES)} minutes (${MINUTES_PAR_DEFAUT} par défaut). Ajout après chaque coup${INS}: ${enumerer(AJOUTS_EN_TOUTES_LETTRES)} secondes (aucun par défaut).`,
-    `Les blancs commencent. Après son coup, on touche sa propre moitié de l’écran${INS}; si un ajout est réglé, il s’ajoute à ce moment à son temps. Toucher la moitié de l’autre ne fait rien.`,
-    `Sous ${SECONDES_D_ALERTE} secondes, le temps passe en rouge et le téléphone bipe à chaque seconde.`,
-    `Temps écoulé${INS}: perdu. Mat ou abandon${INS}: on touche ${cite('Fin de partie')} et le vainqueur est celui que l’on désigne. Nulle${INS}: personne ne gagne.`,
-    `Une pause arrête les deux temps (pour un coup de fil, un café…).`,
-    `Avec l’option ${cite('Armageddon')}, il n’y a pas de nulle${INS}: si la partie est nulle, ce sont les noirs qui gagnent. Pour équilibrer, on donne plus de temps aux blancs. Quand on inverse les couleurs, avant la partie ou à la ${cite('Revanche')}, les joueurs changent de couleur mais les temps restent aux couleurs${INS}: les blancs gardent le temps le plus long.`,
-    `Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.`,
-  ];
-}
-
-export interface Exemple {
-  readonly intro: string;
-  readonly etapes: readonly string[];
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Gagne ta partie d’échecs avant que ton temps tombe à zéro.',
+    etapes: [
+      'Posez le téléphone à côté d’un vrai échiquier.',
+      'Les blancs commencent. Joue ton coup, puis touche ta moitié de l’écran.',
+      'Ton temps s’arrête. Celui de l’autre part.',
+      'Si ton temps tombe à zéro, tu as perdu.',
+      'Mat ou abandon : touchez « Fin de partie » et désignez le vainqueur.',
+    ],
+    details: [
+      {
+        titre: 'Les échecs',
+        lignes: [
+          'On joue avec les vraies règles. Le téléphone ne juge que le temps.',
+          'Nulle : personne ne gagne.',
+        ],
+      },
+      {
+        titre: 'Les joueurs',
+        lignes: [
+          'Deux joueurs, choisis parmi les présents. Les joueurs en pause ne jouent pas.',
+          'L’un a les blancs, l’autre les noirs. Un bouton inverse les couleurs.',
+        ],
+      },
+      {
+        titre: 'Les temps',
+        lignes: [
+          `Chacun a le sien : ${enumerer(MINUTES_POSSIBLES)} minutes (${MINUTES_PAR_DEFAUT} par défaut).`,
+          `Un ajout est possible après chaque coup : ${enumerer(AJOUTS_EN_TOUTES_LETTRES)} secondes (aucun par défaut).`,
+          'L’ajout compte quand tu touches ta moitié.',
+          'Toucher la moitié de l’autre ne fait rien.',
+          `Sous ${SECONDES_D_ALERTE} secondes, le temps passe en rouge. Le téléphone bipe à chaque seconde.`,
+        ],
+      },
+      {
+        titre: 'Les pauses',
+        lignes: [
+          'Une pause arrête les deux temps.',
+          'Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.',
+        ],
+      },
+      {
+        titre: 'L’option « Armageddon »',
+        lignes: [
+          'Il n’y a pas de nulle : une nulle fait gagner les noirs.',
+          'Pour équilibrer, donnez plus de temps aux blancs.',
+          'On peut inverser les couleurs avant la partie, ou à la « Revanche ». Les temps ne bougent pas : les blancs gardent le temps le plus long.',
+        ],
+      },
+    ],
+  });
 }
 
 /** La partie de l'issue, racontée pas à pas sous les règles. */
-export function exempleDePartie(): Exemple {
+export function exempleDePartie(): ExempleDePartie {
   return {
     intro:
       'Bruno joue contre Léa, qui débute. Pour équilibrer, Bruno prend 5 minutes et Léa 15 minutes.',

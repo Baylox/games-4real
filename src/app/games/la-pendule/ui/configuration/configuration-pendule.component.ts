@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
@@ -30,7 +31,7 @@ import { SessionPenduleStore } from '../session-pendule.store';
 
 @Component({
   selector: 'app-configuration-pendule',
-  imports: [RouterLink],
+  imports: [RouterLink, ReglesComponent],
   templateUrl: './configuration-pendule.component.html',
   styleUrl: './configuration-pendule.component.scss',
   host: { class: 'ecran' },

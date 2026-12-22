@@ -9,10 +9,11 @@ describe('cleDeLEcran', () => {
   it('change d’une étape à l’autre et d’un tour à l’autre', () => {
     const cles = [
       cleDeLEcran(vue({ phase: 'distribution', joueur: { id: 0 } })),
-      cleDeLEcran(vue({ phase: 'indices', tour: 1 })),
+      cleDeLEcran(vue({ phase: 'indices', tour: 1, parole: null })),
+      cleDeLEcran(vue({ phase: 'indices', tour: 1, parole: {} })),
       cleDeLEcran(vue({ phase: 'vote', tour: 1 })),
       cleDeLEcran(vue({ phase: 'revelation', joueur: { id: 0 } })),
-      cleDeLEcran(vue({ phase: 'indices', tour: 2 })),
+      cleDeLEcran(vue({ phase: 'indices', tour: 2, parole: null })),
       cleDeLEcran(vue({ phase: 'vote', tour: 2 })),
       cleDeLEcran(vue({ phase: 'devinette', devinette: { id: 0, verification: null } })),
       cleDeLEcran(vue({ phase: 'devinette', devinette: { id: 0, verification: {} } })),

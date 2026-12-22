@@ -15,10 +15,7 @@
 
 <header class="ecran__entete">
   <h1>Les joueurs</h1>
-  <p class="chapeau">
-    Inscris-les dans l’ordre où vous êtes assis&nbsp;: le téléphone passera de main en main dans cet
-    ordre. Quelqu’un s’absente&nbsp;? Mets-le en pause&nbsp;: il garde sa place et ses points.
-  </p>
+  <p class="chapeau">Inscris-les dans l’ordre où vous êtes assis. Le téléphone suivra cet ordre.</p>
 </header>
 
 @if (complet()) {
@@ -54,10 +51,7 @@
 @if (prenoms().length === 0) {
   <div class="etat-vide joueurs__vide">
     <app-carte taille="moyenne" teinte="or" />
-    <p>
-      Personne pour l’instant. Écris le premier prénom, puis les suivants en faisant le tour de la
-      table.
-    </p>
+    <p>Personne pour l’instant. Écris un premier prénom.</p>
   </div>
 } @else {
   <ol class="liste" role="list" aria-label="Joueurs inscrits">
@@ -198,6 +192,12 @@
       </li>
     }
   </ol>
+}
+
+@if (prenoms().length > 0) {
+  <p class="chapeau" data-testid="aide-pause">
+    Quelqu’un s’absente&nbsp;? Mets-le en pause&nbsp;: il garde sa place et ses points.
+  </p>
 }
 
 @if (peutTirerQuiCommence()) {

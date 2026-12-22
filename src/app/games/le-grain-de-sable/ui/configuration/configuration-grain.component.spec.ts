@@ -54,7 +54,7 @@ describe('la configuration du Grain de sable', () => {
 
     expect(
       Array.from(racine.querySelectorAll('[data-testid="regle"]'), (r) => r.textContent),
-    ).toEqual(reglesDuJeu());
+    ).toEqual(reglesDuJeu().etapes);
     expect(racine.querySelector('[data-testid="exemple"]')?.textContent).toContain(
       exempleDePartie().etapes[0],
     );

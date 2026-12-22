@@ -101,7 +101,13 @@ export interface ParoleEnCours {
   readonly debut: number | null;
 }
 
-/** La parole en cours aux indices, `null` sans la variante. */
+/** Indices chronométrés : vrai tant que la table lit l'écran, avant le chrono du premier joueur. */
+export function chronoALancer(session: SessionIntrus): boolean {
+  const { parole } = exigerPhase(session, 'indices');
+  return session.configuration.indicesChronometres === true && parole === undefined;
+}
+
+/** La parole en cours aux indices, `null` sans la variante ou avant le premier chrono. */
 export function paroleEnCours(session: SessionIntrus): ParoleEnCours | null {
   const { ordre, parole } = exigerPhase(session, 'indices');
   if (parole === undefined) {

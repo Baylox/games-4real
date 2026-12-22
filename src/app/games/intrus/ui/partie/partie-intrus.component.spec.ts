@@ -29,6 +29,7 @@ import {
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
+  lancerLeChrono,
   passerLaParole,
   trancherDevinette,
   voirMot,
@@ -561,7 +562,7 @@ describe('PartieIntrusComponent', () => {
           await declencher(montage, zone, 'pointerdown');
           expect(element(racine, 'mot').textContent?.trim()).toBe(session.partie.paire.motCivil);
           expect(element(racine, 'inseparable').textContent?.trim()).toBe(
-            `Ton inséparable\u00a0: ${prenomAutre}. Si l’un de vous est éliminé, l’autre sort aussi.`,
+            `Ton inséparable\u00a0: ${prenomAutre}. Vous sortez ensemble.`,
           );
           expect(suit(element(racine, 'mot'), element(racine, 'inseparable'))).toBe(true);
 
@@ -690,7 +691,7 @@ describe('PartieIntrusComponent', () => {
     const MOTIF_MOT = motifDeVibration('mot', true);
     const MOTIF_REVELATION = motifDeVibration('revelation', true);
 
-    it('vibre une seule fois à chaque apparition du mot, pas au relâchement', async () => {
+    it('vibre à la première apparition du mot seulement : rien n’annonce qu’on relit', async () => {
       const montage = await monter(nouvelleSession());
       const zone = element(montage.racine, 'bouton-mot');
       expect(montage.vibrations).toEqual([]);
@@ -704,7 +705,7 @@ describe('PartieIntrusComponent', () => {
       expect(montage.vibrations).toEqual([MOTIF_MOT]);
 
       await declencher(montage, zone, 'pointerdown');
-      expect(montage.vibrations).toEqual([MOTIF_MOT, MOTIF_MOT]);
+      expect(montage.vibrations).toEqual([MOTIF_MOT]);
     });
 
     it('en mode toucher, vibre quand le mot apparaît et pas quand il se cache', async () => {
@@ -994,8 +995,8 @@ describe('PartieIntrusComponent', () => {
 
       expect(racine.querySelector('h1')?.textContent).toContain('tour 1');
       expect(rappel(racine)).toEqual([
-        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
+        'Tout le monde a le même mot, sauf l’intrus. Il ne sait pas qu’il l’est.',
+        'Un intrus éliminé a un seul essai pour dire le mot des civils et gagner.',
       ]);
     });
 
@@ -1003,9 +1004,9 @@ describe('PartieIntrusComponent', () => {
       const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_DINDON)));
 
       expect(rappel(racine)).toEqual([
-        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
-        'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
+        'Tout le monde a le même mot, sauf l’intrus. Il ne sait pas qu’il l’est.',
+        'Un intrus éliminé a un seul essai pour dire le mot des civils et gagner.',
+        'Le dindon a le mot des civils. Il veut se faire éliminer.',
       ]);
     });
 
@@ -1013,9 +1014,9 @@ describe('PartieIntrusComponent', () => {
       const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_INSEPARABLES)));
 
       expect(rappel(racine)).toEqual([
-        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
-        'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
+        'Tout le monde a le même mot, sauf l’intrus. Il ne sait pas qu’il l’est.',
+        'Un intrus éliminé a un seul essai pour dire le mot des civils et gagner.',
+        'Deux civils sont inséparables. Si l’un est éliminé, l’autre sort avec lui.',
       ]);
     });
 
@@ -1023,8 +1024,8 @@ describe('PartieIntrusComponent', () => {
       const { racine } = await monter(enIndices(nouvelleSession(1, AVEC_MINUTEUR)));
 
       expect(rappel(racine)).toEqual([
-        'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
-        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
+        'Tout le monde a le même mot, sauf l’intrus. Il ne sait pas qu’il l’est.',
+        'Un intrus éliminé a un seul essai pour dire le mot des civils et gagner.',
         'Avant chaque vote, vous avez 2 minutes pour discuter.',
       ]);
     });
@@ -1348,9 +1349,13 @@ describe('PartieIntrusComponent', () => {
     const DEBUT = 1_700_000_000_000;
     const BIP = sonDuMoment('bip', true);
 
-    /** L'écran des indices du premier tour, arrivé à DEBUT. */
+    /** L'écran des indices du premier tour, chrono pas encore lancé. */
+    const avantLeChrono = (configuration = AVEC_CHRONO): SessionIntrus =>
+      arriverSurLEcran(enIndices(nouvelleSession(1, configuration)), horlogeFigee(DEBUT - 60_000));
+
+    /** Le chrono du premier joueur est parti à DEBUT. */
     const auxIndices = (): SessionIntrus =>
-      arriverSurLEcran(enIndices(nouvelleSession(1, AVEC_CHRONO)), horlogeFigee(DEBUT));
+      arriverSurLEcran(lancerLeChrono(avantLeChrono()), horlogeFigee(DEBUT));
 
     const ordre = (session: SessionIntrus): string[] =>
       session.etape.phase === 'indices'
@@ -1362,6 +1367,23 @@ describe('PartieIntrusComponent', () => {
 
     afterEach(() => {
       vi.useRealTimers();
+    });
+
+    it('laisse la table tout lire avant de lancer le chrono, puis n’affiche plus rien de nouveau', async () => {
+      const session = avantLeChrono({ ...AVEC_CHRONO, contrainteDuTour: true });
+      const [premier] = ordre(session);
+      const montage = await monter(session, 'maintenir', horlogeFigee(DEBUT));
+
+      expect(montage.racine.querySelector('[data-testid="chrono-indice"]')).toBeNull();
+      expect(element(montage.racine, 'rappel-regles')).toBeTruthy();
+      const contrainte = element(montage.racine, 'contrainte-du-tour').textContent;
+
+      await appuyer(montage, `Lancer le chrono de ${premier}`.replace(/de (?=[AE])/, 'd’'));
+
+      expect(chrono(montage.racine)).toBe('10 s');
+      expect(element(montage.racine, 'contrainte-du-tour').textContent).toBe(contrainte);
+      expect(montage.racine.querySelector('[data-testid="rappel-regles"]')).toBeNull();
+      expect(montage.racine.querySelector('[data-testid="consigne-indices"]')).toBeNull();
     });
 
     it('donne la parole au premier de l’ordre, avec 10 secondes et le bouton pour passer au suivant', async () => {
@@ -1562,7 +1584,7 @@ describe('PartieIntrusComponent', () => {
         await declencher(montage, zone, 'pointerdown');
         if (joueur.id === enqueteur) {
           expect(element(racine, 'enqueteur').textContent?.trim()).toBe(
-            'Tu es l’enquêteur\u00a0: une fois dans la partie, devant ton bulletin, tu pourras demander si un joueur a le mot des civils.',
+            'Tu es l’enquêteur\u00a0: en votant, tu pourras enquêter une fois.',
           );
           expect(suit(element(racine, 'mot'), element(racine, 'enqueteur'))).toBe(true);
         } else {

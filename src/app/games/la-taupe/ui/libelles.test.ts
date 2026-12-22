@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import {
   bilanFin,
   chapeauJugement,
@@ -20,41 +22,81 @@ import {
 } from './libelles';
 
 const INS = '\u00a0';
-const regles = reglesDuJeu().join('\n');
 
-describe('les règles affichées', () => {
-  it('disent les camps, la taupe, la pendule, les jurés, le jugement et la nulle', () => {
-    for (const attendu of [
-      /deux camps de deux/,
-      /un coup sur deux/,
-      /l’un des quatre est la taupe/i,
-      /jamais les coups à venir/,
-      /temps écoulé, partie perdue/i,
-      /les deux partenaires/,
-      /deux fois par partie/i,
-      /2 minutes/,
-      /votent en secret/,
-      /plus de voix que son partenaire/,
-      /à égalité, elle s’en sort/i,
-      /seul son partenaire gagne/,
-      /personne ne gagne/,
-      /on ne peut pas convenir d’une nulle/i,
-    ]) {
-      assert.match(regles, attendu);
-    }
-    assert.doesNotMatch(regles, /points|classement/);
+describe('les règles de La taupe', () => {
+  const regles = reglesDuJeu();
+  const texte = textesDesRegles(regles)
+    .join('\n')
+    .replace(/\u00a0/g, ' ');
+
+  it('commencent par le but du jeu, en une phrase', () => {
+    assert.equal(
+      regles.but.replace(/\u00a0/g, ' '),
+      'Démasquez la taupe, qui veut faire perdre son propre camp aux échecs.',
+    );
   });
 
-  it('racontent une partie en dix lignes au plus', () => {
-    const { etapes } = exempleDePartie();
+  it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
+    assert.deepEqual(fautesDeLectureFacile(regles), []);
+  });
+
+  it('n’oublient rien de ce qui change le jeu', () => {
+    for (const morceau of [
+      'deux camps',
+      'un coup sur deux',
+      'Le téléphone dit à qui',
+      'L’un des quatre est la taupe',
+      'lit son rôle en secret',
+      'On commente les coups déjà joués autant qu’on veut',
+      'jamais',
+      'des coups à venir',
+      'Temps écoulé : partie perdue',
+      'Les deux partenaires doivent être d’accord',
+      'À plus de quatre, les autres sont jurés',
+      'Deux fois par partie, un juré peut arrêter la pendule',
+      'justifier un coup déjà joué',
+      'Le camp battu passe en jugement',
+      'débattez 2 minutes',
+      'vous pouvez vous mettre d’accord',
+      'votent en secret contre l’un des deux battus',
+      'plus de voix que son partenaire',
+      'tous les autres gagnent',
+      'elle gagne seule',
+      'À égalité de voix, la taupe s’en sort',
+      'Seul son partenaire gagne',
+      'Pat, répétition ou plus assez de pièces : personne ne gagne',
+      'On ne peut pas convenir d’une nulle',
+      'Mélangez les niveaux dans chaque camp',
+    ]) {
+      assert.ok(texte.includes(morceau), morceau);
+    }
+  });
+
+  it('ne parlent ni de points ni de classement', () => {
+    assert.doesNotMatch(texte, /points?\b|classement/);
+  });
+
+  it('respectent la typographie française', () => {
+    for (const ligne of textesDesRegles(regles)) {
+      assert.doesNotMatch(ligne, /['"]/, ligne);
+      assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
+    }
+  });
+});
+
+describe('l’exemple de partie', () => {
+  const { intro, etapes } = exempleDePartie();
+
+  it('raconte une partie en dix lignes au plus', () => {
     assert.ok(etapes.length <= 10);
     assert.match(etapes.join('\n'), /Tom gagne seul/);
   });
 
-  it('gardent une espace insécable devant la ponctuation double', () => {
-    const textes = [regles, exempleDePartie().intro, ...exempleDePartie().etapes].join('\n');
-    assert.doesNotMatch(textes, /[^\u00a0][:;!?»]/);
-    assert.doesNotMatch(textes, /'/);
+  it('garde une espace insécable devant la ponctuation double', () => {
+    for (const ligne of [intro, ...etapes]) {
+      assert.doesNotMatch(ligne, /[^\u00a0][:;!?»]/);
+      assert.doesNotMatch(ligne, /'/);
+    }
   });
 });
 

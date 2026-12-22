@@ -90,8 +90,8 @@ test('partie au temps : le temps de Bruno tombe, Léa gagne, puis la revanche et
   // Les règles sont repliées à l'arrivée ; dépliées, elles racontent l'exemple.
   await expect(page.getByTestId('regle').first()).toBeHidden();
   await page.getByText('Les règles du jeu').click();
-  await expect(page.getByTestId('regle').first()).toHaveText(
-    'Ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as perdu.',
+  await expect(page.getByTestId('regles-but')).toHaveText(
+    'Gagne ta partie d’échecs avant que ton temps tombe à zéro.',
   );
   await expect(page.getByTestId('exemple')).toContainText(
     'Le temps de Bruno tombe à zéro : Léa gagne, même si Bruno allait la mettre mat.',
@@ -315,6 +315,10 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await verifier(page, 'configuration', info);
     await page.getByText('Les règles du jeu').click();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    // Tout déplié : les détails et l'exemple compris.
+    await page.locator('app-regles details').evaluateAll((volets) => {
+      volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+    });
     await verifier(page, 'regles', info);
 
     await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');

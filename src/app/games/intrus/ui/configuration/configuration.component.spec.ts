@@ -29,6 +29,8 @@ import {
   descriptionRoleEnOption,
   descriptionSons,
   descriptionVoteSecret,
+  regleDuMotJuste,
+  reglesDuJeu,
   descriptionIndicesChronometres,
   conditionEnqueteur,
 } from '../libelles';
@@ -432,7 +434,7 @@ describe('ConfigurationComponent', () => {
 
   describe('explication des rôles en option', () => {
     const ROLES = [
-      ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot').replace('\u00a0', ' ')],
+      ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot').replaceAll('\u00a0', ' ')],
       ['Ajouter un dindon', descriptionRoleEnOption('dindon')],
       ['Ajouter des inséparables', descriptionRoleEnOption('inseparables')],
     ] as const;
@@ -474,64 +476,40 @@ describe('ConfigurationComponent', () => {
       expect(texte(regles(racine).querySelector('summary') ?? racine)).toBe('Les règles du jeu');
     });
 
-    it('dit d’emblée que l’intrus ne sait pas qu’il est l’intrus, sauf avec la variante', async () => {
+    it('commence par le but, puis déroule la partie dans l’ordre du jeu', async () => {
       const { racine } = await monter();
 
-      const principe = texte(element(racine, 'regles-principe'));
-      expect(principe).toContain('sauf l’intrus');
-      expect(principe).toContain(
-        'l’intrus ne sait pas qu’il est l’intrus, sauf avec la variante « L’intrus le sait ».',
-      );
-    });
-
-    it('explique qui sont les civils avant de parler de leur victoire', async () => {
-      const { racine } = await monter();
-
-      const contenu = texte(regles(racine));
-      const definition = contenu.indexOf('sont les civils');
-      expect(definition).toBeGreaterThan(-1);
-      expect(contenu.indexOf('Les civils gagnent')).toBeGreaterThan(definition);
-    });
-
-    it('déroule la partie en cinq étapes, dans l’ordre du jeu', async () => {
-      const { racine } = await monter();
-
+      expect(texte(element(racine, 'regles-but'))).toBe(reglesDuJeu().but.replace(/\u00a0/g, ' '));
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
-      expect(etapes).toHaveLength(5);
-      expect(etapes[0]).toBe('Chacun lit son mot en secret sur sa carte, puis passe le téléphone.');
-      expect(etapes[1]).toContain('un seul mot qui évoque le sien');
-      expect(etapes[2]).toContain('Vous votez');
-      expect(etapes[3]).toBe(
-        'Un intrus éliminé a une dernière chance : il dit le mot des civils à voix haute, en un seul essai. Si c’est le bon, son camp gagne. Le téléphone montre ensuite le mot, et la table tranche. Si la partie peut encore continuer, l’éliminé le vérifie seul, en secret. Singulier ou pluriel, avec ou sans article, c’est juste ; un synonyme, non.',
-      );
-      expect(etapes[4]).toContain('Les civils gagnent');
+      expect(etapes).toEqual([
+        'Chacun lit son mot en secret, puis passe le téléphone.',
+        'Les civils ont tous le même mot. L’intrus en a un proche, et il ne le sait pas.',
+        'Chacun à son tour dit un seul mot qui évoque le sien, sans le trahir.',
+        'Votez pour éliminer un joueur. Son rôle est révélé.',
+        'Un intrus éliminé a une dernière chance : dire le mot des civils à voix haute. S’il le trouve, son camp gagne.',
+        'Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste qu’un joueur avec le mot des civils.',
+      ]);
     });
 
-    it('dit que les civils doivent aussi éliminer le joueur sans mot, que le dindon compte parmi les civils restants, et que le joueur sans mot gagne seul s’il survit aux intrus', async () => {
+    it('range les cas rares dans les détails, sans en oublier', async () => {
       const { racine } = await monter();
 
-      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
-      expect(etapes[4]).toBe(
-        'Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un. Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le dindon compris. Si tous les intrus sont déjà éliminés à ce moment-là, le joueur sans mot gagne seul.',
-      );
-    });
-
-    it('interdit de donner son mot ou un mot de la même famille en indice', async () => {
-      const { racine } = await monter();
-
-      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
-      expect(etapes[1]).toBe(
-        'À tour de rôle, chacun dit un seul mot qui évoque le sien : jamais le mot lui-même, ni un mot de la même famille. Avec la variante « Indices chronométrés », chacun a 10 secondes.',
-      );
-    });
-
-    it('dit quoi faire en cas d’égalité au vote', async () => {
-      const { racine } = await monter();
-
-      const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
-      expect(etapes[2]).toBe(
-        'Vous votez à main levée pour éliminer un joueur, dont le rôle est révélé, ou chacun à son tour sur le téléphone avec la variante « Vote secret ». En cas d’égalité, vous revotez entre les ex æquo.',
-      );
+      const details = texte(element(racine, 'regles-details'));
+      for (const morceau of [
+        'Avec la variante « L’intrus le sait », l’intrus sait qui il est.',
+        'Ne dis jamais ton mot, ni un mot de la même famille.',
+        'On vote à main levée, ou sur le téléphone avec la variante « Vote secret ».',
+        'En cas d’égalité, vous revotez entre les ex æquo.',
+        'L’éliminé a un seul essai.',
+        'Le téléphone montre ensuite le mot des civils, et la table tranche.',
+        'Si la partie peut encore continuer, l’éliminé vérifie le mot seul, en secret.',
+        regleDuMotJuste().replace(/\u00a0/g, ' '),
+        'Avec un joueur sans mot, les civils doivent l’éliminer aussi.',
+        'Le dindon compte parmi les civils.',
+        'S’il ne reste qu’un joueur avec le mot des civils, et plus aucun intrus, le joueur sans mot gagne seul.',
+      ]) {
+        expect(details).toContain(morceau);
+      }
     });
 
     it('présente à part les rôles en option, avec les mêmes mots que sous les options', async () => {
@@ -539,7 +517,7 @@ describe('ConfigurationComponent', () => {
 
       const options = texte(element(racine, 'regles-options'));
       expect(options).toContain(
-        `Le joueur sans mot : ${descriptionRoleEnOption('sans-mot').replace('\u00a0', ' ')}`,
+        `Le joueur sans mot : ${descriptionRoleEnOption('sans-mot').replaceAll('\u00a0', ' ')}`,
       );
       expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
       expect(options).toContain(`Les inséparables : ${descriptionRoleEnOption('inseparables')}`);
@@ -552,7 +530,7 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       expect(variantes(racine)).toContain(
-        `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
+        `La contrainte du tour : ${descriptionContrainteDuTour().replaceAll('\u00a0', ' ')}`,
       );
     });
 
@@ -569,9 +547,9 @@ describe('ConfigurationComponent', () => {
 
       expect(variantes(racine)).toEqual([
         `L’intrus le sait : ${descriptionIntrusLeSait().replaceAll('\u00a0', ' ')}`,
-        `La contrainte du tour : ${descriptionContrainteDuTour().replace('\u00a0', ' ')}`,
-        `Les indices chronométrés : ${descriptionIndicesChronometres().replace('\u00a0', ' ')}`,
-        `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replace('\u00a0', ' ')}`,
+        `La contrainte du tour : ${descriptionContrainteDuTour().replaceAll('\u00a0', ' ')}`,
+        `Les indices chronométrés : ${descriptionIndicesChronometres().replaceAll('\u00a0', ' ')}`,
+        `Le minuteur de discussion : ${descriptionMinuteurDeDiscussion().replaceAll('\u00a0', ' ')}`,
         `Le vote secret : ${descriptionVoteSecret()}`,
       ]);
     });
@@ -580,7 +558,7 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       expect(texte(element(racine, 'regles-options'))).toContain(
-        `L’enquêteur : ${descriptionRoleEnOption('enqueteur').replace('\u00a0', ' ')}`,
+        `L’enquêteur : ${descriptionRoleEnOption('enqueteur').replaceAll('\u00a0', ' ')}`,
       );
     });
 
@@ -609,7 +587,7 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       expect(texte(element(racine, 'regles-mots'))).toBe(
-        'Le mot est tiré au sort dans les catégories cochées. Tu peux y ajouter tes propres paires, les mots de la famille : prénoms, lieux de vacances, blagues maison.',
+        'Le mot est tiré au sort dans les catégories cochées.Tu peux ajouter tes propres paires, les mots de la famille : prénoms, lieux de vacances, blagues maison.',
       );
     });
   });
@@ -623,7 +601,7 @@ describe('ConfigurationComponent', () => {
       expect(volet(racine, 'variantes').contains(champ(racine, OPTION))).toBe(true);
       expect(champ(racine, OPTION).checked).toBe(false);
       expect(rangee(racine, OPTION)).toContain(
-        descriptionContrainteDuTour().replace('\u00a0', ' '),
+        descriptionContrainteDuTour().replaceAll('\u00a0', ' '),
       );
       expect(texte(resume(racine, 'variantes'))).toBe('Aucune');
     });
@@ -706,7 +684,7 @@ describe('ConfigurationComponent', () => {
       expect(volet(racine, 'variantes').contains(champ(racine, OPTION))).toBe(true);
       expect(champ(racine, OPTION).checked).toBe(false);
       expect(rangee(racine, OPTION)).toContain(
-        descriptionIndicesChronometres().replace('\u00a0', ' '),
+        descriptionIndicesChronometres().replaceAll('\u00a0', ' '),
       );
     });
 
@@ -755,7 +733,7 @@ describe('ConfigurationComponent', () => {
       expect(volet(racine, 'roles').contains(champ(racine, OPTION))).toBe(true);
       expect(champ(racine, OPTION).checked).toBe(false);
       expect(rangee(racine, OPTION)).toContain(
-        descriptionRoleEnOption('enqueteur').replace('\u00a0', ' '),
+        descriptionRoleEnOption('enqueteur').replaceAll('\u00a0', ' '),
       );
     });
 
@@ -763,13 +741,15 @@ describe('ConfigurationComponent', () => {
       const montage = await monter();
 
       expect(champ(montage.racine, OPTION).disabled).toBe(true);
-      expect(rangee(montage.racine, OPTION)).toContain(conditionEnqueteur().replace('\u00a0', ' '));
+      expect(rangee(montage.racine, OPTION)).toContain(
+        conditionEnqueteur().replaceAll('\u00a0', ' '),
+      );
 
       await basculer(montage, 'Vote secret');
 
       expect(champ(montage.racine, OPTION).disabled).toBe(false);
       expect(rangee(montage.racine, OPTION)).not.toContain(
-        conditionEnqueteur().replace('\u00a0', ' '),
+        conditionEnqueteur().replaceAll('\u00a0', ' '),
       );
     });
 
@@ -879,7 +859,7 @@ describe('ConfigurationComponent', () => {
         'Minuteur de discussion',
       );
       expect(texte(reglage(racine))).toContain(
-        descriptionMinuteurDeDiscussion().replace('\u00a0', ' '),
+        descriptionMinuteurDeDiscussion().replaceAll('\u00a0', ' '),
       );
     });
 

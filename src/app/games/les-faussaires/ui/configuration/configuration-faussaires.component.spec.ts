@@ -76,7 +76,7 @@ describe('ConfigurationFaussairesComponent', () => {
       Array.from(racine.querySelectorAll('[data-testid="regle"]')).map((r) =>
         propre(r.textContent),
       ),
-    ).toEqual(reglesDuJeu().map(propre));
+    ).toEqual(reglesDuJeu().etapes.map(propre));
     expect(racine.querySelectorAll('[data-testid="exemple"] li')).toHaveLength(
       exempleDePartie().etapes.length,
     );

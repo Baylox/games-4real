@@ -35,7 +35,7 @@ Toute nouvelle fonctionnalité et tout changement de comportement d'un jeu mette
 
 Pour L'intrus, les règles vivent à trois endroits, tous couverts par des tests :
 
-- le bloc « Les règles du jeu » de l'écran de configuration (`configuration.component.html`) ;
+- le bloc « Les règles du jeu » de l'écran de configuration (`reglesDuJeu` dans `libelles.ts`, affiché par `app-regles`) ;
 - la description des rôles en option, `descriptionRoleEnOption` dans `libelles.ts`, reprise sous chaque option et dans les règles ;
 - le rappel affiché à l'écran des indices du premier tour, `rappelDeLaPartie` dans `libelles.ts`.
 

@@ -29,7 +29,7 @@ export class DistributionComponent {
   readonly mode = input.required<ModeAffichageMot>();
 
   readonly vu = output<void>();
-  /** Émis à chaque fois que le mot apparaît sur la carte, une seule fois par apparition. */
+  /** Émis la première fois que le mot apparaît : le téléphone vibre, mais pas quand on relit. */
   readonly apparition = output<void>();
   readonly suivant = output<void>();
 
@@ -44,8 +44,8 @@ export class DistributionComponent {
   protected readonly mentionEnqueteur = mentionEnqueteur();
 
   protected surApparition(): void {
-    this.apparition.emit();
     if (!this.motVu()) {
+      this.apparition.emit();
       this.vu.emit();
     }
   }

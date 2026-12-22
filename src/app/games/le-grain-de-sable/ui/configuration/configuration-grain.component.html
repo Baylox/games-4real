@@ -15,25 +15,8 @@
 
 <header class="ecran__entete">
   <h1>Le grain de sable</h1>
-  <p class="chapeau">
-    Comptez juste, tous ensemble. L’un de vous rate exprès, et ment. Saurez-vous dire qui&nbsp;?
-  </p>
-  <details class="configuration__regles" data-testid="regles">
-    <summary>Les règles du jeu</summary>
-    <ol>
-      @for (regle of regles; track regle) {
-        <li data-testid="regle">{{ regle }}</li>
-      }
-    </ol>
-    <div class="configuration__exemple" data-testid="exemple">
-      <p><strong>Une partie, en exemple&nbsp;:</strong> {{ exemple.intro }}</p>
-      <ol>
-        @for (etape of exemple.etapes; track etape) {
-          <li>{{ etape }}</li>
-        }
-      </ol>
-    </div>
-  </details>
+  <p class="chapeau">Comptez juste, tous ensemble. L’un de vous rate exprès, et ment.</p>
+  <app-regles [regles]="regles" [exemple]="exemple" />
 </header>
 
 @if (!assezDeJoueurs()) {
