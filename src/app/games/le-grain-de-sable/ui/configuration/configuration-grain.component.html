@@ -1,0 +1,117 @@
+<a class="retour" routerLink="/">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  Accueil
+</a>
+
+<header class="ecran__entete">
+  <h1>Le grain de sable</h1>
+  <p class="chapeau">
+    Comptez juste, tous ensemble. L’un de vous rate exprès, et ment. Saurez-vous dire qui&nbsp;?
+  </p>
+  <details class="configuration__regles" data-testid="regles">
+    <summary>Les règles du jeu</summary>
+    <ol>
+      @for (regle of regles; track regle) {
+        <li data-testid="regle">{{ regle }}</li>
+      }
+    </ol>
+    <div class="configuration__exemple" data-testid="exemple">
+      <p><strong>Une partie, en exemple&nbsp;:</strong> {{ exemple.intro }}</p>
+      <ol>
+        @for (etape of exemple.etapes; track etape) {
+          <li>{{ etape }}</li>
+        }
+      </ol>
+    </div>
+  </details>
+</header>
+
+@if (!assezDeJoueurs()) {
+  <div class="etat-vide" data-testid="joueurs-manquants">
+    <p>{{ messageJoueursManquants }}</p>
+    @if (enPause().length > 0) {
+      <p>Les joueurs en pause ne comptent pas. Fais-les reprendre depuis la liste des joueurs.</p>
+    }
+    <a class="bouton bouton--principal" routerLink="/joueurs">Ajouter des joueurs</a>
+  </div>
+} @else {
+  @if (store.aReprendre()) {
+    <div class="etat-vide" data-testid="partie-en-cours">
+      <p>Une partie est déjà en cours. En lancer une nouvelle la remplacera.</p>
+      <a class="bouton bouton--secondaire" routerLink="/le-grain-de-sable/partie"
+        >Reprendre la partie</a
+      >
+    </div>
+  }
+
+  <section class="section configuration__section" aria-labelledby="titre-joueurs">
+    <h2 id="titre-joueurs">Les joueurs</h2>
+    <app-tablee
+      data-testid="tablee"
+      [prenoms]="prenoms()"
+      [enPause]="enPause()"
+      [couleurs]="couleurs()"
+    />
+    <a class="bouton bouton--discret configuration__lien" routerLink="/joueurs">
+      Modifier les joueurs
+    </a>
+  </section>
+
+  @if (sonsProposes || vibrationsProposees) {
+    <section class="section configuration__section" aria-labelledby="titre-reglages">
+      <h2 id="titre-reglages">Le téléphone</h2>
+      @if (sonsProposes) {
+        <label class="option" data-testid="reglage-sons">
+          <input
+            type="checkbox"
+            role="switch"
+            [checked]="sons()"
+            (change)="preferences.choisirSons(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Sons</span>
+            <span class="option__aide">{{ descriptionSons }}</span>
+          </span>
+        </label>
+      }
+      @if (vibrationsProposees) {
+        <label class="option" data-testid="reglage-vibrations">
+          <input
+            type="checkbox"
+            role="switch"
+            [checked]="vibrations()"
+            (change)="preferences.choisirVibrations(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Vibrations</span>
+            <span class="option__aide">{{ descriptionVibrations }}</span>
+          </span>
+        </label>
+      }
+    </section>
+  }
+
+  <div class="zone-pouce">
+    @if (messageErreur(); as message) {
+      <p class="message-erreur" role="alert">{{ message }}</p>
+    }
+    <button
+      type="button"
+      class="bouton bouton--principal"
+      [disabled]="messageErreur() !== null"
+      (click)="lancer()"
+    >
+      Lancer la partie
+    </button>
+  </div>
+}

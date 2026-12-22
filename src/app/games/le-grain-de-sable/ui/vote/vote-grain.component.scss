@@ -1,0 +1,20 @@
+@use '../commun';
+
+.vote__titre {
+  @include commun.mots-entiers;
+}
+
+.vote__suspects {
+  @include commun.liste-de-cibles;
+}
+
+.vote__suspect {
+  @include commun.grande-cible;
+}
+
+.vote__prenom {
+  @include commun.mots-entiers;
+
+  flex: 1;
+  min-width: 0;
+}
