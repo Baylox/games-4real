@@ -62,7 +62,7 @@ export function contratEnBref(contrat: Contrat, voisin: string): string {
     case 'genereux':
       return `${voisin} a au moins 2 plis`;
     case 'jumeau':
-      return 'Autant de plis qu’un autre';
+      return 'Au moins un pli, autant qu’un autre';
   }
 }
 
