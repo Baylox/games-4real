@@ -180,6 +180,22 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'symbole-piece')).toBe('♛\uFE0E');
     });
 
+    it('« Coup joué » annonce le joueur suivant et son camp, et garde le focus sur « Lancer le dé »', async () => {
+      const montage = await monter();
+      expect(texte(montage.racine, 'annonce-piece')).toBe('');
+
+      await jouerUnTour(montage, HASARD.cavalier);
+
+      const annonce = element(montage.racine, 'annonce-piece');
+      expect(annonce.getAttribute('aria-live')).toBe('polite');
+      expect(propre(annonce.textContent)).toBe('À Bruno de jouer, les noirs.');
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Lancer le dé'));
+
+      montage.tirer(HASARD.dame);
+      await toucher(montage, 'Lancer le dé');
+      expect(texte(montage.racine, 'annonce-piece')).toBe('Bruno doit jouer une dame.');
+    });
+
     it('« Relancer » tire une autre pièce : Léa garde le trait, aucun tour n’est compté', async () => {
       const montage = await monter();
       montage.tirer(HASARD.tour);
