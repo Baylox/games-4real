@@ -1,8 +1,19 @@
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { paireEnDouble, verifierPaireFamille } from '../../session/mots-famille';
 import { MotsFamilleService } from '../mots-famille.service';
 import {
+  annonceRetrait,
   AVERTISSEMENT_MOTS_FAMILLE,
   compteDePaires,
   libelleRetrait,
@@ -21,13 +32,18 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 })
 export class MotsFamilleComponent {
   private readonly motsFamille = inject(MotsFamilleService);
+  private readonly injecteur = inject(Injector);
   private readonly champPremier = viewChild<ElementRef<HTMLInputElement>>('champPremier');
+  private readonly boutonsRetrait = viewChildren<ElementRef<HTMLButtonElement>>('boutonRetrait');
 
   protected readonly paires = this.motsFamille.paires;
   protected readonly complet = this.motsFamille.complet;
   protected readonly avertissement = AVERTISSEMENT_MOTS_FAMILLE;
   protected readonly messageComplet = messageErreurMotsFamille('TROP_DE_PAIRES', null);
   protected readonly compte = computed(() => compteDePaires(this.paires().length));
+
+  /** Lue par la région de statut après un retrait. */
+  protected readonly annonce = signal('');
 
   protected readonly premier = signal('');
   protected readonly second = signal('');
@@ -64,13 +80,35 @@ export class MotsFamilleComponent {
       this.premier.set('');
       this.second.set('');
       this.ajoutTente.set(false);
+      this.annonce.set('');
       this.champPremier()?.nativeElement.focus();
     } else {
       this.ajoutTente.set(true);
     }
   }
 
+  /**
+   * Le bouton cliqué disparaît avec sa ligne : le focus passe au bouton de la
+   * paire suivante, sinon de la précédente, sinon au champ « Premier mot ».
+   */
   protected retirer(position: number): void {
+    const paire = this.paires()[position];
     this.motsFamille.retirer(position);
+    if (paire !== undefined) {
+      this.annonce.set(annonceRetrait(paire));
+    }
+    afterNextRender(
+      {
+        write: () => {
+          const boutons = this.boutonsRetrait();
+          const cible =
+            boutons.length === 0
+              ? this.champPremier()
+              : boutons[Math.min(position, boutons.length - 1)];
+          cible?.nativeElement.focus();
+        },
+      },
+      { injector: this.injecteur },
+    );
   }
 }
