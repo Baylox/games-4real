@@ -1,0 +1,86 @@
+@if (vue(); as vue) {
+  @switch (vue.phase) {
+    @case ('roles') {
+      <app-role-taupe
+        [prenom]="vue.joueur.prenom"
+        [teinte]="vue.joueur.teinte"
+        [taupe]="vue.joueur.taupe"
+        [vu]="vue.joueur.vu"
+        [dernier]="vue.joueur.dernier"
+        [mode]="modeLecture()"
+        (lu)="store.voirRole()"
+        (apparition)="vibrer('mot')"
+        (suivant)="store.joueurSuivant()"
+      />
+    }
+    @case ('pendule') {
+      @if (declaration()) {
+        <app-declaration-pendule
+          [joueurs]="vue.camps"
+          victoire="Mat, ou abandon à deux"
+          precisionNulle="Pat, répétition ou plus assez de pièces&nbsp;: on ne peut pas convenir d’une nulle."
+          (gagnant)="declarerMat($event)"
+          (nulle)="declarerNulle()"
+          (annuler)="annulerLaDeclaration()"
+        />
+      } @else {
+        <app-pendule
+          [moities]="vue.moities"
+          [etat]="vue.etat"
+          [apresRechargement]="vue.apresRechargement"
+          [complement]="ensuite"
+          (toucher)="toucher($event)"
+          (commencer)="store.commencer()"
+          (mettreEnPause)="mettreEnPause()"
+          (reprendre)="store.reprendre()"
+          (finDePartie)="finDePartie()"
+        >
+          @if (vue.jures && vue.etat === 'tour') {
+            <button type="button" class="bouton bouton--discret" (click)="interroger()">
+              Un juré interroge
+            </button>
+          }
+        </app-pendule>
+        <ng-template #ensuite let-camp>
+          <p class="partie__ensuite">{{ libelleEnsuite(vue.partenaires[camp]) }}</p>
+        </ng-template>
+      }
+    }
+    @case ('question') {
+      <app-question-jure
+        [vue]="vue"
+        (parole)="store.donnerLaParole($event)"
+        (reprendre)="store.reprendre()"
+      />
+    }
+    @case ('jugement') {
+      <app-jugement
+        [vue]="vue"
+        (voter)="store.passerAuVote()"
+        (annuler)="store.reprendreLaPartie()"
+      />
+    }
+    @case ('vote') {
+      <app-vote-taupe
+        [votant]="vue.votant"
+        [suspects]="vue.suspects"
+        (vote)="store.voter($event)"
+      />
+    }
+    @case ('depouillement') {
+      <app-depouillement
+        [nulle]="vue.nulle"
+        (reveler)="reveler()"
+        (annuler)="store.reprendreLaPartie()"
+      />
+    }
+    @case ('fin') {
+      <app-fin-taupe
+        [vue]="vue"
+        (rejouer)="rejouer()"
+        (places)="changerLesPlaces()"
+        (accueil)="quitter()"
+      />
+    }
+  }
+}

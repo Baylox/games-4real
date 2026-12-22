@@ -1,7 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ALEA } from '../../../core/alea.token';
 import { enregistrerDernierJeu } from '../../../core/dernier-jeu/dernier-jeu';
-import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { StockageService } from '../../../core/stockage/stockage.service';
 import { toucherTropRapproche } from '../domaine/toucher';
@@ -24,7 +23,6 @@ import {
 import type { SessionFaussaires } from '../session/types';
 import { estSessionFaussaires } from '../session/validation';
 import { cleDeLEcran } from './ecran';
-import { JEU_FAUSSAIRES, partiePourHistorique } from './historique-partie';
 import { vueDeLaPartie } from './vue-partie';
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionFaussaires | null =>
@@ -35,13 +33,12 @@ const ecranDe = (session: SessionFaussaires): string =>
   cleDeLEcran(vueDeLaPartie(session, () => 'or'));
 
 /**
- * Fourni au niveau de la route du jeu : persiste la session à chaque transition. Une partie finie va
- * à l'historique de la soirée, mais pas au classement : ce jeu ne rapporte pas de points.
+ * Fourni au niveau de la route du jeu : persiste la session à chaque transition. Ce jeu ne rapporte pas
+ * de points : une partie finie ne va ni au classement ni à l'historique de la soirée.
  */
 @Injectable()
 export class SessionFaussairesStore {
   private readonly stockage = inject(StockageService);
-  private readonly historique = inject(HistoriqueService);
   private readonly alea = inject(ALEA);
   private readonly horloge = inject(HORLOGE);
 
@@ -59,7 +56,7 @@ export class SessionFaussairesStore {
 
   demarrer(configuration: Configuration): void {
     enregistrerReglages(this.stockage, configuration);
-    enregistrerDernierJeu(this.stockage, JEU_FAUSSAIRES);
+    enregistrerDernierJeu(this.stockage, 'les-faussaires');
     this.enregistrer(demarrerSession(configuration, this.alea));
   }
 
@@ -134,10 +131,6 @@ export class SessionFaussairesStore {
     const suivante = transition(actuelle);
     if (suivante === actuelle) {
       return;
-    }
-    // Seul le passage à l'écran de fin inscrit la partie : la relire ne la réinscrit pas.
-    if (suivante.etape.phase === 'fin' && actuelle.etape.phase !== 'fin') {
-      this.historique.ajouter(partiePourHistorique(suivante));
     }
     this.enregistrer(suivante);
   }

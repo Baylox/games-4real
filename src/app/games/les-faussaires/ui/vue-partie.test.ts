@@ -13,7 +13,6 @@ import {
 import { faireConfiance, passerAuVote, poserLaCarte, voirTelegramme } from '../session/session';
 import type { SessionFaussaires } from '../session/types';
 import { cleDeLEcran } from './ecran';
-import { partiePourHistorique } from './historique-partie';
 import { vueDeLaPartie } from './vue-partie';
 
 const vueDe = (session: SessionFaussaires) =>
@@ -73,19 +72,5 @@ describe('la clé de l’écran', () => {
       jouer([0, 2]),
     ].map(cle);
     assert.equal(new Set(cles).size, cles.length);
-  });
-});
-
-describe('ce que retient l’historique de la soirée', () => {
-  it('garde le camp de chacun et le vainqueur, sans élimination ni point', () => {
-    assert.deepEqual(partiePourHistorique(jouer([BRUNO, EMMA])), {
-      jeu: 'les-faussaires',
-      vainqueur: 'honnete',
-      joueurs: ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Fanny'].map((prenom) => ({
-        prenom,
-        role: prenom === 'Bruno' || prenom === 'Emma' ? 'faussaire' : 'honnete',
-        tourElimination: null,
-      })),
-    });
   });
 });

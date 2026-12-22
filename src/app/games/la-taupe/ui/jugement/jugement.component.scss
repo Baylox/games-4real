@@ -1,0 +1,34 @@
+@use '../../../le-complice/ui/commun';
+
+.jugement__titre {
+  @include commun.mots-entiers;
+}
+
+.jugement__debat {
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+  font-family: var(--police-titre);
+  font-size: calc(1.6rem * var(--echelle-titre));
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.jugement__prenom {
+  @include commun.mots-entiers;
+
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.jugement__temps {
+  font-variant-numeric: tabular-nums;
+}
+
+.jugement__votants {
+  margin: 0;
+  color: var(--texte-doux);
+}

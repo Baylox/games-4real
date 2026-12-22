@@ -345,7 +345,7 @@ describe('PartieFaussairesComponent', () => {
     const avantLaFin = (): SessionFaussaires =>
       toutLeMondeVote(passerLaNuit(jouer([0, BRUNO], (joueur) => (joueur === 3 ? 0 : 3))), EMMA);
 
-    it('raconte la partie, ne donne aucun point et l’inscrit une seule fois à l’historique', async () => {
+    it('raconte la partie, sans rien ajouter au classement ni à l’historique', async () => {
       const montage = await monter(avantLaFin());
       const ajouter = vi.spyOn(TestBed.inject(ScoresService), 'ajouter');
       await toucher(montage, bouton(montage.racine, 'Révéler le camp d’Emma'));
@@ -361,11 +361,7 @@ describe('PartieFaussairesComponent', () => {
       expect(propre(elements(racine, 'journee')[0].textContent)).toContain('truqué d’avance');
       expect(ajouter).not.toHaveBeenCalled();
       expect(racine.textContent).not.toMatch(/\d points?/);
-      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
-
-      TestBed.resetTestingModule();
-      await monter(null, montage.stockage);
-      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
+      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toEqual([]);
     });
 
     it('rejoue avec les mêmes joueurs', async () => {
