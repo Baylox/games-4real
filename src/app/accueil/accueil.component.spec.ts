@@ -150,11 +150,11 @@ describe('AccueilComponent, reprise de partie', () => {
     expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
   });
 
-  it('nomme le jeu de la partie en cours à la française : « du Complice »', async () => {
-    const racine = await afficherAvecSession({ etape: { phase: 'quiz' } }, 'le-complice:session');
+  it('nomme le jeu de la partie en cours à la française : « des Complices »', async () => {
+    const racine = await afficherAvecSession({ etape: { phase: 'vote' } }, 'les-complices:session');
 
-    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/le-complice/partie');
-    expect(racine.textContent).toContain('Une partie du Complice est en cours.');
+    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/les-complices/partie');
+    expect(racine.textContent).toContain('Une partie des Complices est en cours.');
   });
 
   it('propose la partie du dernier jeu lancé quand deux parties sont en cours', async () => {
@@ -181,7 +181,7 @@ describe('AccueilComponent, reprise de partie', () => {
     expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
   });
 
-  it.each(['la-guirlande', 'le-chrono'])(
+  it.each(['la-guirlande', 'le-chrono', 'le-complice'])(
     'ne propose pas la partie en cours d’un jeu retiré : %s',
     async (jeu) => {
       const racine = await afficherAvecSessions(
@@ -252,18 +252,18 @@ describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
     ).toBe(true);
   });
 
-  it('nomme le jeu à la française : « Rejouer au Complice »', async () => {
-    const racine = await afficher({ dernierJeu: 'le-complice' });
+  it('nomme le jeu à la française : « Rejouer aux Complices »', async () => {
+    const racine = await afficher({ dernierJeu: 'les-complices' });
 
-    expect(lienRejouer(racine)?.textContent?.trim()).toBe('Rejouer au Complice');
-    expect(lienRejouer(racine)?.getAttribute('href')).toBe('/le-complice/rejouer');
+    expect(lienRejouer(racine)?.textContent?.trim()).toBe('Rejouer aux Complices');
+    expect(lienRejouer(racine)?.getAttribute('href')).toBe('/les-complices/rejouer');
   });
 
   it('ne propose rien tant qu’aucun jeu n’a été lancé sur l’appareil', async () => {
     expect(lienRejouer(await afficher({}))).toBeNull();
   });
 
-  it.each(['la-guirlande', 'le-chrono'])(
+  it.each(['la-guirlande', 'le-chrono', 'le-complice'])(
     'ne propose pas de rejouer à un jeu retiré : %s',
     async (jeu) => {
       expect(lienRejouer(await afficher({ dernierJeu: jeu }))).toBeNull();
@@ -282,7 +282,7 @@ describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
 
   it('ne propose pas un jeu que les joueurs présents ne permettent pas', async () => {
     const racine = await afficher({
-      dernierJeu: 'le-complice',
+      dernierJeu: 'les-complices',
       joueurs: ['Alice', 'Bruno', 'Chloé'],
     });
 
@@ -340,9 +340,9 @@ describe('AccueilComponent, groupes de jeux', () => {
     expect(
       groupes(racine).map((groupe) => [nomDuGroupe(racine, groupe), titresDesJeux(groupe)]),
     ).toEqual([
-      ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires', 'Les filous']],
+      ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires', 'Les complices', 'Les filous']],
       ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe']],
-      ['Les autres jeux', ['Le complice', 'Le grain de sable']],
+      ['Les autres jeux', ['Le grain de sable']],
     ]);
   });
 
@@ -366,12 +366,12 @@ describe('AccueilComponent, groupes de jeux', () => {
       '/intrus',
       '/la-bombe',
       '/les-faussaires',
+      '/les-complices',
       '/les-filous',
       '/la-pendule',
       '/echec-et-paire',
       '/echecs-au-de',
       '/la-taupe',
-      '/le-complice',
       '/le-grain-de-sable',
     ]);
   });

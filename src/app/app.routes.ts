@@ -36,5 +36,7 @@ export const routes: Routes = [
     loadComponent: () => import('./palmares/palmares.component').then((m) => m.PalmaresComponent),
   },
   ...JEUX_DISPONIBLES.map((jeu) => ({ path: jeu.id, loadChildren: jeu.routes })),
+  // Le complice, un quiz, a laissé sa place aux Complices : un favori ou un onglet resté ouvert y mène.
+  { path: 'le-complice', children: [{ path: '**', redirectTo: '/les-complices' }] },
   { path: '**', redirectTo: '' },
 ];

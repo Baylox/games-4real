@@ -1,0 +1,417 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ALEA } from '../../../../core/alea.token';
+import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { CLE_MODE_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
+import { ScoresService } from '../../../../core/scores/scores.service';
+import { SonService } from '../../../../core/son/son.service';
+import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { StockageService } from '../../../../core/stockage/stockage.service';
+import { VeilleService } from '../../../../core/veille/veille.service';
+import { VibrationService } from '../../../../core/vibration/vibration.service';
+import {
+  demarrer,
+  FAUSSE,
+  jouer,
+  JUSTE,
+  lireLesCartes,
+  passerAuDebat,
+  passerAuVote,
+  toutLeMondeVote,
+} from '../../session/aides-test';
+import { CLE_SESSION_COMPLICES } from '../../session/cles';
+import { lireDejaVus } from '../../session/deja-vus';
+import { passerLaCarte, voirLaCarte, voter } from '../../session/session';
+import type { SessionComplices } from '../../session/types';
+import { SessionComplicesStore } from '../session-complices.store';
+import { PartieComplicesComponent } from './partie-complices.component';
+
+interface Montage {
+  readonly fixture: ComponentFixture<PartieComplicesComponent>;
+  readonly racine: HTMLElement;
+  readonly stockage: Stockage;
+  readonly sons: readonly Son[];
+  readonly attendre: (millisecondes?: number) => void;
+}
+
+/** `session` à `null` : on repart du stockage tel qu'il est, comme après un rechargement. */
+async function monter(
+  session: SessionComplices | null,
+  stockage: Stockage = creerStockageEnMemoire(),
+): Promise<Montage> {
+  if (session !== null) {
+    stockage.ecrire(CLE_SESSION_COMPLICES, session);
+  }
+  let maintenant = 1_700_000_000_000;
+  const sons: Son[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: StockageService, useValue: stockage },
+      { provide: ALEA, useValue: () => 0.4 },
+      { provide: HORLOGE, useValue: () => maintenant },
+      {
+        provide: SonService,
+        useValue: { disponible: true, jouer: (son: Son) => void sons.push(son) },
+      },
+      { provide: VibrationService, useValue: { disponible: true, vibrer: () => undefined } },
+      {
+        provide: VeilleService,
+        useValue: { activer: () => undefined, desactiver: () => undefined },
+      },
+      SessionComplicesStore,
+    ],
+  });
+  const fixture = TestBed.createComponent(PartieComplicesComponent);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    sons,
+    attendre: (millisecondes = 1_000) => {
+      maintenant += millisecondes;
+    },
+  };
+}
+
+const elements = (racine: HTMLElement, testId: string): HTMLElement[] =>
+  Array.from(racine.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`));
+
+function element(racine: HTMLElement, testId: string): HTMLElement {
+  const [trouve] = elements(racine, testId);
+  if (trouve === undefined) {
+    throw new Error(`Élément ${testId} introuvable`);
+  }
+  return trouve;
+}
+
+const propre = (texte: string | null | undefined): string =>
+  texte?.replace(/\s+/g, ' ').trim() ?? '';
+
+const textes = (racine: HTMLElement, testId: string): string[] =>
+  elements(racine, testId).map((trouve) => propre(trouve.textContent));
+
+function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
+  const trouve = Array.from(racine.querySelectorAll('button')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  if (trouve === undefined) {
+    throw new Error(`Bouton « ${libelle} » introuvable`);
+  }
+  return trouve;
+}
+
+const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
+
+async function declencher({ fixture }: Montage, cible: HTMLElement, type: string): Promise<void> {
+  cible.dispatchEvent(new Event(type, { bubbles: true }));
+  await fixture.whenStable();
+}
+
+/** Un toucher, un peu après l'arrivée de l'écran. */
+async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
+  montage.attendre();
+  cible.click();
+  await montage.fixture.whenStable();
+}
+
+/** Le joueur maintient le bouton sous la carte, puis le relâche : chaque ligne de la carte. */
+async function lire(montage: Montage): Promise<string[]> {
+  const appui = element(montage.racine, 'bouton-mot');
+  await declencher(montage, appui, 'pointerdown');
+  const lignes = Array.from(element(montage.racine, 'carte').children).map((ligne) =>
+    propre(ligne.textContent),
+  );
+  await declencher(montage, appui, 'pointerup');
+  return lignes;
+}
+
+function choix(racine: HTMLElement, prenom: string): HTMLElement {
+  const trouve = elements(racine, 'choix').find((c) => propre(c.textContent).startsWith(prenom));
+  if (trouve === undefined) {
+    throw new Error(`Prénom ${prenom} introuvable`);
+  }
+  return trouve;
+}
+
+const choisis = (racine: HTMLElement): string[] =>
+  elements(racine, 'choix')
+    .filter((c) => c.getAttribute('aria-pressed') === 'true')
+    .map((c) => propre(c.querySelector('app-prenom')?.textContent));
+
+/** L'écran tel qu'on le voit par-dessus l'épaule, prénoms mis à part. */
+const squelette = (racine: HTMLElement): string =>
+  propre(racine.textContent)
+    .replace(/Alice|Bruno|Chloé|David|Emma/g, '…')
+    .replace(/\(toi\)/, '')
+    .replace(/\s/g, '');
+
+const chezBruno = (): SessionComplices => passerLaCarte(voirLaCarte(demarrer()));
+
+describe('PartieComplicesComponent', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  describe('les cartes', () => {
+    it('ne montrent le camp et l’alibi que pendant l’appui', async () => {
+      const montage = await monter(chezBruno());
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      expect(montage.racine.textContent).not.toContain('casino');
+      expect(await lire(montage)).toEqual([
+        'Complice',
+        'Vous étiez',
+        'au casino',
+        'Trouve l’autre complice.',
+      ]);
+      expect(elements(montage.racine, 'carte')).toHaveLength(0);
+      expect(montage.racine.textContent).not.toContain('casino');
+    });
+
+    it('un innocent lit le sien, et qu’il peut mentir', async () => {
+      expect(await lire(await monter(demarrer()))).toEqual([
+        'Innocent',
+        'Tu étais',
+        'au zoo',
+        'Tu as le droit de mentir.',
+      ]);
+    });
+
+    it('montrent le même écran à tous, hors de la carte', async () => {
+      const innocent = squelette((await monter(demarrer())).racine);
+      TestBed.resetTestingModule();
+      expect(squelette((await monter(chezBruno())).racine)).toBe(innocent);
+    });
+
+    it('se relisent autant qu’on veut avant de passer le téléphone', async () => {
+      const montage = await monter(demarrer());
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+      const lu = await lire(montage);
+      expect(await lire(montage)).toEqual(lu);
+      await toucher(montage, bouton(montage.racine, 'Joueur suivant'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+    });
+
+    it('en mode toucher, la carte reste ouverte le temps qu’il faut', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
+      const montage = await monter(demarrer(), stockage);
+      const appui = element(montage.racine, 'bouton-mot');
+      vi.useFakeTimers();
+      try {
+        appui.click();
+        vi.advanceTimersByTime(60_000);
+        montage.fixture.detectChanges();
+        expect(elements(montage.racine, 'carte')).toHaveLength(1);
+        appui.click();
+        montage.fixture.detectChanges();
+        expect(elements(montage.racine, 'carte')).toHaveLength(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('se cachent quand la page passe en arrière-plan', async () => {
+      const montage = await monter(demarrer());
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await montage.fixture.whenStable();
+      expect(elements(montage.racine, 'carte')).toHaveLength(0);
+    });
+  });
+
+  describe('la discussion', () => {
+    it('pose deux questions, puis ouvre le débat et le vote', async () => {
+      const montage = await monter(lireLesCartes());
+      const { racine } = montage;
+      expect(titre(racine)).toBe('Qu’est-ce qui sentait fort ?');
+      expect(textes(racine, 'moment')).toEqual(['Question 1 sur 2']);
+      expect(textes(racine, 'premier')).toEqual(['Chloé répond en premier.']);
+      await toucher(montage, bouton(racine, 'Question suivante'));
+      expect(titre(racine)).toBe('Qui commandait là-bas ?');
+      expect(textes(racine, 'premier')).toEqual(['Alice répond en premier.']);
+      await toucher(montage, bouton(racine, 'Ouvrir le débat'));
+      expect(titre(racine)).toBe('Qui sont les deux complices ?');
+      await toucher(montage, bouton(racine, 'Passer au vote'));
+      expect(titre(racine)).toBe('Passe le téléphone à Alice');
+    });
+
+    it('laisse relire une carte sans perdre le fil', async () => {
+      const montage = await monter(passerAuDebat());
+      const { racine } = montage;
+      await toucher(montage, bouton(racine, 'Relire une carte'));
+      expect(titre(racine)).toBe('Qui veut relire sa carte ?');
+      await toucher(montage, choix(racine, 'Emma'));
+      expect(titre(racine)).toBe('Passe le téléphone à Emma');
+      expect(racine.textContent).not.toContain('casino');
+      expect(await lire(montage)).toContain('au casino');
+      await toucher(montage, bouton(racine, 'Reprendre la discussion'));
+      expect(titre(racine)).toBe('Qui sont les deux complices ?');
+    });
+
+    it('laisse renoncer à relire', async () => {
+      const montage = await monter(lireLesCartes());
+      await toucher(montage, bouton(montage.racine, 'Relire une carte'));
+      await toucher(montage, bouton(montage.racine, 'Reprendre la discussion'));
+      expect(titre(montage.racine)).toBe('Qu’est-ce qui sentait fort ?');
+    });
+  });
+
+  describe('le vote', () => {
+    it('demande deux prénoms à tout le monde, le sien compris', async () => {
+      const montage = await monter(passerAuVote());
+      const { racine } = montage;
+      expect(elements(racine, 'choix')).toHaveLength(5);
+      expect(propre(choix(racine, 'Alice').textContent)).toContain('(toi)');
+      expect(propre(choix(racine, 'Bruno').textContent)).not.toContain('(toi)');
+      expect(bouton(racine, 'Joueur suivant').disabled).toBe(true);
+      await toucher(montage, choix(racine, 'Alice'));
+      expect(bouton(racine, 'Joueur suivant').disabled).toBe(true);
+      await toucher(montage, choix(racine, 'David'));
+      expect(choisis(racine)).toEqual(['Alice', 'David']);
+      expect(bouton(racine, 'Joueur suivant').disabled).toBe(false);
+    });
+
+    it('un prénom retouché s’enlève, un troisième remplace le plus ancien', async () => {
+      const montage = await monter(passerAuVote());
+      const { racine } = montage;
+      await toucher(montage, choix(racine, 'Alice'));
+      await toucher(montage, choix(racine, 'Alice'));
+      expect(choisis(racine)).toEqual([]);
+      for (const prenom of ['Emma', 'Bruno', 'Chloé']) {
+        await toucher(montage, choix(racine, prenom));
+      }
+      expect(choisis(racine)).toEqual(['Bruno', 'Chloé']);
+    });
+
+    it('passe au suivant sans garder trace du vote, sur le même écran pour tous', async () => {
+      const montage = await monter(passerAuVote());
+      const { racine } = montage;
+      const innocent = squelette(racine);
+      await toucher(montage, choix(racine, 'Chloé'));
+      await toucher(montage, choix(racine, 'David'));
+      await toucher(montage, bouton(racine, 'Joueur suivant'));
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+      expect(choisis(racine)).toEqual([]);
+      expect(squelette(racine)).toBe(innocent);
+    });
+
+    it('ignore un double toucher à l’arrivée d’un écran', async () => {
+      const montage = await monter(passerAuVote());
+      const { racine, fixture } = montage;
+      montage.attendre();
+      for (let fois = 0; fois < 2; fois++) {
+        choix(racine, 'Bruno').click();
+        choix(racine, 'Emma').click();
+        await fixture.whenStable();
+        bouton(racine, 'Joueur suivant').click();
+        await fixture.whenStable();
+      }
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+    });
+
+    it('reprend au même votant après un rechargement, rien de touché d’avance', async () => {
+      const { stockage } = await monter(voter(passerAuVote(), JUSTE));
+      TestBed.resetTestingModule();
+      const { racine } = await monter(null, stockage);
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+      expect(choisis(racine)).toEqual([]);
+    });
+  });
+
+  describe('la fin', () => {
+    it('attend que toute la table regarde', async () => {
+      const montage = await monter(toutLeMondeVote([JUSTE, JUSTE, FAUSSE, FAUSSE, JUSTE]));
+      const { racine } = montage;
+      expect(titre(racine)).toBe('Tout le monde a voté');
+      expect(racine.textContent).not.toContain('casino');
+      await toucher(montage, bouton(racine, 'Voir la vérité'));
+      expect(titre(racine)).toBe('Les complices gagnent');
+      expect(montage.sons).toEqual([sonDuMoment('fin', true)]);
+    });
+
+    it('raconte une victoire des complices, le témoin et les alibis', async () => {
+      const { racine, sons } = await monter(jouer([JUSTE, JUSTE, [0, 3], [0, 1], JUSTE]));
+      expect(textes(racine, 'chapeau-fin')).toEqual([
+        'Ils se sont trouvés. Un seul innocent les a démasqués, il en fallait 2.',
+      ]);
+      expect(textes(racine, 'alibi-commun')).toEqual(['Tous les deux étaient au casino.']);
+      expect(textes(racine, 'complice')).toEqual([
+        'Bruno a touché Emma. C’est juste.',
+        'Emma a touché Bruno. C’est juste.',
+      ]);
+      expect(textes(racine, 'temoin')).toEqual(['Alice']);
+      expect(textes(racine, 'alibi')).toEqual([
+        'Alice au zoo',
+        'Bruno au casino',
+        'Chloé au bowling',
+        'David dans un phare',
+        'Emma au casino',
+      ]);
+      // Réafficher une partie déjà finie ne rejoue pas le son.
+      expect(sons).toEqual([]);
+    });
+
+    it('raconte qui a trompé un complice', async () => {
+      const { racine } = await monter(jouer([FAUSSE, [1, 2], FAUSSE, FAUSSE, [0, 3]]));
+      expect(titre(racine)).toBe('Les innocents gagnent');
+      expect(textes(racine, 'complice')).toEqual([
+        'Bruno a touché Chloé. C’est faux.',
+        'Emma a touché Alice et David. C’est faux.',
+      ]);
+      expect(textes(racine, 'bluff')).toEqual([
+        'Chloé a trompé Bruno. 2 innocents y ont cru.',
+        'David a trompé Emma. 2 innocents y ont cru.',
+      ]);
+      expect(elements(racine, 'temoin')).toEqual([]);
+    });
+
+    it('ne touche ni au classement ni à l’historique', async () => {
+      const montage = await monter(toutLeMondeVote([JUSTE, JUSTE, JUSTE, JUSTE, JUSTE]));
+      await toucher(montage, bouton(montage.racine, 'Voir la vérité'));
+      expect(TestBed.inject(ScoresService).classement()).toEqual([]);
+      expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toEqual([]);
+    });
+
+    it('« Rejouer » distribue une nouvelle partie et retient ce qui est passé', async () => {
+      const montage = await monter(jouer([JUSTE, JUSTE, JUSTE, JUSTE, JUSTE]));
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+      expect(lireDejaVus(montage.stockage).alibis).toHaveLength(4);
+      expect(lireDejaVus(montage.stockage).questions).toHaveLength(2);
+    });
+
+    it('« Retour à l’accueil » quitte la partie', async () => {
+      const montage = await monter(jouer([JUSTE, JUSTE, JUSTE, JUSTE, JUSTE]));
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
+      expect(naviguer).toHaveBeenCalledWith(['/']);
+      expect(TestBed.inject(SessionComplicesStore).enCours()).toBe(false);
+    });
+  });
+
+  it('un prénom ne va jamais sans la couleur de son joueur', async () => {
+    for (const session of [
+      demarrer(),
+      lireLesCartes(),
+      passerAuVote(),
+      jouer([FAUSSE, [1, 2], FAUSSE, FAUSSE, [0, 3]]),
+    ]) {
+      const { racine } = await monter(session);
+      const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+      for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+        if (/Alice|Bruno|Chloé|David|Emma/.test(noeud.textContent ?? '')) {
+          const repere = noeud.parentElement?.closest('app-prenom')?.querySelector('app-carte');
+          expect(repere, noeud.textContent ?? '').toBeTruthy();
+        }
+      }
+      TestBed.resetTestingModule();
+    }
+  });
+});

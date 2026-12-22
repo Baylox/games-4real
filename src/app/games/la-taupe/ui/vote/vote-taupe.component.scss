@@ -1,4 +1,4 @@
-@use '../../../le-complice/ui/commun';
+@use '../../../../shared/ui/ecrans-de-jeu' as commun;
 
 .vote__titre {
   @include commun.mots-entiers;

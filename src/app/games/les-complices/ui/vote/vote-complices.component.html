@@ -1,0 +1,38 @@
+<header class="ecran__entete">
+  <h1>Passe le téléphone à <app-prenom [joueur]="votant()" /></h1>
+  <p><strong>Touche les deux complices.</strong></p>
+  <p class="chapeau">Tu es complice&nbsp;? Touche ton prénom et celui de l’autre.</p>
+</header>
+
+<ul class="vote" role="list" aria-label="Les joueurs">
+  @for (joueur of joueurs(); track joueur.id) {
+    <li>
+      <button
+        type="button"
+        class="vote__joueur"
+        data-testid="choix"
+        [attr.aria-pressed]="touches().includes(joueur.id)"
+        (click)="toucher(joueur.id)"
+      >
+        <span class="vote__prenom">
+          <app-prenom [joueur]="joueur" />
+          @if (joueur.id === votant().id) {
+            <span class="vote__toi"> (toi)</span>
+          }
+        </span>
+        <span class="vote__coche" aria-hidden="true"></span>
+      </button>
+    </li>
+  }
+</ul>
+
+<div class="zone-pouce">
+  <button
+    type="button"
+    class="bouton bouton--principal"
+    [disabled]="touches().length !== 2"
+    (click)="valider()"
+  >
+    {{ libelleSuite() }}
+  </button>
+</div>

@@ -1,0 +1,13 @@
+@use '../../../../shared/ui/ecrans-de-jeu' as commun;
+
+.choix {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.choix__joueur {
+  @include commun.grande-cible;
+
+  min-height: 3.5rem;
+}
