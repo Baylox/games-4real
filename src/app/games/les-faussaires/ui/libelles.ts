@@ -26,7 +26,8 @@ const CE_QUE_DIT_UN_TELEGRAMME = [
 ] as const;
 
 const PENDANT_LE_DEBAT = 'Tout se dit, rien ne se montre. Ni papier, ni crayon.';
-const EGALITE_AU_DOIGT = 'En cas d’égalité, celui qui a parlé en premier tranche.';
+const EGALITE_AU_DOIGT =
+  'En cas d’égalité, celui qui a parlé en premier tranche. S’il est lui-même à égalité, le suivant qui ne l’est pas tranche.';
 const LE_RECIT = 'Le téléphone raconte à la fin qui a truqué quoi.';
 
 /**
@@ -339,12 +340,15 @@ export function titreDesignation(): string {
   return 'Qui est faussaire\u00a0?';
 }
 
-export function chapeauDesignation(): string {
-  return 'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.';
+/** `demasques` : les faussaires démasqués, qui ne votent plus. */
+export function chapeauDesignation(demasques: readonly string[]): string {
+  const sauf = demasques.length === 0 ? '' : `, sauf ${listerPrenoms(demasques)}`;
+  return `Comptez jusqu’à trois, puis montrez tous un joueur du doigt${sauf}. Touchez le plus montré.`;
 }
 
-export function aideDesignation(arbitre: string): string {
-  return `En cas d’égalité, ${arbitre} tranche.`;
+/** `remplacant` : celui qui tranche si l'arbitre est lui-même à égalité. */
+export function aideDesignation(arbitre: string, remplacant: string): string {
+  return `En cas d’égalité, ${arbitre} tranche. Si ${arbitre} est à égalité, ${remplacant} tranche.`;
 }
 
 export function chapeauVote(prenom: string): string {

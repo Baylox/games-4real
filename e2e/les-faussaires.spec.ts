@@ -201,7 +201,9 @@ async function accuser(
   await expect(page.getByTestId('chapeau-choix')).toHaveText(
     'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.',
   );
-  await expect(page.getByTestId('aide-choix')).toHaveText(/^En cas d’égalité, \S+ tranche\.$/);
+  await expect(page.getByTestId('aide-choix')).toHaveText(
+    /^En cas d’égalité, (\S+) tranche\. Si \1 est à égalité, \S+ tranche\.$/,
+  );
   await expect(page.getByTestId('choix')).toHaveText([...suspects]);
   await verifier('accusation');
   await choisir(page, designe, `Révéler le camp ${de(designe)}`);

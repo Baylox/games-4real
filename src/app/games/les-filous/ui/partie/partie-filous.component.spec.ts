@@ -211,7 +211,7 @@ describe('PartieFilousComponent', () => {
       'Le discret 0 ou 1 pli',
       'Le suiveur Moins de plis que David',
       'Le généreux David a au moins 2 plis',
-      'Le jumeau Autant de plis qu’un autre',
+      'Le jumeau Au moins un pli, autant qu’un autre',
     ]);
 
     await toucher(montage, 'Changer de joueur');
