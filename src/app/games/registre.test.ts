@@ -5,6 +5,11 @@ import {
   JOUEURS_MAXIMUM as MAXIMUM_COMPLICE,
   JOUEURS_MINIMUM as MINIMUM_COMPLICE,
 } from './le-complice/domaine/configuration';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_GRAIN,
+  JOUEURS_MINIMUM as MINIMUM_GRAIN,
+} from './le-grain-de-sable/domaine/configuration';
+import { CLE_SESSION_GRAIN } from './le-grain-de-sable/session/cles';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { creerStockageEnMemoire } from '../core/stockage/stockage';
 import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from './la-bombe/session/cles';
@@ -56,13 +61,14 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Les faussaires, les quatre jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, Le grain de sable, les quatre jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
         'L’intrus',
         'La bombe',
         'Les faussaires',
+        'Le grain de sable',
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
@@ -79,6 +85,7 @@ describe('registre des jeux', () => {
       intrus: 'soiree',
       'la-bombe': 'soiree',
       'les-faussaires': 'soiree',
+      'le-grain-de-sable': 'soiree',
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
       'echecs-au-de': 'echecs',
@@ -202,6 +209,25 @@ describe('registre des jeux', () => {
       assert.equal(faussaires?.partieAReprendre({ etape: { phase: 'nuit' } }), true);
       assert.equal(faussaires?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(faussaires?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Le grain de sable', () => {
+    const grain = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'le-grain-de-sable');
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment, et son accroche', () => {
+      assert.equal(grain?.joueursMin, MINIMUM_GRAIN);
+      assert.equal(grain?.joueursMax, MAXIMUM_GRAIN);
+      assert.equal(
+        grain?.accroche,
+        'Tout le monde compte dans sa tête, mais quelqu’un rate exprès. À vous de le démasquer.',
+      );
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session, sauf si elle est finie', () => {
+      assert.equal(grain?.cleSession, CLE_SESSION_GRAIN);
+      assert.equal(grain?.partieAReprendre({ etape: { phase: 'annonces' } }), true);
+      assert.equal(grain?.partieAReprendre({ etape: { phase: 'fin' } }), false);
     });
   });
 

@@ -18,6 +18,12 @@ import {
 import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
 import { partieAReprendre as partieDeChronoAReprendre } from './le-chrono/session/reprise';
 import {
+  JOUEURS_MAXIMUM as MAXIMUM_GRAIN,
+  JOUEURS_MINIMUM as MINIMUM_GRAIN,
+} from './le-grain-de-sable/domaine/joueurs';
+import { CLE_SESSION_GRAIN } from './le-grain-de-sable/session/cles';
+import { partieAReprendre as partieDeGrainAReprendre } from './le-grain-de-sable/session/reprise';
+import {
   JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
   JOUEURS_MINIMUM as MINIMUM_PENDULE,
 } from './la-pendule/domaine/joueurs';
@@ -132,6 +138,24 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDesFaussairesAReprendre,
     chargerConfigurationRetenue: () =>
       import('./les-faussaires/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'le-grain-de-sable',
+    titre: 'Le grain de sable',
+    accroche:
+      'Tout le monde compte dans sa tête, mais quelqu’un rate exprès. À vous de le démasquer.',
+    joueursMin: MINIMUM_GRAIN,
+    joueursMax: MAXIMUM_GRAIN,
+    famille: 'soiree',
+    disponible: true,
+    routes: () =>
+      import('./le-grain-de-sable/le-grain-de-sable.routes').then(
+        (module) => module.ROUTES_GRAIN_DE_SABLE,
+      ),
+    cleSession: CLE_SESSION_GRAIN,
+    partieAReprendre: partieDeGrainAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./le-grain-de-sable/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-pendule',
