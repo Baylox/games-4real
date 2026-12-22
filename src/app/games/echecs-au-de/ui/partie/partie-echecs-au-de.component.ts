@@ -24,7 +24,7 @@ import type { Joueur } from '../../domaine/types';
 import { cleDeLEcran } from '../ecran';
 import { FinEchecsAuDeComponent } from '../fin/fin-echecs-au-de.component';
 import { dureeDuRoulement, motifDuLancer, mouvementReduit, sonDuLancer } from '../lancer-du-de';
-import { libelleCamp, libelleTours } from '../libelles';
+import { annonceDuTrait, libelleCamp, libelleTours } from '../libelles';
 import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { vueDeLaPartie } from '../vue-partie';
 
@@ -68,7 +68,7 @@ import { vueDeLaPartie } from '../vue-partie';
         </header>
 
         <p class="visuellement-cache" aria-live="polite" data-testid="annonce-piece">
-          {{ roule() ? '' : (vue.piece?.annonce ?? '') }}
+          {{ annonce() }}
         </p>
 
         <section class="de" aria-label="Le dé">
@@ -229,6 +229,24 @@ export class PartieEchecsAuDeComponent {
       : vueDeLaPartie(session, (prenom) => teinteDuPrenom(this.joueurs.couleurs(), prenom));
   });
 
+  /** Vrai juste après « Coup joué », jusqu'au lancer suivant : le changement de joueur s'annonce. */
+  private readonly traitPasse = signal(false);
+
+  /**
+   * Le texte de la région polie : la pièce tirée une fois le dé arrêté, ou, juste après
+   * « Coup joué », le joueur suivant et son camp.
+   */
+  protected readonly annonce = computed(() => {
+    const vue = this.vue();
+    if (vue === null || vue.phase === 'fin' || this.roule()) {
+      return '';
+    }
+    if (vue.piece !== null) {
+      return vue.piece.annonce;
+    }
+    return this.traitPasse() ? annonceDuTrait(vue.auTrait.prenom, vue.auTrait.camp) : '';
+  });
+
   /** « Fin de partie » : on dit comment elle s'est finie. */
   protected readonly declaration = signal(false);
 
@@ -258,6 +276,7 @@ export class PartieEchecsAuDeComponent {
 
   /** Le bouton touché disparaît : le focus passe à « Coup joué ». */
   protected lancerLeDe(): void {
+    this.traitPasse.set(false);
     if (this.store.lancerLeDe()) {
       this.faireRoulerLeDe();
     }
@@ -267,6 +286,7 @@ export class PartieEchecsAuDeComponent {
   /** Le trait passe : le focus revient sur « Lancer le dé », pour l'adversaire. */
   protected jouerLeCoup(): void {
     if (this.store.coupJoue()) {
+      this.traitPasse.set(true);
       this.placerLeFocus(() => this.boutonLancer());
     }
   }
@@ -321,6 +341,7 @@ export class PartieEchecsAuDeComponent {
 
   protected revanche(): void {
     this.declaration.set(false);
+    this.traitPasse.set(false);
     this.store.revanche();
   }
 
