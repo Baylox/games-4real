@@ -6,6 +6,7 @@ import {
   aideDeLaCarte,
   chapeauFin,
   consigneLecture,
+  descriptionVibrations,
   exempleDePartie,
   introDeLAlibi,
   libelleApresLecture,
@@ -159,6 +160,15 @@ describe('les messages de configuration', () => {
     assert.equal(
       messageConfiguration('TROP_DE_JOUEURS'),
       'Les complices se jouent à 10 joueurs au plus.',
+    );
+  });
+});
+
+describe('les vibrations', () => {
+  it('ne promettent une vibration qu’à la première lecture d’une carte', () => {
+    assert.equal(
+      descriptionVibrations(),
+      'Le téléphone vibre la première fois qu’une carte s’ouvre, jamais quand on la relit.',
     );
   });
 });
