@@ -5,11 +5,14 @@ import {
   attributsDeConfort,
   CLE_FORT_CONTRASTE,
   CLE_GRAND_TEXTE,
+  CLE_LECTURE_FACILE,
   enregistrerChoixFortContraste,
   enregistrerGrandTexte,
+  enregistrerLectureFacile,
   fortContrasteEffectif,
   lireChoixFortContraste,
   lireGrandTexte,
+  lireLectureFacile,
   resumeDuConfort,
 } from './confort-lecture';
 
@@ -33,6 +36,28 @@ describe('grand texte', () => {
     for (const valeur of VALEURS_ABIMEES) {
       stockage.ecrire(CLE_GRAND_TEXTE, valeur);
       assert.equal(lireGrandTexte(stockage), false, JSON.stringify(valeur));
+    }
+  });
+});
+
+describe('lecture facile', () => {
+  it('est éteint tant que rien n’est enregistré', () => {
+    assert.equal(lireLectureFacile(creerStockageEnMemoire()), false);
+  });
+
+  it('relit le réglage enregistré', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerLectureFacile(stockage, true);
+    assert.equal(lireLectureFacile(stockage), true);
+    enregistrerLectureFacile(stockage, false);
+    assert.equal(lireLectureFacile(stockage), false);
+  });
+
+  it('ignore une valeur inconnue ou abîmée dans le stockage', () => {
+    const stockage = creerStockageEnMemoire();
+    for (const valeur of VALEURS_ABIMEES) {
+      stockage.ecrire(CLE_LECTURE_FACILE, valeur);
+      assert.equal(lireLectureFacile(stockage), false, JSON.stringify(valeur));
     }
   });
 });
@@ -73,37 +98,47 @@ describe('fortContrasteEffectif', () => {
   });
 });
 
+const ETEINT = { grandTexte: false, fortContraste: false, lectureFacile: false };
+const SANS_ATTRIBUT = {
+  'data-grand-texte': null,
+  'data-contraste': null,
+  'data-lecture-facile': null,
+};
+
 describe('attributsDeConfort', () => {
   it('ne pose aucun attribut sur la page avec les réglages habituels', () => {
-    assert.deepEqual(attributsDeConfort({ grandTexte: false, fortContraste: false }), {
-      'data-grand-texte': null,
-      'data-contraste': null,
-    });
+    assert.deepEqual(attributsDeConfort(ETEINT), SANS_ATTRIBUT);
   });
 
-  it('pose un attribut par réglage actif', () => {
-    assert.deepEqual(attributsDeConfort({ grandTexte: true, fortContraste: false }), {
+  it('pose un attribut par réglage actif, chacun de son côté', () => {
+    assert.deepEqual(attributsDeConfort({ ...ETEINT, grandTexte: true }), {
+      ...SANS_ATTRIBUT,
       'data-grand-texte': 'oui',
-      'data-contraste': null,
     });
-    assert.deepEqual(attributsDeConfort({ grandTexte: false, fortContraste: true }), {
-      'data-grand-texte': null,
+    assert.deepEqual(attributsDeConfort({ ...ETEINT, fortContraste: true }), {
+      ...SANS_ATTRIBUT,
       'data-contraste': 'fort',
+    });
+    assert.deepEqual(attributsDeConfort({ ...ETEINT, lectureFacile: true }), {
+      ...SANS_ATTRIBUT,
+      'data-lecture-facile': 'oui',
     });
   });
 });
 
 describe('resumeDuConfort', () => {
   it('résume les réglages actifs en quelques mots', () => {
+    assert.equal(resumeDuConfort(ETEINT), 'Affichage habituel');
+    assert.equal(resumeDuConfort({ ...ETEINT, grandTexte: true }), 'Grand texte');
+    assert.equal(resumeDuConfort({ ...ETEINT, fortContraste: true }), 'Fort contraste');
+    assert.equal(resumeDuConfort({ ...ETEINT, lectureFacile: true }), 'Lecture facile');
     assert.equal(
-      resumeDuConfort({ grandTexte: false, fortContraste: false }),
-      'Affichage habituel',
-    );
-    assert.equal(resumeDuConfort({ grandTexte: true, fortContraste: false }), 'Grand texte');
-    assert.equal(resumeDuConfort({ grandTexte: false, fortContraste: true }), 'Fort contraste');
-    assert.equal(
-      resumeDuConfort({ grandTexte: true, fortContraste: true }),
+      resumeDuConfort({ ...ETEINT, grandTexte: true, fortContraste: true }),
       'Grand texte et fort contraste',
+    );
+    assert.equal(
+      resumeDuConfort({ grandTexte: true, fortContraste: true, lectureFacile: true }),
+      'Grand texte, fort contraste et lecture facile',
     );
   });
 });

@@ -14,7 +14,7 @@
     }
   </header>
 
-  <div class="scene-carte">
+  <div class="scene-carte" [class.devinette__scene--secrete]="!aTrancher.pourTous">
     <app-carte [teinte]="devinette().teinte" [ouverte]="motVisible()">
       @if (motVisible()) {
         <span class="face-carte__legende">Mot des civils</span>
@@ -25,17 +25,19 @@
     </app-carte>
   </div>
 
+  <!-- Le bouton d'appui suit la carte : rien ne couvre le mot, même en grand texte. -->
+  @if (!aTrancher.pourTous) {
+    <app-appui-mot
+      objet="le mot des civils"
+      [mode]="mode()"
+      [(ouverte)]="ouverte"
+      (apparition)="motVu.set(true)"
+    />
+  }
+
   <p class="devinette__regle" data-testid="regle-mot-juste">{{ regleDuMotJuste }}</p>
 
-  <div class="zone-pouce">
-    @if (!aTrancher.pourTous) {
-      <app-appui-mot
-        objet="le mot des civils"
-        [mode]="mode()"
-        [(ouverte)]="ouverte"
-        (apparition)="motVu.set(true)"
-      />
-    }
+  <div class="zone-pouce devinette__pouce">
     <div class="devinette__verdict">
       <button
         type="button"

@@ -138,3 +138,12 @@
     font-size: calc(clamp(2.5rem, 1.5rem + 5vw, 3.5rem) * var(--echelle-titre));
   }
 }
+
+// Lecture facile et grand texte ensemble : les moitiés se serrent encore, sans jamais passer sous
+// 6,5 rem de haut. Seules, elles s'étirent et gardent toute la place.
+:host-context(:root[data-lecture-facile][data-grand-texte]) .moitie {
+  gap: 0;
+  min-height: 6.5rem;
+  line-height: 1.2;
+  padding-block: var(--espace-1);
+}

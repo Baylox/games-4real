@@ -4,14 +4,16 @@ import {
   attributsDeConfort,
   enregistrerChoixFortContraste,
   enregistrerGrandTexte,
+  enregistrerLectureFacile,
   fortContrasteEffectif,
   lireChoixFortContraste,
   lireGrandTexte,
+  lireLectureFacile,
   REQUETE_CONTRASTE_ELEVE,
   type ConfortDeLecture,
 } from './confort-lecture';
 
-/** Grand texte et fort contraste : mémorisés, et reportés en attributs sur `<html>`. */
+/** Grand texte, fort contraste et lecture facile : mémorisés, et reportés en attributs sur `<html>`. */
 @Injectable({ providedIn: 'root' })
 export class ConfortLectureService {
   private readonly stockage = inject(StockageService);
@@ -19,14 +21,17 @@ export class ConfortLectureService {
   private readonly texteAgrandi = signal(lireGrandTexte(this.stockage));
   private readonly choixFortContraste = signal(lireChoixFortContraste(this.stockage));
   private readonly contrasteDuSysteme = signal(false);
+  private readonly texteFacile = signal(lireLectureFacile(this.stockage));
 
   readonly grandTexte = this.texteAgrandi.asReadonly();
+  readonly lectureFacile = this.texteFacile.asReadonly();
   readonly fortContraste = computed(() =>
     fortContrasteEffectif(this.choixFortContraste(), this.contrasteDuSysteme()),
   );
   readonly confort = computed<ConfortDeLecture>(() => ({
     grandTexte: this.grandTexte(),
     fortContraste: this.fortContraste(),
+    lectureFacile: this.lectureFacile(),
   }));
 
   constructor() {
@@ -51,6 +56,11 @@ export class ConfortLectureService {
   reglerFortContraste(actif: boolean): void {
     this.choixFortContraste.set(actif);
     enregistrerChoixFortContraste(this.stockage, actif);
+  }
+
+  reglerLectureFacile(actif: boolean): void {
+    this.texteFacile.set(actif);
+    enregistrerLectureFacile(this.stockage, actif);
   }
 
   private suivreLeSysteme(): void {

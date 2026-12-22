@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -93,18 +94,11 @@ test.describe('le tirage tient sur un téléphone étroit, avec de longs prénom
     });
   }
 
-  for (const confort of ['habituel', 'grand texte', 'fort contraste'] as const) {
+  for (const confort of AFFICHAGES) {
     test(`affichage ${confort}`, async ({ page }) => {
       await figerLeHasard(page, 0.5);
       await page.goto('./');
-      if (confort !== 'habituel') {
-        await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-        await page
-          .getByRole('switch', {
-            name: confort === 'grand texte' ? /^Grand texte/ : /^Fort contraste/,
-          })
-          .check();
-      }
+      await choisirLAffichage(page, confort);
       await page.goto('./#/joueurs');
       await inscrire(page, LONGS);
 
