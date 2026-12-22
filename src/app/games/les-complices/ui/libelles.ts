@@ -100,7 +100,7 @@ export function descriptionSons(): string {
 }
 
 export function descriptionVibrations(): string {
-  return 'Le téléphone vibre quand une carte s’ouvre.';
+  return 'Le téléphone vibre la première fois qu’une carte s’ouvre, jamais quand on la relit.';
 }
 
 export function consigneLecture(mode: ModeAffichageMot, visible: boolean): string {
