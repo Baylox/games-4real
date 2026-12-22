@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import donnees from '../src/app/games/la-bombe/data/themes.json' with { type: 'json' };
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
 
@@ -449,23 +450,6 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
   /** Les trois thèmes les plus longs : les seuls encore à jouer, donc ceux des trois manches. */
   const PLUS_LONGS_THEMES = [...THEMES].sort((a, b) => b.length - a.length).slice(0, 3);
 
-  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
-
-  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
-    if (mode === 'habituel') {
-      return;
-    }
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page
-      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
-      .check();
-    await expect(page.locator('html')).toHaveAttribute(
-      mode === 'grand-texte' ? 'data-grand-texte' : 'data-contraste',
-      mode === 'grand-texte' ? 'oui' : 'fort',
-    );
-  }
-
   /** Ne garde à jouer que les plus longs thèmes : un thème n'est pas rejoué tant qu'il en reste. */
   async function neLaisserQueLesPlusLongsThemes(page: Page): Promise<void> {
     const dejaJoues = THEMES.filter((theme) => !PLUS_LONGS_THEMES.includes(theme));
@@ -572,7 +556,7 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
   }) => {
     await page.clock.install();
     await inscrireLesJoueurs(page, PRENOMS_LONGS);
-    await choisirLeMode(page, 'grand-texte');
+    await choisirLAffichage(page, 'grand-texte');
     await neLaisserQueLesPlusLongsThemes(page);
     await page.goto('./#/la-bombe');
     await lancerUnePartie(page, 3);
@@ -629,13 +613,13 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
     expect(ecransDefiles, 'écrans plus hauts que le téléphone').not.toEqual([]);
   });
 
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : aucun mot coupé, rien ne dépasse, d’un écran à l’autre`, async ({
       page,
     }, info) => {
       await page.clock.install();
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
-      await choisirLeMode(page, mode);
+      await choisirLAffichage(page, mode);
       await neLaisserQueLesPlusLongsThemes(page);
       await page.goto('./#/la-bombe');
       await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();

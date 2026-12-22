@@ -4,6 +4,7 @@ import { CONTRATS, estRempli } from '../src/app/games/les-filous/domaine/contrat
 import type { Contrat } from '../src/app/games/les-filous/domaine/types';
 import { nomDuContrat } from '../src/app/games/les-filous/ui/libelles';
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé'];
 
@@ -349,19 +350,6 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
   const HAUTEUR = 740;
   test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
 
-  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
-
-  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
-    if (mode === 'habituel') {
-      return;
-    }
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page
-      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
-      .check();
-  }
-
   interface Defauts {
     readonly motsCoupes: string[];
     readonly horsEcran: string[];
@@ -428,7 +416,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     });
   }
 
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : chaque écran s’ouvre en haut, se lit sans effort et rien ne dépasse`, async ({
       page,
     }, info) => {
@@ -436,7 +424,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await fixerLeHasard(page);
       await page.clock.install();
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
-      await choisirLeMode(page, mode);
+      await choisirLAffichage(page, mode);
       await page.goto('./#/les-filous');
       await expect(titre(page)).toHaveText('Les filous');
 

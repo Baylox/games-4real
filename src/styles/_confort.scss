@@ -93,3 +93,27 @@
   --couleur-papier: #f3ecdb;
   --couleur-encre: #2a2a3d;
 }
+
+// Les deux ensemble : l'espace vient des lettres, déjà grandes. Titres, lignes et marges se
+// resserrent un peu pour que chaque écran tienne encore sur un téléphone de 360 px.
+:root[data-lecture-facile][data-grand-texte] {
+  --echelle-titre: 1;
+  --interligne: 1.55;
+
+  * {
+    letter-spacing: 0.05em;
+    word-spacing: 0.12em;
+  }
+
+  h1 {
+    line-height: 1.2;
+  }
+
+  .ecran {
+    gap: var(--espace-4);
+  }
+
+  .ecran__entete {
+    gap: var(--espace-2);
+  }
+}

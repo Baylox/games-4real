@@ -7,3 +7,10 @@
   flex-direction: column;
   gap: var(--espace-3);
 }
+
+// Les deux boutons suivent le texte au lieu de rester collés en bas, où ils couvriraient la carte ou
+// la règle sur un petit téléphone.
+.devinette__pouce {
+  position: static;
+  background: none;
+}
