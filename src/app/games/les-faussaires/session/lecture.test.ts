@@ -133,6 +133,19 @@ describe('le jour', () => {
     assert.deepEqual(noms(egalite.exAequo), ['Alice', 'Bruno']);
     assert.equal(egalite.voix, 3);
     assert.equal(egalite.arbitre.prenom, 'Chloé');
+    assert.deepEqual(egalite.demasques, []);
+  });
+
+  it('à égalité, nomme les faussaires démasqués, qui ne lèvent plus la main', () => {
+    const debut: SessionFaussaires = { ...demarrer(), premierAParler: 0 };
+    const lendemain = passerAuVote(passerLaNuit(continuer(jouerLaJournee(debut, BRUNO))));
+    const session = [2, 0, 2, 0, 3].reduce(
+      (courante, suspect) => voter(courante, suspect),
+      lendemain,
+    );
+    const egalite = egaliteEnCours(session);
+    assert.deepEqual(noms(egalite.exAequo), ['Alice', 'Chloé']);
+    assert.deepEqual(noms(egalite.demasques), ['Bruno']);
   });
 
   it('le dépouillement donne les voix et le joueur désigné, sans son camp ni qui a voté quoi', () => {

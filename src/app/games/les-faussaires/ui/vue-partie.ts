@@ -78,6 +78,7 @@ export type VuePartie =
       readonly exAequo: readonly JoueurAffiche[];
       readonly voix: number;
       readonly arbitre: string;
+      readonly demasques: readonly string[];
     }
   | {
       readonly phase: 'depouillement';
@@ -184,13 +185,14 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
       };
     }
     case 'egalite': {
-      const { numero, exAequo, voix, arbitre } = egaliteEnCours(session);
+      const { numero, exAequo, voix, arbitre, demasques } = egaliteEnCours(session);
       return {
         phase: 'egalite',
         numero,
         exAequo: exAequo.map(avecTeinte),
         voix,
         arbitre: arbitre.prenom,
+        demasques: demasques.map(({ prenom }) => prenom),
       };
     }
     case 'depouillement': {
