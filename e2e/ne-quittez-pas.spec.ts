@@ -83,7 +83,8 @@ async function lireSaCarte(
   // Le prénom d'un complice garde sa couleur sur la carte ouverte.
   for (const repere of await page.getByTestId('voleurs').locator('.carte__dos').all()) {
     await expect(repere).toHaveCSS('opacity', '1');
-    expect((await repere.boundingBox())?.width ?? 0).toBeGreaterThan(8);
+    // Largeur de mise en page : la carte, vue de profil pendant qu'elle se retourne, n'en a pas à l'écran.
+    expect(await repere.evaluate((dos) => (dos as HTMLElement).offsetWidth)).toBeGreaterThan(8);
   }
   // La carte qui s'ouvre ne fait pas bouger le bouton sous le doigt.
   expect(await bouton.boundingBox()).toEqual(avant);
