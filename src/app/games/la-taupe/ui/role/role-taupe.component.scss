@@ -1,0 +1,86 @@
+@use '../../../le-complice/ui/commun';
+
+.role__titre {
+  @include commun.mots-entiers;
+}
+
+// La carte ne fait qu'afficher le rôle : l'appui se fait sur le bouton en dessous.
+.role__zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  // Assez haut pour la carte ouverte : le bouton ne bouge pas sous le doigt.
+  min-height: 12rem;
+  padding: var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(90% 70% at 50% 40%, rgb(226 176 74 / 12%), transparent 70%),
+    var(--surface-creuse);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// Ce que le joueur doit faire : même place et mêmes lignes, taupe ou non.
+.role__consigne {
+  font-size: var(--taille-detail);
+  text-align: center;
+  text-wrap: balance;
+}
+
+// Bouton d'appui sous la carte : le doigt ne couvre jamais le rôle.
+.role__appui {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--espace-3) var(--espace-5);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon-grand);
+  background: transparent;
+  color: var(--texte);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+  // Le doigt reste posé : ni défilement, ni sélection, ni loupe, ni menu contextuel.
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  // Écart net avec « Joueur suivant » : le pouce qui lâche ne doit pas tomber dessus.
+  margin-bottom: var(--espace-4);
+
+  &[aria-pressed='true'] {
+    background: var(--surface);
+  }
+}
+
+// Les boutons ne restent pas collés en bas, où ils couvriraient la carte sur un petit
+// téléphone : ils la suivent, et le rôle s'ouvre toujours juste au-dessus du doigt.
+.role__pouce {
+  position: static;
+  background: none;
+}
+
+// En grand texte, le titre et le chapeau prennent plus de lignes : l'écran se resserre autour de
+// la carte pour que le bouton de lecture reste à l'écran dès l'arrivée, à 360 × 740.
+:host-context(:root[data-grand-texte]) {
+  gap: var(--espace-5);
+
+  .role__zone {
+    padding-block: var(--espace-3);
+  }
+
+  // La consigne tient sur une ligne ou deux selon l'état : la place est prise d'avance.
+  .role__appui {
+    min-height: 4.75rem;
+  }
+
+  .role__pouce {
+    padding-top: var(--espace-3);
+  }
+}

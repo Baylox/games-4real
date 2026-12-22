@@ -35,6 +35,12 @@ import {
 } from './echecs-au-de/domaine/joueurs';
 import { CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
 import { partieAReprendre as partieDEchecsAuDeAReprendre } from './echecs-au-de/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_TAUPE,
+  JOUEURS_MINIMUM as MINIMUM_TAUPE,
+} from './la-taupe/domaine/joueurs';
+import { CLE_SESSION_TAUPE } from './la-taupe/session/cles';
+import { partieAReprendre as partieDeTaupeAReprendre } from './la-taupe/session/reprise';
 import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
 import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
 
@@ -151,6 +157,21 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDEchecsAuDeAReprendre,
     chargerConfigurationRetenue: () =>
       import('./echecs-au-de/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'la-taupe',
+    titre: 'La taupe',
+    accroche:
+      'Des échecs à deux contre deux, et une taupe parmi les quatre\u00a0: elle gagne si son camp perd sans qu’on la démasque.',
+    joueursMin: MINIMUM_TAUPE,
+    joueursMax: MAXIMUM_TAUPE,
+    famille: 'echecs',
+    disponible: true,
+    routes: () => import('./la-taupe/la-taupe.routes').then((module) => module.ROUTES_TAUPE),
+    cleSession: CLE_SESSION_TAUPE,
+    partieAReprendre: partieDeTaupeAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./la-taupe/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-guirlande',

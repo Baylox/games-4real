@@ -1,0 +1,32 @@
+@use '../../../le-complice/ui/commun';
+
+.question__titre {
+  @include commun.mots-entiers;
+}
+
+.question__jures {
+  @include commun.liste-de-cibles;
+}
+
+.question__jure {
+  @include commun.grande-cible;
+
+  flex-wrap: wrap;
+
+  &:disabled {
+    color: var(--texte-doux);
+    cursor: default;
+  }
+}
+
+.question__prenom {
+  @include commun.mots-entiers;
+
+  flex: 1;
+}
+
+.question__restantes {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 500;
+}
