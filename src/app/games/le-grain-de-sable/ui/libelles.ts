@@ -57,7 +57,6 @@ export function reglesDuJeu(): readonly string[] {
     'Le saboteur gagne s’il a posé lui-même un grain de sable dans au moins deux manches et s’il n’est pas démasqué. Sinon, la table gagne.',
     `Quand tu joues avec la table, dire la vérité l’aide presque toujours, même si ton essai est mauvais.`,
     `Un essai coupé avant ${cite('Stop')} (page rechargée, écran quitté, téléphone verrouillé) recommence. Coupé après, il garde son écart.`,
-    'La partie a des gagnants et des perdants, mais ne rapporte aucun point au classement de la soirée.',
   ];
 }
 

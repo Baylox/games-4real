@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { lignesDuClassement } from './classement';
+
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'];
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
@@ -258,7 +260,7 @@ test('les honnêtes gagnent à la troisième nuit, malgré les télégrammes tru
   // Le jeu ne rapporte aucun point : rien au classement, rien à reprendre.
   await toucher(page, 'Retour à l’accueil');
   await expect(titre(page)).toHaveText('La Veillée');
-  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual([]);
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Rejouer aux Faussaires' })).toBeVisible();
 });

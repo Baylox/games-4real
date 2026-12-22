@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { lignesDuClassement } from './classement';
+
 // Une partie compte douze essais ou plus, chacun joué du début à la fin.
 test.describe.configure({ timeout: 90_000 });
 
@@ -284,14 +286,14 @@ test('le saboteur rate deux manches, ment, et s’échappe à égalité de voix'
   );
   expect(devoiles[PRENOMS.indexOf(accuse)]).toBe(`${accuse} | 2 voix | 0,5 s · 2 s · 0,5 s`);
 
-  // Aucun point : l'accueil n'a pas de classement, et la partie finie ne se reprend pas.
+  // Aucun point au classement de la soirée, et la partie finie ne se reprend pas.
   await page.clock.resume();
   await page.reload();
   await expect(page.getByTestId('titre-fin')).toHaveText(`${saboteur} s’échappe et gagne`);
   await page.clock.fastForward(UN_INSTANT);
   await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
-  await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
+  expect(await lignesDuClassement(page)).toEqual([]);
   await expect(page.getByText(/est en cours/)).toHaveCount(0);
 
   // « Rejouer » depuis l'accueil relance une partie avec les mêmes joueurs.

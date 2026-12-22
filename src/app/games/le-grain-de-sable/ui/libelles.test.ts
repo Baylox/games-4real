@@ -57,8 +57,8 @@ describe('les règles affichées', () => {
     assert.match(libelles.consigneEssai(8), /tourné vers toi/);
   });
 
-  it('disent que le jeu ne rapporte aucun point', () => {
-    assert.match(regles(), /aucun point/);
+  it('ne parlent ni de points ni de classement', () => {
+    assert.doesNotMatch(regles(), /points?\b|classement/);
   });
 });
 
