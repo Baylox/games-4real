@@ -6,12 +6,14 @@ export const MOMENTS_DE_SON = [
   'fin',
   'erreur',
   'bip',
+  'sonnerie',
 ] as const;
 
 /**
  * Les moments où le téléphone se fait entendre : le tic-tac de la mèche et l'explosion de La
  * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, la fausse accusation d'Échec
- * et paire, le bip des 10 dernières secondes de La pendule d’échecs.
+ * et paire, le bip des 10 dernières secondes de La pendule d’échecs, la sonnerie de chaque appel de
+ * Ne quittez pas.
  */
 export type MomentDeSon = (typeof MOMENTS_DE_SON)[number];
 
@@ -49,6 +51,17 @@ function battement(frequence: number): Son {
 
 function noteDouce(frequence: number, debutEnMs: number, dureeEnMs: number): Note {
   return { forme: 'sinus', frequence, debutEnMs, dureeEnMs, volume: VOLUME_DES_NOTES_DOUCES };
+}
+
+/** Un coup de sonnerie : deux notes qui alternent, comme le petit marteau d'un vieux téléphone. */
+function coupDeSonnerie(debutEnMs: number): Note[] {
+  return Array.from({ length: 8 }, (_, rang) => ({
+    forme: 'triangle',
+    frequence: rang % 2 === 0 ? 880 : 1_047,
+    debutEnMs: debutEnMs + rang * 70,
+    dureeEnMs: 70,
+    volume: 0.25,
+  }));
 }
 
 const SONS: Readonly<Record<MomentDeSon, Son>> = {
@@ -89,6 +102,8 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
   ],
   // Un bip net de pendule, une fois par seconde quand le temps presse.
   bip: [{ forme: 'sinus', frequence: 1_760, debutEnMs: 0, dureeEnMs: 90, volume: 0.3 }],
+  // Le téléphone sonne deux coups, puis attend qu'on décroche.
+  sonnerie: [...coupDeSonnerie(0), ...coupDeSonnerie(900)],
 };
 
 /**

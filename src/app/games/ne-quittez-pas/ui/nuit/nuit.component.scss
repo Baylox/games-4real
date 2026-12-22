@@ -1,0 +1,33 @@
+@use '../../../../shared/ui/ecrans-de-jeu' as commun;
+
+:host {
+  gap: var(--espace-4);
+}
+
+.moment {
+  @include commun.etiquette;
+}
+
+.nuit__titre {
+  @include commun.mots-entiers;
+}
+
+.nuit__bloc {
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
+
+.nuit__questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin: 0;
+  padding-left: var(--espace-5);
+}
+
+.nuit__vol {
+  font-size: calc(1.3rem * var(--echelle-titre));
+  font-weight: 700;
+}

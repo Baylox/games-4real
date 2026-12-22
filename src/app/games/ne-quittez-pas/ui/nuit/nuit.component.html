@@ -1,0 +1,35 @@
+<header class="ecran__entete">
+  <p class="moment" data-testid="moment">{{ moment() }}</p>
+  <h1 class="nuit__titre"><app-prenom [joueur]="appel().joueur" /> a décroché</h1>
+</header>
+
+<section class="section nuit__bloc" aria-labelledby="titre-questions">
+  <h2 id="titre-questions">On lui demandait</h2>
+  <ul class="nuit__questions">
+    @for (question of appel().questions; track question) {
+      <li data-testid="question-posee">{{ question }}</li>
+    }
+  </ul>
+  <p>
+    Et ce petit jeu&nbsp;: <strong data-testid="jeu-demande">{{ appel().jeu }}</strong>
+  </p>
+</section>
+
+<section class="section nuit__bloc" aria-labelledby="titre-vrai">
+  <h2 id="titre-vrai">Le vrai tuyau</h2>
+  <app-tuyau data-testid="vrai-tuyau" [tuyau]="appel().tuyau" />
+</section>
+
+<section class="section nuit__bloc" aria-labelledby="titre-recit">
+  <h2 id="titre-recit">Son récit</h2>
+  <app-tuyau data-testid="recit" [tuyau]="appel().recit" />
+  <p data-testid="jugement">{{ appel().jugement }}</p>
+</section>
+
+<p class="nuit__vol" data-testid="vol">
+  {{ appel().vole ? 'Un tableau a disparu.' : 'Rien n’a disparu.' }}
+</p>
+
+<button type="button" class="bouton bouton--principal" (click)="suite.emit()">
+  {{ libelleSuite() }}
+</button>

@@ -29,6 +29,11 @@ import {
   JOUEURS_MINIMUM as MINIMUM_ECHECS_AU_DE,
 } from './echecs-au-de/domaine/configuration';
 import { CLE_REGLAGES_ECHECS_AU_DE, CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_NUIT,
+  JOUEURS_MINIMUM as MINIMUM_NUIT,
+} from './ne-quittez-pas/domaine/configuration';
+import { CLE_SESSION_NUIT } from './ne-quittez-pas/session/cles';
 import { CLE_REGLAGES_FILOUS, CLE_SESSION_FILOUS } from './les-filous/session/cles';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_FAUSSAIRES,
@@ -52,7 +57,7 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Les faussaires, Les complices, Les filous, les quatre jeux d’échecs, puis Le grain de sable, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, Les complices, Les filous, Ne quittez pas, les quatre jeux d’échecs, puis Le grain de sable, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
@@ -61,6 +66,7 @@ describe('registre des jeux', () => {
         'Les faussaires',
         'Les complices',
         'Les filous',
+        'Ne quittez pas',
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
@@ -77,6 +83,7 @@ describe('registre des jeux', () => {
       'les-faussaires': 'soiree',
       'les-complices': 'soiree',
       'les-filous': 'soiree',
+      'ne-quittez-pas': 'soiree',
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
       'echecs-au-de': 'echecs',
@@ -288,6 +295,31 @@ describe('registre des jeux', () => {
       assert.equal(complices?.partieAReprendre({ etape: { phase: 'vote' } }), true);
       assert.equal(complices?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(complices?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Ne quittez pas', () => {
+    const nuit = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'ne-quittez-pas');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(nuit !== undefined);
+      assert.equal(typeof nuit.routes, 'function');
+      assert.equal(
+        nuit.accroche,
+        'Le téléphone sonne. Qui décroche\u00a0? Et qui ment en raccrochant\u00a0?',
+      );
+    });
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
+      assert.equal(nuit?.joueursMin, MINIMUM_NUIT);
+      assert.equal(nuit?.joueursMax, MAXIMUM_NUIT);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session, sauf si elle est finie', () => {
+      assert.equal(nuit?.cleSession, CLE_SESSION_NUIT);
+      assert.equal(nuit?.partieAReprendre({ etape: { phase: 'vote' } }), true);
+      assert.equal(nuit?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(nuit?.partieAReprendre(null), false);
     });
   });
 

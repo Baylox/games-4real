@@ -1,0 +1,43 @@
+<header class="ecran__entete">
+  <h1>{{ titre() }}</h1>
+  <p class="chapeau" data-testid="chapeau-fin">{{ chapeau() }}</p>
+</header>
+
+<section class="section fin__bloc" aria-labelledby="titre-bande">
+  <h2 id="titre-bande" class="fin__sous-titre">La bande</h2>
+  @for (voleur of fin().voleurs; track voleur.id) {
+    <p data-testid="voleur"><app-prenom [joueur]="voleur" /></p>
+  }
+</section>
+
+@if (fin().accuses; as accuses) {
+  <section class="section fin__bloc" aria-labelledby="titre-accuses">
+    <h2 id="titre-accuses" class="fin__sous-titre">La table accusait</h2>
+    @for (accuse of accuses; track accuse.id) {
+      <p data-testid="accuse"><app-prenom [joueur]="accuse" /></p>
+    }
+  </section>
+}
+
+<details class="fin__details">
+  <summary>Revoir toute la nuit</summary>
+  @for (appel of fin().appels; track appel.joueur.id) {
+    <section class="section fin__bloc" data-testid="appel-raconte">
+      <h2 class="fin__sous-titre"><app-prenom [joueur]="appel.joueur" /></h2>
+      <p>Le vrai tuyau&nbsp;:</p>
+      <app-tuyau [tuyau]="appel.tuyau" />
+      <p>Son récit&nbsp;:</p>
+      <app-tuyau [tuyau]="appel.recit" />
+      <p>
+        <strong>{{ appel.vole ? 'Un tableau a disparu.' : 'Rien n’a disparu.' }}</strong>
+      </p>
+    </section>
+  }
+</details>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">Rejouer</button>
+  <button type="button" class="bouton bouton--discret" (click)="accueil.emit()">
+    Retour à l’accueil
+  </button>
+</div>

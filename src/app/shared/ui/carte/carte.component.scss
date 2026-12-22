@@ -100,13 +100,14 @@
     opacity calc(var(--duree-carte) * 0.6) ease-out;
 }
 
+// `>` : une petite carte posée sur la face, à côté d'un prénom, garde son dos visible.
 :host(.carte--ouverte) {
-  .carte__dos {
+  > .carte__dos {
     opacity: 0;
     transform: rotateY(90deg);
   }
 
-  .carte__face {
+  > .carte__face {
     opacity: 1;
     transform: none;
   }

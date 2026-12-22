@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+}
+
+.tuyau__camps {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  font-weight: 700;
+}
+
+.tuyau__signe {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6em;
+  border: 2px solid currentcolor;
+  border-radius: 0.35rem;
+  line-height: 1.4;
+}
+
+:host(.tuyau--grand) {
+  gap: var(--espace-4);
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+  font-size: calc(1.3rem * var(--echelle-titre));
+}
