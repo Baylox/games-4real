@@ -46,6 +46,19 @@ describe('choisirScenarios', () => {
     });
   });
 
+  it('un jeu retiré, dossier et scénarios supprimés, lance toute la suite', () => {
+    for (const fichier of [
+      'src/app/games/la-guirlande/ui/partie/partie-guirlande.component.ts',
+      'e2e/la-guirlande.spec.ts',
+    ]) {
+      assert.deepEqual(
+        choisirScenarios([fichier, 'e2e/intrus.spec.ts'], SPECS),
+        { mode: 'complet', specs: [] },
+        fichier,
+      );
+    }
+  });
+
   it('un fichier commun aux jeux lance toute la suite', () => {
     for (const fichier of [
       'src/app/games/registre.ts',

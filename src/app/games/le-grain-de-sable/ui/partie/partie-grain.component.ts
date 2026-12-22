@@ -18,7 +18,7 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
-import { DUREE_VISIBLE_EN_MS, mesurer } from '../../../le-chrono/domaine/temps';
+import { DUREE_VISIBLE_EN_MS, mesurer } from '../../domaine/temps';
 import { AnnoncesGrainComponent } from '../annonces/annonces-grain.component';
 import { BilanGrainComponent } from '../bilan/bilan-grain.component';
 import { ChronoGrainComponent } from '../chrono/chrono-grain.component';

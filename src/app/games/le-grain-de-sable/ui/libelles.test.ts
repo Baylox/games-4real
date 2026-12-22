@@ -5,6 +5,7 @@ import {
   detailDesEssais,
   exempleDePartie,
   formaterEcart,
+  formaterTemps,
   messageConfiguration,
   messageJoueursManquants,
   nomDuGrain,
@@ -59,6 +60,14 @@ describe('les règles affichées', () => {
 
   it('ne parlent ni de points ni de classement', () => {
     assert.doesNotMatch(regles(), /points?\b|classement/);
+  });
+});
+
+describe('le temps du chrono, tant qu’il se voit', () => {
+  it('s’affiche au centième, avec une virgule', () => {
+    assert.equal(formaterTemps(0), '0,00\u00a0s');
+    assert.equal(formaterTemps(8), '0,08\u00a0s');
+    assert.equal(formaterTemps(262), '2,62\u00a0s');
   });
 });
 

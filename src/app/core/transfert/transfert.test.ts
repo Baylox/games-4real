@@ -93,6 +93,20 @@ describe('encoderReglages et decoderReglages', () => {
     assert.match(encoderReglages(REGLAGES), /^PAPILLOTES:1:[A-Za-z0-9_-]+:[0-9a-f]{8}$/);
   });
 
+  it('relit un texte copié sur la toute première version, du 16 décembre 2026', () => {
+    const ancien =
+      'PAPILLOTES:1:eyJqIjpbIkNobG_DqSIsIkplYW4tQmFwdGlzdGUiLCJCcnVubyJdLCJwIjpbIkJydW5vIl0sIm0iOltbIk1hbWllIEplYW5uZSIsIlRhdGEgT2RpbGUiXV0sInIiOnsiYSI6InRvdWNoZXIiLCJzIjpmYWxzZSwidiI6dHJ1ZSwiZyI6dHJ1ZSwiYyI6bnVsbH19:034a81cb';
+
+    assert.deepEqual(decoderReglages(ancien), {
+      ok: true,
+      reglages: {
+        ...REGLAGES,
+        joueurs: ['Chloé', 'Jean-Baptiste', 'Bruno'],
+        motsFamille: [['Mamie Jeanne', 'Tata Odile']],
+      },
+    });
+  });
+
   it('reste court : un texte d’une seule ligne, sans espace, que tout le monde peut coller', () => {
     const plein: Reglages = {
       ...REGLAGES,

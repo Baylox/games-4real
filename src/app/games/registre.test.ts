@@ -15,16 +15,6 @@ import { creerStockageEnMemoire } from '../core/stockage/stockage';
 import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { FAMILLES_BOMBE } from './la-bombe/session/donnees';
 import {
-  JOUEURS_MAXIMUM as MAXIMUM_GUIRLANDE,
-  JOUEURS_MINIMUM as MINIMUM_GUIRLANDE,
-} from './la-guirlande/domaine/configuration';
-import { CLE_SESSION_GUIRLANDE } from './la-guirlande/session/cles';
-import {
-  JOUEURS_MAXIMUM as MAXIMUM_CHRONO,
-  JOUEURS_MINIMUM as MINIMUM_CHRONO,
-} from './le-chrono/domaine/configuration';
-import { CLE_SESSION_CHRONO } from './le-chrono/session/cles';
-import {
   JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
   JOUEURS_MINIMUM as MINIMUM_PENDULE,
 } from './la-pendule/domaine/configuration';
@@ -49,7 +39,7 @@ import {
   JOUEURS_MINIMUM as MINIMUM_TAUPE,
 } from './la-taupe/domaine/configuration';
 import { CLE_REGLAGES_TAUPE, CLE_SESSION_TAUPE } from './la-taupe/session/cles';
-import { JEUX, JEUX_DISPONIBLES } from './registre';
+import { JEUX, JEUX_DISPONIBLES, TITRES_DES_JEUX } from './registre';
 
 describe('registre des jeux', () => {
   it('donne à chaque jeu un identifiant unique, qui sert de route', () => {
@@ -61,21 +51,19 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Les faussaires, Le grain de sable, les quatre jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, les quatre jeux d’échecs, puis Le complice et Le grain de sable, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
         'L’intrus',
         'La bombe',
         'Les faussaires',
-        'Le grain de sable',
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
         'La taupe',
-        'La guirlande',
-        'Le chrono à l’aveugle',
         'Le complice',
+        'Le grain de sable',
       ],
     );
   });
@@ -85,14 +73,12 @@ describe('registre des jeux', () => {
       intrus: 'soiree',
       'la-bombe': 'soiree',
       'les-faussaires': 'soiree',
-      'le-grain-de-sable': 'soiree',
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
       'echecs-au-de': 'echecs',
       'la-taupe': 'echecs',
-      'la-guirlande': 'autres',
-      'le-chrono': 'autres',
       'le-complice': 'autres',
+      'le-grain-de-sable': 'autres',
     });
   });
 
@@ -101,6 +87,28 @@ describe('registre des jeux', () => {
       JEUX.some((jeu) => jeu.id === 'de-1-a-10' || jeu.titre === 'De 1 à 10'),
       false,
     );
+  });
+
+  it('ne propose plus La guirlande ni Le chrono à l’aveugle, retirés, mais garde leur nom pour les soirées passées', () => {
+    const retires = [
+      ['la-guirlande', 'La guirlande'],
+      ['le-chrono', 'Le chrono à l’aveugle'],
+    ] as const;
+
+    for (const [id, titre] of retires) {
+      assert.equal(
+        JEUX.some((jeu) => jeu.id === id),
+        false,
+        id,
+      );
+      assert.equal(TITRES_DES_JEUX.get(id), titre);
+    }
+  });
+
+  it('donne aussi le nom de chaque jeu proposé', () => {
+    for (const jeu of JEUX) {
+      assert.equal(TITRES_DES_JEUX.get(jeu.id), jeu.titre);
+    }
   });
 
   it('n’annonce plus aucun jeu à venir : Longueur d’onde est écarté', () => {
@@ -256,62 +264,6 @@ describe('registre des jeux', () => {
       assert.equal(complice?.partieAReprendre({ etape: { phase: 'vote' } }), true);
       assert.equal(complice?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(complice?.partieAReprendre(null), false);
-    });
-  });
-
-  describe('La guirlande', () => {
-    const guirlande = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'la-guirlande');
-
-    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
-      assert.ok(guirlande !== undefined);
-      assert.equal(typeof guirlande.routes, 'function');
-      assert.equal(
-        guirlande.accroche,
-        'Rejoue de mémoire la guirlande d’ampoules, puis accroches-en une. Une erreur, et tu quittes la manche.',
-      );
-    });
-
-    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
-      assert.equal(guirlande?.joueursMin, MINIMUM_GUIRLANDE);
-      assert.equal(guirlande?.joueursMax, MAXIMUM_GUIRLANDE);
-    });
-
-    it('retrouve sa partie en cours sous la clé de sa session', () => {
-      assert.equal(guirlande?.cleSession, CLE_SESSION_GUIRLANDE);
-    });
-
-    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
-      assert.equal(guirlande?.partieAReprendre({ etape: { phase: 'jeu' } }), true);
-      assert.equal(guirlande?.partieAReprendre({ etape: { phase: 'fin' } }), false);
-      assert.equal(guirlande?.partieAReprendre(null), false);
-    });
-  });
-
-  describe('Le chrono à l’aveugle', () => {
-    const chrono = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'le-chrono');
-
-    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
-      assert.ok(chrono !== undefined);
-      assert.equal(typeof chrono.routes, 'function');
-      assert.equal(
-        chrono.accroche,
-        'Arrête le chrono le plus près possible de la cible, sans le voir.',
-      );
-    });
-
-    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
-      assert.equal(chrono?.joueursMin, MINIMUM_CHRONO);
-      assert.equal(chrono?.joueursMax, MAXIMUM_CHRONO);
-    });
-
-    it('retrouve sa partie en cours sous la clé de sa session', () => {
-      assert.equal(chrono?.cleSession, CLE_SESSION_CHRONO);
-    });
-
-    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
-      assert.equal(chrono?.partieAReprendre({ etape: { phase: 'chrono' } }), true);
-      assert.equal(chrono?.partieAReprendre({ etape: { phase: 'fin' } }), false);
-      assert.equal(chrono?.partieAReprendre(null), false);
     });
   });
 

@@ -5,9 +5,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as bornesEchecsAuDe from './echecs-au-de/domaine/joueurs';
 import * as bornesPaire from './echec-et-paire/domaine/joueurs';
-import * as bornesGuirlande from './la-guirlande/domaine/joueurs';
 import * as bornesPendule from './la-pendule/domaine/joueurs';
-import * as bornesChrono from './le-chrono/domaine/joueurs';
 
 /**
  * Le registre et le service des mots de la famille sont dans le chargement initial du site : ce
@@ -91,8 +89,7 @@ describe('Les jeux dans le chargement initial', () => {
   it('les bornes de joueurs ne tirent que d’autres bornes de joueurs', () => {
     for (const jeu of [
       'les-faussaires',
-      'la-guirlande',
-      'le-chrono',
+      'le-grain-de-sable',
       'la-pendule',
       'echec-et-paire',
       'echecs-au-de',
@@ -107,14 +104,8 @@ describe('Les jeux dans le chargement initial', () => {
     }
   });
 
-  it('chaque jeu se lance avec 2 à 12 joueurs présents, bornes lues par l’accueil', () => {
-    for (const bornes of [
-      bornesGuirlande,
-      bornesChrono,
-      bornesPendule,
-      bornesPaire,
-      bornesEchecsAuDe,
-    ]) {
+  it('chaque jeu d’échecs à deux se lance avec 2 à 12 joueurs présents, bornes lues par l’accueil', () => {
+    for (const bornes of [bornesPendule, bornesPaire, bornesEchecsAuDe]) {
       assert.equal(bornes.JOUEURS_MINIMUM, 2);
       assert.equal(bornes.JOUEURS_MAXIMUM, 12);
     }

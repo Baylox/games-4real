@@ -7,14 +7,13 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { formaterTemps } from '../../../le-chrono/ui/libelles';
-import { consigneChrono, libelleCible, libelleManche, tourDe } from '../libelles';
+import { consigneChrono, formaterTemps, libelleCible, libelleManche, tourDe } from '../libelles';
 
 /**
  * L'essai court. `ecoule` : le temps écoulé en centièmes tant que le chrono s'affiche, `null` une
  * fois caché. Caché, l'écran ne dépend plus de rien qui passe. Il reste en place après « Stop »,
  * jusqu'au même moment pour tous : de loin, rien ne dit que le joueur a fini. Le focus va droit sur
- * « Stop » et y reste, comme dans Le chrono à l'aveugle.
+ * « Stop » et y reste.
  */
 @Component({
   selector: 'app-chrono-grain',
