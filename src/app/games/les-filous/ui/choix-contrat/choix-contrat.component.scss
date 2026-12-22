@@ -1,0 +1,19 @@
+@use '../commun';
+
+.choix__titre {
+  @include commun.mots-entiers;
+}
+
+.choix__offres {
+  @include commun.liste-de-cibles;
+}
+
+.choix__offre {
+  @include commun.grande-cible;
+
+  min-height: 7rem;
+
+  &[aria-pressed='true'] {
+    border-color: var(--action);
+  }
+}

@@ -1,0 +1,38 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.compte__detail {
+  gap: var(--espace-3);
+}
+
+.compte__plis,
+.compte__choix {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.compte__pli,
+.compte__joueur {
+  @include commun.grande-cible;
+
+  min-height: 3.5rem;
+}
+
+.compte__texte {
+  @include commun.mots-entiers;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.compte__question {
+  margin-bottom: var(--espace-4);
+}
+
+.compte__relire {
+  align-self: flex-start;
+}

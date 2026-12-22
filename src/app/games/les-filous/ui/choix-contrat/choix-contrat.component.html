@@ -1,0 +1,40 @@
+@if (!devoile()) {
+  <app-passage
+    [numero]="numero()"
+    [joueur]="joueur()"
+    consigne="Regarde d’abord tes cartes. Puis lis tes contrats, à l’abri des regards."
+    (pret)="devoile.set(true)"
+  />
+} @else {
+  <header class="ecran__entete">
+    <h1 class="choix__titre">Choisis ton contrat</h1>
+    <p class="chapeau">Touche celui que tu veux remplir.</p>
+  </header>
+
+  <ul class="choix__offres" role="list" aria-label="Tes deux contrats">
+    @for (contrat of offre(); track contrat) {
+      <li>
+        <button
+          type="button"
+          class="choix__offre"
+          data-testid="offre"
+          [attr.aria-pressed]="selection() === contrat"
+          (click)="selection.set(contrat)"
+        >
+          <app-contrat [contrat]="contrat" [texte]="consigne(contrat)" />
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div class="zone-pouce">
+    <button
+      type="button"
+      class="bouton bouton--principal"
+      [disabled]="selection() === null"
+      (click)="garder()"
+    >
+      Garder ce contrat
+    </button>
+  </div>
+}

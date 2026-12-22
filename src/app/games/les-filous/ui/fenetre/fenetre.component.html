@@ -1,0 +1,7 @@
+<dialog #dialogue class="fenetre" [attr.aria-labelledby]="idTitre" (close)="surFermeture()">
+  <h2 class="fenetre__titre" [id]="idTitre">{{ titre() }}</h2>
+  <ng-content />
+  <div class="fenetre__bas">
+    <button type="button" class="bouton bouton--secondaire" (click)="fermee.emit()">Fermer</button>
+  </div>
+</dialog>

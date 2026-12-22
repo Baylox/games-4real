@@ -1,0 +1,229 @@
+import { validerConfiguration } from '../domaine/configuration';
+import { contratsRemplis, PLIS_PAR_MANCHE, tirerOffres, voisinDe } from '../domaine/contrats';
+import { ErreurJeu } from '../domaine/erreurs';
+import type { Alea, Configuration, Contrat, MancheJouee } from '../domaine/types';
+import { estTerminee, manchesReussies } from '../domaine/verdict';
+import { exigerPhase } from './phase';
+import { VERSION_SESSION, type Etape, type Manche, type SessionFilous } from './types';
+
+export function demarrerSession(configuration: Configuration, alea: Alea): SessionFilous {
+  validerConfiguration(configuration);
+  const nombre = configuration.prenoms.length;
+  return {
+    version: VERSION_SESSION,
+    configuration: { ...configuration, prenoms: [...configuration.prenoms] },
+    manches: [nouvelleManche(nombre, Math.floor(alea() * nombre), alea)],
+    etape: { phase: 'donne' },
+  };
+}
+
+export function mancheEnCours(session: SessionFilous): Manche {
+  return session.manches[session.manches.length - 1];
+}
+
+/** Les manches dont les contrats sont tous dévoilés : celle en cours n'en est qu'au bilan. */
+export function manchesTerminees(session: SessionFilous): MancheJouee[] {
+  const { phase } = session.etape;
+  const terminees =
+    phase === 'bilan' || phase === 'fin' ? session.manches : session.manches.slice(0, -1);
+  return terminees.map(mancheJouee);
+}
+
+/** Une manche où chacun a choisi et accusé. */
+export function mancheJouee(manche: Manche): MancheJouee {
+  return {
+    premier: manche.premier,
+    contrats: manche.contrats.filter((contrat) => contrat !== null),
+    plis: manche.plis,
+    accusations: manche.accusations.filter((accusation) => accusation !== null),
+  };
+}
+
+/** L'ordre dans lequel on joue, et dans lequel le téléphone passe, cette manche-ci. */
+export function ordreDeJeu(session: SessionFilous): number[] {
+  const { premier } = mancheEnCours(session);
+  const nombre = nombreDeJoueurs(session);
+  return Array.from({ length: nombre }, (_, rang) => (premier + rang) % nombre);
+}
+
+/** Les cartes sont en main : le téléphone passe au premier joueur. */
+export function commencerLaManche(session: SessionFilous): SessionFilous {
+  exigerPhase(session, 'donne');
+  return aLEtape(session, { phase: 'choix', joueur: mancheEnCours(session).premier });
+}
+
+/** Le joueur garde un de ses deux contrats ; le téléphone passe au suivant. */
+export function choisirContrat(session: SessionFilous, contrat: Contrat): SessionFilous {
+  const { joueur } = exigerPhase(session, 'choix');
+  const manche = mancheEnCours(session);
+  if (!manche.offres[joueur].includes(contrat)) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
+  const suivant = joueurSuivant(session, joueur);
+  return avecLaManche(
+    session,
+    { contrats: remplacer(manche.contrats, joueur, contrat) },
+    suivant === null ? { phase: 'annonces' } : { phase: 'choix', joueur: suivant },
+  );
+}
+
+/** Le contrat de ce joueur cette manche-ci, pour qu'il le relise ; `null` s'il n'a pas choisi. */
+export function contratDe(session: SessionFilous, joueur: number): Contrat | null {
+  return mancheEnCours(session).contrats[joueur] ?? null;
+}
+
+export function commencerLesPlis(session: SessionFilous): SessionFilous {
+  exigerPhase(session, 'annonces');
+  return aLEtape(session, { phase: 'plis' });
+}
+
+/** Ce joueur ramasse le pli. Au sixième, la table vérifie le compte. */
+export function noterPli(session: SessionFilous, gagnant: number): SessionFilous {
+  exigerPhase(session, 'plis');
+  exigerJoueur(session, gagnant);
+  const plis = [...mancheEnCours(session).plis, gagnant];
+  return avecLaManche(
+    session,
+    { plis },
+    { phase: plis.length < PLIS_PAR_MANCHE ? 'plis' : 'compte' },
+  );
+}
+
+export function annulerDernierPli(session: SessionFilous): SessionFilous {
+  exigerPhase(session, 'plis', 'compte');
+  const { plis } = mancheEnCours(session);
+  return plis.length === 0
+    ? session
+    : avecLaManche(session, { plis: plis.slice(0, -1) }, { phase: 'plis' });
+}
+
+/** Le pli de ce rang a été ramassé par quelqu'un d'autre : la table le corrige. */
+export function corrigerPli(session: SessionFilous, rang: number, gagnant: number): SessionFilous {
+  const etape = exigerPhase(session, 'compte');
+  exigerJoueur(session, gagnant);
+  const { plis } = mancheEnCours(session);
+  if (plis[rang] === undefined) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
+  return avecLaManche(session, { plis: remplacer(plis, rang, gagnant) }, etape);
+}
+
+/** Le compte est bon : les plis ne se corrigent plus. */
+export function confirmerLeCompte(session: SessionFilous): SessionFilous {
+  exigerPhase(session, 'compte');
+  return aLEtape(session, { phase: 'debat' });
+}
+
+export function ouvrirLesAccusations(session: SessionFilous): SessionFilous {
+  exigerPhase(session, 'debat');
+  return aLEtape(session, { phase: 'accusation', joueur: mancheEnCours(session).premier });
+}
+
+/**
+ * Les contrats dont on peut accuser ce joueur : ceux que ses plis ont remplis. La liste se déduit de
+ * plis connus de tous, elle ne dit rien de son vrai contrat.
+ */
+export function accusationsPossibles(session: SessionFilous, cible: number): Contrat[] {
+  return contratsRemplis(cible, mancheEnCours(session).plis, nombreDeJoueurs(session));
+}
+
+export function accuser(session: SessionFilous, cible: number, contrat: Contrat): SessionFilous {
+  const { joueur } = exigerPhase(session, 'accusation');
+  exigerJoueur(session, cible);
+  if (cible === joueur || !accusationsPossibles(session, cible).includes(contrat)) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
+  const { accusations, premier } = mancheEnCours(session);
+  const suivant = joueurSuivant(session, joueur);
+  return avecLaManche(
+    session,
+    { accusations: remplacer(accusations, joueur, { cible, contrat }) },
+    suivant === null
+      ? { phase: 'revelation', joueur: premier }
+      : { phase: 'accusation', joueur: suivant },
+  );
+}
+
+/** Le verdict suivant ; après le dernier, le bilan de la manche. */
+export function verdictSuivant(session: SessionFilous): SessionFilous {
+  const { joueur } = exigerPhase(session, 'revelation');
+  const suivant = joueurSuivant(session, joueur);
+  return aLEtape(
+    session,
+    suivant === null ? { phase: 'bilan' } : { phase: 'revelation', joueur: suivant },
+  );
+}
+
+/** Vrai si la partie s'arrête après les manches terminées. */
+export function partieJouee(session: SessionFilous): boolean {
+  const terminees = manchesTerminees(session);
+  return estTerminee(
+    manchesReussies(terminees, nombreDeJoueurs(session)),
+    terminees.length,
+    session.configuration.objectif,
+  );
+}
+
+/** Après le bilan : l'écran de fin, ou une nouvelle manche ouverte par le voisin. */
+export function suite(session: SessionFilous, alea: Alea): SessionFilous {
+  exigerPhase(session, 'bilan');
+  if (partieJouee(session)) {
+    return aLEtape(session, { phase: 'fin' });
+  }
+  const nombre = nombreDeJoueurs(session);
+  const premier = voisinDe(mancheEnCours(session).premier, nombre);
+  return {
+    ...session,
+    manches: [...session.manches, nouvelleManche(nombre, premier, alea)],
+    etape: { phase: 'donne' },
+  };
+}
+
+export function rejouer(session: SessionFilous, alea: Alea): SessionFilous {
+  exigerPhase(session, 'fin');
+  return demarrerSession(session.configuration, alea);
+}
+
+function nouvelleManche(nombre: number, premier: number, alea: Alea): Manche {
+  const personne = Array.from({ length: nombre }, () => null);
+  return {
+    premier,
+    offres: tirerOffres(nombre, alea),
+    contrats: personne,
+    plis: [],
+    accusations: personne,
+  };
+}
+
+function nombreDeJoueurs(session: SessionFilous): number {
+  return session.configuration.prenoms.length;
+}
+
+/** Le suivant dans l'ordre du jeu, ou `null` après le dernier. */
+function joueurSuivant(session: SessionFilous, joueur: number): number | null {
+  const suivant = voisinDe(joueur, nombreDeJoueurs(session));
+  return suivant === mancheEnCours(session).premier ? null : suivant;
+}
+
+function exigerJoueur(session: SessionFilous, joueur: number): void {
+  if (session.configuration.prenoms[joueur] === undefined) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
+}
+
+function remplacer<T>(liste: readonly T[], rang: number, valeur: T): T[] {
+  return liste.map((element, index) => (index === rang ? valeur : element));
+}
+
+function aLEtape(session: SessionFilous, etape: Etape): SessionFilous {
+  return { ...session, etape };
+}
+
+function avecLaManche(
+  session: SessionFilous,
+  changements: Partial<Manche>,
+  etape: Etape,
+): SessionFilous {
+  const manche = { ...mancheEnCours(session), ...changements };
+  return { ...session, manches: [...session.manches.slice(0, -1), manche], etape };
+}

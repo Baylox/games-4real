@@ -340,7 +340,7 @@ describe('AccueilComponent, groupes de jeux', () => {
     expect(
       groupes(racine).map((groupe) => [nomDuGroupe(racine, groupe), titresDesJeux(groupe)]),
     ).toEqual([
-      ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires']],
+      ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires', 'Les filous']],
       ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe']],
       ['Les autres jeux', ['Le complice', 'Le grain de sable']],
     ]);
@@ -366,6 +366,7 @@ describe('AccueilComponent, groupes de jeux', () => {
       '/intrus',
       '/la-bombe',
       '/les-faussaires',
+      '/les-filous',
       '/la-pendule',
       '/echec-et-paire',
       '/echecs-au-de',

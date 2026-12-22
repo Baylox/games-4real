@@ -29,6 +29,7 @@ import {
   JOUEURS_MINIMUM as MINIMUM_ECHECS_AU_DE,
 } from './echecs-au-de/domaine/configuration';
 import { CLE_REGLAGES_ECHECS_AU_DE, CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
+import { CLE_REGLAGES_FILOUS, CLE_SESSION_FILOUS } from './les-filous/session/cles';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_FAUSSAIRES,
   JOUEURS_MINIMUM as MINIMUM_FAUSSAIRES,
@@ -51,13 +52,14 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Les faussaires, les quatre jeux d’échecs, puis Le complice et Le grain de sable, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, Les filous, les quatre jeux d’échecs, puis Le complice et Le grain de sable, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
         'L’intrus',
         'La bombe',
         'Les faussaires',
+        'Les filous',
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
@@ -73,6 +75,7 @@ describe('registre des jeux', () => {
       intrus: 'soiree',
       'la-bombe': 'soiree',
       'les-faussaires': 'soiree',
+      'les-filous': 'soiree',
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
       'echecs-au-de': 'echecs',
@@ -178,6 +181,32 @@ describe('registre des jeux', () => {
       assert.equal(bombe?.partieAReprendre({ etape: { phase: 'meche' } }), true);
       assert.equal(bombe?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(bombe?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Les filous', () => {
+    const filous = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'les-filous');
+
+    it('se joue en petit comité, de 3 à 5', () => {
+      assert.equal(typeof filous?.routes, 'function');
+      assert.deepEqual([filous?.joueursMin, filous?.joueursMax], [3, 5]);
+      assert.equal(
+        filous?.accroche,
+        'Un vrai jeu de cartes, et un contrat secret. Remplis-le sans que personne le devine.',
+      );
+    });
+
+    it('se reprend et se rejoue avec ses réglages', async () => {
+      assert.equal(filous?.cleSession, CLE_SESSION_FILOUS);
+      assert.equal(filous?.partieAReprendre({ etape: { phase: 'plis' } }), true);
+      assert.equal(filous?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_FILOUS, { objectif: 3 });
+      const presents = ['Alice', 'Bruno', 'Chloé'];
+      assert.deepEqual((await filous?.chargerConfigurationRetenue())?.(stockage, presents), {
+        prenoms: presents,
+        objectif: 3,
+      });
     });
   });
 

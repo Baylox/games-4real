@@ -1,0 +1,24 @@
+<header class="ecran__entete">
+  <h1 class="revelation__titre">{{ titre() }}</h1>
+</header>
+
+<div class="revelation__scene">
+  <app-carte taille="moyenne" [teinte]="ligne().joueur.teinte" />
+  <app-pictogramme class="revelation__pictogramme" [contrat]="ligne().contrat" />
+</div>
+
+<div class="section revelation__texte">
+  <p class="revelation__bref">{{ bref() }}.</p>
+  <p class="chapeau">{{ plis() }}</p>
+</div>
+
+<div class="revelation__verdict" role="status" [attr.data-verdict]="ligne().verdict">
+  <p class="revelation__resultat" data-testid="verdict">{{ verdict() }}</p>
+  <p data-testid="raison">{{ raison() }}</p>
+</div>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
+    {{ dernier() ? 'Voir le bilan' : 'Contrat suivant' }}
+  </button>
+</div>

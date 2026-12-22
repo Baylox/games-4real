@@ -1,0 +1,51 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.revelation__titre {
+  @include commun.mots-entiers;
+}
+
+.revelation__scene {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
+
+.revelation__pictogramme {
+  scale: 2;
+}
+
+.revelation__texte {
+  gap: var(--espace-1);
+}
+
+.revelation__bref {
+  font-weight: 650;
+}
+
+// Le verdict se lit dans le texte ; la barre de couleur ne fait que l'appuyer.
+.revelation__verdict {
+  padding: var(--espace-3) var(--espace-4);
+  border-left: 0.35rem solid var(--texte-doux);
+  border-radius: var(--rayon-petit);
+  background: var(--surface);
+
+  &[data-verdict='reussi'] {
+    border-color: var(--action);
+  }
+
+  &[data-verdict='decouvert'] {
+    border-color: var(--danger);
+  }
+}
+
+.revelation__resultat {
+  font-size: var(--taille-intertitre);
+  font-weight: 700;
+}

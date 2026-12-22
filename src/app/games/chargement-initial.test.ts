@@ -89,6 +89,7 @@ describe('Les jeux dans le chargement initial', () => {
   it('les bornes de joueurs ne tirent que d’autres bornes de joueurs', () => {
     for (const jeu of [
       'les-faussaires',
+      'les-filous',
       'le-grain-de-sable',
       'la-pendule',
       'echec-et-paire',
