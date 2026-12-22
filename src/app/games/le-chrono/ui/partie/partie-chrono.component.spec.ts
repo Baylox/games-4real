@@ -292,6 +292,51 @@ describe('PartieChronoComponent', () => {
       expect(titre(montage.racine)).toBe('Passe le téléphone à Chloé');
     });
 
+    it('pose le focus sur « Stop » dès « Partir », le titre restant lu avec le bouton', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+
+      const stop = element<HTMLButtonElement>(montage.racine, 'bouton-stop');
+      expect(document.activeElement).toBe(stop);
+      const description = (stop.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => propre(document.getElementById(id)?.textContent))
+        .join(' ');
+      expect(description).toBe('À toi, Bruno Cible : 10 secondes');
+    });
+
+    it('ne déplace pas le focus quand le chrono se cache', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      await montage.attendre(3_100);
+
+      expect(texte(montage.racine, 'cadran')).toBe('Chrono caché');
+      expect(document.activeElement).toBe(element(montage.racine, 'bouton-stop'));
+    });
+
+    it('ignore la répétition automatique d’une touche sur « Stop », pas un vrai appui', async () => {
+      const montage = await monter(cEstMoi(auTourDeBruno()));
+      await toucher(montage, 'Partir');
+      const stop = element<HTMLButtonElement>(montage.racine, 'bouton-stop');
+
+      for (const key of ['Enter', ' ']) {
+        const repetition = new KeyboardEvent('keydown', {
+          key,
+          repeat: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        stop.dispatchEvent(repetition);
+        expect(repetition.defaultPrevented).toBe(true);
+      }
+      const appui = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      stop.dispatchEvent(appui);
+      expect(appui.defaultPrevented).toBe(false);
+
+      await toucherTout(montage, 'Stop');
+      expect(sessionEnregistree(montage.stockage).temps).toEqual([962, 0, null]);
+    });
+
     it('retient le temps au « Stop », claque, vibre et passe le téléphone, sans rien dire du temps', async () => {
       const montage = await monter(cEstMoi(auTourDeBruno()));
       await toucher(montage, 'Partir');
