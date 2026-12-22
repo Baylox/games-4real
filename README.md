@@ -100,8 +100,15 @@ vote en secret ; le camp du joueur désigné est révélé, et personne n’est 
 en démasquant les deux faussaires, les faussaires à la seconde erreur. Comme La taupe, ce jeu ne rapporte aucun point : l’écran de fin
 raconte qui a truqué quoi.
 
+Onzième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
+plus près de 8, 12 puis 16 secondes, mais un saboteur tiré en secret doit rater d’au moins 2 secondes
+(« poser un grain de sable ») dans deux manches sur trois sans se faire démasquer. Pendant l’essai, la
+table débat d’une question lue à voix haute. Ensuite, le téléphone montre les écarts sans les prénoms,
+chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare. Deux manches sans grain
+de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
+
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
-faussaires),
+faussaires, Le grain de sable),
 « Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
 La taupe), puis « Les autres jeux »
 (La guirlande, Le chrono à l’aveugle, Le complice). Chaque jeu porte sa `famille` dans le registre ;
@@ -212,6 +219,12 @@ src/app/
       domaine/          cibles, mesure au centième, classement et points, anti double toucher : TypeScript pur
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionChronoStore
+    le-grain-de-sable/
+      domaine/          cibles, écart à la demi-seconde, liste et annonces, verdict : TypeScript pur
+      data/             questions lues à la table (questions.json)
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionGrainStore ; reprend du Chrono à l'aveugle la
+                        mesure du temps et le délai entre deux touchers, sans copie
     la-pendule/
       domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points, et
                         l'horloge à deux temps (horloge.ts) : TypeScript pur, partagé avec Échec et paire
@@ -317,6 +330,18 @@ puis se cache : sa minuterie s'arrête et l'écran ne change plus d'un caractèr
 n'arrête rien ; un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré, sauf
 « Stop », jamais bloqué. Un signal discret marque la révélation de chaque manche, puis le passage à
 l'écran de fin, une seule fois : réafficher une partie déjà finie ne le rejoue pas.
+
+La session du Grain de sable passe par les états `roles`, puis `passage`, `essai`, `chrono` et
+`ecart` pour chaque joueur, `annonces` et `bilan` pour chaque manche, enfin `debat`, `vote` et `fin`.
+Un essai dure la même chose pour tous, jusqu’à 3 secondes après la cible (`dureeDeLEssai`) : « Stop »
+retient l’écart sans changer d’écran, et l’essai n’a ni son ni vibration. Un essai coupé (rechargement,
+arrière-plan) recommence avant « Stop », et garde son écart après. L’écart se compte en demi-secondes :
+plusieurs joueurs partagent le même, et un mensonge désigne un groupe, pas une personne. Une manche
+propre (aucun écart de 2 secondes ou plus) n’a pas d’annonces. La vue donnée aux écrans ne contient,
+avant la fin, que le rôle ou l’écart de celui qui tient le téléphone. Rien ne va au classement ni à
+l’historique de la soirée : le store n’appelle ni `ScoresService` ni `HistoriqueService`. Les
+questions (`data/questions.json`) commencent par « Qui de nous » et n’appellent aucun nombre ; elles ne
+reviennent pas tant qu’il en reste assez de nouvelles (`le-grain-de-sable:questions-posees`).
 
 La session de La pendule d’échecs passe par les états `pret` (avant « Commencer »), `tour` (le
 temps du joueur au trait s'écoule), `pause` et `fin` (temps tombé, mat ou abandon, nulle). Elle
@@ -442,7 +467,9 @@ et sans navigateur :
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
   un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
   moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
-  débordement. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
+  débordement. Pour Le grain de sable (`e2e/le-grain-de-sable.spec.ts`), horloge pilotée elle aussi : le
+  saboteur qui s’échappe, démasqué, ou battu par deux manches propres, des rechargements avant et après
+  « Stop », et tous les écrans à 360 × 740 jusqu’à dix longs prénoms, dans les trois affichages. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
   la paire (les paires lues à l'appui maintenu, « Manqué », « Touché », la revanche et « Rejouer »), une
   accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,
   prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
@@ -497,7 +524,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points, comme La taupe et Les faussaires, n'appelle ni l'un ni l'autre.
+   Un jeu sans points, comme La taupe, Les faussaires et Le grain de sable, n'appelle ni l'un ni l'autre.
 
 ## Réglages retenus et « Rejouer »
 
