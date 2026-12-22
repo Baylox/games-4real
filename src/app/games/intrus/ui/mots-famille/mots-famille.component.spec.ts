@@ -258,6 +258,82 @@ describe('MotsFamilleComponent', () => {
       expect(racine.querySelector('dialog[open]')).toBeNull();
     });
 
+    describe('focus et annonce', () => {
+      const NOEL = ['Sapin', 'Épicéa'];
+
+      async function monterDansLaPage(enregistre: unknown): Promise<void> {
+        await monter(enregistre);
+        document.body.appendChild(racine);
+      }
+
+      afterEach(() => {
+        racine.remove();
+      });
+
+      async function retirer(position: number): Promise<void> {
+        const bouton = boutonRetirer(lignes()[position]);
+        bouton.focus();
+        bouton.click();
+        await fixture.whenStable();
+      }
+
+      it('passe au bouton « Retirer » de la paire suivante', async () => {
+        await monterDansLaPage([MAMIE, NOEL, VACANCES]);
+
+        await retirer(1);
+
+        expect(pairesAffichees()).toEqual([MAMIE, VACANCES]);
+        expect(document.activeElement).toBe(boutonRetirer(lignes()[1]));
+      });
+
+      it('revient au bouton « Retirer » de la paire précédente après la dernière', async () => {
+        await monterDansLaPage([MAMIE, VACANCES]);
+
+        await retirer(1);
+
+        expect(document.activeElement).toBe(boutonRetirer(lignes()[0]));
+      });
+
+      it('rend la main au champ « Premier mot » quand il ne reste aucune paire', async () => {
+        await monterDansLaPage([MAMIE]);
+
+        await retirer(0);
+
+        expect(parTestId('aucune-paire')).not.toBeNull();
+        expect(document.activeElement).toBe(champ('Premier mot'));
+      });
+
+      it('annonce le retrait dans une région de statut', async () => {
+        await monterDansLaPage([NOEL, VACANCES]);
+        const statut = racine.querySelector('[role="status"]');
+        expect(texte(statut)).toBe('');
+
+        await retirer(0);
+
+        expect(racine.querySelector('[role="status"]')).toBe(statut);
+        expect(texte(statut)).toBe('Paire Sapin / Épicéa retirée.');
+      });
+
+      it('garde l’annonce quand la dernière paire part', async () => {
+        await monterDansLaPage([NOEL]);
+
+        await retirer(0);
+
+        expect(texte(racine.querySelector('[role="status"]'))).toBe(
+          'Paire Sapin / Épicéa retirée.',
+        );
+      });
+
+      it('efface l’annonce dès qu’une paire est ajoutée', async () => {
+        await monterDansLaPage([NOEL]);
+        await retirer(0);
+
+        await ajouter('Mamie Jeanne', 'Tata Odile');
+
+        expect(texte(racine.querySelector('[role="status"]'))).toBe('');
+      });
+    });
+
     it('rend le formulaire quand on repasse sous les 100 paires', async () => {
       await monter(Array.from({ length: 100 }, (_, i) => [`Mot ${i}`, `Autre ${i}`]));
 

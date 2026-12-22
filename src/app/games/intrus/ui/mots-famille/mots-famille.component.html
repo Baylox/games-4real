@@ -92,6 +92,7 @@
             <span class="mots-famille__mot" data-testid="mot-famille">{{ paire[1] }}</span>
           </span>
           <button
+            #boutonRetrait
             type="button"
             class="bouton bouton--discret mots-famille__retirer"
             (click)="retirer(index)"
@@ -103,6 +104,8 @@
     </ul>
   </section>
 }
+
+<p class="visuellement-cache" role="status" data-testid="annonce-retrait">{{ annonce() }}</p>
 
 <div class="zone-pouce">
   <a class="bouton bouton--secondaire" routerLink="/intrus">Revenir à L’intrus</a>
