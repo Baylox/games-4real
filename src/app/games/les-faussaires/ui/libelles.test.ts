@@ -30,6 +30,10 @@ import {
 
 const TOUTES_LES_REGLES = reglesDuJeu().join('\n');
 
+it('les règles des Faussaires ne parlent ni de points ni de classement', () => {
+  assert.doesNotMatch(TOUTES_LES_REGLES, /points?\b|classement/);
+});
+
 describe('les règles affichées', () => {
   it('commencent par la règle en une phrase', () => {
     assert.equal(
@@ -53,7 +57,7 @@ describe('les règles affichées', () => {
       'ni papier ni crayon',
       'à main levée',
       'ne vote plus et ne truque plus rien',
-      'aucun point',
+      'raconte à la fin qui a truqué quoi',
     ]) {
       assert.ok(TOUTES_LES_REGLES.includes(morceau), morceau);
     }

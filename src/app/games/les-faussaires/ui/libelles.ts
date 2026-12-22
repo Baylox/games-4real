@@ -15,7 +15,7 @@ export function reglesDuJeu(): readonly string[] {
     'Le jour, chacun à son tour raconte son télégramme, vrai ou inventé, puis la table débat. Tout se dit, rien ne se montre ; ni papier ni crayon.',
     'Puis chacun vote en secret, sur le téléphone. En cas d’égalité, la table tranche à main levée.',
     'Le camp du joueur désigné est révélé. Un honnête, c’est une erreur, mais il reste en jeu. Un faussaire démasqué ne vote plus et ne truque plus rien ; il parle toujours. Les télégrammes suivants ne citent plus ni l’un ni l’autre.',
-    'Ce jeu ne rapporte aucun point : un camp gagne, et le téléphone raconte à la fin qui a truqué quoi.',
+    'Le téléphone raconte à la fin qui a truqué quoi.',
   ].map(avecInsecables);
 }
 
