@@ -109,7 +109,11 @@ export class PartieNuitComponent {
     revenirEnHautAChaqueEcran(this.contenuAffiche);
     const veille = inject(VeilleService);
     veille.activer();
-    inject(DestroyRef).onDestroy(() => veille.desactiver());
+    inject(DestroyRef).onDestroy(() => {
+      veille.desactiver();
+      // Le store survit à l'écran : au retour par la navigation, le tuyau attend la bonne personne.
+      this.store.couvrirLAppel();
+    });
   }
 
   /** Le premier appel, tiré au sort. */

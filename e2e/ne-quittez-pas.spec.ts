@@ -391,6 +391,26 @@ test('un rechargement en plein appel reprend au même endroit, sans montrer le t
   await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
 });
 
+test('revenir sur la partie par la navigation ne montre pas le tuyau', async ({ page }) => {
+  await commencerUnePartie(page, PRENOMS);
+  await lireToutesLesCartes(page, PRENOMS);
+  await toucher(page, 'Commencer la nuit');
+  const premier = await quiDecroche(page, PRENOMS);
+  await toucher(page, 'Décrocher');
+  await toucher(page, 'J’ai répondu');
+  await toucher(page, 'J’ai répondu');
+  const tuyau = await lireLeTuyau(page, PRENOMS);
+
+  // Un geste « retour » ramène sur l'écran de configuration, sans recharger la page.
+  await page.goBack();
+  await expect(titre(page)).toHaveText('Ne quittez pas');
+  await page.getByRole('link', { name: 'Reprendre la partie' }).click();
+  await expect(titre(page)).toHaveText(passeA(premier));
+  await expect(page.getByTestId('tuyau')).toHaveCount(0);
+  await toucher(page, 'Reprendre l’appel');
+  expect(await lireLeTuyau(page, PRENOMS)).toEqual(tuyau);
+});
+
 test('à 4, le dormeur a un camp ; à 7, le répondeur parle à toute la table', async ({ page }) => {
   await commencerUnePartie(page, PRENOMS.slice(0, 4));
   await lireToutesLesCartes(page, PRENOMS.slice(0, 4));

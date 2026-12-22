@@ -289,6 +289,26 @@ describe('PartieNuitComponent', () => {
       await toucher(montage, bouton(racine, 'Reprendre l’appel'));
       expect(textes(racine, 'question')).toEqual([question]);
     });
+
+    it('se cache quand on quitte l’écran de partie, puis rend le même tuyau', async () => {
+      const montage = await monter(sonnerie());
+      await toucher(montage, bouton(montage.racine, 'Décrocher'));
+      await toucher(montage, bouton(montage.racine, 'J’ai répondu'));
+      await toucher(montage, bouton(montage.racine, 'J’ai répondu'));
+      const tuyau = textes(montage.racine, 'tuyau');
+      expect(tuyau).toHaveLength(1);
+
+      // Le store survit à l'écran, comme quand on revient par la navigation.
+      montage.fixture.destroy();
+      const fixture = TestBed.createComponent(PartieNuitComponent);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const retour: Montage = { ...montage, fixture, racine: fixture.nativeElement as HTMLElement };
+      expect(titre(retour.racine)).toBe('Passe le téléphone à Alice');
+      expect(elements(retour.racine, 'tuyau')).toHaveLength(0);
+      await toucher(retour, bouton(retour.racine, 'Reprendre l’appel'));
+      expect(textes(retour.racine, 'tuyau')).toEqual(tuyau);
+    });
   });
 
   describe('le récit', () => {

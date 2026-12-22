@@ -105,7 +105,7 @@ export class SessionNuitStore {
     });
   }
 
-  /** La page passe en arrière-plan pendant un appel : au retour, le tuyau est caché. */
+  /** La page passe en arrière-plan ou l'écran de partie est quitté : au retour, le tuyau est caché. */
   couvrirLAppel(): void {
     if (this.etat()?.etape.phase === 'appel') {
       this.couverture.set(true);
