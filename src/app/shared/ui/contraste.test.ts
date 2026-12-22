@@ -87,3 +87,48 @@ describe('thème à fort contraste', () => {
     });
   }
 });
+
+describe('champ texte au repos, thème par défaut', () => {
+  const SEUIL = 3;
+  const jetons = readFileSync(new URL('../../../styles/_jetons.scss', import.meta.url), 'utf8');
+  const formulaires = readFileSync(
+    new URL('../../../styles/_formulaires.scss', import.meta.url),
+    'utf8',
+  );
+  const palette = couleursDuBloc(jetons, ':root');
+
+  // Couleur d'une variable du thème, en suivant les alias « var(--…) » jusqu'à la palette.
+  function couleur(variable: string): string {
+    if (palette[variable] !== undefined) {
+      return palette[variable];
+    }
+    const alias = new RegExp(`${variable}\\s*:\\s*var\\((--[\\w-]+)\\)\\s*;`).exec(jetons)?.[1];
+    assert.ok(alias, `Variable « ${variable} » introuvable dans les jetons`);
+    return couleur(alias);
+  }
+
+  // Déclarations propres à .saisie, avant ses blocs imbriqués (:focus-visible, erreur…).
+  const debut = formulaires.indexOf('.saisie {');
+  const declarations = formulaires.slice(debut, formulaires.indexOf('&', debut));
+  const bordure = /^\s*border\s*:\s*([^;]+);/m.exec(declarations)?.[1] ?? '';
+
+  it('dessine une bordure au repos, pas une bordure transparente', () => {
+    assert.match(bordure, /var\(--[\w-]+\)/, `bordure au repos : « ${bordure} »`);
+  });
+
+  for (const fond of ['--fond', '--surface']) {
+    it(`la bordure au repos atteint ${SEUIL}:1 sur ${fond}`, () => {
+      const variable = /var\((--[\w-]+)\)/.exec(bordure)?.[1] ?? '';
+      assert.ok(variable, `bordure au repos : « ${bordure} »`);
+      const rapport = rapportDeContraste(couleur(variable), couleur(fond));
+      assert.ok(rapport >= SEUIL, `${variable} sur ${fond} : ${rapport.toFixed(2)}:1`);
+    });
+  }
+
+  it('épaissit le contour au focus pour le distinguer du repos', () => {
+    const focus = formulaires.indexOf('&:focus-visible {', debut);
+    const bloc = formulaires.slice(focus, formulaires.indexOf('}', focus));
+    assert.match(bloc, /border-color\s*:\s*var\(--focus\)/);
+    assert.match(bloc, /box-shadow\s*:[^;]*var\(--focus\)/);
+  });
+});
