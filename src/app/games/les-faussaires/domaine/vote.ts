@@ -1,11 +1,4 @@
-import { NOMBRE_DE_FAUSSAIRES } from './nuit';
 import type { Camp } from './types';
-
-/** À la seconde erreur de la table, les faussaires gagnent. */
-export const ERREURS_POUR_PERDRE = 2;
-
-/** Au plus trois nuits : la troisième, un faussaire démasqué et une erreur, le vote décide de tout. */
-export const NUITS_AU_PLUS = NOMBRE_DE_FAUSSAIRES + ERREURS_POUR_PERDRE - 1;
 
 /** Le nombre de voix contre chaque joueur. */
 export function voixDe(votes: readonly (number | null)[]): number[] {
@@ -63,10 +56,14 @@ export function bilan(faussaires: readonly number[], designes: readonly number[]
 }
 
 /** Le camp qui a gagné, `null` tant que la partie continue. */
-export function vainqueur(faussaires: readonly number[], designes: readonly number[]): Camp | null {
+export function vainqueur(
+  faussaires: readonly number[],
+  designes: readonly number[],
+  erreursPourPerdre: number,
+): Camp | null {
   const { demasques, erreurs } = bilan(faussaires, designes);
-  if (demasques >= NOMBRE_DE_FAUSSAIRES) {
+  if (demasques >= faussaires.length) {
     return 'honnete';
   }
-  return erreurs >= ERREURS_POUR_PERDRE ? 'faussaire' : null;
+  return erreurs >= erreursPourPerdre ? 'faussaire' : null;
 }

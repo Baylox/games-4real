@@ -20,11 +20,18 @@
     } @empty {
       <p data-testid="faux">Tous les télégrammes étaient vrais.</p>
     }
-    <p class="fin__vote">
-      La table a désigné {{ journee.designe.prenom }}&nbsp;: {{ libelleCamp(journee.camp) }}.
-    </p>
+    @if (journee.accusation; as accusation) {
+      <p class="fin__vote">
+        La table a désigné {{ accusation.designe.prenom }}&nbsp;:
+        {{ libelleCamp(accusation.camp) }}.
+      </p>
+    }
     <details class="fin__details">
-      <summary>Tous les télégrammes et les votes</summary>
+      <summary>
+        {{
+          journee.votes.length > 0 ? 'Tous les télégrammes et les votes' : 'Tous les télégrammes'
+        }}
+      </summary>
       <ul role="list" aria-label="Les télégrammes">
         @for (telegramme of journee.telegrammes; track telegramme.lecteur.id) {
           <li>
@@ -33,11 +40,13 @@
           </li>
         }
       </ul>
-      <ul role="list" aria-label="Les votes">
-        @for (vote of journee.votes; track vote.votant.id) {
-          <li>{{ vote.votant.prenom }} a voté contre {{ vote.suspect.prenom }}.</li>
-        }
-      </ul>
+      @if (journee.votes.length > 0) {
+        <ul role="list" aria-label="Les votes">
+          @for (vote of journee.votes; track vote.votant.id) {
+            <li>{{ vote.votant.prenom }} a voté contre {{ vote.suspect.prenom }}.</li>
+          }
+        </ul>
+      }
     </details>
   </section>
 }

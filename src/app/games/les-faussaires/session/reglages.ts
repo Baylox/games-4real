@@ -1,6 +1,6 @@
 import type { Stockage } from '../../../core/stockage/stockage';
 import {
-  DISCUSSION_PAR_DEFAUT,
+  discussionParDefaut,
   estDureeDeDiscussion,
   validerConfiguration,
 } from '../domaine/configuration';
@@ -17,10 +17,12 @@ const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
   typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 
 /** Les réglages retenus, une valeur illisible étant remplacée par sa valeur par défaut. */
-export function lireReglages(stockage: Stockage): ReglagesFaussaires {
+export function lireReglages(stockage: Stockage, nombreJoueurs: number): ReglagesFaussaires {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_FAUSSAIRES, {}, estObjet);
   const discussion = brut['discussion'];
-  return { discussion: estDureeDeDiscussion(discussion) ? discussion : DISCUSSION_PAR_DEFAUT };
+  return {
+    discussion: estDureeDeDiscussion(discussion) ? discussion : discussionParDefaut(nombreJoueurs),
+  };
 }
 
 export function enregistrerReglages(stockage: Stockage, configuration: Configuration): void {
@@ -36,7 +38,7 @@ export function configurationRetenue(
   stockage: Stockage,
   prenoms: readonly string[],
 ): Configuration | null {
-  const configuration: Configuration = { prenoms, ...lireReglages(stockage) };
+  const configuration: Configuration = { prenoms, ...lireReglages(stockage, prenoms.length) };
   try {
     validerConfiguration(configuration);
     return configuration;

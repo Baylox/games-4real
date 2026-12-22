@@ -5,6 +5,8 @@ import {
   BRUNO,
   continuer,
   demarrer,
+  demarrerA4,
+  demarrerA5,
   EMMA,
   horloge,
   jouer,
@@ -14,10 +16,12 @@ import {
   toutLeMondeDesigne,
 } from './aides-test';
 import {
+  accuser,
   demarrerSession,
   departager,
   faireConfiance,
   passerAuVote,
+  passerALaNuit,
   poserLaCarte,
   rejouer,
   reveler,
@@ -194,6 +198,77 @@ describe('la fin', () => {
   });
 });
 
+describe('à 5 joueurs', () => {
+  it('l’accusation se fait au doigt : un seul toucher, sans faire tourner le téléphone', () => {
+    const accusation = passerAuVote(passerLaNuit(demarrerA5()));
+    assert.deepEqual(accusation.etape, { phase: 'designation' });
+    assert.throws(() => voter(accusation, 1), erreurDeCode('PHASE_INCORRECTE'));
+
+    const session = accuser(accusation, BRUNO);
+    assert.deepEqual(session.etape, { phase: 'revelation' });
+    assert.deepEqual(session.jours, [{ votes: [null, null, null, null, null], designe: BRUNO }]);
+    assert.equal(continuer(session).nuits.length, 2);
+  });
+
+  it('refuse d’accuser un joueur dont le camp est connu, ou qui n’existe pas', () => {
+    const lendemain = continuer(jouerLaJournee(demarrerA5(), 0));
+    const accusation = passerAuVote(passerLaNuit(lendemain));
+    for (const choix of [0, 5, -1]) {
+      assert.throws(() => accuser(accusation, choix), erreurDeCode('CHOIX_INVALIDE'));
+    }
+  });
+
+  it('se gagne et se perd comme à une grande table', () => {
+    assert.deepEqual(jouer([0, BRUNO, EMMA], undefined, demarrerA5()).etape, { phase: 'fin' });
+    assert.deepEqual(jouer([0, 2], undefined, demarrerA5()).etape, { phase: 'fin' });
+    assert.equal(jouer([0, BRUNO], undefined, demarrerA5()).etape.phase, 'nuit');
+  });
+});
+
+describe('à 4 joueurs', () => {
+  const secondeNuit = () => continuerSansVote(passerLaNuit(demarrerA4()));
+  const continuerSansVote = (session: SessionFaussaires) => passerALaNuit(session, mulberry32(3));
+
+  it('cache un seul faussaire', () => {
+    assert.deepEqual(demarrerA4().faussaires, [BRUNO]);
+  });
+
+  it('le premier débat mène à la seconde nuit, sans accusation', () => {
+    const debat = passerLaNuit(demarrerA4());
+    assert.throws(() => passerAuVote(debat), erreurDeCode('ETAPE_INCORRECTE'));
+
+    const nuit = passerALaNuit(debat, mulberry32(3));
+    assert.equal(nuit.nuits.length, 2);
+    assert.deepEqual(nuit.jours, []);
+    assert.deepEqual(nuit.etape, { phase: 'nuit', joueur: 0, temps: 'lecture', vu: false });
+    assert.deepEqual(
+      nuit.nuits[1].telegrammes.filter(({ truque }) => truque).map(({ par }) => par),
+      [[BRUNO]],
+    );
+  });
+
+  it('la seconde nuit est la dernière : on lit seulement, puis on débat et on accuse', () => {
+    const debat = passerLaNuit(secondeNuit());
+    assert.equal(debat.etape.phase, 'debat');
+    assert.ok(debat.nuits[1].confiances.every((confiance) => confiance === null));
+    assert.throws(() => passerALaNuit(debat, mulberry32(3)), erreurDeCode('ETAPE_INCORRECTE'));
+    assert.deepEqual(passerAuVote(debat).etape, { phase: 'designation' });
+  });
+
+  it('une seule accusation finit la partie, juste ou non', () => {
+    const accusation = passerAuVote(passerLaNuit(secondeNuit()));
+    for (const choix of [BRUNO, 2]) {
+      assert.deepEqual(continuer(accuser(accusation, choix)).etape, { phase: 'fin' });
+    }
+  });
+
+  it('à une plus grande table, le débat mène toujours à une accusation', () => {
+    for (const debat of [passerLaNuit(demarrerA5()), passerLaNuit()]) {
+      assert.throws(() => passerALaNuit(debat, mulberry32(3)), erreurDeCode('ETAPE_INCORRECTE'));
+    }
+  });
+});
+
 describe('chaque geste à son heure', () => {
   it('refuse un geste d’une autre phase', () => {
     const nuit = demarrer();
@@ -203,6 +278,9 @@ describe('chaque geste à son heure', () => {
     assert.throws(() => voter(debat, 1), incorrecte);
     assert.throws(() => departager(debat, 1), incorrecte);
     assert.throws(() => reveler(debat), incorrecte);
+    assert.throws(() => accuser(debat, 1), incorrecte);
+    assert.throws(() => accuser(passerAuVote(debat), 1), incorrecte);
+    assert.throws(() => passerALaNuit(nuit, mulberry32(1)), incorrecte);
     assert.throws(() => suite(debat, mulberry32(1)), incorrecte);
     assert.throws(() => voirTelegramme(debat), incorrecte);
     assert.throws(() => rejouer(debat, mulberry32(1)), incorrecte);

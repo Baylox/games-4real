@@ -16,7 +16,9 @@ import { DepouillementComponent } from '../depouillement/depouillement.component
 import { cleDeLEcran } from '../ecran';
 import { FinFaussairesComponent } from '../fin/fin-faussaires.component';
 import {
+  aideDesignation,
   chapeauConfiance,
+  chapeauDesignation,
   chapeauEgalite,
   chapeauVote,
   libelleApresConfiance,
@@ -25,6 +27,7 @@ import {
   libelleJour,
   libelleNuit,
   titreConfiance,
+  titreDesignation,
   titreEgalite,
   titrePassage,
 } from '../libelles';
@@ -71,13 +74,16 @@ export class PartieFaussairesComponent {
   });
 
   protected readonly libelles = {
+    aideDesignation,
     chapeauConfiance,
+    chapeauDesignation,
     chapeauEgalite,
     chapeauVote,
     libelleDesigner,
     libelleJour,
     libelleNuit,
     titreConfiance,
+    titreDesignation,
     titreEgalite,
     titrePassage,
   };
@@ -101,6 +107,10 @@ export class PartieFaussairesComponent {
 
   protected reveler(): void {
     this.annoncerLeCamp(() => this.store.reveler());
+  }
+
+  protected accuser(joueur: number): void {
+    this.annoncerLeCamp(() => this.store.accuser(joueur));
   }
 
   protected departager(joueur: number): void {

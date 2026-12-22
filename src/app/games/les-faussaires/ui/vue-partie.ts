@@ -1,9 +1,11 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
+import type { Format } from '../domaine/format';
 import type { Camp } from '../domaine/types';
 import type { Bilan } from '../domaine/vote';
 import {
   debatEnCours,
   depouillementEnCours,
+  designationEnCours,
   egaliteEnCours,
   nuitEnCours,
   recitDeLaPartie,
@@ -13,7 +15,8 @@ import {
   type JoueurRevele,
   type JoueurVisible,
 } from '../session/lecture';
-import type { SessionFaussaires } from '../session/types';
+import { formatDeLaPartie } from '../session/session';
+import type { SessionFaussaires, SuiteDuDebat } from '../session/types';
 
 export type AvecTeinte<T> = T & { readonly teinte: Teinte };
 
@@ -51,6 +54,14 @@ export type VuePartie =
       readonly premier: JoueurAffiche;
       readonly bilan: Bilan;
       readonly reveles: readonly AvecTeinte<JoueurRevele>[];
+      readonly suite: SuiteDuDebat;
+      readonly format: Format;
+    }
+  | {
+      readonly phase: 'designation';
+      readonly numero: number;
+      readonly suspects: readonly JoueurAffiche[];
+      readonly arbitre: string;
     }
   | {
       readonly phase: 'vote';
@@ -82,6 +93,7 @@ export type VuePartie =
       readonly camp: Camp;
       readonly bilan: Bilan;
       readonly termine: boolean;
+      readonly format: Format;
     }
   | {
       readonly phase: 'fin';
@@ -91,6 +103,7 @@ export type VuePartie =
       readonly journees: readonly JourneeRacontee[];
       readonly plusCrus: readonly { readonly prenom: string; readonly camp: Camp }[];
       readonly fois: number;
+      readonly format: Format;
     };
 
 /**
@@ -102,6 +115,7 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
     ...joueur,
     teinte: teinteDe(joueur.prenom),
   });
+  const format = formatDeLaPartie(session);
   switch (session.etape.phase) {
     case 'nuit': {
       const {
@@ -144,6 +158,16 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
         ...debat,
         premier: avecTeinte(debat.premier),
         reveles: debat.reveles.map(avecTeinte),
+        format,
+      };
+    }
+    case 'designation': {
+      const { numero, suspects, arbitre } = designationEnCours(session);
+      return {
+        phase: 'designation',
+        numero,
+        suspects: suspects.map(avecTeinte),
+        arbitre: arbitre.prenom,
       };
     }
     case 'vote': {
@@ -176,7 +200,12 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
     }
     case 'revelation': {
       const revelation = revelationDuJour(session);
-      return { phase: 'revelation', ...revelation, designe: avecTeinte(revelation.designe) };
+      return {
+        phase: 'revelation',
+        ...revelation,
+        designe: avecTeinte(revelation.designe),
+        format,
+      };
     }
     case 'fin': {
       const { vainqueur, faussaires, honnetes, journees, lesPlusCrus, fois } =
@@ -192,6 +221,7 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
           camp: faussaires.some((joueur) => joueur.id === id) ? 'faussaire' : 'honnete',
         })),
         fois,
+        format,
       };
     }
   }

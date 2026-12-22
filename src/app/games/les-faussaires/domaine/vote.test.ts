@@ -42,18 +42,24 @@ describe('la fin de la partie', () => {
   });
 
   it('continue tant qu’aucun camp n’a gagné', () => {
-    assert.equal(vainqueur(FAUSSAIRES, []), null);
-    assert.equal(vainqueur(FAUSSAIRES, [4]), null);
-    assert.equal(vainqueur(FAUSSAIRES, [0, 4]), null);
+    assert.equal(vainqueur(FAUSSAIRES, [], 2), null);
+    assert.equal(vainqueur(FAUSSAIRES, [4], 2), null);
+    assert.equal(vainqueur(FAUSSAIRES, [0, 4], 2), null);
   });
 
   it('donne la victoire aux honnêtes au second faussaire démasqué', () => {
-    assert.equal(vainqueur(FAUSSAIRES, [4, 1]), 'honnete');
-    assert.equal(vainqueur(FAUSSAIRES, [0, 4, 1]), 'honnete');
+    assert.equal(vainqueur(FAUSSAIRES, [4, 1], 2), 'honnete');
+    assert.equal(vainqueur(FAUSSAIRES, [0, 4, 1], 2), 'honnete');
   });
 
   it('donne la victoire aux faussaires à la seconde erreur', () => {
-    assert.equal(vainqueur(FAUSSAIRES, [0, 2]), 'faussaire');
-    assert.equal(vainqueur(FAUSSAIRES, [0, 4, 2]), 'faussaire');
+    assert.equal(vainqueur(FAUSSAIRES, [0, 2], 2), 'faussaire');
+    assert.equal(vainqueur(FAUSSAIRES, [0, 4, 2], 2), 'faussaire');
+  });
+
+  it('avec un seul faussaire et une seule accusation, le premier désigné décide de tout', () => {
+    assert.equal(vainqueur([2], [], 1), null);
+    assert.equal(vainqueur([2], [2], 1), 'honnete');
+    assert.equal(vainqueur([2], [0], 1), 'faussaire');
   });
 });

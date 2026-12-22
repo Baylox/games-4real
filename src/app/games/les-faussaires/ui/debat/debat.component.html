@@ -13,7 +13,7 @@
   </p>
 } @else {
   <p class="debat__minuteur debat__minuteur--fini" data-testid="minuteur">
-    <span role="alert" data-testid="fin-debat">{{ messageFin }}</span>
+    <span role="alert" data-testid="fin-debat">{{ messageFin() }}</span>
   </p>
 }
 
@@ -35,7 +35,7 @@
 }
 
 <div class="zone-pouce">
-  <button type="button" class="bouton bouton--principal" (click)="voter.emit()">
-    Passer au vote
+  <button type="button" class="bouton bouton--principal" (click)="terminer.emit()">
+    {{ libelleSuite() }}
   </button>
 </div>

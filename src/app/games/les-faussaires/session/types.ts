@@ -15,6 +15,8 @@ export type Etape =
   | { readonly phase: 'debat'; readonly fin: number }
   /** Le téléphone refait le tour : `joueur` désigne son suspect en secret. */
   | { readonly phase: 'vote'; readonly joueur: number }
+  /** À une petite table, chacun montre un joueur du doigt ; la table touche le plus montré. */
+  | { readonly phase: 'designation' }
   /** Les voix sont comptées ; toute la table regarde avant de révéler le camp de `designe`. */
   | { readonly phase: 'depouillement'; readonly designe: number }
   /** Plusieurs joueurs ont le plus de voix : la table les départage à main levée. */
@@ -22,6 +24,9 @@ export type Etape =
   /** Le camp du joueur désigné est révélé : c'est le dernier de `jours`. */
   | { readonly phase: 'revelation' }
   | { readonly phase: 'fin' };
+
+/** Où mène un débat : à une accusation, ou droit à la nuit suivante. */
+export type SuiteDuDebat = 'vote' | 'nuit';
 
 export type Phase = Etape['phase'];
 

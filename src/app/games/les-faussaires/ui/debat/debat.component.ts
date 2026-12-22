@@ -1,10 +1,13 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import type { Format } from '../../domaine/format';
 import type { Bilan } from '../../domaine/vote';
 import type { JoueurRevele } from '../../session/lecture';
+import type { SuiteDuDebat } from '../../session/types';
 import {
   chapeauDebat,
+  libelleApresDebat,
   libelleCamp,
   libelleJour,
   libelleTempsRestant,
@@ -33,8 +36,10 @@ export class DebatComponent {
   readonly premier = input.required<string>();
   readonly bilan = input.required<Bilan>();
   readonly reveles = input.required<readonly AvecTeinte<JoueurRevele>[]>();
+  readonly suite = input.required<SuiteDuDebat>();
+  readonly format = input.required<Format>();
 
-  readonly voter = output<void>();
+  readonly terminer = output<void>();
   /** Le temps vient de s'écouler sous les yeux de la table ; pas émis si c'était déjà fait à l'arrivée. */
   readonly tempsEcoule = output<void>();
 
@@ -47,8 +52,11 @@ export class DebatComponent {
 
   protected readonly jour = computed(() => libelleJour(this.numero()));
   protected readonly chapeau = computed(() => chapeauDebat(this.premier()));
-  protected readonly enjeu = computed(() => ouEnEstLaPartie(this.bilan()));
-  protected readonly messageFin = messageFinDuDebat();
+  protected readonly enjeu = computed(() =>
+    ouEnEstLaPartie(this.bilan(), this.format(), this.suite()),
+  );
+  protected readonly messageFin = computed(() => messageFinDuDebat(this.suite()));
+  protected readonly libelleSuite = computed(() => libelleApresDebat(this.numero(), this.suite()));
   protected readonly libelleTempsRestant = libelleTempsRestant;
   protected readonly libelleCamp = libelleCamp;
 

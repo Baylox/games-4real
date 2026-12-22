@@ -4,11 +4,16 @@ import {
   BRUNO,
   continuer,
   demarrer,
+  demarrerA4,
+  demarrerA5,
   EMMA,
   horloge,
   jouer,
+  jouerA4,
   jouerLaJournee,
+  jusquAuSecondDebatA4,
   passerLaNuit,
+  toutLeMondeDesigne,
   toutLeMondeVote,
 } from './aides-test';
 import { faireConfiance, passerAuVote, poserLaCarte, voirTelegramme, voter } from './session';
@@ -48,7 +53,55 @@ function chaqueEtape(): SessionFaussaires[] {
   ];
 }
 
+function chaqueEtapeDUnePetiteTable(): SessionFaussaires[] {
+  const debatA5 = passerLaNuit(demarrerA5());
+  const secondDebatA4 = jusquAuSecondDebatA4();
+  return [
+    demarrerA5(),
+    debatA5,
+    passerAuVote(debatA5),
+    toutLeMondeDesigne(debatA5, BRUNO),
+    jouer([BRUNO], undefined, demarrerA5()),
+    jouer([BRUNO, 0, EMMA], undefined, demarrerA5()),
+    demarrerA4(),
+    passerLaNuit(demarrerA4()),
+    secondDebatA4,
+    passerAuVote(secondDebatA4),
+    toutLeMondeDesigne(secondDebatA4, BRUNO),
+    toutLeMondeDesigne(secondDebatA4, 0),
+    jouerA4(BRUNO),
+    jouerA4(0),
+  ];
+}
+
 describe('estSessionFaussaires', () => {
+  it('relit telle quelle une partie à 4 ou à 5, à chaque étape', () => {
+    for (const session of chaqueEtapeDUnePetiteTable()) {
+      assert.equal(estSessionFaussaires(relire(session)), true, JSON.stringify(session.etape));
+    }
+  });
+
+  it('refuse une partie qui ne suit pas les règles de sa table', () => {
+    const a4 = demarrerA4();
+    const debatA4 = passerLaNuit(a4);
+    const debatA5 = passerLaNuit(demarrerA5());
+    const finA4 = jouerA4(BRUNO);
+    const abimees: unknown[] = [
+      { ...a4, faussaires: [0, 1] },
+      { ...demarrerA5(), faussaires: [1] },
+      { ...debatA4, etape: { phase: 'designation' } },
+      { ...debatA5, etape: { phase: 'vote', joueur: 0 } },
+      { ...debatA4, etape: { phase: 'revelation' } },
+      { ...passerLaNuit(), etape: { phase: 'designation' } },
+      { ...finA4, nuits: [...finA4.nuits, finA4.nuits[1]] },
+      { ...finA4, nuits: finA4.nuits.slice(0, 1) },
+      { ...finA4, jours: [] },
+    ];
+    for (const abimee of abimees) {
+      assert.equal(estSessionFaussaires(relire(abimee)), false, JSON.stringify(abimee));
+    }
+  });
+
   it('relit telle quelle une partie enregistrée, à chaque étape', () => {
     for (const session of chaqueEtape()) {
       assert.equal(estSessionFaussaires(relire(session)), true, JSON.stringify(session.etape));

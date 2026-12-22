@@ -226,7 +226,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof faussaires.routes, 'function');
       assert.equal(
         faussaires.accroche,
-        'Chaque nuit, un télégramme te livre un camp. Deux faussaires en truquent.',
+        'Chaque nuit, un télégramme te livre un camp. Mais certains sont truqués.',
       );
     });
 

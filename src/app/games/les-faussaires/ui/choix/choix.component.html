@@ -21,6 +21,10 @@
   }
 </ul>
 
+@if (aide(); as texte) {
+  <p class="chapeau" data-testid="aide-choix">{{ texte }}</p>
+}
+
 <div class="zone-pouce">
   <button
     type="button"

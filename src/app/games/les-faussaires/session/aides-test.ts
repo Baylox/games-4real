@@ -1,8 +1,10 @@
-import { configuration, figer, mulberry32 } from '../domaine/aides-test';
+import { configuration, figer, mulberry32, prenoms } from '../domaine/aides-test';
 import type { Alea, Configuration } from '../domaine/types';
 import {
+  accuser,
   demarrerSession,
   faireConfiance,
+  passerALaNuit,
   passerAuVote,
   poserLaCarte,
   reveler,
@@ -32,6 +34,12 @@ export function demarrer(
     }
   }
 }
+
+/** Une table de 5, Bruno et Emma faussaires. */
+export const demarrerA5 = (): SessionFaussaires => demarrer({ prenoms: prenoms(5) });
+
+/** Une table de 4, Bruno seul faussaire. */
+export const demarrerA4 = (): SessionFaussaires => demarrer({ prenoms: prenoms(4) }, [BRUNO]);
 
 /** À qui chacun fait confiance ; par défaut, à son voisin de gauche encore proposé. */
 export type SeFier = (joueur: number) => number;
@@ -67,7 +75,8 @@ export function toutLeMondeVote(session: SessionFaussaires, designe: number): Se
 
 /** Les voix comptées, le camp du joueur désigné est révélé. */
 export function toutLeMondeDesigne(session: SessionFaussaires, designe: number): SessionFaussaires {
-  return figer(reveler(toutLeMondeVote(session, designe)));
+  const votee = toutLeMondeVote(session, designe);
+  return figer(votee.etape.phase === 'designation' ? accuser(votee, designe) : reveler(votee));
 }
 
 export function continuer(session: SessionFaussaires, alea: Alea = mulberry32(5)) {
@@ -84,9 +93,24 @@ export function jouerLaJournee(
 }
 
 /** Joue les journées à la suite, jusqu'à l'écran de fin s'il arrive. */
-export function jouer(designes: readonly number[], seFier?: SeFier): SessionFaussaires {
+export function jouer(
+  designes: readonly number[],
+  seFier?: SeFier,
+  debut: SessionFaussaires = demarrer(),
+): SessionFaussaires {
   return designes.reduce(
     (session, designe) => continuer(jouerLaJournee(session, designe, seFier)),
-    demarrer(),
+    debut,
   );
+}
+
+/** À 4 : deux nuits et leurs débats, jusqu'au second débat. */
+export function jusquAuSecondDebatA4(seFier?: SeFier): SessionFaussaires {
+  const premier = passerLaNuit(demarrerA4(), seFier);
+  return passerLaNuit(figer(passerALaNuit(premier, mulberry32(3))));
+}
+
+/** À 4 : toute la partie, jusqu'à l'écran de fin. */
+export function jouerA4(designe: number, seFier?: SeFier): SessionFaussaires {
+  return continuer(toutLeMondeDesigne(jusquAuSecondDebatA4(seFier), designe));
 }

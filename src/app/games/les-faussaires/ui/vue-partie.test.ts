@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import {
   BRUNO,
   demarrer,
+  demarrerA5,
   EMMA,
   horloge,
   jouer,
+  jouerA4,
+  jusquAuSecondDebatA4,
   passerLaNuit,
   toutLeMondeDesigne,
   toutLeMondeVote,
@@ -49,6 +52,34 @@ describe('la vue donnée aux écrans', () => {
     assert.equal(vue.vainqueur, 'honnete');
     assert.equal(vue.journees.length, 3);
     assert.equal(vue.honnetes[0].teinte, 'griotte');
+  });
+});
+
+describe('la vue d’une petite table', () => {
+  it('donne aux écrans le format de la partie', () => {
+    const debat = vueDe(jusquAuSecondDebatA4());
+    assert.ok(debat.phase === 'debat');
+    assert.equal(debat.format.nombreDeFaussaires, 1);
+    assert.equal(debat.suite, 'vote');
+  });
+
+  it('au vote au doigt, propose les suspects avec leur couleur et nomme qui tranche, sans secret', () => {
+    const session = passerAuVote(passerLaNuit({ ...demarrerA5(), premierAParler: 2 }));
+    const vue = vueDe(session);
+    assert.ok(vue.phase === 'designation');
+    assert.equal(vue.suspects.length, 5);
+    assert.equal(vue.suspects[0].teinte, 'griotte');
+    assert.equal(vue.arbitre, 'Chloé');
+    assert.doesNotMatch(JSON.stringify(vue), /truque|faussaires|"par"/);
+    assert.equal(cle(session), 'designation:1');
+  });
+
+  it('à 4, raconte tout à la fin', () => {
+    const vue = vueDe(jouerA4(0));
+    assert.ok(vue.phase === 'fin');
+    assert.equal(vue.vainqueur, 'faussaire');
+    assert.equal(vue.format.nombreDeFaussaires, 1);
+    assert.equal(vue.journees.length, 2);
   });
 });
 

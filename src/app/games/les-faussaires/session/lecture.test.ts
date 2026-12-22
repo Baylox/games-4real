@@ -5,10 +5,14 @@ import {
   BRUNO,
   continuer,
   demarrer,
+  demarrerA4,
+  demarrerA5,
   EMMA,
   horloge,
   jouer,
+  jouerA4,
   jouerLaJournee,
+  jusquAuSecondDebatA4,
   passerLaNuit,
   toutLeMondeDesigne,
   toutLeMondeVote,
@@ -16,6 +20,7 @@ import {
 import {
   debatEnCours,
   depouillementEnCours,
+  designationEnCours,
   egaliteEnCours,
   nuitEnCours,
   recitDeLaPartie,
@@ -153,6 +158,64 @@ describe('le jour', () => {
   });
 });
 
+describe('à une petite table', () => {
+  it('à 4, le faussaire est seul, et la seconde nuit est la dernière', () => {
+    const vue = nuitEnCours(auJoueur(demarrerA4(), BRUNO));
+    assert.equal(vue.camp, 'faussaire');
+    assert.equal(vue.complice, null);
+    assert.equal(vue.derniereNuit, false);
+  });
+
+  it('dit si le débat mène à l’accusation ou à une autre nuit', () => {
+    assert.equal(debatEnCours(passerLaNuit(demarrerA4())).suite, 'nuit');
+    assert.equal(debatEnCours(jusquAuSecondDebatA4()).suite, 'vote');
+    assert.equal(debatEnCours(passerLaNuit(demarrerA5())).suite, 'vote');
+    assert.equal(debatEnCours(passerLaNuit()).suite, 'vote');
+  });
+
+  it('à 4 aussi, un autre joueur parle en premier le second jour', () => {
+    const premier = debatEnCours(passerLaNuit(demarrerA4())).premier.id;
+    assert.equal(debatEnCours(jusquAuSecondDebatA4()).premier.id, (premier + 1) % 4);
+  });
+
+  it('au moment d’accuser, propose les camps encore inconnus et nomme qui tranche', () => {
+    const debut: SessionFaussaires = { ...demarrerA5(), premierAParler: 0 };
+    const lendemain = passerLaNuit(continuer(jouerLaJournee(debut, BRUNO)));
+    const vue = designationEnCours(passerAuVote(lendemain));
+    assert.equal(vue.numero, 2);
+    assert.deepEqual(noms(vue.suspects), ['Alice', 'Chloé', 'David', 'Emma']);
+    assert.equal(vue.arbitre.prenom, 'Chloé');
+  });
+
+  it('à 4, la révélation est celle du second jour et finit la partie', () => {
+    const vue = revelationDuJour(toutLeMondeDesigne(jusquAuSecondDebatA4(), 2));
+    assert.equal(vue.numero, 2);
+    assert.equal(vue.camp, 'honnete');
+    assert.equal(vue.termine, true);
+  });
+
+  it('à 4, raconte les deux nuits, et l’accusation le second jour seulement', () => {
+    const recit = recitDeLaPartie(jouerA4(BRUNO, (joueur) => (joueur === 2 ? 0 : 2)));
+    assert.equal(recit.vainqueur, 'honnete');
+    assert.deepEqual(noms(recit.faussaires), ['Bruno']);
+    assert.deepEqual(
+      recit.journees.map(({ numero, accusation }) => [numero, accusation?.designe.prenom ?? null]),
+      [
+        [1, null],
+        [2, 'Bruno'],
+      ],
+    );
+    assert.equal(recit.journees[1].telegrammes.length, 4);
+    assert.deepEqual(
+      recit.journees[1].telegrammes
+        .filter(({ truque }) => truque)
+        .map(({ lecteur, par }) => [lecteur.prenom, noms(par)]),
+      [['Chloé', ['Bruno']]],
+    );
+    assert.equal(recitDeLaPartie(jouerA4(0)).vainqueur, 'faussaire');
+  });
+});
+
 describe('le récit de la partie', () => {
   it('donne le camp vainqueur et les deux camps', () => {
     const recit = recitDeLaPartie(jouer([0, BRUNO, EMMA]));
@@ -180,7 +243,7 @@ describe('le récit de la partie', () => {
       [['David', ['Emma']]],
     );
     assert.deepEqual(
-      recit.journees.map(({ designe, camp }) => [designe.prenom, camp]),
+      recit.journees.map(({ accusation }) => [accusation?.designe.prenom, accusation?.camp]),
       [
         ['Alice', 'honnete'],
         ['Bruno', 'faussaire'],
@@ -206,7 +269,14 @@ describe('le récit de la partie', () => {
 describe('phases', () => {
   it('ne lit rien d’un écran qui n’est pas le bon', () => {
     const revelation = toutLeMondeDesigne(passerLaNuit(), 2);
-    for (const lire of [nuitEnCours, debatEnCours, voteEnCours, egaliteEnCours, recitDeLaPartie]) {
+    for (const lire of [
+      nuitEnCours,
+      debatEnCours,
+      voteEnCours,
+      designationEnCours,
+      egaliteEnCours,
+      recitDeLaPartie,
+    ]) {
       assert.throws(() => lire(revelation), { name: 'ErreurSession' });
     }
   });
