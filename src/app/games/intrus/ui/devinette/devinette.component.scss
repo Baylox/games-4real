@@ -14,3 +14,16 @@
   position: static;
   background: none;
 }
+
+// La place de la carte ouverte est prise d'avance, un mot de deux lignes compris : le bouton d'appui,
+// juste dessous, ne bouge pas sous le doigt quand le mot apparaît.
+.devinette__scene--secrete {
+  align-items: center;
+  min-height: 15rem;
+  padding-block: var(--espace-4);
+}
+
+:host-context(:root[data-grand-texte]) .devinette__scene--secrete,
+:host-context(:root[data-lecture-facile]) .devinette__scene--secrete {
+  min-height: 18rem;
+}

@@ -14,7 +14,7 @@
     }
   </header>
 
-  <div class="scene-carte">
+  <div class="scene-carte" [class.devinette__scene--secrete]="!aTrancher.pourTous">
     <app-carte [teinte]="devinette().teinte" [ouverte]="motVisible()">
       @if (motVisible()) {
         <span class="face-carte__legende">Mot des civils</span>

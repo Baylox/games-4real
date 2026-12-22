@@ -170,8 +170,11 @@ async function verifierEnSecretSiBesoin(page: Page): Promise<void> {
   await expect(page.getByTestId('mot-civils')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ce n’est pas ça' })).toBeDisabled();
   await appui.hover();
+  const avant = await appui.boundingBox();
   await page.mouse.down();
   await expect(page.getByTestId('mot-civils')).toBeVisible();
+  // Le bouton ne bouge pas sous le doigt quand la carte s'ouvre.
+  expect(await appui.boundingBox()).toEqual(avant);
   await page.mouse.up();
   await expect(page.getByTestId('mot-civils')).toHaveCount(0);
 }
@@ -509,9 +512,10 @@ test('partie avec les indices chronométrés, qui reprennent après un rechargem
 
   await page.reload();
   await expect(consigne).toContainText(ordre[0]);
-  await expect(chrono).toHaveText(/^[56] s$/);
+  // Le chrono a continué pendant le rechargement, plus ou moins long : il n'est pas reparti de 10.
+  await expect(chrono).toHaveText(/^([1-6] s|Temps écoulé|Temps dépassé de \d+ s)$/);
   await page.clock.fastForward(10_000);
-  await expect(chrono).toHaveText(/^Temps dépassé de \d s$/);
+  await expect(chrono).toHaveText(/^Temps dépassé de \d+ s$/);
   // Le long libellé reste dans son cadre, sans écraser la consigne.
   await page.setViewportSize({ width: 360, height: 740 });
   const cadre = await page.locator('.indices__chrono').boundingBox();
