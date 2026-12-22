@@ -13,7 +13,7 @@ import { exigerPhase } from './phase';
 import { VERSION_SESSION, type SessionBombe } from './types';
 
 /**
- * Chaque geste du pouce (allumer, passer, manche suivante, rejouer) est ignoré s'il suit de trop
+ * Chaque geste du pouce (voir le thème, allumer, passer, manche suivante, rejouer) est ignoré s'il suit de trop
  * près le précédent : les boutons se succèdent au même endroit de l'écran, et un double toucher
  * ne doit ni sauter un joueur ni allumer une mèche par mégarde.
  */
@@ -42,12 +42,21 @@ export function demarrerSession(
   };
 }
 
+/** Le téléphone est arrivé chez celui qui commence : le thème s'affiche, à lire à voix haute. */
+export function montrerLeTheme(session: SessionBombe, horloge: Horloge): SessionBombe {
+  exigerPhase(session, 'passage');
+  if (toucherTropRapproche(session.dernierGeste, horloge)) {
+    return session;
+  }
+  return { ...session, dernierGeste: horloge(), etape: { phase: 'theme' } };
+}
+
 /**
  * La durée est tirée ici, dans les bornes de la mèche choisie ; la session n'en garde que l'heure
  * de l'explosion.
  */
 export function allumerLaMeche(session: SessionBombe, alea: Alea, horloge: Horloge): SessionBombe {
-  exigerPhase(session, 'passage');
+  exigerPhase(session, 'theme');
   if (toucherTropRapproche(session.dernierGeste, horloge)) {
     return session;
   }

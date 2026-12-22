@@ -1,0 +1,21 @@
+@use '../commun';
+
+.manche {
+  @include commun.manche;
+}
+
+.bouton-geant {
+  @include commun.bouton-geant;
+}
+
+.theme__papier {
+  @include commun.papier;
+}
+
+.theme__legende {
+  @include commun.legende;
+}
+
+.theme__texte {
+  @include commun.theme;
+}

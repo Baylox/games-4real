@@ -78,6 +78,7 @@ function estDepartageCoherent(
   const enLice = exAequo.filter((id) => !sortis.includes(id));
   switch (etape['phase']) {
     case 'passage':
+    case 'theme':
       return enLice.length >= 2 && enLice.includes(joueur);
     case 'meche':
       return (
@@ -142,6 +143,7 @@ function estEtapeCoherente(
   }
   switch (valeur['phase']) {
     case 'passage':
+    case 'theme':
       return explosions.length === manche - 1;
     case 'meche':
       return (

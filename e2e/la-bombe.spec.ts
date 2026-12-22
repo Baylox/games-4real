@@ -57,9 +57,12 @@ async function toucher(page: Page, libelle: string): Promise<void> {
 
 async function allumerLaMeche(page: Page): Promise<string> {
   await expect(page.getByTestId('theme')).toHaveCount(0);
-  await toucher(page, 'Allumer la mèche');
+  await toucher(page, 'Voir le thème');
   const theme = (await page.getByTestId('theme').textContent())?.trim() ?? '';
   expect(THEMES).toContain(theme);
+  await toucher(page, 'Allumer la mèche');
+  await expect(page.getByTestId('bouton-passe')).toBeVisible();
+  await expect(page.getByTestId('theme')).toHaveText(theme);
   return theme;
 }
 
@@ -171,8 +174,11 @@ test('avec la seule famille « Souvenirs », les manches ne tirent que ses thèm
 
   // Le volet est replié : on l'ouvre avant de toucher aux familles.
   const volet = page.getByTestId('volet-themes');
-  await expect(page.getByTestId('resume-themes')).toHaveText('Toutes les familles');
+  await expect(page.getByTestId('resume-themes')).toHaveText('8 familles');
   await volet.locator('summary').click();
+  await expect(volet.getByLabel('Jeux de lettres')).not.toBeChecked();
+  await volet.getByRole('button', { name: 'Tout cocher' }).click();
+  await expect(page.getByTestId('resume-themes')).toHaveText('Toutes les familles');
   await volet.getByRole('button', { name: 'Tout décocher' }).click();
   await expect(page.getByTestId('resume-themes')).toHaveText('Aucune famille');
   await expect(page.getByRole('alert')).toHaveText(
@@ -592,7 +598,12 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       await expect(titre(page)).toHaveText(/^Passe le téléphone à /);
       await verifierLeHautDePage(`le passage de la manche ${manche + 1}`);
       await quitterDepuisLeBas('passage');
-      await allumerLaMeche(page);
+      await toucher(page, 'Voir le thème');
+      await expect(page.getByTestId('titre-theme')).toBeVisible();
+      await verifierLeHautDePage(`le thème de la manche ${manche + 1}`);
+      await quitterDepuisLeBas('theme');
+      await toucher(page, 'Allumer la mèche');
+      await expect(page.getByTestId('bouton-passe')).toBeVisible();
       await verifierLeHautDePage(`la mèche de la manche ${manche + 1}`);
 
       // Passer le téléphone ne change pas d'écran : la page ne bouge pas sous le pouce.
@@ -640,8 +651,13 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       const passages = [[], ['Maximilien'], ['Jean-Baptiste', 'Marie-Christine']];
       for (let manche = 0; manche < 3; manche++) {
         await verifierLEcran(page, info, `${mode}-2-passage-manche-${manche + 1}`);
+        await verifierLeBoutonDuPouce(page, 'Voir le thème');
+        await toucher(page, 'Voir le thème');
+        await verifierLEcran(page, info, `${mode}-2-theme-manche-${manche + 1}`);
         await verifierLeBoutonDuPouce(page, 'Allumer la mèche');
-        themesJoues.push(await allumerLaMeche(page));
+        themesJoues.push(((await page.getByTestId('theme').textContent()) ?? '').trim());
+        await toucher(page, 'Allumer la mèche');
+        await expect(page.getByTestId('bouton-passe')).toBeVisible();
         await verifierLEcran(page, info, `${mode}-3-meche-manche-${manche + 1}`);
         await verifierLeBoutonDuPouce(page, 'Passé\u00a0!');
         expect(

@@ -25,7 +25,7 @@ export class PassageComponent {
   /** Manche de départage : ceux qui la jouent. */
   readonly departage = input<readonly string[] | undefined>(undefined);
 
-  readonly allumer = output<void>();
+  readonly voirLeTheme = output<void>();
 
   protected readonly annonceExplosive = annonceDerniereMancheExplosive();
   protected readonly titre = computed(() => titrePassage(this.prenom()));

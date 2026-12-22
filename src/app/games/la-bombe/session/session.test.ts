@@ -18,6 +18,7 @@ import {
   exploser,
   heureExplosion,
   jouerJusquALaFin,
+  montrer,
   PLUS_TARD,
   suivante,
 } from './aides-test';
@@ -37,6 +38,7 @@ import {
   allumerLaMeche,
   demarrerSession,
   mancheSuivante,
+  montrerLeTheme,
   mettreLaMecheEnPause,
   passerLeTelephone,
   reprendreLaMeche,
@@ -109,9 +111,9 @@ describe('demarrerSession', () => {
 describe('allumerLaMeche', () => {
   it('garde dans la session l’heure de l’explosion, entre 20 et 60 secondes plus tard', () => {
     pourChaqueGraine((alea, graine) => {
-      const passage = demarrer();
-      const allumage = passage.dernierGeste + PLUS_TARD;
-      const session = allumerLaMeche(passage, alea, horlogeFigee(allumage));
+      const lecture = montrer(demarrer());
+      const allumage = lecture.dernierGeste + PLUS_TARD;
+      const session = allumerLaMeche(lecture, alea, horlogeFigee(allumage));
 
       assert.equal(session.etape.phase, 'meche');
       const duree = heureExplosion(session) - allumage;
@@ -121,9 +123,9 @@ describe('allumerLaMeche', () => {
 
   it('tire la mèche courte entre 10 et 30 secondes quand la partie l’a choisie', () => {
     pourChaqueGraine((alea, graine) => {
-      const passage = demarrer({ meche: 'courte' });
-      const allumage = passage.dernierGeste + PLUS_TARD;
-      const session = allumerLaMeche(passage, alea, horlogeFigee(allumage));
+      const lecture = montrer(demarrer({ meche: 'courte' }));
+      const allumage = lecture.dernierGeste + PLUS_TARD;
+      const session = allumerLaMeche(lecture, alea, horlogeFigee(allumage));
 
       const duree = heureExplosion(session) - allumage;
       assert.ok(duree >= 10_000 && duree <= 30_000, `graine ${graine} : ${duree}`);
@@ -133,10 +135,10 @@ describe('allumerLaMeche', () => {
   it('tire la mèche normale pour une session enregistrée avant le choix de la mèche', () => {
     const durees: number[] = [];
     pourChaqueGraine((alea) => {
-      const passage = demarrer();
-      assert.equal(passage.configuration.meche, undefined);
-      const allumage = passage.dernierGeste + PLUS_TARD;
-      durees.push(heureExplosion(allumerLaMeche(passage, alea, horlogeFigee(allumage))) - allumage);
+      const lecture = montrer(demarrer());
+      assert.equal(lecture.configuration.meche, undefined);
+      const allumage = lecture.dernierGeste + PLUS_TARD;
+      durees.push(heureExplosion(allumerLaMeche(lecture, alea, horlogeFigee(allumage))) - allumage);
     });
     assert.ok(durees.every((duree) => duree >= 20_000 && duree <= 60_000));
     assert.ok(durees.some((duree) => duree > 30_000));
@@ -151,12 +153,13 @@ describe('allumerLaMeche', () => {
     assert.equal(session.theme, passage.theme);
   });
 
-  it('ne se fait que depuis l’écran de passage', () => {
+  it('ne se fait que depuis l’écran où le thème se lit', () => {
+    const passage = demarrer();
     const meche = allumer(demarrer());
     const explosion = exploser(meche);
     const fin = jouerJusquALaFin(demarrer());
 
-    for (const session of [meche, explosion, fin]) {
+    for (const session of [passage, meche, explosion, fin]) {
       assert.throws(
         () => allumerLaMeche(session, mulberry32(1), horlogeFigee(DEBUT + 60_000)),
         PHASE_INCORRECTE,
@@ -164,28 +167,63 @@ describe('allumerLaMeche', () => {
     }
   });
 
-  it('ignore un toucher trop rapproché de « Lancer la partie »', () => {
-    const passage = demarrer();
+  it('ignore un toucher trop rapproché de « Voir le thème »', () => {
+    const lecture = montrer(demarrer());
+    const { dernierGeste } = lecture;
 
     for (const ecart of [0, 100, 499]) {
       assert.equal(
-        allumerLaMeche(passage, mulberry32(1), horlogeFigee(DEBUT + ecart)),
-        passage,
+        allumerLaMeche(lecture, mulberry32(1), horlogeFigee(dernierGeste + ecart)),
+        lecture,
         String(ecart),
       );
     }
     assert.equal(
-      allumerLaMeche(passage, mulberry32(1), horlogeFigee(DEBUT + 500)).etape.phase,
+      allumerLaMeche(lecture, mulberry32(1), horlogeFigee(dernierGeste + 500)).etape.phase,
       'meche',
     );
+  });
+
+  it('laisse lire le thème aussi longtemps qu’on veut : rien ne brûle avant l’allumage', () => {
+    const lecture = montrer(demarrer());
+    const uneHeurePlusTard = horlogeFigee(lecture.dernierGeste + 3_600_000);
+
+    assert.equal(actualiser(lecture, uneHeurePlusTard), lecture);
+    const session = allumerLaMeche(lecture, mulberry32(1), uneHeurePlusTard);
+    assert.ok(heureExplosion(session) >= lecture.dernierGeste + 3_600_000 + 20_000);
+  });
+});
+
+describe('montrerLeTheme', () => {
+  it('montre le thème sans allumer la mèche, sans changer de joueur ni de manche', () => {
+    const passage = demarrer();
+    const lecture = montrer(passage);
+
+    assert.deepEqual(lecture.etape, { phase: 'theme' });
+    assert.equal(lecture.theme, passage.theme);
+    assert.equal(lecture.joueur, passage.joueur);
+    assert.equal(lecture.manche, passage.manche);
+  });
+
+  it('ignore un toucher trop rapproché de « Lancer la partie »', () => {
+    const passage = demarrer();
+    assert.equal(montrerLeTheme(passage, horlogeFigee(DEBUT + 499)), passage);
+    assert.equal(montrerLeTheme(passage, horlogeFigee(DEBUT + 500)).etape.phase, 'theme');
+  });
+
+  it('ne se fait que depuis l’écran de passage', () => {
+    for (const session of [montrer(demarrer()), allumer(demarrer())]) {
+      assert.throws(() => montrerLeTheme(session, horlogeFigee(DEBUT + 60_000)), PHASE_INCORRECTE);
+    }
   });
 });
 
 describe('themeDeLaManche', () => {
-  it('ne donne le thème qu’une fois la mèche allumée', () => {
+  it('ne donne pas le thème pendant que le téléphone change de mains, puis à lire et sous la mèche', () => {
     const passage = demarrer();
 
     assert.throws(() => themeDeLaManche(passage), PHASE_INCORRECTE);
+    assert.equal(themeDeLaManche(montrer(passage)), passage.theme);
     assert.equal(themeDeLaManche(allumer(passage)), passage.theme);
   });
 });
