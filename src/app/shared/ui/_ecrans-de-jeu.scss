@@ -1,6 +1,6 @@
-// Styles partagés par les écrans du Complice.
+// Styles partagés par les écrans de plusieurs jeux : La taupe, Les complices, Le grain de sable.
 
-// « Manche 2 sur 3 », « Question 1 sur 5 » : petites étiquettes.
+// « Question 1 sur 2 » : petite étiquette.
 @mixin etiquette {
   align-self: flex-start;
   padding: var(--espace-1) var(--espace-3);
@@ -11,14 +11,14 @@
   font-weight: 650;
 }
 
-// Un prénom ou une question ne se coupe jamais lettre par lettre : au pire à un trait d'union.
+// Un prénom ne se coupe jamais lettre par lettre : au pire à un trait d'union.
 @mixin mots-entiers {
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
 }
 
-// Grande cible pour le doigt, bien séparée de sa voisine : une réponse, un suspect.
+// Grande cible pour le doigt, bien séparée de sa voisine : un prénom à toucher.
 @mixin grande-cible {
   display: flex;
   align-items: center;

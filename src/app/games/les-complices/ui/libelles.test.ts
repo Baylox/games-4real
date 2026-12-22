@@ -111,11 +111,11 @@ describe('la fin', () => {
       fin('complices', true, 2, 3),
       'Ils se sont trouvés. Seuls 2 innocents les ont démasqués, il en fallait 3.',
     );
-    assert.equal(fin('innocents', false, 0), 'Les complices ne se sont pas trouvés.');
-    assert.equal(fin('innocents', false, 1), 'Les complices ne se sont pas trouvés.');
+    assert.equal(fin('innocents', false, 0), 'Les complices se sont manqués.');
+    assert.equal(fin('innocents', false, 1), 'Les complices se sont manqués.');
     assert.equal(
       fin('innocents', false, 2),
-      'Les complices ne se sont pas trouvés. En plus, 2 innocents les ont démasqués.',
+      'Les complices se sont manqués. En plus, 2 innocents les ont démasqués.',
     );
     assert.equal(
       fin('innocents', true, 3),

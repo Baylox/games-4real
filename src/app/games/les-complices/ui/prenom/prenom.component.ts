@@ -6,10 +6,9 @@ import type { JoueurAffiche } from '../vue-partie';
 @Component({
   selector: 'app-prenom',
   imports: [CarteComponent],
-  template: `<app-carte taille="mini" [teinte]="joueur().teinte" />&nbsp;<span
-      class="prenom__texte"
-      >{{ joueur().prenom }}</span
-    >`,
+  template: `<app-carte taille="mini" [teinte]="joueur().teinte" /><span class="prenom__texte">{{
+      joueur().prenom
+    }}</span>`,
   styleUrl: './prenom.component.scss',
 })
 export class PrenomComponent {

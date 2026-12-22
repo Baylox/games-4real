@@ -3,9 +3,9 @@ import { ALEA } from '../../../core/alea.token';
 import { enregistrerDernierJeu } from '../../../core/dernier-jeu/dernier-jeu';
 import { HORLOGE } from '../../../core/horloge.token';
 import { StockageService } from '../../../core/stockage/stockage.service';
-import { toucherTropRapproche } from '../domaine/toucher';
+import { toucherTropRapproche } from '../../../core/toucher/toucher';
 import type { Configuration, Paire } from '../domaine/types';
-import { CLE_SESSION_COMPLICES, CLES_DE_L_ANCIEN_QUIZ } from '../session/cles';
+import { CLE_SESSION_COMPLICES } from '../session/cles';
 import { lireDejaVus, retenir } from '../session/deja-vus';
 import { ALIBIS, QUESTIONS } from '../session/donnees';
 import { partieAReprendre } from '../session/reprise';
@@ -56,12 +56,6 @@ export class SessionComplicesStore {
   readonly enCours = computed(() => this.etat() !== null);
   /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
-
-  constructor() {
-    for (const cle of CLES_DE_L_ANCIEN_QUIZ) {
-      this.stockage.supprimer(cle);
-    }
-  }
 
   demarrer(configuration: Configuration): void {
     enregistrerDernierJeu(this.stockage, 'les-complices');

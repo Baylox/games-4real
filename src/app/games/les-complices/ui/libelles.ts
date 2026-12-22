@@ -121,7 +121,7 @@ export function chapeauFin({ vainqueur, seSontTrouves, temoins, requis }: Raison
   if (seSontTrouves) {
     return `Les complices se sont trouvés. Mais ${temoins} innocents les ont démasqués.`;
   }
-  const rate = 'Les complices ne se sont pas trouvés.';
+  const rate = 'Les complices se sont manqués.';
   return temoins >= requis ? `${rate} En plus, ${temoins} innocents les ont démasqués.` : rate;
 }
 

@@ -41,8 +41,12 @@ import {
 } from './la-taupe/domaine/joueurs';
 import { CLE_SESSION_TAUPE } from './la-taupe/session/cles';
 import { partieAReprendre as partieDeTaupeAReprendre } from './la-taupe/session/reprise';
-import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
-import { partieAReprendre as partieDuCompliceAReprendre } from './le-complice/session/reprise';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_COMPLICES,
+  JOUEURS_MINIMUM as MINIMUM_COMPLICES,
+} from './les-complices/domaine/joueurs';
+import { CLE_SESSION_COMPLICES } from './les-complices/session/cles';
+import { partieAReprendre as partieDesComplicesAReprendre } from './les-complices/session/reprise';
 
 interface DescriptionJeu {
   readonly id: string;
@@ -128,6 +132,24 @@ export const JEUX: readonly Jeu[] = [
       import('./les-faussaires/session/reglages').then((module) => module.configurationRetenue),
   },
   {
+    id: 'les-complices',
+    titre: 'Les complices',
+    accroche:
+      'Deux complices ont le même alibi et se cherchent. Les autres mentent pour les piéger.',
+    joueursMin: MINIMUM_COMPLICES,
+    joueursMax: MAXIMUM_COMPLICES,
+    famille: 'soiree',
+    disponible: true,
+    routes: () =>
+      import('./les-complices/les-complices.routes').then((module) => module.ROUTES_COMPLICES),
+    cleSession: CLE_SESSION_COMPLICES,
+    partieAReprendre: partieDesComplicesAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./les-complices/session/configuration-retenue').then(
+        (module) => module.configurationRetenue,
+      ),
+  },
+  {
     id: 'la-pendule',
     titre: 'La pendule d’échecs',
     accroche:
@@ -190,22 +212,6 @@ export const JEUX: readonly Jeu[] = [
       import('./la-taupe/session/reglages').then((module) => module.configurationRetenue),
   },
   {
-    id: 'le-complice',
-    titre: 'Le complice',
-    accroche:
-      'Un quiz en secret, mais un complice voit les bonnes réponses. À vous de le démasquer.',
-    joueursMin: 4,
-    joueursMax: 10,
-    famille: 'autres',
-    disponible: true,
-    routes: () =>
-      import('./le-complice/le-complice.routes').then((module) => module.ROUTES_COMPLICE),
-    cleSession: CLE_SESSION_COMPLICE,
-    partieAReprendre: partieDuCompliceAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./le-complice/session/reglages').then((module) => module.configurationRetenue),
-  },
-  {
     id: 'le-grain-de-sable',
     titre: 'Le grain de sable',
     accroche:
@@ -236,6 +242,7 @@ export const JEUX_DISPONIBLES: readonly JeuDisponible[] = JEUX.filter(
 const JEUX_RETIRES: readonly (readonly [id: string, titre: string])[] = [
   ['la-guirlande', 'La guirlande'],
   ['le-chrono', 'Le chrono à l’aveugle'],
+  ['le-complice', 'Le complice'],
 ];
 
 /** Le titre de chaque jeu par identifiant, jeux retirés compris, pour lire les soirées passées. */

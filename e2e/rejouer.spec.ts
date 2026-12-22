@@ -65,13 +65,13 @@ test('« Rejouer » s’efface quand les joueurs présents ne permettent plus le
   page,
 }) => {
   await inscrireLesJoueurs(page, PRENOMS);
-  await page.goto('./#/le-complice');
+  await page.goto('./#/les-complices');
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
-  await expect(page).toHaveTitle('Partie du Complice – La Veillée');
+  await expect(page).toHaveTitle('Partie des Complices – La Veillée');
   await abandonner(page);
-  await expect(page.getByRole('link', { name: 'Rejouer au Complice' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Rejouer aux Complices' })).toBeVisible();
 
-  // Le complice se joue à 4 : un joueur en pause suffit à l'écarter.
+  // Les complices se jouent à 4 : un joueur en pause suffit à l'écarter.
   await page.getByRole('link', { name: 'Modifier les joueurs' }).click();
   await page.getByRole('button', { name: 'Mettre en pause\u00a0: David' }).click();
   await expect(page.getByTestId('mention-pause')).toHaveCount(1);

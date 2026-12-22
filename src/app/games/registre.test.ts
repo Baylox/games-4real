@@ -2,15 +2,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './la-bombe/domaine/configuration';
 import {
-  JOUEURS_MAXIMUM as MAXIMUM_COMPLICE,
-  JOUEURS_MINIMUM as MINIMUM_COMPLICE,
-} from './le-complice/domaine/configuration';
+  JOUEURS_MAXIMUM as MAXIMUM_COMPLICES,
+  JOUEURS_MINIMUM as MINIMUM_COMPLICES,
+} from './les-complices/domaine/configuration';
 import {
   JOUEURS_MAXIMUM as MAXIMUM_GRAIN,
   JOUEURS_MINIMUM as MINIMUM_GRAIN,
 } from './le-grain-de-sable/domaine/configuration';
 import { CLE_SESSION_GRAIN } from './le-grain-de-sable/session/cles';
-import { CLE_SESSION_COMPLICE } from './le-complice/session/cles';
+import { CLE_SESSION_COMPLICES } from './les-complices/session/cles';
 import { creerStockageEnMemoire } from '../core/stockage/stockage';
 import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { FAMILLES_BOMBE } from './la-bombe/session/donnees';
@@ -51,18 +51,18 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Les faussaires, les quatre jeux d’échecs, puis Le complice et Le grain de sable, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, Les complices, les quatre jeux d’échecs, puis Le grain de sable, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
         'L’intrus',
         'La bombe',
         'Les faussaires',
+        'Les complices',
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
         'La taupe',
-        'Le complice',
         'Le grain de sable',
       ],
     );
@@ -73,11 +73,11 @@ describe('registre des jeux', () => {
       intrus: 'soiree',
       'la-bombe': 'soiree',
       'les-faussaires': 'soiree',
+      'les-complices': 'soiree',
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
       'echecs-au-de': 'echecs',
       'la-taupe': 'echecs',
-      'le-complice': 'autres',
       'le-grain-de-sable': 'autres',
     });
   });
@@ -89,10 +89,11 @@ describe('registre des jeux', () => {
     );
   });
 
-  it('ne propose plus La guirlande ni Le chrono à l’aveugle, retirés, mais garde leur nom pour les soirées passées', () => {
+  it('ne propose plus La guirlande, Le chrono à l’aveugle ni Le complice, retirés, mais garde leur nom pour les soirées passées', () => {
     const retires = [
       ['la-guirlande', 'La guirlande'],
       ['le-chrono', 'Le chrono à l’aveugle'],
+      ['le-complice', 'Le complice'],
     ] as const;
 
     for (const [id, titre] of retires) {
@@ -239,31 +240,28 @@ describe('registre des jeux', () => {
     });
   });
 
-  describe('Le complice', () => {
-    const complice = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'le-complice');
+  describe('Les complices', () => {
+    const complices = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'les-complices');
 
     it('est disponible, avec sa route chargée à la demande et son accroche', () => {
-      assert.ok(complice !== undefined);
-      assert.equal(typeof complice.routes, 'function');
+      assert.ok(complices !== undefined);
+      assert.equal(typeof complices.routes, 'function');
       assert.equal(
-        complice.accroche,
-        'Un quiz en secret, mais un complice voit les bonnes réponses. À vous de le démasquer.',
+        complices.accroche,
+        'Deux complices ont le même alibi et se cherchent. Les autres mentent pour les piéger.',
       );
     });
 
     it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
-      assert.equal(complice?.joueursMin, MINIMUM_COMPLICE);
-      assert.equal(complice?.joueursMax, MAXIMUM_COMPLICE);
+      assert.equal(complices?.joueursMin, MINIMUM_COMPLICES);
+      assert.equal(complices?.joueursMax, MAXIMUM_COMPLICES);
     });
 
-    it('retrouve sa partie en cours sous la clé de sa session', () => {
-      assert.equal(complice?.cleSession, CLE_SESSION_COMPLICE);
-    });
-
-    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
-      assert.equal(complice?.partieAReprendre({ etape: { phase: 'vote' } }), true);
-      assert.equal(complice?.partieAReprendre({ etape: { phase: 'fin' } }), false);
-      assert.equal(complice?.partieAReprendre(null), false);
+    it('retrouve sa partie en cours sous la clé de sa session, sauf si elle est finie', () => {
+      assert.equal(complices?.cleSession, CLE_SESSION_COMPLICES);
+      assert.equal(complices?.partieAReprendre({ etape: { phase: 'vote' } }), true);
+      assert.equal(complices?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(complices?.partieAReprendre(null), false);
     });
   });
 

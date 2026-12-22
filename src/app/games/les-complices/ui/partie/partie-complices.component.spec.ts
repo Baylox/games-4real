@@ -22,7 +22,7 @@ import {
   passerAuVote,
   toutLeMondeVote,
 } from '../../session/aides-test';
-import { CLE_SESSION_COMPLICES, CLES_DE_L_ANCIEN_QUIZ } from '../../session/cles';
+import { CLE_SESSION_COMPLICES } from '../../session/cles';
 import { lireDejaVus } from '../../session/deja-vus';
 import { passerLaCarte, voirLaCarte, voter } from '../../session/session';
 import type { SessionComplices } from '../../session/types';
@@ -412,18 +412,6 @@ describe('PartieComplicesComponent', () => {
         }
       }
       TestBed.resetTestingModule();
-    }
-  });
-
-  it('efface ce que l’ancien quiz a laissé sur le téléphone', async () => {
-    const stockage = creerStockageEnMemoire();
-    for (const cle of CLES_DE_L_ANCIEN_QUIZ) {
-      stockage.ecrire(cle, { etape: { phase: 'quiz' } });
-    }
-    await monter(demarrer(), stockage);
-    const estObjet = (valeur: unknown): valeur is object => typeof valeur === 'object';
-    for (const cle of CLES_DE_L_ANCIEN_QUIZ) {
-      expect(stockage.lire<object | null>(cle, null, estObjet)).toBeNull();
     }
   });
 });

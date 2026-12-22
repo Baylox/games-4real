@@ -37,7 +37,9 @@
 <section class="section fin__bloc" aria-labelledby="titre-alibis">
   <h2 id="titre-alibis" class="fin__sous-titre">Les vrais alibis</h2>
   @for (ligne of fin().joueurs; track ligne.joueur.id) {
-    <p data-testid="alibi"><app-prenom [joueur]="ligne.joueur" /> {{ ligne.alibi }}</p>
+    <p data-testid="alibi">
+      <app-prenom [joueur]="ligne.joueur" />&ngsp;<span class="fin__lieu">{{ ligne.alibi }}</span>
+    </p>
   }
 </section>
 
