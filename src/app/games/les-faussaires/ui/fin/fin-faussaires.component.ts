@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import type { Format } from '../../domaine/format';
 import type { Camp } from '../../domaine/types';
 import type { JourneeRacontee, JoueurVisible, TelegrammeRaconte } from '../../session/lecture';
 import {
@@ -24,14 +25,15 @@ export class FinFaussairesComponent {
   readonly journees = input.required<readonly JourneeRacontee[]>();
   readonly plusCrus = input.required<readonly { readonly prenom: string; readonly camp: Camp }[]>();
   readonly fois = input.required<number>();
+  readonly format = input.required<Format>();
 
   readonly rejouer = output<void>();
   readonly accueil = output<void>();
 
-  protected readonly titre = computed(() => titreFin(this.vainqueur()));
+  protected readonly titre = computed(() => titreFin(this.vainqueur(), this.format()));
   protected readonly chapeau = computed(() => chapeauFin(this.nomsDe(this.faussaires())));
   protected readonly texteDesPlusCrus = computed(() =>
-    texteDesPlusCrus(this.plusCrus(), this.fois()),
+    texteDesPlusCrus(this.plusCrus(), this.fois(), this.format().nombreDeFaussaires),
   );
 
   protected readonly libelleNuit = libelleNuit;

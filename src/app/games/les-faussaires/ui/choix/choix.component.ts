@@ -19,6 +19,8 @@ export class ChoixComponent {
   readonly moment = input.required<string>();
   readonly titre = input.required<string>();
   readonly chapeau = input.required<string>();
+  /** Le cas rare, sous les prénoms : la consigne reste seule en haut. */
+  readonly aide = input<string | null>(null);
   readonly joueurs = input.required<readonly JoueurAffiche[]>();
   /** Le texte du bouton, selon le prénom touché (`null` tant que rien ne l'est). */
   readonly libelleValider = input.required<(prenom: string | null) => string>();

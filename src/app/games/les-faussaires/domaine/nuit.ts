@@ -1,14 +1,15 @@
+import { formatDe } from './format';
 import type { Alea, Camp, Nuit, Telegramme } from './types';
-
-/** Deux faussaires, quel que soit le nombre de joueurs. */
-export const NOMBRE_DE_FAUSSAIRES = 2;
 
 /**
  * Chance que la première nuit ne compte qu'un télégramme truqué, et non deux. La table sait seulement
  * « un ou deux ». Réglée par simulation pour que les deux camps gagnent à peu près aussi souvent à
- * 6 qu'à 10 : à une petite table, deux faux télégrammes sur quatre honnêtes noient tout.
+ * toutes les tables : à une petite table, deux faux télégrammes sur quatre honnêtes noient tout. À 4 et
+ * à 5, il n'y en a toujours qu'un, et la table le sait.
  */
 const CHANCE_D_UN_SEUL_FAUX: Readonly<Record<number, number>> = {
+  4: 1,
+  5: 1,
   6: 0.8,
   7: 0.75,
   8: 0.55,
@@ -34,7 +35,11 @@ function piocherPlusieurs(parmi: readonly number[], combien: number, alea: Alea)
 }
 
 export function tirerFaussaires(nombreJoueurs: number, alea: Alea): number[] {
-  return piocherPlusieurs(tousLesJoueurs(nombreJoueurs), NOMBRE_DE_FAUSSAIRES, alea);
+  return piocherPlusieurs(
+    tousLesJoueurs(nombreJoueurs),
+    formatDe(nombreJoueurs).nombreDeFaussaires,
+    alea,
+  );
 }
 
 export function campDe(faussaires: readonly number[], joueur: number): Camp {

@@ -2,13 +2,19 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
+import { formatDe } from '../domaine/format';
 import {
+  aideDesignation,
   aideDuChoix,
+  aideDuree,
+  chapeauConfiguration,
+  chapeauDesignation,
   chapeauDebat,
   chapeauEgalite,
   chapeauFin,
   consigneLecture,
   exempleDePartie,
+  libelleApresDebat,
   libelleApresLecture,
   libelleAuteurs,
   libelleCamp,
@@ -17,6 +23,7 @@ import {
   libelleTempsRestant,
   libelleVoix,
   messageConfiguration,
+  messageFinDuDebat,
   messageJoueursManquants,
   ouEnEstLaPartie,
   reglesDuJeu,
@@ -25,96 +32,167 @@ import {
   texteDuFaux,
   texteDuTelegramme,
   texteRevelation,
+  titreDesignation,
   titreEgalite,
   titreFin,
   titreRevelation,
 } from './libelles';
 
-describe('les règles de Les faussaires', () => {
-  const regles = reglesDuJeu();
-  const texte = textesDesRegles(regles)
+const A4 = formatDe(4);
+const A5 = formatDe(5);
+const A6 = formatDe(6);
+
+const texteDesRegles = (nombre: number): string =>
+  textesDesRegles(reglesDuJeu(nombre))
     .join('\n')
     .replace(/\u00a0/g, ' ');
 
+/** Ce que disent les règles à toutes les tables. */
+const COMMUN = [
+  'le téléphone fait le tour',
+  'lit en secret son camp et un télégramme',
+  'le plus confiance',
+  'vrai ou inventé',
+  'Personne n’est éliminé',
+  'ne parle jamais de toi',
+  'Rien ne te prévient',
+  'Le choix d’un honnête ne change rien',
+  'lira un télégramme faux la nuit suivante',
+  'Tout se dit, rien ne se montre',
+  'Ni papier, ni crayon',
+  'raconte à la fin qui a truqué quoi',
+];
+
+const TOUTES_LES_TABLES = [4, 5, 6, 7, 8, 9, 10];
+
+describe('les règles de Les faussaires', () => {
   it('commencent par le but du jeu, en une phrase', () => {
-    assert.equal(
-      regles.but.replace(/\u00a0/g, ' '),
-      'Démasquez les deux faussaires avant la seconde erreur.',
-    );
+    const but = (nombre: number) => reglesDuJeu(nombre).but.replace(/\u00a0/g, ' ');
+    assert.equal(but(4), 'Démasquez le faussaire : vous n’avez qu’une accusation.');
+    assert.equal(but(5), 'Démasquez les deux faussaires avant la seconde erreur.');
+    assert.equal(but(6), 'Démasquez les deux faussaires avant la seconde erreur.');
   });
 
-  it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
-    assert.deepEqual(fautesDeLectureFacile(regles), []);
-  });
+  for (const nombre of TOUTES_LES_TABLES) {
+    it(`à ${nombre}, se lisent facilement et disent tout ce que les tables ont en commun`, () => {
+      assert.deepEqual(fautesDeLectureFacile(reglesDuJeu(nombre)), []);
+      for (const morceau of COMMUN) {
+        assert.ok(texteDesRegles(nombre).includes(morceau), morceau);
+      }
+    });
 
-  it('n’oublient rien de ce qui change le jeu', () => {
+    it(`à ${nombre}, ne parlent ni de points, ni de classement, ni des autres tables`, () => {
+      assert.doesNotMatch(texteDesRegles(nombre), /points?\b|classement/);
+      assert.doesNotMatch(texteDesRegles(nombre), /\d|joueurs présents/);
+    });
+
+    it(`à ${nombre}, respectent la typographie française`, () => {
+      for (const ligne of textesDesRegles(reglesDuJeu(nombre))) {
+        assert.doesNotMatch(ligne, /['"]/, ligne);
+        assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
+      }
+    });
+  }
+
+  it('à 6 et plus, disent le vote secret et les deux faussaires', () => {
     for (const morceau of [
-      'le téléphone fait le tour',
-      'lit en secret son camp et un télégramme',
-      'le plus confiance',
-      'vrai ou inventé',
       'vote en secret',
       'Le camp du joueur désigné est révélé',
-      'De 6 à 10 joueurs présents',
-      'Personne n’est éliminé',
       'trois nuits et trois votes au plus',
       'se connaissent',
-      'toujours deux faussaires',
-      'ne parle jamais de toi',
-      'Rien ne te prévient',
       'un ou deux télégrammes sont faux d’avance',
       'Les faussaires, eux, lisent toujours la vérité',
-      'Le choix d’un honnête ne change rien',
-      'lira un télégramme faux la nuit suivante',
-      'Tout se dit, rien ne se montre',
-      'Ni papier, ni crayon',
       'à main levée',
       'c’est une erreur',
       'Il reste en jeu',
       'Il ne vote plus et ne truque plus rien',
       'Un faussaire démasqué parle toujours',
       'Les télégrammes suivants ne parlent plus',
-      'raconte à la fin qui a truqué quoi',
     ]) {
-      assert.ok(texte.includes(morceau), morceau);
+      assert.ok(texteDesRegles(6).includes(morceau), morceau);
     }
+    assert.doesNotMatch(texteDesRegles(6), /du doigt/);
+    assert.equal(texteDesRegles(10), texteDesRegles(6));
   });
 
-  it('ne parlent ni de points ni de classement', () => {
-    assert.doesNotMatch(texte, /points?\b|classement/);
+  it('à 5, disent le vote au doigt et le seul faux de la première nuit', () => {
+    for (const morceau of [
+      'chacun montre un joueur du doigt',
+      'Le camp du plus montré est révélé',
+      'trois nuits et trois votes au plus',
+      'se connaissent',
+      'un seul télégramme est faux d’avance',
+      'celui qui a parlé en premier tranche',
+      'c’est une erreur',
+      'Il ne vote plus et ne truque plus rien',
+    ]) {
+      assert.ok(texteDesRegles(5).includes(morceau), morceau);
+    }
+    assert.doesNotMatch(texteDesRegles(5), /en secret\. Le camp|main levée|un ou deux/);
   });
 
-  it('respectent la typographie française', () => {
-    for (const ligne of textesDesRegles(regles)) {
-      assert.doesNotMatch(ligne, /['"]/, ligne);
-      assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
+  it('à 4, disent le seul faussaire, les deux nuits et l’unique accusation', () => {
+    for (const morceau of [
+      'Un seul faussaire se cache',
+      'deux nuits et deux débats',
+      'Après le second débat',
+      'chacun montre un joueur du doigt',
+      'celui qui a parlé en premier tranche',
+      'Chaque nuit, un seul télégramme est faux',
+      'Le faussaire, lui, lit toujours la vérité',
+    ]) {
+      assert.ok(texteDesRegles(4).includes(morceau), morceau);
     }
+    assert.doesNotMatch(texteDesRegles(4), /deux faussaires|les faussaires|seconde erreur/i);
   });
 });
 
 describe('l’exemple de partie', () => {
-  const { intro, etapes } = exempleDePartie();
-
-  it('tient en dix étapes au plus, avec les deux faussaires démasqués', () => {
-    assert.match(intro, /Alice, Bruno, Chloé, David, Emma et Farid/);
-    assert.ok(etapes.length >= 6 && etapes.length <= 10);
-    assert.match(etapes.join(' '), /de bonne foi/);
-    assert.match(etapes.at(-1) ?? '', /honnêtes gagnent/);
+  it('raconte une partie avec autant de joueurs que la table, à 4, 5 et 6', () => {
+    assert.match(exempleDePartie(4).intro, /^Alice, Bruno, Chloé et David jouent/);
+    assert.match(exempleDePartie(5).intro, /^Alice, Bruno, Chloé, David et Emma jouent/);
+    assert.match(exempleDePartie(6).intro, /^Alice, Bruno, Chloé, David, Emma et Farid jouent/);
+    assert.deepEqual(exempleDePartie(10), exempleDePartie(6));
   });
 
-  it('garde la typographie française', () => {
-    for (const texte of [intro, ...etapes]) {
-      assert.doesNotMatch(texte, /[^\u00a0\u202f][:?!»]/, texte);
-      assert.doesNotMatch(texte, /'/, texte);
-    }
-  });
+  for (const nombre of [4, 5, 6]) {
+    it(`à ${nombre}, tient en dix étapes au plus, et les honnêtes gagnent`, () => {
+      const { etapes } = exempleDePartie(nombre);
+      assert.ok(etapes.length >= 5 && etapes.length <= 10);
+      assert.match(etapes.join(' '), /de bonne foi/);
+      assert.match(etapes.at(-1) ?? '', /honnêtes gagnent/);
+    });
+
+    it(`à ${nombre}, garde la typographie française`, () => {
+      const { intro, etapes } = exempleDePartie(nombre);
+      for (const texte of [intro, ...etapes]) {
+        assert.doesNotMatch(texte, /[^\u00a0\u202f][:?!»]/, texte);
+        assert.doesNotMatch(texte, /'/, texte);
+      }
+    });
+  }
 });
 
 describe('la configuration', () => {
+  it('présente le jeu et sa durée pour la table', () => {
+    assert.equal(
+      chapeauConfiguration(4),
+      'Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais un faussaire en truque.',
+    );
+    assert.equal(
+      chapeauConfiguration(5),
+      'Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais deux faussaires en truquent.',
+    );
+    assert.equal(chapeauConfiguration(8), chapeauConfiguration(5));
+    assert.match(aideDuree(4), /^Compte dix minutes pour une partie\./);
+    assert.match(aideDuree(5), /^Compte un quart d’heure pour une partie\./);
+    assert.match(aideDuree(6), /^Compte une demi-heure pour une partie\./);
+  });
+
   it('explique ce qui empêche de lancer la partie', () => {
     assert.equal(
       messageConfiguration('PAS_ASSEZ_DE_JOUEURS'),
-      'Il faut au moins 6 joueurs pour jouer aux Faussaires.',
+      'Il faut au moins 4 joueurs pour jouer aux Faussaires.',
     );
     assert.equal(
       messageConfiguration('TROP_DE_JOUEURS'),
@@ -122,7 +200,7 @@ describe('la configuration', () => {
     );
     assert.equal(
       messageJoueursManquants(),
-      'Il faut au moins 6 joueurs pour jouer aux Faussaires. Ajoute ceux qui manquent.',
+      'Il faut au moins 4 joueurs pour jouer aux Faussaires. Ajoute ceux qui manquent.',
     );
   });
 });
@@ -173,20 +251,68 @@ describe('le jour', () => {
 
   it('dit où en est la partie', () => {
     assert.equal(
-      ouEnEstLaPartie({ demasques: 0, erreurs: 0 }),
+      ouEnEstLaPartie({ demasques: 0, erreurs: 0 }, A6, 'vote'),
       'Deux faussaires à démasquer. Vous avez droit à une seule erreur.',
     );
     assert.equal(
-      ouEnEstLaPartie({ demasques: 1, erreurs: 0 }),
+      ouEnEstLaPartie({ demasques: 1, erreurs: 0 }, A6, 'vote'),
       'Encore un faussaire à démasquer. Vous avez droit à une seule erreur.',
     );
     assert.equal(
-      ouEnEstLaPartie({ demasques: 0, erreurs: 1 }),
+      ouEnEstLaPartie({ demasques: 0, erreurs: 1 }, A6, 'vote'),
       'Deux faussaires à démasquer. À la prochaine erreur, ils ont gagné.',
     );
     assert.equal(
-      ouEnEstLaPartie({ demasques: 1, erreurs: 1 }),
+      ouEnEstLaPartie({ demasques: 1, erreurs: 1 }, A6, 'vote'),
       'Encore un faussaire à démasquer\u00a0: le prochain vote décide de tout.',
+    );
+  });
+
+  it('à 4, dit ce qu’il reste avant l’unique accusation', () => {
+    const debut = { demasques: 0, erreurs: 0 };
+    assert.equal(
+      ouEnEstLaPartie(debut, A4, 'nuit'),
+      'Un seul faussaire se cache. Vous accuserez après la seconde nuit.',
+    );
+    assert.equal(
+      ouEnEstLaPartie(debut, A4, 'vote'),
+      'Un seul faussaire se cache. Vous n’avez qu’une accusation.',
+    );
+  });
+
+  it('à 5, dit la même chose qu’à une grande table', () => {
+    for (const bilan of [
+      { demasques: 0, erreurs: 0 },
+      { demasques: 1, erreurs: 1 },
+    ]) {
+      assert.equal(ouEnEstLaPartie(bilan, A5, 'vote'), ouEnEstLaPartie(bilan, A6, 'vote'));
+    }
+  });
+
+  it('annonce la suite du débat : le vote, ou la nuit', () => {
+    assert.equal(libelleApresDebat(1, 'vote'), 'Passer au vote');
+    assert.equal(libelleApresDebat(1, 'nuit'), 'Commencer la nuit 2');
+    assert.equal(messageFinDuDebat('vote'), 'Le temps est écoulé, place au vote.');
+    assert.equal(messageFinDuDebat('nuit'), 'Le temps est écoulé, place à la nuit.');
+  });
+
+  it('au vote au doigt, dit quoi faire et qui tranche', () => {
+    assert.equal(titreDesignation(), 'Qui est faussaire\u00a0?');
+    assert.equal(
+      chapeauDesignation(),
+      'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.',
+    );
+    assert.equal(aideDesignation('Luc'), 'En cas d’égalité, Luc tranche.');
+  });
+
+  it('à 4, la révélation décide de tout', () => {
+    assert.equal(
+      texteRevelation('Paul', 'faussaire', { demasques: 1, erreurs: 0 }, A4),
+      'Bien vu\u00a0: le faussaire est démasqué.',
+    );
+    assert.equal(
+      texteRevelation('Paul', 'honnete', { demasques: 0, erreurs: 1 }, A4),
+      'C’est une erreur\u00a0: le faussaire a gagné.',
     );
   });
 
@@ -212,19 +338,19 @@ describe('le jour', () => {
     assert.equal(titreRevelation('Paul', 'honnete'), 'Paul est honnête');
     assert.equal(titreRevelation('Paul', 'faussaire'), 'Paul est faussaire');
     assert.equal(
-      texteRevelation('Paul', 'faussaire', { demasques: 1, erreurs: 0 }),
+      texteRevelation('Paul', 'faussaire', { demasques: 1, erreurs: 0 }, A6),
       'Bien vu. Paul ne vote plus et ne truque plus rien, mais parle toujours.',
     );
     assert.equal(
-      texteRevelation('Paul', 'honnete', { demasques: 0, erreurs: 1 }),
+      texteRevelation('Paul', 'honnete', { demasques: 0, erreurs: 1 }, A6),
       'C’est une erreur. Paul reste en jeu, et tout le monde connaît désormais son camp.',
     );
     assert.equal(
-      texteRevelation('Paul', 'faussaire', { demasques: 2, erreurs: 1 }),
+      texteRevelation('Paul', 'faussaire', { demasques: 2, erreurs: 1 }, A6),
       'Bien vu\u00a0: les deux faussaires sont démasqués.',
     );
     assert.equal(
-      texteRevelation('Paul', 'honnete', { demasques: 1, erreurs: 2 }),
+      texteRevelation('Paul', 'honnete', { demasques: 1, erreurs: 2 }, A6),
       'C’est la seconde erreur\u00a0: les faussaires ont gagné.',
     );
   });
@@ -242,10 +368,20 @@ describe('le jour', () => {
 
 describe('le récit de la fin', () => {
   it('nomme le camp vainqueur et les faussaires', () => {
-    assert.equal(titreFin('honnete'), 'Les honnêtes gagnent');
-    assert.equal(titreFin('faussaire'), 'Les faussaires gagnent');
+    assert.equal(titreFin('honnete', A6), 'Les honnêtes gagnent');
+    assert.equal(titreFin('faussaire', A6), 'Les faussaires gagnent');
     assert.equal(chapeauFin(['Paul', 'Marie']), 'Les faussaires étaient Paul et Marie.');
     assert.equal(libelleCamp('honnete'), 'honnête');
+  });
+
+  it('à 4, parle du faussaire au singulier', () => {
+    assert.equal(titreFin('honnete', A4), 'Les honnêtes gagnent');
+    assert.equal(titreFin('faussaire', A4), 'Le faussaire gagne');
+    assert.equal(chapeauFin(['Paul']), 'Le faussaire était Paul.');
+    assert.equal(
+      texteDesPlusCrus([{ prenom: 'Marie', camp: 'faussaire' }], 2, 1),
+      'Les honnêtes se sont surtout fiés à Marie (2 fois)\u00a0: c’était le faussaire.',
+    );
   });
 
   it('dit qui a truqué chaque faux télégramme', () => {
@@ -260,11 +396,11 @@ describe('le récit de la fin', () => {
 
   it('nomme celui que la table a le plus cru, avec son camp', () => {
     assert.equal(
-      texteDesPlusCrus([{ prenom: 'Marie', camp: 'faussaire' }], 5),
+      texteDesPlusCrus([{ prenom: 'Marie', camp: 'faussaire' }], 5, 2),
       'Les honnêtes se sont surtout fiés à Marie (5 fois)\u00a0: c’était un des faussaires.',
     );
     assert.equal(
-      texteDesPlusCrus([{ prenom: 'Luc', camp: 'honnete' }], 3),
+      texteDesPlusCrus([{ prenom: 'Luc', camp: 'honnete' }], 3, 2),
       'Les honnêtes se sont surtout fiés à Luc (3 fois), et ils avaient raison.',
     );
     assert.equal(
@@ -274,14 +410,15 @@ describe('le récit de la fin', () => {
           { prenom: 'Marie', camp: 'faussaire' },
         ],
         3,
+        2,
       ),
       'Les honnêtes se sont surtout fiés à Luc et Marie (3 fois chacun).',
     );
   });
 
   it('ne dit rien quand la confiance s’est dispersée', () => {
-    assert.equal(texteDesPlusCrus([{ prenom: 'Luc', camp: 'honnete' }], 1), null);
+    assert.equal(texteDesPlusCrus([{ prenom: 'Luc', camp: 'honnete' }], 1, 2), null);
     const quatre = ['A', 'B', 'C', 'D'].map((prenom) => ({ prenom, camp: 'honnete' as const }));
-    assert.equal(texteDesPlusCrus(quatre, 2), null);
+    assert.equal(texteDesPlusCrus(quatre, 2, 2), null);
   });
 });

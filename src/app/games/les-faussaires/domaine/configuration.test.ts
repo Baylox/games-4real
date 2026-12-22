@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, prenoms } from './aides-test';
 import {
-  DISCUSSION_PAR_DEFAUT,
+  discussionParDefaut,
   DISCUSSIONS_POSSIBLES,
   JOUEURS_MAXIMUM,
   JOUEURS_MINIMUM,
@@ -11,17 +11,17 @@ import {
 import type { DureeDeDiscussion } from './types';
 
 describe('configuration des Faussaires', () => {
-  it('accepte de 6 à 10 joueurs', () => {
-    assert.equal(JOUEURS_MINIMUM, 6);
+  it('accepte de 4 à 10 joueurs', () => {
+    assert.equal(JOUEURS_MINIMUM, 4);
     assert.equal(JOUEURS_MAXIMUM, 10);
-    for (let nombre = 6; nombre <= 10; nombre++) {
+    for (let nombre = 4; nombre <= 10; nombre++) {
       assert.doesNotThrow(() => validerConfiguration(configuration({ prenoms: prenoms(nombre) })));
     }
   });
 
-  it('refuse 5 joueurs et 11 joueurs', () => {
+  it('refuse 3 joueurs et 11 joueurs', () => {
     assert.throws(
-      () => validerConfiguration(configuration({ prenoms: prenoms(5) })),
+      () => validerConfiguration(configuration({ prenoms: prenoms(3) })),
       erreurDeCode('PAS_ASSEZ_DE_JOUEURS'),
     );
     assert.throws(
@@ -41,12 +41,15 @@ describe('configuration des Faussaires', () => {
     );
   });
 
-  it('propose des débats de 3, 4 ou 5 minutes, 4 par défaut, et refuse le reste', () => {
+  it('propose des débats de 3, 4 ou 5 minutes, et refuse le reste', () => {
     assert.deepEqual(DISCUSSIONS_POSSIBLES, [3, 4, 5]);
-    assert.equal(DISCUSSION_PAR_DEFAUT, 4);
     assert.throws(
       () => validerConfiguration(configuration({ discussion: 12 as DureeDeDiscussion })),
       erreurDeCode('DISCUSSION_INVALIDE'),
     );
+  });
+
+  it('propose d’abord 3 minutes à une petite table, 4 à partir de 6 joueurs', () => {
+    assert.deepEqual([4, 5, 6, 10].map(discussionParDefaut), [3, 3, 4, 4]);
   });
 });

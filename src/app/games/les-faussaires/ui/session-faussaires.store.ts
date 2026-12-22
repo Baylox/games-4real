@@ -9,14 +9,17 @@ import { CLE_SESSION_FAUSSAIRES } from '../session/cles';
 import { enregistrerReglages } from '../session/reglages';
 import { partieAReprendre } from '../session/reprise';
 import {
+  accuser,
   demarrerSession,
   departager,
   faireConfiance,
+  passerALaNuit,
   passerAuVote,
   poserLaCarte,
   rejouer,
   reveler,
   suite,
+  suiteDuDebat,
   voirTelegramme,
   voter,
 } from '../session/session';
@@ -72,8 +75,15 @@ export class SessionFaussairesStore {
     this.appliquerDuPouce((session) => faireConfiance(session, joueur, this.horloge));
   }
 
-  passerAuVote(): void {
-    this.appliquerDuPouce(passerAuVote);
+  /** Vers l'accusation, ou droit à la nuit suivante si la table n'accuse qu'à la fin. */
+  finirLeDebat(): void {
+    this.appliquerDuPouce((session) =>
+      suiteDuDebat(session) === 'vote' ? passerAuVote(session) : passerALaNuit(session, this.alea),
+    );
+  }
+
+  accuser(joueur: number): void {
+    this.appliquerDuPouce((session) => accuser(session, joueur));
   }
 
   voter(suspect: number): void {

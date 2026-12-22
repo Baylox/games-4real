@@ -42,7 +42,20 @@
       [bilan]="vue.bilan"
       [reveles]="vue.reveles"
       (tempsEcoule)="jouer('bip')"
-      (voter)="store.passerAuVote()"
+      [suite]="vue.suite"
+      [format]="vue.format"
+      (terminer)="store.finirLeDebat()"
+    />
+  } @else if (vue.phase === 'designation') {
+    <app-choix
+      [cle]="cle()"
+      [moment]="libelles.libelleJour(vue.numero)"
+      [titre]="libelles.titreDesignation()"
+      [chapeau]="libelles.chapeauDesignation()"
+      [aide]="libelles.aideDesignation(vue.arbitre)"
+      [joueurs]="vue.suspects"
+      [libelleValider]="libelles.libelleDesigner"
+      (choisi)="accuser($event)"
     />
   } @else if (vue.phase === 'vote') {
     <app-choix
@@ -78,6 +91,7 @@
       [camp]="vue.camp"
       [bilan]="vue.bilan"
       [termine]="vue.termine"
+      [format]="vue.format"
       (suite)="suite()"
     />
   } @else if (vue.phase === 'fin') {
@@ -87,6 +101,7 @@
       [journees]="vue.journees"
       [plusCrus]="vue.plusCrus"
       [fois]="vue.fois"
+      [format]="vue.format"
       (rejouer)="store.rejouer()"
       (accueil)="retourALAccueil()"
     />

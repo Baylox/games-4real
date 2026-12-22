@@ -76,10 +76,29 @@ describe('ConfigurationFaussairesComponent', () => {
       Array.from(racine.querySelectorAll('[data-testid="regle"]')).map((r) =>
         propre(r.textContent),
       ),
-    ).toEqual(reglesDuJeu().etapes.map(propre));
+    ).toEqual(reglesDuJeu(6).etapes.map(propre));
     expect(racine.querySelectorAll('[data-testid="exemple"] li')).toHaveLength(
-      exempleDePartie().etapes.length,
+      exempleDePartie(6).etapes.length,
     );
+  });
+
+  it('n’affiche que les règles de la table présente, joueurs en pause non comptés', async () => {
+    const regles = (racine: HTMLElement) =>
+      Array.from(racine.querySelectorAll('[data-testid="regle"]')).map((r) =>
+        propre(r.textContent),
+      );
+    const a5 = await monter({ inscrits: prenoms(6), enPause: ['Bruno'] });
+    expect(regles(a5.racine)).toEqual(reglesDuJeu(5).etapes.map(propre));
+    expect(a5.racine.textContent).toContain('Mais deux faussaires en truquent.');
+    expect(a5.racine.textContent).toContain('Compte un quart d’heure');
+    expect(duree(a5.racine, 3).checked).toBe(true);
+    TestBed.resetTestingModule();
+
+    const a4 = await monter({ inscrits: prenoms(4) });
+    expect(regles(a4.racine)).toEqual(reglesDuJeu(4).etapes.map(propre));
+    expect(a4.racine.textContent).toContain('Mais un faussaire en truque.');
+    expect(a4.racine.textContent).not.toContain('eux faussaires');
+    expect(lancer(a4.racine)?.disabled).toBe(false);
   });
 
   it('lance la partie avec les joueurs présents et la durée choisie, et les retient', async () => {
@@ -98,7 +117,7 @@ describe('ConfigurationFaussairesComponent', () => {
       discussion: 5,
     });
     expect(TestBed.inject(Router).url).toBe('/les-faussaires/partie');
-    expect(lireReglages(stockage)).toEqual({ discussion: 5 });
+    expect(lireReglages(stockage, 6)).toEqual({ discussion: 5 });
     expect(lireDernierJeu(stockage)).toBe('les-faussaires');
   });
 
@@ -108,9 +127,9 @@ describe('ConfigurationFaussairesComponent', () => {
   });
 
   it('demande d’autres joueurs quand il en manque', async () => {
-    const { racine } = await monter({ inscrits: prenoms(5) });
+    const { racine } = await monter({ inscrits: prenoms(3) });
     expect(present(racine, 'joueurs-manquants')).toBe(true);
-    expect(racine.textContent).toContain('Il faut au moins 6 joueurs');
+    expect(racine.textContent).toContain('Il faut au moins 4 joueurs');
     expect(lancer(racine)).toBeUndefined();
   });
 

@@ -124,7 +124,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'les-faussaires',
     titre: 'Les faussaires',
-    accroche: 'Chaque nuit, un télégramme te livre un camp. Deux faussaires en truquent.',
+    accroche: 'Chaque nuit, un télégramme te livre un camp. Mais certains sont truqués.',
     joueursMin: MINIMUM_FAUSSAIRES,
     joueursMax: MAXIMUM_FAUSSAIRES,
     famille: 'soiree',

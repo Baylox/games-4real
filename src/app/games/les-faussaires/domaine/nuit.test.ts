@@ -26,6 +26,40 @@ describe('tirerFaussaires', () => {
   });
 });
 
+describe('à une petite table', () => {
+  it('tire un seul faussaire à 4, deux à 5', () => {
+    pourChaqueGraine((alea) => {
+      assert.equal(tirerFaussaires(4, alea).length, 1);
+      assert.equal(new Set(tirerFaussaires(5, alea)).size, 2);
+    });
+  });
+
+  it('la première nuit, un seul télégramme est faux, chez un honnête', () => {
+    pourChaqueGraine((alea) => {
+      for (const nombre of [4, 5]) {
+        const faussaires = tirerFaussaires(nombre, alea);
+        const nuit = premiereNuit(nombre, faussaires, alea);
+        const truques = nuit.telegrammes.filter(({ truque }) => truque);
+        assert.equal(truques.length, 1);
+        assert.ok(!faussaires.includes(truques[0].lecteur));
+        assert.ok(nuit.telegrammes.every(({ lecteur, sujet }) => sujet !== lecteur));
+        verifierLesTextes(nuit, faussaires);
+      }
+    });
+  });
+
+  it('à 4, la seconde nuit, le télégramme de l’honnête touché est faux, et lui seul', () => {
+    pourChaqueGraine((alea) => {
+      const nuit = nuitSuivante(4, [2], [], [1, 0, 3, 0], alea);
+      assert.deepEqual(
+        nuit.telegrammes.filter(({ truque }) => truque).map(({ lecteur, par }) => [lecteur, par]),
+        [[3, [2]]],
+      );
+      verifierLesTextes(nuit, [2]);
+    });
+  });
+});
+
 describe('premiereNuit', () => {
   it('donne à chacun un télégramme qui parle d’un autre que lui', () => {
     pourChaqueGraine((alea) => {

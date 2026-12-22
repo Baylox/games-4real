@@ -16,6 +16,8 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration, DureeDeDiscussion } from '../../domaine/types';
 import { lireReglages } from '../../session/reglages';
 import {
+  aideDuree,
+  chapeauConfiguration,
   descriptionSons,
   descriptionVibrations,
   exempleDePartie,
@@ -44,11 +46,15 @@ export class ConfigurationFaussairesComponent {
   protected readonly couleurs = this.joueurs.couleurs;
   private readonly presents = this.joueurs.presents;
 
-  protected readonly regles = reglesDuJeu();
-  protected readonly exemple = exempleDePartie();
+  private readonly nombre = computed(() => this.presents().length);
+  /** Seulement ce qui vaut pour les joueurs présents : jamais les cas des autres tables. */
+  protected readonly regles = computed(() => reglesDuJeu(this.nombre()));
+  protected readonly exemple = computed(() => exempleDePartie(this.nombre()));
+  protected readonly chapeau = computed(() => chapeauConfiguration(this.nombre()));
+  protected readonly aideDuree = computed(() => aideDuree(this.nombre()));
   protected readonly choixDiscussion = DISCUSSIONS_POSSIBLES;
   protected readonly discussion = signal<DureeDeDiscussion>(
-    lireReglages(inject(StockageService)).discussion,
+    lireReglages(inject(StockageService), this.presents().length).discussion,
   );
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
@@ -58,7 +64,7 @@ export class ConfigurationFaussairesComponent {
   protected readonly descriptionVibrations = descriptionVibrations();
   protected readonly messageJoueursManquants = messageJoueursManquants();
 
-  protected readonly assezDeJoueurs = computed(() => this.presents().length >= JOUEURS_MINIMUM);
+  protected readonly assezDeJoueurs = computed(() => this.nombre() >= JOUEURS_MINIMUM);
 
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
