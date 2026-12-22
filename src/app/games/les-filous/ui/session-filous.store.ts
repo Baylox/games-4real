@@ -127,7 +127,7 @@ export class SessionFilousStore {
    * Vrai si la partie est quittée.
    */
   quitterDuPouce(): boolean {
-    if (toucherTropRapproche(this.arriveeDeLEcran, this.horloge())) {
+    if (!this.toucherAccepte()) {
       return false;
     }
     this.quitter();
@@ -135,11 +135,19 @@ export class SessionFilousStore {
   }
 
   /**
+   * Vrai si un geste du pouce arrive assez loin de l'arrivée de l'écran. Sert aussi aux gestes qui
+   * ne changent pas la session, comme « C’est moi » au passage du téléphone.
+   */
+  toucherAccepte(): boolean {
+    return !toucherTropRapproche(this.arriveeDeLEcran, this.horloge());
+  }
+
+  /**
    * Geste qui change d'écran. Les prénoms et les boutons se succèdent au même endroit : celui qui
    * suit de trop près l'arrivée de l'écran est un double toucher, et il est ignoré.
    */
   private appliquerDuPouce(transition: (session: SessionFilous) => SessionFilous): void {
-    if (!toucherTropRapproche(this.arriveeDeLEcran, this.horloge())) {
+    if (this.toucherAccepte()) {
       this.appliquer(transition);
     }
   }
