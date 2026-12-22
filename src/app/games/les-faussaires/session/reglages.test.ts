@@ -7,14 +7,21 @@ import { configurationRetenue, enregistrerReglages, lireReglages } from './regla
 
 describe('réglages retenus des Faussaires', () => {
   it('propose 4 minutes de débat sur un appareil neuf', () => {
-    assert.deepEqual(lireReglages(creerStockageEnMemoire()), { discussion: 4 });
+    assert.deepEqual(lireReglages(creerStockageEnMemoire(), 6), { discussion: 4 });
+  });
+
+  it('propose 3 minutes à une petite table, sauf durée déjà retenue', () => {
+    const stockage = creerStockageEnMemoire();
+    assert.deepEqual(lireReglages(stockage, 5), { discussion: 3 });
+    enregistrerReglages(stockage, configuration({ discussion: 5 }));
+    assert.deepEqual(lireReglages(stockage, 5), { discussion: 5 });
   });
 
   it('retient la durée du débat, pas les joueurs', () => {
     const stockage = creerStockageEnMemoire();
     enregistrerReglages(stockage, configuration({ discussion: 5 }));
 
-    assert.deepEqual(lireReglages(stockage), { discussion: 5 });
+    assert.deepEqual(lireReglages(stockage, 6), { discussion: 5 });
     assert.deepEqual(configurationRetenue(stockage, prenoms(7)), {
       prenoms: prenoms(7),
       discussion: 5,
@@ -25,12 +32,12 @@ describe('réglages retenus des Faussaires', () => {
     for (const abime of [null, [], 'quatre', { discussion: 45 }]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_FAUSSAIRES, abime);
-      assert.deepEqual(lireReglages(stockage), { discussion: 4 });
+      assert.deepEqual(lireReglages(stockage, 6), { discussion: 4 });
     }
   });
 
   it('ne propose rien si les joueurs présents ne permettent pas le jeu', () => {
-    assert.equal(configurationRetenue(creerStockageEnMemoire(), prenoms(5)), null);
+    assert.equal(configurationRetenue(creerStockageEnMemoire(), prenoms(3)), null);
     assert.equal(configurationRetenue(creerStockageEnMemoire(), prenoms(11)), null);
   });
 });

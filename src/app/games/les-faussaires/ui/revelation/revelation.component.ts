@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import type { Format } from '../../domaine/format';
 import type { Camp } from '../../domaine/types';
 import type { Bilan } from '../../domaine/vote';
 import {
@@ -25,15 +26,16 @@ export class RevelationComponent {
   readonly camp = input.required<Camp>();
   readonly bilan = input.required<Bilan>();
   readonly termine = input.required<boolean>();
+  readonly format = input.required<Format>();
 
   readonly suite = output<void>();
 
   protected readonly jour = computed(() => libelleJour(this.numero()));
   protected readonly titre = computed(() => titreRevelation(this.joueur().prenom, this.camp()));
   protected readonly texte = computed(() =>
-    texteRevelation(this.joueur().prenom, this.camp(), this.bilan()),
+    texteRevelation(this.joueur().prenom, this.camp(), this.bilan(), this.format()),
   );
-  protected readonly enjeu = computed(() => ouEnEstLaPartie(this.bilan()));
+  protected readonly enjeu = computed(() => ouEnEstLaPartie(this.bilan(), this.format(), 'vote'));
   protected readonly libelleSuite = computed(() =>
     libelleSuiteRevelation(this.numero(), this.termine()),
   );

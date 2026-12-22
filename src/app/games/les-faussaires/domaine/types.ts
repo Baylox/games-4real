@@ -33,7 +33,10 @@ export interface Nuit {
 }
 
 export interface Jour {
-  /** Le suspect de chaque joueur, `null` pour un faussaire démasqué, qui ne vote plus. */
+  /**
+   * Le suspect de chaque joueur, `null` pour un faussaire démasqué, qui ne vote plus. Tous `null` à
+   * une petite table, où l'on vote au doigt.
+   */
   readonly votes: readonly (number | null)[];
   /** Le joueur désigné par la table, dont le camp est révélé. */
   readonly designe: number;

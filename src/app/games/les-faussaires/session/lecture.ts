@@ -1,23 +1,19 @@
 import { campDe } from '../domaine/nuit';
-import type { Camp, Telegramme } from '../domaine/types';
-import {
-  arbitre,
-  bilan,
-  prochainNonDemasque,
-  vainqueur,
-  voixDe,
-  type Bilan,
-} from '../domaine/vote';
+import type { Camp, Jour, Telegramme } from '../domaine/types';
+import { arbitre, bilan, prochainNonDemasque, voixDe, type Bilan } from '../domaine/vote';
 import { exigerPhase } from './phase';
 import {
+  campVainqueur,
   estDerniereNuit,
   faussairesDemasques,
+  joueursAAccuser,
   joueursAuTelephone,
   joueursDeConfiance,
   joueursReveles,
+  suiteDuDebat,
   suspectsDe,
 } from './session';
-import type { SessionFaussaires } from './types';
+import type { SessionFaussaires, SuiteDuDebat } from './types';
 
 export interface JoueurVisible {
   readonly id: number;
@@ -52,6 +48,15 @@ export interface DebatVisible {
   readonly bilan: Bilan;
   /** Les joueurs désignés les jours d'avant. */
   readonly reveles: readonly JoueurRevele[];
+  readonly suite: SuiteDuDebat;
+}
+
+/** À une petite table, le vote au doigt. */
+export interface DesignationVisible {
+  readonly numero: number;
+  readonly suspects: readonly JoueurVisible[];
+  /** Celui qui tranche une égalité : le premier à avoir parlé. */
+  readonly arbitre: JoueurVisible;
 }
 
 export interface VoteVisible {
@@ -106,9 +111,10 @@ export interface VoteRaconte {
 export interface JourneeRacontee {
   readonly numero: number;
   readonly telegrammes: readonly TelegrammeRaconte[];
+  /** Vide à une petite table, où l'on vote au doigt. */
   readonly votes: readonly VoteRaconte[];
-  readonly designe: JoueurVisible;
-  readonly camp: Camp;
+  /** `null` un jour sans accusation. */
+  readonly accusation: { readonly designe: JoueurVisible; readonly camp: Camp } | null;
 }
 
 export interface RecitDeLaPartie {
@@ -160,6 +166,16 @@ export function debatEnCours(session: SessionFaussaires): DebatVisible {
       ...visible(session, id),
       camp: campDe(session.faussaires, id),
     })),
+    suite: suiteDuDebat(session),
+  };
+}
+
+export function designationEnCours(session: SessionFaussaires): DesignationVisible {
+  exigerPhase(session, 'designation');
+  return {
+    numero: session.nuits.length,
+    suspects: joueursAAccuser(session).map((id) => visible(session, id)),
+    arbitre: visible(session, premierDuJour(session)),
   };
 }
 
@@ -208,13 +224,12 @@ export function depouillementEnCours(session: SessionFaussaires): DepouillementV
 export function revelationDuJour(session: SessionFaussaires): RevelationVisible {
   exigerPhase(session, 'revelation');
   const jour = session.jours[session.jours.length - 1];
-  const reveles = joueursReveles(session);
   return {
-    numero: session.jours.length,
+    numero: session.nuits.length,
     designe: visible(session, jour.designe),
     camp: campDe(session.faussaires, jour.designe),
-    bilan: bilan(session.faussaires, reveles),
-    termine: vainqueur(session.faussaires, reveles) !== null,
+    bilan: bilan(session.faussaires, joueursReveles(session)),
+    termine: campVainqueur(session) !== null,
   };
 }
 
@@ -230,27 +245,34 @@ export function recitDeLaPartie(session: SessionFaussaires): RecitDeLaPartie {
         .filter((choix) => choix === id).length,
   );
   const fois = Math.max(...citations);
+  /** À 4, la table n'accuse qu'après la dernière nuit : les jours d'avant n'ont pas d'accusation. */
+  const joursSansAccusation = nuits.length - jours.length;
   return {
-    vainqueur: vainqueur(faussaires, joueursReveles(session)) as Camp,
+    vainqueur: campVainqueur(session) as Camp,
     faussaires: joueurs.filter(({ id }) => faussaires.includes(id)),
     honnetes: joueurs.filter(({ id }) => !faussaires.includes(id)),
-    journees: jours.map((jour, rang) => ({
-      numero: rang + 1,
-      telegrammes: nuits[rang].telegrammes.map(({ lecteur, sujet, dit, truque, par }) => ({
-        lecteur: visible(session, lecteur),
-        sujet: visible(session, sujet),
-        dit,
-        truque,
-        par: par.map((id) => visible(session, id)),
-      })),
-      votes: jour.votes.flatMap((suspect, votant) =>
-        suspect === null
-          ? []
-          : [{ votant: visible(session, votant), suspect: visible(session, suspect) }],
-      ),
-      designe: visible(session, jour.designe),
-      camp: campDe(faussaires, jour.designe),
-    })),
+    journees: nuits.map(({ telegrammes }, rang) => {
+      const jour: Jour | undefined = jours[rang - joursSansAccusation];
+      return {
+        numero: rang + 1,
+        telegrammes: telegrammes.map(({ lecteur, sujet, dit, truque, par }) => ({
+          lecteur: visible(session, lecteur),
+          sujet: visible(session, sujet),
+          dit,
+          truque,
+          par: par.map((id) => visible(session, id)),
+        })),
+        votes: (jour?.votes ?? []).flatMap((suspect, votant) =>
+          suspect === null
+            ? []
+            : [{ votant: visible(session, votant), suspect: visible(session, suspect) }],
+        ),
+        accusation:
+          jour === undefined
+            ? null
+            : { designe: visible(session, jour.designe), camp: campDe(faussaires, jour.designe) },
+      };
+    }),
     lesPlusCrus: joueurs.filter(({ id }) => citations[id] === fois),
     fois,
   };
@@ -259,7 +281,7 @@ export function recitDeLaPartie(session: SessionFaussaires): RecitDeLaPartie {
 /** Qui parle en premier aujourd'hui : chaque jour le voisin du précédent, sauf s'il est démasqué. */
 function premierDuJour(session: SessionFaussaires): number {
   return prochainNonDemasque(
-    session.premierAParler + session.jours.length,
+    session.premierAParler + session.nuits.length - 1,
     faussairesDemasques(session),
     session.configuration.prenoms.length,
   );

@@ -16,9 +16,9 @@
 <header class="ecran__entete">
   <h1>Les faussaires</h1>
   <p class="chapeau">
-    Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais deux faussaires en truquent.
+    {{ chapeau() }}
   </p>
-  <app-regles [regles]="regles" [exemple]="exemple" />
+  <app-regles [regles]="regles()" [exemple]="exemple()" />
 </header>
 
 @if (!assezDeJoueurs()) {
@@ -69,7 +69,7 @@
       }
     </div>
     <p class="option__aide">
-      Compte une demi-heure pour une partie. Le minuteur n’empêche jamais de continuer à parler.
+      {{ aideDuree() }}
     </p>
   </fieldset>
 

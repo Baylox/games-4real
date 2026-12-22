@@ -1,11 +1,12 @@
 import { validerConfiguration } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
+import { formatDe, type Format } from '../domaine/format';
 import { nuitSuivante, premiereNuit, tirerFaussaires } from '../domaine/nuit';
-import type { Alea, Configuration } from '../domaine/types';
-import { exAequo, NUITS_AU_PLUS, vainqueur } from '../domaine/vote';
+import type { Alea, Camp, Configuration } from '../domaine/types';
+import { exAequo, vainqueur } from '../domaine/vote';
 import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
-import { VERSION_SESSION, type SessionFaussaires } from './types';
+import { VERSION_SESSION, type SessionFaussaires, type SuiteDuDebat } from './types';
 
 export type Horloge = () => number;
 
@@ -27,6 +28,19 @@ export function demarrerSession(configuration: Configuration, alea: Alea): Sessi
   };
 }
 
+export function formatDeLaPartie(session: SessionFaussaires): Format {
+  return formatDe(session.configuration.prenoms.length);
+}
+
+/** Le camp qui a gagné, `null` tant que la partie continue. */
+export function campVainqueur(session: SessionFaussaires): Camp | null {
+  return vainqueur(
+    session.faussaires,
+    joueursReveles(session),
+    formatDeLaPartie(session).erreursPourPerdre,
+  );
+}
+
 /** Les joueurs déjà désignés par la table : leur camp est connu de tous. */
 export function joueursReveles(session: SessionFaussaires): number[] {
   return session.jours.map((jour) => jour.designe);
@@ -38,7 +52,7 @@ export function faussairesDemasques(session: SessionFaussaires): number[] {
 }
 
 export function estDerniereNuit(session: SessionFaussaires): boolean {
-  return session.nuits.length >= NUITS_AU_PLUS;
+  return session.nuits.length >= formatDeLaPartie(session).nuits;
 }
 
 /** Le joueur en cours a affiché son télégramme. */
@@ -93,16 +107,55 @@ export function joueursDeConfiance(session: SessionFaussaires, joueur: number): 
   return joueursAuTelephone(session).filter((id) => id !== joueur);
 }
 
-/** Tous les autres, sauf ceux dont le camp est déjà connu. */
-export function suspectsDe(session: SessionFaussaires, votant: number): number[] {
+/** Tous ceux dont le camp n'est pas encore connu. */
+export function joueursAAccuser(session: SessionFaussaires): number[] {
   const reveles = joueursReveles(session);
-  return tousLesJoueurs(session).filter((id) => id !== votant && !reveles.includes(id));
+  return tousLesJoueurs(session).filter((id) => !reveles.includes(id));
 }
 
-/** Le débat est clos : le vote commence par le premier joueur de la tablée. */
+/** Les mêmes, sauf celui qui vote. */
+export function suspectsDe(session: SessionFaussaires, votant: number): number[] {
+  return joueursAAccuser(session).filter((id) => id !== votant);
+}
+
+/** Ce qui suit le débat en cours : une accusation, ou une autre nuit si l'on n'accuse qu'à la fin. */
+export function suiteDuDebat(session: SessionFaussaires): SuiteDuDebat {
+  return formatDeLaPartie(session).accusation === 'chaque-jour' || estDerniereNuit(session)
+    ? 'vote'
+    : 'nuit';
+}
+
+/** Le débat est clos sans accusation : le téléphone refait le tour. */
+export function passerALaNuit(session: SessionFaussaires, alea: Alea): SessionFaussaires {
+  exigerPhase(session, 'debat');
+  if (suiteDuDebat(session) !== 'nuit') {
+    throw new ErreurSession('ETAPE_INCORRECTE', 'le débat mène à une accusation');
+  }
+  return nouvelleNuit(session, alea);
+}
+
+/** Le débat est clos : la table montre du doigt, ou le vote commence par le premier de la tablée. */
 export function passerAuVote(session: SessionFaussaires): SessionFaussaires {
   exigerPhase(session, 'debat');
-  return { ...session, etape: { phase: 'vote', joueur: joueursAuTelephone(session)[0] } };
+  if (suiteDuDebat(session) !== 'vote') {
+    throw new ErreurSession('ETAPE_INCORRECTE', 'pas encore d’accusation');
+  }
+  return {
+    ...session,
+    etape:
+      formatDeLaPartie(session).vote === 'doigt'
+        ? { phase: 'designation' }
+        : { phase: 'vote', joueur: joueursAuTelephone(session)[0] },
+  };
+}
+
+/** La table a touché le joueur le plus montré du doigt : son camp est révélé. */
+export function accuser(session: SessionFaussaires, choix: number): SessionFaussaires {
+  exigerPhase(session, 'designation');
+  if (!joueursAAccuser(session).includes(choix)) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
+  return designer(session, choix);
 }
 
 /** Après le dernier vote, le décompte des voix, ou l'égalité que la table départage. */
@@ -139,14 +192,16 @@ export function departager(session: SessionFaussaires, choix: number): SessionFa
 /** Après la révélation : l'écran de fin si un camp a gagné, sinon une nouvelle nuit. */
 export function suite(session: SessionFaussaires, alea: Alea): SessionFaussaires {
   exigerPhase(session, 'revelation');
-  const reveles = joueursReveles(session);
-  if (vainqueur(session.faussaires, reveles) !== null) {
-    return { ...session, etape: { phase: 'fin' } };
-  }
+  return campVainqueur(session) === null
+    ? nouvelleNuit(session, alea)
+    : { ...session, etape: { phase: 'fin' } };
+}
+
+function nouvelleNuit(session: SessionFaussaires, alea: Alea): SessionFaussaires {
   const nuit = nuitSuivante(
     session.configuration.prenoms.length,
     session.faussaires,
-    reveles,
+    joueursReveles(session),
     session.nuits[session.nuits.length - 1].confiances,
     alea,
   );

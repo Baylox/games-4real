@@ -79,12 +79,14 @@ contre l’un des deux battus. Si la taupe a plus de voix que son partenaire, to
 sinon, elle gagne seule. Si son camp gagne aux échecs, seul son partenaire gagne ; une nulle ne fait
 gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement ni dans l’historique.
 
-Huitième jeu : **Les faussaires**. De 6 à 10 joueurs, deux faussaires qui se connaissent, et trois
+Huitième jeu : **Les faussaires**. De 4 à 10 joueurs. À partir de 6, deux faussaires qui se connaissent, et trois
 nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
 être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
 qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le jour, la table débat, puis
 vote en secret ; le camp du joueur désigné est révélé, et personne n’est éliminé. Les honnêtes gagnent
-en démasquant les deux faussaires, les faussaires à la seconde erreur. Comme La taupe, ce jeu ne rapporte aucun point : l’écran de fin
+en démasquant les deux faussaires, les faussaires à la seconde erreur. À 5, les règles sont les mêmes,
+mais la table vote en montrant du doigt, sans faire tourner le téléphone. À 4, un seul faussaire se
+cache : deux nuits, deux débats, puis une seule accusation. Comme La taupe, ce jeu ne rapporte aucun point : l’écran de fin
 raconte qui a truqué quoi.
 
 Neuvième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
@@ -369,7 +371,13 @@ aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, qu'un télégramme
 à maintenir, un honnête et un faussaire ont le même écran, et la carte a la même hauteur pour les deux :
 garder cette règle dans tout changement. La chance d'avoir un ou deux faux la première nuit dépend du
 nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites
-dans l'issue du jeu et équilibre les deux camps.
+dans l'issue du jeu et équilibre les deux camps. Ce qui change avec la taille de la table tient dans
+`formatDe` (`domaine/format.ts`) : nombre de faussaires, de nuits, d'erreurs permises, moment de
+l'accusation et façon de voter. À 4 et à 5, l'état `designation` remplace `vote`, `depouillement` et
+`egalite` : la table touche une fois le joueur le plus montré du doigt. À 4, le premier débat mène droit
+à la seconde nuit. Les règles et l'exemple affichés (`reglesDuJeu`, `exempleDePartie`) ne disent que ce
+qui vaut pour les joueurs présents. Ne pas changer ces réglages sans refaire les simulations, décrites
+dans la PR qui a ajouté les petites tables.
 
 La session des Filous passe, à chaque manche, par les états `donne`, `choix` (chacun garde un de ses deux
 contrats), `annonces`, `plis`, `compte` (la table vérifie et corrige), `debat`, `accusation`,
@@ -450,7 +458,8 @@ et sans navigateur :
   sans rien révéler, et chaque écran avec de longs prénoms dans les trois affichages. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
-  Pour Les faussaires (`e2e/les-faussaires.spec.ts`) : une partie gagnée par chaque camp, les faux
+  Pour Les faussaires (`e2e/les-faussaires.spec.ts`) : une partie gagnée par chaque camp, une partie
+  complète à 5 et deux à 4, les faux
   retrouvés en comparant les télégrammes lus aux camps, une égalité tranchée par la table, la reprise en
   pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
   prénoms dans les trois affichages.

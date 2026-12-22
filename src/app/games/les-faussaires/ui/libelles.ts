@@ -7,26 +7,88 @@ import {
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
+import { formatDe, type Format } from '../domaine/format';
 import type { Camp, CodeErreur } from '../domaine/types';
 import type { Bilan } from '../domaine/vote';
+import type { SuiteDuDebat } from '../session/types';
 
-/** Les règles affichées sur l'écran de configuration. */
-export function reglesDuJeu(): ReglesDuJeu {
-  return ecrireRegles({
+const LA_NUIT_ET_LE_JOUR = [
+  'La nuit, le téléphone fait le tour. Chacun lit en secret son camp et un télégramme.',
+  'Le télégramme dit si un autre joueur est honnête ou faussaire. Il peut être faux.',
+  'Touche ensuite le prénom de celui à qui tu fais le plus confiance.',
+  'Le jour, chacun raconte son télégramme, vrai ou inventé. Puis vous débattez.',
+] as const;
+
+const CE_QUE_DIT_UN_TELEGRAMME = [
+  'Un exemple : « Paul est honnête », ou « Paul est faussaire ».',
+  'Le tien ne parle jamais de toi.',
+  'Rien ne te prévient s’il est faux.',
+] as const;
+
+const PENDANT_LE_DEBAT = 'Tout se dit, rien ne se montre. Ni papier, ni crayon.';
+const EGALITE_AU_DOIGT = 'En cas d’égalité, celui qui a parlé en premier tranche.';
+const LE_RECIT = 'Le téléphone raconte à la fin qui a truqué quoi.';
+
+/**
+ * Les règles affichées sur l'écran de configuration : celles de cette table, et rien sur les autres.
+ */
+export function reglesDuJeu(nombreJoueurs: number): ReglesDuJeu {
+  const format = formatDe(nombreJoueurs);
+  return ecrireRegles(format.nombreDeFaussaires === 1 ? reglesAUnFaussaire() : reglesADeux(format));
+}
+
+function reglesAUnFaussaire(): ReglesDuJeu {
+  return {
+    but: 'Démasquez le faussaire : vous n’avez qu’une accusation.',
+    etapes: [
+      ...LA_NUIT_ET_LE_JOUR,
+      'Après le second débat, chacun montre un joueur du doigt.',
+      'Le plus montré est faussaire : les honnêtes gagnent. Sinon, le faussaire gagne.',
+    ],
+    details: [
+      {
+        titre: 'La partie',
+        lignes: [
+          'Un seul faussaire se cache parmi vous.',
+          'Il y a deux nuits et deux débats.',
+          'Personne n’est éliminé.',
+        ],
+      },
+      {
+        titre: 'Les télégrammes',
+        lignes: [
+          ...CE_QUE_DIT_UN_TELEGRAMME,
+          'Chaque nuit, un seul télégramme est faux.',
+          'Le faussaire, lui, lit toujours la vérité.',
+        ],
+      },
+      {
+        titre: 'Le prénom touché la nuit',
+        lignes: [
+          'Le choix d’un honnête ne change rien.',
+          'Le faussaire, lui, truque. L’honnête qu’il touche lira un télégramme faux la nuit suivante.',
+        ],
+      },
+      { titre: 'Le débat et l’accusation', lignes: [PENDANT_LE_DEBAT, EGALITE_AU_DOIGT, LE_RECIT] },
+    ],
+  };
+}
+
+function reglesADeux({ vote }: Format): ReglesDuJeu {
+  const auDoigt = vote === 'doigt';
+  return {
     but: 'Démasquez les deux faussaires avant la seconde erreur.',
     etapes: [
-      'La nuit, le téléphone fait le tour. Chacun lit en secret son camp et un télégramme.',
-      'Le télégramme dit si un autre joueur est honnête ou faussaire. Il peut être faux.',
-      'Touche ensuite le prénom de celui à qui tu fais le plus confiance.',
-      'Le jour, chacun raconte son télégramme, vrai ou inventé. Puis vous débattez.',
-      'Chacun vote en secret. Le camp du joueur désigné est révélé.',
+      ...LA_NUIT_ET_LE_JOUR,
+      auDoigt
+        ? 'Ensemble, chacun montre un joueur du doigt. Le camp du plus montré est révélé.'
+        : 'Chacun vote en secret. Le camp du joueur désigné est révélé.',
       'Deux faussaires désignés : les honnêtes gagnent. Deux honnêtes désignés : les faussaires gagnent.',
     ],
     details: [
       {
         titre: 'La partie',
         lignes: [
-          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents, avec toujours deux faussaires.`,
           'Les deux faussaires se connaissent.',
           'Personne n’est éliminé.',
           'Il y a trois nuits et trois votes au plus.',
@@ -35,10 +97,10 @@ export function reglesDuJeu(): ReglesDuJeu {
       {
         titre: 'Les télégrammes',
         lignes: [
-          'Un exemple : « Paul est honnête », ou « Paul est faussaire ».',
-          'Le tien ne parle jamais de toi.',
-          'Rien ne te prévient s’il est faux.',
-          'La première nuit, un ou deux télégrammes sont faux d’avance.',
+          ...CE_QUE_DIT_UN_TELEGRAMME,
+          auDoigt
+            ? 'La première nuit, un seul télégramme est faux d’avance.'
+            : 'La première nuit, un ou deux télégrammes sont faux d’avance.',
           'Les faussaires, eux, lisent toujours la vérité.',
         ],
       },
@@ -52,8 +114,8 @@ export function reglesDuJeu(): ReglesDuJeu {
       {
         titre: 'Le débat et le vote',
         lignes: [
-          'Tout se dit, rien ne se montre. Ni papier, ni crayon.',
-          'En cas d’égalité, la table tranche à main levée.',
+          PENDANT_LE_DEBAT,
+          auDoigt ? EGALITE_AU_DOIGT : 'En cas d’égalité, la table tranche à main levée.',
         ],
       },
       {
@@ -62,31 +124,81 @@ export function reglesDuJeu(): ReglesDuJeu {
           'Désigner un honnête, c’est une erreur. Il reste en jeu.',
           'Un faussaire démasqué parle toujours. Il ne vote plus et ne truque plus rien.',
           'Les télégrammes suivants ne parlent plus de ces joueurs.',
-          'Le téléphone raconte à la fin qui a truqué quoi.',
+          LE_RECIT,
         ],
       },
     ],
-  });
+  };
 }
 
-/** Une partie racontée pas à pas, affichée sous les règles. */
-export function exempleDePartie(): ExempleDePartie {
-  const { intro, etapes } = {
-    intro:
-      'Alice, Bruno, Chloé, David, Emma et Farid jouent. Chloé et Farid sont les deux faussaires.',
-    etapes: [
-      'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Emma lit « Farid est faussaire » : c’est vrai. En secret, Chloé touche le prénom d’Emma.',
-      'Jour 1. David accuse Alice, de bonne foi. Emma accuse Farid. Chloé invente : « Moi, j’ai lu qu’Emma est faussaire. »',
-      'Vote : Alice 3 voix, Farid 2, Emma 1. Alice est honnête : première erreur.',
-      'Nuit 2. Emma lit « Bruno est faussaire » : faux, truqué par Chloé. David lit « Farid est faussaire » : vrai.',
-      'Jour 2. David s’est trompé hier, mais il accuse Farid à son tour, comme Emma la veille. Farid s’étonne : « Vous croyez encore David ? »',
-      'Vote : Farid 4 voix, David 2. Farid est faussaire : il parle encore, mais ne vote plus et ne truque plus rien.',
-      'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Emma, truquée une seconde fois, lit « Chloé est honnête ».',
-      'Jour 3. Alice et Emma se contredisent, et aucune des deux ne ment. Qui a lu un faux ?',
-      'Vote : Chloé 3 voix, Bruno 2. Les deux faussaires sont démasqués : les honnêtes gagnent.',
-    ],
-  };
+/** Une partie racontée pas à pas, affichée sous les règles : à 4, à 5, ou à 6 et plus. */
+export function exempleDePartie(nombreJoueurs: number): ExempleDePartie {
+  const { nombreDeFaussaires, vote } = formatDe(nombreJoueurs);
+  const { intro, etapes } =
+    nombreDeFaussaires === 1 ? EXEMPLE_A_QUATRE : vote === 'doigt' ? EXEMPLE_A_CINQ : EXEMPLE_A_SIX;
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
+}
+
+const EXEMPLE_A_QUATRE: ExempleDePartie = {
+  intro: 'Alice, Bruno, Chloé et David jouent. Chloé est faussaire.',
+  etapes: [
+    'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Alice lit « Bruno est honnête » : c’est vrai. En secret, Chloé touche le prénom d’Alice.',
+    'Jour 1. David accuse Alice, de bonne foi. Chloé invente : « Moi aussi, j’ai lu qu’Alice est faussaire. » Personne n’est encore désigné.',
+    'Nuit 2, la dernière. Alice, truquée par Chloé, lit « Bruno est faussaire » : c’est faux. David lit « Chloé est faussaire » : c’est vrai.',
+    'Jour 2. Alice a lu une chose puis son contraire : un de ses deux télégrammes est faux. David, lui, accuse maintenant Chloé. Qui croire ?',
+    'Chacun montre un joueur du doigt. Chloé est la plus montrée. Elle est faussaire : les honnêtes gagnent.',
+  ],
+};
+
+const EXEMPLE_A_CINQ: ExempleDePartie = {
+  intro: 'Alice, Bruno, Chloé, David et Emma jouent. Chloé et Emma sont les deux faussaires.',
+  etapes: [
+    'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Bruno lit « Emma est faussaire » : c’est vrai. En secret, Chloé et Emma touchent le prénom de Bruno.',
+    'Jour 1. David accuse Alice, de bonne foi. Bruno accuse Emma. Chloé invente : « Moi, j’ai lu que Bruno est faussaire. »',
+    'Chacun montre un joueur du doigt. Alice est la plus montrée. Alice est honnête : première erreur.',
+    'Nuit 2. Bruno, truqué, lit « David est faussaire » : c’est faux. David lit « Emma est faussaire » : c’est vrai. Chloé touche encore le prénom de Bruno.',
+    'Jour 2. David s’est trompé hier, mais il accuse Emma, comme Bruno la veille. Emma est la plus montrée : elle est faussaire.',
+    'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Bruno, encore truqué, lit « Chloé est honnête ».',
+    'Jour 3. Alice et Bruno se contredisent, et aucun des deux ne ment. Qui a lu un faux ?',
+    'Chloé est la plus montrée. Les deux faussaires sont démasqués : les honnêtes gagnent.',
+  ],
+};
+
+const EXEMPLE_A_SIX: ExempleDePartie = {
+  intro:
+    'Alice, Bruno, Chloé, David, Emma et Farid jouent. Chloé et Farid sont les deux faussaires.',
+  etapes: [
+    'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Emma lit « Farid est faussaire » : c’est vrai. En secret, Chloé touche le prénom d’Emma.',
+    'Jour 1. David accuse Alice, de bonne foi. Emma accuse Farid. Chloé invente : « Moi, j’ai lu qu’Emma est faussaire. »',
+    'Vote : Alice 3 voix, Farid 2, Emma 1. Alice est honnête : première erreur.',
+    'Nuit 2. Emma lit « Bruno est faussaire » : faux, truqué par Chloé. David lit « Farid est faussaire » : vrai.',
+    'Jour 2. David s’est trompé hier, mais il accuse Farid à son tour, comme Emma la veille. Farid s’étonne : « Vous croyez encore David ? »',
+    'Vote : Farid 4 voix, David 2. Farid est faussaire : il parle encore, mais ne vote plus et ne truque plus rien.',
+    'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Emma, truquée une seconde fois, lit « Chloé est honnête ».',
+    'Jour 3. Alice et Emma se contredisent, et aucune des deux ne ment. Qui a lu un faux ?',
+    'Vote : Chloé 3 voix, Bruno 2. Les deux faussaires sont démasqués : les honnêtes gagnent.',
+  ],
+};
+
+/** Sous le titre du jeu, avant de lancer la partie. */
+export function chapeauConfiguration(nombreJoueurs: number): string {
+  const faussaires =
+    formatDe(nombreJoueurs).nombreDeFaussaires === 1
+      ? 'un faussaire en truque'
+      : 'deux faussaires en truquent';
+  return `Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais ${faussaires}.`;
+}
+
+/** Une durée estimée, avec les débats proposés par défaut. */
+export function aideDuree(nombreJoueurs: number): string {
+  const { nombreDeFaussaires, vote } = formatDe(nombreJoueurs);
+  const duree =
+    nombreDeFaussaires === 1
+      ? 'dix minutes'
+      : vote === 'doigt'
+        ? 'un quart d’heure'
+        : 'une demi-heure';
+  return `Compte ${duree} pour une partie. Le minuteur n’empêche jamais de continuer à parler.`;
 }
 
 export function messageJoueursManquants(): string {
@@ -189,7 +301,16 @@ export function chapeauDebat(premier: string): string {
   return `${premier} commence. Chacun raconte son télégramme, vrai ou inventé, puis vous débattez.`;
 }
 
-export function ouEnEstLaPartie({ demasques, erreurs }: Bilan): string {
+export function ouEnEstLaPartie(
+  { demasques, erreurs }: Bilan,
+  { nombreDeFaussaires }: Format,
+  suite: SuiteDuDebat,
+): string {
+  if (nombreDeFaussaires === 1) {
+    return suite === 'nuit'
+      ? 'Un seul faussaire se cache. Vous accuserez après la seconde nuit.'
+      : 'Un seul faussaire se cache. Vous n’avez qu’une accusation.';
+  }
   if (demasques > 0 && erreurs > 0) {
     return 'Encore un faussaire à démasquer\u00a0: le prochain vote décide de tout.';
   }
@@ -204,8 +325,22 @@ export function libelleTempsRestant(secondes: number): string {
   return `${Math.floor(secondes / 60)}:${String(secondes % 60).padStart(2, '0')}`;
 }
 
-export function messageFinDuDebat(): string {
-  return 'Le temps est écoulé, place au vote.';
+export function messageFinDuDebat(suite: SuiteDuDebat): string {
+  return `Le temps est écoulé, place ${suite === 'vote' ? 'au vote' : 'à la nuit'}.`;
+}
+
+export function libelleApresDebat(jour: number, suite: SuiteDuDebat): string {
+  return suite === 'vote' ? 'Passer au vote' : libelleCommencerLaNuit(jour + 1);
+}
+
+const libelleCommencerLaNuit = (numero: number): string => `Commencer la nuit ${numero}`;
+
+export function titreDesignation(): string {
+  return 'Qui est faussaire\u00a0?';
+}
+
+export function chapeauDesignation(arbitre: string): string {
+  return `Comptez jusqu’à trois. Chacun montre du doigt celui qu’il soupçonne. Touchez le plus montré. En cas d’égalité, ${arbitre} tranche.`;
 }
 
 export function chapeauVote(prenom: string): string {
@@ -248,7 +383,17 @@ export function titreRevelation(prenom: string, camp: Camp): string {
   return texteDuTelegramme(prenom, camp);
 }
 
-export function texteRevelation(prenom: string, camp: Camp, { demasques, erreurs }: Bilan): string {
+export function texteRevelation(
+  prenom: string,
+  camp: Camp,
+  { demasques, erreurs }: Bilan,
+  { nombreDeFaussaires }: Format,
+): string {
+  if (nombreDeFaussaires === 1) {
+    return camp === 'faussaire'
+      ? 'Bien vu\u00a0: le faussaire est démasqué.'
+      : 'C’est une erreur\u00a0: le faussaire a gagné.';
+  }
   if (camp === 'faussaire') {
     return demasques >= 2
       ? 'Bien vu\u00a0: les deux faussaires sont démasqués.'
@@ -260,19 +405,24 @@ export function texteRevelation(prenom: string, camp: Camp, { demasques, erreurs
 }
 
 export function libelleSuiteRevelation(jour: number, termine: boolean): string {
-  return termine ? 'Voir toute l’histoire' : `Commencer la nuit ${jour + 1}`;
+  return termine ? 'Voir toute l’histoire' : libelleCommencerLaNuit(jour + 1);
 }
 
 export function libelleCamp(camp: Camp): string {
   return camp === 'honnete' ? 'honnête' : 'faussaire';
 }
 
-export function titreFin(vainqueur: Camp): string {
-  return vainqueur === 'honnete' ? 'Les honnêtes gagnent' : 'Les faussaires gagnent';
+export function titreFin(vainqueur: Camp, { nombreDeFaussaires }: Format): string {
+  if (vainqueur === 'honnete') {
+    return 'Les honnêtes gagnent';
+  }
+  return nombreDeFaussaires === 1 ? 'Le faussaire gagne' : 'Les faussaires gagnent';
 }
 
 export function chapeauFin(faussaires: readonly string[]): string {
-  return `Les faussaires étaient ${listerPrenoms(faussaires)}.`;
+  return faussaires.length === 1
+    ? `Le faussaire était ${faussaires[0]}.`
+    : `Les faussaires étaient ${listerPrenoms(faussaires)}.`;
 }
 
 export function texteDuFaux(lecteur: string, sujet: string, dit: Camp): string {
@@ -298,6 +448,7 @@ const PLUS_CRUS_AU_PLUS = 3;
 export function texteDesPlusCrus(
   plusCrus: readonly { readonly prenom: string; readonly camp: Camp }[],
   fois: number,
+  nombreDeFaussaires: number,
 ): string | null {
   if (fois < 2 || plusCrus.length > PLUS_CRUS_AU_PLUS) {
     return null;
@@ -307,6 +458,6 @@ export function texteDesPlusCrus(
     return `${debut} (${fois} fois chacun).`;
   }
   return plusCrus[0].camp === 'faussaire'
-    ? `${debut} (${fois} fois)\u00a0: c’était un des faussaires.`
+    ? `${debut} (${fois} fois)\u00a0: c’était ${nombreDeFaussaires === 1 ? 'le faussaire' : 'un des faussaires'}.`
     : `${debut} (${fois} fois), et ils avaient raison.`;
 }

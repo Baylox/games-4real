@@ -1,7 +1,7 @@
 import { validerConfiguration } from '../domaine/configuration';
-import { NOMBRE_DE_FAUSSAIRES } from '../domaine/nuit';
+import { formatDe, type Format } from '../domaine/format';
 import type { Configuration } from '../domaine/types';
-import { NUITS_AU_PLUS, vainqueur } from '../domaine/vote';
+import { vainqueur } from '../domaine/vote';
 import { VERSION_SESSION, type SessionFaussaires } from './types';
 
 type Objet = Record<string, unknown>;
@@ -15,44 +15,53 @@ export function estSessionFaussaires(valeur: unknown): valeur is SessionFaussair
     return false;
   }
   const nombre = configuration.prenoms.length;
+  const format = formatDe(nombre);
   if (
     !estListeDePositions(faussaires, nombre) ||
-    faussaires.length !== NOMBRE_DE_FAUSSAIRES ||
-    new Set(faussaires).size !== NOMBRE_DE_FAUSSAIRES ||
+    faussaires.length !== format.nombreDeFaussaires ||
+    new Set(faussaires).size !== format.nombreDeFaussaires ||
     !estPosition(premierAParler, nombre) ||
     !Array.isArray(jours) ||
     !jours.every((jour) => estJour(jour, nombre)) ||
     !Array.isArray(nuits) ||
     nuits.length < 1 ||
-    nuits.length > NUITS_AU_PLUS
+    nuits.length > format.nuits
   ) {
     return false;
   }
   const designes = jours.map((jour: { designe: number }) => jour.designe);
-  /** Ceux qui tiennent le téléphone le jour de ce rang : pas les faussaires démasqués avant. */
-  const auTelephone = (rang: number): number[] =>
+  /** Les nuits qu'aucune accusation ne suit. */
+  const nuitsSansAccusation = format.accusation === 'fin' ? format.nuits - 1 : 0;
+  /** Ceux qui tiennent le téléphone après tant d'accusations : pas les faussaires démasqués. */
+  const auTelephone = (accusations: number): number[] =>
     Array.from({ length: nombre }, (_, id) => id).filter(
-      (id) => !(faussaires.includes(id) && designes.slice(0, rang).includes(id)),
+      (id) => !(faussaires.includes(id) && designes.slice(0, accusations).includes(id)),
     );
   if (
     new Set(designes).size !== designes.length ||
-    !nuits.every((nuit, rang) => estNuit(nuit, nombre, auTelephone(rang))) ||
+    !nuits.every((nuit, rang) =>
+      estNuit(nuit, nombre, auTelephone(Math.max(0, rang - nuitsSansAccusation))),
+    ) ||
     !estListeDeChoix(votes, nombre)
   ) {
     return false;
   }
   return estEtapeCoherente(valeur['etape'], {
     nombre,
+    format,
+    nuitsSansAccusation,
     auTelephone: auTelephone(jours.length),
     votes,
     nuits: nuits.length,
     jours: jours.length,
-    finie: vainqueur(faussaires, designes) !== null,
+    finie: vainqueur(faussaires, designes, format.erreursPourPerdre) !== null,
   });
 }
 
 interface Etat {
   readonly nombre: number;
+  readonly format: Format;
+  readonly nuitsSansAccusation: number;
   readonly auTelephone: readonly number[];
   readonly votes: readonly (number | null)[];
   readonly nuits: number;
@@ -61,16 +70,20 @@ interface Etat {
 }
 
 /**
- * Chaque étape suppose ce qui la précède : une nuit de plus que de jours tant que la table n'a
+ * Chaque étape suppose ce qui la précède : la dernière nuit sans accusation tant que la table n'a
  * désigné personne, autant de votes que de votants passés, un camp vainqueur à la fin.
  */
 function estEtapeCoherente(valeur: unknown, etat: Etat): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { nombre, auTelephone, votes, nuits, jours, finie } = etat;
+  const { nombre, format, nuitsSansAccusation, auTelephone, votes, nuits, jours, finie } = etat;
   const { joueur } = valeur;
-  const enCours = nuits === jours + 1 && !finie;
+  /** Les accusations déjà faites avant la nuit en cours. */
+  const enCours = jours === Math.max(0, nuits - 1 - nuitsSansAccusation) && !finie;
+  const accusationPossible = enCours && nuits > nuitsSansAccusation;
+  const accusee = nuits === jours + nuitsSansAccusation;
+  const auDoigt = format.vote === 'doigt';
   const votesJusqua = (place: number): boolean =>
     votes.every((suspect, id) => (suspect !== null) === (auTelephone.includes(id) && id < place));
   switch (valeur['phase']) {
@@ -85,26 +98,35 @@ function estEtapeCoherente(valeur: unknown, etat: Etat): boolean {
       );
     case 'debat':
       return enCours && Number.isFinite(valeur['fin']) && votesJusqua(0);
+    case 'designation':
+      return auDoigt && accusationPossible && votesJusqua(0);
     case 'vote':
       return (
-        enCours &&
+        !auDoigt &&
+        accusationPossible &&
         estPosition(joueur, nombre) &&
         auTelephone.includes(joueur) &&
         votesJusqua(joueur)
       );
     case 'depouillement':
-      return enCours && estPosition(valeur['designe'], nombre) && votesJusqua(nombre);
+      return (
+        !auDoigt &&
+        accusationPossible &&
+        estPosition(valeur['designe'], nombre) &&
+        votesJusqua(nombre)
+      );
     case 'egalite':
       return (
-        enCours &&
+        !auDoigt &&
+        accusationPossible &&
         estListeDePositions(valeur['exAequo'], nombre) &&
         valeur['exAequo'].length > 1 &&
         votesJusqua(nombre)
       );
     case 'revelation':
-      return nuits === jours;
+      return jours > 0 && accusee;
     case 'fin':
-      return nuits === jours && finie;
+      return accusee && finie;
     default:
       return false;
   }

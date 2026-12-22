@@ -16,9 +16,13 @@ import { CLE_SESSION_FAUSSAIRES } from '../../session/cles';
 import {
   BRUNO,
   demarrer,
+  demarrerA4,
+  demarrerA5,
   EMMA,
   horloge,
   jouer,
+  jouerA4,
+  jusquAuSecondDebatA4,
   MAINTENANT,
   passerLaNuit,
   toutLeMondeVote,
@@ -367,6 +371,67 @@ describe('PartieFaussairesComponent', () => {
     it('rejoue avec les mêmes joueurs', async () => {
       const montage = await monter(jouer([0, 2]));
       expect(titre(montage.racine)).toBe('Les faussaires gagnent');
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+    });
+  });
+
+  describe('à une petite table', () => {
+    it('à 5, la table touche une fois le joueur le plus montré, et son camp est révélé', async () => {
+      const montage = await monter(passerLaNuit(demarrerA5()));
+      await toucher(montage, bouton(montage.racine, 'Passer au vote'));
+
+      expect(titre(montage.racine)).toBe('Qui est faussaire\u00a0?');
+      expect(propre(montage.racine.textContent)).toMatch(/En cas d’égalité, \S+ tranche\./);
+      expect(prenoms(montage.racine)).toEqual(['Alice', 'Bruno', 'Chloé', 'David', 'Emma']);
+      await choisir(montage, 'Bruno', 'Révéler le camp de Bruno');
+
+      expect(titre(montage.racine)).toBe('Bruno est faussaire');
+      expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
+      await toucher(montage, bouton(montage.racine, 'Commencer la nuit 2'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+    });
+
+    it('à 5, le récit de la fin ne liste aucun vote', async () => {
+      const { racine } = await monter(jouer([0, BRUNO, EMMA], undefined, demarrerA5()));
+      expect(titre(racine)).toBe('Les honnêtes gagnent');
+      expect(elements(racine, 'journee')).toHaveLength(3);
+      expect(racine.textContent).not.toContain('a voté contre');
+      expect(racine.textContent).not.toContain('et les votes');
+      expect(racine.querySelector('[aria-label="Les votes"]')).toBeNull();
+    });
+
+    it('à 4, le premier débat mène à la seconde nuit', async () => {
+      const montage = await monter(passerLaNuit(demarrerA4()));
+      expect(propre(element(montage.racine, 'enjeu').textContent)).toBe(
+        'Un seul faussaire se cache. Vous accuserez après la seconde nuit.',
+      );
+      await toucher(montage, bouton(montage.racine, 'Commencer la nuit 2'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+      expect(propre(element(montage.racine, 'moment').textContent)).toBe('Nuit 2');
+    });
+
+    it('à 4, une seule accusation, puis toute l’histoire', async () => {
+      const montage = await monter(jusquAuSecondDebatA4());
+      await toucher(montage, bouton(montage.racine, 'Passer au vote'));
+      await choisir(montage, 'Chloé', 'Révéler le camp de Chloé');
+      expect(propre(element(montage.racine, 'texte-revelation').textContent)).toBe(
+        'C’est une erreur\u00a0: le faussaire a gagné.',
+      );
+      await toucher(montage, bouton(montage.racine, 'Voir toute l’histoire'));
+
+      const { racine } = montage;
+      expect(titre(racine)).toBe('Le faussaire gagne');
+      expect(propre(element(racine, 'chapeau-fin').textContent)).toBe('Le faussaire était Bruno.');
+      const [premiere, seconde] = elements(racine, 'journee').map((j) => propre(j.textContent));
+      expect(premiere).toContain('truqué d’avance');
+      expect(premiere).not.toContain('La table a désigné');
+      expect(seconde).toContain('truqué par Bruno');
+      expect(seconde).toContain('La table a désigné Chloé\u00a0: honnête.');
+    });
+
+    it('à 4, rejoue', async () => {
+      const montage = await monter(jouerA4(BRUNO));
       await toucher(montage, bouton(montage.racine, 'Rejouer'));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
     });

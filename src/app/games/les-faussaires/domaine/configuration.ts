@@ -1,11 +1,16 @@
 import { ErreurJeu } from './erreurs';
+import { formatDe } from './format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 import type { Configuration, DureeDeDiscussion } from './types';
 
 export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 
 export const DISCUSSIONS_POSSIBLES = [3, 4, 5] as const satisfies readonly DureeDeDiscussion[];
-export const DISCUSSION_PAR_DEFAUT: DureeDeDiscussion = 4;
+
+/** Une petite table a moins à se raconter : la partie tient en un quart d'heure. */
+export function discussionParDefaut(nombreJoueurs: number): DureeDeDiscussion {
+  return formatDe(nombreJoueurs).vote === 'doigt' ? 3 : 4;
+}
 
 export function estDureeDeDiscussion(valeur: unknown): valeur is DureeDeDiscussion {
   return DISCUSSIONS_POSSIBLES.includes(valeur as DureeDeDiscussion);
