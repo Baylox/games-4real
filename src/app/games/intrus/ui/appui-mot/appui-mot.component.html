@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="appui-mot"
+  data-testid="bouton-mot"
+  [attr.aria-pressed]="ouverte()"
+  (pointerdown)="appliquer('appui')"
+  (pointerup)="appliquer('relachement')"
+  (pointercancel)="appliquer('relachement')"
+  (pointerleave)="appliquer('relachement')"
+  (click)="appliquer('toucher')"
+  (keydown)="surToucheEnfoncee($event)"
+  (keyup)="surToucheRelachee($event)"
+  (blur)="appliquer('perte-de-focus')"
+  (contextmenu)="$event.preventDefault()"
+>
+  {{ consigne() }}
+</button>

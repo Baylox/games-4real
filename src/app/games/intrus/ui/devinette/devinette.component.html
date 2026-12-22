@@ -1,64 +1,73 @@
-<header class="ecran__entete">
-  <h1>La devinette {{ dePrenom(devinette().prenom) }}</h1>
-  @if (verdict() === null) {
-    <p class="chapeau">
-      {{ devinette().prenom }}, écris le mot que tu crois être celui des civils.
-      <span data-testid="enjeu-devinette">{{ enjeu() }}</span>
-    </p>
-  }
-</header>
+@if (verification(); as aTrancher) {
+  <header class="ecran__entete">
+    @if (aTrancher.pourTous) {
+      <h1>Était-ce le bon mot&nbsp;?</h1>
+      <p class="chapeau">
+        Comparez ce mot à celui que {{ devinette().prenom }} vient de dire, et tranchez ensemble.
+      </p>
+    } @else {
+      <h1>Vérifie ton mot, {{ devinette().prenom }}</h1>
+      <p class="chapeau">
+        {{ devinette().prenom }}, garde l’écran pour toi&nbsp;: les autres ne doivent pas voir le
+        mot des civils.
+      </p>
+    }
+  </header>
 
-@if (verdict(); as rendu) {
   <div class="scene-carte">
-    <app-carte [teinte]="devinette().teinte" [ouverte]="rendu.juste">
-      @if (rendu.juste) {
+    <app-carte [teinte]="devinette().teinte" [ouverte]="motVisible()">
+      @if (motVisible()) {
         <span class="face-carte__legende">Mot des civils</span>
         <span class="mot-secret" data-testid="mot-civils" [style.--lettres]="lettres()">{{
-          devinette().motCivil
+          aTrancher.motCivil
         }}</span>
       }
     </app-carte>
   </div>
 
-  <p class="etat-vide" data-testid="verdict-devinette" role="status">
-    @if (rendu.juste) {
-      C’est le bon mot&nbsp;: {{ devinette().prenom }} a renversé la partie.
-    } @else {
-      {{ devinette().prenom }} a écrit «&nbsp;{{ rendu.reponse }}&nbsp;». Ce n’est pas le mot des
-      civils.
-    }
-  </p>
+  <p class="devinette__regle" data-testid="regle-mot-juste">{{ regleDuMotJuste }}</p>
 
   <div class="zone-pouce">
-    <button type="button" class="bouton bouton--principal" (click)="continuer.emit()">
-      {{ rendu.juste ? 'Voir les résultats' : 'Continuer' }}
-    </button>
-  </div>
-} @else {
-  <form class="champ" (submit)="valider($event)">
-    <label class="champ__libelle" for="saisie-devinette">Le mot des civils</label>
-    <input
-      id="saisie-devinette"
-      class="saisie"
-      type="text"
-      data-testid="saisie-devinette"
-      autocomplete="off"
-      autocapitalize="off"
-      autocorrect="off"
-      spellcheck="false"
-      enterkeyhint="done"
-      aria-describedby="consigne-devinette"
-      [value]="reponse()"
-      (input)="saisir($event)"
-    />
-    <p id="consigne-devinette" class="devinette__consigne" data-testid="consigne-devinette">
-      Écris le mot en entier et sans faute. Les majuscules et les espaces ne comptent pas.
-    </p>
-
-    <div class="zone-pouce">
-      <button type="submit" class="bouton bouton--principal" [disabled]="reponseVide()">
-        Valider ma réponse
+    @if (!aTrancher.pourTous) {
+      <app-appui-mot
+        objet="le mot des civils"
+        [mode]="mode()"
+        [(ouverte)]="ouverte"
+        (apparition)="motVu.set(true)"
+      />
+    }
+    <div class="devinette__verdict">
+      <button
+        type="button"
+        class="bouton bouton--secondaire"
+        [disabled]="!peutTrancher()"
+        (click)="trancher.emit(true)"
+      >
+        C’est ça
+      </button>
+      <button
+        type="button"
+        class="bouton bouton--secondaire"
+        [disabled]="!peutTrancher()"
+        (click)="trancher.emit(false)"
+      >
+        Ce n’est pas ça
       </button>
     </div>
-  </form>
+  </div>
+} @else {
+  <header class="ecran__entete">
+    <h1>La devinette {{ dePrenom(devinette().prenom) }}</h1>
+    <p class="chapeau">
+      {{ devinette().prenom }}, dis à voix haute le mot des civils. Tu as un seul essai.
+    </p>
+  </header>
+
+  <p data-testid="enjeu-devinette">{{ enjeu() }}</p>
+
+  <div class="zone-pouce">
+    <button type="button" class="bouton bouton--principal" (click)="reponseDite.emit()">
+      J’ai dit mon mot
+    </button>
+  </div>
 }

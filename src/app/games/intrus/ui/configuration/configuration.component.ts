@@ -34,6 +34,7 @@ import {
   resumeModeAffichage,
   resumeRoles,
   resumeVariantes,
+  regleDuMotJuste,
 } from '../libelles';
 import { MotsFamilleService } from '../mots-famille.service';
 import { SessionIntrusStore } from '../session-intrus.store';
@@ -227,6 +228,7 @@ export class ConfigurationComponent {
   protected readonly libelleModeAffichage = libelleModeAffichage;
   protected readonly explicationIndisponible = explicationIndisponible;
   protected readonly descriptionRoleEnOption = descriptionRoleEnOption;
+  protected readonly regleDuMotJuste = regleDuMotJuste;
   protected readonly descriptionContrainteDuTour = descriptionContrainteDuTour;
   protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
   protected readonly descriptionMinuteurDeDiscussion = descriptionMinuteurDeDiscussion;

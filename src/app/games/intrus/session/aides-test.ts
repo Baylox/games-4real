@@ -3,11 +3,11 @@ import type { Alea, Configuration, Horloge, Role } from '../domaine/types';
 import {
   continuerApresRevelation,
   demarrerSession,
+  direLaReponse,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
-  proposerMot,
-  validerDevinette,
+  trancherDevinette,
   voirMot,
 } from './session';
 import type { SessionIntrus } from './types';
@@ -56,8 +56,7 @@ export function raterLaDevinette(
   return figer(deviner(continuerApresRevelation(revelation, alea), false, alea));
 }
 
-/** Le joueur à la devinette écrit le mot des civils s'il le trouve, celui des intrus sinon, puis on valide. */
+/** Le joueur à la devinette dit sa réponse à voix haute, puis on touche « C'est ça » ou « Ce n'est pas ça ». */
 export function deviner(devinette: SessionIntrus, motTrouve: boolean, alea: Alea): SessionIntrus {
-  const { motCivil, motIntrus } = devinette.partie.paire;
-  return validerDevinette(proposerMot(devinette, motTrouve ? motCivil : motIntrus), alea);
+  return trancherDevinette(direLaReponse(devinette), motTrouve, alea);
 }

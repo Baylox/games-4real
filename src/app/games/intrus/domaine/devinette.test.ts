@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { reponseJuste, resoudreDevinette } from './devinette';
+import { motMontrableATous, resoudreDevinette } from './devinette';
 import { construirePartie, copieProfonde, erreurDeCode } from './aides-test';
 import type { Role } from './types';
 
@@ -137,56 +137,22 @@ describe('resoudreDevinette, dernière chance d’un intrus éliminé', () => {
   });
 });
 
-describe('reponseJuste, comparaison du mot écrit avec le mot des civils', () => {
-  it('accepte le mot exact', () => {
-    assert.equal(reponseJuste('Sapin', 'Sapin'), true);
+describe('motMontrableATous, à qui le téléphone montre le mot pour trancher', () => {
+  it('montre le mot à la table quand la partie finit quelle que soit la réponse', () => {
+    const roles: readonly Role[] = ['civil', 'civil', 'intrus', 'civil'];
+    assert.equal(motMontrableATous(construirePartie({ roles, elimines: [2], statut: 'attente-devinette' })), true);
   });
 
-  it('ne tient pas compte des majuscules', () => {
-    assert.equal(reponseJuste('sapin', 'Sapin'), true);
-    assert.equal(reponseJuste('SAPIN', 'Sapin'), true);
-    assert.equal(reponseJuste('bûche', 'Bûche'), true);
-    assert.equal(reponseJuste('ÉTOILE', 'Étoile'), true);
+  it('le cache à la table tant qu’un autre joueur peut encore avoir à le deviner', () => {
+    assert.equal(motMontrableATous(enAttente([2])), false);
+    assert.equal(motMontrableATous(enAttente([4])), false);
+    assert.equal(motMontrableATous(enAttente([2, 4])), true);
   });
 
-  it('ne tient pas compte des espaces, autour du mot comme à l’intérieur', () => {
-    assert.equal(reponseJuste('  sapin ', 'Sapin'), true);
-    assert.equal(reponseJuste('pèrenoël', 'Père Noël'), true);
-    assert.equal(reponseJuste('père  noël', 'Père Noël'), true);
-    assert.equal(reponseJuste('sa pin', 'Sapin'), true);
-    assert.equal(reponseJuste('père\u00a0noël', 'Père Noël'), true);
-  });
-
-  it('accepte l’apostrophe droite pour un mot à apostrophe typographique', () => {
-    assert.equal(reponseJuste("Boucle d'or", 'Boucle d’or'), true);
-    assert.equal(reponseJuste("l'empire", 'L’Empire'), true);
-  });
-
-  it('accepte l’apostrophe typographique pour un mot à apostrophe droite', () => {
-    assert.equal(reponseJuste('Calendrier de l’Avent', "Calendrier de l'Avent"), true);
-    assert.equal(reponseJuste('rubik’s cube', "Rubik's Cube"), true);
-  });
-
-  it('accepte l’apostrophe modificative « ʼ » comme les deux autres', () => {
-    assert.equal(reponseJuste('Jeu de lʼoie', "Jeu de l'oie"), true);
-    assert.equal(reponseJuste('Boucle dʼor', 'Boucle d’or'), true);
-  });
-
-  it('refuse toujours un mot à apostrophe mal écrit ou sans son accent', () => {
-    assert.equal(reponseJuste('Carte d’identite', "Carte d'identité"), false);
-    assert.equal(reponseJuste('Boucle d’ort', 'Boucle d’or'), false);
-    assert.equal(reponseJuste('Boucle dor', 'Boucle d’or'), false);
-  });
-
-  it('refuse un mot mal écrit : faute, pluriel, accent oublié', () => {
-    assert.equal(reponseJuste('sapain', 'Sapin'), false);
-    assert.equal(reponseJuste('sapins', 'Sapin'), false);
-    assert.equal(reponseJuste('buche', 'Bûche'), false);
-  });
-
-  it('refuse un autre mot et une réponse vide', () => {
-    assert.equal(reponseJuste('Guirlande', 'Sapin'), false);
-    assert.equal(reponseJuste('', 'Sapin'), false);
-    assert.equal(reponseJuste('   ', 'Sapin'), false);
+  it('le montre exactement quand une réponse fausse termine la partie', () => {
+    for (const elimines of [[2], [4], [2, 4], [4, 2], [0, 1, 2]]) {
+      const partie = enAttente(elimines);
+      assert.equal(motMontrableATous(partie), resoudreDevinette(partie, false).statut === 'terminee');
+    }
   });
 });

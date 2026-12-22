@@ -262,6 +262,12 @@ suivant », « Passer aux indices », « Passer au vote », « Continuer » et l
 ignorés s'ils suivent cette arrivée de moins d'une demi-seconde, pour qu'un double toucher ne saute
 pas l'écran des indices.
 
+La devinette ne s'écrit pas : l'éliminé dit son mot à voix haute, touche « J'ai dit mon mot » (la
+session retient `reponseDite`, sans retour possible, même après un rechargement), et seulement alors
+le téléphone montre le mot des civils. Si la partie finit quelle que soit la réponse, toute la table
+le voit et tranche ; sinon (`motMontrableATous`, `domaine/devinette.ts`), seul l'éliminé le vérifie,
+par un appui, puisqu'un autre joueur aura peut-être à le deviner à son tour.
+
 La session de La bombe suit le même principe, avec les états `passage` (« Passe le téléphone
 à … »), `meche`, `explosion` et `fin`. L'heure de l'explosion est tirée quand on allume la mèche,
 dans les bornes de la mèche choisie, et gardée dans la session : après un rechargement la manche reprend, et si l'heure est passée la

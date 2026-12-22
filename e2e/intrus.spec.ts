@@ -160,7 +160,24 @@ async function eliminer(page: Page, prenom: string): Promise<void> {
     .click();
 }
 
-/** Dernière chance de l'intrus éliminé : il écrit un mot qui n'est pas celui des civils. */
+/** Tant que la partie peut continuer, le mot des civils ne s'affiche que pendant l'appui de l'éliminé. */
+async function verifierEnSecretSiBesoin(page: Page): Promise<void> {
+  await expect(page.getByTestId('regle-mot-juste')).toBeVisible();
+  const appui = page.getByTestId('bouton-mot');
+  if ((await appui.count()) === 0) {
+    await expect(page.getByTestId('mot-civils')).toBeVisible();
+    return;
+  }
+  await expect(page.getByTestId('mot-civils')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ce n’est pas ça' })).toBeDisabled();
+  await appui.hover();
+  await page.mouse.down();
+  await expect(page.getByTestId('mot-civils')).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByTestId('mot-civils')).toHaveCount(0);
+}
+
+/** Dernière chance de l'intrus éliminé : il dit un mot à voix haute, et ce n'est pas celui des civils. */
 async function raterLaDevinette(page: Page, prenom: string): Promise<void> {
   await expect(
     page.getByText(`Dernière chance pour ${prenom}\u00a0: deviner le mot des civils.`),
@@ -169,13 +186,10 @@ async function raterLaDevinette(page: Page, prenom: string): Promise<void> {
   await expect(
     page.getByRole('heading', { name: new RegExp(`^La devinette (de |d’)${prenom}$`) }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Valider ma réponse' })).toBeDisabled();
-  await page.getByTestId('saisie-devinette').fill('Mot inventé');
-  await toucher(page, 'Valider ma réponse');
-  await expect(page.getByTestId('verdict-devinette')).toContainText(
-    'Ce n’est pas le mot des civils',
-  );
-  await toucher(page, 'Continuer');
+  await expect(page.getByTestId('mot-civils')).toHaveCount(0);
+  await toucher(page, 'J’ai dit mon mot');
+  await verifierEnSecretSiBesoin(page);
+  await toucher(page, 'Ce n’est pas ça');
 }
 
 /** Les points de la soirée, prénom par prénom, lus sur la page du classement. */
@@ -784,13 +798,13 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     await quitterDepuisLeBas('revelation');
     await toucher(page, 'Passer à la devinette');
 
-    await expect(page.getByTestId('saisie-devinette')).toBeVisible();
+    await expect(page.getByTestId('enjeu-devinette')).toBeVisible();
     await verifierLeHautDePage('la devinette');
-    await page.getByTestId('saisie-devinette').fill('Mot inventé');
-    await toucher(page, 'Valider ma réponse');
-    await expect(page.getByTestId('verdict-devinette')).toBeVisible();
+    await toucher(page, 'J’ai dit mon mot');
+    await expect(page.getByTestId('mot-civils')).toBeVisible();
+    await verifierLeHautDePage('la vérification de la devinette');
     await quitterDepuisLeBas('devinette');
-    await toucher(page, 'Continuer');
+    await toucher(page, 'Ce n’est pas ça');
 
     await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
     await verifierLeHautDePage('la fin de la partie');
@@ -852,16 +866,14 @@ test.describe('cas limites d’une partie', () => {
     await toucher(page, 'Passer au vote');
     await eliminer(page, intrus);
     await toucher(page, 'Passer à la devinette');
-    await page.getByTestId('saisie-devinette').fill(`  ${motCivil.toUpperCase()} `);
-    await toucher(page, 'Valider ma réponse');
-    const verdict = page.getByTestId('verdict-devinette');
-    await expect(verdict).toContainText(`C’est le bon mot : ${intrus} a renversé la partie.`);
+    await toucher(page, 'J’ai dit mon mot');
+    await expect(page.getByTestId('mot-civils')).toHaveText(motCivil);
 
-    // Recharger sur le verdict ne rouvre pas la saisie.
+    // Recharger une fois le mot montré ne permet pas de redire un mot.
     await page.reload();
-    await expect(verdict).toContainText('C’est le bon mot');
-    await expect(page.getByTestId('saisie-devinette')).toHaveCount(0);
-    await toucher(page, 'Voir les résultats');
+    await expect(page.getByTestId('mot-civils')).toHaveText(motCivil);
+    await expect(page.getByRole('button', { name: 'J’ai dit mon mot' })).toHaveCount(0);
+    await toucher(page, 'C’est ça');
 
     await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
     const avant = await pointsAuClassement(page);
@@ -972,7 +984,6 @@ test.describe('cas limites d’une partie', () => {
     expect(sansMot).toBeDefined();
     const autres = new Map([...mots].filter(([prenom]) => prenom !== sansMot));
     const { intrus, civils } = trouverLIntrus(autres);
-    const motCivil = mots.get(civils[0]) ?? '';
 
     await expect(page.getByTestId('rappel-regles')).toContainText(
       'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
@@ -984,9 +995,9 @@ test.describe('cas limites d’une partie', () => {
     await expect(page.getByTestId('enjeu-devinette')).toHaveText(
       `Si c’est le bon mot, ${sansMot} gagne la partie.`,
     );
-    await page.getByTestId('saisie-devinette').fill(motCivil);
-    await toucher(page, 'Valider ma réponse');
-    await toucher(page, 'Voir les résultats');
+    await toucher(page, 'J’ai dit mon mot');
+    await verifierEnSecretSiBesoin(page);
+    await toucher(page, 'C’est ça');
 
     await expect(page.getByTestId('titre-fin')).toHaveText(`${sansMot} gagne la partie`);
     await expect(page.getByTestId('annonce-sans-mot')).toHaveText(

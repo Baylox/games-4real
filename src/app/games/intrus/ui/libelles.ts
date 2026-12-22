@@ -265,11 +265,15 @@ export function messageConfiguration(code: CodeErreur): string {
   }
 }
 
-export function consigneAffichage(mode: ModeAffichageMot, visible: boolean): string {
+export function consigneAffichage(
+  mode: ModeAffichageMot,
+  visible: boolean,
+  objet = 'ton mot',
+): string {
   if (mode === 'toucher') {
-    return visible ? 'Touche encore pour cacher ton mot' : 'Touche ici pour lire ton mot';
+    return visible ? `Touche encore pour cacher ${objet}` : `Touche ici pour lire ${objet}`;
   }
-  return visible ? 'Relâche pour cacher ton mot' : 'Maintiens ici pour lire ton mot';
+  return visible ? `Relâche pour cacher ${objet}` : `Maintiens ici pour lire ${objet}`;
 }
 
 export function libelleModeAffichage(mode: ModeAffichageMot): string {
@@ -316,7 +320,7 @@ export function descriptionRoleEnOption(
 ): string {
   switch (role) {
     case 'sans-mot':
-      return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne avec eux. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.';
+      return 'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne avec eux. Il gagne seul s’il trouve le mot des civils une fois éliminé, en un seul essai à voix haute, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.';
     case 'dindon':
       return 'Il reçoit le mot des civils et sait qu’il est le dindon. S’il se fait éliminer, il gagne, quel que soit le camp vainqueur.';
     case 'inseparables':
@@ -495,6 +499,7 @@ export function rappelDeLaPartie({
       : `sauf l’intrus, qui ${savoir} qu’il l’est.`;
   return [
     `Tout le monde a le même mot, ${exception}`,
+    `Éliminé, un intrus ${joueurSansMot ? 'ou le joueur sans mot ' : ''}a un seul essai, à voix haute, pour trouver le mot des civils et gagner.`,
     ...(joueurSansMot
       ? [
           'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
@@ -528,4 +533,9 @@ export function rappelDeLaPartie({
 export function enjeuDevinette(prenom: string, role: 'intrus' | 'sans-mot'): string {
   const gagnant = role === 'intrus' ? 'le camp des intrus' : prenom;
   return `Si c’est le bon mot, ${gagnant} gagne la partie.`;
+}
+
+/** Les cas limites de la devinette, dans les règles et au moment de trancher. */
+export function regleDuMotJuste(): string {
+  return 'Singulier ou pluriel, avec ou sans article, c’est juste\u00a0; un synonyme, non.';
 }
