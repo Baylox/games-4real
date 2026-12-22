@@ -346,7 +346,7 @@ test('« Retour » garde la soirée, « Nouvelle soirée » l’efface et ferme 
   await page.getByRole('dialog').getByRole('button', { name: 'Nouvelle soirée' }).click();
 
   await expect(page.getByRole('heading', { name: 'La Veillée', level: 1 })).toBeVisible();
-  await expect(page.getByText('5 joueurs')).toBeVisible();
+  await expect(page.getByText('5 joueurs', { exact: true })).toBeVisible();
   // La soirée est archivée : le lien reste, pour le palmarès, mais le classement est vide.
   await page.getByRole('link', { name: 'Le classement de la soirée' }).click();
   await expect(page.getByText('Personne n’a encore de points.')).toBeVisible();
@@ -388,6 +388,6 @@ test('« Remettre les scores à zéro » vide le classement et retire son lien d
   await expect(titre).toBeFocused();
   await expect(page.getByTestId('ligne-classement')).toHaveCount(0);
   await page.getByRole('link', { name: 'Retour' }).click();
-  await expect(page.getByText('5 joueurs')).toBeVisible();
+  await expect(page.getByText('5 joueurs', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Le classement de la soirée' })).toHaveCount(0);
 });

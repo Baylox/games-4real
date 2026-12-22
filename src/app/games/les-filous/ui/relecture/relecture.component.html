@@ -1,0 +1,41 @@
+<app-fenetre [ouverte]="ouverte()" titre="Relire mon contrat" (fermee)="fermer()">
+  @if (lecteur(); as joueur) {
+    <p class="relecture__joueur">
+      <app-carte taille="mini" [teinte]="joueur.teinte" />
+      <span>{{ joueur.prenom }}</span>
+    </p>
+    @if (contrat(); as sien) {
+      <app-contrat
+        class="relecture__contrat"
+        data-testid="contrat-relu"
+        [contrat]="sien.id"
+        [texte]="sien.consigne"
+      />
+      <button type="button" class="bouton bouton--principal" (click)="fermer()">
+        Cacher mon contrat
+      </button>
+    } @else {
+      <p class="relecture__consigne">Prends le téléphone. Personne d’autre ne regarde.</p>
+      <button type="button" class="bouton bouton--principal" (click)="visible.set(true)">
+        Voir mon contrat
+      </button>
+    }
+  } @else {
+    <p class="relecture__consigne">Touche ton prénom.</p>
+    <ul class="relecture__joueurs" role="list" aria-label="Les joueurs">
+      @for (joueur of joueurs(); track joueur.id) {
+        <li>
+          <button
+            type="button"
+            class="relecture__choix"
+            data-testid="lecteur"
+            (click)="lecteur.set(joueur)"
+          >
+            <app-carte taille="mini" [teinte]="joueur.teinte" />
+            <span>{{ joueur.prenom }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</app-fenetre>

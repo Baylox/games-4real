@@ -1,0 +1,42 @@
+<header class="ecran__entete">
+  <h1 class="fin__titre" data-testid="titre-fin">{{ titre() }}</h1>
+</header>
+
+<app-joueurs-filous
+  titre="Les manches réussies"
+  testId="reussies"
+  [joueurs]="joueurs()"
+  [details]="reussies()"
+/>
+
+<section class="section fin__film" aria-labelledby="titre-film">
+  <h2 id="titre-film">Qui cachait quoi</h2>
+  @for (manche of manches(); track manche.numero) {
+    <details class="fin__manche" data-testid="manche">
+      <summary>Manche {{ manche.numero }}</summary>
+      <ul role="list" [attr.aria-label]="'Manche ' + manche.numero">
+        @for (ligne of manche.lignes; track ligne.joueur.id) {
+          <li class="fin__ligne">
+            <p class="fin__joueur">
+              <app-carte taille="mini" [teinte]="ligne.joueur.teinte" />
+              <span>{{ ligne.joueur.prenom }}</span>
+            </p>
+            <app-contrat
+              [contrat]="ligne.contrat"
+              [texte]="contratEnBref(ligne.contrat, ligne.voisin)"
+            />
+            <p>{{ verdict(ligne) }}</p>
+            <p class="chapeau">{{ accusation(ligne) }}</p>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+</section>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="rejouer.emit()">Rejouer</button>
+  <button type="button" class="bouton bouton--discret" (click)="accueil.emit()">
+    Retour à l’accueil
+  </button>
+</div>

@@ -1,0 +1,181 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="listeOuverte.set(true)">
+        Les 8 contrats
+      </button>
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner
+      </button>
+    </div>
+  }
+
+  @switch (vue.phase) {
+    @case ('donne') {
+      <header class="ecran__entete">
+        <h1>Manche {{ vue.numero }}</h1>
+        <p class="chapeau">
+          Distribuez {{ cartesParJoueur }} cartes à chacun. Vous jouerez dans cet ordre.
+        </p>
+      </header>
+      <app-joueurs-filous
+        titre="L’ordre du jeu"
+        testId="ordre"
+        [joueurs]="vue.ordre"
+        [details]="rangs(vue.ordre)"
+      />
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="store.commencerLaManche()">
+          Les cartes sont données
+        </button>
+      </div>
+    }
+    @case ('choix') {
+      <app-choix-contrat
+        [cle]="cle()"
+        [numero]="vue.numero"
+        [joueur]="vue.joueur"
+        [voisin]="vue.voisin"
+        [offre]="vue.offre"
+        (choisi)="store.choisirContrat($event)"
+      />
+    }
+    @case ('annonces') {
+      <header class="ecran__entete">
+        <h1>Annoncez, ou mentez</h1>
+        <p class="chapeau">Chacun dit à voix haute quel est son contrat. Dis vrai, ou mens.</p>
+      </header>
+      <app-joueurs-filous
+        titre="Qui commence"
+        testId="premier"
+        [joueurs]="[vue.premier]"
+        [details]="['Annonce en premier, puis joue la première carte']"
+      />
+      <button
+        type="button"
+        class="bouton bouton--discret partie__relire"
+        (click)="relectureOuverte.set(true)"
+      >
+        Relire mon contrat
+      </button>
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="store.commencerLesPlis()">
+          Jouer les plis
+        </button>
+      </div>
+    }
+    @case ('plis') {
+      <app-plis
+        [pli]="vue.pli"
+        [precedent]="vue.precedent"
+        [joueurs]="vue.joueurs"
+        (ramasse)="store.noterPli($event)"
+        (annuler)="store.annulerDernierPli()"
+        (relire)="relectureOuverte.set(true)"
+      />
+    }
+    @case ('compte') {
+      <app-compte
+        [joueurs]="vue.joueurs"
+        [plis]="vue.plis"
+        (corriger)="store.corrigerPli($event.rang, $event.gagnant)"
+        (confirmer)="store.confirmerLeCompte()"
+        (relire)="relectureOuverte.set(true)"
+      />
+    }
+    @case ('debat') {
+      <header class="ecran__entete">
+        <h1>Qui cache quoi&nbsp;?</h1>
+        <p class="chapeau">Discutez, doutez, mentez. Puis chacun accusera un joueur en secret.</p>
+      </header>
+      <app-joueurs-filous
+        titre="Les plis de chacun"
+        testId="compte"
+        [joueurs]="vue.joueurs"
+        [details]="comptes(vue.joueurs)"
+      />
+      <button
+        type="button"
+        class="bouton bouton--discret partie__relire"
+        (click)="relectureOuverte.set(true)"
+      >
+        Relire mon contrat
+      </button>
+      <div class="zone-pouce">
+        <button
+          type="button"
+          class="bouton bouton--principal"
+          (click)="store.ouvrirLesAccusations()"
+        >
+          Passer aux accusations
+        </button>
+      </div>
+    }
+    @case ('accusation') {
+      <app-accusation
+        [cle]="cle()"
+        [numero]="vue.numero"
+        [joueur]="vue.joueur"
+        [cibles]="vue.cibles"
+        (accuse)="store.accuser($event.cible, $event.contrat)"
+      />
+    }
+    @case ('revelation') {
+      <app-revelation-filous
+        [ligne]="vue"
+        [dernier]="vue.dernier"
+        (suite)="store.verdictSuivant()"
+      />
+    }
+    @case ('bilan') {
+      <header class="ecran__entete">
+        <h1>Bilan de la manche {{ vue.numero }}</h1>
+        <p class="chapeau" data-testid="texte-bilan">{{ bilan(vue) }}</p>
+      </header>
+      <app-joueurs-filous
+        titre="Les manches réussies"
+        testId="reussies"
+        [joueurs]="vue.joueurs"
+        [details]="reussies(vue.joueurs)"
+      />
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="store.suite()">
+          {{ vue.termine ? 'Voir la fin' : 'Manche suivante' }}
+        </button>
+      </div>
+    }
+    @case ('fin') {
+      <app-fin-filous
+        [gagnants]="vue.gagnants"
+        [joueurs]="vue.joueurs"
+        [manches]="vue.manches"
+        (rejouer)="store.rejouer()"
+        (accueil)="retourALAccueil()"
+      />
+    }
+  }
+}
+
+<app-fenetre [ouverte]="listeOuverte()" titre="Les 8 contrats" (fermee)="listeOuverte.set(false)">
+  @if (listeOuverte()) {
+    <app-liste-des-contrats />
+  }
+</app-fenetre>
+
+<app-relecture
+  [ouverte]="relectureOuverte()"
+  [joueurs]="tablee()"
+  (fermee)="relectureOuverte.set(false)"
+/>
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie en cours s’arrête et personne ne gagne.</p>
+</app-confirmation>

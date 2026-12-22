@@ -36,6 +36,12 @@ import {
 import { CLE_SESSION_FAUSSAIRES } from './les-faussaires/session/cles';
 import { partieAReprendre as partieDesFaussairesAReprendre } from './les-faussaires/session/reprise';
 import {
+  JOUEURS_MAXIMUM as MAXIMUM_FILOUS,
+  JOUEURS_MINIMUM as MINIMUM_FILOUS,
+} from './les-filous/domaine/joueurs';
+import { CLE_SESSION_FILOUS } from './les-filous/session/cles';
+import { partieAReprendre as partieDesFilousAReprendre } from './les-filous/session/reprise';
+import {
   JOUEURS_MAXIMUM as MAXIMUM_TAUPE,
   JOUEURS_MINIMUM as MINIMUM_TAUPE,
 } from './la-taupe/domaine/joueurs';
@@ -126,6 +132,21 @@ export const JEUX: readonly Jeu[] = [
     partieAReprendre: partieDesFaussairesAReprendre,
     chargerConfigurationRetenue: () =>
       import('./les-faussaires/session/reglages').then((module) => module.configurationRetenue),
+  },
+  {
+    id: 'les-filous',
+    titre: 'Les filous',
+    accroche:
+      'Un vrai jeu de cartes, et un contrat secret. Remplis-le sans que personne le devine.',
+    joueursMin: MINIMUM_FILOUS,
+    joueursMax: MAXIMUM_FILOUS,
+    famille: 'soiree',
+    disponible: true,
+    routes: () => import('./les-filous/les-filous.routes').then((module) => module.ROUTES_FILOUS),
+    cleSession: CLE_SESSION_FILOUS,
+    partieAReprendre: partieDesFilousAReprendre,
+    chargerConfigurationRetenue: () =>
+      import('./les-filous/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'la-pendule',

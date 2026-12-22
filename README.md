@@ -91,6 +91,13 @@ table débat d’une question lue à voix haute. Ensuite, le téléphone montre 
 chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare. Deux manches sans grain
 de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
 
+Dixième jeu : **Les filous**. De 3 à 5 joueurs, un vrai jeu de cartes et six plis par manche, sans
+atout. Chacun garde en secret un contrat parmi deux, tirés d’une liste de huit que tous connaissent,
+puis en annonce un à voix haute, vrai ou faux. Qui ramasse un pli touche son prénom sur le téléphone.
+À la fin, chacun accuse en secret un seul joueur d’un contrat : une manche est réussie si le contrat
+est rempli et que personne ne l’a deviné. Le premier seul en tête avec 2 manches réussies gagne (ou 3).
+Ce jeu ne rapporte aucun point.
+
 Seule la partie compte : l’écran de fin dit qui gagne et ce qui s’est passé, sans classement. Les
 points ne s’y affichent que dans les jeux où ils désignent le gagnant (La bombe, Le complice). Pour les familles qui veulent quand même compter, les points de
 toutes les parties s’additionnent en silence (une victoire aux échecs à deux en vaut 3, une nulle
@@ -99,7 +106,7 @@ le lien « Le classement de la soirée », en bas de l’accueil, mène à la pa
 podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
-faussaires),
+faussaires, Les filous),
 « Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
 La taupe), puis « Les autres jeux »
 (Le complice, Le grain de sable). Chaque jeu porte sa `famille` dans le registre ;
@@ -195,6 +202,10 @@ src/app/
       domaine/          tirage des camps, télégrammes et faux de chaque nuit, votes, égalité, vainqueur : TypeScript pur
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionFaussairesStore
+    les-filous/
+      domaine/          les huit contrats et ce qui les remplit, offres, verdicts, gagnants : TypeScript pur
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionFilousStore ; un pictogramme par contrat (pictogramme/)
     la-bombe/
       domaine/          mèche secrète, passage du téléphone, tirage des thèmes, points : TypeScript pur
       data/             thèmes (themes.json)
@@ -356,6 +367,16 @@ garder cette règle dans tout changement. La chance d'avoir un ou deux faux la p
 nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites
 dans l'issue du jeu et équilibre les deux camps.
 
+La session des Filous passe, à chaque manche, par les états `donne`, `choix` (chacun garde un de ses deux
+contrats), `annonces`, `plis`, `compte` (la table vérifie et corrige), `debat`, `accusation`,
+`revelation` (un contrat à la fois) et `bilan`, puis `fin`. La vue donnée aux écrans
+(`ui/vue-partie.ts`) ne contient aucun contrat choisi avant la révélation ; à l’accusation, elle liste
+les contrats que les plis d’un joueur ont remplis, ce que toute la table peut calculer. Les huit
+contrats se recoupent exprès, pour que le compte des plis ne trahisse personne : ne pas en changer un
+sans refaire les simulations décrites dans l’issue du jeu (#327). Ce jeu suit des règles de lecture
+facile : une idée par écran, phrases courtes (`libelles.test.ts` les mesure), rien à écrire, aucun
+temps limité, un nom et un pictogramme par contrat, une couleur à côté de chaque prénom.
+
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
 n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
@@ -434,6 +455,9 @@ et sans navigateur :
   retrouvés en comparant les télégrammes lus aux camps, une égalité tranchée par la table, la reprise en
   pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
   prénoms dans les trois affichages.
+  Pour Les filous (`e2e/les-filous.spec.ts`) : une partie complète avec un contrat réussi, un découvert
+  et un raté, des plis annulés et corrigés, la relecture d’un contrat, un rechargement à chaque étape
+  sans rien révéler, et chaque écran à 360 × 740 avec cinq longs prénoms dans les trois affichages.
   Les scénarios lisent les points avec `lignesDuClassement` (`e2e/classement.ts`), qui ouvre la page du
   classement puis revient : ils prouvent ainsi que recharger ou rouvrir un écran de fin ne les compte
   pas deux fois.
@@ -476,7 +500,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points, comme La taupe, Les faussaires et Le grain de sable, n'appelle ni l'un ni l'autre.
+   Un jeu sans points, comme La taupe, Les faussaires, Les filous et Le grain de sable, n'appelle ni l'un ni l'autre.
 
 Retirer un jeu, c'est supprimer son dossier, ses scénarios et son entrée du registre, puis ajouter son
 nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son ancienne adresse ramène
@@ -487,7 +511,7 @@ nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`,
 `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
-`la-taupe:reglages`, `les-faussaires:reglages`), ainsi que le dernier jeu
+`la-taupe:reglages`, `les-faussaires:reglages`, `les-filous:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
 `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie

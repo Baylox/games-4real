@@ -1,0 +1,54 @@
+<svg
+  viewBox="0 0 32 32"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  @switch (contrat()) {
+    @case ('discret') {
+      <!-- Un seul pli, ou aucun : une carte en pointillé. -->
+      <rect x="9.5" y="6" width="13" height="20" rx="2" stroke-dasharray="3 4" />
+    }
+    @case ('paire') {
+      <!-- Deux cartes pleines, côte à côte. -->
+      <rect x="4" y="8" width="10" height="16" rx="2" fill="currentColor" />
+      <rect x="18" y="8" width="10" height="16" rx="2" fill="currentColor" />
+    }
+    @case ('gourmand') {
+      <!-- La plus haute barre est la tienne. -->
+      <rect x="12.5" y="4" width="7" height="24" rx="1.5" fill="currentColor" />
+      <rect x="3" y="17" width="6" height="11" rx="1.5" />
+      <rect x="23" y="13" width="6" height="15" rx="1.5" />
+    }
+    @case ('dernier') {
+      <!-- Des plis passés, puis le tien. -->
+      <path d="M4 26v-5M8.5 26v-5M13 26v-5M17.5 26v-5" />
+      <rect x="21" y="6" width="8" height="20" rx="1.5" fill="currentColor" />
+    }
+    @case ('double') {
+      <!-- Une carte, puis une autre, sans pause. -->
+      <rect x="3" y="13" width="9" height="15" rx="1.5" fill="currentColor" />
+      <rect x="20" y="13" width="9" height="15" rx="1.5" fill="currentColor" />
+      <path d="M8 8c4-4.5 12-4.5 16 0M24.5 3v5h-5" />
+    }
+    @case ('suiveur') {
+      <!-- Ta barre, plus basse que celle du voisin. -->
+      <rect x="5" y="18" width="9" height="10" rx="1.5" fill="currentColor" />
+      <rect x="18" y="4" width="9" height="24" rx="1.5" />
+    }
+    @case ('genereux') {
+      <!-- Deux cartes poussées vers le voisin. -->
+      <path d="M2.5 16h9M8 11.5l4.5 4.5L8 20.5" />
+      <rect x="16" y="9" width="9" height="15" rx="1.5" />
+      <path d="M20 5h7.5A1.5 1.5 0 0 1 29 6.5V20" />
+    }
+    @case ('jumeau') {
+      <!-- Deux joueurs, un signe égal. -->
+      <circle cx="8" cy="10" r="4.5" fill="currentColor" />
+      <circle cx="24" cy="10" r="4.5" />
+      <path d="M9 21h14M9 26h14" />
+    }
+  }
+</svg>

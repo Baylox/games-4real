@@ -1,0 +1,71 @@
+@if (!pret()) {
+  <app-passage
+    [numero]="numero()"
+    [joueur]="joueur()"
+    consigne="Tu vas accuser un seul joueur, à l’abri des regards."
+    (pret)="pret.set(true)"
+  />
+} @else if (cible(); as visee) {
+  <header class="ecran__entete">
+    <h1 class="accusation__titre">Quel est le contrat de {{ visee.prenom }}&nbsp;?</h1>
+    <p class="chapeau">Voici tous ceux que ses plis remplissent.</p>
+  </header>
+
+  <ul class="accusation__liste" role="list" aria-label="Les contrats possibles">
+    @for (possible of visee.contrats; track possible) {
+      <li>
+        <button
+          type="button"
+          class="accusation__choix"
+          data-testid="accusation"
+          [attr.aria-pressed]="contrat() === possible"
+          (click)="contrat.set(possible)"
+        >
+          <app-contrat [contrat]="possible" [texte]="contratEnBref(possible, visee.voisin)" />
+        </button>
+      </li>
+    }
+  </ul>
+
+  <button type="button" class="bouton bouton--discret accusation__retour" (click)="cible.set(null)">
+    Changer de joueur
+  </button>
+
+  <div class="zone-pouce">
+    <button
+      type="button"
+      class="bouton bouton--principal"
+      [disabled]="contrat() === null"
+      (click)="accuser()"
+    >
+      Accuser
+    </button>
+  </div>
+} @else {
+  <header class="ecran__entete">
+    <h1 class="accusation__titre">Qui accuses-tu&nbsp;?</h1>
+    <p class="chapeau">Devine son contrat, et sa manche est perdue.</p>
+  </header>
+
+  <ul class="accusation__liste" role="list" aria-label="Les autres joueurs">
+    @for (autre of cibles(); track autre.id) {
+      <li>
+        <button
+          type="button"
+          class="accusation__choix"
+          data-testid="cible"
+          (click)="cible.set(autre)"
+        >
+          <app-carte taille="mini" [teinte]="autre.teinte" />
+          <span class="accusation__texte">
+            <span class="accusation__prenom">{{ autre.prenom }}</span
+            >&ngsp;<span class="accusation__detail">{{ formaterPlis(autre.plis) }}</span
+            >&ngsp;<span class="accusation__detail">{{
+              libelleManchesReussies(autre.reussies)
+            }}</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+}

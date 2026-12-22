@@ -1,0 +1,9 @@
+@use '../commun';
+
+.moment {
+  @include commun.etiquette;
+}
+
+.passage__titre {
+  @include commun.mots-entiers;
+}

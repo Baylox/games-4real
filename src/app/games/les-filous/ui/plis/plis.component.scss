@@ -1,0 +1,35 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.plis__joueurs {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.plis__joueur {
+  @include commun.grande-cible;
+}
+
+.plis__prenom {
+  @include commun.mots-entiers;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.plis__compte {
+  flex: none;
+  color: var(--texte-doux);
+  font-weight: 500;
+}
+
+.plis__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  padding-bottom: var(--espace-5);
+}
