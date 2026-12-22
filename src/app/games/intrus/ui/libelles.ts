@@ -332,7 +332,7 @@ export function descriptionRoleEnOption(
 }
 
 export function descriptionContrainteDuTour(): string {
-  return 'À chaque tour, le téléphone tire une contrainte. Tous les indices doivent la respecter\u00a0: un verbe, une couleur, cinq lettres au plus…';
+  return 'À chaque tour, le téléphone tire une contrainte. Tous les indices doivent la respecter\u00a0: un verbe, une couleur, un métier…';
 }
 
 export function descriptionIntrusLeSait(): string {
@@ -449,6 +449,10 @@ const CONSIGNES_DES_CONTRAINTES: Readonly<Record<IdContrainte, string>> = {
   couleur: 'Votre indice doit être une couleur.',
   aliment: 'Votre indice doit se manger ou se boire.',
   prenom: 'Votre indice doit être un prénom.',
+  metier: 'Votre indice doit être un métier.',
+  objet: 'Votre indice doit être un objet.',
+  personne: 'Votre indice doit être une personne connue.',
+  emotion: 'Votre indice doit être une émotion.',
 };
 
 /** Consigne lue à toute la table sur l'écran des indices. */
