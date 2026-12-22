@@ -62,6 +62,8 @@ export type VuePartie =
       readonly numero: number;
       readonly suspects: readonly JoueurAffiche[];
       readonly arbitre: string;
+      readonly remplacant: string;
+      readonly demasques: readonly string[];
     }
   | {
       readonly phase: 'vote';
@@ -162,12 +164,14 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
       };
     }
     case 'designation': {
-      const { numero, suspects, arbitre } = designationEnCours(session);
+      const { numero, suspects, arbitre, remplacant, demasques } = designationEnCours(session);
       return {
         phase: 'designation',
         numero,
         suspects: suspects.map(avecTeinte),
         arbitre: arbitre.prenom,
+        remplacant: remplacant.prenom,
+        demasques: demasques.map(({ prenom }) => prenom),
       };
     }
     case 'vote': {

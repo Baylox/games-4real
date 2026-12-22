@@ -57,6 +57,10 @@ export interface DesignationVisible {
   readonly suspects: readonly JoueurVisible[];
   /** Celui qui tranche une égalité : le premier à avoir parlé. */
   readonly arbitre: JoueurVisible;
+  /** Celui qui tranche si l'arbitre est lui-même ex æquo : son voisin, hors démasqués. */
+  readonly remplacant: JoueurVisible;
+  /** Les faussaires démasqués : ils ne montrent plus personne du doigt. */
+  readonly demasques: readonly JoueurVisible[];
 }
 
 export interface VoteVisible {
@@ -172,10 +176,17 @@ export function debatEnCours(session: SessionFaussaires): DebatVisible {
 
 export function designationEnCours(session: SessionFaussaires): DesignationVisible {
   exigerPhase(session, 'designation');
+  const premier = premierDuJour(session);
+  const demasques = faussairesDemasques(session);
   return {
     numero: session.nuits.length,
     suspects: joueursAAccuser(session).map((id) => visible(session, id)),
-    arbitre: visible(session, premierDuJour(session)),
+    arbitre: visible(session, premier),
+    remplacant: visible(
+      session,
+      prochainNonDemasque(premier + 1, demasques, session.configuration.prenoms.length),
+    ),
+    demasques: demasques.map((id) => visible(session, id)),
   };
 }
 

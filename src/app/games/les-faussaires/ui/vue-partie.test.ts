@@ -70,6 +70,8 @@ describe('la vue d’une petite table', () => {
     assert.equal(vue.suspects.length, 5);
     assert.equal(vue.suspects[0].teinte, 'griotte');
     assert.equal(vue.arbitre, 'Chloé');
+    assert.equal(vue.remplacant, 'David');
+    assert.deepEqual(vue.demasques, []);
     assert.doesNotMatch(JSON.stringify(vue), /truque|faussaires|"par"/);
     assert.equal(cle(session), 'designation:1');
   });
