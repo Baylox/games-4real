@@ -304,18 +304,18 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter(HUIT_JOUEURS, 'maintenir', HUIT_JOUEURS.slice(3));
 
       expect(champ(racine, '2 intrus').disabled).toBe(true);
-      expect(champ(racine, 'Ajouter un provocateur').disabled).toBe(true);
+      expect(champ(racine, 'Ajouter un dindon').disabled).toBe(true);
     });
   });
 
   describe('volet des rôles', () => {
-    it('contient le nombre d’intrus, le joueur sans mot, le provocateur et les inséparables', async () => {
+    it('contient le nombre d’intrus, le joueur sans mot, le dindon et les inséparables', async () => {
       const { racine } = await monter();
       const roles = volet(racine, 'roles');
 
       expect(roles.contains(champ(racine, '1 intrus'))).toBe(true);
       expect(roles.contains(champ(racine, 'Ajouter un joueur sans mot'))).toBe(true);
-      expect(roles.contains(champ(racine, 'Ajouter un provocateur'))).toBe(true);
+      expect(roles.contains(champ(racine, 'Ajouter un dindon'))).toBe(true);
       expect(roles.contains(champ(racine, 'Ajouter des inséparables'))).toBe(true);
     });
 
@@ -326,23 +326,21 @@ describe('ConfigurationComponent', () => {
       expect(texte(resume(montage.racine, 'roles'))).toBe('2 intrus');
 
       await basculer(montage, 'Ajouter un joueur sans mot');
-      await basculer(montage, 'Ajouter un provocateur');
-      expect(texte(resume(montage.racine, 'roles'))).toBe(
-        '2 intrus · joueur sans mot · provocateur',
-      );
+      await basculer(montage, 'Ajouter un dindon');
+      expect(texte(resume(montage.racine, 'roles'))).toBe('2 intrus · joueur sans mot · dindon');
 
       await basculer(montage, '1 intrus');
       await basculer(montage, 'Ajouter des inséparables');
       expect(texte(resume(montage.racine, 'roles'))).toBe(
-        '1 intrus · joueur sans mot · provocateur · inséparables',
+        '1 intrus · joueur sans mot · dindon · inséparables',
       );
     });
 
     it('retire du résumé un rôle qu’on décoche', async () => {
       const montage = await monter();
-      await basculer(montage, 'Ajouter un provocateur');
+      await basculer(montage, 'Ajouter un dindon');
 
-      await basculer(montage, 'Ajouter un provocateur');
+      await basculer(montage, 'Ajouter un dindon');
 
       expect(texte(resume(montage.racine, 'roles'))).toBe('1 intrus');
     });
@@ -387,14 +385,14 @@ describe('ConfigurationComponent', () => {
       expect(rangee(racine, OPTION)).toContain('Possible à partir de 6 joueurs avec 1 intrus.');
     });
 
-    it('demandent un joueur de plus quand le joueur sans mot et le provocateur sont déjà choisis', async () => {
+    it('demandent un joueur de plus quand le joueur sans mot et le dindon sont déjà choisis', async () => {
       const montage = await monter(SIX_JOUEURS);
       await basculer(montage, 'Ajouter un joueur sans mot');
-      await basculer(montage, 'Ajouter un provocateur');
+      await basculer(montage, 'Ajouter un dindon');
 
       expect(champ(montage.racine, OPTION).disabled).toBe(true);
       expect(rangee(montage.racine, OPTION)).toContain(
-        'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un provocateur.',
+        'Possible à partir de 7 joueurs avec 1 intrus, un joueur sans mot et un dindon.',
       );
     });
 
@@ -422,11 +420,9 @@ describe('ConfigurationComponent', () => {
       const montage = await monter(SIX_JOUEURS);
       await basculer(montage, OPTION);
       await basculer(montage, 'Ajouter un joueur sans mot');
-      await basculer(montage, 'Ajouter un provocateur');
+      await basculer(montage, 'Ajouter un dindon');
 
-      expect(texte(resume(montage.racine, 'roles'))).toBe(
-        '1 intrus · joueur sans mot · provocateur',
-      );
+      expect(texte(resume(montage.racine, 'roles'))).toBe('1 intrus · joueur sans mot · dindon');
       await cliquer(montage, 'Lancer la partie');
 
       expect(configuration()?.inseparables).toBe(false);
@@ -437,7 +433,7 @@ describe('ConfigurationComponent', () => {
   describe('explication des rôles en option', () => {
     const ROLES = [
       ['Ajouter un joueur sans mot', descriptionRoleEnOption('sans-mot').replace('\u00a0', ' ')],
-      ['Ajouter un provocateur', descriptionRoleEnOption('dindon')],
+      ['Ajouter un dindon', descriptionRoleEnOption('dindon')],
       ['Ajouter des inséparables', descriptionRoleEnOption('inseparables')],
     ] as const;
 
@@ -511,12 +507,12 @@ describe('ConfigurationComponent', () => {
       expect(etapes[4]).toContain('Les civils gagnent');
     });
 
-    it('dit que les civils doivent aussi éliminer le joueur sans mot, que le provocateur compte parmi les civils restants, et que le joueur sans mot gagne seul s’il survit aux intrus', async () => {
+    it('dit que les civils doivent aussi éliminer le joueur sans mot, que le dindon compte parmi les civils restants, et que le joueur sans mot gagne seul s’il survit aux intrus', async () => {
       const { racine } = await monter();
 
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes[4]).toBe(
-        'Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un. Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le provocateur compris. Si tous les intrus sont déjà éliminés à ce moment-là, le joueur sans mot gagne seul.',
+        'Les civils gagnent s’ils éliminent tous les intrus, et le joueur sans mot s’il y en a un. Les intrus gagnent s’il ne reste plus qu’un joueur avec le mot des civils, le dindon compris. Si tous les intrus sont déjà éliminés à ce moment-là, le joueur sans mot gagne seul.',
       );
     });
 
@@ -545,7 +541,7 @@ describe('ConfigurationComponent', () => {
       expect(options).toContain(
         `Le joueur sans mot : ${descriptionRoleEnOption('sans-mot').replace('\u00a0', ' ')}`,
       );
-      expect(options).toContain(`Le provocateur : ${descriptionRoleEnOption('dindon')}`);
+      expect(options).toContain(`Le dindon : ${descriptionRoleEnOption('dindon')}`);
       expect(options).toContain(`Les inséparables : ${descriptionRoleEnOption('inseparables')}`);
     });
 
@@ -596,7 +592,7 @@ describe('ConfigurationComponent', () => {
       );
       expect(options.map((option) => option.split(' : ')[0])).toEqual([
         'Le joueur sans mot',
-        'Le provocateur',
+        'Le dindon',
         'Les inséparables',
         'L’enquêteur',
       ]);
@@ -606,7 +602,7 @@ describe('ConfigurationComponent', () => {
       const { racine } = await monter();
 
       expect(texte(element(racine, 'regles-points'))).toBe(
-        '2 par civil gagnant, enquêteur compris, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le provocateur s’il se fait éliminer.',
+        '2 par civil gagnant, enquêteur compris, 6 par intrus gagnant, 8 pour le joueur sans mot s’il gagne seul ou s’il est encore en jeu à la victoire des intrus, 6 pour le dindon s’il se fait éliminer.',
       );
     });
 
@@ -1288,9 +1284,7 @@ describe('ConfigurationComponent', () => {
     it('reprend les rôles, les variantes et les catégories retenus', async () => {
       const montage = await monter(HUIT_JOUEURS, 'maintenir', [], { reglages: RETENUS });
 
-      expect(texte(resume(montage.racine, 'roles'))).toBe(
-        '2 intrus · joueur sans mot · provocateur',
-      );
+      expect(texte(resume(montage.racine, 'roles'))).toBe('2 intrus · joueur sans mot · dindon');
       expect(texte(resume(montage.racine, 'variantes'))).toBe(
         'L’intrus le sait · contrainte du tour · minuteur de 2 min',
       );

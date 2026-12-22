@@ -17,9 +17,8 @@ et « Au tour de … » passe la parole au suivant (un bip marque la fin du temp
 activés). Avec le rôle de l'enquêteur (dès 5 joueurs, avec le vote secret), un civil tiré au sort
 lit « Tu es l’enquêteur » sous son mot ; une seule fois dans la partie, devant son bulletin, il
 demande au téléphone si un joueur a le mot des civils, et lui seul voit la réponse : oui pour le
-provocateur, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.
-Avec le rôle du provocateur, un joueur reçoit le mot des civils et cherche à se faire éliminer. Dans le
-code, les réglages et les parties enregistrées, ce rôle garde son ancien nom, `dindon`, pour se relire.
+dindon, non pour le joueur sans mot et les intrus. Il gagne et marque avec les civils.
+Avec le rôle du dindon, un joueur reçoit le mot des civils et cherche à se faire éliminer.
 
 Deuxième jeu : **La bombe**. Le téléphone affiche un thème ; celui qui le tient dit un mot qui
 convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
@@ -349,7 +348,7 @@ et sans navigateur :
   le vote ne propose que les joueurs en jeu et demande confirmation, l'écran de fin donne vainqueur,
   mots et points, un doublon de prénom est refusé avec le bon message.
 - **`e2e/` avec Playwright** (`npm run e2e`) : une partie complète à 5 joueurs dans un téléphone
-  simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le provocateur se fait
+  simulé, en lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait
   éliminer, une partie où les inséparables sortent ensemble, puis la reprise d'une partie après
   rechargement. Sur un téléphone de 360 px de large : les prénoms, le confort de lecture et les
   mots de la famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du

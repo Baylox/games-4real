@@ -35,7 +35,7 @@ describe('dindon, sur des parties jouées au hasard', () => {
     });
   });
 
-  it('laisse la partie continuer après l’élimination du provocateur, sauf si les intrus ou le joueur sans mot gagnent alors', () => {
+  it('laisse la partie continuer après l’élimination du dindon, sauf si les intrus ou le joueur sans mot gagnent alors', () => {
     let eliminations = 0;
     pourChaquePartie((etapes) => {
       for (let i = 1; i < etapes.length; i++) {
@@ -54,10 +54,10 @@ describe('dindon, sur des parties jouées au hasard', () => {
         }
       }
     });
-    assert.ok(eliminations > 100, `seulement ${eliminations} éliminations du provocateur`);
+    assert.ok(eliminations > 100, `seulement ${eliminations} éliminations du dindon`);
   });
 
-  it('termine chaque partie selon les camps, le provocateur comptant comme un civil', () => {
+  it('termine chaque partie selon les camps, le dindon comptant comme un civil', () => {
     pourChaquePartie((etapes) => {
       const fin = etapes[etapes.length - 1];
       const campCivil = enJeu(fin, 'civil', 'dindon');
@@ -88,7 +88,7 @@ describe('dindon, sur des parties jouées au hasard', () => {
     });
   });
 
-  it('donne 6 points au provocateur s’il a été éliminé, 0 sinon, et ne change pas les points des autres rôles', () => {
+  it('donne 6 points au dindon s’il a été éliminé, 0 sinon, et ne change pas les points des autres rôles', () => {
     const issues = new Set<string>();
     pourChaquePartie((etapes) => {
       const fin = etapes[etapes.length - 1];
