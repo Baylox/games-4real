@@ -23,6 +23,7 @@ import {
   messageConfiguration,
   mentionInseparable,
   rappelDeLaPartie,
+  regleDuMotJuste,
   descriptionIntrusLeSait,
   mentionIntrus,
   resumeCategories,
@@ -73,6 +74,12 @@ const joueurs: ResultatJoueur[] = [
     points: 8,
   },
 ];
+
+const DERNIERE_CHANCE =
+  'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.';
+
+const DERNIERE_CHANCE_AVEC_SANS_MOT =
+  'Éliminé, un intrus ou le joueur sans mot a un seul essai, à voix haute, pour trouver le mot des civils et gagner.';
 
 describe('libellés de L’intrus', () => {
   it('annonce le camp gagnant en accordant le nombre d’intrus', () => {
@@ -312,7 +319,7 @@ describe('libellés de L’intrus', () => {
   it('décrit le joueur sans mot : ce qu’il reçoit, son camp et comment il gagne', () => {
     assert.equal(
       descriptionRoleEnOption('sans-mot'),
-      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne avec eux. Il gagne seul s’il devine le mot des civils une fois éliminé, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.',
+      'Il ne reçoit aucun mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne avec eux. Il gagne seul s’il trouve le mot des civils une fois éliminé, en un seul essai à voix haute, ou s’il tient jusqu’au bout après l’élimination de tous les intrus.',
     );
   });
 
@@ -326,18 +333,21 @@ describe('libellés de L’intrus', () => {
   it('rappelle le principe du jeu quand il n’y a qu’un intrus', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: false }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+      DERNIERE_CHANCE,
     ]);
   });
 
   it('accorde le rappel quand il y a plusieurs intrus', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: false, dindon: false }), [
       'Tout le monde a le même mot, sauf les 2 intrus, qui ne savent pas qu’ils le sont.',
+      DERNIERE_CHANCE,
     ]);
   });
 
   it('ajoute au rappel une ligne par rôle en option, le joueur sans mot d’abord', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: true, dindon: true }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+      DERNIERE_CHANCE_AVEC_SANS_MOT,
       'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
       'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
@@ -346,8 +356,16 @@ describe('libellés de L’intrus', () => {
   it('ne rappelle pas un rôle absent de la partie', () => {
     assert.deepEqual(rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: true }), [
       'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+      DERNIERE_CHANCE,
       'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
     ]);
+  });
+
+  it('tranche les cas limites de la devinette en une phrase', () => {
+    assert.equal(
+      regleDuMotJuste(),
+      'Singulier ou pluriel, avec ou sans article, c’est juste\u00a0; un synonyme, non.',
+    );
   });
 
   it('dit ce que la devinette fait gagner, selon le rôle de celui qui devine', () => {
@@ -440,7 +458,7 @@ describe('minuteur de discussion', () => {
         dindon: false,
         minuteurDiscussion: null,
       }),
-      ['Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.'],
+      ['Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.', DERNIERE_CHANCE],
     );
   });
 
@@ -454,6 +472,7 @@ describe('minuteur de discussion', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        DERNIERE_CHANCE,
         'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
         'Avant chaque vote, vous avez 1 minute pour discuter.',
       ],
@@ -490,7 +509,7 @@ describe('L’intrus le sait', () => {
         dindon: false,
         intrusLeSait: true,
       }),
-      ['Tout le monde a le même mot, sauf l’intrus, qui sait qu’il l’est.'],
+      ['Tout le monde a le même mot, sauf l’intrus, qui sait qu’il l’est.', DERNIERE_CHANCE],
     );
   });
 
@@ -499,6 +518,7 @@ describe('L’intrus le sait', () => {
       rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: true, dindon: false, intrusLeSait: true }),
       [
         'Tout le monde a le même mot, sauf les 2 intrus, qui savent qu’ils le sont.',
+        DERNIERE_CHANCE_AVEC_SANS_MOT,
         'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
       ],
     );
@@ -508,7 +528,10 @@ describe('L’intrus le sait', () => {
     for (const intrusLeSait of [false, undefined]) {
       assert.deepEqual(
         rappelDeLaPartie({ nombreIntrus: 2, joueurSansMot: false, dindon: false, intrusLeSait }),
-        ['Tout le monde a le même mot, sauf les 2 intrus, qui ne savent pas qu’ils le sont.'],
+        [
+          'Tout le monde a le même mot, sauf les 2 intrus, qui ne savent pas qu’ils le sont.',
+          DERNIERE_CHANCE,
+        ],
       );
     }
   });
@@ -542,6 +565,7 @@ describe('inséparables', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        DERNIERE_CHANCE_AVEC_SANS_MOT,
         'Un joueur n’a aucun mot, doit bluffer et joue avec les intrus, puis seul s’ils sont tous éliminés.',
         'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
         'Deux civils sont inséparables : si l’un est éliminé, l’autre sort avec lui.',
@@ -554,7 +578,10 @@ describe('inséparables', () => {
     for (const inseparables of [false, undefined]) {
       assert.deepEqual(
         rappelDeLaPartie({ nombreIntrus: 1, joueurSansMot: false, dindon: false, inseparables }),
-        ['Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.'],
+        [
+          'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+          DERNIERE_CHANCE,
+        ],
       );
     }
   });
@@ -686,6 +713,7 @@ describe('vote secret', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        DERNIERE_CHANCE,
         'Avant chaque vote, vous avez 2 minutes pour discuter.',
         'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
       ],
@@ -747,6 +775,7 @@ describe('indices chronométrés', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        DERNIERE_CHANCE,
         'Chacun a 10 secondes pour donner son indice.',
         'Avant chaque vote, vous avez 1 minute pour discuter.',
         'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',
@@ -794,6 +823,7 @@ describe('enquêteur', () => {
       }),
       [
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        DERNIERE_CHANCE,
         'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
         'Un civil est l’enquêteur\u00a0: une fois dans la partie, pendant son vote, il apprend si un joueur a le mot des civils.',
         'Le vote est secret\u00a0: chacun vote à son tour sur le téléphone, jamais pour soi.',

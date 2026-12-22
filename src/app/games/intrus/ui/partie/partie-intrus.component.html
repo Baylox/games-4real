@@ -59,8 +59,9 @@
   } @else if (vue.phase === 'devinette') {
     <app-devinette
       [devinette]="vue.devinette"
-      (proposition)="store.proposerMot($event)"
-      (continuer)="validerDevinette()"
+      [mode]="modeAffichageMot()"
+      (reponseDite)="store.direLaReponse()"
+      (trancher)="trancherDevinette($event)"
     />
   } @else if (vue.phase === 'fin') {
     <app-fin [resultat]="vue.resultat" (rejouer)="store.rejouer()" (accueil)="retourALAccueil()" />

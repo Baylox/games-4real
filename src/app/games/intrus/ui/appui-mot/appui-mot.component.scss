@@ -1,0 +1,29 @@
+// Bouton d'appui sous la carte : le doigt ne couvre jamais le mot.
+.appui-mot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--espace-3) var(--espace-5);
+  border: 2px solid var(--action);
+  border-radius: var(--rayon-grand);
+  background: transparent;
+  color: var(--texte);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+  // Le doigt reste posé : ni défilement, ni sélection, ni loupe, ni menu contextuel.
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  // Écart net avec « Joueur suivant » : le pouce qui lâche ne doit pas tomber dessus.
+  margin-bottom: var(--espace-4);
+
+  &[aria-pressed='true'] {
+    background: var(--surface);
+  }
+}
