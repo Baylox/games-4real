@@ -15,26 +15,8 @@
 
 <header class="ecran__entete">
   <h1>Échecs au dé</h1>
-  <p class="chapeau">
-    Une partie d’échecs sur un vrai échiquier, le téléphone posé à côté&nbsp;: à chaque tour, il
-    tire la pièce que tu dois jouer. Pas d’échec ni de mat, on gagne en prenant le roi.
-  </p>
-  <details class="configuration__regles" data-testid="regles">
-    <summary>Les règles du jeu</summary>
-    <ol>
-      @for (regle of regles; track regle) {
-        <li data-testid="regle">{{ regle }}</li>
-      }
-    </ol>
-    <div class="configuration__exemple" data-testid="exemple">
-      <p><strong>Une partie, en exemple&nbsp;:</strong> {{ exemple.intro }}</p>
-      <ol>
-        @for (etape of exemple.etapes; track etape) {
-          <li>{{ etape }}</li>
-        }
-      </ol>
-    </div>
-  </details>
+  <p class="chapeau">Le téléphone tire la pièce que tu dois jouer. On gagne en prenant le roi.</p>
+  <app-regles [regles]="regles" [exemple]="exemple" />
 </header>
 
 @if (!assezDeJoueurs()) {

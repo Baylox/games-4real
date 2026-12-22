@@ -16,6 +16,7 @@ import {
   continuerApresRevelation,
   eliminer,
   passerAuVote,
+  lancerLeChrono,
   passerLaParole,
 } from '../session/session';
 import {
@@ -491,11 +492,18 @@ describe('vueDeLaPartie et le vote secret', () => {
 
 describe('vueDeLaPartie et les indices chronométrés', () => {
   const DEBUT = 1_700_000_000_000;
+  const avantLeChrono = (): SessionIntrus =>
+    distribuerTout(demarrer({ indicesChronometres: true }, mulberry32(7)), mulberry32(8));
   const auxIndices = (): SessionIntrus =>
-    arriverSurLEcran(
-      distribuerTout(demarrer({ indicesChronometres: true }, mulberry32(7)), mulberry32(8)),
-      horlogeFigee(DEBUT),
-    );
+    arriverSurLEcran(lancerLeChrono(avantLeChrono()), horlogeFigee(DEBUT));
+
+  it('dit que le chrono reste à lancer tant que la table lit l’écran', () => {
+    const avant = vueDeLaPartie(avantLeChrono());
+    assert.equal(avant.phase === 'indices' && avant.chronoALancer, true);
+    assert.equal(avant.phase === 'indices' && avant.parole, null);
+    const pendant = vueDeLaPartie(auxIndices());
+    assert.equal(pendant.phase === 'indices' && pendant.chronoALancer, false);
+  });
 
   it('ne donne la parole à personne quand la variante n’est pas choisie', () => {
     const vue = vueDeLaPartie(distribuerTout(demarrer()));

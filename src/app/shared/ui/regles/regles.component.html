@@ -1,0 +1,38 @@
+<details class="regles" data-testid="regles">
+  <summary>Les règles du jeu</summary>
+  <p class="regles__but" data-testid="regles-but">{{ regles().but }}</p>
+  <ol data-testid="regles-etapes">
+    @for (etape of regles().etapes; track etape) {
+      <li data-testid="regle">{{ etape }}</li>
+    }
+  </ol>
+  <details class="regles__plus" data-testid="regles-details">
+    <summary>Les détails et les cas rares</summary>
+    @for (section of regles().details; track section.titre) {
+      <h3>{{ section.titre }}</h3>
+      <ul [attr.data-testid]="section.repere ? 'regles-' + section.repere : null">
+        @for (ligne of section.lignes; track $index) {
+          @if (nomDe(ligne); as nom) {
+            <li>
+              <strong>{{ nom }}</strong
+              >&nbsp;: {{ texteDe(ligne) }}
+            </li>
+          } @else {
+            <li>{{ texteDe(ligne) }}</li>
+          }
+        }
+      </ul>
+    }
+  </details>
+  @if (exemple(); as exemple) {
+    <details class="regles__plus" data-testid="exemple">
+      <summary>Une partie, en exemple</summary>
+      <p>{{ exemple.intro }}</p>
+      <ol>
+        @for (etape of exemple.etapes; track etape) {
+          <li>{{ etape }}</li>
+        }
+      </ol>
+    </details>
+  }
+</details>

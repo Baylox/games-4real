@@ -142,7 +142,7 @@ describe('ConfigurationPenduleComponent', () => {
         Array.from(regles.querySelectorAll('[data-testid="regle"]')).map((li) =>
           propre(li.textContent),
         ),
-      ).toEqual(reglesDuJeu().map(propre));
+      ).toEqual(reglesDuJeu().etapes.map(propre));
     });
 
     it('raconte la partie de l’exemple, sous les règles', async () => {
@@ -151,9 +151,7 @@ describe('ConfigurationPenduleComponent', () => {
       const attendu = exempleDePartie();
 
       expect(element(racine, 'regles').contains(exemple)).toBe(true);
-      expect(propre(exemple.querySelector('p')?.textContent)).toBe(
-        `Une partie, en exemple : ${attendu.intro}`,
-      );
+      expect(propre(exemple.querySelector('p')?.textContent)).toBe(propre(attendu.intro));
       expect(
         Array.from(exemple.querySelectorAll('li')).map((li) => propre(li.textContent)),
       ).toEqual(attendu.etapes.map(propre));

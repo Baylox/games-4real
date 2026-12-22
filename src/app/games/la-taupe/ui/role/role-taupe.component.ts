@@ -51,7 +51,7 @@ export class RoleTaupeComponent {
   readonly mode = input.required<ModeAffichageMot>();
 
   readonly lu = output<void>();
-  /** Émis à chaque fois que le rôle apparaît, une seule fois par apparition. */
+  /** Émis la première fois que le rôle apparaît : le téléphone vibre, mais pas quand on relit. */
   readonly apparition = output<void>();
   readonly suivant = output<void>();
 
@@ -83,8 +83,8 @@ export class RoleTaupeComponent {
     if (!ouverte) {
       return;
     }
-    this.apparition.emit();
     if (!this.vu()) {
+      this.apparition.emit();
       this.lu.emit();
     }
     if (this.mode() === 'toucher') {

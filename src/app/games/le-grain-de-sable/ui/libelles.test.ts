@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import * as libelles from './libelles';
 import {
   detailDesEssais,
@@ -21,45 +23,91 @@ import type { LigneAffichee, MancheAffichee } from './vue-partie';
 /** Les espaces insécables se lisent comme des espaces. */
 const lisible = (texte: string): string => texte.replace(/\u00a0/g, ' ');
 
-const regles = (): string => lisible(reglesDuJeu().join('\n'));
+describe('les règles de Le grain de sable', () => {
+  const regles = reglesDuJeu();
+  const texte = textesDesRegles(regles)
+    .join('\n')
+    .replace(/\u00a0/g, ' ');
 
-describe('les règles affichées', () => {
-  it('commencent par le but des deux camps', () => {
+  it('commencent par le but du jeu, en une phrase', () => {
     assert.equal(
-      lisible(reglesDuJeu()[0]),
-      'Chacun arrête en secret un chrono caché, au plus près de la cible. Un saboteur doit le rater exprès dans deux manches sur trois, sans se faire démasquer.',
+      regles.but.replace(/\u00a0/g, ' '),
+      'Démasquez le saboteur : il rate exprès son chrono, et il ment.',
     );
   });
 
-  it('donnent les nombres du jeu : joueurs, cibles, chrono visible, grain de sable', () => {
-    assert.match(regles(), /De 4 à 10 joueurs présents/);
-    assert.match(regles(), /8, 12 puis 16 secondes/);
-    assert.match(regles(), /s’affiche 3 secondes, puis se cache/);
-    assert.match(regles(), /arrondi à la demi-seconde/);
-    assert.match(regles(), /2 secondes ou plus/);
+  it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
+    assert.deepEqual(fautesDeLectureFacile(regles), []);
   });
 
-  it('disent que l’essai dure pareil pour tous, et ce qu’il est interdit de faire', () => {
-    assert.match(regles(), /jusqu’à 3 secondes après la cible/);
-    assert.match(regles(), /dire un nombre, compter à voix haute, regarder une montre/);
-    assert.match(regles(), /annoncer son écart avant la liste/);
-  });
-
-  it('expliquent les annonces, la manche propre et le vote', () => {
-    assert.match(regles(), /sans les prénoms/);
-    assert.match(regles(), /Tout le monde a le droit de mentir/);
-    assert.match(regles(), /Deux manches propres, et la table gagne aussitôt/);
-    assert.match(regles(), /strictement plus de voix que tout autre/);
-    assert.match(regles(), /À égalité, il s’échappe/);
-  });
-
-  it('font tourner l’écran vers soi : le toucher ne doit pas se voir', () => {
-    assert.match(regles(), /Tourne l’écran vers toi/);
-    assert.match(libelles.consigneEssai(8), /tourné vers toi/);
+  it('n’oublient rien de ce qui change le jeu', () => {
+    for (const morceau of [
+      'Un seul joueur sabote, toute la partie',
+      'touche « Partir »',
+      'se cache après 3 secondes',
+      'Compte dans ta tête',
+      'au plus près de la cible',
+      'lis ton écart, en secret',
+      'sans les prénoms',
+      'On a le droit de mentir',
+      '2 secondes ou plus',
+      'deux manches sur trois',
+      'votez en secret',
+      'Sinon, la table gagne',
+      'De 4 à 10 joueurs présents',
+      'Les joueurs en pause ne jouent pas',
+      '8, 12 puis 16 secondes',
+      'lis la question à voix haute',
+      'La table en débat pendant ton essai',
+      'le droit de te déconcentrer',
+      'dire un nombre, compter à voix haute, regarder une montre',
+      'montrer ou annoncer son écart avant la liste',
+      'Tourne l’écran vers toi',
+      'arrondi à la demi-seconde',
+      '3 s au plus',
+      'jusqu’à 3 secondes après la cible',
+      'tôt, tard ou jamais',
+      'deviner ton écart à la durée',
+      'note les annonces, puis compare',
+      'personne n’avoue',
+      'dire la vérité l’aide presque toujours',
+      'Une manche sans grain de sable est propre',
+      'Deux manches propres : la table gagne aussitôt',
+      'strictement plus de voix que tout autre joueur',
+      'À égalité, il s’échappe',
+      'Seuls comptent les grains qu’il a posés lui-même',
+      'page rechargée, écran quitté, téléphone verrouillé',
+      'il recommence',
+      'il garde son écart',
+    ]) {
+      assert.ok(texte.includes(morceau), morceau);
+    }
   });
 
   it('ne parlent ni de points ni de classement', () => {
-    assert.doesNotMatch(regles(), /points?\b|classement/);
+    assert.doesNotMatch(texte, /points?\b|classement/);
+  });
+
+  it('respectent la typographie française', () => {
+    for (const ligne of textesDesRegles(regles)) {
+      assert.doesNotMatch(ligne, /['"]/, ligne);
+      assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
+    }
+  });
+});
+
+describe('l’essai', () => {
+  it('dit tout avant le départ, l’écran tourné vers soi', () => {
+    const consigne = lisible(libelles.consigneEssai(8));
+    assert.match(consigne, /tourné vers toi/);
+    assert.match(consigne, /3 secondes/);
+    assert.match(consigne, /à 8 secondes/);
+    assert.match(consigne, /Ton écart s’affiche un peu plus tard/);
+  });
+
+  it('ne donne rien à lire pendant que le temps court : « Noté » après « Stop », c’est tout', () => {
+    assert.equal(libelles.confirmationStop(), 'Noté');
+    assert.equal('consigneChrono' in libelles, false);
   });
 });
 

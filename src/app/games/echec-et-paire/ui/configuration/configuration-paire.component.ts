@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -35,7 +36,7 @@ import { SessionPaireStore } from '../session-paire.store';
 
 @Component({
   selector: 'app-configuration-paire',
-  imports: [RouterLink],
+  imports: [RouterLink, ReglesComponent],
   templateUrl: './configuration-paire.component.html',
   styleUrl: './configuration-paire.component.scss',
   host: { class: 'ecran' },

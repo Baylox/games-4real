@@ -5,6 +5,7 @@ import { PreferencesService } from '../../../../core/preferences/preferences.ser
 import { SonService } from '../../../../core/son/son.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   JOUEURS_MINIMUM,
@@ -33,7 +34,7 @@ import { SessionBombeStore } from '../session-bombe.store';
 
 @Component({
   selector: 'app-configuration-bombe',
-  imports: [RouterLink, TableeComponent],
+  imports: [RouterLink, TableeComponent, ReglesComponent],
   templateUrl: './configuration-bombe.component.html',
   styleUrl: './configuration-bombe.component.scss',
   host: { class: 'ecran' },

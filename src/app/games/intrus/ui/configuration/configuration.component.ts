@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
-import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
+import { DELAI_MASQUAGE_MS, MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
@@ -34,7 +35,7 @@ import {
   resumeModeAffichage,
   resumeRoles,
   resumeVariantes,
-  regleDuMotJuste,
+  reglesDuJeu,
 } from '../libelles';
 import { MotsFamilleService } from '../mots-famille.service';
 import { SessionIntrusStore } from '../session-intrus.store';
@@ -44,7 +45,7 @@ const CHOIX_MINUTEUR: readonly (DureeMinuteur | null)[] = [null, ...DUREES_MINUT
 
 @Component({
   selector: 'app-configuration',
-  imports: [RouterLink, TableeComponent],
+  imports: [RouterLink, TableeComponent, ReglesComponent],
   templateUrl: './configuration.component.html',
   styleUrl: './configuration.component.scss',
   host: { class: 'ecran' },
@@ -228,7 +229,8 @@ export class ConfigurationComponent {
   protected readonly libelleModeAffichage = libelleModeAffichage;
   protected readonly explicationIndisponible = explicationIndisponible;
   protected readonly descriptionRoleEnOption = descriptionRoleEnOption;
-  protected readonly regleDuMotJuste = regleDuMotJuste;
+  protected readonly regles = reglesDuJeu();
+  protected readonly delaiMasquage = DELAI_MASQUAGE_MS / 1000;
   protected readonly descriptionContrainteDuTour = descriptionContrainteDuTour;
   protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
   protected readonly descriptionMinuteurDeDiscussion = descriptionMinuteurDeDiscussion;

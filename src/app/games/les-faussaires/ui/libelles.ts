@@ -1,3 +1,9 @@
+import {
+  avecInsecables,
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
@@ -5,27 +11,66 @@ import type { Camp, CodeErreur } from '../domaine/types';
 import type { Bilan } from '../domaine/vote';
 
 /** Les règles affichées sur l'écran de configuration. */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    'Deux faussaires se cachent parmi vous : démasquez-les tous les deux. À la seconde erreur, ils ont gagné.',
-    `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents, toujours deux faussaires, qui se connaissent. La partie dure trois nuits et trois votes au plus, et personne n’est éliminé.`,
-    'La nuit, le téléphone fait le tour. Chacun lit en secret son camp et un télégramme : « Paul est honnête » ou « Paul est faussaire ». Le tien ne parle jamais de toi.',
-    'Un télégramme peut être faux sans que son lecteur le sache. La première nuit, un ou deux le sont d’avance. Les faussaires, eux, lisent toujours la vérité.',
-    'Sa lecture faite, chacun touche le prénom de celui à qui il fait le plus confiance. Le choix d’un honnête ne change rien ; un faussaire, lui, truque : l’honnête qu’il touche lira un télégramme faux la nuit suivante.',
-    'Le jour, chacun à son tour raconte son télégramme, vrai ou inventé, puis la table débat. Tout se dit, rien ne se montre ; ni papier ni crayon.',
-    'Puis chacun vote en secret, sur le téléphone. En cas d’égalité, la table tranche à main levée.',
-    'Le camp du joueur désigné est révélé. Un honnête, c’est une erreur, mais il reste en jeu. Un faussaire démasqué ne vote plus et ne truque plus rien ; il parle toujours. Les télégrammes suivants ne citent plus ni l’un ni l’autre.',
-    'Le téléphone raconte à la fin qui a truqué quoi.',
-  ].map(avecInsecables);
-}
-
-export interface Exemple {
-  readonly intro: string;
-  readonly etapes: readonly string[];
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Démasquez les deux faussaires avant la seconde erreur.',
+    etapes: [
+      'La nuit, le téléphone fait le tour. Chacun lit en secret son camp et un télégramme.',
+      'Le télégramme dit si un autre joueur est honnête ou faussaire. Il peut être faux.',
+      'Touche ensuite le prénom de celui à qui tu fais le plus confiance.',
+      'Le jour, chacun raconte son télégramme, vrai ou inventé. Puis vous débattez.',
+      'Chacun vote en secret. Le camp du joueur désigné est révélé.',
+      'Deux faussaires désignés : les honnêtes gagnent. Deux honnêtes désignés : les faussaires gagnent.',
+    ],
+    details: [
+      {
+        titre: 'La partie',
+        lignes: [
+          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents, avec toujours deux faussaires.`,
+          'Les deux faussaires se connaissent.',
+          'Personne n’est éliminé.',
+          'Il y a trois nuits et trois votes au plus.',
+        ],
+      },
+      {
+        titre: 'Les télégrammes',
+        lignes: [
+          'Un exemple : « Paul est honnête », ou « Paul est faussaire ».',
+          'Le tien ne parle jamais de toi.',
+          'Rien ne te prévient s’il est faux.',
+          'La première nuit, un ou deux télégrammes sont faux d’avance.',
+          'Les faussaires, eux, lisent toujours la vérité.',
+        ],
+      },
+      {
+        titre: 'Le prénom touché la nuit',
+        lignes: [
+          'Le choix d’un honnête ne change rien.',
+          'Un faussaire, lui, truque. L’honnête qu’il touche lira un télégramme faux la nuit suivante.',
+        ],
+      },
+      {
+        titre: 'Le débat et le vote',
+        lignes: [
+          'Tout se dit, rien ne se montre. Ni papier, ni crayon.',
+          'En cas d’égalité, la table tranche à main levée.',
+        ],
+      },
+      {
+        titre: 'Après le vote',
+        lignes: [
+          'Désigner un honnête, c’est une erreur. Il reste en jeu.',
+          'Un faussaire démasqué parle toujours. Il ne vote plus et ne truque plus rien.',
+          'Les télégrammes suivants ne parlent plus de ces joueurs.',
+          'Le téléphone raconte à la fin qui a truqué quoi.',
+        ],
+      },
+    ],
+  });
 }
 
 /** Une partie racontée pas à pas, affichée sous les règles. */
-export function exempleDePartie(): Exemple {
+export function exempleDePartie(): ExempleDePartie {
   const { intro, etapes } = {
     intro:
       'Alice, Bruno, Chloé, David, Emma et Farid jouent. Chloé et Farid sont les deux faussaires.',
@@ -42,11 +87,6 @@ export function exempleDePartie(): Exemple {
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
-}
-
-/** L'espace insécable avant « : », « ; », « ? », « ! » et à l'intérieur des guillemets. */
-function avecInsecables(texte: string): string {
-  return texte.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 }
 
 export function messageJoueursManquants(): string {
@@ -105,13 +145,8 @@ export function texteDuCamp(camp: Camp, complice: string | null, seul: boolean):
     return 'Tu es honnête';
   }
   return seul || complice === null
-    ? 'Tu es faussaire, et seul à présent'
+    ? 'Tu es faussaire, et seul'
     : `Tu es faussaire, avec ${complice}`;
-}
-
-/** Au-dessus du télégramme : ce qu'on peut en penser. */
-export function legendeDuTelegramme(camp: Camp): string {
-  return camp === 'honnete' ? 'Ton télégramme, vrai ou faux' : 'Ton télégramme, toujours vrai';
 }
 
 export function texteDuTelegramme(sujet: string, dit: Camp): string {
@@ -119,16 +154,16 @@ export function texteDuTelegramme(sujet: string, dit: Camp): string {
 }
 
 /**
- * Sous le télégramme : l'effet du choix qui suit. L'écran du choix, lui, est le même pour tous. Les
- * deux phrases ont presque la même longueur : le temps de lecture ne trahit personne.
+ * Sous le télégramme : s'il est sûr, et ce que fait le choix qui suit. L'écran du choix, lui, est le
+ * même pour tous. Les deux textes ont presque la même longueur : le temps de lecture ne trahit
+ * personne.
  */
 export function aideDuChoix(camp: Camp, derniereNuit: boolean): string {
+  const fiable = camp === 'honnete' ? 'Peut-être faux.' : 'Toujours vrai.';
   if (derniereNuit) {
-    return 'Dernière nuit\u00a0: plus rien ne se truque.';
+    return `${fiable} Dernière nuit.`;
   }
-  return camp === 'honnete'
-    ? 'Le prénom choisi ensuite ne changera rien.'
-    : 'Le prénom choisi ensuite lira du faux.';
+  return `${fiable} ${camp === 'honnete' ? 'Ton choix ne change rien.' : 'Ton choix lira du faux.'}`;
 }
 
 export function libelleApresLecture(derniereNuit: boolean, dernier: boolean): string {
@@ -151,7 +186,7 @@ export function libelleApresConfiance(dernier: boolean): string {
 }
 
 export function chapeauDebat(premier: string): string {
-  return `${premier} raconte son télégramme en premier, puis chacun à son tour, vrai ou inventé. Ensuite, débattez.`;
+  return `${premier} commence. Chacun raconte son télégramme, vrai ou inventé, puis vous débattez.`;
 }
 
 export function ouEnEstLaPartie({ demasques, erreurs }: Bilan): string {

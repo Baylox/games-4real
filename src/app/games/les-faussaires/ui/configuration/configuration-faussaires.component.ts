@@ -5,6 +5,7 @@ import { PreferencesService } from '../../../../core/preferences/preferences.ser
 import { SonService } from '../../../../core/son/son.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   DISCUSSIONS_POSSIBLES,
@@ -26,7 +27,7 @@ import { SessionFaussairesStore } from '../session-faussaires.store';
 
 @Component({
   selector: 'app-configuration-faussaires',
-  imports: [RouterLink, TableeComponent],
+  imports: [RouterLink, TableeComponent, ReglesComponent],
   templateUrl: './configuration-faussaires.component.html',
   styleUrl: './configuration-faussaires.component.scss',
   host: { class: 'ecran' },

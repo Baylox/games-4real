@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { ALEA } from '../../../../core/alea.token';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -47,7 +48,7 @@ const CAMPS_A_TABLE = [
 
 @Component({
   selector: 'app-configuration-taupe',
-  imports: [RouterLink],
+  imports: [RouterLink, ReglesComponent],
   templateUrl: './configuration-taupe.component.html',
   styleUrl: './configuration-taupe.component.scss',
   host: { class: 'ecran' },

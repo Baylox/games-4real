@@ -110,7 +110,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'la-bombe',
     titre: 'La bombe',
-    accroche: 'Trouve un mot sur le thème avant que la bombe n’explose, puis passe-la vite.',
+    accroche: 'Trouve un mot sur le thème, et passe vite le téléphone.',
     joueursMin: 3,
     joueursMax: 12,
     famille: 'soiree',
@@ -124,8 +124,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'les-faussaires',
     titre: 'Les faussaires',
-    accroche:
-      'Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais deux faussaires en truquent, peut-être le tien.',
+    accroche: 'Chaque nuit, un télégramme te livre un camp. Deux faussaires en truquent.',
     joueursMin: MINIMUM_FAUSSAIRES,
     joueursMax: MAXIMUM_FAUSSAIRES,
     famille: 'soiree',
@@ -173,8 +172,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'la-pendule',
     titre: 'La pendule d’échecs',
-    accroche:
-      'Le téléphone sert de pendule pour une vraie partie d’échecs\u00a0: ton temps ne s’écoule que pendant ton tour.',
+    accroche: 'Le téléphone sert de pendule pour une vraie partie d’échecs.',
     joueursMin: MINIMUM_PENDULE,
     joueursMax: MAXIMUM_PENDULE,
     famille: 'echecs',
@@ -188,8 +186,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'echec-et-paire',
     titre: 'Échec et paire',
-    accroche:
-      'Une vraie partie d’échecs, et une paire secrète\u00a0: le premier qui prend les deux pièces de la paire adverse gagne.',
+    accroche: 'Une vraie partie d’échecs, et une paire secrète à prendre à l’autre.',
     joueursMin: MINIMUM_PAIRE,
     joueursMax: MAXIMUM_PAIRE,
     famille: 'echecs',
@@ -204,8 +201,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'echecs-au-de',
     titre: 'Échecs au dé',
-    accroche:
-      'Le téléphone tire la pièce que tu dois jouer. Pas d’échec ni de mat\u00a0: on gagne en prenant le roi.',
+    accroche: 'Le téléphone tire la pièce que tu dois jouer. On gagne en prenant le roi.',
     joueursMin: MINIMUM_ECHECS_AU_DE,
     joueursMax: MAXIMUM_ECHECS_AU_DE,
     famille: 'echecs',
@@ -220,8 +216,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'la-taupe',
     titre: 'La taupe',
-    accroche:
-      'Des échecs à deux contre deux, et une taupe parmi les quatre\u00a0: elle gagne si son camp perd sans qu’on la démasque.',
+    accroche: 'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.',
     joueursMin: MINIMUM_TAUPE,
     joueursMax: MAXIMUM_TAUPE,
     famille: 'echecs',
@@ -235,8 +230,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'le-grain-de-sable',
     titre: 'Le grain de sable',
-    accroche:
-      'Tout le monde compte dans sa tête, mais quelqu’un rate exprès. À vous de le démasquer.',
+    accroche: 'Tout le monde compte dans sa tête. Quelqu’un rate exprès.',
     joueursMin: MINIMUM_GRAIN,
     joueursMax: MAXIMUM_GRAIN,
     famille: 'autres',

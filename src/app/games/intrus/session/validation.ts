@@ -268,15 +268,16 @@ function estScrutinCoherent(
   return candidatsCoherents && voixCoherentes && !(enMain && voix.length === enJeu.length);
 }
 
-/** Avec les indices chronométrés, et seulement avec eux, la parole est à un joueur de l'ordre. */
+/** Avec les indices chronométrés, et seulement avec eux, la parole est à un joueur de l'ordre, une fois le chrono lancé. */
 function estParoleCoherente(
   valeur: unknown,
   ordre: readonly unknown[],
   configuration: Configuration,
 ): boolean {
-  return configuration.indicesChronometres === true
-    ? estPosition(valeur, ordre.length)
-    : valeur === undefined;
+  return (
+    valeur === undefined ||
+    (configuration.indicesChronometres === true && estPosition(valeur, ordre.length))
+  );
 }
 
 /** Avec la variante, un tour d'indices a forcément sa contrainte. */

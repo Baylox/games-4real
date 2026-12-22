@@ -233,6 +233,10 @@ describe('les rôles', () => {
           .replace(secret, 'SECRET')
           .replace(/--lettres: \d+/, 'LETTRES'),
       );
+      // Relire ne vibre pas : rien n'annonce qu'on prend son temps.
+      await appuyer(montage, 'pointerup');
+      await appuyer(montage, 'pointerdown');
+      expect(texte(montage.racine, 'secret')).toBe(secret);
       expect(montage.vibrations).toEqual([motifDeVibration('mot', true)]);
     }
 

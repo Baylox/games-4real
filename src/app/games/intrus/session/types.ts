@@ -6,7 +6,7 @@ export type Etape =
   /**
    * `parole` : avec les indices chronométrés, le rang, dans `ordre`, de celui qui donne son indice.
    * Son chrono part de l'arrivée de l'écran (`arriveeEcran`), qui change à chaque passage de
-   * parole. Absent sans la variante.
+   * parole. Absent sans la variante, et tant que la table lit l'écran, avant le premier chrono.
    */
   | { readonly phase: 'indices'; readonly ordre: readonly number[]; readonly parole?: number }
   /**

@@ -1,3 +1,8 @@
+import {
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { listerPrenoms } from '../../../shared/ui/format';
 import type { Camp as NomDeCamp } from '../../la-pendule/session/lecture';
@@ -22,22 +27,66 @@ function cite(texte: string): string {
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du jeu : une règle qui
  * change dans le code change ici aussi.
  */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    `Quatre joueurs, deux camps de deux, une vraie partie d’échecs. Dans chaque camp, on joue un coup sur deux${INS}: le téléphone dit à qui.`,
-    `L’un des quatre est la taupe${INS}: elle veut faire perdre son camp sans se faire repérer. Chacun apprend son rôle en secret.`,
-    'On commente les coups déjà joués autant qu’on veut, jamais les coups à venir.',
-    `Chaque camp a sa pendule${INS}: temps écoulé, partie perdue. Pour abandonner, les deux partenaires doivent être d’accord.`,
-    `Au-delà de quatre, les autres sont jurés. ${EN_LETTRES[QUESTIONS_PAR_JURE]} fois par partie, un juré peut arrêter la pendule et demander à un joueur de justifier un coup déjà joué.`,
-    `Le camp battu passe en jugement${INS}: ${MINUTES_DE_DEBAT} minutes de débat, où l’on peut se concerter, puis les vainqueurs et les jurés votent en secret contre l’un des deux battus.`,
-    'Si la taupe a plus de voix que son partenaire, elle est démasquée et tous les autres gagnent. Sinon, elle gagne seule. À égalité, elle s’en sort.',
-    'Si le camp de la taupe gagne la partie d’échecs, elle a perdu, et seul son partenaire gagne.',
-    `Partie nulle (pat, répétition, plus assez de pièces)${INS}: personne ne gagne. On ne peut pas convenir d’une nulle.`,
-    'Pour l’équilibre, mélangez les niveaux dans chaque camp.',
-  ];
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Démasquez la taupe, qui veut faire perdre son propre camp aux échecs.',
+    etapes: [
+      'Quatre joueurs forment deux camps, pour une vraie partie d’échecs.',
+      'Chacun lit son rôle en secret. L’un des quatre est la taupe.',
+      'Dans chaque camp, on joue un coup sur deux. Le téléphone dit à qui.',
+      `Le camp battu passe en jugement. Vous débattez ${MINUTES_DE_DEBAT} minutes.`,
+      'Les vainqueurs et les jurés votent en secret contre l’un des deux battus.',
+      'Si la taupe a plus de voix que son partenaire, elle est démasquée : tous les autres gagnent. Sinon, elle gagne seule.',
+    ],
+    details: [
+      {
+        titre: 'Parler pendant la partie',
+        lignes: [
+          'On commente les coups déjà joués autant qu’on veut.',
+          'On ne parle jamais des coups à venir.',
+        ],
+      },
+      {
+        titre: 'La pendule',
+        lignes: [
+          'Chaque camp a sa pendule. Temps écoulé : partie perdue.',
+          'On peut abandonner. Les deux partenaires doivent être d’accord.',
+        ],
+      },
+      {
+        titre: 'Les jurés',
+        lignes: [
+          'À plus de quatre, les autres sont jurés.',
+          `${EN_LETTRES[QUESTIONS_PAR_JURE]} fois par partie, un juré peut arrêter la pendule. Il demande à un joueur de justifier un coup déjà joué.`,
+        ],
+      },
+      {
+        titre: 'Le jugement',
+        lignes: [
+          'Pendant le débat, vous pouvez vous mettre d’accord.',
+          'À égalité de voix, la taupe s’en sort.',
+        ],
+      },
+      {
+        titre: 'Si le camp de la taupe gagne',
+        lignes: ['La taupe a perdu. Seul son partenaire gagne.'],
+      },
+      {
+        titre: 'Partie nulle',
+        lignes: [
+          'Pat, répétition ou plus assez de pièces : personne ne gagne.',
+          'On ne peut pas convenir d’une nulle.',
+        ],
+      },
+      {
+        titre: 'Un conseil',
+        lignes: ['Mélangez les niveaux dans chaque camp.'],
+      },
+    ],
+  });
 }
 
-export function exempleDePartie(): { readonly intro: string; readonly etapes: readonly string[] } {
+export function exempleDePartie(): ExempleDePartie {
   return {
     intro: 'Léa et Tom ont les blancs, Bruno et Chloé les noirs. Emma est au jury.',
     etapes: [
@@ -83,7 +132,7 @@ export function titrePassage(prenom: string): string {
 }
 
 export function chapeauRole(prenom: string): string {
-  return `${prenom}, lis ton rôle à l’abri des regards. Il ne se relit pas ensuite.`;
+  return `${prenom}, garde l’écran pour toi. Tu peux relire ton rôle avant de passer le téléphone.`;
 }
 
 /** Autant de lettres dans les deux cas : la carte garde la même forme, vue de loin. */

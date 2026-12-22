@@ -1,5 +1,6 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import {
+  chronoALancer,
   contrainteDuTour,
   devinetteEnCours,
   etatDuVoteSecret,
@@ -89,6 +90,8 @@ export type VuePartie =
       readonly contrainte: string | null;
       /** Indices chronométrés : qui parle et depuis quand, `null` sans la variante. */
       readonly parole: ParoleAffichee | null;
+      /** Indices chronométrés : la table lit l'écran, le chrono du premier joueur reste à lancer. */
+      readonly chronoALancer: boolean;
     }
   | {
       readonly phase: 'vote';
@@ -120,6 +123,7 @@ export function vueDeLaPartie(session: SessionIntrus, teinteDe: TeinteDuPrenom):
         rappel: session.tour === 1 ? rolesEnJeu(session) : null,
         contrainte: consigneDuTour(session),
         parole: paroleAffichee(paroleEnCours(session), avecTeinte),
+        chronoALancer: chronoALancer(session),
       };
     case 'vote':
       return {

@@ -1,3 +1,8 @@
+import {
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import { DELAI_MASQUAGE_MS, type ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom } from '../../../shared/ui/format';
 import { messageConfiguration as messageDeLaPendule } from '../../la-pendule/ui/libelles';
@@ -46,28 +51,83 @@ function touche(prenom: string): string {
  * Les règles affichées sur l'écran de configuration, celles de l'issue. Les nombres viennent du
  * domaine : une règle qui change dans le jeu change ici aussi.
  */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    `Chacun a en secret une paire (ses tours, ses fous ou ses cavaliers)${INS}: le premier qui prend les deux pièces de la paire adverse, ou qui fait mat, gagne.`,
-    `On joue une vraie partie d’échecs sur un vrai échiquier, le téléphone posé à côté${INS}: il garde les secrets, compte les prises et tranche les accusations.`,
-    `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${INS}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé sur le bouton, ou d’un toucher pour l’afficher et d’un autre pour la cacher si l’affichage du mot est réglé ainsi.`,
-    `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${INS}; on touche sa moitié de l’écran pour finir son tour.`,
-    `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${INS}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
-    `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${INS}: plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${INS}: ${cite(`Échec et paire`)} Le mat gagne aussi, comme aux échecs.`,
-    `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${INS}: la paire adverse devient fragile, une seule prise suffit. Faux${INS}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
-    `Pour accuser, ta paire doit être intacte${INS}: ni fragile, ni touchée.`,
-    `Une prise ou une accusation par tour, pas les deux${INS}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
-    'Un pion qui arrive au bout devient toujours une dame.',
-    `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${INS}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
-    `Mat, abandon ou nulle${INS}: on touche ${cite('Fin de partie')}. Nulle${INS}: personne ne gagne.`,
-    `Si la page est rechargée, les paires, les prises et les accusations sont gardées${INS}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
-    `Option ${cite('Touché en silence')}${INS}: ${descriptionToucheEnSilence()}`,
-  ];
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Prends les deux pièces de la paire secrète adverse, ou fais mat.',
+    etapes: [
+      'Le téléphone donne à chacun une paire secrète : ses tours, ses fous ou ses cavaliers.',
+      'Jouez une vraie partie d’échecs, sur un vrai échiquier. Touche ta moitié de l’écran pour finir ton tour.',
+      'Tu prends une tour, un fou ou un cavalier : déclare-le avec « J’ai pris… » avant de finir ton tour.',
+      'Une pièce de la paire adverse, et le téléphone annonce « Touché : plus qu’une ».',
+      'La deuxième, et tu gagnes : « Échec et paire ». Le mat gagne aussi.',
+      'Une fois par partie, touche « J’accuse » et nomme la paire adverse. Juste : elle devient fragile, une seule prise suffit. Faux : c’est la tienne qui devient fragile.',
+    ],
+    details: [
+      {
+        titre: 'Les joueurs et le téléphone',
+        lignes: [
+          'Deux joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent.',
+          'Le téléphone est posé à côté. Il garde les secrets, compte les prises et tranche les accusations.',
+        ],
+      },
+      {
+        titre: 'La paire',
+        lignes: [
+          'Les deux joueurs peuvent avoir la même.',
+          'Chacun la découvre à son tour, en gardant le doigt sur le bouton.',
+          'Avec le réglage « Toucher pour afficher », un toucher la montre, un autre la cache.',
+        ],
+      },
+      {
+        titre: 'Les prises',
+        lignes: [
+          'Une prise non déclarée ne compte pas.',
+          'Une seule prise déclarée par tour, et deux au plus par type de pièce.',
+          'Au premier « Touché », le téléphone nomme le preneur. La paire devient connue de tous.',
+          'Un pion qui arrive au bout devient toujours une dame.',
+        ],
+      },
+      {
+        titre: 'L’accusation',
+        lignes: [
+          'On accuse à son tour.',
+          'Ta paire doit être intacte : ni fragile, ni touchée.',
+          'Une prise ou une accusation par tour, pas les deux. L’autre attend le tour suivant.',
+          'Si tu te trompes, ta paire devient fragile, mais son type reste secret.',
+        ],
+      },
+      {
+        titre: 'Le temps',
+        lignes: [
+          'Avec la pendule, chacun a son temps. S’il tombe à zéro, tu as perdu.',
+          'Sans limite de temps, les temps ne s’affichent pas.',
+        ],
+      },
+      {
+        titre: 'La fin',
+        lignes: [
+          'Mat, abandon ou nulle : touchez « Fin de partie ».',
+          'Nulle : personne ne gagne.',
+        ],
+      },
+      {
+        titre: 'Si la page est rechargée',
+        lignes: [
+          'Les paires, les prises et les accusations sont gardées.',
+          'Avec la pendule, le temps écoulé est décompté et la partie reprend en pause.',
+        ],
+      },
+      {
+        titre: 'L’option « Touché en silence »',
+        lignes: [descriptionToucheEnSilence()],
+      },
+    ],
+  });
 }
 
 /** Sous l'option, sur l'écran de configuration, et reprise dans les règles. */
 export function descriptionToucheEnSilence(): string {
-  return `Le téléphone ne dit plus ${cite('Touché')}${INS}: toute prise qui ne gagne pas s’annonce ${cite('Prise notée')}, et seul le joueur touché sait qu’on a visé juste. Sa paire reste secrète${INS}: chacun peut toujours accuser et être accusé.`;
+  return `Le téléphone ne dit plus ${cite('Touché')}. Toute prise qui ne gagne pas s’annonce ${cite('Prise notée')}. Seul le joueur touché sait qu’on a visé juste. Sa paire reste secrète. Chacun peut toujours accuser et être accusé.`;
 }
 
 /** Le résumé du volet des variantes, replié. */
@@ -75,13 +135,8 @@ export function resumeVariantes(toucheEnSilence: boolean): string {
   return toucheEnSilence ? 'Touché en silence' : 'Aucune';
 }
 
-export interface Exemple {
-  readonly intro: string;
-  readonly etapes: readonly string[];
-}
-
 /** La partie de l'issue, racontée coup par coup sous les règles. */
-export function exempleDePartie(): Exemple {
+export function exempleDePartie(): ExempleDePartie {
   return {
     intro: 'Bruno joue contre Léa, qui a les blancs.',
     etapes: [
@@ -130,7 +185,7 @@ export function titrePassage(prenom: string): string {
 }
 
 export function chapeauPassage(prenom: string): string {
-  return `${prenom} va découvrir sa paire en secret${INS}: les autres détournent les yeux.`;
+  return `${prenom}, garde l’écran pour toi. Les autres, regardez ailleurs.`;
 }
 
 export function titreLecture(prenom: string): string {
@@ -140,9 +195,9 @@ export function titreLecture(prenom: string): string {
 export function chapeauLecture(mode: ModeAffichageMot): string {
   const geste =
     mode === 'toucher'
-      ? 'Touche le bouton pour la voir, touche-le encore pour la cacher'
-      : 'Garde le doigt appuyé sur le bouton pour la voir';
-  return `${geste}, et retiens-la bien${INS}: le téléphone ne la remontrera qu’à la fin.`;
+      ? 'Touche le bouton pour la voir'
+      : 'Garde le doigt sur le bouton pour la voir';
+  return `${geste}. Tu peux la relire avant de passer le téléphone. Ensuite, elle ne se montre plus.`;
 }
 
 export function consigneLecture(mode: ModeAffichageMot, ouverte: boolean): string {
@@ -211,7 +266,7 @@ export function etatDeLaPaire(etat: {
 
 /** Sous la moitié du joueur au trait, au-dessus de « J’ai pris… » et « J’accuse ». */
 export function consigneDuTour(): string {
-  return 'Une prise ou une accusation, pas les deux, avant de finir ton tour.';
+  return 'Une prise ou une accusation, pas les deux.';
 }
 
 export function libelleAccuser(restantes: number): string {

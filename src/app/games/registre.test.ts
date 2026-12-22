@@ -219,7 +219,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof faussaires.routes, 'function');
       assert.equal(
         faussaires.accroche,
-        'Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais deux faussaires en truquent, peut-être le tien.',
+        'Chaque nuit, un télégramme te livre un camp. Deux faussaires en truquent.',
       );
     });
 
@@ -256,10 +256,7 @@ describe('registre des jeux', () => {
     it('annonce le nombre de joueurs que le jeu accepte vraiment, et son accroche', () => {
       assert.equal(grain?.joueursMin, MINIMUM_GRAIN);
       assert.equal(grain?.joueursMax, MAXIMUM_GRAIN);
-      assert.equal(
-        grain?.accroche,
-        'Tout le monde compte dans sa tête, mais quelqu’un rate exprès. À vous de le démasquer.',
-      );
+      assert.equal(grain?.accroche, 'Tout le monde compte dans sa tête. Quelqu’un rate exprès.');
     });
 
     it('retrouve sa partie en cours sous la clé de sa session, sauf si elle est finie', () => {
@@ -302,7 +299,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof pendule.routes, 'function');
       assert.equal(
         pendule.accroche,
-        'Le téléphone sert de pendule pour une vraie partie d’échecs\u00a0: ton temps ne s’écoule que pendant ton tour.',
+        'Le téléphone sert de pendule pour une vraie partie d’échecs.',
       );
     });
 
@@ -352,7 +349,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof paire.routes, 'function');
       assert.equal(
         paire.accroche,
-        'Une vraie partie d’échecs, et une paire secrète\u00a0: le premier qui prend les deux pièces de la paire adverse gagne.',
+        'Une vraie partie d’échecs, et une paire secrète à prendre à l’autre.',
       );
     });
 
@@ -399,7 +396,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof de.routes, 'function');
       assert.equal(
         de.accroche,
-        'Le téléphone tire la pièce que tu dois jouer. Pas d’échec ni de mat\u00a0: on gagne en prenant le roi.',
+        'Le téléphone tire la pièce que tu dois jouer. On gagne en prenant le roi.',
       );
     });
 
@@ -439,7 +436,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof taupe.routes, 'function');
       assert.equal(
         taupe.accroche,
-        'Des échecs à deux contre deux, et une taupe parmi les quatre\u00a0: elle gagne si son camp perd sans qu’on la démasque.',
+        'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.',
       );
     });
 

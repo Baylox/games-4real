@@ -182,9 +182,11 @@ describe('ConfigurationBombeComponent', () => {
       const regles = element(racine, 'regles');
 
       expect(propre(regles.querySelector('summary')?.textContent)).toBe('Les règles du jeu');
-      expect(Array.from(regles.querySelectorAll('li')).map((li) => propre(li.textContent))).toEqual(
-        reglesDuJeu().map(propre),
-      );
+      expect(
+        Array.from(regles.querySelectorAll('[data-testid="regle"]')).map((li) =>
+          propre(li.textContent),
+        ),
+      ).toEqual(reglesDuJeu().etapes.map(propre));
     });
 
     it('replie les règles à l’arrivée, pour ne pas envahir l’écran', async () => {
@@ -196,7 +198,9 @@ describe('ConfigurationBombeComponent', () => {
     it('affiche encore les règles quand il manque des joueurs', async () => {
       const { racine } = await monter(['Alice', 'Bruno']);
 
-      expect(element(racine, 'regles').querySelectorAll('li')).toHaveLength(reglesDuJeu().length);
+      expect(element(racine, 'regles').querySelectorAll('[data-testid="regle"]')).toHaveLength(
+        reglesDuJeu().etapes.length,
+      );
     });
   });
 

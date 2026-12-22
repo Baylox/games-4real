@@ -524,6 +524,10 @@ test.describe('sur un téléphone de 360 × 740, à dix ou cinq joueurs aux long
       await verifier('configuration');
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.getByText('Les règles du jeu').click();
+      // Tout déplié : les détails et l'exemple compris.
+      await page.locator('app-regles details').evaluateAll((volets) => {
+        volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+      });
       await verifier('regles');
       await lancerUnePartie(page);
       const saboteur = await lireLesRoles(page, tablee, verifier);

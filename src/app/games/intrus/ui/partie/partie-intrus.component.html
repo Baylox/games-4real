@@ -30,6 +30,8 @@
       [rappel]="vue.rappel"
       [contrainte]="vue.contrainte"
       [parole]="vue.parole"
+      [chronoALancer]="vue.chronoALancer"
+      (lancerLeChrono)="store.lancerLeChrono()"
       (voter)="store.passerAuVote()"
       (passerLaParole)="store.passerLaParole()"
       (tempsEcoule)="signalerFinDuTemps()"

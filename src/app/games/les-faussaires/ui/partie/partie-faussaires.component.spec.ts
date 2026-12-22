@@ -178,7 +178,7 @@ describe('PartieFaussairesComponent', () => {
 
       const lu = await lire(montage);
       expect(lu).toContain('Tu es honnête');
-      expect(lu).toContain('vrai ou faux');
+      expect(lu).toContain('Peut-être faux.');
     });
 
     it('attend que le télégramme soit lu', async () => {

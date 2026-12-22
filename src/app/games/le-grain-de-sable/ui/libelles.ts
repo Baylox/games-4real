@@ -1,3 +1,8 @@
+import {
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import {
   CIBLES,
@@ -50,29 +55,80 @@ export function nomDuGrain(nombre: number): string {
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
  * qui change dans le jeu change ici aussi.
  */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    'Chacun arrête en secret un chrono caché, au plus près de la cible. Un saboteur doit le rater exprès dans deux manches sur trois, sans se faire démasquer.',
-    `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents (les joueurs en pause ne jouent pas), en ${NOMBRE_DE_MANCHES} manches. Le téléphone fait d’abord le tour et dit à chacun son rôle${INS}: un seul saboteur, le même toute la partie.`,
-    `L’essai${INS}: tu touches ${cite('Partir')}, le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Tu touches ${cite('Stop')} au plus près de la cible${INS}: ${LES_CIBLES}, selon la manche.`,
-    `L’écran reste le même jusqu’à ${SECONDES_APRES_LA_CIBLE} secondes après la cible, que tu aies touché ${cite('Stop')} tôt, tard ou jamais${INS}: personne ne peut deviner ton écart à la durée. Tourne l’écran vers toi pour cacher ton pouce. Tu lis ensuite ton écart, seul, arrondi à la demi-seconde (${formaterEcart(ECART_MAXIMUM)} au plus).`,
-    'Avant de compter, tu lis une question à voix haute. La table en débat pendant ton essai, et elle a le droit de te déconcentrer. Interdit\u00a0: dire un nombre, compter à voix haute, regarder une montre, montrer ou annoncer son écart avant la liste.',
-    `Un écart de ${SEUIL} ou plus est un grain de sable. Une manche sans grain de sable est propre. Deux manches propres, et la table gagne aussitôt${INS}: le saboteur ne peut plus en rater deux.`,
-    `Sinon, le téléphone, posé au milieu de la table, montre tous les écarts de la manche sans les prénoms. Chacun dit lequel est le sien. Tout le monde a le droit de mentir. Le téléphone note, puis compare${INS}: un écart réclamé par trop de joueurs, un autre que personne n’avoue.`,
-    'Après la troisième manche, débattez, puis votez en secret. Le saboteur est démasqué s’il a strictement plus de voix que tout autre joueur. À égalité, il s’échappe.',
-    'Le saboteur gagne s’il a posé lui-même un grain de sable dans au moins deux manches et s’il n’est pas démasqué. Sinon, la table gagne.',
-    `Quand tu joues avec la table, dire la vérité l’aide presque toujours, même si ton essai est mauvais.`,
-    `Un essai coupé avant ${cite('Stop')} (page rechargée, écran quitté, téléphone verrouillé) recommence. Coupé après, il garde son écart.`,
-  ];
-}
-
-export interface Exemple {
-  readonly intro: string;
-  readonly etapes: readonly string[];
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Démasquez le saboteur : il rate exprès son chrono, et il ment.',
+    etapes: [
+      'Chacun lit son rôle en secret. Un seul joueur sabote, toute la partie.',
+      `À ton tour, touche « Partir ». Le chrono se cache après ${SECONDES_VISIBLES} secondes. Compte dans ta tête.`,
+      'Touche « Stop » au plus près de la cible. Puis lis ton écart, en secret.',
+      'Le téléphone montre tous les écarts, sans les prénoms. Chacun dit lequel est le sien. On a le droit de mentir.',
+      `Un écart de ${SEUIL} ou plus est un grain de sable. Le saboteur doit en poser un dans deux manches sur trois.`,
+      'À la fin, débattez, puis votez en secret. Le saboteur gagne avec ses deux grains, s’il n’est pas démasqué. Sinon, la table gagne.',
+    ],
+    details: [
+      {
+        titre: 'La partie',
+        lignes: [
+          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs présents. Les joueurs en pause ne jouent pas.`,
+          `${NOMBRE_DE_MANCHES} manches. Les cibles : ${LES_CIBLES}.`,
+        ],
+      },
+      {
+        titre: 'Pendant un essai',
+        lignes: [
+          'Avant de compter, lis la question à voix haute.',
+          'La table en débat pendant ton essai. Elle a le droit de te déconcentrer.',
+          'Interdit : dire un nombre, compter à voix haute, regarder une montre.',
+          'Interdit aussi : montrer ou annoncer son écart avant la liste.',
+          'Tourne l’écran vers toi pour cacher ton pouce.',
+        ],
+      },
+      {
+        titre: 'Ton écart',
+        lignes: [
+          `Il est arrondi à la demi-seconde : ${formaterEcart(ECART_MAXIMUM)} au plus.`,
+          `L’écran reste le même jusqu’à ${SECONDES_APRES_LA_CIBLE} secondes après la cible, que tu touches « Stop » tôt, tard ou jamais.`,
+          'Personne ne peut donc deviner ton écart à la durée.',
+        ],
+      },
+      {
+        titre: 'Les annonces',
+        lignes: [
+          'Posez le téléphone au milieu de la table. Il note les annonces, puis compare.',
+          'Trop de joueurs réclament un écart, ou personne n’avoue le pire : quelqu’un ment.',
+          'Quand tu joues avec la table, dire la vérité l’aide presque toujours, même si ton essai est mauvais.',
+        ],
+      },
+      {
+        titre: 'Les manches propres',
+        lignes: [
+          'Une manche sans grain de sable est propre.',
+          'Deux manches propres : la table gagne aussitôt. Le saboteur ne peut plus en rater deux.',
+        ],
+      },
+      {
+        titre: 'Le vote',
+        lignes: [
+          'Le saboteur est démasqué s’il a strictement plus de voix que tout autre joueur.',
+          'À égalité, il s’échappe.',
+          'Seuls comptent les grains qu’il a posés lui-même.',
+        ],
+      },
+      {
+        titre: 'Un essai coupé',
+        lignes: [
+          'Trois causes : page rechargée, écran quitté, téléphone verrouillé.',
+          'Coupé avant « Stop », il recommence.',
+          'Coupé après « Stop », il garde son écart.',
+        ],
+      },
+    ],
+  });
 }
 
 /** Une partie racontée pas à pas, affichée sous les règles. */
-export function exempleDePartie(): Exemple {
+export function exempleDePartie(): ExempleDePartie {
   const [demi, une, trois] = [1, 2, 6].map(formaterEcart);
   return {
     intro: 'Alice, Bruno, Chloé, David et Emma jouent. Chloé sabote, elle seule le sait.',
@@ -174,20 +230,18 @@ export function consigneQuestion(prenom: string): string {
   return `${prenom}, lis cette question à voix haute. La table en débat pendant ton essai, sans dire un seul nombre.`;
 }
 
+/** Tout se lit avant « Partir » : pendant que le temps court, l'écran ne dit plus rien de nouveau. */
 export function consigneEssai(cible: number): string {
-  return `Touche ${cite('Partir')}${INS}: le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Compte dans ta tête et touche ${cite('Stop')} à ${cible} secondes, l’écran tourné vers toi.`;
+  return `Garde l’écran tourné vers toi. Le chrono s’affiche ${SECONDES_VISIBLES} secondes, puis se cache. Compte dans ta tête et touche ${cite('Stop')} à ${cible} secondes. Ton écart s’affiche un peu plus tard${INS}: d’ici là, fais comme si tu comptais encore.`;
 }
 
 export function messageInterrompu(): string {
   return `L’essai a été coupé avant ${cite('Stop')}${INS}: il est annulé. Recommence-le depuis le début.`;
 }
 
-/** `visible` : le chrono s'affiche encore. */
-export function consigneChrono(visible: boolean, arrete: boolean): string {
-  if (arrete) {
-    return 'C’est noté. Fais comme si tu comptais encore, ton écart arrive.';
-  }
-  return visible ? 'Regarde bien le rythme, le chrono va se cacher.' : 'Compte dans ta tête.';
+/** À la place du chrono, une fois « Stop » touché. */
+export function confirmationStop(): string {
+  return 'Noté';
 }
 
 export function chapeauEcart(prenom: string): string {

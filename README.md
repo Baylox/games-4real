@@ -12,7 +12,8 @@ l’intrus » sous son mot et doit bluffer pour ne pas se faire repérer. Avec l
 la table ne vote plus à main levée : chacun vote à son tour sur le téléphone qu'on se passe, jamais
 pour soi, puis le téléphone révèle le nombre de voix de chacun et l'éliminé ; une égalité se revote
 en secret entre les ex æquo. Avec l'option « Indices chronométrés », chacun a 10 secondes pour
-donner son indice, compte à rebours à l'écran ; le temps ne bloque rien, un dépassement s'affiche,
+donner son indice, compte à rebours à l'écran ; la table lit l'écran, puis lance le chrono du
+premier ; le temps ne bloque rien, un dépassement s'affiche,
 et « Au tour de … » passe la parole au suivant (un bip marque la fin du temps si les sons sont
 activés). Avec le rôle de l'enquêteur (dès 5 joueurs, avec le vote secret), un civil tiré au sort
 lit « Tu es l’enquêteur » sous son mot ; une seule fois dans la partie, devant son bulletin, il
@@ -179,7 +180,7 @@ src/app/
                         validation purs + TransfertService ; les mots de la famille passent par le
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
-                        titres de la soirée, tablée
+                        titres de la soirée, tablée, règles du jeu (but, étapes, détails repliés)
   accueil/              liste des jeux en trois groupes, joueurs, reprise de partie, carte
                         d'installation, et un lien discret vers le classement s'il y a de quoi
   soiree/               page du classement de la soirée (#/soiree) : points, partage, titres, remise à
@@ -491,6 +492,9 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    faire enregistrer par le `demarrer` du store les réglages (`enregistrerReglages` : sans les
    joueurs, sauf pour les jeux à deux joueurs choisis, qui retiennent les deux et leurs couleurs)
    et le dernier jeu lancé (`enregistrerDernierJeu`, `core/dernier-jeu/`).
+   Écrire les règles avec `ecrireRegles` (`reglesDuJeu` dans `ui/libelles.ts`) : le but en une
+   phrase, six étapes au plus, les cas rares dans `details`. `app-regles` (`shared/ui/regles/`) les
+   affiche ; `fautesDeLectureFacile`, dans les tests du jeu, refuse les phrases trop longues.
 4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
    à tous les jeux. Il ne s'affiche que sur sa page (#/soiree) : l'écran de fin et les règles n'en
    parlent pas, et ne montrent des points que s'ils désignent le gagnant de la partie. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque

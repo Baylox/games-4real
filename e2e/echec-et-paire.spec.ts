@@ -166,8 +166,8 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   // Les règles sont repliées à l'arrivée ; dépliées, elles racontent l'exemple.
   await expect(page.getByTestId('regle').first()).toBeHidden();
   await page.getByText('Les règles du jeu').click();
-  await expect(page.getByTestId('regle').first()).toHaveText(
-    'Chacun a en secret une paire (ses tours, ses fous ou ses cavaliers) : le premier qui prend les deux pièces de la paire adverse, ou qui fait mat, gagne.',
+  await expect(page.getByTestId('regles-but')).toHaveText(
+    'Prends les deux pièces de la paire secrète adverse, ou fais mat.',
   );
   await expect(page.getByTestId('exemple')).toContainText(
     'Au 15ᵉ coup, Léa prend un fou : « Échec et paire : Léa gagne ».',
@@ -376,6 +376,10 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await verifier(page, 'configuration', info);
     await page.getByText('Les règles du jeu').click();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    // Tout déplié : les détails et l'exemple compris.
+    await page.locator('app-regles details').evaluateAll((volets) => {
+      volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+    });
     await verifier(page, 'regles', info);
 
     await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');

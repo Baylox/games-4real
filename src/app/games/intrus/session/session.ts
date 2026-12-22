@@ -112,7 +112,8 @@ export function passerAuJoueurSuivant(session: SessionIntrus, alea: Alea): Sessi
 /** Avec le minuteur de discussion, l'heure de fin part de l'heure donnée par l'horloge. */
 export function passerAuVote(session: SessionIntrus, horloge: Horloge): SessionIntrus {
   const { ordre, parole } = exigerPhase(session, 'indices');
-  if (parole !== undefined && parole < ordre.length - 1) {
+  const chronometres = session.configuration.indicesChronometres === true;
+  if (chronometres && (parole === undefined || parole < ordre.length - 1)) {
     throw new ErreurSession('PAROLE_INCORRECTE', 'tout le monde n’a pas encore eu la parole');
   }
   const duree = session.configuration.minuteurDiscussion;
@@ -121,7 +122,18 @@ export function passerAuVote(session: SessionIntrus, horloge: Horloge): SessionI
     : { ...session, etape: { phase: 'vote', finDiscussion: finDeDiscussion(duree, horloge) } };
 }
 
-/** Le vote à main levée : la table désigne l'éliminé. Avec le vote secret, c'est le dépouillement qui le désigne. */
+/**
+ * Indices chronométrés : la table a lu l'écran (ordre, rappel, contrainte), le chrono du premier
+ * joueur part. Personne n'a rien à lire contre la montre.
+ */
+export function lancerLeChrono(session: SessionIntrus): SessionIntrus {
+  const etape = exigerPhase(session, 'indices');
+  if (session.configuration.indicesChronometres !== true || etape.parole !== undefined) {
+    throw new ErreurSession('PAROLE_INCORRECTE', 'le chrono est déjà lancé, ou n’existe pas');
+  }
+  return { ...session, etape: { ...etape, parole: 0 } };
+}
+
 /**
  * Indices chronométrés : celui qui parle a donné son indice, la parole passe au suivant et son
  * chrono part du toucher, qui fait arriver un nouvel écran. Le dernier passe au vote.
@@ -135,6 +147,7 @@ export function passerLaParole(session: SessionIntrus): SessionIntrus {
   return { ...session, etape: { ...etape, parole: parole + 1 } };
 }
 
+/** Le vote à main levée : la table désigne l'éliminé. Avec le vote secret, c'est le dépouillement qui le désigne. */
 export function eliminer(session: SessionIntrus, idJoueur: number): SessionIntrus {
   exigerPhase(session, 'vote');
   if (session.configuration.voteSecret === true) {
@@ -209,10 +222,7 @@ export function rejouer(session: SessionIntrus, donnees: DonneesPaires, alea: Al
 
 function commencerTour(session: SessionIntrus, tour: number, alea: Alea): SessionIntrus {
   const ordre = ordreDeParole(session.partie, alea);
-  const etape =
-    session.configuration.indicesChronometres === true
-      ? ({ phase: 'indices', ordre, parole: 0 } as const)
-      : ({ phase: 'indices', ordre } as const);
+  const etape = { phase: 'indices', ordre } as const;
   if (session.configuration.contrainteDuTour !== true) {
     return { ...session, tour, etape };
   }

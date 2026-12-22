@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import {
   aideModeToucher,
   bilanFin,
@@ -31,30 +33,86 @@ import {
 const NBSP = ' ';
 const cite = (texte: string): string => `«${NBSP}${texte}${NBSP}»`;
 
-describe('règles d’Échec et paire', () => {
-  it('affiche les règles de l’issue, la règle en une phrase d’abord', () => {
-    assert.deepEqual(reglesDuJeu(), [
-      `Chacun a en secret une paire (ses tours, ses fous ou ses cavaliers)${NBSP}: le premier qui prend les deux pièces de la paire adverse, ou qui fait mat, gagne.`,
-      `On joue une vraie partie d’échecs sur un vrai échiquier, le téléphone posé à côté${NBSP}: il garde les secrets, compte les prises et tranche les accusations.`,
-      `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${NBSP}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé sur le bouton, ou d’un toucher pour l’afficher et d’un autre pour la cacher si l’affichage du mot est réglé ainsi.`,
-      `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${NBSP}; on touche sa moitié de l’écran pour finir son tour.`,
-      `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${NBSP}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
-      `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}: plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire`)} Le mat gagne aussi, comme aux échecs.`,
-      `Une fois par partie, à son tour, on peut toucher ${cite('J’accuse')} et nommer un type de pièce. Juste${NBSP}: la paire adverse devient fragile, une seule prise suffit. Faux${NBSP}: c’est sa propre paire qui devient fragile, sans que son type soit révélé.`,
-      `Pour accuser, ta paire doit être intacte${NBSP}: ni fragile, ni touchée.`,
-      `Une prise ou une accusation par tour, pas les deux${NBSP}: après ${cite('J’ai pris…')}, ${cite('J’accuse')} attend le tour suivant, et inversement.`,
-      'Un pion qui arrive au bout devient toujours une dame.',
-      `Avec la pendule, chacun a son temps, comme à La pendule d’échecs${NBSP}: s’il tombe à zéro, on a perdu. Sans limite de temps, les temps ne s’affichent pas.`,
-      `Mat, abandon ou nulle${NBSP}: on touche ${cite('Fin de partie')}. Nulle${NBSP}: personne ne gagne.`,
-      `Si la page est rechargée, les paires, les prises et les accusations sont gardées${NBSP}; avec la pendule, le temps écoulé est décompté et la partie reprend en pause.`,
-      `Option ${cite('Touché en silence')}${NBSP}: ${descriptionToucheEnSilence()}`,
-    ]);
+describe('les règles de Échec et paire', () => {
+  const regles = reglesDuJeu();
+  const texte = textesDesRegles(regles)
+    .join('\n')
+    .replace(/\u00a0/g, ' ');
+
+  it('commencent par le but du jeu, en une phrase', () => {
+    assert.equal(
+      regles.but.replace(/\u00a0/g, ' '),
+      'Prends les deux pièces de la paire secrète adverse, ou fais mat.',
+    );
   });
 
+  it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
+    assert.deepEqual(fautesDeLectureFacile(regles), []);
+  });
+
+  it('n’oublient rien de ce qui change le jeu', () => {
+    for (const morceau of [
+      'ses tours, ses fous ou ses cavaliers',
+      'vrai échiquier',
+      'Touche ta moitié de l’écran pour finir ton tour',
+      '« J’ai pris… » avant de finir ton tour',
+      '« Touché : plus qu’une »',
+      '« Échec et paire »',
+      'Le mat gagne aussi',
+      'Une fois par partie',
+      '« J’accuse »',
+      'une seule prise suffit',
+      'c’est la tienne qui devient fragile',
+      'Les blancs commencent',
+      'garde les secrets, compte les prises et tranche les accusations',
+      'Les deux joueurs peuvent avoir la même',
+      'en gardant le doigt sur le bouton',
+      'un toucher la montre, un autre la cache',
+      'Une prise non déclarée ne compte pas',
+      'Une seule prise déclarée par tour',
+      'deux au plus par type de pièce',
+      'nomme le preneur',
+      'connue de tous',
+      'devient toujours une dame',
+      'On accuse à son tour',
+      'ni fragile, ni touchée',
+      'Une prise ou une accusation par tour, pas les deux',
+      'L’autre attend le tour suivant',
+      'son type reste secret',
+      'Avec la pendule',
+      'S’il tombe à zéro, tu as perdu',
+      'les temps ne s’affichent pas',
+      '« Fin de partie »',
+      'Nulle : personne ne gagne',
+      'Les paires, les prises et les accusations sont gardées',
+      'la partie reprend en pause',
+      '« Touché en silence »',
+      '« Prise notée »',
+      'Seul le joueur touché sait',
+      'Sa paire reste secrète',
+      'Chacun peut toujours accuser et être accusé',
+    ]) {
+      assert.ok(texte.includes(morceau), morceau);
+    }
+  });
+
+  it('ne parlent ni de points ni de classement', () => {
+    assert.doesNotMatch(texte, /points?\b|classement/);
+  });
+
+  it('respectent la typographie française', () => {
+    for (const ligne of textesDesRegles(regles)) {
+      assert.doesNotMatch(ligne, /['"]/, ligne);
+      assert.doesNotMatch(ligne, /[^\u00a0][:;?!»]/, ligne);
+    }
+  });
+});
+
+describe('l’option et l’exemple d’Échec et paire', () => {
   it('décrit l’option « Touché en silence » : rien ne trahit une paire touchée', () => {
     assert.equal(
       descriptionToucheEnSilence(),
-      `Le téléphone ne dit plus ${cite('Touché')}${NBSP}: toute prise qui ne gagne pas s’annonce ${cite('Prise notée')}, et seul le joueur touché sait qu’on a visé juste. Sa paire reste secrète${NBSP}: chacun peut toujours accuser et être accusé.`,
+      `Le téléphone ne dit plus ${cite('Touché')}. Toute prise qui ne gagne pas s’annonce ${cite('Prise notée')}. Seul le joueur touché sait qu’on a visé juste. Sa paire reste secrète. Chacun peut toujours accuser et être accusé.`,
     );
   });
 
@@ -119,7 +177,7 @@ describe('libellés d’Échec et paire', () => {
     assert.equal(consigneLecture('maintenir', true), 'Relâche pour cacher ta paire');
     assert.equal(
       chapeauLecture('maintenir'),
-      `Garde le doigt appuyé sur le bouton pour la voir, et retiens-la bien${NBSP}: le téléphone ne la remontrera qu’à la fin.`,
+      'Garde le doigt sur le bouton pour la voir. Tu peux la relire avant de passer le téléphone. Ensuite, elle ne se montre plus.',
     );
     assert.equal(texteSecret('fou'), 'Les fous');
   });
@@ -129,7 +187,7 @@ describe('libellés d’Échec et paire', () => {
     assert.equal(consigneLecture('toucher', true), 'Touche pour cacher ta paire');
     assert.equal(
       chapeauLecture('toucher'),
-      `Touche le bouton pour la voir, touche-le encore pour la cacher, et retiens-la bien${NBSP}: le téléphone ne la remontrera qu’à la fin.`,
+      'Touche le bouton pour la voir. Tu peux la relire avant de passer le téléphone. Ensuite, elle ne se montre plus.',
     );
   });
 
@@ -138,7 +196,7 @@ describe('libellés d’Échec et paire', () => {
     assert.equal(libelleModeAffichage('toucher'), 'Toucher pour afficher, toucher pour cacher');
     assert.equal(resumeModeAffichage('maintenir'), 'Maintenir appuyé');
     assert.equal(resumeModeAffichage('toucher'), 'Toucher pour afficher');
-    assert.equal(aideModeToucher(), 'La paire se cache d’elle-même après 10 secondes.');
+    assert.equal(aideModeToucher(), 'La paire se cache d’elle-même après 30 secondes.');
   });
 
   it('annonce chaque prise et chaque accusation', () => {
@@ -181,10 +239,7 @@ describe('libellés d’Échec et paire', () => {
   });
 
   it('rappelle au joueur au trait qu’il déclare avant de finir son tour', () => {
-    assert.equal(
-      consigneDuTour(),
-      'Une prise ou une accusation, pas les deux, avant de finir ton tour.',
-    );
+    assert.equal(consigneDuTour(), 'Une prise ou une accusation, pas les deux.');
   });
 
   it('compte les accusations restantes sur « J’accuse »', () => {

@@ -47,7 +47,8 @@ describe('ConfigurationTaupeComponent', () => {
   it('affiche toutes les règles et l’exemple', async () => {
     const { racine } = await monter(SIX);
     const regles = racine.querySelector('[data-testid="regles"]')!.textContent;
-    for (const texte of [...reglesDuJeu(), ...exempleDePartie().etapes]) {
+    const { but, etapes } = reglesDuJeu();
+    for (const texte of [but, ...etapes, ...exempleDePartie().etapes]) {
       expect(regles).toContain(texte);
     }
   });

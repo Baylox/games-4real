@@ -97,9 +97,13 @@ test('une partie à 360 × 740 avec de longs prénoms : tours, reprise après re
   // Les règles sont repliées à l'arrivée ; dépliées, elles racontent l'exemple.
   await expect(page.getByTestId('regle').first()).toBeHidden();
   await page.getByText('Les règles du jeu').click();
-  await expect(page.getByTestId('regle')).toHaveCount(6);
+  await expect(page.getByTestId('regle')).toHaveCount(5);
   await expect(page.getByTestId('exemple')).toContainText('puis « Bruno » : Bruno gagne.');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  // Tout déplié : les détails et l'exemple compris.
+  await page.locator('app-regles details').evaluateAll((volets) => {
+    volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+  });
   await verifier(page, 'regles');
 
   await page.getByLabel('Joueur avec les blancs').selectOption('Jean-Baptiste');

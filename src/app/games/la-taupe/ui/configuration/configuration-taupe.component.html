@@ -15,26 +15,8 @@
 
 <header class="ecran__entete">
   <h1>La taupe</h1>
-  <p class="chapeau">
-    Une vraie partie d’échecs à deux contre deux, et une taupe parmi les quatre&nbsp;: elle gagne si
-    son camp perd sans qu’on la démasque.
-  </p>
-  <details class="configuration__regles" data-testid="regles">
-    <summary>Les règles du jeu</summary>
-    <ol>
-      @for (regle of regles; track regle) {
-        <li data-testid="regle">{{ regle }}</li>
-      }
-    </ol>
-    <div class="configuration__exemple" data-testid="exemple">
-      <p><strong>Une partie, en exemple&nbsp;:</strong> {{ exemple.intro }}</p>
-      <ol>
-        @for (etape of exemple.etapes; track etape) {
-          <li>{{ etape }}</li>
-        }
-      </ol>
-    </div>
-  </details>
+  <p class="chapeau">Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.</p>
+  <app-regles [regles]="regles" [exemple]="exemple" />
 </header>
 
 @if (!assezDeJoueurs()) {

@@ -1,3 +1,8 @@
+import {
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import { JOUEURS_MINIMUM } from '../domaine/configuration';
 import type { CodeErreur, Piece } from '../domaine/types';
 import type { Camp } from '../session/lecture';
@@ -42,24 +47,51 @@ const EN_TEXTE = '\uFE0E';
  * Les règles affichées sur l'écran de configuration. Les nombres viennent du domaine : une règle
  * qui change dans le jeu change ici aussi.
  */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    `Les blancs commencent. À son tour, on touche ${cite('Lancer le dé')}${INS}: le téléphone tire au hasard une pièce parmi pion, cavalier, fou, tour, dame et roi (une chance sur six chacune).`,
-    `On doit jouer une pièce de ce type, au choix s’il y en a plusieurs, en respectant sa marche habituelle, puis on touche ${cite('Coup joué')}.`,
-    `Si aucune pièce de ce type ne peut bouger (ou s’il n’en reste plus), on touche ${cite('Relancer')}${INS}: le dé tire une autre pièce, pas encore écartée ce tour-ci, à jouer à la place. On relance autant de fois qu’il le faut.`,
-    `Il n’y a ni échec ni mat${INS}: on a le droit de laisser son roi en prise. On gagne en prenant le roi adverse.`,
-    `Le roque compte comme un coup du roi${INS}; la prise en passant, comme un coup de pion${INS}; un pion arrivé au bout se change en la pièce de son choix.`,
-    `On peut aussi abandonner, ou se mettre d’accord sur une nulle, avec ${cite('Fin de partie')}. Nulle${INS}: personne ne gagne.`,
-  ];
-}
-
-export interface Exemple {
-  readonly intro: string;
-  readonly etapes: readonly string[];
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Prends le roi adverse, avec les pièces que le dé te donne.',
+    etapes: [
+      'Les blancs commencent, sur un vrai échiquier.',
+      'À ton tour, touche « Lancer le dé ». Le téléphone tire une pièce.',
+      'Joue une pièce de ce type, puis touche « Coup joué ».',
+      'Si aucune ne peut bouger, touche « Relancer ».',
+      'Il n’y a ni échec ni mat. On gagne en prenant le roi.',
+    ],
+    details: [
+      {
+        titre: 'Le dé',
+        lignes: [
+          'Pion, cavalier, fou, tour, dame ou roi : une chance sur six pour chacun.',
+          'La pièce garde sa marche habituelle. S’il y en a plusieurs, choisis.',
+          '« Relancer » sert si aucune pièce de ce type ne peut bouger, ou s’il n’en reste plus.',
+          'Le dé tire alors une pièce pas encore écartée ce tour-ci. Relance autant de fois qu’il le faut.',
+        ],
+      },
+      {
+        titre: 'Le roi',
+        lignes: ['On a le droit de laisser son roi en prise.'],
+      },
+      {
+        titre: 'Les coups spéciaux',
+        lignes: [
+          'Le roque compte comme un coup du roi.',
+          'La prise en passant compte comme un coup de pion.',
+          'Un pion arrivé au bout devient la pièce de ton choix.',
+        ],
+      },
+      {
+        titre: 'Finir autrement',
+        lignes: [
+          'On peut abandonner, ou se mettre d’accord sur une nulle, avec « Fin de partie ».',
+          'Nulle : personne ne gagne.',
+        ],
+      },
+    ],
+  });
 }
 
 /** La partie de l'issue, racontée pas à pas sous les règles. */
-export function exempleDePartie(): Exemple {
+export function exempleDePartie(): ExempleDePartie {
   return {
     intro: 'Le téléphone est posé à côté de l’échiquier, entre Léa et Bruno.',
     etapes: [

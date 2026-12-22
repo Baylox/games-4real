@@ -481,6 +481,10 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await verifier('configuration');
       await page.getByText('Les règles du jeu').click();
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      // Tout déplié : les détails et l'exemple compris.
+      await page.locator('app-regles details').evaluateAll((volets) => {
+        volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+      });
       await verifier('regles');
       await lancer(page);
 
