@@ -83,7 +83,16 @@ aucune ne peut bouger, « Relancer » tire une autre pièce, pas encore écarté
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
 victoire rapporte 3 points, une nulle rien ; la revanche inverse les couleurs.
 
-**Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
+Neuvième jeu : **La taupe**. Une vraie partie d’échecs à deux contre deux : dans chaque camp, on
+joue un coup sur deux, et l’un des quatre joueurs, tiré en secret, est la taupe. Le téléphone sert
+de pendule (5, 10 ou 15 minutes par camp) et dit à qui de jouer. À plus de quatre, les autres sont
+jurés : chacun peut arrêter la pendule deux fois pour faire justifier un coup déjà joué. Le camp
+battu passe en jugement : 2 minutes de débat, puis les vainqueurs et les jurés votent en secret
+contre l’un des deux battus. Si la taupe a plus de voix que son partenaire, tous les autres gagnent ;
+sinon, elle gagne seule. Si son camp gagne aux échecs, seul son partenaire gagne ; une nulle ne fait
+gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement ni dans l’historique.
+
+Dixième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
 plus près de 8, 12 puis 16 secondes, mais un saboteur tiré en secret doit rater d’au moins 2 secondes
 (« poser un grain de sable ») dans deux manches sur trois sans se faire démasquer. Pendant l’essai, la
 table débat d’une question lue à voix haute. Ensuite, le téléphone montre les écarts sans les prénoms,
@@ -92,7 +101,8 @@ de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne 
 
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe,
 Le grain de sable),
-« Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé), puis « Les autres jeux »
+« Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
+La taupe), puis « Les autres jeux »
 (La guirlande, Le chrono à l’aveugle, Le complice). Chaque jeu porte sa `famille` dans le registre ;
 les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 
@@ -219,6 +229,12 @@ src/app/
       session/          déroulé d'une partie (machine à états) : trait, pièce tirée, tours joués, TypeScript pur
       ui/               écrans Angular et SessionEchecsAuDeStore ; reprend le choix de « Fin de
                         partie » de La pendule d'échecs (la-pendule/ui/declaration/), sans copie
+    la-taupe/
+      domaine/          camps, tirage de la taupe et des places, votants, verdict, configuration : TypeScript pur
+      session/          déroulé d'une partie (machine à états) : rôles, pendule des camps, questions
+                        des jurés, jugement et votes, TypeScript pur
+      ui/               écrans Angular et SessionTaupeStore ; reprend la pendule, « Fin de partie » et
+                        les bips de La pendule d'échecs, sans copie
 ```
 
 Règle de dépendance : `domaine` ne dépend de rien, `session` dépend de `domaine`, l'interface
@@ -350,6 +366,18 @@ pas sauter un tour. La pièce tirée est enregistrée aussitôt, relance compris
 l'étape garde la liste des pièces écartées (`ecartees`), vidée à « Coup joué ». Cinq pièces écartées
 donnent d'office la sixième. Une partie enregistrée sans cette liste se reprend sans pièce écartée.
 
+La session de La taupe passe par les états `roles`, `pret`, `tour`, `pause`, `question` (un juré
+interroge, pendule arrêtée), `jugement` (le débat, compté à l'heure murale), `vote`, `depouillement`
+(tout est joué, rien n'est révélé) et `fin`. Une nulle va droit au `depouillement`. Les quatre
+premiers prénoms de la configuration sont à l'échiquier, dans l'ordre de jeu (blancs, noirs, blancs,
+noirs), les suivants sont jurés ; le nombre de coups joués suffit à dire à qui de jouer. La session
+compte le temps pris par chacun, montré au jugement. Le jugement suit toute défaite, que la taupe
+soit ou non chez les battus : la vue donnée aux écrans (`ui/vue-partie.ts`) est la même, quelle que
+soit la taupe, jusqu'à la révélation, sauf pour celui qui lit son rôle (vérifié par
+`vue-partie.test.ts`). Taupe ou non, l'écran du rôle a la même mise en page, les mêmes gestes et la
+même vibration. Une fin déclarée par erreur s'annule tant qu'on n'a pas voté. La pendule se reprend
+après un rechargement comme à La pendule d’échecs.
+
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
 n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
@@ -428,7 +456,9 @@ et sans navigateur :
   (`e2e/echecs-au-de.spec.ts`), à 360 × 740 avec de longs prénoms : la configuration et ses règles,
   quelques tours dont un « Relancer », la pièce tirée gardée après un rechargement, la
   victoire et ses points au classement, comptés une seule fois, puis la revanche, chaque écran sans
-  débordement. Dans L'intrus et
+  débordement. Pour La taupe (`e2e/la-taupe.spec.ts`), à 360 × 740 : la taupe qui s'échappe, démasquée
+  avec des jurés qui interrogent, ou dont le camp gagne, une nulle, un rechargement à chaque étape
+  sans rien révéler, et chaque écran avec de longs prénoms dans les trois affichages. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
@@ -463,25 +493,27 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    faire enregistrer par le `demarrer` du store les réglages (`enregistrerReglages` : sans les
    joueurs, sauf pour les jeux à deux joueurs choisis, qui retiennent les deux et leurs couleurs)
    et le dernier jeu lancé (`enregistrerDernierJeu`, `core/dernier-jeu/`).
-4. Si le jeu rapporte des points (Le grain de sable n'en rapporte pas et saute cette étape),
-   les ajouter en fin de partie avec `ScoresService.ajouter` : le classement est commun à ces jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
+4. Ajouter les points de fin de partie avec `ScoresService.ajouter` : le classement est commun
+   à tous les jeux. Enregistrer aussi la partie avec `HistoriqueService.ajouter` (rôle de chaque
    joueur, tour d'élimination, vainqueur) : les titres de la soirée (`core/historique/titres.ts`)
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
+   Un jeu sans points, comme La taupe ou Le grain de sable, n'appelle ni l'un ni l'autre.
 
 ## Réglages retenus et « Rejouer »
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
-`le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`), ainsi que le dernier jeu
+`le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
+`la-taupe:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
 `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de tours de table (1 sur un appareil neuf, et pour des réglages retenus avant ce choix) et les options « Deux
 ampoules à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de
 manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
 enregistrée avant l’option se joue sans elle. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
-qui retiennent les deux joueurs à leurs couleurs : s'ils sont tous deux présents, la partie suivante
+qui retiennent les deux joueurs à leurs couleurs (La taupe retient ses quatre places) : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
 « Armageddon » ; une session ou des réglages enregistrés avant l’option se relisent sans elle. L'écran de configuration reprend ces
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,

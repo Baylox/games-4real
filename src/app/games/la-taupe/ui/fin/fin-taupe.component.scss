@@ -1,0 +1,45 @@
+@use '../../../le-complice/ui/commun';
+
+.fin__titre {
+  @include commun.mots-entiers;
+}
+
+.fin__rangee--taupe {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+
+.fin__joueur {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fin__ligne,
+.fin__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+}
+
+.fin__prenom {
+  @include commun.mots-entiers;
+
+  font-weight: 600;
+}
+
+.fin__details {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}
+
+.fin__sort {
+  color: var(--texte-doux);
+}
+
+.fin__sort--gagne {
+  color: var(--action);
+  font-weight: 650;
+}

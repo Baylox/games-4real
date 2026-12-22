@@ -83,6 +83,8 @@ export interface ContexteMoitie {
             >
               Fin de partie
             </button>
+            <!-- Une action propre au jeu, à la suite. -->
+            <ng-content />
           </div>
         </div>
       }

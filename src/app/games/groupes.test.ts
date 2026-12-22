@@ -53,7 +53,7 @@ describe('groupes de jeux de l’accueil', () => {
       ]),
       [
         ['Les jeux', ['L’intrus', 'La bombe', 'Le grain de sable']],
-        ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé']],
+        ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe']],
         ['Les autres jeux', ['La guirlande', 'Le chrono à l’aveugle', 'Le complice']],
       ],
     );
