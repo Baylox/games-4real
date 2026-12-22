@@ -92,15 +92,23 @@ contre l’un des deux battus. Si la taupe a plus de voix que son partenaire, to
 sinon, elle gagne seule. Si son camp gagne aux échecs, seul son partenaire gagne ; une nulle ne fait
 gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement ni dans l’historique.
 
-Dixième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
+Dixième jeu : **Les faussaires**. De 6 à 10 joueurs, deux faussaires qui se connaissent, et trois
+nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
+être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
+qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le jour, la table débat, puis
+vote en secret ; le camp du joueur désigné est révélé, et personne n’est éliminé. Les honnêtes gagnent
+en démasquant les deux faussaires, les faussaires à la seconde erreur. Comme La taupe, ce jeu ne rapporte aucun point : l’écran de fin
+raconte qui a truqué quoi.
+
+Onzième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
 plus près de 8, 12 puis 16 secondes, mais un saboteur tiré en secret doit rater d’au moins 2 secondes
 (« poser un grain de sable ») dans deux manches sur trois sans se faire démasquer. Pendant l’essai, la
 table débat d’une question lue à voix haute. Ensuite, le téléphone montre les écarts sans les prénoms,
 chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare. Deux manches sans grain
 de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
 
-L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe,
-Le grain de sable),
+L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
+faussaires, Le grain de sable),
 « Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
 La taupe), puis « Les autres jeux »
 (La guirlande, Le chrono à l’aveugle, Le complice). Chaque jeu porte sa `famille` dans le registre ;
@@ -189,6 +197,10 @@ src/app/
       data/             paires de mots (paires.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionIntrusStore
+    les-faussaires/
+      domaine/          tirage des camps, télégrammes et faux de chaque nuit, votes, égalité, vainqueur : TypeScript pur
+      session/          déroulé d'une partie (machine à états), TypeScript pur
+      ui/               écrans Angular et SessionFaussairesStore
     la-bombe/
       domaine/          mèche secrète, passage du téléphone, tirage des thèmes, points : TypeScript pur
       data/             thèmes (themes.json)
@@ -378,6 +390,15 @@ soit la taupe, jusqu'à la révélation, sauf pour celui qui lit son rôle (vér
 même vibration. Une fin déclarée par erreur s'annule tant qu'on n'a pas voté. La pendule se reprend
 après un rechargement comme à La pendule d’échecs.
 
+La session des Faussaires passe par les états `nuit` (lire, puis dire à qui l'on se fie), `debat`,
+`vote`, `depouillement` ou `egalite`, `revelation` et `fin`. Les télégrammes d'une nuit sont tirés à son
+début et gardés dans la session, avec leurs auteurs : un rechargement ne les change pas. La vue donnée
+aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, qu'un télégramme est faux. Hors de la carte
+à maintenir, un honnête et un faussaire ont le même écran, et la carte a la même hauteur pour les deux :
+garder cette règle dans tout changement. La chance d'avoir un ou deux faux la première nuit dépend du
+nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites
+dans l'issue du jeu et équilibre les deux camps.
+
 Les sons (`core/son/`) sont fabriqués par le navigateur : `sons.ts` décrit chaque son note par note
 (forme d'onde, hauteur, durée, volume) et `SonService` les joue avec Web Audio. Aucun fichier audio
 n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte audio n'est ouvert qu'au
@@ -461,6 +482,10 @@ et sans navigateur :
   sans rien révéler, et chaque écran avec de longs prénoms dans les trois affichages. Dans L'intrus et
   La bombe, en grand texte à 360 × 740, chaque écran de la partie s'ouvre en haut de page, même
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
+  Pour Les faussaires (`e2e/les-faussaires.spec.ts`) : une partie gagnée par chaque camp, les faux
+  retrouvés en comparant les télégrammes lus aux camps, une égalité tranchée par la table, la reprise en
+  pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
+  prénoms dans les trois affichages.
 - **`hors-ligne/` avec Playwright** (`npm run hors-ligne`) : le build de production, servi en
   statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
   coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
@@ -499,14 +524,14 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points, comme La taupe ou Le grain de sable, n'appelle ni l'un ni l'autre.
+   Un jeu sans points, comme La taupe, Les faussaires et Le grain de sable, n'appelle ni l'un ni l'autre.
 
 ## Réglages retenus et « Rejouer »
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`, `la-guirlande:reglages`,
 `le-chrono:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
-`la-taupe:reglages`), ainsi que le dernier jeu
+`la-taupe:reglages`, `les-faussaires:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
 `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour La guirlande, ce sont le nombre de tours de table (1 sur un appareil neuf, et pour des réglages retenus avant ce choix) et les options « Deux
 ampoules à la fois » et « À rebours », décochées sur un appareil neuf. Pour Le complice, ce sont le nombre de

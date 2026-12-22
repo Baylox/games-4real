@@ -1,0 +1,56 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.fin__titre {
+  @include commun.mots-entiers;
+}
+
+.fin__journee {
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+}
+
+.fin__sous-titre {
+  font-size: var(--taille-intertitre);
+}
+
+.fin__verite {
+  color: var(--action);
+  font-weight: 650;
+}
+
+.fin__vote {
+  color: var(--texte-doux);
+}
+
+.fin__crus {
+  font-weight: 650;
+}
+
+.fin__details {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--cible-tactile);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-1);
+    margin: 0 0 var(--espace-3);
+    padding: 0;
+    list-style: none;
+  }
+}

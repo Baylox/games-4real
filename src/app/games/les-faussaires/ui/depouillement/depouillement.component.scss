@@ -1,0 +1,14 @@
+@use '../commun';
+
+.moment {
+  @include commun.etiquette;
+}
+
+.depouillement__titre {
+  @include commun.mots-entiers;
+}
+
+.depouillement__voix {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

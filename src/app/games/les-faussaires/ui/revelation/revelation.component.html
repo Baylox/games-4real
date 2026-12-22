@@ -1,0 +1,19 @@
+<header class="ecran__entete">
+  <p class="moment" data-testid="moment">{{ jour() }}</p>
+  <h1 class="revelation__titre">{{ titre() }}</h1>
+  <p class="revelation__texte" role="status" data-testid="texte-revelation">{{ texte() }}</p>
+</header>
+
+<div class="scene-carte">
+  <app-carte taille="moyenne" [teinte]="joueur().teinte" />
+</div>
+
+@if (!termine()) {
+  <p class="chapeau" data-testid="enjeu">{{ enjeu() }}</p>
+}
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
+    {{ libelleSuite() }}
+  </button>
+</div>

@@ -40,6 +40,11 @@ import {
 } from './echecs-au-de/domaine/configuration';
 import { CLE_REGLAGES_ECHECS_AU_DE, CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
 import {
+  JOUEURS_MAXIMUM as MAXIMUM_FAUSSAIRES,
+  JOUEURS_MINIMUM as MINIMUM_FAUSSAIRES,
+} from './les-faussaires/domaine/configuration';
+import { CLE_REGLAGES_FAUSSAIRES, CLE_SESSION_FAUSSAIRES } from './les-faussaires/session/cles';
+import {
   JOUEURS_MAXIMUM as MAXIMUM_TAUPE,
   JOUEURS_MINIMUM as MINIMUM_TAUPE,
 } from './la-taupe/domaine/configuration';
@@ -56,12 +61,13 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Le grain de sable, les quatre jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, Le grain de sable, les quatre jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
         'L’intrus',
         'La bombe',
+        'Les faussaires',
         'Le grain de sable',
         'La pendule d’échecs',
         'Échec et paire',
@@ -78,6 +84,7 @@ describe('registre des jeux', () => {
     assert.deepEqual(Object.fromEntries(JEUX.map((jeu) => [jeu.id, jeu.famille])), {
       intrus: 'soiree',
       'la-bombe': 'soiree',
+      'les-faussaires': 'soiree',
       'le-grain-de-sable': 'soiree',
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
@@ -163,6 +170,45 @@ describe('registre des jeux', () => {
       assert.equal(bombe?.partieAReprendre({ etape: { phase: 'meche' } }), true);
       assert.equal(bombe?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(bombe?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('Les faussaires', () => {
+    const faussaires = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'les-faussaires');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(faussaires !== undefined);
+      assert.equal(typeof faussaires.routes, 'function');
+      assert.equal(
+        faussaires.accroche,
+        'Chaque nuit, un télégramme te livre le camp de quelqu’un. Mais deux faussaires en truquent, peut-être le tien.',
+      );
+    });
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
+      assert.equal(faussaires?.joueursMin, MINIMUM_FAUSSAIRES);
+      assert.equal(faussaires?.joueursMax, MAXIMUM_FAUSSAIRES);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(faussaires?.cleSession, CLE_SESSION_FAUSSAIRES);
+    });
+
+    it('relance une partie avec la durée du débat retenue', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_FAUSSAIRES, { discussion: 5 });
+      const presents = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'];
+
+      assert.deepEqual((await faussaires?.chargerConfigurationRetenue())?.(stockage, presents), {
+        prenoms: presents,
+        discussion: 5,
+      });
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(faussaires?.partieAReprendre({ etape: { phase: 'nuit' } }), true);
+      assert.equal(faussaires?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(faussaires?.partieAReprendre(null), false);
     });
   });
 
