@@ -69,7 +69,7 @@ const MENTION_ENQUETEUR =
 const MENTION_INSEPARABLE =
   /^Ton inséparable\u00a0: (.+)\. Si l’un de vous est éliminé, l’autre sort aussi\.$/;
 
-/** Appui maintenu sur le bouton sous la carte : le mot et les lignes du provocateur et de l'inséparable n'existent que pendant l'appui. */
+/** Appui maintenu sur le bouton sous la carte : le mot et les lignes du dindon et de l'inséparable n'existent que pendant l'appui. */
 async function lireSonPapier(page: Page): Promise<Papier> {
   const mot = page.getByTestId('mot');
   const dindon = page.getByTestId('dindon');
@@ -84,7 +84,7 @@ async function lireSonPapier(page: Page): Promise<Papier> {
   const texte = (await mot.textContent())?.trim() ?? '';
   const estDindon = (await dindon.count()) > 0;
   if (estDindon) {
-    await expect(dindon).toHaveText('Tu es le provocateur\u00a0: fais-toi éliminer pour gagner.');
+    await expect(dindon).toHaveText('Tu es le dindon\u00a0: fais-toi éliminer pour gagner.');
   }
   let inseparable: string | null = null;
   if ((await mention.count()) > 0) {
@@ -228,11 +228,11 @@ test('partie complète à 5 joueurs, jusqu’au classement', async ({ page }) =>
   await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
 });
 
-test('partie avec un provocateur, éliminé au premier vote', async ({ page }) => {
+test('partie avec un dindon, éliminé au premier vote', async ({ page }) => {
   await inscrireLesJoueurs(page);
   await ouvrirLIntrus(page);
   await ouvrirVolet(page, 'Les rôles');
-  await page.getByLabel('Ajouter un provocateur').check();
+  await page.getByLabel('Ajouter un dindon').check();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
@@ -249,10 +249,10 @@ test('partie avec un provocateur, éliminé au premier vote', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
   await toucher(page, 'Passer au vote');
   await eliminer(page, dindon);
-  await expect(page.getByRole('heading', { name: `${dindon} était le provocateur` })).toBeVisible();
-  await expect(page.getByTestId('role-revele')).toHaveText('Provocateur');
+  await expect(page.getByRole('heading', { name: `${dindon} était le dindon` })).toBeVisible();
+  await expect(page.getByTestId('role-revele')).toHaveText('Dindon');
   await expect(
-    page.getByText('Le provocateur a réussi son coup\u00a0: 6 points. La partie continue.'),
+    page.getByText('Le dindon a réussi son coup\u00a0: 6 points. La partie continue.'),
   ).toBeVisible();
   await toucher(page, 'Commencer le tour suivant');
 
@@ -270,10 +270,10 @@ test('partie avec un provocateur, éliminé au premier vote', async ({ page }) =
 
   await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
   await expect(page.getByTestId('annonce-dindon')).toHaveText(
-    `Le provocateur était ${dindon}, qui s’est fait éliminer`,
+    `Le dindon était ${dindon}, qui s’est fait éliminer`,
   );
   const ligneDindon = page.getByTestId('resultat-joueur').filter({ hasText: dindon });
-  await expect(ligneDindon).toContainText('Provocateur');
+  await expect(ligneDindon).toContainText('Dindon');
   await expect(ligneDindon).toContainText('+6 points');
 
   const classement = page.getByTestId('ligne-classement');
@@ -1027,13 +1027,13 @@ test.describe('cas limites d’une partie', () => {
     }
   });
 
-  test('le provocateur compte parmi les civils restants : la partie continue tant qu’il reste avec un civil', async ({
+  test('le dindon compte parmi les civils restants : la partie continue tant qu’il reste avec un civil', async ({
     page,
   }) => {
     await inscrireLesJoueurs(page);
     await ouvrirLIntrus(page);
     await ouvrirVolet(page, 'Les rôles');
-    await page.getByLabel('Ajouter un provocateur').check();
+    await page.getByLabel('Ajouter un dindon').check();
     await page.getByRole('button', { name: 'Lancer la partie' }).click();
 
     const papiers = await distribuerLesPapiers(page);
@@ -1053,13 +1053,11 @@ test.describe('cas limites d’une partie', () => {
       ).toBeVisible();
     }
 
-    // Restent l’intrus, le provocateur et un civil : deux joueurs ont encore le mot des civils.
+    // Restent l’intrus, le dindon et un civil : deux joueurs ont encore le mot des civils.
     await expect(page.getByTestId('ordre-joueur')).toHaveCount(3);
     await toucher(page, 'Passer au vote');
     await eliminer(page, dindon);
-    await expect(
-      page.getByRole('heading', { name: `${dindon} était le provocateur` }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: `${dindon} était le dindon` })).toBeVisible();
     await toucher(page, 'Voir les résultats');
 
     await expect(page.getByTestId('titre-fin')).toHaveText('L’intrus gagne');
