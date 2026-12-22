@@ -4,6 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { lireDernierJeu } from '../../../../core/dernier-jeu/dernier-jeu';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../../../core/joueurs/joueurs';
+import {
+  enregistrerModeAffichageMot,
+  lireModeAffichageMot,
+} from '../../../../core/preferences/affichage-mot';
+import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
@@ -13,6 +18,7 @@ import { lireReglages } from '../../session/reglages';
 import type { SessionPaire } from '../../session/types';
 import { estSessionPaire } from '../../session/validation';
 import {
+  aideModeToucher,
   descriptionSons,
   descriptionToucheEnSilence,
   descriptionVibrations,
@@ -34,13 +40,13 @@ interface Appareil {
   readonly enPause?: readonly string[];
   readonly session?: unknown;
   readonly reglages?: unknown;
+  readonly stockage?: Stockage;
 }
 
 async function monter(
   prenoms: readonly string[] = FAMILLE,
-  { enPause = [], session, reglages }: Appareil = {},
+  { enPause = [], session, reglages, stockage = creerStockageEnMemoire() }: Appareil = {},
 ): Promise<Montage> {
-  const stockage = creerStockageEnMemoire();
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
   if (reglages !== undefined) {
@@ -264,6 +270,49 @@ describe('ConfigurationPaireComponent', () => {
       });
 
       expect(option(racine).checked).toBe(false);
+    });
+  });
+
+  describe('affichage du mot', () => {
+    const TOUCHER = propre(`Toucher pour afficher, toucher pour cacher${aideModeToucher()}`);
+
+    it('propose les deux façons de lire sa paire dans un volet replié, sur « Maintenir appuyé » par défaut', async () => {
+      const { racine } = await monter();
+      const volet = element<HTMLDetailsElement>(racine, 'volet-affichage');
+
+      expect(volet.open).toBe(false);
+      expect(propre(element(racine, 'resume-affichage').textContent)).toBe('Maintenir appuyé');
+      const maintenir = champ(racine, 'Maintenir appuyé');
+      const toucher = champ(racine, TOUCHER);
+      expect(maintenir?.checked).toBe(true);
+      expect(toucher?.checked).toBe(false);
+      expect(volet.contains(maintenir ?? null)).toBe(true);
+      expect(volet.contains(toucher ?? null)).toBe(true);
+    });
+
+    it('le choix met à jour la préférence partagée avec les autres jeux', async () => {
+      const montage = await monter();
+      element<HTMLDetailsElement>(montage.racine, 'volet-affichage').open = true;
+      await montage.fixture.whenStable();
+
+      await cocher(montage, TOUCHER);
+      expect(lireModeAffichageMot(montage.stockage)).toBe('toucher');
+      expect(TestBed.inject(PreferencesService).modeAffichageMot()).toBe('toucher');
+      expect(propre(element(montage.racine, 'resume-affichage').textContent)).toBe(
+        'Toucher pour afficher',
+      );
+
+      await cocher(montage, 'Maintenir appuyé');
+      expect(lireModeAffichageMot(montage.stockage)).toBe('maintenir');
+    });
+
+    it('reprend la préférence déjà choisie ailleurs', async () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerModeAffichageMot(stockage, 'toucher');
+      const { racine } = await monter(FAMILLE, { stockage });
+
+      expect(propre(element(racine, 'resume-affichage').textContent)).toBe('Toucher pour afficher');
+      expect(champ(racine, TOUCHER)?.checked).toBe(true);
     });
   });
 

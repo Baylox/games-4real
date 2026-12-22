@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
+import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
@@ -16,14 +17,17 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import type { Ajout, Configuration, Minutes } from '../../domaine/types';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
 import {
+  aideModeToucher,
   descriptionSons,
   descriptionToucheEnSilence,
   descriptionVibrations,
   exempleDePartie,
+  libelleModeAffichage,
   libelleTemps,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
+  resumeModeAffichage,
   resumeVariantes,
   type CodeErreurConfiguration,
 } from '../libelles';
@@ -64,6 +68,12 @@ export class ConfigurationPaireComponent {
   protected readonly toucheEnSilence = signal<boolean>(this.retenue.toucheEnSilence === true);
   protected readonly descriptionToucheEnSilence = descriptionToucheEnSilence();
   protected readonly resumeVariantes = computed(() => resumeVariantes(this.toucheEnSilence()));
+
+  protected readonly modesAffichage = MODES_AFFICHAGE_MOT;
+  protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
+  protected readonly libelleModeAffichage = libelleModeAffichage;
+  protected readonly aideModeToucher = aideModeToucher();
+  protected readonly resumeAffichage = computed(() => resumeModeAffichage(this.modeAffichageMot()));
 
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;

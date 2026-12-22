@@ -216,6 +216,46 @@
     </div>
   </details>
 
+  <details class="volet" data-testid="volet-affichage">
+    <summary class="volet__entete">
+      <span class="volet__textes">
+        <h2 class="volet__titre">Affichage du mot</h2>
+        <span class="volet__resume" data-testid="resume-affichage">{{ resumeAffichage() }}</span>
+      </span>
+      <svg
+        class="volet__chevron"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </summary>
+    <fieldset class="volet__contenu">
+      <legend class="visuellement-cache">Affichage du mot</legend>
+      @for (mode of modesAffichage; track mode) {
+        <label class="option">
+          <input
+            type="radio"
+            name="affichage-mot"
+            [checked]="modeAffichageMot() === mode"
+            (change)="preferences.choisirModeAffichageMot(mode)"
+          />
+          <span class="option__texte">
+            <span>{{ libelleModeAffichage(mode) }}</span>
+            @if (mode === 'toucher') {
+              <span class="option__aide">{{ aideModeToucher }}</span>
+            }
+          </span>
+        </label>
+      }
+    </fieldset>
+  </details>
+
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages">Le téléphone</h2>
