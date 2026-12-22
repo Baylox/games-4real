@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { pourChaqueGraine } from './aides-test';
-import { CONTRAINTES, estContrainte, tirerContrainte, type IdContrainte } from './contraintes';
+import {
+  CONTRAINTES,
+  CONTRAINTES_RETIREES,
+  estContrainte,
+  tirerContrainte,
+  type IdContrainte,
+} from './contraintes';
 
 describe('contraintes du tour', () => {
   it('en propose assez pour une longue partie, sans doublon', () => {
@@ -11,6 +17,10 @@ describe('contraintes du tour', () => {
 
   it('reconnaît ses identifiants et refuse le reste', () => {
     for (const id of CONTRAINTES) {
+      assert.equal(estContrainte(id), true, id);
+    }
+    // Une partie enregistrée avant leur retrait doit encore se relire.
+    for (const id of CONTRAINTES_RETIREES) {
       assert.equal(estContrainte(id), true, id);
     }
     assert.equal(estContrainte('inconnue'), false);
@@ -45,6 +55,13 @@ describe('contraintes du tour', () => {
       const suivante = tirerContrainte(CONTRAINTES, alea);
       assert.ok(CONTRAINTES.includes(suivante));
       assert.notEqual(suivante, CONTRAINTES.at(-1), `graine ${graine}`);
+    });
+  });
+
+  it('ne tire plus les contraintes d’orthographe', () => {
+    pourChaqueGraine((alea) => {
+      const tiree: string = tirerContrainte(['court'], alea);
+      assert.ok(!(CONTRAINTES_RETIREES as readonly string[]).includes(tiree), tiree);
     });
   });
 });

@@ -1,24 +1,33 @@
 import { entierAleatoire } from './hasard';
 import type { Alea } from './types';
 
-/** Variante « contrainte du tour » : une règle de plus que tous les indices du tour doivent respecter. */
-export const CONTRAINTES = [
+const CONTRAINTES_A_TIRER = [
   'verbe',
   'adjectif',
-  'court',
-  'long',
-  'voyelle',
-  'sans-e',
   'lieu',
   'couleur',
   'aliment',
   'prenom',
+  'metier',
+  'objet',
+  'personne',
+  'emotion',
 ] as const;
 
-export type IdContrainte = (typeof CONTRAINTES)[number];
+/**
+ * Contraintes d'orthographe, qui ne se tirent plus : un indice ne s'épelle pas. Une partie
+ * enregistrée avant leur retrait se relit et finit son tour avec elles.
+ */
+export const CONTRAINTES_RETIREES = ['court', 'long', 'voyelle', 'sans-e'] as const;
+
+export type IdContrainte =
+  (typeof CONTRAINTES_A_TIRER)[number] | (typeof CONTRAINTES_RETIREES)[number];
+
+/** Variante « contrainte du tour » : une règle de plus que tous les indices du tour doivent respecter. */
+export const CONTRAINTES: readonly IdContrainte[] = CONTRAINTES_A_TIRER;
 
 export function estContrainte(valeur: unknown): valeur is IdContrainte {
-  return CONTRAINTES.includes(valeur as IdContrainte);
+  return [...CONTRAINTES, ...CONTRAINTES_RETIREES].includes(valeur as IdContrainte);
 }
 
 /** Tire la contrainte du tour : jamais une déjà jouée tant qu'il en reste, jamais deux fois de suite la même. */

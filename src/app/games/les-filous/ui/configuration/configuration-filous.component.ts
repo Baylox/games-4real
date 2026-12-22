@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import {
   OBJECTIFS_POSSIBLES,
@@ -22,7 +23,7 @@ import { SessionFilousStore } from '../session-filous.store';
 
 @Component({
   selector: 'app-configuration-filous',
-  imports: [ListeDesContratsComponent, RouterLink, TableeComponent],
+  imports: [ListeDesContratsComponent, ReglesComponent, RouterLink, TableeComponent],
   templateUrl: './configuration-filous.component.html',
   styleUrl: './configuration-filous.component.scss',
   host: { class: 'ecran' },
