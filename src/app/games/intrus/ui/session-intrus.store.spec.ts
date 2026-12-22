@@ -73,9 +73,9 @@ function finirLaPartie(store: SessionIntrusStore): void {
         store.continuer();
         break;
       case 'devinette':
-        store.proposerMot('Cornichon');
+        store.direLaReponse();
         plusTard();
-        store.validerDevinette();
+        store.trancherDevinette(false);
         break;
     }
   }

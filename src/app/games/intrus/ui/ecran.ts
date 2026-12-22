@@ -16,7 +16,7 @@ export function cleDeLEcran(vue: VuePartie): string {
     case 'vote':
       return `vote:${vue.tour}${etapeDuVoteSecret(vue.secret)}`;
     case 'devinette':
-      return `devinette:${vue.devinette.id}`;
+      return `devinette:${vue.devinette.id}${vue.devinette.verification === null ? '' : ':verification'}`;
     case 'fin':
       return 'fin';
   }

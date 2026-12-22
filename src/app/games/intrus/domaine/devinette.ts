@@ -18,19 +18,10 @@ function campDuDevineur(partie: Partie): Vainqueur {
 }
 
 /**
- * Le mot doit être écrit sans faute ; seuls les majuscules et les espaces ne comptent pas.
- * Les apostrophes « ' », « ’ » et « ʼ » valent le même caractère : le clavier tape l’une ou
- * l’autre selon le téléphone.
+ * Vrai si toute la table peut voir le mot des civils pour trancher : la partie s'arrête là, quelle
+ * que soit la réponse. Sinon, un autre joueur aura peut-être à le deviner plus tard, et seul
+ * l'éliminé le regarde.
  */
-export function reponseJuste(reponse: string, motCivil: string): boolean {
-  const ecrit = formeComparable(reponse);
-  return ecrit !== '' && ecrit === formeComparable(motCivil);
-}
-
-function formeComparable(mot: string): string {
-  return mot
-    .normalize('NFC')
-    .replace(/\s+/g, '')
-    .replace(/[\u2019\u02bc]/g, "'")
-    .toLocaleLowerCase('fr');
+export function motMontrableATous(partie: Partie): boolean {
+  return determinerVainqueur(partie) !== null;
 }

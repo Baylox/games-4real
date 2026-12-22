@@ -502,7 +502,7 @@ describe('ConfigurationComponent', () => {
       expect(etapes[1]).toContain('un seul mot qui évoque le sien');
       expect(etapes[2]).toContain('Vous votez');
       expect(etapes[3]).toBe(
-        'Un intrus éliminé a une dernière chance : s’il écrit le mot des civils sans faute, son camp gagne.',
+        'Un intrus éliminé a une dernière chance : il dit le mot des civils à voix haute, en un seul essai. Si c’est le bon, son camp gagne. Le téléphone montre ensuite le mot, et la table tranche. Si la partie peut encore continuer, l’éliminé le vérifie seul, en secret. Singulier ou pluriel, avec ou sans article, c’est juste ; un synonyme, non.',
       );
       expect(etapes[4]).toContain('Les civils gagnent');
     });

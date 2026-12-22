@@ -38,23 +38,7 @@
 </div>
 
 <div class="zone-pouce">
-  <button
-    type="button"
-    class="distribution__appui"
-    data-testid="bouton-mot"
-    [attr.aria-pressed]="ouverte()"
-    (pointerdown)="appliquer('appui')"
-    (pointerup)="appliquer('relachement')"
-    (pointercancel)="appliquer('relachement')"
-    (pointerleave)="appliquer('relachement')"
-    (click)="appliquer('toucher')"
-    (keydown)="surToucheEnfoncee($event)"
-    (keyup)="surToucheRelachee($event)"
-    (blur)="appliquer('perte-de-focus')"
-    (contextmenu)="$event.preventDefault()"
-  >
-    {{ consigne() }}
-  </button>
+  <app-appui-mot [mode]="mode()" [(ouverte)]="ouverte" (apparition)="surApparition()" />
   <button type="button" class="bouton bouton--principal" [disabled]="!motVu()" (click)="passer()">
     @if (dernier()) {
       Passer aux indices
