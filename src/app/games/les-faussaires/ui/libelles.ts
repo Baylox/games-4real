@@ -116,7 +116,9 @@ function reglesADeux({ vote }: Format): ReglesDuJeu {
         titre: 'Le débat et le vote',
         lignes: [
           PENDANT_LE_DEBAT,
-          auDoigt ? EGALITE_AU_DOIGT : 'En cas d’égalité, la table tranche à main levée.',
+          auDoigt
+            ? EGALITE_AU_DOIGT
+            : 'En cas d’égalité, la table tranche à main levée, sans les faussaires démasqués.',
         ],
       },
       {
@@ -379,8 +381,14 @@ export function titreEgalite(exAequo: readonly string[]): string {
   return `Égalité entre ${listerPrenoms(exAequo)}`;
 }
 
-export function chapeauEgalite(voix: number, arbitre: string): string {
-  return `${libelleVoix(voix)} chacun. À trois, montrez tous l’un d’eux du doigt, puis touchez celui que la table désigne. S’il y a encore égalité, ${arbitre} tranche.`;
+/** `demasques` : les faussaires démasqués, qui ne votent plus. */
+export function chapeauEgalite(
+  voix: number,
+  arbitre: string,
+  demasques: readonly string[],
+): string {
+  const sauf = demasques.length === 0 ? '' : `, sauf ${listerPrenoms(demasques)}`;
+  return `${libelleVoix(voix)} chacun. À trois, montrez tous l’un d’eux du doigt${sauf}, puis touchez celui que la table désigne. S’il y a encore égalité, ${arbitre} tranche.`;
 }
 
 export function libelleDesigner(prenom: string | null): string {

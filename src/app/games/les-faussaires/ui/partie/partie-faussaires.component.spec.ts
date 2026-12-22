@@ -341,9 +341,24 @@ describe('PartieFaussairesComponent', () => {
 
       expect(titre(montage.racine)).toBe('Égalité entre Alice et Bruno');
       expect(propre(montage.racine.textContent)).toMatch(/S’il y a encore égalité, \S+ tranche\./);
+      expect(montage.racine.textContent).not.toContain('sauf');
       expect(prenoms(montage.racine)).toEqual(['Alice', 'Bruno']);
       await choisir(montage, 'Alice', 'Révéler le camp d’Alice');
       expect(titre(montage.racine)).toBe('Alice est honnête');
+    });
+
+    it('à égalité, le faussaire démasqué ne montre plus personne du doigt', async () => {
+      const debut: SessionFaussaires = { ...demarrer(), premierAParler: 0 };
+      let session = passerAuVote(passerLaNuit(continuer(jouerLaJournee(debut, BRUNO))));
+      for (const suspect of [2, 0, 2, 0, 3]) {
+        session = voter(session, suspect);
+      }
+      const { racine } = await monter(session);
+
+      expect(titre(racine)).toBe('Égalité entre Alice et Chloé');
+      expect(propre(racine.textContent)).toContain(
+        'montrez tous l’un d’eux du doigt, sauf Bruno, puis touchez',
+      );
     });
   });
 

@@ -76,6 +76,8 @@ export interface EgaliteVisible {
   /** Le nombre de voix de chacun des ex æquo. */
   readonly voix: number;
   readonly arbitre: JoueurVisible;
+  /** Les faussaires démasqués : ils ne montrent plus personne du doigt. */
+  readonly demasques: readonly JoueurVisible[];
 }
 
 export interface VoixVisibles {
@@ -203,19 +205,16 @@ export function voteEnCours(session: SessionFaussaires): VoteVisible {
 
 export function egaliteEnCours(session: SessionFaussaires): EgaliteVisible {
   const { exAequo } = exigerPhase(session, 'egalite');
+  const demasques = faussairesDemasques(session);
   return {
     numero: session.nuits.length,
     exAequo: exAequo.map((id) => visible(session, id)),
     voix: voixDe(session.votes)[exAequo[0]],
     arbitre: visible(
       session,
-      arbitre(
-        premierDuJour(session),
-        exAequo,
-        faussairesDemasques(session),
-        session.configuration.prenoms.length,
-      ),
+      arbitre(premierDuJour(session), exAequo, demasques, session.configuration.prenoms.length),
     ),
+    demasques: demasques.map((id) => visible(session, id)),
   };
 }
 

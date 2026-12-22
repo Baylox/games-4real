@@ -102,7 +102,7 @@ describe('les règles de Les faussaires', () => {
       'se connaissent',
       'un ou deux télégrammes sont faux d’avance',
       'Les faussaires, eux, lisent toujours la vérité',
-      'à main levée',
+      'En cas d’égalité, la table tranche à main levée, sans les faussaires démasqués.',
       'c’est une erreur',
       'Il reste en jeu',
       'Il ne vote plus et ne truque plus rien',
@@ -341,8 +341,19 @@ describe('le jour', () => {
   it('départage les ex æquo à main levée, et nomme qui tranche', () => {
     assert.equal(titreEgalite(['Paul', 'Marie']), 'Égalité entre Paul et Marie');
     assert.equal(
-      chapeauEgalite(3, 'Luc'),
+      chapeauEgalite(3, 'Luc', []),
       '3 voix chacun. À trois, montrez tous l’un d’eux du doigt, puis touchez celui que la table désigne. S’il y a encore égalité, Luc tranche.',
+    );
+  });
+
+  it('à égalité, écarte de la main levée les faussaires démasqués', () => {
+    assert.equal(
+      chapeauEgalite(2, 'Luc', ['Farid']),
+      '2 voix chacun. À trois, montrez tous l’un d’eux du doigt, sauf Farid, puis touchez celui que la table désigne. S’il y a encore égalité, Luc tranche.',
+    );
+    assert.equal(
+      chapeauEgalite(2, 'Luc', ['Farid', 'Emma']),
+      '2 voix chacun. À trois, montrez tous l’un d’eux du doigt, sauf Farid et Emma, puis touchez celui que la table désigne. S’il y a encore égalité, Luc tranche.',
     );
   });
 
