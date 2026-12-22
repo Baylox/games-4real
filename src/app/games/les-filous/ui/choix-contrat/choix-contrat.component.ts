@@ -1,9 +1,10 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, inject, input, linkedSignal, output } from '@angular/core';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import type { Contrat, Offre } from '../../domaine/types';
 import { ContratComponent } from '../contrat/contrat.component';
 import { consigneDuContrat } from '../libelles';
 import { PassageComponent } from '../passage/passage.component';
+import { SessionFilousStore } from '../session-filous.store';
 import type { JoueurAffiche } from '../vue-partie';
 
 /** Le joueur dévoile ses deux contrats, en touche un, puis le garde. Mêmes gestes pour tous. */
@@ -33,6 +34,8 @@ export class ChoixContratComponent {
     computation: () => null,
   });
 
+  private readonly store = inject(SessionFilousStore);
+
   constructor() {
     // Chaque temps de l'écran s'ouvre en haut, comme un nouvel écran.
     revenirEnHautAChaqueEcran(() => `${this.cle()}:${this.devoile()}`);
@@ -46,6 +49,13 @@ export class ChoixContratComponent {
     const contrat = this.selection();
     if (contrat !== null) {
       this.choisi.emit(contrat);
+    }
+  }
+
+  /** « C’est moi » : un double toucher venu de l'écran précédent ne dévoile rien. */
+  protected devoiler(): void {
+    if (this.store.toucherAccepte()) {
+      this.devoile.set(true);
     }
   }
 }

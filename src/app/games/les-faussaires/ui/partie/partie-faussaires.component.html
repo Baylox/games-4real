@@ -72,7 +72,7 @@
       [cle]="cle()"
       [moment]="libelles.libelleJour(vue.numero)"
       [titre]="libelles.titreEgalite(prenomsDe(vue.exAequo))"
-      [chapeau]="libelles.chapeauEgalite(vue.voix, vue.arbitre)"
+      [chapeau]="libelles.chapeauEgalite(vue.voix, vue.arbitre, vue.demasques)"
       [joueurs]="vue.exAequo"
       [libelleValider]="libelles.libelleDesigner"
       (choisi)="departager($event)"
