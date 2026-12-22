@@ -1,0 +1,40 @@
+import { Component, computed, input, output } from '@angular/core';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import type { Camp } from '../../domaine/types';
+import type { Bilan } from '../../domaine/vote';
+import {
+  libelleJour,
+  libelleSuiteRevelation,
+  ouEnEstLaPartie,
+  texteRevelation,
+  titreRevelation,
+} from '../libelles';
+import type { JoueurAffiche } from '../vue-partie';
+
+/** Le camp du joueur désigné, devant toute la table. */
+@Component({
+  selector: 'app-revelation',
+  imports: [CarteComponent],
+  templateUrl: './revelation.component.html',
+  styleUrl: './revelation.component.scss',
+  host: { class: 'ecran' },
+})
+export class RevelationComponent {
+  readonly numero = input.required<number>();
+  readonly joueur = input.required<JoueurAffiche>();
+  readonly camp = input.required<Camp>();
+  readonly bilan = input.required<Bilan>();
+  readonly termine = input.required<boolean>();
+
+  readonly suite = output<void>();
+
+  protected readonly jour = computed(() => libelleJour(this.numero()));
+  protected readonly titre = computed(() => titreRevelation(this.joueur().prenom, this.camp()));
+  protected readonly texte = computed(() =>
+    texteRevelation(this.joueur().prenom, this.camp(), this.bilan()),
+  );
+  protected readonly enjeu = computed(() => ouEnEstLaPartie(this.bilan()));
+  protected readonly libelleSuite = computed(() =>
+    libelleSuiteRevelation(this.numero(), this.termine()),
+  );
+}

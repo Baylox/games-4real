@@ -1,0 +1,21 @@
+<header class="ecran__entete">
+  <p class="moment" data-testid="moment">{{ jour() }}</p>
+  <h1 class="depouillement__titre">{{ titre() }}</h1>
+  <p class="chapeau">{{ chapeau }}</p>
+</header>
+
+<ul class="liste" role="list" aria-label="Les voix">
+  @for (ligne of decompte(); track ligne.joueur.id) {
+    <li class="rangee" data-testid="voix">
+      <app-carte taille="mini" [teinte]="ligne.joueur.teinte" />
+      <span class="rangee__prenom">{{ ligne.joueur.prenom }}</span
+      ><span class="rangee__detail depouillement__voix">{{ libelleVoix(ligne.voix) }}</span>
+    </li>
+  }
+</ul>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="reveler.emit()">
+    {{ libelleReveler() }}
+  </button>
+</div>
