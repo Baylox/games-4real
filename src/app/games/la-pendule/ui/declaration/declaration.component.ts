@@ -40,6 +40,9 @@ import type { MoitieAffichee } from '../vue-partie';
     <section class="section" aria-labelledby="titre-nulle">
       <h2 id="titre-nulle">Ou bien</h2>
       <button type="button" class="bouton bouton--secondaire" (click)="nulle.emit()">Nulle</button>
+      @if (precisionNulle(); as precision) {
+        <p class="chapeau">{{ precision }}</p>
+      }
     </section>
 
     <div class="zone-pouce">
@@ -66,6 +69,9 @@ export class DeclarationComponent {
   readonly avecTemps = input(true);
   /** Comment on gagne sur l'échiquier : sans mat à Échecs au dé, on y prend le roi. */
   readonly victoire = input('Mat ou abandon');
+
+  /** Ce qu'un jeu précise sur la nulle, sous son bouton. */
+  readonly precisionNulle = input<string | null>(null);
 
   readonly gagnant = output<Joueur>();
   readonly nulle = output<void>();

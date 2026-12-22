@@ -34,6 +34,11 @@ import {
   JOUEURS_MINIMUM as MINIMUM_ECHECS_AU_DE,
 } from './echecs-au-de/domaine/configuration';
 import { CLE_REGLAGES_ECHECS_AU_DE, CLE_SESSION_ECHECS_AU_DE } from './echecs-au-de/session/cles';
+import {
+  JOUEURS_MAXIMUM as MAXIMUM_TAUPE,
+  JOUEURS_MINIMUM as MINIMUM_TAUPE,
+} from './la-taupe/domaine/configuration';
+import { CLE_REGLAGES_TAUPE, CLE_SESSION_TAUPE } from './la-taupe/session/cles';
 import { JEUX, JEUX_DISPONIBLES } from './registre';
 
 describe('registre des jeux', () => {
@@ -46,7 +51,7 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, les trois jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, les quatre jeux d’échecs, puis La guirlande, Le chrono à l’aveugle et Le complice, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
@@ -55,6 +60,7 @@ describe('registre des jeux', () => {
         'La pendule d’échecs',
         'Échec et paire',
         'Échecs au dé',
+        'La taupe',
         'La guirlande',
         'Le chrono à l’aveugle',
         'Le complice',
@@ -69,6 +75,7 @@ describe('registre des jeux', () => {
       'la-pendule': 'echecs',
       'echec-et-paire': 'echecs',
       'echecs-au-de': 'echecs',
+      'la-taupe': 'echecs',
       'la-guirlande': 'autres',
       'le-chrono': 'autres',
       'le-complice': 'autres',
@@ -370,6 +377,53 @@ describe('registre des jeux', () => {
       assert.equal(de?.partieAReprendre({ etape: { phase: 'tour' } }), true);
       assert.equal(de?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(de?.partieAReprendre(null), false);
+    });
+  });
+
+  describe('La taupe', () => {
+    const taupe = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'la-taupe');
+
+    it('est disponible, avec sa route chargée à la demande et son accroche', () => {
+      assert.ok(taupe !== undefined);
+      assert.equal(typeof taupe.routes, 'function');
+      assert.equal(
+        taupe.accroche,
+        'Des échecs à deux contre deux, et une taupe parmi les quatre\u00a0: elle gagne si son camp perd sans qu’on la démasque.',
+      );
+    });
+
+    it('annonce le nombre de joueurs que le jeu accepte vraiment', () => {
+      assert.equal(taupe?.joueursMin, MINIMUM_TAUPE);
+      assert.equal(taupe?.joueursMax, MAXIMUM_TAUPE);
+    });
+
+    it('retrouve sa partie en cours sous la clé de sa session', () => {
+      assert.equal(taupe?.cleSession, CLE_SESSION_TAUPE);
+    });
+
+    it('relance une partie avec les places et le temps retenus', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_TAUPE, {
+        places: ['Léa', 'Bruno', 'Tom', 'Chloé'],
+        minutes: 15,
+      });
+
+      assert.deepEqual(
+        (await taupe?.chargerConfigurationRetenue())?.(stockage, [
+          'Emma',
+          'Tom',
+          'Bruno',
+          'Léa',
+          'Chloé',
+        ]),
+        { prenoms: ['Léa', 'Bruno', 'Tom', 'Chloé', 'Emma'], minutes: 15 },
+      );
+    });
+
+    it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {
+      assert.equal(taupe?.partieAReprendre({ etape: { phase: 'jugement' } }), true);
+      assert.equal(taupe?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(taupe?.partieAReprendre(null), false);
     });
   });
 });
