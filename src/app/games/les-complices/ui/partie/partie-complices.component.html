@@ -1,0 +1,98 @@
+@if (vueCourante(); as vue) {
+  @if (vue.phase !== 'fin') {
+    <div class="partie__barre">
+      <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
+        Abandonner la partie
+      </button>
+    </div>
+  }
+
+  @switch (vue.phase) {
+    @case ('cartes') {
+      <app-carte-secrete
+        [joueur]="vue.joueur"
+        [complice]="vue.complice"
+        [alibi]="vue.alibi"
+        [vu]="vue.vu"
+        [libelleSuite]="libelles.libelleApresLecture(vue.dernier)"
+        [mode]="modeLecture()"
+        (lu)="store.voirLaCarte()"
+        (apparition)="vibrer('mot')"
+        (suivant)="store.passerLaCarte()"
+      />
+    }
+    @case ('question') {
+      <app-discussion
+        [moment]="libelles.libelleQuestion(vue.numero)"
+        [titre]="vue.texte"
+        [premier]="vue.premier"
+        consigne="Ensuite, chacun son tour, en une phrase. Mentir est permis."
+        [libelleSuite]="libelles.libelleApresQuestion(vue.numero)"
+        (suite)="store.passerALaSuite()"
+        (relire)="store.relireUneCarte()"
+      />
+    }
+    @case ('debat') {
+      <app-discussion
+        titre="Qui sont les deux complices&nbsp;?"
+        consigne="Parlez-en. Accusez, niez, mentez. Puis chacun votera en secret."
+        libelleSuite="Passer au vote"
+        (suite)="store.passerALaSuite()"
+        (relire)="store.relireUneCarte()"
+      />
+    }
+    @case ('choix-relecture') {
+      <app-choix-relecture
+        [joueurs]="vue.joueurs"
+        (choisi)="store.choisirLaCarteARelire($event)"
+        (retour)="store.reprendreLaDiscussion()"
+      />
+    }
+    @case ('relecture') {
+      <app-carte-secrete
+        [joueur]="vue.joueur"
+        [complice]="vue.complice"
+        [alibi]="vue.alibi"
+        [vu]="true"
+        libelleSuite="Reprendre la discussion"
+        [mode]="modeLecture()"
+        (apparition)="vibrer('mot')"
+        (suivant)="store.reprendreLaDiscussion()"
+      />
+    }
+    @case ('vote') {
+      <app-vote-complices
+        [votant]="vue.votant"
+        [joueurs]="vue.joueurs"
+        [dernier]="vue.dernier"
+        (vote)="store.voter($event)"
+      />
+    }
+    @case ('depouillement') {
+      <header class="ecran__entete">
+        <h1>Tout le monde a voté</h1>
+        <p class="chapeau">Posez le téléphone au milieu de la table.</p>
+      </header>
+      <div class="zone-pouce">
+        <button type="button" class="bouton bouton--principal" (click)="reveler()">
+          Voir la vérité
+        </button>
+      </div>
+    }
+    @case ('fin') {
+      <app-fin-complices [fin]="vue" (rejouer)="store.rejouer()" (accueil)="retourALAccueil()" />
+    }
+  }
+}
+
+<app-confirmation
+  [ouverte]="abandonDemande()"
+  titre="Abandonner la partie&#8239;?"
+  libelleConfirmer="Abandonner la partie"
+  libelleAnnuler="Continuer la partie"
+  [danger]="true"
+  (confirme)="abandonner()"
+  (annule)="abandonDemande.set(false)"
+>
+  <p>La partie s’arrête. Personne ne gagne.</p>
+</app-confirmation>

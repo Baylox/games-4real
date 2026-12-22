@@ -1,9 +1,0 @@
-@use '../commun';
-
-.manche {
-  @include commun.etiquette;
-}
-
-.passage__titre {
-  @include commun.mots-entiers;
-}

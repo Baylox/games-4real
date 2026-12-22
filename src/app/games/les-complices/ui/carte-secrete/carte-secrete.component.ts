@@ -1,0 +1,90 @@
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  affichageApres,
+  type EvenementAffichage,
+  type ModeAffichageMot,
+} from '../../../../core/preferences/affichage-mot';
+import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import { aideDeLaCarte, consigneLecture, introDeLAlibi, texteDuCamp } from '../libelles';
+import { PrenomComponent } from '../prenom/prenom.component';
+import type { JoueurAffiche } from '../vue-partie';
+
+const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
+  evenement.key === ' ' || evenement.key === 'Enter';
+
+/**
+ * Chacun lit sa carte avec le bouton placé dessous, au début ou pendant la discussion. Le camp et
+ * l'alibi n'existent dans la page que le temps de la lecture ; hors de la carte, l'écran est le même
+ * pour tous. Rien ne presse : la carte ne se referme pas toute seule.
+ */
+@Component({
+  selector: 'app-carte-secrete',
+  imports: [CarteComponent, PrenomComponent],
+  templateUrl: './carte-secrete.component.html',
+  styleUrl: './carte-secrete.component.scss',
+  host: {
+    class: 'ecran',
+    '(document:visibilitychange)': 'appliquer("arriere-plan")',
+  },
+})
+export class CarteSecreteComponent {
+  readonly joueur = input.required<JoueurAffiche>();
+  readonly complice = input.required<boolean>();
+  readonly alibi = input.required<string>();
+  /** Vrai dès que la carte a été lue une fois : le bouton du bas attend cela. */
+  readonly vu = input.required<boolean>();
+  readonly libelleSuite = input.required<string>();
+  readonly mode = input.required<ModeAffichageMot>();
+
+  readonly lu = output<void>();
+  /** Émis à chaque fois que la carte s'ouvre, une seule fois par apparition. */
+  readonly apparition = output<void>();
+  readonly suivant = output<void>();
+
+  private readonly idDuJoueur = computed(() => this.joueur().id);
+  /** Se referme d'office quand le téléphone passe au joueur suivant. */
+  protected readonly ouverte = linkedSignal({
+    source: this.idDuJoueur,
+    computation: () => false,
+  });
+
+  protected readonly consigne = computed(() => consigneLecture(this.mode(), this.ouverte()));
+  protected readonly camp = computed(() => texteDuCamp(this.complice()));
+  protected readonly intro = computed(() => introDeLAlibi(this.complice()));
+  protected readonly aide = computed(() => aideDeLaCarte(this.complice()));
+
+  protected appliquer(evenement: EvenementAffichage): void {
+    const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
+    if (ouverte === this.ouverte()) {
+      return;
+    }
+    this.ouverte.set(ouverte);
+    if (!ouverte) {
+      return;
+    }
+    this.apparition.emit();
+    if (!this.vu()) {
+      this.lu.emit();
+    }
+  }
+
+  protected passer(): void {
+    this.appliquer('suivant');
+    this.suivant.emit();
+  }
+
+  // Au clavier, le mode toucher passe par le clic natif du bouton (Entrée ou Espace).
+  protected surToucheEnfoncee(evenement: KeyboardEvent): void {
+    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
+      evenement.preventDefault();
+      this.appliquer('touche-enfoncee');
+    }
+  }
+
+  protected surToucheRelachee(evenement: KeyboardEvent): void {
+    if (this.mode() === 'maintenir' && estToucheDAppui(evenement)) {
+      evenement.preventDefault();
+      this.appliquer('touche-relachee');
+    }
+  }
+}

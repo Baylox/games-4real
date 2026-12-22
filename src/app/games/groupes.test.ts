@@ -52,9 +52,9 @@ describe('groupes de jeux de l’accueil', () => {
         groupe.jeux.map((j) => j.titre),
       ]),
       [
-        ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires', 'Les filous']],
+        ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires', 'Les complices', 'Les filous']],
         ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe']],
-        ['Les autres jeux', ['Le complice', 'Le grain de sable']],
+        ['Les autres jeux', ['Le grain de sable']],
       ],
     );
   });

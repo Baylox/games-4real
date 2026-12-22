@@ -7,7 +7,7 @@ const SPECS = [
   'e2e/accueil.spec.ts',
   'e2e/intrus.spec.ts',
   'e2e/la-bombe.spec.ts',
-  'e2e/le-complice.spec.ts',
+  'e2e/les-complices.spec.ts',
 ];
 
 describe('choisirScenarios', () => {
@@ -19,9 +19,9 @@ describe('choisirScenarios', () => {
   });
 
   it('un fichier de scénarios modifié lance ce fichier', () => {
-    assert.deepEqual(choisirScenarios(['e2e/le-complice.spec.ts'], SPECS), {
+    assert.deepEqual(choisirScenarios(['e2e/les-complices.spec.ts'], SPECS), {
       mode: 'cibles',
-      specs: ['e2e/le-complice.spec.ts'],
+      specs: ['e2e/les-complices.spec.ts'],
     });
   });
 
@@ -29,13 +29,13 @@ describe('choisirScenarios', () => {
     assert.deepEqual(
       choisirScenarios(
         [
-          'src/app/games/le-complice/domaine/manche.ts',
+          'src/app/games/les-complices/domaine/manche.ts',
           'e2e/intrus.spec.ts',
           'src/app/games/intrus/libelles.ts',
         ],
         SPECS,
       ),
-      { mode: 'cibles', specs: ['e2e/intrus.spec.ts', 'e2e/le-complice.spec.ts'] },
+      { mode: 'cibles', specs: ['e2e/intrus.spec.ts', 'e2e/les-complices.spec.ts'] },
     );
   });
 

@@ -37,12 +37,14 @@ désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se d
 Nature et animaux, À table, Fêtes et Noël, Loisirs et culture, Voyages, Souvenirs, Travail et
 quotidien, Jeux de lettres), pensés pour des adultes.
 
-Troisième jeu : **Le complice**. Chacun répond en secret à un quiz de culture générale de cinq questions à trois
-choix (trois à partir de 7 joueurs), mais un complice tiré au hasard voit les bonnes réponses ; à la table de le démasquer d’après
-les scores. Le téléphone fait trois tours par manche (les rôles, le quiz, le vote) : 1 point par
-bonne réponse, 2 de plus pour qui a désigné le complice, 3 de plus pour le complice si moins de la
-moitié des autres l’ont désigné. Avec l’option « Complice démasqué, complice ruiné », le complice
-démasqué ne marque rien de la manche, pas même ses bonnes réponses : de quoi l’inciter à bluffer.
+Troisième jeu : **Les complices**, de 4 à 10 joueurs, le contraire de L’intrus. Deux complices tirés en
+secret ont le même alibi (« au casino »), sans savoir qui est l’autre ; chaque innocent a un alibi à lui.
+Le téléphone pose deux questions sur la soirée, chacun répond à voix haute, et tout le monde a le droit
+de mentir. Puis chacun touche deux prénoms en secret : un complice, le sien et celui de l’autre ; un
+innocent, les deux qu’il soupçonne. Les complices gagnent s’ils se sont trouvés tous les deux et si
+moins de deux innocents (trois à partir de 7 joueurs) ont trouvé la paire ; sinon, les innocents
+gagnent. Ce jeu ne rapporte aucun point : l’écran de fin raconte qui a trompé qui. Il remplace Le
+complice, un quiz.
 
 Quatrième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -100,17 +102,17 @@ est rempli et que personne ne l’a deviné. Le premier seul en tête avec 2 man
 Ce jeu ne rapporte aucun point.
 
 Seule la partie compte : l’écran de fin dit qui gagne et ce qui s’est passé, sans classement. Les
-points ne s’y affichent que dans les jeux où ils désignent le gagnant (La bombe, Le complice). Pour les familles qui veulent quand même compter, les points de
+points ne s’y affichent que dans le jeu où ils désignent le gagnant (La bombe). Pour les familles qui veulent quand même compter, les points de
 toutes les parties s’additionnent en silence (une victoire aux échecs à deux en vaut 3, une nulle
 rien ; à L’intrus, 2 par civil gagnant, 6 par intrus ou dindon gagnant, 8 pour le joueur sans mot) :
 le lien « Le classement de la soirée », en bas de l’accueil, mène à la page qui les montre, puis au
 podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
 L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
-faussaires, Les filous),
+faussaires, Les complices, Les filous),
 « Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
 La taupe), puis « Les autres jeux »
-(Le complice, Le grain de sable). Chaque jeu porte sa `famille` dans le registre ;
+(Le grain de sable). Chaque jeu porte sa `famille` dans le registre ;
 les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 
 ## Prérequis
@@ -173,6 +175,7 @@ src/app/
     installation/       faut-il proposer d'installer l'appli, et comment : règle pure + InstallationService,
                         branché dans AppComponent, qui écoute `beforeinstallprompt` et `appinstalled`
     partage/            feuille de partage de l'appareil ou presse-papiers : règles pures + PartageService
+    toucher/            anti double toucher : ignorer un doigt qui retombe sur l'écran suivant (pur)
     transfert/          texte des réglages à emporter sur un autre téléphone : encodage, décodage et
                         validation purs + TransfertService ; les mots de la famille passent par le
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
@@ -212,11 +215,11 @@ src/app/
       data/             thèmes (themes.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionBombeStore
-    le-complice/
-      domaine/          tirage du complice et des questions, points, anti double toucher : TypeScript pur
-      data/             questions à trois choix, rangées par famille (questions.json)
+    les-complices/
+      domaine/          tirage des complices et des alibis, verdict, meilleurs bluffs : TypeScript pur
+      data/             alibis (alibis.json) et questions posées à la table (questions.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionCompliceStore
+      ui/               écrans Angular et SessionComplicesStore
     le-grain-de-sable/
       domaine/          cibles, mesure du temps, écart à la demi-seconde, liste et annonces, verdict : TypeScript pur
       data/             questions lues à la table (questions.json)
@@ -290,13 +293,13 @@ vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
-La session du Complice passe par les états `roles` (chacun lit son rôle avec le bouton sous la
-carte), `quiz` (le téléphone passe de main en main, puis le joueur répond seul aux cinq
-questions, ou trois à partir de 7 joueurs : le nombre est fixé au début de la partie), `scores`, `vote`, `revelation` et `fin`. La vue donnée aux écrans (`ui/vue-partie.ts`)
-ne contient, avant la révélation, que ce que peut voir celui qui tient le téléphone : son rôle, ses
-questions, et la bonne réponse s'il est le complice ; jamais le rôle, les réponses ou le vote d'un
-autre. Un toucher qui suit de moins d'une demi-seconde l'arrivée d'un écran est ignoré : les
-réponses se succèdent au même endroit, un double toucher ne répond pas à la question suivante.
+La session des Complices passe par les états `cartes` (chacun lit la sienne), `question` (deux fois),
+`debat`, `vote`, `depouillement` et `fin` ; `relecture` interrompt la discussion pour rouvrir une seule
+carte, puis revient où la table en était. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient,
+avant la fin, que la carte de celui qui tient le téléphone. Au vote, complices et innocents ont le même
+écran, la même consigne et la même liste, votant compris ; le téléphone ne refuse aucun choix, car un
+refus trahirait un camp. Le prénom d’un joueur passe toujours par `app-prenom`, qui l’accompagne de sa
+couleur, et une carte ouverte ne se referme pas toute seule. Rien ne va au classement ni à l’historique.
 
 La session du Grain de sable passe par les états `roles`, puis `passage`, `essai`, `chrono` et
 `ecart` pour chaque joueur, `annonces` et `bilan` pour chaque manche, enfin `debat`, `vote` et `fin`.
@@ -423,15 +426,10 @@ et sans navigateur :
   simulé, « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone
   et ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les trois affichages. « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
-  texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Le complice (`e2e/le-complice.spec.ts`) : une partie complète de
-  3 manches à 4 joueurs, où le complice est démasqué puis passe inaperçu, en lisant les rôles et en
-  retrouvant les bonnes réponses dans `questions.json` ; une manche avec la seule famille
-  « Géographie » (choix gardé après rechargement, lancement bloqué sans famille) ; un appareil qui ne
-  gardait que l'ancienne famille « Pour les petits » et repart avec toutes les familles ; la reprise à la même
-  question après un rechargement ; et, à 360 × 740 avec de longs prénoms et les plus longues questions, dans les trois
-  affichages, chaque écran ouvert en haut de page, sans mot coupé ni débordement, le bouton de
-  lecture du rôle à l'écran dès l'arrivée et immobile pendant l'appui, des réponses et des suspects
-  en grandes cibles espacées. Pour La pendule d’échecs
+  texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Les complices (`e2e/les-complices.spec.ts`) :
+  une victoire de chaque camp, des complices qui se trompent de partenaire, une carte relue, un rechargement
+  à chaque étape sans rien révéler, un téléphone qui a joué à l’ancien quiz, et chaque écran à 360 × 740 avec
+  de longs prénoms dans les trois affichages. Pour La pendule d’échecs
   (`e2e/la-pendule.spec.ts`), l'horloge de la page est arrêtée puis avancée par `page.clock` : une
   partie perdue au temps (les 10 dernières secondes en rouge, la victoire au classement, la revanche
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
@@ -504,22 +502,20 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points, comme La taupe, Les faussaires, Les filous et Le grain de sable, n'appelle ni l'un ni l'autre.
+   Un jeu sans points, comme La taupe, Les faussaires, Les complices, Les filous et Le grain de sable, n'appelle ni l'un ni l'autre.
 
 Retirer un jeu, c'est supprimer son dossier, ses scénarios et son entrée du registre, puis ajouter son
 nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son ancienne adresse ramène
-à l'accueil d'elle-même, et ce qu'il a laissé dans le stockage du téléphone est ignoré.
+à l'accueil d'elle-même (celle d'un jeu remplacé se redirige dans `app.routes.ts`), et ce qu'il a laissé dans le stockage du téléphone est ignoré.
 
 ## Réglages retenus et « Rejouer »
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
-(`intrus:reglages`, `la-bombe:reglages`, `le-complice:reglages`,
+(`intrus:reglages`, `la-bombe:reglages`,
 `la-pendule:reglages`, `echec-et-paire:reglages`, `echecs-au-de:reglages`,
 `la-taupe:reglages`, `les-faussaires:reglages`, `les-filous:reglages`), ainsi que le dernier jeu
 lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche (`normale` ou
-`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Pour Le complice, ce sont le nombre de
-manches et l’option « Complice démasqué, complice ruiné », décochée sur un appareil neuf ; une partie
-enregistrée avant l’option se joue sans elle. Le
+`courte`) ; une session enregistrée avant le choix de la mèche se joue avec la mèche normale. Les complices n’a pas de réglage. Le
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
 qui retiennent les deux joueurs à leurs couleurs (La taupe retient ses quatre places) : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
@@ -573,42 +569,14 @@ comptent. Un appareil qui ne gardait qu'elle revient aux familles par défaut, t
 Pour les distinguer d'un choix récent, chaque choix enregistré depuis compte `pour-les-petits`
 parmi les familles écartées.
 
-## Ajouter ou modifier des questions du Complice
+## Ajouter ou modifier des alibis et des questions des Complices
 
-Les questions sont dans `src/app/games/le-complice/data/questions.json`, rangées par famille :
-
-```json
-{
-  "id": "nature-et-sciences",
-  "nom": "Nature et sciences",
-  "questions": [
-    { "question": "Combien de cœurs a une pieuvre ?", "choix": ["1", "3", "2"], "reponse": "3" }
-  ]
-}
-```
-
-Quatre familles de culture générale, pensées pour une tablée d'adultes : « Nature et sciences »,
-« Géographie », « Histoire et culture » et « Chiffres et jeux ». Pas de question de cahier d'école
-(calcul mental, figures, cris et pattes d'animaux), de comptine ni de dessin animé : une question que toute la table réussit ne sert à rien, puisque c'est sur les scores
-qu'on démasque le complice. Une question porte sur un fait indiscutable et intemporel : pas
-d'actualité, de chiffre approximatif, de record qui change, ni de « le plus » discutable. Les deux
-mauvais choix sont des pièges plausibles. Dans le doute, on l'écarte. Le test `questions.test.ts`
-vérifie le fichier (familles connues, dans l'ordre de l'écran, au moins 25 questions par famille
-pour qu'une famille cochée seule suffise à la plus longue partie, au moins 120 en tout, trois
-choix différents dont la bonne réponse, aucun doublon même d'une famille à l'autre, 90 caractères
-au plus par question et 28 par choix, aucun mot de plus de 14 lettres, typographie française avec
-une espace insécable avant « ? ») : lancez `npm run test:domaine` après chaque modification. Une
-nouvelle famille doit aussi être ajoutée à la liste attendue de ce test.
-
-Dans la configuration du Complice, le volet « Les questions » propose les familles à cocher, toutes
-cochées par défaut. Le choix est gardé sur l'appareil (clé `le-complice:familles-ecartees`, qui
-retient les familles décochées : une famille ajoutée plus tard arrive cochée). Sans famille cochée,
-la partie ne se lance pas. Les questions d'une manche sont tirées dans les familles cochées ; une
-question n'est pas reposée tant qu'il en reste de nouvelles, et l'ordre des choix est tiré à chaque
-manche. Une partie enregistrée avant les familles se reprend avec toutes les questions.
-L'ancienne famille « Pour les petits » a été retirée : un appareil qui ne gardait qu'elle revient à
-toutes les familles, et une partie en cours lancée avec elle finit sa manche avec les questions déjà
-tirées, puis tire les suivantes dans toutes les familles.
+Les alibis sont dans `src/app/games/les-complices/data/alibis.json`. Chacun se lit après « Tu étais » :
+« au casino », « sur une péniche ». Un bon alibi évoque des bruits, des odeurs, des gens, et tient en
+quelques mots courts (30 caractères au plus). Les questions, dans `questions.json`, doivent avoir une
+réponse possible pour tous les alibis, sans obliger à nommer le lieu : « Qu’est-ce qui sentait fort ? ». Le
+test `donnees.test.ts` vérifie les deux fichiers. Un alibi ou une question déjà passés sur l’appareil ne
+reviennent pas tant qu’il en reste assez de nouveaux (`les-complices:deja-vus`).
 
 ## Ajouter ou modifier des mots
 
