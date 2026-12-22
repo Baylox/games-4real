@@ -85,6 +85,15 @@ export class PartieNuitComponent {
   /** La table hésite entre plusieurs personnes : le téléphone tirera au sort. */
   protected readonly exAequo = linkedSignal({ source: this.cle, computation: () => false });
 
+  /**
+   * Le contenu affiché : l'écran, plus ce qui le remplace sans en changer (l'appel couvert puis
+   * repris, l'égalité déclarée ou retirée). Le bouton touché disparaît avec lui : le focus doit
+   * suivre jusqu'au nouveau titre.
+   */
+  private readonly contenuAffiche = computed(
+    () => `${this.cle()}|${this.store.appelCouvert()}|${this.exAequo()}`,
+  );
+
   protected readonly libelles = {
     annonceDeLaNuit,
     chapeauDuCompte,
@@ -97,7 +106,7 @@ export class PartieNuitComponent {
   };
 
   constructor() {
-    revenirEnHautAChaqueEcran(this.cle);
+    revenirEnHautAChaqueEcran(this.contenuAffiche);
     const veille = inject(VeilleService);
     veille.activer();
     inject(DestroyRef).onDestroy(() => veille.desactiver());

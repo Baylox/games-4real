@@ -362,6 +362,38 @@ describe('PartieNuitComponent', () => {
     });
   });
 
+  describe('au clavier ou au lecteur d’écran, le focus suit le titre', () => {
+    /** Le bouton activé au clavier : il a le focus avant d'être touché. */
+    async function activer(montage: Montage, libelle: string): Promise<void> {
+      const cible = bouton(montage.racine, libelle);
+      cible.focus();
+      await toucher(montage, cible);
+    }
+
+    const titreFocalise = (racine: HTMLElement): void => {
+      expect(document.activeElement).toBe(racine.querySelector('h1'));
+    };
+
+    it('après « Reprendre l’appel »', async () => {
+      const montage = await monter(enPleinAppel());
+      await activer(montage, 'Reprendre l’appel');
+      expect(elements(montage.racine, 'question')).toHaveLength(1);
+      titreFocalise(montage.racine);
+    });
+
+    it('après « Il y a égalité », puis « Il n’y a pas égalité »', async () => {
+      const montage = await monter(passerLaNuit([]));
+      const { racine } = montage;
+      await activer(montage, 'Choisir qui décroche');
+      await activer(montage, 'Il y a égalité');
+      expect(titre(racine)).toBe('Égalité');
+      titreFocalise(racine);
+      await activer(montage, 'Il n’y a pas égalité');
+      expect(titre(racine)).toBe('Qui est le plus pointé ?');
+      titreFocalise(racine);
+    });
+  });
+
   describe('l’aube', () => {
     it('compte les tableaux quand toute la table regarde', async () => {
       const montage = await monter(passerLaNuit([BRUNO, EMMA]));
