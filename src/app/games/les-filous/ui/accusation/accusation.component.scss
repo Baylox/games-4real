@@ -1,0 +1,44 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.accusation__titre {
+  @include commun.mots-entiers;
+}
+
+.accusation__liste {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.accusation__choix {
+  @include commun.grande-cible;
+
+  &[aria-pressed='true'] {
+    border-color: var(--action);
+  }
+}
+
+.accusation__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.accusation__prenom,
+.accusation__detail {
+  @include commun.mots-entiers;
+
+  display: block;
+}
+
+.accusation__detail {
+  color: var(--texte-doux);
+  font-weight: 500;
+}
+
+.accusation__retour {
+  align-self: flex-start;
+}

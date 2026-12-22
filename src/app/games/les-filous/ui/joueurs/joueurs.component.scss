@@ -1,0 +1,22 @@
+@use '../commun';
+
+.joueurs__texte {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--espace-1);
+}
+
+.joueurs__prenom,
+.joueurs__detail {
+  @include commun.mots-entiers;
+
+  display: block;
+}
+
+.joueurs__prenom {
+  font-weight: 650;
+}
+
+.joueurs__detail {
+  color: var(--texte-doux);
+}

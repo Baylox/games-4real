@@ -1,0 +1,30 @@
+@use '../commun';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-4);
+  text-align: left;
+}
+
+.contrat__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.contrat__nom,
+.contrat__phrase {
+  @include commun.mots-entiers;
+
+  display: block;
+}
+
+.contrat__nom {
+  color: var(--texte);
+  font-weight: 700;
+}
+
+.contrat__phrase {
+  color: var(--texte-doux);
+  font-weight: 500;
+}
