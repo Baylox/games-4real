@@ -1,5 +1,15 @@
-<details class="regles" data-testid="regles">
+<details class="regles" data-testid="regles" (toggle)="surBascule($event)">
   <summary>Les règles du jeu</summary>
+  @if (voix.disponible()) {
+    <button
+      type="button"
+      class="bouton bouton--secondaire regles__ecouter"
+      data-testid="ecouter-regles"
+      (click)="ecouterOuArreter()"
+    >
+      {{ voix.enLecture() ? 'Arrêter' : 'Écouter' }}
+    </button>
+  }
   <p class="regles__but" data-testid="regles-but">{{ regles().but }}</p>
   <ol data-testid="regles-etapes">
     @for (etape of regles().etapes; track etape) {

@@ -56,6 +56,8 @@ export interface PreferencesTransferees {
   readonly grandTexte: boolean;
   /** `null` : l'autre téléphone n'a rien choisi, le système décide. */
   readonly fortContraste: boolean | null;
+  /** Absent d'un texte copié avant ce réglage : le téléphone garde alors le sien. */
+  readonly lectureFacile?: boolean;
 }
 
 export interface Reglages {
@@ -86,16 +88,25 @@ interface ContenuTransfere {
     readonly v: boolean;
     readonly g: boolean;
     readonly c: boolean | null;
+    readonly l?: boolean;
   };
 }
 
 export function encoderReglages(reglages: Reglages): string {
-  const { affichageMot, sons, vibrations, grandTexte, fortContraste } = reglages.preferences;
+  const { affichageMot, sons, vibrations, grandTexte, fortContraste, lectureFacile } =
+    reglages.preferences;
   const contenu: ContenuTransfere = {
     j: reglages.joueurs,
     p: reglages.enPause,
     m: reglages.motsFamille,
-    r: { a: affichageMot, s: sons, v: vibrations, g: grandTexte, c: fortContraste },
+    r: {
+      a: affichageMot,
+      s: sons,
+      v: vibrations,
+      g: grandTexte,
+      c: fortContraste,
+      l: lectureFacile,
+    },
   };
   const donnees = versBase64Url(JSON.stringify(contenu));
   return `${PREFIXE_TRANSFERT}:${VERSION_TRANSFERT}:${donnees}:${sommeDeControle(donnees)}`;
@@ -156,17 +167,25 @@ function valider(valeur: unknown, lireMots: LireMots): Reglages | null {
 }
 
 function validerPreferences(r: Record<string, unknown>): PreferencesTransferees | null {
-  const { a, s, v, g, c } = r;
+  const { a, s, v, g, c, l } = r;
   if (
     !estModeAffichageMot(a) ||
     typeof s !== 'boolean' ||
     typeof v !== 'boolean' ||
     typeof g !== 'boolean' ||
-    (c !== null && typeof c !== 'boolean')
+    (c !== null && typeof c !== 'boolean') ||
+    (l !== undefined && typeof l !== 'boolean')
   ) {
     return null;
   }
-  return { affichageMot: a, sons: s, vibrations: v, grandTexte: g, fortContraste: c };
+  return {
+    affichageMot: a,
+    sons: s,
+    vibrations: v,
+    grandTexte: g,
+    fortContraste: c,
+    ...(l === undefined ? {} : { lectureFacile: l }),
+  };
 }
 
 function estObjet(valeur: unknown): valeur is Record<string, unknown> {

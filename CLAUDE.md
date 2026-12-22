@@ -45,6 +45,19 @@ Commencer par les tests des règles, et dire dans la PR ce qui a changé dans le
 
 Les joueurs sont une famille d'adultes, pas des enfants. Pas d'option, de famille de mots ou de réglage « pour les petits », pas de ton enfantin ; des thèmes, des mots et des durées pensés pour des adultes qui aiment se chambrer. Un jeu où chacun attend son tour en regardant les autres est à revoir : toute la table doit avoir quelque chose à faire ou à miser à chaque tour. On conçoit pour le plaisir de la partie, pas pour le classement de la soirée : gagner ou perdre la partie suffit, ne pas inventer de points pour alimenter le total.
 
+## Lecture facile
+
+Tout le monde joue à armes égales, quelle que soit sa vitesse de lecture. Pour chaque jeu et chaque écran :
+
+- **Rien à écrire sans faute** : une réponse se dit à voix haute ou se touche, et la table tranche avec une règle courte.
+- **Rien de nouveau à lire pendant que le temps court** : ce qu'il faut lire s'affiche avant le chrono, sans limite de temps.
+- **Règles** : `reglesDuJeu` écrites avec `ecrireRegles` et affichées par `app-regles` (`shared/ui/regles/`). Un but en une phrase, six étapes au plus, une idée par phrase, les cas rares dans `details`. Chaque jeu vérifie `fautesDeLectureFacile` dans ses tests.
+- **Un écran, une consigne** principale ; les explications secondaires plus bas, ou en moins.
+- **Secret** (mot, rôle, carte) en quelques mots, à relire tant que le téléphone est entre ses mains. Relire ou prendre son temps ne se remarque pas : ni vibration, ni son, ni écran différent.
+- **Texte** aligné à gauche, 60 caractères par ligne au plus, interligne d'au moins 1,5. Ni italique ni texte tout en capitales (un test le refuse) : la graisse ou la couleur, doublées d'un mot.
+- **Affichages** : tester les écrans à 360 px avec `AFFICHAGES` (`e2e/confort.ts`), « Lecture facile » comprise, seule et avec « Grand texte ». Ce réglage change la police et l'espacement : jamais de taille calculée sur une police, jamais de hauteur fixe sans la vérifier dans ces affichages.
+- **Écouter** (`core/voix/`) ne lit que les règles, jamais un secret.
+
 ## Concevoir un nouveau jeu
 
 Cas d'école : « De 1 à 10 » (numéro secret, réponse « à la hauteur » de son numéro, capitaine qui range les joueurs) a été codé, testé, publié… puis retiré, parce qu'une famille ne le comprenait pas et ne pouvait pas trancher sans dispute. Avant d'écrire l'issue d'un nouveau jeu, vérifier et écrire dans l'issue que :

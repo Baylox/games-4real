@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -303,57 +304,60 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     await page.screenshot({ path: info.outputPath(`${nom}.png`) });
   }
 
-  test('la pendule tient dans l’écran, les deux moitiés bien grandes, et chaque écran s’ouvre en haut', async ({
-    page,
-  }, info) => {
-    await page.clock.install();
-    await inscrireLesJoueurs(page, PRENOMS_LONGS);
-    await page.goto('./#/la-pendule');
-    await expect(
-      page.getByRole('heading', { name: 'La pendule d’échecs', level: 1 }),
-    ).toBeVisible();
-    await verifier(page, 'configuration', info);
-    await page.getByText('Les règles du jeu').click();
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    // Tout déplié : les détails et l'exemple compris.
-    await page.locator('app-regles details').evaluateAll((volets) => {
-      volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+  for (const affichage of AFFICHAGES) {
+    test(`la pendule tient dans l’écran, les deux moitiés bien grandes, et chaque écran s’ouvre en haut, affichage ${affichage}`, async ({
+      page,
+    }, info) => {
+      await page.clock.install();
+      await choisirLAffichage(page, affichage);
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await page.goto('./#/la-pendule');
+      await expect(
+        page.getByRole('heading', { name: 'La pendule d’échecs', level: 1 }),
+      ).toBeVisible();
+      await verifier(page, 'configuration', info);
+      await page.getByText('Les règles du jeu').click();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      // Tout déplié : les détails et l'exemple compris.
+      await page.locator('app-regles details').evaluateAll((volets) => {
+        volets.forEach((volet) => ((volet as HTMLDetailsElement).open = true));
+      });
+      await verifier(page, 'regles', info);
+
+      await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
+      await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
+      await arreterLHorloge(page);
+      await lancerLaPartie(page);
+      await verifier(page, 'pendule', info);
+
+      await toucher(page, 'Commencer');
+      await avancer(page, 2_000);
+      await verifier(page, 'tour', info);
+
+      // Les deux moitiés tiennent dans l'écran, sans se recouvrir, et se touchent sans viser.
+      const cadres = await page.locator('[data-testid^="moitie-"]').evaluateAll((moities) =>
+        moities.map((element) => {
+          const { top, bottom } = element.getBoundingClientRect();
+          return { haut: top, bas: bottom };
+        }),
+      );
+      expect(cadres).toHaveLength(2);
+      const [noirs, blancs] = cadres;
+      expect(noirs.haut).toBeGreaterThanOrEqual(0);
+      expect(blancs.bas).toBeLessThanOrEqual(HAUTEUR);
+      expect(noirs.bas).toBeLessThanOrEqual(blancs.haut);
+      for (const cadre of cadres) {
+        expect(cadre.bas - cadre.haut).toBeGreaterThanOrEqual(150);
+      }
+      await expect(moitie(page, 'noirs')).toHaveCSS('transform', /^matrix\(-1, /);
+
+      await toucher(page, 'Fin de partie');
+      await verifier(page, 'declaration', info);
+      await toucher(page, 'Marie-Christine');
+      await expect(page.getByTestId('titre-fin')).toHaveText('Marie-Christine gagne');
+      await verifier(page, 'fin', info);
     });
-    await verifier(page, 'regles', info);
-
-    await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
-    await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
-    await arreterLHorloge(page);
-    await lancerLaPartie(page);
-    await verifier(page, 'pendule', info);
-
-    await toucher(page, 'Commencer');
-    await avancer(page, 2_000);
-    await verifier(page, 'tour', info);
-
-    // Les deux moitiés tiennent dans l'écran, sans se recouvrir, et se touchent sans viser.
-    const cadres = await page.locator('[data-testid^="moitie-"]').evaluateAll((moities) =>
-      moities.map((element) => {
-        const { top, bottom } = element.getBoundingClientRect();
-        return { haut: top, bas: bottom };
-      }),
-    );
-    expect(cadres).toHaveLength(2);
-    const [noirs, blancs] = cadres;
-    expect(noirs.haut).toBeGreaterThanOrEqual(0);
-    expect(blancs.bas).toBeLessThanOrEqual(HAUTEUR);
-    expect(noirs.bas).toBeLessThanOrEqual(blancs.haut);
-    for (const cadre of cadres) {
-      expect(cadre.bas - cadre.haut).toBeGreaterThanOrEqual(150);
-    }
-    await expect(moitie(page, 'noirs')).toHaveCSS('transform', /^matrix\(-1, /);
-
-    await toucher(page, 'Fin de partie');
-    await verifier(page, 'declaration', info);
-    await toucher(page, 'Marie-Christine');
-    await expect(page.getByTestId('titre-fin')).toHaveText('Marie-Christine gagne');
-    await verifier(page, 'fin', info);
-  });
+  }
 });
 
 test('Armageddon : la nulle fait gagner les noirs ; « Fin de partie » avant « Commencer »', async ({

@@ -154,6 +154,7 @@ describe('ChangerDeTelephoneComponent', () => {
             vibrations: true,
             grandTexte: true,
             fortContraste: null,
+            lectureFacile: false,
           },
         },
       });

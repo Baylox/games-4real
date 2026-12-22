@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'];
 
@@ -368,19 +369,6 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
   const HAUTEUR = 740;
   test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
 
-  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
-
-  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
-    if (mode === 'habituel') {
-      return;
-    }
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page
-      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
-      .check();
-  }
-
   interface Defauts {
     readonly motsCoupes: string[];
     readonly horsEcran: string[];
@@ -425,14 +413,14 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     }, LARGEUR);
   }
 
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : chaque écran s’ouvre en haut, rien ne dépasse, le bouton de lecture est sous la main`, async ({
       page,
     }, info) => {
       test.slow();
       await page.clock.install();
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
-      await choisirLeMode(page, mode);
+      await choisirLAffichage(page, mode);
       await page.goto('./#/les-faussaires');
       await expect(titre(page)).toHaveText('Les faussaires');
 

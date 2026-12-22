@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AFFICHAGES, choisirLAffichage, type Affichage } from './confort';
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -6,9 +7,6 @@ const NOEL = new Date('2026-12-24T20:00:00+01:00');
 const UN_JOUR_EN_MS = 24 * 60 * 60 * 1000;
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
-
-type Confort = 'habituel' | 'grand texte' | 'fort contraste';
-const CONFORTS: readonly Confort[] = ['habituel', 'grand texte', 'fort contraste'];
 
 const carte = (page: Page) => page.getByTestId('carte-installation');
 
@@ -31,14 +29,9 @@ async function signalerInstallable(page: Page): Promise<void> {
 const inviteOuverte = (page: Page): Promise<string | null> =>
   page.evaluate(() => sessionStorage.getItem('invite-ouverte'));
 
-async function reglerLeConfort(page: Page, confort: Confort): Promise<void> {
+async function reglerLeConfort(page: Page, confort: Affichage): Promise<void> {
   await page.goto('./');
-  if (confort === 'habituel') {
-    return;
-  }
-  await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-  const reglage = confort === 'grand texte' ? /^Grand texte/ : /^Fort contraste/;
-  await page.getByRole('switch', { name: reglage }).check();
+  await choisirLAffichage(page, confort);
   await page.reload();
 }
 
@@ -129,7 +122,7 @@ test.describe('sur un téléphone Android', () => {
     await expect(carte(page)).toHaveCount(0);
   });
 
-  for (const confort of CONFORTS) {
+  for (const confort of AFFICHAGES) {
     test(`la carte tient à 360 × 740, affichage ${confort}`, async ({ page }) => {
       await reglerLeConfort(page, confort);
       await expect(page.getByRole('link', { name: /L’intrus/ }).first()).toBeVisible();
@@ -178,7 +171,7 @@ test.describe('sur un iPhone, avec Safari', () => {
     await expect(carte(page)).toHaveCount(0);
   });
 
-  for (const confort of CONFORTS) {
+  for (const confort of AFFICHAGES) {
     test(`la carte tient à 360 × 740, affichage ${confort}`, async ({ page }) => {
       await reglerLeConfort(page, confort);
 
