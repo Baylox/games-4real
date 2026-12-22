@@ -1,0 +1,59 @@
+<header class="ecran__entete">
+  <h1>Vérifiez les plis</h1>
+  <p class="chapeau">Comptez les plis posés devant chacun.</p>
+</header>
+
+<app-joueurs-filous
+  titre="Les plis de chacun"
+  testId="compte"
+  [joueurs]="joueurs()"
+  [details]="comptes()"
+/>
+
+<section class="section compte__detail" aria-labelledby="titre-detail">
+  <h2 id="titre-detail">Une erreur&nbsp;?</h2>
+  <p class="chapeau">Touche le pli à corriger.</p>
+  <ol class="compte__plis" role="list">
+    @for (gagnant of plis(); track $index; let index = $index) {
+      <li>
+        <button type="button" class="compte__pli" data-testid="pli-note" (click)="rang.set(index)">
+          <app-carte taille="mini" [teinte]="gagnant.teinte" />
+          <span class="compte__texte">Pli {{ index + 1 }}&nbsp;: {{ gagnant.prenom }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+  <button type="button" class="bouton bouton--discret compte__relire" (click)="relire.emit()">
+    Relire mon contrat
+  </button>
+</section>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="confirmer.emit()">
+    Le compte est bon
+  </button>
+</div>
+
+<app-fenetre [ouverte]="rang() !== null" titre="Corriger un pli" (fermee)="rang.set(null)">
+  <!-- « Le pli 1 » a le rang 0 : on compare à `null`, pas à une valeur vraie. -->
+  @if (rang() !== null) {
+    <p class="compte__question" data-testid="question-correction">
+      Qui a ramassé le pli {{ (rang() ?? 0) + 1 }}&nbsp;?
+    </p>
+    <ul class="compte__choix" role="list" aria-label="Les joueurs">
+      @for (joueur of joueurs(); track joueur.id) {
+        <li>
+          <button
+            type="button"
+            class="compte__joueur"
+            data-testid="corriger"
+            (click)="attribuer(joueur.id)"
+          >
+            <app-carte taille="mini" [teinte]="joueur.teinte" />
+            <span class="compte__texte">{{ joueur.prenom }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</app-fenetre>

@@ -1,0 +1,36 @@
+@use '../commun';
+
+.fenetre {
+  width: min(calc(100vw - 2 * var(--espace-3)), 30rem);
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--espace-3));
+  padding: var(--espace-5) var(--espace-4) 0;
+  border: 0;
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+  color: var(--texte);
+  box-shadow: var(--ombre);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: rgb(5 10 25 / 75%);
+  }
+}
+
+.fenetre__titre {
+  @include commun.mots-entiers;
+
+  margin-bottom: var(--espace-4);
+}
+
+// « Fermer » reste visible quand le contenu défile.
+.fenetre__bas {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--espace-4);
+  padding-block: var(--espace-3) var(--espace-4);
+  background: var(--surface-creuse);
+}

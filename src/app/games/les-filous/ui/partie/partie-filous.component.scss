@@ -1,0 +1,12 @@
+.partie__barre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+  margin-block: calc(-1 * var(--espace-4)) calc(-1 * var(--espace-5));
+  margin-inline: calc(-1 * var(--espace-2));
+}
+
+.partie__relire {
+  align-self: flex-start;
+}

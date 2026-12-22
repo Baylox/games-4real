@@ -1,0 +1,43 @@
+<header class="ecran__entete">
+  <h1>Pli {{ pli() }} sur {{ nombreDePlis }}</h1>
+  <p class="chapeau">Tu ramasses le pli&nbsp;? Touche ton prénom.</p>
+</header>
+
+<ul class="plis__joueurs" role="list" aria-label="Qui ramasse le pli">
+  @for (joueur of joueurs(); track joueur.id) {
+    <li>
+      <button
+        type="button"
+        class="plis__joueur"
+        data-testid="gagnant"
+        (click)="ramasse.emit(joueur.id)"
+      >
+        <app-carte taille="mini" [teinte]="joueur.teinte" />
+        <span class="plis__prenom">{{ joueur.prenom }}</span>
+        <span class="plis__compte">{{ formaterPlis(joueur.plis) }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+<p role="status" data-testid="dernier-pli">
+  @if (precedent(); as gagnant) {
+    Pli {{ pli() - 1 }}&nbsp;: {{ gagnant.prenom }}.
+  } @else {
+    Aucun pli ramassé pour l’instant.
+  }
+</p>
+
+<div class="plis__actions">
+  <button
+    type="button"
+    class="bouton bouton--secondaire"
+    [disabled]="precedent() === null"
+    (click)="annuler.emit()"
+  >
+    Annuler le dernier pli
+  </button>
+  <button type="button" class="bouton bouton--discret" (click)="relire.emit()">
+    Relire mon contrat
+  </button>
+</div>
