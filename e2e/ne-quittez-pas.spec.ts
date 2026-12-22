@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 
@@ -82,6 +83,7 @@ async function lireSaCarte(
   // Le prénom d'un complice garde sa couleur sur la carte ouverte.
   for (const repere of await page.getByTestId('voleurs').locator('.carte__dos').all()) {
     await expect(repere).toHaveCSS('opacity', '1');
+    expect((await repere.boundingBox())?.width ?? 0).toBeGreaterThan(8);
   }
   // La carte qui s'ouvre ne fait pas bouger le bouton sous le doigt.
   expect(await bouton.boundingBox()).toEqual(avant);
@@ -412,19 +414,6 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
   const HAUTEUR = 740;
   test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
 
-  type Mode = 'habituel' | 'grand-texte' | 'fort-contraste';
-
-  async function choisirLeMode(page: Page, mode: Mode): Promise<void> {
-    if (mode === 'habituel') {
-      return;
-    }
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page
-      .getByRole('switch', { name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/ })
-      .check();
-  }
-
   /** Mots coupés ou sortis de l'écran, et textes en italique, en capitales ou centrés hors boutons. */
   function defautsDeLecture(page: Page): Promise<string[]> {
     return page.evaluate((largeur) => {
@@ -465,14 +454,36 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     }, LARGEUR);
   }
 
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  test('à 8, la carte d’un voleur garde ses deux complices entiers, dans le plus grand affichage', async ({
+    page,
+  }, info) => {
+    const huit = [...PRENOMS_LONGS, 'Marie-Antoinette', 'Christopher', 'Marie-Françoise'];
+    await page.clock.install();
+    await inscrireLesJoueurs(page, huit);
+    await choisirLAffichage(page, 'lecture-facile-et-grand-texte');
+    await page.goto('./#/ne-quittez-pas');
+    await lancer(page);
+    const { bande } = await lireToutesLesCartes(page, huit, async (nom) => {
+      if (nom.startsWith('carte-')) {
+        const depassement = await page
+          .getByTestId('carte')
+          .evaluate((contenu) => contenu.scrollHeight - contenu.clientHeight);
+        expect.soft(depassement, nom).toBeLessThanOrEqual(0);
+        await page.clock.runFor(1_000);
+        await page.screenshot({ path: info.outputPath(`huit-${nom}.png`) });
+      }
+    });
+    expect(bande).toHaveLength(3);
+  });
+
+  for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : chaque écran se lit sans effort, rien ne dépasse`, async ({
       page,
     }, info) => {
       test.slow();
       await page.clock.install();
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
-      await choisirLeMode(page, mode);
+      await choisirLAffichage(page, mode);
       await page.goto('./#/ne-quittez-pas');
       await expect(titre(page)).toHaveText('Ne quittez pas');
 

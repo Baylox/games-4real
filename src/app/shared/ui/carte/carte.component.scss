@@ -68,8 +68,9 @@
   --largeur-dos: 2.3rem;
 }
 
-// En grande taille, le dos prend la place exacte de la face, qui fixe les dimensions.
-:host(.carte--grande) .carte__dos {
+// En grande taille, le dos prend la place exacte de la face, qui fixe les dimensions. `>` : une
+// petite carte posée sur la face, à côté d'un prénom, garde sa taille et son dos visible.
+:host(.carte--grande) > .carte__dos {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
@@ -100,7 +101,6 @@
     opacity calc(var(--duree-carte) * 0.6) ease-out;
 }
 
-// `>` : une petite carte posée sur la face, à côté d'un prénom, garde son dos visible.
 :host(.carte--ouverte) {
   > .carte__dos {
     opacity: 0;
