@@ -1,0 +1,41 @@
+<header class="ecran__entete">
+  <p class="moment" data-testid="moment">{{ jour() }}</p>
+  <h1 class="debat__titre">Le débat</h1>
+  <p class="chapeau" data-testid="chapeau-debat">{{ chapeau() }}</p>
+</header>
+
+@if (secondes() > 0) {
+  <p class="debat__minuteur" data-testid="minuteur">
+    <span class="debat__minuteur-titre">Temps de débat</span>
+    <span class="debat__minuteur-temps" role="timer" data-testid="temps-restant">{{
+      libelleTempsRestant(secondes())
+    }}</span>
+  </p>
+} @else {
+  <p class="debat__minuteur debat__minuteur--fini" data-testid="minuteur">
+    <span role="alert" data-testid="fin-debat">{{ messageFin }}</span>
+  </p>
+}
+
+<p class="debat__enjeu" data-testid="enjeu">{{ enjeu() }}</p>
+
+@if (reveles().length > 0) {
+  <section class="section" aria-labelledby="titre-reveles">
+    <h2 id="titre-reveles" class="debat__sous-titre">Les camps déjà connus</h2>
+    <ul class="liste" role="list">
+      @for (joueur of reveles(); track joueur.id) {
+        <li class="rangee" data-testid="revele">
+          <app-carte taille="mini" [teinte]="joueur.teinte" />
+          <span class="rangee__prenom">{{ joueur.prenom }}</span
+          ><span class="rangee__detail">{{ libelleCamp(joueur.camp) }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="voter.emit()">
+    Passer au vote
+  </button>
+</div>

@@ -1,0 +1,30 @@
+@use '../commun';
+
+.moment {
+  @include commun.etiquette;
+}
+
+.choix__titre {
+  @include commun.mots-entiers;
+}
+
+.choix__joueurs {
+  @include commun.liste-de-cibles;
+}
+
+.choix__joueur {
+  @include commun.grande-cible;
+
+  min-height: 3.5rem;
+
+  &[aria-pressed='true'] {
+    border-color: var(--action);
+  }
+}
+
+.choix__prenom {
+  @include commun.mots-entiers;
+
+  flex: 1;
+  min-width: 0;
+}

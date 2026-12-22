@@ -1,0 +1,198 @@
+import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
+import type { Camp } from '../domaine/types';
+import type { Bilan } from '../domaine/vote';
+import {
+  debatEnCours,
+  depouillementEnCours,
+  egaliteEnCours,
+  nuitEnCours,
+  recitDeLaPartie,
+  revelationDuJour,
+  voteEnCours,
+  type JourneeRacontee,
+  type JoueurRevele,
+  type JoueurVisible,
+} from '../session/lecture';
+import type { SessionFaussaires } from '../session/types';
+
+export type AvecTeinte<T> = T & { readonly teinte: Teinte };
+
+export type JoueurAffiche = AvecTeinte<JoueurVisible>;
+
+/**
+ * Tout ce que les écrans reçoivent de la session. Avant la fin, jamais un secret d'un autre que celui
+ * qui tient le téléphone, et rien ne dit jamais à un joueur que son télégramme est faux.
+ */
+export type VuePartie =
+  | {
+      readonly phase: 'lecture';
+      readonly numero: number;
+      readonly joueur: JoueurAffiche;
+      readonly vu: boolean;
+      readonly camp: Camp;
+      /** Le prénom de l'autre faussaire, pour un faussaire, tant qu'il n'est pas démasqué. */
+      readonly complice: string | null;
+      readonly sujet: string;
+      readonly dit: Camp;
+      readonly dernier: boolean;
+      readonly derniereNuit: boolean;
+    }
+  | {
+      readonly phase: 'confiance';
+      readonly numero: number;
+      readonly joueur: JoueurAffiche;
+      readonly autres: readonly JoueurAffiche[];
+      readonly dernier: boolean;
+    }
+  | {
+      readonly phase: 'debat';
+      readonly numero: number;
+      readonly fin: number;
+      readonly premier: JoueurAffiche;
+      readonly bilan: Bilan;
+      readonly reveles: readonly AvecTeinte<JoueurRevele>[];
+    }
+  | {
+      readonly phase: 'vote';
+      readonly numero: number;
+      readonly votant: JoueurAffiche;
+      readonly suspects: readonly JoueurAffiche[];
+      readonly dernier: boolean;
+    }
+  | {
+      readonly phase: 'egalite';
+      readonly numero: number;
+      readonly exAequo: readonly JoueurAffiche[];
+      readonly voix: number;
+      readonly arbitre: string;
+    }
+  | {
+      readonly phase: 'depouillement';
+      readonly numero: number;
+      readonly designe: string;
+      readonly decompte: readonly {
+        readonly joueur: JoueurAffiche;
+        readonly voix: number;
+      }[];
+    }
+  | {
+      readonly phase: 'revelation';
+      readonly numero: number;
+      readonly designe: JoueurAffiche;
+      readonly camp: Camp;
+      readonly bilan: Bilan;
+      readonly termine: boolean;
+    }
+  | {
+      readonly phase: 'fin';
+      readonly vainqueur: Camp;
+      readonly faussaires: readonly JoueurAffiche[];
+      readonly honnetes: readonly JoueurAffiche[];
+      readonly journees: readonly JourneeRacontee[];
+      readonly plusCrus: readonly { readonly prenom: string; readonly camp: Camp }[];
+      readonly fois: number;
+    };
+
+/**
+ * Ce que montre l'écran de la partie. `teinteDe` donne la teinte d'un joueur d'après son prénom :
+ * la vue la reçoit sans savoir où les couleurs des joueurs sont gardées.
+ */
+export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPrenom): VuePartie {
+  const avecTeinte = <T extends JoueurVisible>(joueur: T): AvecTeinte<T> => ({
+    ...joueur,
+    teinte: teinteDe(joueur.prenom),
+  });
+  switch (session.etape.phase) {
+    case 'nuit': {
+      const {
+        numero,
+        joueur,
+        temps,
+        vu,
+        camp,
+        complice,
+        telegramme,
+        autres,
+        dernier,
+        derniereNuit,
+      } = nuitEnCours(session);
+      return temps === 'confiance'
+        ? {
+            phase: 'confiance',
+            numero,
+            joueur: avecTeinte(joueur),
+            autres: autres.map(avecTeinte),
+            dernier,
+          }
+        : {
+            phase: 'lecture',
+            numero,
+            joueur: avecTeinte(joueur),
+            vu,
+            camp,
+            complice: complice?.prenom ?? null,
+            sujet: telegramme.sujet.prenom,
+            dit: telegramme.dit,
+            dernier,
+            derniereNuit,
+          };
+    }
+    case 'debat': {
+      const debat = debatEnCours(session);
+      return {
+        phase: 'debat',
+        ...debat,
+        premier: avecTeinte(debat.premier),
+        reveles: debat.reveles.map(avecTeinte),
+      };
+    }
+    case 'vote': {
+      const vote = voteEnCours(session);
+      return {
+        phase: 'vote',
+        ...vote,
+        votant: avecTeinte(vote.votant),
+        suspects: vote.suspects.map(avecTeinte),
+      };
+    }
+    case 'egalite': {
+      const { numero, exAequo, voix, arbitre } = egaliteEnCours(session);
+      return {
+        phase: 'egalite',
+        numero,
+        exAequo: exAequo.map(avecTeinte),
+        voix,
+        arbitre: arbitre.prenom,
+      };
+    }
+    case 'depouillement': {
+      const { numero, designe, decompte } = depouillementEnCours(session);
+      return {
+        phase: 'depouillement',
+        numero,
+        designe: designe.prenom,
+        decompte: decompte.map(({ joueur, voix }) => ({ joueur: avecTeinte(joueur), voix })),
+      };
+    }
+    case 'revelation': {
+      const revelation = revelationDuJour(session);
+      return { phase: 'revelation', ...revelation, designe: avecTeinte(revelation.designe) };
+    }
+    case 'fin': {
+      const { vainqueur, faussaires, honnetes, journees, lesPlusCrus, fois } =
+        recitDeLaPartie(session);
+      return {
+        phase: 'fin',
+        vainqueur,
+        faussaires: faussaires.map(avecTeinte),
+        honnetes: honnetes.map(avecTeinte),
+        journees,
+        plusCrus: lesPlusCrus.map(({ id, prenom }) => ({
+          prenom,
+          camp: faussaires.some((joueur) => joueur.id === id) ? 'faussaire' : 'honnete',
+        })),
+        fois,
+      };
+    }
+  }
+}

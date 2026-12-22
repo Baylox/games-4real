@@ -90,6 +90,7 @@ describe('Les jeux dans le chargement initial', () => {
 
   it('les bornes de joueurs ne tirent que d’autres bornes de joueurs', () => {
     for (const jeu of [
+      'les-faussaires',
       'la-guirlande',
       'le-chrono',
       'la-pendule',
