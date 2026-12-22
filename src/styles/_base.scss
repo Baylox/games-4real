@@ -12,6 +12,13 @@ html {
   background: var(--fond);
 }
 
+// WCAG 2.4.11 : au clavier, l'élément qui reçoit le focus défile au-dessus de la barre du
+// bas (.zone-pouce), avec la place de son contour de focus. Réservé au focus visible : au
+// doigt, rien ne bouge, et un élément touché n'est pas recentré plus bas qu'avant.
+html:has(:focus-visible) {
+  scroll-padding-bottom: calc(var(--hauteur-zone-pouce) + var(--espace-3));
+}
+
 body {
   margin: 0;
   min-height: 100dvh;

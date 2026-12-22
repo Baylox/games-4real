@@ -89,7 +89,7 @@ describe('titresDeLaSoiree', () => {
     assert.equal(titre(titres, 'demasque-le-plus-vite'), undefined);
   });
 
-  it('ne compte comme bouc émissaire que les civils, ni le provocateur ni le joueur sans mot', () => {
+  it('ne compte comme bouc émissaire que les civils, ni le dindon ni le joueur sans mot', () => {
     const sansCivilElimine = partie('civils', [
       ['Alice', 'civil'],
       ['Bruno', 'intrus', 2],

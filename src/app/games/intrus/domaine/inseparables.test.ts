@@ -80,7 +80,7 @@ describe('inséparables : configuration', () => {
     );
   });
 
-  it('compte la paire pour un seul civil : 6 joueurs avec un intrus, un joueur sans mot et un provocateur sont refusés', () => {
+  it('compte la paire pour un seul civil : 6 joueurs avec un intrus, un joueur sans mot et un dindon sont refusés', () => {
     assert.throws(
       () =>
         validerConfiguration(
@@ -234,7 +234,7 @@ describe('inséparables : élimination', () => {
     assert.equal(apres.statut, 'en-cours');
   });
 
-  it('compte le provocateur dans le camp des civils après la double sortie', () => {
+  it('compte le dindon dans le camp des civils après la double sortie', () => {
     const depart = construirePartie({
       roles: ['civil', 'civil', 'civil', 'dindon', 'intrus', 'sans-mot', 'civil'],
       inseparables: [0, 1],
@@ -245,7 +245,7 @@ describe('inséparables : élimination', () => {
     assert.equal(apres.statut, 'en-cours');
   });
 
-  it('laisse les inséparables en jeu quand le provocateur, l’intrus ou le joueur sans mot sont éliminés', () => {
+  it('laisse les inséparables en jeu quand le dindon, l’intrus ou le joueur sans mot sont éliminés', () => {
     const depart = construirePartie({
       roles: ['civil', 'civil', 'civil', 'dindon', 'intrus', 'sans-mot', 'civil'],
       inseparables: [0, 1],

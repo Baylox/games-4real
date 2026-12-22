@@ -24,8 +24,8 @@ const LIMITE_DE_RECHERCHE = 100;
 
 /**
  * Déduit les choix possibles des règles du domaine, sans les dupliquer.
- * Chaque rôle en option tient compte de ceux qui le précèdent : le provocateur du joueur sans mot,
- * les inséparables du joueur sans mot et du provocateur, l'enquêteur de tous les autres. L'enquêteur se
+ * Chaque rôle en option tient compte de ceux qui le précèdent : le dindon du joueur sans mot,
+ * les inséparables du joueur sans mot et du dindon, l'enquêteur de tous les autres. L'enquêteur se
  * joue avec le vote secret : il est supposé coché ici, l'écran de configuration le demande à part.
  */
 export function optionsDeConfiguration(
