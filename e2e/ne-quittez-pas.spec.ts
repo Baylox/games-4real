@@ -133,17 +133,22 @@ async function tenirLAppel(
   await expect(titre(page)).toHaveText('Le téléphone sonne');
   await verifier('sonnerie');
   await toucher(page, 'Décrocher');
-  await expect(page.getByTestId('question')).toBeVisible();
+  const question = page.getByTestId('question');
+  await expect(question).toBeVisible();
   await verifier('question-1');
+  const premiere = await question.innerText();
   await toucher(page, 'J’ai répondu');
+  await expect(question).not.toHaveText(premiere);
   await verifier('question-2');
   await toucher(page, 'J’ai répondu');
   await expect(titre(page)).toHaveText('Ton tuyau secret');
   await verifier('tuyau');
   const tuyau = await lireLeTuyau(page, prenoms);
   await toucher(page, 'J’ai lu');
+  await expect(question).toBeVisible();
   await verifier('question-3');
   await toucher(page, 'J’ai répondu');
+  await expect(titre(page)).toHaveText('Relis ton tuyau');
   expect(await lireLeTuyau(page, prenoms)).toEqual(tuyau);
   await verifier('raccrocher');
   await toucher(page, 'Raccrocher');
@@ -184,6 +189,7 @@ async function passerLaNuit(
   const appeles: string[] = [];
   for (let appel = 1; appel <= 3; appel++) {
     if (appel > 1) {
+      await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
       await verifier(`debat-${appel}`);
       await faireSonnerChez(page, suivants(prenoms.filter((p) => !appeles.includes(p))));
     }
@@ -192,6 +198,7 @@ async function passerLaNuit(
     const tuyau = await tenirLAppel(page, prenoms, appel === 1 ? verifier : rienAVerifier);
     expect(tuyau.prenoms).toHaveLength(2);
     expect(tuyau.prenoms).not.toContain(appeles[appel - 1]);
+    await expect(titre(page)).toHaveText(/raconte/);
     if (appel === 1) {
       await verifier('recit');
     }
@@ -202,9 +209,14 @@ async function passerLaNuit(
 }
 
 async function rejouerLaNuit(page: Page, verifier: Verification = rienAVerifier): Promise<void> {
-  for (const libelle of ['Appel suivant', 'Appel suivant', 'Qui a gagné\u00a0?']) {
+  for (const [rang, libelle] of [
+    'Appel suivant',
+    'Appel suivant',
+    'Qui a gagné\u00a0?',
+  ].entries()) {
     await expect(titre(page)).toHaveText(/a décroché/);
-    await verifier('nuit');
+    await expect(page.getByTestId('moment')).toHaveText(`Appel ${rang + 1} sur 3`);
+    await verifier(`nuit-${rang + 1}`);
     await toucher(page, libelle);
   }
 }
@@ -547,6 +559,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await expect(titre(page)).toHaveText('Qui a volé\u00a0?');
       await verifier('accusation');
       await toucher(page, 'Désigner les accusés');
+      await expect(titre(page)).toHaveText('Qui accusez-vous\u00a0?');
       const innocent = appeles.find((prenom) => maison.includes(prenom)) ?? '';
       await choix(page, bande[0]).click();
       await choix(page, innocent).click();
