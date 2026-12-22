@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import { CONTRATS } from '../domaine/contrats';
 import {
   consigneDuContrat,
@@ -17,7 +19,8 @@ import {
   titreFin,
 } from './libelles';
 
-const texteDesRegles = (): string => reglesDuJeu().join(' ');
+const lignesDesRegles = (): readonly string[] => textesDesRegles(reglesDuJeu());
+const texteDesRegles = (): string => lignesDesRegles().join(' ');
 
 /** Une phrase longue se perd en route : la lecture reste facile sous vingt mots. */
 function phrasesTropLongues(textes: readonly string[]): string[] {
@@ -82,12 +85,13 @@ describe('les règles affichées', () => {
 
   it('tiennent en phrases courtes, comme l’exemple', () => {
     const { intro, etapes } = exempleDeManche();
-    assert.deepEqual(phrasesTropLongues([...reglesDuJeu(), intro, ...etapes]), []);
+    assert.deepEqual(fautesDeLectureFacile(reglesDuJeu()), []);
+    assert.deepEqual(phrasesTropLongues([...lignesDesRegles(), intro, ...etapes]), []);
   });
 
   it('gardent la typographie française', () => {
     const { intro, etapes } = exempleDeManche();
-    for (const texte of [...reglesDuJeu(), intro, ...etapes]) {
+    for (const texte of [...lignesDesRegles(), intro, ...etapes]) {
       assert.doesNotMatch(texte, / [:;?!»]|« |'/, texte);
     }
   });
