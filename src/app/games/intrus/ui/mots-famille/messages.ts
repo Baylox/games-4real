@@ -43,6 +43,10 @@ export function libelleRetrait(paire: Paire): string {
   return `Retirer la paire ${textePaire(paire)}`;
 }
 
+export function annonceRetrait(paire: Paire): string {
+  return `Paire ${textePaire(paire)} retirée.`;
+}
+
 export function compteDePaires(nombre: number): string {
   return `${nombre} ${nombre > 1 ? 'paires' : 'paire'}`;
 }
