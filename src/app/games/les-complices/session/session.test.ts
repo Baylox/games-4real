@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, pourChaqueGraine } from '../domaine/aides-test';
 import {
   demarrer,
+  demarrerAncienne,
   EMMA,
   FAUSSE,
   jouer,
@@ -31,14 +32,16 @@ import {
 const LISTES = { alibis: LIEUX, questions: LISTE_DE_QUESTIONS };
 
 describe('le début d’une partie des Complices', () => {
-  it('tire deux complices, leurs alibis, deux questions et qui répond en premier', () => {
+  it('tire deux complices, leurs alibis, trois consignes et qui répond en premier', () => {
     pourChaqueGraine((alea) => {
       const session = demarrerSession(configuration(), LISTES, NEUF, alea);
       const [un, deux] = session.complices;
       assert.equal(session.alibis[un], session.alibis[deux]);
       assert.equal(new Set(session.alibis).size, 4);
-      assert.equal(new Set(session.questions).size, 2);
-      assert.notEqual(session.premiers[0], session.premiers[1]);
+      assert.equal(session.questions.length, 3);
+      assert.equal(new Set(session.questions).size, 3);
+      assert.equal(new Set(session.premiers).size, 3);
+      assert.ok(session.premiers.every((joueur) => joueur >= 0 && joueur < 5));
       assert.deepEqual(session.votes, [null, null, null, null, null]);
       assert.deepEqual(session.etape, { phase: 'cartes', joueur: 0, vu: false });
     });
@@ -66,18 +69,26 @@ describe('les cartes', () => {
     assert.deepEqual(passerLaCarte(lue).etape, { phase: 'cartes', joueur: 1, vu: false });
   });
 
-  it('mènent à la première question', () => {
+  it('mènent à la première consigne', () => {
     assert.deepEqual(lireLesCartes().etape, { phase: 'question', numero: 0 });
   });
 });
 
 describe('l’interrogatoire', () => {
-  it('enchaîne deux questions, le débat, puis le vote', () => {
-    const seconde = passerALaSuite(lireLesCartes());
-    assert.deepEqual(seconde.etape, { phase: 'question', numero: 1 });
-    const debat = passerALaSuite(seconde);
+  it('enchaîne trois consignes, le débat, puis le vote', () => {
+    const deuxieme = passerALaSuite(lireLesCartes());
+    assert.deepEqual(deuxieme.etape, { phase: 'question', numero: 1 });
+    const troisieme = passerALaSuite(deuxieme);
+    assert.deepEqual(troisieme.etape, { phase: 'question', numero: 2 });
+    const debat = passerALaSuite(troisieme);
     assert.deepEqual(debat.etape, { phase: 'debat' });
     assert.deepEqual(passerALaSuite(debat).etape, { phase: 'vote', joueur: 0 });
+  });
+
+  it('mène au débat après la seconde question dans une partie d’avant les consignes', () => {
+    const seconde = passerALaSuite(lireLesCartes(demarrerAncienne()));
+    assert.deepEqual(seconde.etape, { phase: 'question', numero: 1 });
+    assert.deepEqual(passerALaSuite(seconde).etape, { phase: 'debat' });
   });
 
   it('laisse relire une carte, puis revient où l’on en était', () => {

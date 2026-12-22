@@ -2,7 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { PrenomComponent } from '../prenom/prenom.component';
 import type { JoueurAffiche } from '../vue-partie';
 
-/** Toute la table parle, le téléphone posé au milieu : une question, ou le débat avant le vote. */
+/** Toute la table parle, le téléphone posé au milieu : une consigne, ou le débat avant le vote. */
 @Component({
   selector: 'app-discussion',
   imports: [PrenomComponent],

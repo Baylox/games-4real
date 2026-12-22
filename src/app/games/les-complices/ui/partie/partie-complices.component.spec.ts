@@ -14,6 +14,7 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
   demarrer,
+  demarrerAncienne,
   FAUSSE,
   jouer,
   JUSTE,
@@ -227,19 +228,44 @@ describe('PartieComplicesComponent', () => {
   });
 
   describe('la discussion', () => {
-    it('pose deux questions, puis ouvre le débat et le vote', async () => {
+    it('demande trois mots, puis ouvre le débat et le vote', async () => {
       const montage = await monter(lireLesCartes());
       const { racine } = montage;
-      expect(titre(racine)).toBe('Qu’est-ce qui sentait fort ?');
-      expect(textes(racine, 'moment')).toEqual(['Question 1 sur 2']);
+      expect(titre(racine)).toBe('Un bruit');
+      expect(textes(racine, 'moment')).toEqual(['Mot 1 sur 3']);
       expect(textes(racine, 'premier')).toEqual(['Chloé répond en premier.']);
-      await toucher(montage, bouton(racine, 'Question suivante'));
-      expect(titre(racine)).toBe('Qui commandait là-bas ?');
+      expect(propre(racine.textContent)).toContain(
+        'Pense à ton alibi. Chacun dit un seul mot. Mentir est permis.',
+      );
+      await toucher(montage, bouton(racine, 'Mot suivant'));
+      expect(titre(racine)).toBe('Une couleur');
       expect(textes(racine, 'premier')).toEqual(['Alice répond en premier.']);
+      await toucher(montage, bouton(racine, 'Mot suivant'));
+      expect(titre(racine)).toBe('Une chose ronde');
+      expect(textes(racine, 'premier')).toEqual(['David répond en premier.']);
       await toucher(montage, bouton(racine, 'Ouvrir le débat'));
       expect(titre(racine)).toBe('Qui sont les deux complices ?');
       await toucher(montage, bouton(racine, 'Passer au vote'));
       expect(titre(racine)).toBe('Passe le téléphone à Alice');
+    });
+
+    it('termine une partie enregistrée avec les deux questions d’avant', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_SESSION_COMPLICES, lireLesCartes(demarrerAncienne()));
+      const montage = await monter(null, stockage);
+      const { racine } = montage;
+      expect(titre(racine)).toBe('Qu’est-ce qui sentait fort ?');
+      expect(textes(racine, 'moment')).toEqual(['Mot 1 sur 2']);
+      await toucher(montage, bouton(racine, 'Mot suivant'));
+      await toucher(montage, bouton(racine, 'Ouvrir le débat'));
+      await toucher(montage, bouton(racine, 'Passer au vote'));
+      for (const suite of [...Array<string>(4).fill('Joueur suivant'), 'Finir le vote']) {
+        await toucher(montage, choix(racine, 'Bruno'));
+        await toucher(montage, choix(racine, 'Emma'));
+        await toucher(montage, bouton(racine, suite));
+      }
+      await toucher(montage, bouton(racine, 'Voir la vérité'));
+      expect(titre(racine)).toBe('Les innocents gagnent');
     });
 
     it('laisse relire une carte sans perdre le fil', async () => {
@@ -259,7 +285,7 @@ describe('PartieComplicesComponent', () => {
       const montage = await monter(lireLesCartes());
       await toucher(montage, bouton(montage.racine, 'Relire une carte'));
       await toucher(montage, bouton(montage.racine, 'Reprendre la discussion'));
-      expect(titre(montage.racine)).toBe('Qu’est-ce qui sentait fort ?');
+      expect(titre(montage.racine)).toBe('Un bruit');
     });
   });
 
@@ -339,7 +365,7 @@ describe('PartieComplicesComponent', () => {
     it('raconte une victoire des complices, le témoin et les alibis', async () => {
       const { racine, sons } = await monter(jouer([JUSTE, JUSTE, [0, 3], [0, 1], JUSTE]));
       expect(textes(racine, 'chapeau-fin')).toEqual([
-        'Ils se sont trouvés. Un seul innocent les a démasqués, il en fallait 2.',
+        'Les deux complices se sont trouvés. Un seul innocent les a démasqués.',
       ]);
       expect(textes(racine, 'alibi-commun')).toEqual(['Tous les deux étaient au casino.']);
       expect(textes(racine, 'complice')).toEqual([
@@ -384,7 +410,7 @@ describe('PartieComplicesComponent', () => {
       await toucher(montage, bouton(montage.racine, 'Rejouer'));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
       expect(lireDejaVus(montage.stockage).alibis).toHaveLength(4);
-      expect(lireDejaVus(montage.stockage).questions).toHaveLength(2);
+      expect(lireDejaVus(montage.stockage).questions).toHaveLength(3);
     });
 
     it('« Retour à l’accueil » quitte la partie', async () => {
