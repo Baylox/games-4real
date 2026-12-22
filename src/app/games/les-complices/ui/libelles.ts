@@ -1,22 +1,51 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
+import { avecInsecables, ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
 import type { Camp, CodeErreur } from '../domaine/types';
 
 /** Les règles affichées sur l'écran de configuration : une idée par ligne, des phrases courtes. */
-export function reglesDuJeu(): readonly string[] {
-  return [
-    'Dans L’intrus, la table cherche un seul joueur. Ici, deux complices se cherchent, et les autres se font passer pour eux.',
-    `Le jeu se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM}. Deux joueurs, tirés en secret, sont complices.`,
-    'Chacun lit sa carte en secret. Elle dit son camp et son alibi : le lieu où il a passé la soirée.',
-    'Les deux complices ont le même alibi. Mais ils ne savent pas qui est l’autre. Chaque innocent a un alibi différent.',
-    'Le téléphone demande trois choses, une par une. Par exemple : un bruit, puis une couleur, puis un objet.',
-    'À chaque fois, chacun répond à voix haute, en un seul mot. Ce mot va avec son alibi, ou il ment.',
-    'Tout le monde a le droit de mentir. Un complice reste discret. Un innocent peut se faire passer pour un complice.',
-    'Une carte oubliée se relit pendant la discussion.',
-    'Puis chacun touche deux prénoms en secret : ceux des deux complices. Un complice touche son prénom et celui de l’autre.',
-    'On compte ceux qui ont trouvé la bonne paire. Plus de complices que d’innocents : les complices gagnent.',
-    'Sinon, les innocents gagnent, même à égalité. Il n’y a aucun point à compter.',
-  ].map(avecInsecables);
+export function reglesDuJeu(): ReglesDuJeu {
+  return ecrireRegles({
+    but: 'Deux complices se cherchent, et les autres se font passer pour eux.',
+    etapes: [
+      'Chacun lit en secret son camp et son alibi : le lieu où il a passé la soirée.',
+      'Les deux complices ont le même alibi. Mais ils ne savent pas qui est l’autre.',
+      'Le téléphone demande trois choses, une par une. Par exemple : un bruit, puis une couleur, puis un objet.',
+      'À chaque fois, chacun répond à voix haute, en un seul mot. Tout le monde a le droit de mentir.',
+      'Discutez. Puis chacun touche en secret deux prénoms : ceux des deux complices.',
+      'Les complices gagnent s’ils sont plus nombreux que les innocents à trouver la bonne paire.',
+    ],
+    details: [
+      {
+        titre: 'Avant de jouer',
+        lignes: [
+          `Le jeu se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM}. Deux joueurs, tirés en secret, sont complices.`,
+          'Chaque innocent a un alibi différent.',
+          'Dans L’intrus, la table cherche un seul joueur. Ici, il y en a deux, et ils se cherchent aussi.',
+        ],
+      },
+      {
+        titre: 'Bien mentir',
+        lignes: [
+          'Ton mot va avec ton alibi, ou tu mens.',
+          'Un complice reste discret. Un innocent peut se faire passer pour un complice.',
+        ],
+      },
+      {
+        titre: 'Ta carte',
+        lignes: ['Une carte oubliée se relit pendant la discussion.'],
+      },
+      {
+        titre: 'Le vote',
+        lignes: [
+          'Un complice touche son prénom et celui de l’autre.',
+          'On compte ceux qui ont trouvé la bonne paire. Plus de complices que d’innocents : les complices gagnent.',
+          'Sinon, les innocents gagnent, même à égalité.',
+          'Il n’y a aucun point à compter.',
+        ],
+      },
+    ],
+  });
 }
 
 export interface Exemple {
@@ -43,11 +72,6 @@ export function exempleDePartie(): Exemple {
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
-}
-
-/** L'espace insécable avant « : », « ; », « ? », « ! » et à l'intérieur des guillemets. */
-function avecInsecables(texte: string): string {
-  return texte.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 }
 
 export function messageJoueursManquants(): string {
