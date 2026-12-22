@@ -14,11 +14,6 @@
 
 .bouton-geant {
   @include commun.bouton-geant;
-
-  // Après « Stop », le bouton garde son allure : le voir s'éteindre trahirait l'instant du toucher.
-  &:disabled {
-    opacity: 1;
-  }
 }
 
 // Même boîte, chrono visible ou caché : rien ne bouge quand il se cache.

@@ -194,13 +194,6 @@ const enregistree = (stockage: Stockage): SessionGrain =>
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-  // jsdom ne connaît pas les fenêtres modales natives.
-  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-    this.open = false;
-  };
 });
 
 afterEach(() => {
@@ -274,6 +267,19 @@ describe('un essai', () => {
     expect(texte(montage.racine, 'cible')).toBe('Cible : 8 secondes');
   });
 
+  it('pose le focus sur « Stop » dès « Partir », sans prendre une touche maintenue pour un appui', async () => {
+    const montage = await auChrono();
+    const stop = bouton(montage.racine, 'Stop');
+    expect(document.activeElement).toBe(stop);
+    const appui = (repeat: boolean): boolean =>
+      stop.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true }),
+      );
+
+    expect(appui(true)).toBe(false);
+    expect(appui(false)).toBe(true);
+  });
+
   it('cache le chrono après 3 secondes, puis plus rien ne bouge à l’écran', async () => {
     const montage = await auChrono();
     expect(texte(montage.racine, 'cadran')).toMatch(/^0,\d\d s$/);
@@ -293,7 +299,8 @@ describe('un essai', () => {
         await montage.attendre(stop);
         bouton(montage.racine, 'Stop').click();
         await montage.fixture.whenStable();
-        expect(bouton(montage.racine, 'Stop').disabled).toBe(true);
+        expect(bouton(montage.racine, 'Stop').getAttribute('aria-disabled')).toBe('true');
+        expect(document.activeElement).toBe(bouton(montage.racine, 'Stop'));
       }
       await montage.attendre(10_990 - (stop ?? 0));
       expect(present(montage.racine, 'cadran')).toBe(true);

@@ -1,19 +1,28 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { formaterTemps } from '../../../le-chrono/ui/libelles';
 import { consigneChrono, libelleCible, libelleManche, tourDe } from '../libelles';
 
 /**
  * L'essai court. `ecoule` : le temps écoulé en centièmes tant que le chrono s'affiche, `null` une
  * fois caché. Caché, l'écran ne dépend plus de rien qui passe. Il reste en place après « Stop »,
- * jusqu'au même moment pour tous : de loin, rien ne dit que le joueur a fini.
+ * jusqu'au même moment pour tous : de loin, rien ne dit que le joueur a fini. Le focus va droit sur
+ * « Stop » et y reste, comme dans Le chrono à l'aveugle.
  */
 @Component({
   selector: 'app-chrono-grain',
   template: `
     <header class="ecran__entete">
       <p class="manche" data-testid="manche">{{ libelleManche() }}</p>
-      <h1 class="chrono__titre" data-testid="titre-chrono">{{ titre() }}</h1>
-      <p class="cible" data-testid="cible">{{ libelleCible() }}</p>
+      <h1 id="titre-chrono" class="chrono__titre" data-testid="titre-chrono">{{ titre() }}</h1>
+      <p id="cible-chrono" class="cible" data-testid="cible">{{ libelleCible() }}</p>
     </header>
 
     <div class="cadran" [class.cadran--cache]="!visible()">
@@ -26,7 +35,10 @@ import { consigneChrono, libelleCible, libelleManche, tourDe } from '../libelles
         type="button"
         class="bouton bouton--principal bouton-geant"
         data-testid="bouton-stop"
-        [disabled]="arrete()"
+        aria-describedby="titre-chrono cible-chrono"
+        [attr.aria-disabled]="arrete() ? true : null"
+        #boutonStop
+        (keydown)="ignorerLaRepetition($event)"
         (click)="stop.emit()"
       >
         Stop
@@ -45,6 +57,19 @@ export class ChronoGrainComponent {
   readonly arrete = input.required<boolean>();
 
   readonly stop = output<void>();
+
+  private readonly boutonStop = viewChild.required<ElementRef<HTMLButtonElement>>('boutonStop');
+
+  constructor() {
+    afterNextRender({ write: () => this.boutonStop().nativeElement.focus() });
+  }
+
+  /** Une touche maintenue sur « Partir » se répète sur « Stop » : cette répétition n'arrête rien. */
+  protected ignorerLaRepetition(evenement: KeyboardEvent): void {
+    if (evenement.repeat) {
+      evenement.preventDefault();
+    }
+  }
 
   protected readonly visible = computed(() => this.ecoule() !== null);
   protected readonly affichage = computed(() => {
