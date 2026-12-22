@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  aideModeToucher,
   bilanFin,
+  chapeauLecture,
   consigneDuTour,
   consigneLecture,
   descriptionSons,
@@ -10,12 +12,14 @@ import {
   etatDeLaPaire,
   exempleDePartie,
   libelleAccuser,
+  libelleModeAffichage,
   libelleTemps,
   messageConfiguration,
   messageJoueursManquants,
   nomDeLaPaire,
   nomDeLaPiece,
   reglesDuJeu,
+  resumeModeAffichage,
   texteAnnonce,
   texteSecret,
   titreFin,
@@ -32,7 +36,7 @@ describe('règles d’Échec et paire', () => {
     assert.deepEqual(reglesDuJeu(), [
       `Chacun a en secret une paire (ses tours, ses fous ou ses cavaliers)${NBSP}: le premier qui prend les deux pièces de la paire adverse, ou qui fait mat, gagne.`,
       `On joue une vraie partie d’échecs sur un vrai échiquier, le téléphone posé à côté${NBSP}: il garde les secrets, compte les prises et tranche les accusations.`,
-      `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${NBSP}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé.`,
+      `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${NBSP}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé sur le bouton, ou d’un toucher pour l’afficher et d’un autre pour la cacher si l’affichage du mot est réglé ainsi.`,
       `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${NBSP}; on touche sa moitié de l’écran pour finir son tour.`,
       `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${NBSP}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
       `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${NBSP}: plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${NBSP}: ${cite(`Échec et paire`)} Le mat gagne aussi, comme aux échecs.`,
@@ -111,9 +115,30 @@ describe('libellés d’Échec et paire', () => {
   it('fait passer le téléphone, puis ne montre la paire qu’à l’appui', () => {
     assert.equal(titrePassage('Léa'), 'Passe le téléphone à Léa');
     assert.equal(titreLecture('Léa'), 'Léa, ta paire secrète');
-    assert.equal(consigneLecture(false), 'Maintiens ici pour voir ta paire');
-    assert.equal(consigneLecture(true), 'Relâche pour cacher ta paire');
+    assert.equal(consigneLecture('maintenir', false), 'Maintiens ici pour voir ta paire');
+    assert.equal(consigneLecture('maintenir', true), 'Relâche pour cacher ta paire');
+    assert.equal(
+      chapeauLecture('maintenir'),
+      `Garde le doigt appuyé sur le bouton pour la voir, et retiens-la bien${NBSP}: le téléphone ne la remontrera qu’à la fin.`,
+    );
     assert.equal(texteSecret('fou'), 'Les fous');
+  });
+
+  it('avec l’affichage réglé sur « toucher », un toucher montre la paire, un autre la cache', () => {
+    assert.equal(consigneLecture('toucher', false), 'Touche ici pour voir ta paire');
+    assert.equal(consigneLecture('toucher', true), 'Touche pour cacher ta paire');
+    assert.equal(
+      chapeauLecture('toucher'),
+      `Touche le bouton pour la voir, touche-le encore pour la cacher, et retiens-la bien${NBSP}: le téléphone ne la remontrera qu’à la fin.`,
+    );
+  });
+
+  it('décrit les deux façons de lire sa paire, comme à L’intrus', () => {
+    assert.equal(libelleModeAffichage('maintenir'), 'Maintenir appuyé');
+    assert.equal(libelleModeAffichage('toucher'), 'Toucher pour afficher, toucher pour cacher');
+    assert.equal(resumeModeAffichage('maintenir'), 'Maintenir appuyé');
+    assert.equal(resumeModeAffichage('toucher'), 'Toucher pour afficher');
+    assert.equal(aideModeToucher(), 'La paire se cache d’elle-même après 10 secondes.');
   });
 
   it('annonce chaque prise et chaque accusation', () => {
