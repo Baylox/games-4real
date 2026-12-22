@@ -1,4 +1,4 @@
-import { toucherTropRapproche } from '../../le-complice/domaine/toucher';
+import { toucherTropRapproche } from '../../../core/toucher/toucher';
 import {
   avecRestant,
   restantApresRechargement,

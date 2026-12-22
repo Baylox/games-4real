@@ -1,5 +1,5 @@
-// Styles partagés par les écrans du Grain de sable : ceux du Complice, et les siens.
-@forward '../../le-complice/ui/commun';
+// Styles partagés par les écrans du Grain de sable : les styles communs, et les siens.
+@forward '../../../shared/ui/ecrans-de-jeu';
 
 // « Manche 2 sur 3 » : petite étiquette au-dessus du titre.
 @mixin manche {

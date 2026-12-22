@@ -9,7 +9,7 @@ describe('faut-il garder l’écran allumé pour cette adresse ?', () => {
   });
 
   it('oui pour un jeu à venir, sans rien avoir à déclarer', () => {
-    assert.equal(ecranAllumePour('/le-complice/partie'), true);
+    assert.equal(ecranAllumePour('/les-complices/partie'), true);
     assert.equal(ecranAllumePour('/un-jeu-a-venir/partie'), true);
   });
 
