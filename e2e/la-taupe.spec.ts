@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 /** L'exemple des règles, dans l'ordre de jeu : blancs, noirs, blancs, noirs. */
 const QUATRE = ['Léa', 'Bruno', 'Tom', 'Chloé'];
@@ -307,7 +308,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     }, LARGEUR);
   }
 
-  for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
+  for (const mode of AFFICHAGES) {
     test(`chaque écran tient, en affichage ${mode}`, async ({ page }, info) => {
       test.slow();
       const verifier: Verification = async (nom) => {
@@ -329,15 +330,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       };
 
       await page.clock.install();
-      if (mode !== 'habituel') {
-        await page.goto('./');
-        await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-        await page
-          .getByRole('switch', {
-            name: mode === 'grand-texte' ? /^Grand texte/ : /^Fort contraste/,
-          })
-          .check();
-      }
+      await choisirLAffichage(page, mode);
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
       await ouvrirLeJeu(page);
       await verifier('configuration');

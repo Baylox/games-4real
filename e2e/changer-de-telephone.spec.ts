@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AFFICHAGES, choisirLAffichage, type Affichage } from './confort';
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -7,8 +8,6 @@ const PAIRES = [
   ['Arrière-grand-tante Marguerite', 'Saint-Rémy-lès-Chevreuse plage'],
   ['Mamie Jeanne', 'Tata Odile'],
 ] as const;
-
-type Confort = 'habituel' | 'grand texte' | 'fort contraste';
 
 /**
  * Le téléphone simulé ne partage pas et copie dans une variable de la page : la feuille de
@@ -41,14 +40,9 @@ async function attendreAucunDebordement(page: Page): Promise<void> {
     .toBeLessThanOrEqual(0);
 }
 
-async function reglerLeConfort(page: Page, confort: Confort): Promise<void> {
+async function reglerLeConfort(page: Page, confort: Affichage): Promise<void> {
   await page.goto('./');
-  if (confort === 'habituel') {
-    return;
-  }
-  await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-  const reglage = confort === 'grand texte' ? /^Grand texte/ : /^Fort contraste/;
-  await page.getByRole('switch', { name: reglage }).check();
+  await choisirLAffichage(page, confort);
 }
 
 async function inscrire(page: Page, prenoms: readonly string[]): Promise<void> {
@@ -145,7 +139,7 @@ test('un texte abîmé est refusé sans rien changer', async ({ page }) => {
   await expect(page.getByTestId('prenom')).toHaveText(['Alice', 'Bruno']);
 });
 
-for (const confort of ['habituel', 'grand texte', 'fort contraste'] as const) {
+for (const confort of AFFICHAGES) {
   test(`affichage ${confort} : le volet tient sur un téléphone de 360 px avec de longs prénoms`, async ({
     page,
   }) => {

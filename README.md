@@ -168,6 +168,8 @@ src/app/
     palmares/           soirées archivées (au plus 30, relues soirée par soirée) et tableau des
                         victoires : règles pures + PalmaresService, qui date l'archive avec HORLOGE
     preferences/        réglages mémorisés (affichage du mot, sons, vibrations, confort de lecture) : règles pures + services
+    voix/               lecture des règles à voix haute par le navigateur, seulement avec une voix
+                        française installée sur le téléphone (sans réseau)
     veille/             l'écran reste allumé sur toute route `/<jeu>/partie` : règle pure, branchée une
                         seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
@@ -411,7 +413,9 @@ et sans navigateur :
   mots de la famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du
   dernier doit tenir dans sa carte, en gros et bien contrasté. Le palmarès (`e2e/palmares.spec.ts`) :
   deux soirées terminées jusqu'à « Nouvelle soirée », à des dates fixées par `page.clock`, puis lues
-  au palmarès avec de longs prénoms, en affichage habituel, grand texte et fort contraste. Pour La bombe
+  au palmarès avec de longs prénoms, en affichage habituel, grand texte et fort contraste. Les
+  écrans des jeux, les joueurs et l'installation se vérifient aussi en lecture facile, seule et avec
+  le grand texte (`AFFICHAGES`, `e2e/confort.ts`). Pour La bombe
   (`e2e/la-bombe.spec.ts`), l'horloge de la page est pilotée par `page.clock` : une partie
   complète de 3 manches à 3 joueurs jusqu'au gagnant, des manches jouées avec la seule famille
   « Pour les petits » (choix gardé après rechargement, lancement bloqué sans famille), la reprise après rechargement, la
@@ -615,7 +619,7 @@ et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 paires de mot
 ces réglages ».
 
 - **Ce qui voyage** : les joueurs, les joueurs en pause, les mots de la famille et les préférences
-  (affichage du mot, sons, vibrations, grand texte, fort contraste s'il a été choisi). Jamais les
+  (affichage du mot, sons, vibrations, grand texte, lecture facile, fort contraste s'il a été choisi). Jamais les
   scores, l'historique ni une partie en cours.
 - **Le texte** : `PAPILLOTES:<version>:<données>:<contrôle>` (le préfixe garde l'ancien nom du site, pour rester lisible par les téléphones pas encore à jour), les données étant le JSON des réglages en
   base64url et le contrôle une somme FNV-1a de 32 bits qui repère un texte abîmé ou tronqué. Les

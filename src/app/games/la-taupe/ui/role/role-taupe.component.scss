@@ -84,3 +84,15 @@
     padding-top: var(--espace-3);
   }
 }
+
+// En lecture facile, les lignes s'espacent et la consigne peut en prendre deux : la place est prise
+// d'avance, pour que la carte ait la même taille, taupe ou non.
+:host-context(:root[data-lecture-facile]) {
+  .role__zone {
+    min-height: 14rem;
+  }
+
+  .role__consigne {
+    min-height: 2lh;
+  }
+}

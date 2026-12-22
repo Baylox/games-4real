@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 
@@ -169,8 +170,11 @@ async function verifierEnSecretSiBesoin(page: Page): Promise<void> {
   await expect(page.getByTestId('mot-civils')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ce n’est pas ça' })).toBeDisabled();
   await appui.hover();
+  const avant = await appui.boundingBox();
   await page.mouse.down();
   await expect(page.getByTestId('mot-civils')).toBeVisible();
+  // Le bouton ne bouge pas sous le doigt quand la carte s'ouvre.
+  expect(await appui.boundingBox()).toEqual(avant);
   await page.mouse.up();
   await expect(page.getByTestId('mot-civils')).toHaveCount(0);
 }
@@ -508,9 +512,10 @@ test('partie avec les indices chronométrés, qui reprennent après un rechargem
 
   await page.reload();
   await expect(consigne).toContainText(ordre[0]);
-  await expect(chrono).toHaveText(/^[56] s$/);
+  // Le chrono a continué pendant le rechargement, plus ou moins long : il n'est pas reparti de 10.
+  await expect(chrono).toHaveText(/^([1-6] s|Temps écoulé|Temps dépassé de \d+ s)$/);
   await page.clock.fastForward(10_000);
-  await expect(chrono).toHaveText(/^Temps dépassé de \d s$/);
+  await expect(chrono).toHaveText(/^Temps dépassé de \d+ s$/);
   // Le long libellé reste dans son cadre, sans écraser la consigne.
   await page.setViewportSize({ width: 360, height: 740 });
   const cadre = await page.locator('.indices__chrono').boundingBox();
@@ -711,7 +716,7 @@ test('en mode toucher, un toucher montre le mot et le suivant le cache', async (
   await expect(page.getByLabel('Toucher pour afficher, toucher pour cacher')).toBeChecked();
 });
 
-test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs prénoms', () => {
+test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
   const PRENOMS_LONGS = [
@@ -723,11 +728,41 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     'Marie-Françoise',
   ];
 
-  async function passerEnGrandTexte(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByRole('heading', { name: 'Confort de lecture' }).click();
-    await page.getByRole('switch', { name: /^Grand texte/ }).check();
-    await expect(page.locator('html')).toHaveAttribute('data-grand-texte', 'oui');
+  /** Rien ne dépasse de l'écran, et aucun mot n'est coupé en deux lignes. */
+  async function verifierLaMiseEnPage(page: Page, ecran: string): Promise<void> {
+    const defauts = await page.evaluate(() => {
+      const largeur = document.documentElement.clientWidth;
+      const trouves: string[] = [];
+      if (document.documentElement.scrollWidth > largeur) {
+        trouves.push('la page défile de côté');
+      }
+      const parcours = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let noeud = parcours.nextNode(); noeud !== null; noeud = parcours.nextNode()) {
+        const parent = noeud.parentElement;
+        const texte = noeud.textContent ?? '';
+        if (
+          parent === null ||
+          !parent.checkVisibility() ||
+          parent.closest('.visuellement-cache, dialog:not([open]), script, style') !== null
+        ) {
+          continue;
+        }
+        for (const { 0: mot, index } of texte.matchAll(/[^ \t\r\n\u00a0-]+-?/g)) {
+          const etendue = document.createRange();
+          etendue.setStart(noeud, index);
+          etendue.setEnd(noeud, index + mot.length);
+          const boites = Array.from(etendue.getClientRects()).filter((boite) => boite.width > 0);
+          if (new Set(boites.map((boite) => Math.round(boite.top))).size > 1) {
+            trouves.push(`coupé : ${mot}`);
+          }
+          if (boites.some((boite) => boite.left < -0.5 || boite.right > largeur + 0.5)) {
+            trouves.push(`hors de l’écran : ${mot}`);
+          }
+        }
+      }
+      return trouves;
+    });
+    expect.soft(defauts, ecran).toEqual([]);
   }
 
   const defilement = (page: Page): Promise<number> => page.evaluate(() => window.scrollY);
@@ -740,83 +775,86 @@ test.describe('sur un téléphone de 360 × 740, en grand texte, avec de longs p
     });
   }
 
-  test('chaque écran de la partie s’ouvre en haut de page, sans bouger pendant qu’on y agit', async ({
-    page,
-  }) => {
-    await inscrireLesJoueurs(page, PRENOMS_LONGS);
-    await passerEnGrandTexte(page);
-    await page.goto('./#/intrus');
-    await page.getByRole('button', { name: 'Lancer la partie' }).click();
-    await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
+  for (const affichage of AFFICHAGES.filter((nom) => nom !== 'habituel')) {
+    test(`chaque écran de la partie s’ouvre en haut de page et tient, affichage ${affichage}`, async ({
+      page,
+    }) => {
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await choisirLAffichage(page, affichage);
+      await page.goto('./#/intrus');
+      await page.getByRole('button', { name: 'Lancer la partie' }).click();
+      await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
 
-    /** Écrans plus hauts que le téléphone : ceux qu'on a pu faire défiler avant de les quitter. */
-    const ecransDefiles: string[] = [];
-    const quitterDepuisLeBas = async (ecran: string): Promise<void> => {
-      if ((await defilerJusquEnBas(page)) > 0) {
-        ecransDefiles.push(ecran);
+      /** Écrans plus hauts que le téléphone : ceux qu'on a pu faire défiler avant de les quitter. */
+      const ecransDefiles: string[] = [];
+      const quitterDepuisLeBas = async (ecran: string): Promise<void> => {
+        if ((await defilerJusquEnBas(page)) > 0) {
+          ecransDefiles.push(ecran);
+        }
+      };
+      const verifierLeHautDePage = async (ecran: string): Promise<void> => {
+        await verifierLaMiseEnPage(page, ecran);
+        expect.soft(await defilement(page), `défilement à l’arrivée sur ${ecran}`).toBe(0);
+      };
+
+      // La distribution : lire son mot ne fait pas bouger la page, passer le téléphone la remonte.
+      const mots = new Map<string, string>();
+      for (let rang = 1; rang <= PRENOMS_LONGS.length; rang++) {
+        const prenom = await prenomQuiTientLeTelephone(page);
+        await verifierLeHautDePage(`la distribution de ${prenom}`);
+        await quitterDepuisLeBas('distribution');
+        const avantLecture = await defilement(page);
+        mots.set(prenom, await lireSonMot(page));
+        expect(await defilement(page), 'défilement après la lecture du mot').toBe(avantLecture);
+        await passerLeTelephone(page, rang === PRENOMS_LONGS.length);
       }
-    };
-    const verifierLeHautDePage = async (ecran: string): Promise<void> => {
-      expect.soft(await defilement(page), `défilement à l’arrivée sur ${ecran}`).toBe(0);
-    };
+      const { intrus, civils } = trouverLIntrus(mots);
 
-    // La distribution : lire son mot ne fait pas bouger la page, passer le téléphone la remonte.
-    const mots = new Map<string, string>();
-    for (let rang = 1; rang <= PRENOMS_LONGS.length; rang++) {
-      const prenom = await prenomQuiTientLeTelephone(page);
-      await verifierLeHautDePage(`la distribution de ${prenom}`);
-      await quitterDepuisLeBas('distribution');
-      const avantLecture = await defilement(page);
-      mots.set(prenom, await lireSonMot(page));
-      expect(await defilement(page), 'défilement après la lecture du mot').toBe(avantLecture);
-      await passerLeTelephone(page, rang === PRENOMS_LONGS.length);
-    }
-    const { intrus, civils } = trouverLIntrus(mots);
+      await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
+      await verifierLeHautDePage('les indices du tour 1');
+      await quitterDepuisLeBas('indices');
+      await toucher(page, 'Passer au vote');
 
-    await expect(page.getByRole('heading', { name: 'Les indices du tour 1' })).toBeVisible();
-    await verifierLeHautDePage('les indices du tour 1');
-    await quitterDepuisLeBas('indices');
-    await toucher(page, 'Passer au vote');
+      await expect(page.getByTestId('choix-vote')).toHaveCount(6);
+      await verifierLeHautDePage('le vote du tour 1');
+      await quitterDepuisLeBas('vote');
+      await eliminer(page, civils[0]);
 
-    await expect(page.getByTestId('choix-vote')).toHaveCount(6);
-    await verifierLeHautDePage('le vote du tour 1');
-    await quitterDepuisLeBas('vote');
-    await eliminer(page, civils[0]);
+      await expect(page.getByTestId('titre-revelation')).toBeVisible();
+      await verifierLeHautDePage('la révélation du tour 1');
+      await quitterDepuisLeBas('revelation');
+      await toucher(page, 'Commencer le tour suivant');
 
-    await expect(page.getByTestId('titre-revelation')).toBeVisible();
-    await verifierLeHautDePage('la révélation du tour 1');
-    await quitterDepuisLeBas('revelation');
-    await toucher(page, 'Commencer le tour suivant');
+      await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
+      await verifierLeHautDePage('les indices du tour 2');
+      await quitterDepuisLeBas('indices');
+      await toucher(page, 'Passer au vote');
 
-    await expect(page.getByRole('heading', { name: 'Les indices du tour 2' })).toBeVisible();
-    await verifierLeHautDePage('les indices du tour 2');
-    await quitterDepuisLeBas('indices');
-    await toucher(page, 'Passer au vote');
+      await expect(page.getByTestId('choix-vote')).toHaveCount(5);
+      await verifierLeHautDePage('le vote du tour 2');
+      await quitterDepuisLeBas('vote');
+      await eliminer(page, intrus);
 
-    await expect(page.getByTestId('choix-vote')).toHaveCount(5);
-    await verifierLeHautDePage('le vote du tour 2');
-    await quitterDepuisLeBas('vote');
-    await eliminer(page, intrus);
+      await expect(page.getByTestId('titre-revelation')).toBeVisible();
+      await verifierLeHautDePage('la révélation du tour 2');
+      await quitterDepuisLeBas('revelation');
+      await toucher(page, 'Passer à la devinette');
 
-    await expect(page.getByTestId('titre-revelation')).toBeVisible();
-    await verifierLeHautDePage('la révélation du tour 2');
-    await quitterDepuisLeBas('revelation');
-    await toucher(page, 'Passer à la devinette');
+      await expect(page.getByTestId('enjeu-devinette')).toBeVisible();
+      await verifierLeHautDePage('la devinette');
+      await toucher(page, 'J’ai dit mon mot');
+      await expect(page.getByTestId('mot-civils')).toBeVisible();
+      await verifierLeHautDePage('la vérification de la devinette');
+      await quitterDepuisLeBas('devinette');
+      await toucher(page, 'Ce n’est pas ça');
 
-    await expect(page.getByTestId('enjeu-devinette')).toBeVisible();
-    await verifierLeHautDePage('la devinette');
-    await toucher(page, 'J’ai dit mon mot');
-    await expect(page.getByTestId('mot-civils')).toBeVisible();
-    await verifierLeHautDePage('la vérification de la devinette');
-    await quitterDepuisLeBas('devinette');
-    await toucher(page, 'Ce n’est pas ça');
+      await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
+      await verifierLeHautDePage('la fin de la partie');
 
-    await expect(page.getByTestId('titre-fin')).toHaveText('Les civils gagnent');
-    await verifierLeHautDePage('la fin de la partie');
-
-    // Le scénario n'a de sens que si des écrans dépassaient bien du téléphone.
-    expect(ecransDefiles, 'écrans plus hauts que le téléphone').not.toEqual([]);
-  });
+      // Le scénario n'a de sens que si des écrans dépassaient bien du téléphone.
+      expect(ecransDefiles, 'écrans plus hauts que le téléphone').not.toEqual([]);
+    });
+  }
 });
 
 test.describe('cas limites d’une partie', () => {

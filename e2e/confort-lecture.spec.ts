@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { choisirLAffichage } from './confort';
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -58,3 +59,25 @@ test('sans choix du joueur, le fort contraste suit le système, et son choix l�
   await page.reload();
   await expect(pageEntiere(page)).not.toHaveAttribute('data-contraste');
 });
+
+for (const affichage of ['lecture-facile', 'lecture-facile-et-grand-texte'] as const) {
+  test(`affichage ${affichage} : une seule police, des lettres espacées, gardés dans les jeux`, async ({
+    page,
+  }) => {
+    await choisirLAffichage(page, affichage);
+    await attendreAucunDebordement(page);
+    await page.reload();
+    await expect(pageEntiere(page)).toHaveAttribute('data-lecture-facile', 'oui');
+
+    await page.getByRole('link', { name: /^L’intrus/ }).click();
+    const titre = page.getByRole('heading', { name: 'L’intrus', level: 1 });
+    await expect(titre).toHaveCSS('font-family', /^"?Figtree/);
+    const espacement = await titre.evaluate((element) => {
+      const { letterSpacing, fontSize } = getComputedStyle(element);
+      return parseFloat(letterSpacing) / parseFloat(fontSize);
+    });
+    expect(espacement).toBeGreaterThanOrEqual(0.05);
+    expect(espacement).toBeLessThanOrEqual(0.12);
+    await attendreAucunDebordement(page);
+  });
+}

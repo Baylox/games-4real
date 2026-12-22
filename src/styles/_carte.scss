@@ -37,7 +37,10 @@
   font-family: var(--police-titre);
   font-size: clamp(
     var(--mot-secret-min),
-    calc((var(--largeur-papier) - 2 * var(--marge-papier)) / (var(--lettres, 6) * 0.7)),
+    calc(
+      (var(--largeur-papier) - 2 * var(--marge-papier)) /
+        (var(--lettres, 6) * var(--largeur-de-lettre))
+    ),
     var(--mot-secret-max)
   );
   line-height: 1.1;
