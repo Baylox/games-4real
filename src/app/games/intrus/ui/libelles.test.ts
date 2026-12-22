@@ -392,7 +392,7 @@ describe('contrainte du tour', () => {
   it('décrit la variante en une phrase, pour l’option et pour les règles', () => {
     assert.equal(
       descriptionContrainteDuTour(),
-      'À chaque tour, le téléphone tire une contrainte. Tous les indices doivent la respecter\u00a0: un verbe, une couleur, cinq lettres au plus…',
+      'À chaque tour, le téléphone tire une contrainte. Tous les indices doivent la respecter\u00a0: un verbe, une couleur, un métier…',
     );
   });
 
@@ -414,6 +414,13 @@ describe('contrainte du tour', () => {
     assert.equal(texteContrainte('verbe'), 'Votre indice doit être un verbe.');
     assert.equal(texteContrainte('court'), 'Votre indice fait cinq lettres au plus.');
     assert.equal(texteContrainte('sans-e'), 'Votre indice ne contient pas la lettre E.');
+    assert.equal(texteContrainte('metier'), 'Votre indice doit être un métier.');
+  });
+
+  it('ne demande jamais d’épeler ni de compter des lettres', () => {
+    for (const consigne of CONTRAINTES.map(texteContrainte)) {
+      assert.doesNotMatch(consigne, /lettre|voyelle|consonne|commence|finit/);
+    }
   });
 });
 

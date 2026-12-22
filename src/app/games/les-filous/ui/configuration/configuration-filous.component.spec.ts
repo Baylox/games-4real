@@ -72,7 +72,10 @@ describe('ConfigurationFilousComponent', () => {
       Array.from(racine.querySelectorAll('[data-testid="regle"]')).map((r) =>
         propre(r.textContent),
       ),
-    ).toEqual(reglesDuJeu().map(propre));
+    ).toEqual(reglesDuJeu().etapes.map(propre));
+    expect(propre(volet?.querySelector('[data-testid="regles-but"]')?.textContent)).toBe(
+      propre(reglesDuJeu().but),
+    );
     expect(racine.querySelectorAll('[data-testid="exemple"] li')).toHaveLength(
       exempleDeManche().etapes.length,
     );
