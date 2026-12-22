@@ -18,7 +18,8 @@
   min-width: 0;
   min-height: var(--cible-tactile);
   padding: var(--espace-2) var(--espace-4);
-  border: 2px solid transparent;
+  // Contour visible au repos (WCAG 1.4.11) : le fond creusé seul se confond avec l’écran.
+  border: 2px solid var(--texte-doux);
   border-radius: var(--rayon);
   background: var(--surface-creuse);
   color: var(--texte);
@@ -31,6 +32,8 @@
   &:focus-visible {
     outline: none;
     border-color: var(--focus);
+    // Anneau qui double le contour : le focus se distingue du repos par l’épaisseur, pas seulement la teinte.
+    box-shadow: 0 0 0 2px var(--focus);
   }
 
   &[aria-invalid='true'] {
