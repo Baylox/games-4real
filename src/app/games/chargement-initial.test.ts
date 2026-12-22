@@ -95,6 +95,7 @@ describe('Les jeux dans le chargement initial', () => {
       'la-pendule',
       'echec-et-paire',
       'echecs-au-de',
+      'la-taupe',
     ]) {
       const atteints = modulesAtteints(`${jeu}/domaine/joueurs.ts`);
       assert.deepEqual(
