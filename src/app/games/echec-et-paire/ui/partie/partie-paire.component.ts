@@ -79,6 +79,7 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
             [teinte]="vue.teinte"
             [enMain]="vue.enMain"
             [paire]="vue.paire"
+            [mode]="modeAffichageMot()"
             (cEstMoi)="store.prendreEnMain()"
             (vu)="store.paireVue()"
           />
@@ -140,6 +141,7 @@ export class PartiePaireComponent {
   private readonly joueurs = inject(JoueursService);
   private readonly router = inject(Router);
   private readonly preferences = inject(PreferencesService);
+  protected readonly modeAffichageMot = this.preferences.modeAffichageMot;
   private readonly vibration = inject(VibrationService);
   private readonly son = inject(SonService);
 

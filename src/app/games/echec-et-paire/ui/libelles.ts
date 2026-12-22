@@ -1,3 +1,4 @@
+import { DELAI_MASQUAGE_MS, type ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom } from '../../../shared/ui/format';
 import { POINTS_DE_LA_VICTOIRE } from '../../la-pendule/domaine/points';
 import { messageConfiguration as messageDeLaPendule } from '../../la-pendule/ui/libelles';
@@ -50,7 +51,7 @@ export function reglesDuJeu(): readonly string[] {
   return [
     `Chacun a en secret une paire (ses tours, ses fous ou ses cavaliers)${INS}: le premier qui prend les deux pièces de la paire adverse, ou qui fait mat, gagne.`,
     `On joue une vraie partie d’échecs sur un vrai échiquier, le téléphone posé à côté${INS}: il garde les secrets, compte les prises et tranche les accusations.`,
-    `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${INS}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé.`,
+    `Le téléphone tire en secret la paire de chacun parmi les tours, les fous et les cavaliers (tirages indépendants${INS}: deux joueurs peuvent avoir la même). Chacun la découvre à son tour, en gardant le doigt appuyé sur le bouton, ou d’un toucher pour l’afficher et d’un autre pour la cacher si l’affichage du mot est réglé ainsi.`,
     `Deux joueurs choisis parmi les joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent${INS}; on touche sa moitié de l’écran pour finir son tour.`,
     `Après avoir pris une tour, un fou ou un cavalier, on le déclare avec ${cite('J’ai pris…')} avant de finir son tour${INS}; sinon la prise ne compte pas. Une seule prise déclarée par tour, et pas plus de deux par type de pièce.`,
     `À la première pièce de la paire prise, le téléphone annonce ${cite(`Touché${INS}: plus qu’une`)} en nommant le preneur, et la paire devient connue de tous. À la deuxième, le preneur gagne${INS}: ${cite(`Échec et paire`)} Le mat gagne aussi, comme aux échecs.`,
@@ -137,12 +138,33 @@ export function titreLecture(prenom: string): string {
   return `${prenom}, ta paire secrète`;
 }
 
-export function chapeauLecture(): string {
-  return `Garde le doigt appuyé sur le bouton pour la voir, et retiens-la bien${INS}: le téléphone ne la remontrera qu’à la fin.`;
+export function chapeauLecture(mode: ModeAffichageMot): string {
+  const geste =
+    mode === 'toucher'
+      ? 'Touche le bouton pour la voir, touche-le encore pour la cacher'
+      : 'Garde le doigt appuyé sur le bouton pour la voir';
+  return `${geste}, et retiens-la bien${INS}: le téléphone ne la remontrera qu’à la fin.`;
 }
 
-export function consigneLecture(ouverte: boolean): string {
+export function consigneLecture(mode: ModeAffichageMot, ouverte: boolean): string {
+  if (mode === 'toucher') {
+    return ouverte ? 'Touche pour cacher ta paire' : 'Touche ici pour voir ta paire';
+  }
   return ouverte ? 'Relâche pour cacher ta paire' : 'Maintiens ici pour voir ta paire';
+}
+
+/** Les deux façons de lire sa paire : les mêmes mots qu'à L’intrus, la préférence étant commune. */
+export function libelleModeAffichage(mode: ModeAffichageMot): string {
+  return mode === 'toucher' ? 'Toucher pour afficher, toucher pour cacher' : 'Maintenir appuyé';
+}
+
+/** Résumé du volet « Affichage du mot » replié. */
+export function resumeModeAffichage(mode: ModeAffichageMot): string {
+  return mode === 'toucher' ? 'Toucher pour afficher' : 'Maintenir appuyé';
+}
+
+export function aideModeToucher(): string {
+  return `La paire se cache d’elle-même après ${DELAI_MASQUAGE_MS / 1000} secondes.`;
 }
 
 /** La paire telle qu'elle s'affiche pendant l'appui : « Les fous ». */
