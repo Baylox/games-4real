@@ -7,7 +7,7 @@ import {
   arriverSurLEcran,
   continuerApresRevelation,
   eliminer,
-  proposerMot,
+  direLaReponse,
   voirMot,
 } from './session';
 import { estSessionIntrus } from './validation';
@@ -194,15 +194,29 @@ describe('persistance de la session', () => {
     assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(fausse))), false);
   });
 
-  it('accepte une devinette avec sa réponse enregistrée, et refuse une réponse qui n’est pas un mot', () => {
+  it('accepte une devinette dont la réponse est dite, et refuse toute autre valeur', () => {
     const alea = mulberry32(23);
     const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
-    const proposee = proposerMot(devinette, 'Cornichon');
-    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(proposee))), true);
+    const dite = direLaReponse(devinette);
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(dite))), true);
+
+    for (const reponseDite of [42, null, false, 'oui']) {
+      assert.equal(
+        estSessionIntrus(alterer(dite, ['etape', 'reponseDite'], reponseDite)),
+        false,
+        JSON.stringify(reponseDite),
+      );
+    }
+  });
+
+  it('accepte la réponse écrite d’une ancienne version, et refuse une réponse qui n’est pas un mot', () => {
+    const alea = mulberry32(23);
+    const devinette = continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+    assert.equal(estSessionIntrus(alterer(devinette, ['etape', 'reponse'], 'Cornichon')), true);
 
     for (const reponse of [42, null, true, ['Cornichon'], '', '   ']) {
       assert.equal(
-        estSessionIntrus(alterer(proposee, ['etape', 'reponse'], reponse)),
+        estSessionIntrus(alterer(devinette, ['etape', 'reponse'], reponse)),
         false,
         JSON.stringify(reponse),
       );

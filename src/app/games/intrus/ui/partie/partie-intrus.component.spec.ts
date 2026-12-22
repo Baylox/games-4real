@@ -25,12 +25,12 @@ import {
   continuerApresRevelation,
   DELAI_ENTRE_DEUX_TOUCHERS,
   demarrerSession,
+  direLaReponse,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
   passerLaParole,
-  proposerMot,
-  validerDevinette,
+  trancherDevinette,
   voirMot,
 } from '../../session/session';
 import type { SessionIntrus } from '../../session/types';
@@ -43,7 +43,7 @@ import {
   voterEnSecret,
 } from '../../session/vote-secret';
 import { estSessionIntrus } from '../../session/validation';
-import { texteContrainte } from '../libelles';
+import { texteContrainte, regleDuMotJuste } from '../libelles';
 import { SessionIntrusStore } from '../session-intrus.store';
 import { PartieIntrusComponent } from './partie-intrus.component';
 
@@ -149,10 +149,9 @@ interface Montage {
   avancer(ms: number): void;
 }
 
-/** Le joueur à la devinette écrit le mot des civils s’il le trouve, celui des intrus sinon, puis on valide. */
+/** Le joueur à la devinette dit sa réponse à voix haute, puis on touche « C’est ça » ou « Ce n’est pas ça ». */
 function deviner(devinette: SessionIntrus, motTrouve: boolean, aleatoire: Alea): SessionIntrus {
-  const { motCivil, motIntrus } = devinette.partie.paire;
-  return validerDevinette(proposerMot(devinette, motTrouve ? motCivil : motIntrus), aleatoire);
+  return trancherDevinette(direLaReponse(devinette), motTrouve, aleatoire);
 }
 
 async function monter(
@@ -829,13 +828,10 @@ describe('PartieIntrusComponent', () => {
       await appuyer(montage, 'Passer à la devinette');
       expect(montage.sons).toEqual([SON_ELIMINATION]);
 
-      const champ = element<HTMLInputElement>(montage.racine, 'saisie-devinette');
-      champ.value = 'x';
-      await declencher(montage, champ, 'input');
-      await appuyer(montage, 'Valider ma réponse');
+      await appuyer(montage, 'J’ai dit mon mot');
       expect(montage.sons).toEqual([SON_ELIMINATION]);
 
-      await appuyer(montage, 'Continuer');
+      await appuyer(montage, 'Ce n’est pas ça');
       expect(element(montage.racine, 'titre-fin')).toBeTruthy();
       expect(montage.sons).toEqual([SON_ELIMINATION, SON_DE_FIN]);
 
@@ -846,12 +842,8 @@ describe('PartieIntrusComponent', () => {
 
     /** Le seul intrus sort et se trompe (ou trouve) à la devinette : la partie s’arrête là. */
     async function terminerParLaDevinette(montage: Montage, motTrouve: boolean): Promise<void> {
-      const motCivil = montage.store.session()?.partie.paire.motCivil ?? '';
-      const champ = element<HTMLInputElement>(montage.racine, 'saisie-devinette');
-      champ.value = motTrouve ? motCivil : `${motCivil}s`;
-      await declencher(montage, champ, 'input');
-      await appuyer(montage, 'Valider ma réponse');
-      await appuyer(montage, motTrouve ? 'Voir les résultats' : 'Continuer');
+      await appuyer(montage, 'J’ai dit mon mot');
+      await appuyer(montage, motTrouve ? 'C’est ça' : 'Ce n’est pas ça');
     }
 
     function aLaDevinette(): SessionIntrus {
@@ -1003,6 +995,7 @@ describe('PartieIntrusComponent', () => {
       expect(racine.querySelector('h1')?.textContent).toContain('tour 1');
       expect(rappel(racine)).toEqual([
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
       ]);
     });
 
@@ -1011,6 +1004,7 @@ describe('PartieIntrusComponent', () => {
 
       expect(rappel(racine)).toEqual([
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
         'Le dindon a le même mot que tout le monde et cherche à se faire éliminer.',
       ]);
     });
@@ -1020,6 +1014,7 @@ describe('PartieIntrusComponent', () => {
 
       expect(rappel(racine)).toEqual([
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
         'Deux civils sont inséparables\u00a0: si l’un est éliminé, l’autre sort avec lui.',
       ]);
     });
@@ -1029,6 +1024,7 @@ describe('PartieIntrusComponent', () => {
 
       expect(rappel(racine)).toEqual([
         'Tout le monde a le même mot, sauf l’intrus, qui ne sait pas qu’il l’est.',
+        'Éliminé, un intrus a un seul essai, à voix haute, pour trouver le mot des civils et gagner.',
         'Avant chaque vote, vous avez 2 minutes pour discuter.',
       ]);
     });
@@ -1185,56 +1181,103 @@ describe('PartieIntrusComponent', () => {
       expect(montage.racine.querySelector('[data-testid="mot-civils"]')).toBeNull();
     });
 
-    async function ecrire(montage: Montage, reponse: string): Promise<void> {
-      const champ = element<HTMLInputElement>(montage.racine, 'saisie-devinette');
-      champ.value = reponse;
-      await declencher(montage, champ, 'input');
-    }
-
     async function enDevinette(): Promise<{ montage: Montage; motCivil: string }> {
       const { montage } = await intrusElimine();
       await appuyer(montage, 'Passer à la devinette');
       return { montage, motCivil: montage.store.session()?.partie.paire.motCivil ?? '' };
     }
 
-    it('fait écrire le mot, en disant qu’il faut l’écrire sans faute et ce qui ne compte pas', async () => {
-      const { montage } = await enDevinette();
+    /** Un des deux intrus sort : la partie peut continuer, le mot doit rester secret. */
+    async function enDevinetteSecrete(
+      mode: ModeAffichageMot = 'maintenir',
+    ): Promise<{ montage: Montage; motCivil: string }> {
+      const vote = enVote(nouvelleSession(1, INTRUS_LE_SAIT));
+      const session = continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5));
+      return { montage: await monter(session, mode), motCivil: session.partie.paire.motCivil };
+    }
+
+    it('fait dire le mot à voix haute, une seule fois, sans rien à écrire ni montrer le mot', async () => {
+      const { montage, motCivil } = await enDevinette();
 
       expect(element(montage.racine, 'enjeu-devinette').textContent?.trim()).toBe(
         'Si c’est le bon mot, le camp des intrus gagne la partie.',
       );
-      expect(element(montage.racine, 'consigne-devinette').textContent?.trim()).toBe(
-        'Écris le mot en entier et sans faute. Les majuscules et les espaces ne comptent pas.',
-      );
-      expect(bouton(montage.racine, 'Valider ma réponse').disabled).toBe(true);
-      await ecrire(montage, 'x');
-      expect(bouton(montage.racine, 'Valider ma réponse').disabled).toBe(false);
+      expect(montage.racine.textContent).toContain('à voix haute');
+      expect(montage.racine.textContent).toContain('un seul essai');
+      expect(montage.racine.querySelector('input')).toBeNull();
+      expect(montage.racine.textContent).not.toContain(motCivil);
+      expect(montage.racine.textContent).not.toContain('C’est ça');
     });
 
-    it('fait gagner les intrus quand le mot est bien écrit, majuscules et espaces mis à part', async () => {
-      const { montage, motCivil } = await enDevinette();
-      await ecrire(montage, `  ${motCivil.toUpperCase().split('').join(' ')} `);
-      await appuyer(montage, 'Valider ma réponse');
+    it('dit la même chose avant la réponse, que la partie puisse continuer ou non', async () => {
+      const { montage } = await enDevinette();
+      const chapeau = (racine: HTMLElement) =>
+        racine
+          .querySelector('.chapeau')
+          ?.textContent?.replace(/^\s*\S+,/, '')
+          .trim();
+      const attendu = chapeau(montage.racine);
+      TestBed.resetTestingModule();
 
-      expect(element(montage.racine, 'verdict-devinette').textContent).toContain(
-        'C’est le bon mot',
+      const { montage: secrete } = await enDevinetteSecrete();
+      expect(chapeau(secrete.racine)).toBe(attendu);
+    });
+
+    it('montre ensuite le mot à la table, qui tranche avec la règle des cas limites', async () => {
+      const { montage, motCivil } = await enDevinette();
+      await appuyer(montage, 'J’ai dit mon mot');
+
+      expect(element(montage.racine, 'mot-civils').textContent?.trim()).toBe(motCivil);
+      expect(element(montage.racine, 'regle-mot-juste').textContent?.trim()).toBe(
+        regleDuMotJuste(),
       );
-      expect(montage.store.session()?.etape.phase).toBe('devinette');
-      await appuyer(montage, 'Voir les résultats');
+      expect(montage.racine.textContent).not.toContain('J’ai dit mon mot');
+      await appuyer(montage, 'C’est ça');
       expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
     });
 
-    it('fait gagner les civils quand le dernier intrus se trompe, sans montrer le mot des civils', async () => {
-      const { montage, motCivil } = await enDevinette();
-      await ecrire(montage, `${motCivil}s`);
-      await appuyer(montage, 'Valider ma réponse');
-
-      const verdict = element(montage.racine, 'verdict-devinette').textContent ?? '';
-      expect(verdict).toContain('Ce n’est pas le mot des civils');
-      expect(verdict).toContain(`${motCivil}s`);
-      expect(montage.racine.querySelector('[data-testid="saisie-devinette"]')).toBeNull();
-      await appuyer(montage, 'Continuer');
+    it('fait gagner les civils quand la table touche « Ce n’est pas ça »', async () => {
+      const { montage } = await enDevinette();
+      await appuyer(montage, 'J’ai dit mon mot');
+      await appuyer(montage, 'Ce n’est pas ça');
       expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
+    });
+
+    it('ignore un verdict touché au même instant que « J’ai dit mon mot »', async () => {
+      const { montage } = await enDevinette();
+      await appuyer(montage, 'J’ai dit mon mot');
+      bouton(montage.racine, 'C’est ça').click();
+      await montage.fixture.whenStable();
+      expect(montage.store.session()?.etape.phase).toBe('devinette');
+    });
+
+    it('cache le mot à la table si la partie peut continuer : l’éliminé le vérifie en secret', async () => {
+      const { montage, motCivil } = await enDevinetteSecrete();
+      await appuyer(montage, 'J’ai dit mon mot');
+
+      expect(montage.racine.textContent).toContain('garde l’écran pour toi');
+      expect(montage.racine.textContent).not.toContain(motCivil);
+      expect(bouton(montage.racine, 'C’est ça').disabled).toBe(true);
+      expect(bouton(montage.racine, 'Ce n’est pas ça').disabled).toBe(true);
+
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+      expect(element(montage.racine, 'mot-civils').textContent?.trim()).toBe(motCivil);
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerup');
+      expect(montage.racine.textContent).not.toContain(motCivil);
+
+      await appuyer(montage, 'Ce n’est pas ça');
+      expect(montage.store.session()?.etape.phase).toBe('indices');
+      expect(montage.racine.textContent).not.toContain(motCivil);
+    });
+
+    it('suit le réglage « toucher pour afficher » pour la vérification secrète', async () => {
+      const { montage, motCivil } = await enDevinetteSecrete('toucher');
+      await appuyer(montage, 'J’ai dit mon mot');
+      element(montage.racine, 'bouton-mot').click();
+      await montage.fixture.whenStable();
+      expect(element(montage.racine, 'mot-civils').textContent?.trim()).toBe(motCivil);
+      await appuyer(montage, 'C’est ça');
+      expect(element(montage.racine, 'titre-fin').textContent?.trim()).toBe('Les intrus gagnent');
     });
 
     /** Recharge la page : un nouvel écran relit la session enregistrée sur le téléphone. */
@@ -1252,54 +1295,21 @@ describe('PartieIntrusComponent', () => {
       return monter(enregistree, 'maintenir', horlogeFigee(), undefined, montage.stockage);
     }
 
-    it('ne redonne pas de seconde chance quand on recharge la page après avoir validé', async () => {
+    it('reprend là où elle en était quand on recharge la page, avant comme après la réponse', async () => {
       const { montage, motCivil } = await enDevinette();
-      await ecrire(montage, 'Cornichon');
-      await appuyer(montage, 'Valider ma réponse');
 
-      const recharge = await recharger(montage);
+      const avant = await recharger(montage);
+      expect(avant.racine.textContent).not.toContain(motCivil);
+      // Le rechargement a lieu un peu plus tard : l’horloge du téléphone a continué d’avancer.
+      avant.avancer(60_000);
+      await appuyer(avant, 'J’ai dit mon mot');
 
-      const verdict = element(recharge.racine, 'verdict-devinette').textContent ?? '';
-      expect(verdict).toContain('«\u00a0Cornichon\u00a0»');
-      expect(verdict).toContain('Ce n’est pas le mot des civils');
-      expect(recharge.racine.querySelector('[data-testid="saisie-devinette"]')).toBeNull();
-      expect(recharge.racine.textContent).not.toContain(motCivil);
-      await appuyer(recharge, 'Continuer');
-      expect(element(recharge.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
-    });
-
-    it('remontre une réponse juste déjà donnée, avec le mot des civils', async () => {
-      const { montage } = await intrusElimine();
-      await appuyer(montage, 'Passer à la devinette');
-      const session = montage.store.session();
-      if (session === null) {
-        throw new Error('Session introuvable');
-      }
-      montage.fixture.destroy();
-      TestBed.resetTestingModule();
-      const { motCivil } = session.partie.paire;
-
-      // Le rechargement a lieu une minute plus tard.
-      const reprise = await monter(
-        proposerMot(session, motCivil),
-        'maintenir',
-        horlogeFigee(60_000),
-      );
-
-      expect(element(reprise.racine, 'verdict-devinette').textContent).toContain(
-        'C’est le bon mot',
-      );
-      expect(element(reprise.racine, 'mot-civils').textContent?.trim()).toBe(motCivil);
-      expect(reprise.racine.querySelector('[data-testid="saisie-devinette"]')).toBeNull();
-      await appuyer(reprise, 'Voir les résultats');
-      expect(element(reprise.racine, 'titre-fin').textContent?.trim()).toBe('L’intrus gagne');
-    });
-
-    it('ne valide pas une réponse vide', async () => {
-      const { montage } = await enDevinette();
-      await ecrire(montage, '   ');
-
-      expect(bouton(montage.racine, 'Valider ma réponse').disabled).toBe(true);
+      const apres = await recharger(avant);
+      apres.avancer(120_000);
+      expect(element(apres.racine, 'mot-civils').textContent?.trim()).toBe(motCivil);
+      expect(apres.racine.textContent).not.toContain('J’ai dit mon mot');
+      await appuyer(apres, 'Ce n’est pas ça');
+      expect(element(apres.racine, 'titre-fin').textContent?.trim()).toBe('Les civils gagnent');
     });
   });
 
@@ -2026,9 +2036,9 @@ describe('PartieIntrusComponent', () => {
     it('enregistre la partie finie : rôle de chacun, tour d’élimination et vainqueur', async () => {
       const { montage, session } = await devinetteDeLIntrus();
 
-      montage.store.proposerMot('Cornichon');
+      montage.store.direLaReponse();
       montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
-      montage.store.validerDevinette();
+      montage.store.trancherDevinette(false);
 
       expect(partiesEnregistrees(montage.stockage)).toEqual([
         {
@@ -2044,10 +2054,10 @@ describe('PartieIntrusComponent', () => {
     });
 
     it('n’enregistre la partie qu’une fois, même après un rechargement sur l’écran de fin', async () => {
-      const { montage, session } = await devinetteDeLIntrus();
-      montage.store.proposerMot(session.partie.paire.motCivil);
+      const { montage } = await devinetteDeLIntrus();
+      montage.store.direLaReponse();
       montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
-      montage.store.validerDevinette();
+      montage.store.trancherDevinette(true);
       const fin = montage.store.session();
       if (fin === null) {
         throw new Error('Session introuvable');
@@ -2065,9 +2075,9 @@ describe('PartieIntrusComponent', () => {
 
     it('ne réenregistre pas la partie finie quand on rejoue', async () => {
       const { montage } = await devinetteDeLIntrus();
-      montage.store.proposerMot('Cornichon');
+      montage.store.direLaReponse();
       montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
-      montage.store.validerDevinette();
+      montage.store.trancherDevinette(false);
       montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       montage.store.rejouer();
 

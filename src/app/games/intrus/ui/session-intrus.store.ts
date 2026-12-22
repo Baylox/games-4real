@@ -18,14 +18,14 @@ import {
   changerDEcran,
   continuerApresRevelation,
   demarrerSession,
+  direLaReponse,
   eliminer,
   passerAuJoueurSuivant,
   passerAuVote,
   passerLaParole,
-  proposerMot,
   toucherDuPouce,
   toucherTropTot,
-  validerDevinette,
+  trancherDevinette,
   voirMot,
 } from '../session/session';
 import type { SessionIntrus } from '../session/types';
@@ -144,16 +144,14 @@ export class SessionIntrusStore {
     this.appliquerDuPouce((session) => continuerApresRevelation(session, this.alea));
   }
 
-  /**
-   * La réponse est enregistrée aussitôt : recharger la page ne permet pas d'en proposer une autre.
-   * Le verdict remplace le formulaire, et son bouton prend la place de « Valider ma réponse ».
-   */
-  proposerMot(reponse: string): void {
-    this.appliquerEtArriver((session) => proposerMot(session, reponse));
+  /** L'éliminé a dit son mot : c'est enregistré aussitôt, recharger la page ne redonne pas d'essai. */
+  direLaReponse(): void {
+    this.appliquerDuPouce(direLaReponse);
   }
 
-  validerDevinette(): void {
-    this.appliquerDuPouce((session) => validerDevinette(session, this.alea));
+  /** « C’est ça » ou « Ce n’est pas ça », ignoré juste après l'arrivée du mot des civils. */
+  trancherDevinette(motTrouve: boolean): void {
+    this.appliquerDuPouce((session) => trancherDevinette(session, motTrouve, this.alea));
   }
 
   rejouer(): void {
