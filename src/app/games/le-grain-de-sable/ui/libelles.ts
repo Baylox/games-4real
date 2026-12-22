@@ -1,5 +1,4 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
-import { DUREE_VISIBLE_EN_MS } from '../../le-chrono/domaine/temps';
 import {
   CIBLES,
   ECART_D_UN_GRAIN,
@@ -8,6 +7,7 @@ import {
   SECONDES_APRES_LA_CIBLE,
 } from '../domaine/chrono';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
+import { DUREE_VISIBLE_EN_MS } from '../domaine/temps';
 import type { CodeErreur, Ecart } from '../domaine/types';
 import { GRAINS_POUR_GAGNER, type Issue } from '../domaine/verdict';
 import type { EssaiDevoile, LigneAffichee, MancheAffichee, SuiteDuBilan } from './vue-partie';
@@ -24,6 +24,12 @@ const enSecondes = (ecart: Ecart): string => String(ecart / 2).replace('.', ',')
 /** Un écart en demi-secondes, tel que l'écran l'affiche : « 0,5 s ». */
 export function formaterEcart(ecart: Ecart): string {
   return `${enSecondes(ecart)}${INS}s`;
+}
+
+/** Un temps en centièmes de seconde, tel que le chrono l'affiche : « 2,62 s ». */
+export function formaterTemps(centiemes: number): string {
+  const secondes = Math.floor(centiemes / 100);
+  return `${secondes},${String(centiemes % 100).padStart(2, '0')}${INS}s`;
 }
 
 /** « 2 secondes » : à partir de là, un écart est un grain de sable. */

@@ -4,22 +4,14 @@ export const MOMENTS_DE_SON = [
   'explosion',
   'elimination',
   'fin',
-  'note-1',
-  'note-2',
-  'note-3',
-  'note-4',
-  'note-5',
-  'note-6',
   'erreur',
-  'stop',
   'bip',
 ] as const;
 
 /**
  * Les moments où le téléphone se fait entendre : le tic-tac de la mèche et l'explosion de La
- * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, les six notes des ampoules
- * de La guirlande et son ampoule fausse, le « Stop » du Chrono à l’aveugle, le bip des 10 dernières
- * secondes de La pendule d’échecs.
+ * bombe, la révélation d'un éliminé et la fin de partie de L'intrus, la fausse accusation d'Échec
+ * et paire, le bip des 10 dernières secondes de La pendule d’échecs.
  */
 export type MomentDeSon = (typeof MOMENTS_DE_SON)[number];
 
@@ -49,15 +41,10 @@ export type Son = readonly Note[];
 export const PERIODE_DU_TIC_TAC_EN_MS = 1_000;
 
 const VOLUME_DU_TIC_TAC = 0.2;
-const VOLUME_DES_NOTES = 0.4;
 const VOLUME_DES_NOTES_DOUCES = 0.3;
 
 function battement(frequence: number): Son {
   return [{ forme: 'triangle', frequence, debutEnMs: 0, dureeEnMs: 50, volume: VOLUME_DU_TIC_TAC }];
-}
-
-function note(frequence: number, debutEnMs: number, dureeEnMs: number): Note {
-  return { forme: 'triangle', frequence, debutEnMs, dureeEnMs, volume: VOLUME_DES_NOTES };
 }
 
 function noteDouce(frequence: number, debutEnMs: number, dureeEnMs: number): Note {
@@ -89,14 +76,7 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
   elimination: [noteDouce(440, 0, 160), noteDouce(329.63, 150, 320)],
   // Sol, puis do au-dessus : la partie est finie, sans tambour ni trompette.
   fin: [noteDouce(392, 0, 180), noteDouce(523.25, 160, 440)],
-  // Gamme pentatonique (do, ré, mi, sol, la, do) : toute guirlande sonne juste.
-  'note-1': [note(523.25, 0, 260)],
-  'note-2': [note(587.33, 0, 260)],
-  'note-3': [note(659.25, 0, 260)],
-  'note-4': [note(783.99, 0, 260)],
-  'note-5': [note(880, 0, 260)],
-  'note-6': [note(1046.5, 0, 260)],
-  // Une note grave et sourde qui descend : rien à voir avec une note d’ampoule.
+  // Une note grave et sourde qui descend : l’accusation est fausse.
   erreur: [
     {
       forme: 'triangle',
@@ -107,8 +87,6 @@ const SONS: Readonly<Record<MomentDeSon, Son>> = {
       volume: 0.45,
     },
   ],
-  // Un claquement sec et aigu : le chrono est arrêté.
-  stop: [{ forme: 'carre', frequence: 1_318.5, debutEnMs: 0, dureeEnMs: 70, volume: 0.25 }],
   // Un bip net de pendule, une fois par seconde quand le temps presse.
   bip: [{ forme: 'sinus', frequence: 1_760, debutEnMs: 0, dureeEnMs: 90, volume: 0.3 }],
 };

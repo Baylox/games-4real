@@ -29,8 +29,8 @@ const formaterParties = (nombre: number): string =>
   `${nombre} ${nombre >= 2 ? 'parties' : 'partie'}`;
 
 /**
- * « 5 parties : 3 à L’intrus et 2 au Complice ». Un jeu retiré depuis n'a plus de titre :
- * ses parties comptent, sous « un ancien jeu ».
+ * « 5 parties : 3 à L’intrus et 2 au Complice ». Un jeu dont le titre n'est plus
+ * connu compte quand même, sous « un ancien jeu ».
  */
 export function libelleDesParties(
   parties: readonly PartiesDuJeu[],

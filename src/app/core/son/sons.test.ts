@@ -24,25 +24,10 @@ describe('sonDuMoment', () => {
     }
   });
 
-  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fin, six notes, erreur, stop et bip', () => {
+  it('décrit un son pour chaque moment : tic, tac, explosion, élimination, fin, erreur et bip', () => {
     assert.deepEqual(
       [...MOMENTS_DE_SON],
-      [
-        'tic',
-        'tac',
-        'explosion',
-        'elimination',
-        'fin',
-        'note-1',
-        'note-2',
-        'note-3',
-        'note-4',
-        'note-5',
-        'note-6',
-        'erreur',
-        'stop',
-        'bip',
-      ],
+      ['tic', 'tac', 'explosion', 'elimination', 'fin', 'erreur', 'bip'],
     );
     for (const moment of MOMENTS_DE_SON) {
       assert.ok(son(moment).length > 0, moment);
@@ -140,34 +125,14 @@ describe('explosion de la bombe', () => {
   });
 });
 
-describe('notes de La guirlande', () => {
-  const NOTES = ['note-1', 'note-2', 'note-3', 'note-4', 'note-5', 'note-6'] as const;
-
-  it('donne à chaque ampoule une seule note, brève, de plus en plus aiguë', () => {
-    const hauteurs = NOTES.map((moment) => {
-      const notes = son(moment);
-      assert.equal(notes.length, 1, moment);
-      assert.ok(dureeDuSon(notes) <= 400, moment);
-      assert.notEqual(notes[0].forme, 'bruit', moment);
-      return notes[0].frequence;
-    });
-    for (let rang = 1; rang < hauteurs.length; rang++) {
-      assert.ok(hauteurs[rang] > hauteurs[rang - 1], NOTES[rang]);
-    }
-  });
-
-  it('fait sonner l’erreur autrement : plus grave que toutes les notes, qui descend, sans timbre de buzzer', () => {
+describe('fausse accusation d’Échec et paire', () => {
+  it('sonne d’une seule note grave, qui descend, sans timbre de buzzer', () => {
     const erreur = son('erreur');
-    const plusGrave = Math.min(...NOTES.map((moment) => son(moment)[0].frequence));
-    for (const note of erreur) {
-      assert.ok(note.frequence < plusGrave);
-    }
-    assert.ok(erreur.every((note) => note.forme !== 'carre' && note.forme !== 'scie'));
-    assert.ok(
-      erreur.some(
-        (note) => note.frequenceFinale !== undefined && note.frequenceFinale < note.frequence,
-      ),
-    );
+    assert.equal(erreur.length, 1);
+    const [note] = erreur;
+    assert.ok(note.frequence <= 250);
+    assert.ok(note.frequenceFinale !== undefined && note.frequenceFinale < note.frequence);
+    assert.ok(!['carre', 'scie', 'bruit'].includes(note.forme));
   });
 });
 
@@ -198,15 +163,6 @@ describe('sons de L’intrus', () => {
         moment,
       );
     }
-  });
-});
-
-describe('« Stop » du Chrono à l’aveugle', () => {
-  it('claque d’une seule note sèche et brève, sans bruit', () => {
-    const stop = son('stop');
-    assert.equal(stop.length, 1);
-    assert.ok(dureeDuSon(stop) <= 150);
-    assert.notEqual(stop[0].forme, 'bruit');
   });
 });
 

@@ -161,25 +161,38 @@ describe('AccueilComponent, reprise de partie', () => {
     const racine = await afficherAvecSessions(
       {
         'intrus:session': { etape: { phase: 'vote' } },
-        'le-chrono:session': { etape: { phase: 'manche' } },
+        'la-bombe:session': { etape: { phase: 'meche' } },
       },
-      'le-chrono',
+      'la-bombe',
     );
 
-    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/le-chrono/partie');
-    expect(racine.textContent).toContain('Une partie du Chrono à l’aveugle est en cours.');
+    expect(lienReprendre(racine)?.getAttribute('href')).toBe('/la-bombe/partie');
+    expect(racine.textContent).toContain('Une partie de La bombe est en cours.');
     expect(racine.textContent).not.toContain('L’intrus est en cours');
   });
 
   it('garde la seule partie en cours, même si un autre jeu a été lancé depuis', async () => {
     const racine = await afficherAvecSessions(
       { 'intrus:session': { etape: { phase: 'vote' } } },
-      'le-chrono',
+      'la-bombe',
     );
 
     expect(lienReprendre(racine)?.getAttribute('href')).toBe('/intrus/partie');
     expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
   });
+
+  it.each(['la-guirlande', 'le-chrono'])(
+    'ne propose pas la partie en cours d’un jeu retiré : %s',
+    async (jeu) => {
+      const racine = await afficherAvecSessions(
+        { [`${jeu}:session`]: { etape: { phase: 'passage' } } },
+        jeu,
+      );
+
+      expect(lienReprendre(racine)).toBeUndefined();
+      expect(racine.textContent).not.toContain('est en cours');
+    },
+  );
 
   it('ne parle plus de partie en cours une fois la partie terminée', async () => {
     const racine = await afficherAvecSession({ etape: { phase: 'fin' } });
@@ -249,6 +262,13 @@ describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
   it('ne propose rien tant qu’aucun jeu n’a été lancé sur l’appareil', async () => {
     expect(lienRejouer(await afficher({}))).toBeNull();
   });
+
+  it.each(['la-guirlande', 'le-chrono'])(
+    'ne propose pas de rejouer à un jeu retiré : %s',
+    async (jeu) => {
+      expect(lienRejouer(await afficher({ dernierJeu: jeu }))).toBeNull();
+    },
+  );
 
   it('laisse la place à « Reprendre la partie » quand une partie est en cours', async () => {
     const racine = await afficher({
@@ -320,9 +340,9 @@ describe('AccueilComponent, groupes de jeux', () => {
     expect(
       groupes(racine).map((groupe) => [nomDuGroupe(racine, groupe), titresDesJeux(groupe)]),
     ).toEqual([
-      ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires', 'Le grain de sable']],
+      ['Les jeux', ['L’intrus', 'La bombe', 'Les faussaires']],
       ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe']],
-      ['Les autres jeux', ['La guirlande', 'Le chrono à l’aveugle', 'Le complice']],
+      ['Les autres jeux', ['Le complice', 'Le grain de sable']],
     ]);
   });
 
@@ -346,14 +366,12 @@ describe('AccueilComponent, groupes de jeux', () => {
       '/intrus',
       '/la-bombe',
       '/les-faussaires',
-      '/le-grain-de-sable',
       '/la-pendule',
       '/echec-et-paire',
       '/echecs-au-de',
       '/la-taupe',
-      '/la-guirlande',
-      '/le-chrono',
       '/le-complice',
+      '/le-grain-de-sable',
     ]);
   });
 });

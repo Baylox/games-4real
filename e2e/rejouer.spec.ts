@@ -101,17 +101,17 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms', () => {
   }
 
   for (const mode of ['habituel', 'grand-texte', 'fort-contraste'] as const) {
-    test(`affichage ${mode} : « Rejouer à La guirlande » tient dans l’écran, sans débordement`, async ({
+    test(`affichage ${mode} : « Rejouer au Grain de sable » tient dans l’écran, sans débordement`, async ({
       page,
     }) => {
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
       await choisirLeMode(page, mode);
-      await page.goto('./#/la-guirlande');
+      await page.goto('./#/le-grain-de-sable');
       await page.getByRole('button', { name: 'Lancer la partie' }).click();
-      await expect(page).toHaveTitle('Partie de La guirlande – La Veillée');
+      await expect(page).toHaveTitle('Partie du Grain de sable – La Veillée');
       await abandonner(page);
 
-      const rejouer = page.getByRole('link', { name: 'Rejouer à La guirlande' });
+      const rejouer = page.getByRole('link', { name: 'Rejouer au Grain de sable' });
       await expect(rejouer).toBeVisible();
       await expect
         .poll(() =>

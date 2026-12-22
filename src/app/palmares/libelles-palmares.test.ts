@@ -78,7 +78,7 @@ describe('libelleDesParties', () => {
     );
   });
 
-  it('compte les parties d’un jeu retiré sans le nommer', () => {
+  it('compte les parties d’un jeu au titre inconnu sans le nommer', () => {
     assert.equal(
       libelleDesParties(
         [
