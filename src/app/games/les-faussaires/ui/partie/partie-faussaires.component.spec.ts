@@ -15,6 +15,7 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_FAUSSAIRES } from '../../session/cles';
 import {
   BRUNO,
+  continuer,
   demarrer,
   demarrerA4,
   demarrerA5,
@@ -22,6 +23,7 @@ import {
   horloge,
   jouer,
   jouerA4,
+  jouerLaJournee,
   jusquAuSecondDebatA4,
   MAINTENANT,
   passerLaNuit,
@@ -382,7 +384,10 @@ describe('PartieFaussairesComponent', () => {
       await toucher(montage, bouton(montage.racine, 'Passer au vote'));
 
       expect(titre(montage.racine)).toBe('Qui est faussaire\u00a0?');
-      expect(propre(montage.racine.textContent)).toMatch(/En cas d’égalité, \S+ tranche\./);
+      expect(propre(montage.racine.textContent)).toMatch(
+        /En cas d’égalité, (\S+) tranche\. Si \1 est à égalité, \S+ tranche\./,
+      );
+      expect(montage.racine.textContent).not.toContain('sauf');
       expect(prenoms(montage.racine)).toEqual(['Alice', 'Bruno', 'Chloé', 'David', 'Emma']);
       await choisir(montage, 'Bruno', 'Révéler le camp de Bruno');
 
@@ -390,6 +395,19 @@ describe('PartieFaussairesComponent', () => {
       expect(montage.sons).toEqual([sonDuMoment('elimination', true)]);
       await toucher(montage, bouton(montage.racine, 'Commencer la nuit 2'));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+    });
+
+    it('à 5, le faussaire démasqué ne montre plus personne du doigt', async () => {
+      const debut: SessionFaussaires = { ...demarrerA5(), premierAParler: 0 };
+      const lendemain = passerLaNuit(continuer(jouerLaJournee(debut, BRUNO)));
+      const { racine } = await monter(passerAuVote(lendemain));
+
+      expect(titre(racine)).toBe('Qui est faussaire\u00a0?');
+      const texte = propre(racine.textContent);
+      expect(texte).toContain('montrez tous un joueur du doigt, sauf Bruno.');
+      expect(texte).toContain(
+        'En cas d’égalité, Chloé tranche. Si Chloé est à égalité, David tranche.',
+      );
     });
 
     it('à 5, le récit de la fin ne liste aucun vote', async () => {

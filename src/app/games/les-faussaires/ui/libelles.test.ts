@@ -123,6 +123,7 @@ describe('les règles de Les faussaires', () => {
       'se connaissent',
       'un seul télégramme est faux d’avance',
       'celui qui a parlé en premier tranche',
+      'S’il est lui-même à égalité, le suivant qui ne l’est pas tranche.',
       'c’est une erreur',
       'Il ne vote plus et ne truque plus rien',
     ]) {
@@ -138,6 +139,7 @@ describe('les règles de Les faussaires', () => {
       'Après le second débat',
       'chacun montre un joueur du doigt',
       'celui qui a parlé en premier tranche',
+      'S’il est lui-même à égalité, le suivant qui ne l’est pas tranche.',
       'Chaque nuit, un seul télégramme est faux',
       'Le faussaire, lui, lit toujours la vérité',
     ]) {
@@ -299,10 +301,20 @@ describe('le jour', () => {
   it('au vote au doigt, dit quoi faire et qui tranche', () => {
     assert.equal(titreDesignation(), 'Qui est faussaire\u00a0?');
     assert.equal(
-      chapeauDesignation(),
+      chapeauDesignation([]),
       'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.',
     );
-    assert.equal(aideDesignation('Luc'), 'En cas d’égalité, Luc tranche.');
+    assert.equal(
+      aideDesignation('Luc', 'Paul'),
+      'En cas d’égalité, Luc tranche. Si Luc est à égalité, Paul tranche.',
+    );
+  });
+
+  it('au vote au doigt, écarte de la désignation le faussaire démasqué', () => {
+    assert.equal(
+      chapeauDesignation(['Emma']),
+      'Comptez jusqu’à trois, puis montrez tous un joueur du doigt, sauf Emma. Touchez le plus montré.',
+    );
   });
 
   it('à 4, la révélation décide de tout', () => {
