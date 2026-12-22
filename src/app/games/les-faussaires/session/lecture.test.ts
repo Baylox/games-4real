@@ -185,6 +185,26 @@ describe('à une petite table', () => {
     assert.equal(vue.numero, 2);
     assert.deepEqual(noms(vue.suspects), ['Alice', 'Chloé', 'David', 'Emma']);
     assert.equal(vue.arbitre.prenom, 'Chloé');
+    assert.equal(vue.remplacant.prenom, 'David');
+    assert.deepEqual(noms(vue.demasques), ['Bruno']);
+  });
+
+  it('au doigt, si celui qui tranche est à égalité, son voisin le remplace', () => {
+    const vue = designationEnCours(
+      passerAuVote(passerLaNuit({ ...demarrerA5(), premierAParler: 4 })),
+    );
+    assert.equal(vue.arbitre.prenom, 'Emma');
+    assert.equal(vue.remplacant.prenom, 'Alice');
+    assert.deepEqual(vue.demasques, []);
+  });
+
+  it('au doigt, le remplaçant n’est jamais un faussaire démasqué', () => {
+    const debut: SessionFaussaires = { ...demarrerA5(), premierAParler: 2 };
+    const lendemain = passerLaNuit(continuer(jouerLaJournee(debut, EMMA)));
+    const vue = designationEnCours(passerAuVote(lendemain));
+    assert.equal(vue.arbitre.prenom, 'David');
+    assert.equal(vue.remplacant.prenom, 'Alice');
+    assert.deepEqual(noms(vue.demasques), ['Emma']);
   });
 
   it('à 4, la révélation est celle du second jour et finit la partie', () => {
