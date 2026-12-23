@@ -1,7 +1,7 @@
 export type Alea = () => number;
 
-/** Nombre de manches à réussir pour gagner. */
-export type Objectif = 2 | 3;
+/** Nombre de points à atteindre, seul en tête, pour gagner. */
+export type Objectif = 7 | 10;
 
 export interface Configuration {
   /** Les joueurs présents, dans l'ordre de la tablée : on joue et on se passe le téléphone ainsi. */
@@ -9,15 +9,7 @@ export interface Configuration {
   readonly objectif: Objectif;
 }
 
-export type Contrat =
-  | 'discret'
-  | 'paire'
-  | 'gourmand'
-  | 'dernier'
-  | 'double'
-  | 'suiveur'
-  | 'genereux'
-  | 'jumeau';
+export type Contrat = 'discret' | 'paire' | 'gourmand' | 'dernier' | 'suiveur' | 'jumeau';
 
 /** Les deux contrats entre lesquels un joueur choisit. */
 export type Offre = readonly [Contrat, Contrat];
@@ -38,6 +30,16 @@ export interface MancheJouee {
 }
 
 export type Verdict = 'reussi' | 'rate' | 'decouvert';
+
+/** Les points d'un joueur à une manche. Ils ne sortent jamais de la partie. */
+export interface Gain {
+  /** Son contrat est rempli, et personne ne l'a deviné. */
+  readonly contrat: 0 | 2;
+  /** Au moins un joueur l'a accusé à tort. */
+  readonly leurre: 0 | 1;
+  /** Il a deviné le contrat de celui qu'il accuse. */
+  readonly accusation: 0 | 1;
+}
 
 export type CodeErreur =
   | 'PAS_ASSEZ_DE_JOUEURS'

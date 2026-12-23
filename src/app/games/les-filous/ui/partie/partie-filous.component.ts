@@ -13,16 +13,17 @@ import { cleDeLEcran } from '../ecran';
 import { FenetreComponent } from '../fenetre/fenetre.component';
 import { FinFilousComponent } from '../fin/fin-filous.component';
 import { JoueursFilousComponent } from '../joueurs/joueurs.component';
-import { formaterPlis, libelleManchesReussies, texteDuBilan } from '../libelles';
+import { formaterPlis, libelleBilan, texteDuBilan } from '../libelles';
 import { ListeDesContratsComponent } from '../liste-des-contrats/liste-des-contrats.component';
 import { PlisComponent } from '../plis/plis.component';
 import { RelectureComponent } from '../relecture/relecture.component';
 import { RevelationFilousComponent } from '../revelation/revelation.component';
 import { SessionFilousStore } from '../session-filous.store';
+import { SoupconsComponent } from '../soupcons/soupcons.component';
 import {
   vueDeLaPartie,
   type JoueurAffiche,
-  type JoueurAvecManches,
+  type JoueurAuBilan,
   type JoueurAvecPlis,
   type VuePartie,
 } from '../vue-partie';
@@ -41,6 +42,7 @@ import {
     PlisComponent,
     RelectureComponent,
     RevelationFilousComponent,
+    SoupconsComponent,
   ],
   templateUrl: './partie-filous.component.html',
   styleUrl: './partie-filous.component.scss',
@@ -93,15 +95,14 @@ export class PartieFilousComponent {
     return joueurs.map((joueur) => formaterPlis(joueur.plis));
   }
 
-  protected reussies(joueurs: readonly JoueurAvecManches[]): string[] {
-    return joueurs.map((joueur) => libelleManchesReussies(joueur.reussies));
+  protected points(joueurs: readonly JoueurAuBilan[]): string[] {
+    return joueurs.map(({ points, gagnes }) => libelleBilan(points, gagnes));
   }
 
   protected bilan(vue: Extract<VuePartie, { phase: 'bilan' }>): string {
     return texteDuBilan(
-      vue.joueurs.map((joueur) => joueur.reussies),
+      vue.joueurs.map((joueur) => joueur.points),
       vue.objectif,
-      vue.numero,
     );
   }
 

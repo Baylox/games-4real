@@ -1,9 +1,9 @@
-import { listerPrenoms } from '../../../shared/ui/format';
+import { formaterPoints, listerPrenoms } from '../../../shared/ui/format';
 import { avecInsecables, ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
 import { PLIS_PAR_MANCHE } from '../domaine/contrats';
-import type { CodeErreur, Contrat, Objectif, Verdict } from '../domaine/types';
-import { estTerminee, gagnants, mancheLaPlusLongue } from '../domaine/verdict';
+import type { CodeErreur, Contrat, Gain, Objectif, Verdict } from '../domaine/types';
+import { enTete, estTerminee } from '../domaine/verdict';
 
 /** Phrases courtes, une idée à la fois, jamais d'italique ni de capitales : ce jeu se lit sans effort. */
 
@@ -12,9 +12,7 @@ const NOMS: Readonly<Record<Contrat, string>> = {
   paire: 'La paire',
   gourmand: 'Le gourmand',
   dernier: 'Le dernier',
-  double: 'Le doublé',
   suiveur: 'Le suiveur',
-  genereux: 'Le généreux',
   jumeau: 'Le jumeau',
 };
 
@@ -33,12 +31,8 @@ export function consigneDuContrat(contrat: Contrat, voisin?: string): string {
       return 'Personne ne doit ramasser plus de plis que toi.';
     case 'dernier':
       return 'Ramasse le dernier pli.';
-    case 'double':
-      return 'Ramasse deux plis de suite.';
     case 'suiveur':
       return `Ramasse moins de plis que ${voisin ?? 'ton voisin'}.`;
-    case 'genereux':
-      return `${voisin ?? 'Ton voisin'} doit ramasser au moins 2 plis.`;
     case 'jumeau':
       return 'Ramasse au moins un pli, et autant qu’un autre joueur.';
   }
@@ -55,12 +49,8 @@ export function contratEnBref(contrat: Contrat, voisin: string): string {
       return 'Personne n’a plus de plis';
     case 'dernier':
       return 'Le dernier pli';
-    case 'double':
-      return 'Deux plis de suite';
     case 'suiveur':
       return `Moins de plis que ${voisin}`;
-    case 'genereux':
-      return `${voisin} a au moins 2 plis`;
     case 'jumeau':
       return 'Au moins un pli, autant qu’un autre';
   }
@@ -76,7 +66,7 @@ export function reglesDuJeu(): ReglesDuJeu {
       'Chacun annonce un contrat à voix haute. Dis vrai, ou mens.',
       'Jouez les plis. Qui ramasse touche son prénom.',
       'Discutez. Puis chacun accuse en secret un seul joueur d’avoir tel contrat.',
-      'Ta manche est réussie si ton contrat est rempli et que personne ne l’a deviné.',
+      'Contrat rempli et pas deviné : 2\u00a0points. Accusation juste : 1\u00a0point. On t’accuse à tort : 1\u00a0point.',
     ],
     details: [
       {
@@ -99,13 +89,27 @@ export function reglesDuJeu(): ReglesDuJeu {
       },
       {
         titre: 'Le droit de mentir',
-        lignes: ['On peut tout dire.', 'On ne montre ni ses cartes, ni son contrat.'],
+        lignes: [
+          'On peut tout dire. Dire vrai est permis.',
+          'Plusieurs joueurs peuvent avoir le même contrat.',
+          'On ne montre ni ses cartes, ni son contrat.',
+        ],
+      },
+      {
+        titre: 'Les points',
+        lignes: [
+          'Deviner un contrat rapporte 1 point, même si ce contrat est raté.',
+          'On t’accuse plusieurs fois à tort ? Cela rapporte 1 point, pas plus.',
+          'Ton contrat est raté ? Fais-toi accuser à tort.',
+          'Tes points de la manche s’ajoutent.',
+        ],
       },
       {
         titre: 'Gagner la partie',
         lignes: [
-          'Il faut 2 manches réussies et être seul en tête. Dans la partie longue, il en faut 3.',
-          `La partie s’arrête à la manche ${mancheLaPlusLongue(2)}, ou ${mancheLaPlusLongue(3)} dans la partie longue. Les joueurs en tête gagnent.`,
+          'Le premier à 7 points gagne, s’il est seul en tête. Dans la partie longue, il faut 10 points.',
+          'Égalité en tête ? On joue une manche de plus.',
+          'Ces points ne comptent pas pour la soirée.',
         ],
       },
     ],
@@ -122,16 +126,17 @@ export function exempleDeManche(): Exemple {
   const { intro, etapes } = {
     intro: 'Alice, Bruno, Chloé et David jouent dans cet ordre.',
     etapes: [
-      'En secret, Alice garde Le doublé, et Bruno Le généreux. Chloé garde Le discret, et David Le dernier.',
-      'Alice annonce : « Moi, c’est La paire. » David annonce : « Le discret, promis. »',
-      'Alice ramasse les plis 1 et 2. Son doublé est fait : elle se fait oublier.',
+      'En secret, Alice garde La paire, et Bruno Le gourmand. Chloé garde Le discret, et David Le dernier.',
+      'Alice annonce : « Moi, c’est Le jumeau. » David annonce : « Le discret, promis. »',
+      'Alice ramasse les plis 1 et 2. Sa paire est faite : elle se fait oublier.',
       'David ramasse le pli 3, Chloé le 4, Bruno le 5.',
       'David ramasse le pli 6. « Zut, le dernier ! » Alice n’y croit pas.',
-      'Alice accuse David du Dernier : c’est juste. Le contrat de David est découvert.',
-      'Bruno accuse Alice de La paire. C’est faux : l’annonce d’Alice l’a trompé.',
-      'Personne n’a accusé Chloé, et elle n’a qu’un pli. Son contrat est réussi.',
-      'Bruno voulait deux plis pour Chloé. Son contrat est raté.',
-      'Alice et Chloé ont une manche réussie chacune.',
+      'Bruno n’a qu’un pli : son contrat est raté. Il joue les suspects pour se faire accuser.',
+      'Chloé accuse Bruno du Suiveur. C’est faux : Bruno gagne 1 point.',
+      'Alice accuse David du Dernier. C’est juste : 1 point pour Alice, et rien pour David.',
+      'Bruno et David accusent Alice à tort. Elle gagne 1 point, pas plus.',
+      'Alice et Chloé ont rempli leur contrat, et personne ne l’a deviné : 2 points chacune.',
+      'Au total : Alice 4 points, Chloé 2, Bruno 1, David 0.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
@@ -152,7 +157,7 @@ export function messageConfiguration(code: CodeErreur): string {
     case 'PRENOM_EN_DOUBLE':
       return 'Deux joueurs portent le même prénom.';
     case 'OBJECTIF_INVALIDE':
-      return 'Choisis 2 ou 3 manches à réussir.';
+      return 'Choisis une partie en 7 ou en 10 points.';
     case 'CHOIX_INVALIDE':
       return 'Touche un des choix proposés.';
   }
@@ -162,11 +167,13 @@ export function formaterPlis(nombre: number): string {
   return `${nombre} ${nombre >= 2 ? 'plis' : 'pli'}`;
 }
 
-export function libelleManchesReussies(nombre: number): string {
-  if (nombre === 0) {
-    return 'Aucune manche réussie';
+/** Où en est un joueur au bilan : son total, et ce que la manche vient de lui rapporter. */
+export function libelleBilan(points: number, gagnes: number): string {
+  const total = formaterPoints(points);
+  if (points === gagnes) {
+    return total;
   }
-  return nombre === 1 ? '1 manche réussie' : `${nombre} manches réussies`;
+  return `${total}, ${gagnes === 0 ? 'rien' : `dont ${gagnes}`} cette manche`;
 }
 
 export function libelleVerdict(verdict: Verdict): string {
@@ -191,30 +198,26 @@ export function texteDuVerdict(verdict: Verdict, devins: readonly string[]): str
   }
 }
 
-/** Où en est la partie, après `manchesJouees` manches. */
-export function texteDuBilan(
-  reussies: readonly number[],
-  objectif: Objectif,
-  manchesJouees: number,
-): string {
-  if (estTerminee(reussies, manchesJouees, objectif)) {
-    return 'La partie est jouée.';
-  }
-  if (manchesJouees === mancheLaPlusLongue(objectif) - 1) {
-    return 'La prochaine manche est la dernière.';
-  }
-  return Math.max(...reussies) >= objectif && gagnants(reussies).length > 1
-    ? 'Égalité en tête. Le premier seul devant gagne la partie.'
-    : `Il faut ${objectif} manches réussies pour gagner.`;
+/** Les points que ce contrat dévoilé rapporte : à son joueur, puis à ceux qui l'ont deviné. */
+export function lignesDePoints(
+  prenom: string,
+  { contrat, leurre }: Gain,
+  devins: readonly string[],
+): string[] {
+  const lignes = [
+    ...(contrat > 0 ? [`${prenom} a réussi son contrat : 2\u00a0points.`] : []),
+    ...(leurre > 0 ? [`${prenom} a trompé la table : 1\u00a0point.`] : []),
+    ...devins.map((devin) => `${devin} a deviné : 1\u00a0point.`),
+  ];
+  return (lignes.length === 0 ? ['Aucun point pour ce contrat.'] : lignes).map(avecInsecables);
 }
 
-export function titreFin(prenoms: readonly string[]): string {
-  switch (prenoms.length) {
-    case 0:
-      return 'Personne ne gagne';
-    case 1:
-      return `${prenoms[0]} gagne la partie`;
-    default:
-      return `${listerPrenoms(prenoms)} gagnent ensemble`;
+/** Où en est la partie, d'après les points de chacun. */
+export function texteDuBilan(points: readonly number[], objectif: Objectif): string {
+  if (estTerminee(points, objectif)) {
+    return 'La partie est jouée.';
   }
+  return Math.max(...points) >= objectif && enTete(points).length > 1
+    ? 'Égalité en tête. Le premier seul devant gagne la partie.'
+    : `Le premier à ${objectif} points gagne la partie.`;
 }

@@ -8,15 +8,15 @@ import {
   contratEnBref,
   exempleDeManche,
   formaterPlis,
-  libelleManchesReussies,
+  libelleBilan,
   libelleVerdict,
+  lignesDePoints,
   messageConfiguration,
   messageJoueursManquants,
   nomDuContrat,
   reglesDuJeu,
   texteDuBilan,
   texteDuVerdict,
-  titreFin,
 } from './libelles';
 
 const lignesDesRegles = (): readonly string[] => textesDesRegles(reglesDuJeu());
@@ -32,7 +32,7 @@ function phrasesTropLongues(textes: readonly string[]): string[] {
 describe('les contrats à l’écran', () => {
   it('ont chacun un nom court, tous différents', () => {
     const noms = CONTRATS.map(nomDuContrat);
-    assert.equal(new Set(noms).size, 8);
+    assert.equal(new Set(noms).size, 6);
     for (const nom of noms) {
       assert.ok(nom.length <= 12, nom);
     }
@@ -41,8 +41,6 @@ describe('les contrats à l’écran', () => {
   it('nomment le voisin en secret, et disent « ton voisin » dans la liste de tous', () => {
     assert.equal(consigneDuContrat('suiveur'), 'Ramasse moins de plis que ton voisin.');
     assert.equal(consigneDuContrat('suiveur', 'Paul'), 'Ramasse moins de plis que Paul.');
-    assert.equal(consigneDuContrat('genereux'), 'Ton voisin doit ramasser au moins 2 plis.');
-    assert.equal(consigneDuContrat('genereux', 'Paul'), 'Paul doit ramasser au moins 2 plis.');
   });
 
   it('se résument en quelques mots pour parler d’un autre', () => {
@@ -52,9 +50,7 @@ describe('les contrats à l’écran', () => {
       '2 plis, pas plus',
       'Personne n’a plus de plis',
       'Le dernier pli',
-      'Deux plis de suite',
       'Moins de plis que Paul',
-      'Paul a au moins 2 plis',
       'Au moins un pli, autant qu’un autre',
     ]);
   });
@@ -82,6 +78,9 @@ describe('les règles affichées', () => {
       'un seul joueur',
       'seul en tête',
       'juste après toi',
+      'peuvent avoir le même contrat',
+      '7 points',
+      '10 points',
     ]) {
       assert.ok(regles.includes(attendu), attendu);
     }
@@ -100,8 +99,8 @@ describe('les règles affichées', () => {
     }
   });
 
-  it('ne parlent ni de points ni de classement', () => {
-    assert.doesNotMatch(texteDesRegles(), /points?\b|classement/);
+  it('disent que ces points restent dans la partie', () => {
+    assert.match(texteDesRegles(), /ne comptent pas pour la soirée/);
   });
 });
 
@@ -126,27 +125,33 @@ describe('les verdicts', () => {
 describe('le compte', () => {
   it('s’accorde', () => {
     assert.deepEqual([0, 1, 2].map(formaterPlis), ['0 pli', '1 pli', '2 plis']);
-    assert.deepEqual([0, 1, 2].map(libelleManchesReussies), [
-      'Aucune manche réussie',
-      '1 manche réussie',
-      '2 manches réussies',
-    ]);
+    assert.equal(libelleBilan(5, 3), '5 points, dont 3 cette manche');
+    assert.equal(libelleBilan(3, 3), '3 points');
+    assert.equal(libelleBilan(1, 0), '1 point, rien cette manche');
+    assert.equal(libelleBilan(0, 0), '0 point');
   });
 
   it('le bilan dit ce qui manque pour gagner, ou que c’est fini', () => {
-    assert.equal(texteDuBilan([1, 0, 0], 2, 1), 'Il faut 2 manches réussies pour gagner.');
+    assert.equal(texteDuBilan([4, 1, 2], 7), 'Le premier à 7 points gagne la partie.');
     assert.equal(
-      texteDuBilan([2, 2, 0], 2, 3),
+      texteDuBilan([8, 8, 0], 7),
       'Égalité en tête. Le premier seul devant gagne la partie.',
     );
-    assert.equal(texteDuBilan([1, 0, 0], 2, 5), 'La prochaine manche est la dernière.');
-    assert.equal(texteDuBilan([2, 1, 0], 2, 3), 'La partie est jouée.');
+    assert.equal(texteDuBilan([8, 6, 0], 7), 'La partie est jouée.');
   });
 
-  it('la fin nomme le gagnant, les ex æquo, ou personne', () => {
-    assert.equal(titreFin(['Chloé']), 'Chloé gagne la partie');
-    assert.equal(titreFin(['Chloé', 'David']), 'Chloé et David gagnent ensemble');
-    assert.equal(titreFin([]), 'Personne ne gagne');
+  it('la révélation dit qui marque, et pourquoi', () => {
+    assert.deepEqual(lignesDePoints('Alice', { contrat: 2, leurre: 1, accusation: 1 }, []), [
+      'Alice a réussi son contrat\u00a0: 2\u00a0points.',
+      'Alice a trompé la table\u00a0: 1\u00a0point.',
+    ]);
+    assert.deepEqual(
+      lignesDePoints('David', { contrat: 0, leurre: 0, accusation: 0 }, ['Alice', 'Bruno']),
+      ['Alice a deviné\u00a0: 1\u00a0point.', 'Bruno a deviné\u00a0: 1\u00a0point.'],
+    );
+    assert.deepEqual(lignesDePoints('Emma', { contrat: 0, leurre: 0, accusation: 1 }, []), [
+      'Aucun point pour ce contrat.',
+    ]);
   });
 });
 

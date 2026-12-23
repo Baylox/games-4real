@@ -1,5 +1,5 @@
 import { validerConfiguration } from '../domaine/configuration';
-import { CONTRATS, estRempli, PLIS_PAR_MANCHE } from '../domaine/contrats';
+import { CONTRATS, PLIS_PAR_MANCHE } from '../domaine/contrats';
 import type { Configuration, Contrat } from '../domaine/types';
 import { ordreDeJeu, partieJouee } from './session';
 import { VERSION_SESSION, type Manche, type SessionFilous } from './types';
@@ -60,6 +60,7 @@ function estEtapeCoherente(session: SessionFilous): boolean {
         passes(manche.accusations, rang) &&
         manche.plis.length === PLIS_PAR_MANCHE
       );
+    case 'soupcons':
     case 'revelation':
       return rang >= 0 && avancement(manche, 'complete');
     case 'bilan':
@@ -129,27 +130,17 @@ function estManche(valeur: unknown, nombre: number): boolean {
     Array.isArray(accusations) &&
     accusations.length === nombre &&
     accusations.every(
-      (accusation, id) => accusation === null || estAccusation(accusation, id, plis, nombre),
+      (accusation, id) => accusation === null || estAccusation(accusation, id, nombre),
     )
   );
 }
 
-function estAccusation(
-  valeur: unknown,
-  accusateur: number,
-  plis: readonly number[],
-  nombre: number,
-): boolean {
+function estAccusation(valeur: unknown, accusateur: number, nombre: number): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
   const { cible, contrat } = valeur;
-  return (
-    estPosition(cible, nombre) &&
-    cible !== accusateur &&
-    estContrat(contrat) &&
-    estRempli(contrat, cible, plis, nombre)
-  );
+  return estPosition(cible, nombre) && cible !== accusateur && estContrat(contrat);
 }
 
 function estContrat(valeur: unknown): valeur is Contrat {

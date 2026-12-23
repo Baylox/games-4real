@@ -206,14 +206,14 @@ describe('registre des jeux', () => {
 
     it('se reprend et se rejoue avec ses réglages', async () => {
       assert.equal(filous?.cleSession, CLE_SESSION_FILOUS);
-      assert.equal(filous?.partieAReprendre({ etape: { phase: 'plis' } }), true);
-      assert.equal(filous?.partieAReprendre({ etape: { phase: 'fin' } }), false);
+      assert.equal(filous?.partieAReprendre({ version: 2, etape: { phase: 'plis' } }), true);
+      assert.equal(filous?.partieAReprendre({ version: 2, etape: { phase: 'fin' } }), false);
       const stockage = creerStockageEnMemoire();
-      stockage.ecrire(CLE_REGLAGES_FILOUS, { objectif: 3 });
+      stockage.ecrire(CLE_REGLAGES_FILOUS, { objectif: 10 });
       const presents = ['Alice', 'Bruno', 'Chloé'];
       assert.deepEqual((await filous?.chargerConfigurationRetenue())?.(stockage, presents), {
         prenoms: presents,
-        objectif: 3,
+        objectif: 10,
       });
     });
   });

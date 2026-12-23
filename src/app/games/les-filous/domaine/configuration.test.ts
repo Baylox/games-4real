@@ -31,9 +31,9 @@ describe('la configuration', () => {
     refus(['Alice', 'Bruno', 'alice '], 'PRENOM_EN_DOUBLE');
   });
 
-  it('se gagne en 2 ou 3 manches réussies, 2 par défaut', () => {
-    assert.equal(OBJECTIF_PAR_DEFAUT, 2);
-    assert.deepEqual([1, 2, 3, 4, '2', null].map(estObjectif), [
+  it('se gagne à 7 ou 10 points, 7 par défaut', () => {
+    assert.equal(OBJECTIF_PAR_DEFAUT, 7);
+    assert.deepEqual([2, 7, 10, 3, '7', null].map(estObjectif), [
       false,
       true,
       true,

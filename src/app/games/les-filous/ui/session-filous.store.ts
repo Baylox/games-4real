@@ -18,6 +18,7 @@ import {
   contratDe,
   corrigerPli,
   demarrerSession,
+  devoiler,
   noterPli,
   ouvrirLesAccusations,
   rejouer,
@@ -36,8 +37,8 @@ const estSessionOuRien = (valeur: unknown): valeur is SessionFilous | null =>
 const ecranDe = (session: SessionFilous): string => cleDeLEcran(vueDeLaPartie(session, () => 'or'));
 
 /**
- * Fourni au niveau de la route du jeu : persiste la session à chaque transition. Ce jeu ne rapporte pas
- * de points : une partie finie ne va ni au classement ni à l'historique de la soirée.
+ * Fourni au niveau de la route du jeu : persiste la session à chaque transition. Les points de ce jeu
+ * restent dans la partie : finie, elle ne va ni au classement ni à l'historique de la soirée.
  */
 @Injectable()
 export class SessionFilousStore {
@@ -97,6 +98,10 @@ export class SessionFilousStore {
 
   accuser(cible: number, contrat: Contrat): void {
     this.appliquerDuPouce((session) => accuser(session, cible, contrat));
+  }
+
+  devoiler(): void {
+    this.appliquerDuPouce(devoiler);
   }
 
   verdictSuivant(): void {

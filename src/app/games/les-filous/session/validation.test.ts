@@ -16,12 +16,14 @@ import {
   commencerLaManche,
   commencerLesPlis,
   confirmerLeCompte,
+  devoiler,
   mancheEnCours,
   noterPli,
   ouvrirLesAccusations,
   suite,
   verdictSuivant,
 } from './session';
+import type { Contrat } from '../domaine/types';
 import type { Manche, SessionFilous } from './types';
 import { estSessionFilous } from './validation';
 
@@ -33,14 +35,15 @@ const accusation = accuser(ouvrirLesAccusations(debat), 3, 'dernier');
 const ETAPES: Readonly<Record<string, SessionFilous>> = {
   donne: demarrer(),
   choix,
-  'choix du deuxième': choisirContrat(choix, 'double'),
+  'choix du deuxième': choisirContrat(choix, 'paire'),
   annonces: distribuer(),
   plis,
   compte: jouerLesPlis(),
   debat,
   accusation,
-  revelation: accuserTous(),
-  'deuxième révélation': verdictSuivant(accuserTous()),
+  soupcons: accuserTous(),
+  revelation: devoiler(accuserTous()),
+  'deuxièmes soupçons': verdictSuivant(devoiler(accuserTous())),
   bilan: mancheRacontee(),
   'deuxième manche': suite(mancheRacontee(), mulberry32(2)),
   fin: partieFinie(),
@@ -65,9 +68,15 @@ describe('la relecture d’une partie enregistrée', () => {
     assert.equal(estSessionFilous({ ...demarrer(), manches: [] }), false);
     assert.equal(estSessionFilous({ ...demarrer(), etape: { phase: 'sieste' } }), false);
     assert.equal(
-      estSessionFilous({ ...demarrer(), configuration: { prenoms: ['A'], objectif: 2 } }),
+      estSessionFilous({ ...demarrer(), configuration: { prenoms: ['A'], objectif: 7 } }),
       false,
     );
+  });
+
+  it('refuse une partie enregistrée avec les anciennes règles : elle ne se compte plus', () => {
+    for (const session of Object.values(ETAPES)) {
+      assert.equal(estSessionFilous({ ...session, version: 1 }), false);
+    }
   });
 
   it('refuse une manche abîmée', () => {
@@ -75,20 +84,21 @@ describe('la relecture d’une partie enregistrée', () => {
       avecLaManche(plis, { premier: 4 }),
       avecLaManche(plis, { plis: [9] }),
       avecLaManche(plis, { plis: [0, 0, 0, 0, 0, 0] }),
-      avecLaManche(plis, { contrats: ['double', null, 'discret', 'dernier'] }),
-      avecLaManche(plis, { contrats: ['suiveur', 'genereux', 'discret', 'dernier'] }),
+      avecLaManche(plis, { contrats: ['paire', null, 'discret', 'dernier'] }),
+      avecLaManche(plis, { contrats: ['suiveur', 'gourmand', 'discret', 'dernier'] }),
       avecLaManche(plis, { offres: [] }),
       avecLaManche(debat, { plis: [0, 1] }),
       avecLaManche(accusation, { accusations: [null, null, null, null] }),
       avecLaManche(accusation, {
-        accusations: [{ cible: 0, contrat: 'double' }, null, null, null],
+        accusations: [{ cible: 0, contrat: 'paire' }, null, null, null],
       }),
       avecLaManche(accusation, {
-        accusations: [{ cible: 3, contrat: 'discret' }, null, null, null],
+        accusations: [{ cible: 3, contrat: 'genereux' as Contrat }, null, null, null],
       }),
       { ...choix, etape: { phase: 'choix', joueur: 2 } },
       { ...accusation, etape: { phase: 'accusation', joueur: 8 } },
       { ...distribuer(), etape: { phase: 'revelation', joueur: 0 } },
+      { ...distribuer(), etape: { phase: 'soupcons', joueur: 0 } },
       { ...mancheRacontee(), etape: { phase: 'fin' } },
       { ...demarrer(), manches: [mancheEnCours(demarrer()), mancheEnCours(demarrer())] },
     ];

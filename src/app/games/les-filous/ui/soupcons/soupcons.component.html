@@ -1,0 +1,29 @@
+<header class="ecran__entete">
+  <h1 class="soupcons__titre">Que cachait {{ joueur().prenom }}&nbsp;?</h1>
+  <p class="chapeau">Rappelez d’abord son annonce à voix haute.</p>
+</header>
+
+<section class="section soupcons__table" aria-labelledby="titre-soupcons">
+  <h2 id="titre-soupcons">Les accusations</h2>
+  @if (soupcons().length === 0) {
+    <p data-testid="sans-soupcon">Personne n’a accusé {{ joueur().prenom }}.</p>
+  } @else {
+    <ul class="soupcons__liste" role="list" aria-label="Les accusations">
+      @for (soupcon of soupcons(); track soupcon.contrat) {
+        <li>
+          <app-contrat
+            data-testid="soupcon"
+            [contrat]="soupcon.contrat"
+            [texte]="'Selon ' + listerPrenoms(soupcon.accusateurs)"
+          />
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<div class="zone-pouce">
+  <button type="button" class="bouton bouton--principal" (click)="devoiler.emit()">
+    Voir son contrat
+  </button>
+</div>

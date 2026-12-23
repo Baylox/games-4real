@@ -55,8 +55,8 @@ const lancer = (racine: HTMLElement): HTMLButtonElement | undefined =>
     (bouton) => propre(bouton.textContent) === 'Lancer la partie',
   );
 
-const objectif = (racine: HTMLElement, manches: number): HTMLInputElement =>
-  racine.querySelector(`input[name="objectif"][value="${manches}"]`) as HTMLInputElement;
+const objectif = (racine: HTMLElement, points: number): HTMLInputElement =>
+  racine.querySelector(`input[name="objectif"][value="${points}"]`) as HTMLInputElement;
 
 describe('ConfigurationFilousComponent', () => {
   afterEach(() => {
@@ -81,10 +81,10 @@ describe('ConfigurationFilousComponent', () => {
     );
   });
 
-  it('montre les huit contrats, chacun avec son nom et son pictogramme', async () => {
+  it('montre les six contrats, chacun avec son nom et son pictogramme', async () => {
     const { racine } = await monter();
     const contrats = Array.from(racine.querySelectorAll('[data-testid="contrat"]'));
-    expect(contrats).toHaveLength(8);
+    expect(contrats).toHaveLength(6);
     for (const contrat of contrats) {
       expect(contrat.querySelector('svg')).not.toBeNull();
     }
@@ -96,7 +96,7 @@ describe('ConfigurationFilousComponent', () => {
       inscrits: prenoms(5),
       enPause: ['Bruno'],
     });
-    objectif(racine, 3).click();
+    objectif(racine, 10).click();
     await fixture.whenStable();
     lancer(racine)?.click();
     await fixture.whenStable();
@@ -104,16 +104,16 @@ describe('ConfigurationFilousComponent', () => {
     const session = TestBed.inject(SessionFilousStore).session();
     expect(session?.configuration).toEqual({
       prenoms: prenoms(5).filter((prenom) => prenom !== 'Bruno'),
-      objectif: 3,
+      objectif: 10,
     });
     expect(TestBed.inject(Router).url).toBe('/les-filous/partie');
-    expect(lireReglages(stockage)).toEqual({ objectif: 3 });
+    expect(lireReglages(stockage)).toEqual({ objectif: 10 });
     expect(lireDernierJeu(stockage)).toBe('les-filous');
   });
 
   it('reprend l’objectif retenu', async () => {
-    const { racine } = await monter({ reglages: { objectif: 3 } });
-    expect(objectif(racine, 3).checked).toBe(true);
+    const { racine } = await monter({ reglages: { objectif: 10 } });
+    expect(objectif(racine, 10).checked).toBe(true);
   });
 
   it('demande d’autres joueurs quand il en manque', async () => {
@@ -129,6 +129,14 @@ describe('ConfigurationFilousComponent', () => {
     expect(propre(racine.querySelector('[role="alert"]')?.textContent)).toBe(
       'Les filous se jouent à 5 joueurs au plus. Mets quelqu’un en pause, ou passez aux Faussaires.',
     );
+  });
+
+  it('laisse de côté une partie enregistrée avec les anciennes règles', async () => {
+    const ancienne = { ...demarrer(), version: 1 } as unknown as SessionFilous;
+    const { racine } = await monter({ session: ancienne, reglages: { objectif: 3 } });
+    expect(present(racine, 'partie-en-cours')).toBe(false);
+    expect(objectif(racine, 7).checked).toBe(true);
+    expect(lancer(racine)?.disabled).toBe(false);
   });
 
   it('propose de reprendre une partie en cours, pas une partie finie', async () => {
