@@ -74,6 +74,7 @@ describe('les règles affichées', () => {
       'contrat secret',
       'à voix haute',
       'pas d’atout',
+      'chacun pose une carte, et la plus forte ramasse tout',
       'touche son prénom',
       'un seul joueur',
       'seul en tête',

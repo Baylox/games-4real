@@ -64,7 +64,7 @@ export function reglesDuJeu(): ReglesDuJeu {
       `Distribuez ${PLIS_PAR_MANCHE} cartes chacun. Regarde les tiennes.`,
       'Sur le téléphone, garde un contrat secret parmi deux.',
       'Chacun annonce un contrat à voix haute. Dis vrai, ou mens.',
-      'Jouez les plis. Qui ramasse touche son prénom.',
+      'Jouez six plis. À chaque pli, chacun pose une carte, et la plus forte ramasse tout. Qui ramasse touche son prénom.',
       'Discutez. Puis chacun accuse en secret un seul joueur d’avoir tel contrat.',
       'Contrat rempli et pas deviné : 2\u00a0points. Accusation juste : 1\u00a0point. On t’accuse à tort : 1\u00a0point.',
     ],
