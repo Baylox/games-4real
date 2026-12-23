@@ -3,12 +3,10 @@
     "Un bruit",
     "Une odeur",
     "Un objet",
-    "Quelqu’un que tu as croisé",
     "Un vêtement",
     "Une couleur",
     "Quelque chose à boire",
     "Quelque chose à manger",
-    "Une chose dans ta poche",
     "Une chose qui brille",
     "Une chose par terre",
     "Une chose au-dessus de toi",
@@ -18,8 +16,6 @@
     "Un verbe",
     "Une ambiance",
     "Une sensation",
-    "Une chose interdite",
-    "Une chose à ne pas oublier",
     "Une chose qu’on peut perdre",
     "Une chose qui bouge",
     "Une chose ronde",
@@ -28,9 +24,18 @@
     "Une lumière",
     "Un endroit où s’asseoir",
     "Un mot sur une pancarte",
-    "Un moyen d’y aller",
-    "Une raison d’y aller",
+    "Un moyen d’y aller"
+  ],
+  "relances": [
+    "Quelqu’un que tu as croisé",
     "Un souvenir à rapporter",
-    "Un défaut de ce lieu"
+    "Une chose dans ta poche",
+    "Une raison d’y aller",
+    "Un défaut de ce lieu",
+    "Une chose à ne pas oublier",
+    "Une photo à prendre",
+    "Une chose que tu as touchée",
+    "Une chose que tu as apportée",
+    "Quelque chose qui t’a surpris"
   ]
 }

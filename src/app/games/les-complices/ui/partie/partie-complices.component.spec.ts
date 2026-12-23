@@ -14,6 +14,7 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
   demarrer,
+  ancienDebat,
   demarrerAncienne,
   FAUSSE,
   jouer,
@@ -169,18 +170,18 @@ describe('PartieComplicesComponent', () => {
         'Complice',
         'Vous étiez',
         'au casino',
-        'Trouve l’autre complice.',
+        'Trouve l’autre complice. Méfie-toi des innocents : ils mentent pour te tromper.',
       ]);
       expect(elements(montage.racine, 'carte')).toHaveLength(0);
       expect(montage.racine.textContent).not.toContain('casino');
     });
 
-    it('un innocent lit le sien, et qu’il peut mentir', async () => {
+    it('un innocent lit le sien, et sa mission', async () => {
       expect(await lire(await monter(demarrer()))).toEqual([
         'Innocent',
         'Tu étais',
         'au zoo',
-        'Tu as le droit de mentir.',
+        'Trouve les deux complices. Tu peux te faire passer pour l’un d’eux : ils se tromperont.',
       ]);
     });
 
@@ -228,7 +229,7 @@ describe('PartieComplicesComponent', () => {
   });
 
   describe('la discussion', () => {
-    it('demande trois mots, puis ouvre le débat et le vote', async () => {
+    it('demande deux mots, ouvre la discussion, demande le dernier, puis mène au vote', async () => {
       const montage = await monter(lireLesCartes());
       const { racine } = montage;
       expect(titre(racine)).toBe('Un bruit');
@@ -240,11 +241,22 @@ describe('PartieComplicesComponent', () => {
       await toucher(montage, bouton(racine, 'Mot suivant'));
       expect(titre(racine)).toBe('Une couleur');
       expect(textes(racine, 'premier')).toEqual(['Alice répond en premier.']);
-      await toucher(montage, bouton(racine, 'Mot suivant'));
-      expect(titre(racine)).toBe('Une chose ronde');
-      expect(textes(racine, 'premier')).toEqual(['David répond en premier.']);
-      await toucher(montage, bouton(racine, 'Ouvrir le débat'));
+      await toucher(montage, bouton(racine, 'Ouvrir la discussion'));
       expect(titre(racine)).toBe('Qui sont les deux complices ?');
+      expect(textes(racine, 'moment')).toEqual(['Première discussion']);
+      expect(propre(racine.textContent)).toContain(
+        'Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
+      );
+      await toucher(montage, bouton(racine, 'Dernier mot'));
+      expect(titre(racine)).toBe('Un souvenir à rapporter');
+      expect(textes(racine, 'moment')).toEqual(['Mot 3 sur 3']);
+      expect(textes(racine, 'premier')).toEqual(['David répond en premier.']);
+      expect(propre(racine.textContent)).toContain(
+        'Chacun redit ses deux premiers mots, puis ajoute le nouveau.',
+      );
+      await toucher(montage, bouton(racine, 'Dernière discussion'));
+      expect(titre(racine)).toBe('Qui sont les deux complices ?');
+      expect(textes(racine, 'moment')).toEqual(['Dernière discussion']);
       await toucher(montage, bouton(racine, 'Passer au vote'));
       expect(titre(racine)).toBe('Passe le téléphone à Alice');
     });
@@ -257,7 +269,7 @@ describe('PartieComplicesComponent', () => {
       expect(titre(racine)).toBe('Qu’est-ce qui sentait fort ?');
       expect(textes(racine, 'moment')).toEqual(['Mot 1 sur 2']);
       await toucher(montage, bouton(racine, 'Mot suivant'));
-      await toucher(montage, bouton(racine, 'Ouvrir le débat'));
+      await toucher(montage, bouton(racine, 'Dernière discussion'));
       await toucher(montage, bouton(racine, 'Passer au vote'));
       for (const suite of [...Array<string>(4).fill('Joueur suivant'), 'Finir le vote']) {
         await toucher(montage, choix(racine, 'Bruno'));
@@ -265,7 +277,13 @@ describe('PartieComplicesComponent', () => {
         await toucher(montage, bouton(racine, suite));
       }
       await toucher(montage, bouton(racine, 'Voir la vérité'));
-      expect(titre(racine)).toBe('Les innocents gagnent');
+      expect(textes(racine, 'verdict')).toEqual(['Trois contre deux : les innocents gagnent.']);
+    });
+
+    it('mène au vote une partie enregistrée au débat, dans l’ancien ordre', async () => {
+      const montage = await monter(ancienDebat());
+      await toucher(montage, bouton(montage.racine, 'Passer au vote'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
     });
 
     it('laisse relire une carte sans perdre le fil', async () => {
@@ -294,6 +312,9 @@ describe('PartieComplicesComponent', () => {
       const montage = await monter(passerAuVote());
       const { racine } = montage;
       expect(elements(racine, 'choix')).toHaveLength(5);
+      expect(textes(racine, 'consigne-vote')).toEqual([
+        'Touche les deux complices. Si tu en es un, touche ton prénom et celui de l’autre.',
+      ]);
       expect(propre(choix(racine, 'Alice').textContent)).toContain('(toi)');
       expect(propre(choix(racine, 'Bruno').textContent)).not.toContain('(toi)');
       expect(bouton(racine, 'Joueur suivant').disabled).toBe(true);
@@ -358,21 +379,19 @@ describe('PartieComplicesComponent', () => {
       expect(titre(racine)).toBe('Tout le monde a voté');
       expect(racine.textContent).not.toContain('casino');
       await toucher(montage, bouton(racine, 'Voir la vérité'));
-      expect(titre(racine)).toBe('Les complices gagnent');
+      expect(titre(racine)).toBe('Bruno et Emma étaient complices');
       expect(montage.sons).toEqual([sonDuMoment('fin', true)]);
     });
 
-    it('raconte une victoire des complices, le témoin et les alibis', async () => {
+    it('dit les complices et leur lieu, puis le compte en noms', async () => {
       const { racine, sons } = await monter(jouer([JUSTE, JUSTE, [0, 3], [0, 1], JUSTE]));
-      expect(textes(racine, 'chapeau-fin')).toEqual([
-        'Les deux complices se sont trouvés. Un seul innocent les a démasqués.',
+      expect(titre(racine)).toBe('Bruno et Emma étaient complices');
+      expect(textes(racine, 'alibi-commun')).toEqual(['Leur alibi : au casino.']);
+      expect(textes(racine, 'piege')).toEqual([]);
+      expect(textes(racine, 'compte')).toEqual([
+        'Ont trouvé la paire : Bruno et Emma chez les complices, Alice chez les innocents.',
       ]);
-      expect(textes(racine, 'alibi-commun')).toEqual(['Tous les deux étaient au casino.']);
-      expect(textes(racine, 'complice')).toEqual([
-        'Bruno a touché Emma. C’est juste.',
-        'Emma a touché Bruno. C’est juste.',
-      ]);
-      expect(textes(racine, 'temoin')).toEqual(['Alice']);
+      expect(textes(racine, 'verdict')).toEqual(['Deux contre un : les complices gagnent.']);
       expect(textes(racine, 'alibi')).toEqual([
         'Alice au zoo',
         'Bruno au casino',
@@ -384,18 +403,41 @@ describe('PartieComplicesComponent', () => {
       expect(sons).toEqual([]);
     });
 
-    it('raconte qui a trompé un complice', async () => {
-      const { racine } = await monter(jouer([FAUSSE, [1, 2], FAUSSE, FAUSSE, [0, 3]]));
-      expect(titre(racine)).toBe('Les innocents gagnent');
-      expect(textes(racine, 'complice')).toEqual([
-        'Bruno a touché Chloé. C’est faux.',
-        'Emma a touché Alice et David. C’est faux.',
+    it('met le piège avant le compte, avec le vrai lieu de celui qui a menti', async () => {
+      const { racine } = await monter(jouer([JUSTE, [1, 2], FAUSSE, FAUSSE, JUSTE]));
+      expect(textes(racine, 'piege')).toEqual([
+        'Bruno a pris Chloé pour l’autre complice. Chloé était au bowling.',
       ]);
-      expect(textes(racine, 'bluff')).toEqual([
-        'Chloé a trompé Bruno. 2 innocents y ont cru.',
-        'David a trompé Emma. 2 innocents y ont cru.',
+      expect(textes(racine, 'compte')).toEqual([
+        'Ont trouvé la paire : Emma chez les complices, Alice chez les innocents.',
       ]);
-      expect(elements(racine, 'temoin')).toEqual([]);
+      expect(textes(racine, 'verdict')).toEqual(['Un partout : les innocents gagnent.']);
+      const ordre = Array.from(
+        racine.querySelectorAll<HTMLElement>('h1, [data-testid]'),
+        (e) => e.dataset['testid'] ?? 'complices',
+      ).filter((nom) => ['complices', 'alibi-commun', 'piege', 'compte', 'verdict'].includes(nom));
+      expect(ordre).toEqual(['complices', 'alibi-commun', 'piege', 'compte', 'verdict']);
+    });
+
+    it('nomme les deux complices trompés par le même innocent', async () => {
+      const { racine } = await monter(jouer([JUSTE, [1, 2], JUSTE, JUSTE, [2, 4]]));
+      expect(textes(racine, 'piege')).toEqual([
+        'Bruno et Emma ont pris Chloé pour l’autre complice. Chloé était au bowling.',
+      ]);
+      expect(textes(racine, 'compte')).toEqual([
+        'Ont trouvé la paire : Alice, Chloé et David chez les innocents, aucun complice.',
+      ]);
+    });
+
+    it('dit quand aucun innocent, ou personne, n’a trouvé', async () => {
+      const complices = await monter(jouer([FAUSSE, JUSTE, FAUSSE, FAUSSE, FAUSSE]));
+      expect(textes(complices.racine, 'compte')).toEqual([
+        'Ont trouvé la paire : Bruno chez les complices, aucun innocent.',
+      ]);
+      TestBed.resetTestingModule();
+      const personne = await monter(jouer([FAUSSE, FAUSSE, FAUSSE, FAUSSE, FAUSSE]));
+      expect(textes(personne.racine, 'compte')).toEqual(['Personne n’a trouvé la paire.']);
+      expect(textes(personne.racine, 'verdict')).toEqual(['Zéro partout : les innocents gagnent.']);
     });
 
     it('ne touche ni au classement ni à l’historique', async () => {
@@ -410,7 +452,8 @@ describe('PartieComplicesComponent', () => {
       await toucher(montage, bouton(montage.racine, 'Rejouer'));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
       expect(lireDejaVus(montage.stockage).alibis).toHaveLength(4);
-      expect(lireDejaVus(montage.stockage).questions).toHaveLength(3);
+      expect(lireDejaVus(montage.stockage).questions).toHaveLength(2);
+      expect(lireDejaVus(montage.stockage).relances).toHaveLength(1);
     });
 
     it('« Retour à l’accueil » quitte la partie', async () => {

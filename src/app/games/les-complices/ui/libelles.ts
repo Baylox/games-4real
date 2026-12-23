@@ -1,7 +1,8 @@
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { avecInsecables, ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
-import type { Camp, CodeErreur } from '../domaine/types';
+import type { CodeErreur } from '../domaine/types';
+import { MOTS_AVANT_LA_DISCUSSION } from '../session/session';
 
 /** Les règles affichées sur l'écran de configuration : une idée par ligne, des phrases courtes. */
 export function reglesDuJeu(): ReglesDuJeu {
@@ -10,10 +11,10 @@ export function reglesDuJeu(): ReglesDuJeu {
     etapes: [
       'Chacun lit en secret son camp et son alibi : le lieu où il a passé la soirée.',
       'Les deux complices ont le même alibi. Mais ils ne savent pas qui est l’autre.',
-      'Le téléphone demande trois choses, une par une. Par exemple : un bruit, puis une couleur, puis un objet.',
-      'À chaque fois, chacun répond à voix haute, en un seul mot. Tout le monde a le droit de mentir.',
-      'Discutez. Puis chacun touche en secret deux prénoms : ceux des deux complices.',
-      'Les complices gagnent s’ils sont plus nombreux que les innocents à trouver la bonne paire.',
+      'Le téléphone demande une chose, comme un bruit. Chacun répond à voix haute, en un seul mot. Tout le monde a le droit de mentir.',
+      'Après deux mots, discutez. Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
+      'Le téléphone demande un dernier mot. Chacun redit ses deux premiers mots, puis ajoute le nouveau. Discutez encore un peu.',
+      'Votez en secret : chacun touche les deux complices. Les complices gagnent s’ils sont plus nombreux que les innocents à les trouver. À égalité, les innocents gagnent.',
     ],
     details: [
       {
@@ -28,7 +29,9 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'Bien mentir',
         lignes: [
           'Ton mot va avec ton alibi, ou tu mens.',
-          'Un complice reste discret. Un innocent peut se faire passer pour un complice.',
+          'Un complice reste discret.',
+          'Un innocent peut se faire passer pour un complice. S’il en trompe un, ce complice vote faux.',
+          'Au dernier tour, on redit tout : « Craquement, souffler, cousin. »',
         ],
       },
       {
@@ -39,8 +42,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'Le vote',
         lignes: [
           'Un complice touche son prénom et celui de l’autre.',
-          'On compte ceux qui ont trouvé la bonne paire. Plus de complices que d’innocents : les complices gagnent.',
-          'Sinon, les innocents gagnent, même à égalité.',
+          'Le téléphone compte ceux qui ont touché les deux bons prénoms, camp par camp.',
           'Il n’y a aucun point à compter.',
         ],
       },
@@ -65,8 +67,9 @@ export function exempleDePartie(): Exemple {
       'Chloé était au bowling : « Un choc. »',
       'Le téléphone demande une couleur. Emma dit : « Rouge. » Bruno ose : « Vert. »',
       'Chloé est innocente, mais elle ment pour attirer Bruno : « Vert aussi. »',
-      'Le téléphone demande une chose qu’on peut perdre. Emma dit : « Sa chemise. » Chloé dit : « Un pari. »',
-      'La table accuse Chloé, qui proteste. Puis chacun vote en secret.',
+      'Première discussion. Chloé dit qu’elle était au casino. Emma ne répond pas : elle a le droit.',
+      'Le téléphone demande un souvenir à rapporter. Emma redit tout : « Sonnerie, rouge, jeton. »',
+      'Dernière discussion, plus courte. David repense à la sonnerie d’Emma. Puis chacun vote en secret.',
       'Emma a trouvé Bruno. Mais Bruno a choisi Chloé : son mensonge a marché.',
       'David a trouvé Bruno et Emma. Un complice, un innocent : c’est l’égalité. Les innocents gagnent.',
     ],
@@ -115,8 +118,13 @@ export const texteDuCamp = (complice: boolean): string => (complice ? 'Complice'
 /** Juste au-dessus du lieu. « Vous » rappelle au complice qu'il n'était pas seul. */
 export const introDeLAlibi = (complice: boolean): string => (complice ? 'Vous étiez' : 'Tu étais');
 
+/** La mission. Aussi longue pour les deux camps : de loin, les deux cartes se ressemblent. */
 export const aideDeLaCarte = (complice: boolean): string =>
-  complice ? 'Trouve l’autre complice.' : 'Tu as le droit de mentir.';
+  avecInsecables(
+    complice
+      ? 'Trouve l’autre complice. Méfie-toi des innocents : ils mentent pour te tromper.'
+      : 'Trouve les deux complices. Tu peux te faire passer pour l’un d’eux : ils se tromperont.',
+  );
 
 export const libelleApresLecture = (dernier: boolean): string =>
   dernier ? 'Premier mot' : 'Joueur suivant';
@@ -127,42 +135,40 @@ export const libelleApresVote = (dernier: boolean): string =>
 export const libelleQuestion = (numero: number, nombre: number): string =>
   `Mot ${numero} sur ${nombre}`;
 
-export const libelleApresQuestion = (numero: number, nombre: number): string =>
-  numero < nombre ? 'Mot suivant' : 'Ouvrir le débat';
-
-export const titreFin = (vainqueur: Camp): string =>
-  vainqueur === 'complices' ? 'Les complices gagnent' : 'Les innocents gagnent';
-
-/** Combien de complices ont trouvé l'autre, puis combien d'innocents ont trouvé la paire. */
-export function chapeauFin(trouveurs: number, temoins: number): string {
-  const phrases = [texteDesTrouveurs(trouveurs)];
-  if (temoins > 0 || trouveurs > 0) {
-    phrases.push(texteDesTemoins(temoins));
+export function libelleApresQuestion(numero: number, nombre: number): string {
+  if (numero === nombre) {
+    return 'Dernière discussion';
   }
-  if (temoins > 0 && temoins === trouveurs) {
-    phrases.push('À égalité, les innocents gagnent.');
-  }
-  return phrases.join(' ');
+  return numero === MOTS_AVANT_LA_DISCUSSION ? 'Ouvrir la discussion' : 'Mot suivant';
 }
 
-function texteDesTrouveurs(trouveurs: number): string {
-  if (trouveurs === 0) {
-    return 'Aucun complice n’a trouvé l’autre.';
-  }
-  return trouveurs === 1
-    ? 'Un seul complice a trouvé l’autre.'
-    : 'Les deux complices se sont trouvés.';
-}
+export const consigneDuMot = (numero: number): string =>
+  numero > MOTS_AVANT_LA_DISCUSSION
+    ? 'Chacun redit ses deux premiers mots, puis ajoute le nouveau.'
+    : 'Pense à ton alibi. Chacun dit un seul mot. Mentir est permis.';
 
-function texteDesTemoins(temoins: number): string {
-  if (temoins === 0) {
-    return 'Aucun innocent ne les a démasqués.';
-  }
-  return temoins === 1
-    ? 'Un seul innocent les a démasqués.'
-    : `${temoins} innocents les ont démasqués.`;
-}
+export const libelleDebat = (resteUnMot: boolean): string =>
+  resteUnMot ? 'Première discussion' : 'Dernière discussion';
 
-/** Combien d'innocents ont touché le prénom de celui qui bluffait. */
-export const texteDesSoupcons = (soupcons: number): string =>
-  soupcons === 1 ? 'Un innocent y a cru.' : `${soupcons} innocents y ont cru.`;
+export const consigneDuDebat = (resteUnMot: boolean): string =>
+  resteUnMot
+    ? 'Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.'
+    : 'Faites court. Repensez aux premiers mots de chacun, puis votez en secret.';
+
+export const libelleApresDebat = (resteUnMot: boolean): string =>
+  resteUnMot ? 'Dernier mot' : 'Passer au vote';
+
+const NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit'];
+
+/** « Un partout : les innocents gagnent. » Le plus grand nombre d'abord. */
+export function verdictEnChiffres(trouveurs: number, temoins: number): string {
+  const plus = NOMBRES[Math.max(trouveurs, temoins)];
+  const compte =
+    trouveurs === temoins
+      ? `${plus} partout`
+      : `${plus} contre ${NOMBRES[Math.min(trouveurs, temoins)]}`;
+  const vainqueur = trouveurs > temoins ? 'complices' : 'innocents';
+  return avecInsecables(
+    `${compte.charAt(0).toUpperCase()}${compte.slice(1)} : les ${vainqueur} gagnent.`,
+  );
+}
