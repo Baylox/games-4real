@@ -52,5 +52,5 @@ export function prenoms(nombre: number): string[] {
 }
 
 export function configuration(surcharge: Partial<Configuration> = {}): Configuration {
-  return { prenoms: prenoms(4), objectif: 2, ...surcharge };
+  return { prenoms: prenoms(4), objectif: 7, ...surcharge };
 }

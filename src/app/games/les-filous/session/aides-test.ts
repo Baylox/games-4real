@@ -7,6 +7,7 @@ import {
   commencerLesPlis,
   confirmerLeCompte,
   demarrerSession,
+  devoiler,
   noterPli,
   ouvrirLesAccusations,
   suite,
@@ -20,12 +21,12 @@ export const MAINTENANT = 1_700_000_000_000;
 export const [ALICE, BRUNO, CHLOE, DAVID] = [0, 1, 2, 3];
 
 /** La manche racontée dans les règles. */
-export const CONTRATS_RACONTES: readonly Contrat[] = ['double', 'genereux', 'discret', 'dernier'];
+export const CONTRATS_RACONTES: readonly Contrat[] = ['paire', 'gourmand', 'discret', 'dernier'];
 export const PLIS_RACONTES: readonly number[] = [ALICE, ALICE, DAVID, CHLOE, BRUNO, DAVID];
 export const ACCUSATIONS_RACONTEES: readonly Accusation[] = [
   { cible: DAVID, contrat: 'dernier' },
-  { cible: ALICE, contrat: 'paire' },
-  { cible: DAVID, contrat: 'gourmand' },
+  { cible: ALICE, contrat: 'jumeau' },
+  { cible: BRUNO, contrat: 'suiveur' },
   { cible: ALICE, contrat: 'gourmand' },
 ];
 
@@ -72,7 +73,7 @@ export function jouerLesPlis(
   return figer(plis.reduce(noterPli, commencerLesPlis(depart)));
 }
 
-/** Du compte des plis à la première révélation. */
+/** Du compte des plis aux soupçons qui pèsent sur le premier dévoilé. */
 export function accuserTous(
   depart: SessionFilous = jouerLesPlis(),
   accusations: readonly Accusation[] = ACCUSATIONS_RACONTEES,
@@ -88,13 +89,13 @@ export function accuserTous(
 /** Jusqu'au bilan de la manche. */
 export function toutReveler(depart: SessionFilous = accuserTous()): SessionFilous {
   let session = depart;
-  while (session.etape.phase === 'revelation') {
-    session = verdictSuivant(session);
+  while (session.etape.phase === 'soupcons') {
+    session = verdictSuivant(devoiler(session));
   }
   return figer(session);
 }
 
-/** Une manche racontée de plus, de la donne au bilan : Alice et Chloé réussissent. */
+/** Une manche racontée de plus, de la donne au bilan : 4 points, 1, 2 et 0. */
 export function mancheRacontee(
   depart: SessionFilous = demarrer(),
   accusations: readonly Accusation[] = ACCUSATIONS_RACONTEES,
@@ -102,10 +103,8 @@ export function mancheRacontee(
   return toutReveler(accuserTous(jouerLesPlis(distribuer(avecLesContrats(depart))), accusations));
 }
 
-/** Alice gagne en deux manches : à la seconde, Chloé est découverte. */
+/** Alice gagne en deux manches, avec 8 points. */
 export function partieFinie(): SessionFilous {
-  const accusations = [...ACCUSATIONS_RACONTEES];
-  accusations[DAVID] = { cible: CHLOE, contrat: 'discret' };
   const alea = mulberry32(5);
-  return figer(suite(mancheRacontee(suite(mancheRacontee(), alea), accusations), alea));
+  return figer(suite(mancheRacontee(suite(mancheRacontee(), alea)), alea));
 }

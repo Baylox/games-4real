@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { configuration, erreurDeCode, mulberry32, pourChaqueGraine } from '../domaine/aides-test';
 import {
   BRUNO,
+  confier,
   continuer,
   demarrer,
   demarrerA4,
@@ -69,21 +70,53 @@ describe('la nuit', () => {
     const lu = poserLaCarte(voirTelegramme(demarrer()), horloge);
     assert.deepEqual(lu.etape, { phase: 'nuit', joueur: 0, temps: 'confiance', vu: true });
 
-    const suivant = faireConfiance(lu, 3, horloge);
+    const suivant = confier(lu, 3);
     assert.deepEqual(suivant.etape, { phase: 'nuit', joueur: 1, temps: 'lecture', vu: false });
     assert.deepEqual(suivant.nuits[0].confiances, [3, null, null, null, null, null]);
+  });
+
+  it('confirme le choix à chacun, avec les mêmes gestes que la lecture', () => {
+    const lu = poserLaCarte(voirTelegramme(demarrer()), horloge);
+    const confirmation = faireConfiance(lu, 3, mulberry32(1));
+    assert.deepEqual(confirmation.etape, {
+      phase: 'nuit',
+      joueur: 0,
+      temps: 'confirmation',
+      vu: false,
+    });
+    assert.throws(() => poserLaCarte(confirmation, horloge), erreurDeCode('TELEGRAMME_PAS_VU'));
+    assert.throws(
+      () => faireConfiance(confirmation, 2, mulberry32(1)),
+      erreurDeCode('ETAPE_INCORRECTE'),
+    );
+    const suivant = poserLaCarte(voirTelegramme(confirmation), horloge);
+    assert.deepEqual(suivant.etape, { phase: 'nuit', joueur: 1, temps: 'lecture', vu: false });
+  });
+
+  it('un faussaire qui touche son complice truque un honnête à la place, et le retient', () => {
+    let session = demarrer();
+    session = confier(poserLaCarte(voirTelegramme(session), horloge), 2);
+    session = poserLaCarte(voirTelegramme(session), horloge);
+    const victimes = new Set<number>();
+    pourChaqueGraine((alea) => {
+      const confirmation = faireConfiance(session, EMMA, alea);
+      assert.ok(confirmation.etape.phase === 'nuit');
+      assert.equal(confirmation.etape.complice, EMMA);
+      victimes.add(confirmation.nuits[0].confiances[BRUNO] as number);
+    });
+    assert.deepEqual([...victimes].sort(), [0, 2, 3, 5]);
   });
 
   it('refuse de se faire confiance à soi-même, ou à un joueur qui n’existe pas', () => {
     const lu = poserLaCarte(voirTelegramme(demarrer()), horloge);
     for (const choix of [0, 6, -1, 1.5]) {
-      assert.throws(() => faireConfiance(lu, choix, horloge), erreurDeCode('CHOIX_INVALIDE'));
+      assert.throws(() => confier(lu, choix), erreurDeCode('CHOIX_INVALIDE'));
     }
   });
 
-  it('refuse de répondre avant d’avoir posé la carte, et de la poser deux fois', () => {
+  it('refuse de répondre avant d’avoir posé la carte, et de choisir sans toucher de prénom', () => {
     const lu = voirTelegramme(demarrer());
-    assert.throws(() => faireConfiance(lu, 1, horloge), erreurDeCode('ETAPE_INCORRECTE'));
+    assert.throws(() => confier(lu, 1), erreurDeCode('ETAPE_INCORRECTE'));
     assert.throws(
       () => poserLaCarte(poserLaCarte(lu, horloge), horloge),
       erreurDeCode('ETAPE_INCORRECTE'),
@@ -114,8 +147,8 @@ describe('la nuit', () => {
   it('saute un faussaire démasqué, qu’on ne propose plus à la confiance', () => {
     let session = continuer(jouerLaJournee(demarrer(), 0 + BRUNO));
     session = poserLaCarte(voirTelegramme(session), horloge);
-    assert.throws(() => faireConfiance(session, BRUNO, horloge), erreurDeCode('CHOIX_INVALIDE'));
-    session = faireConfiance(session, 2, horloge);
+    assert.throws(() => confier(session, BRUNO), erreurDeCode('CHOIX_INVALIDE'));
+    session = confier(session, 2);
     assert.equal(session.etape.phase === 'nuit' && session.etape.joueur, 2);
   });
 

@@ -17,8 +17,14 @@
   <p data-testid="raison">{{ raison() }}</p>
 </div>
 
+<ul class="revelation__gains" role="list" aria-label="Les points">
+  @for (gain of gains(); track gain) {
+    <li data-testid="gain">{{ gain }}</li>
+  }
+</ul>
+
 <div class="zone-pouce">
   <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
-    {{ dernier() ? 'Voir le bilan' : 'Contrat suivant' }}
+    {{ dernier() ? 'Voir le bilan' : 'Joueur suivant' }}
   </button>
 </div>

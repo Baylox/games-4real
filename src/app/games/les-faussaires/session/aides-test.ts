@@ -41,6 +41,12 @@ export const demarrerA5 = (): SessionFaussaires => demarrer({ prenoms: prenoms(5
 /** Une table de 4, Bruno seul faussaire. */
 export const demarrerA4 = (): SessionFaussaires => demarrer({ prenoms: prenoms(4) }, [BRUNO]);
 
+/** Celui qui tient le téléphone touche un prénom, lit la confirmation, puis passe le téléphone. */
+export function confier(session: SessionFaussaires, choix: number): SessionFaussaires {
+  const confirmation = figer(faireConfiance(session, choix, mulberry32(7)));
+  return figer(poserLaCarte(figer(voirTelegramme(confirmation)), horloge));
+}
+
 /** À qui chacun fait confiance ; par défaut, à son voisin de gauche encore proposé. */
 export type SeFier = (joueur: number) => number;
 
@@ -53,7 +59,7 @@ export function passerLaNuit(
   while (courante.etape.phase === 'nuit') {
     courante =
       courante.etape.temps === 'confiance'
-        ? figer(faireConfiance(courante, seFier(courante.etape.joueur), horloge))
+        ? confier(courante, seFier(courante.etape.joueur))
         : figer(poserLaCarte(figer(voirTelegramme(courante)), horloge));
   }
   return courante;

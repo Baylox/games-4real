@@ -1,7 +1,7 @@
 import { validerConfiguration } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
 import { formatDe, type Format } from '../domaine/format';
-import { nuitSuivante, premiereNuit, tirerFaussaires } from '../domaine/nuit';
+import { nuitSuivante, premiereNuit, tirerFaussaires, victimeDe } from '../domaine/nuit';
 import type { Alea, Camp, Configuration } from '../domaine/types';
 import { exAequo, vainqueur } from '../domaine/vote';
 import { ErreurSession } from './erreurs';
@@ -55,7 +55,7 @@ export function estDerniereNuit(session: SessionFaussaires): boolean {
   return session.nuits.length >= formatDeLaPartie(session).nuits;
 }
 
-/** Le joueur en cours a affiché son télégramme. */
+/** Le joueur en cours a affiché son télégramme, ou la confirmation de son choix. */
 export function voirTelegramme(session: SessionFaussaires): SessionFaussaires {
   const etape = exigerPhase(session, 'nuit');
   return etape.vu ? session : { ...session, etape: { ...etape, vu: true } };
@@ -63,29 +63,29 @@ export function voirTelegramme(session: SessionFaussaires): SessionFaussaires {
 
 /**
  * Télégramme lu : reste à dire à qui l'on se fie. La dernière nuit, il n'y a plus rien à truquer :
- * le téléphone passe directement au suivant.
+ * le téléphone passe directement au suivant. Il passe aussi au suivant une fois la confirmation lue.
  */
 export function poserLaCarte(session: SessionFaussaires, horloge: Horloge): SessionFaussaires {
   const etape = exigerPhase(session, 'nuit');
-  if (etape.temps !== 'lecture') {
+  if (etape.temps === 'confiance') {
     throw new ErreurSession('ETAPE_INCORRECTE', 'télégramme déjà posé');
   }
   if (!etape.vu) {
     throw new ErreurSession('TELEGRAMME_PAS_VU');
   }
-  return estDerniereNuit(session)
+  return etape.temps === 'confirmation' || estDerniereNuit(session)
     ? passerAuSuivant(session, etape.joueur, horloge)
     : { ...session, etape: { ...etape, temps: 'confiance' } };
 }
 
 /**
  * Tout le monde fait le même geste. Celui d'un honnête ne change rien au jeu ; celui d'un faussaire
- * choisit de qui le prochain télégramme sera truqué.
+ * choisit de qui le prochain télégramme sera truqué. Chacun lit ensuite une confirmation.
  */
 export function faireConfiance(
   session: SessionFaussaires,
   choix: number,
-  horloge: Horloge,
+  alea: Alea,
 ): SessionFaussaires {
   const etape = exigerPhase(session, 'nuit');
   if (etape.temps !== 'confiance') {
@@ -94,12 +94,26 @@ export function faireConfiance(
   if (!joueursDeConfiance(session, etape.joueur).includes(choix)) {
     throw new ErreurJeu('CHOIX_INVALIDE');
   }
-  const nuit = session.nuits[session.nuits.length - 1];
-  const nuits = [
-    ...session.nuits.slice(0, -1),
-    { ...nuit, confiances: avecLeChoix(nuit.confiances, etape.joueur, choix) },
-  ];
-  return passerAuSuivant({ ...session, nuits }, etape.joueur, horloge);
+  const { faussaires, configuration, nuits } = session;
+  const complice = faussaires.includes(etape.joueur) && faussaires.includes(choix);
+  const retenu = complice
+    ? victimeDe(choix, faussaires, configuration.prenoms.length, alea)
+    : choix;
+  const nuit = nuits[nuits.length - 1];
+  return {
+    ...session,
+    nuits: [
+      ...nuits.slice(0, -1),
+      { ...nuit, confiances: avecLeChoix(nuit.confiances, etape.joueur, retenu) },
+    ],
+    etape: {
+      phase: 'nuit',
+      joueur: etape.joueur,
+      temps: 'confirmation',
+      vu: false,
+      ...(complice ? { complice: choix } : {}),
+    },
+  };
 }
 
 /** Tous les autres, sauf un faussaire démasqué : il ne lit plus de télégramme. */
@@ -202,7 +216,7 @@ function nouvelleNuit(session: SessionFaussaires, alea: Alea): SessionFaussaires
     session.configuration.prenoms.length,
     session.faussaires,
     joueursReveles(session),
-    session.nuits[session.nuits.length - 1].confiances,
+    session.nuits,
     alea,
   );
   return {

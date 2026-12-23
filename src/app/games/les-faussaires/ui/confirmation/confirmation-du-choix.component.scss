@@ -1,0 +1,25 @@
+@use '../commun';
+
+.confirmation__titre {
+  @include commun.mots-entiers;
+}
+
+.nuit {
+  @include commun.etiquette;
+}
+
+:host-context(:root[data-grand-texte]) {
+  gap: var(--espace-5);
+}
+
+.confirmation__contenu {
+  @include commun.mots-entiers;
+
+  align-self: center;
+  // Le texte ne touche pas le liseré de la carte, même en « Lecture facile ».
+  padding-inline: var(--espace-3);
+  font-size: calc(1.2rem * var(--echelle-texte));
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: balance;
+}

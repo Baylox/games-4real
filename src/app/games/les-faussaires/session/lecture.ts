@@ -1,4 +1,4 @@
-import { campDe } from '../domaine/nuit';
+import { campDe, fauxAnnonces, type FauxAnnonces } from '../domaine/nuit';
 import type { Camp, Jour, Telegramme } from '../domaine/types';
 import { arbitre, bilan, prochainNonDemasque, voixDe, type Bilan } from '../domaine/vote';
 import { exigerPhase } from './phase';
@@ -25,7 +25,7 @@ export interface NuitVisible {
   /** À partir de 1. */
   readonly numero: number;
   readonly joueur: JoueurVisible;
-  readonly temps: 'lecture' | 'confiance';
+  readonly temps: 'lecture' | 'confiance' | 'confirmation';
   readonly vu: boolean;
   readonly camp: Camp;
   /** Pour un faussaire, l'autre ; `null` pour un honnête, ou si l'autre est démasqué. */
@@ -33,8 +33,17 @@ export interface NuitVisible {
   readonly telegramme: { readonly sujet: JoueurVisible; readonly dit: Camp };
   /** Ceux à qui il peut faire confiance. */
   readonly autres: readonly JoueurVisible[];
+  /** Ce que change son choix, une fois le prénom touché ; `null` avant. */
+  readonly confirmation: ConfirmationVisible | null;
   readonly dernier: boolean;
   readonly derniereNuit: boolean;
+}
+
+export interface ConfirmationVisible {
+  /** Pour un faussaire, l'honnête qui lira un faux ; `null` pour un honnête. */
+  readonly victime: string | null;
+  /** Le complice qu'un faussaire a touché, remplacé par la victime. */
+  readonly complice: string | null;
 }
 
 export interface JoueurRevele extends JoueurVisible {
@@ -45,6 +54,8 @@ export interface DebatVisible {
   readonly numero: number;
   readonly fin: number;
   readonly premier: JoueurVisible;
+  /** Combien d'honnêtes ont pu lire un faux cette nuit. */
+  readonly faux: FauxAnnonces | null;
   readonly bilan: Bilan;
   /** Les joueurs désignés les jours d'avant. */
   readonly reveles: readonly JoueurRevele[];
@@ -138,7 +149,7 @@ export function nuitEnCours(session: SessionFaussaires): NuitVisible {
   const etape = exigerPhase(session, 'nuit');
   const { joueur } = etape;
   const camp = campDe(session.faussaires, joueur);
-  const { telegrammes } = session.nuits[session.nuits.length - 1];
+  const { telegrammes, confiances } = session.nuits[session.nuits.length - 1];
   const sien = telegrammes.find((telegramme) => telegramme.lecteur === joueur) as Telegramme;
   const autreFaussaire = session.faussaires.find(
     (id) => id !== joueur && !faussairesDemasques(session).includes(id),
@@ -155,6 +166,13 @@ export function nuitEnCours(session: SessionFaussaires): NuitVisible {
         : null,
     telegramme: { sujet: visible(session, sien.sujet), dit: sien.dit },
     autres: joueursDeConfiance(session, joueur).map((id) => visible(session, id)),
+    confirmation:
+      etape.temps === 'confirmation'
+        ? {
+            victime: camp === 'faussaire' ? prenomDe(session, confiances[joueur]) : null,
+            complice: prenomDe(session, etape.complice),
+          }
+        : null,
     dernier: joueur === joueursAuTelephone(session).at(-1),
     derniereNuit: estDerniereNuit(session),
   };
@@ -167,6 +185,7 @@ export function debatEnCours(session: SessionFaussaires): DebatVisible {
     numero: session.nuits.length,
     fin: etape.fin,
     premier: visible(session, premierDuJour(session)),
+    faux: fauxAnnonces(session.configuration.prenoms.length, session.faussaires, session.nuits),
     bilan: bilan(session.faussaires, reveles),
     reveles: reveles.map((id) => ({
       ...visible(session, id),
@@ -295,6 +314,10 @@ function premierDuJour(session: SessionFaussaires): number {
     faussairesDemasques(session),
     session.configuration.prenoms.length,
   );
+}
+
+function prenomDe(session: SessionFaussaires, id: number | null | undefined): string | null {
+  return id === null || id === undefined ? null : session.configuration.prenoms[id];
 }
 
 function visible(session: SessionFaussaires, id: number): JoueurVisible {

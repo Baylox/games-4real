@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BRUNO,
+  confier,
   demarrer,
   demarrerA5,
   EMMA,
@@ -44,6 +45,23 @@ describe('la vue donnée aux écrans', () => {
     const vue = vueDe(poserLaCarte(voirTelegramme(demarrer()), horloge));
     assert.equal(vue.phase, 'confiance');
     assert.deepEqual(Object.keys(vue).sort(), ['autres', 'dernier', 'joueur', 'numero', 'phase']);
+  });
+
+  it('à la confirmation, ne contient que l’effet du choix, jamais le télégramme', () => {
+    const vue = vueDe(
+      faireConfiance(poserLaCarte(voirTelegramme(demarrer()), horloge), 2, () => 0),
+    );
+    assert.equal(vue.phase, 'confirmation');
+    assert.deepEqual(Object.keys(vue).sort(), [
+      'complice',
+      'dernier',
+      'format',
+      'joueur',
+      'numero',
+      'phase',
+      'victime',
+      'vu',
+    ]);
   });
 
   it('raconte tout à la fin', () => {
@@ -96,7 +114,8 @@ describe('la clé de l’écran', () => {
     const cles = [
       debut,
       pose,
-      faireConfiance(pose, 1, horloge),
+      faireConfiance(pose, 1, () => 0),
+      confier(pose, 1),
       debat,
       passerAuVote(debat),
       toutLeMondeVote(debat, 0),

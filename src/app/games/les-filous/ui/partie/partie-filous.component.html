@@ -2,7 +2,7 @@
   @if (vue.phase !== 'fin') {
     <div class="partie__barre">
       <button type="button" class="bouton bouton--discret" (click)="listeOuverte.set(true)">
-        Les 8 contrats
+        Les 6 contrats
       </button>
       <button type="button" class="bouton bouton--discret" (click)="abandonDemande.set(true)">
         Abandonner
@@ -43,7 +43,7 @@
     @case ('annonces') {
       <header class="ecran__entete">
         <h1>Annoncez, ou mentez</h1>
-        <p class="chapeau">Chacun dit à voix haute quel est son contrat. Dis vrai, ou mens.</p>
+        <p class="chapeau">Chacun dit à voix haute quel est son contrat.</p>
       </header>
       <app-joueurs-filous
         titre="Qui commence"
@@ -51,6 +51,9 @@
         [joueurs]="[vue.premier]"
         [details]="['Annonce en premier, puis joue la première carte']"
       />
+      <p data-testid="rappel-annonce">
+        Plusieurs joueurs peuvent avoir le même contrat. Dire vrai est permis.
+      </p>
       <button
         type="button"
         class="bouton bouton--discret partie__relire"
@@ -86,7 +89,10 @@
     @case ('debat') {
       <header class="ecran__entete">
         <h1>Qui cache quoi&nbsp;?</h1>
-        <p class="chapeau">Discutez, doutez, mentez. Puis chacun accusera un joueur en secret.</p>
+        <p class="chapeau">
+          Discutez, puis chacun accusera un joueur en secret. Contrat raté&nbsp;? Fais-toi accuser à
+          tort&nbsp;: 1&nbsp;point.
+        </p>
       </header>
       <app-joueurs-filous
         titre="Les plis de chacun"
@@ -120,6 +126,9 @@
         (accuse)="store.accuser($event.cible, $event.contrat)"
       />
     }
+    @case ('soupcons') {
+      <app-soupcons [joueur]="vue.joueur" [soupcons]="vue.soupcons" (devoiler)="store.devoiler()" />
+    }
     @case ('revelation') {
       <app-revelation-filous
         [ligne]="vue"
@@ -133,10 +142,10 @@
         <p class="chapeau" data-testid="texte-bilan">{{ bilan(vue) }}</p>
       </header>
       <app-joueurs-filous
-        titre="Les manches réussies"
-        testId="reussies"
+        titre="Les points"
+        testId="points"
         [joueurs]="vue.joueurs"
-        [details]="reussies(vue.joueurs)"
+        [details]="points(vue.joueurs)"
       />
       <div class="zone-pouce">
         <button type="button" class="bouton bouton--principal" (click)="store.suite()">
@@ -146,7 +155,7 @@
     }
     @case ('fin') {
       <app-fin-filous
-        [gagnants]="vue.gagnants"
+        [gagnant]="vue.gagnant"
         [joueurs]="vue.joueurs"
         [manches]="vue.manches"
         (rejouer)="store.rejouer()"
@@ -156,7 +165,7 @@
   }
 }
 
-<app-fenetre [ouverte]="listeOuverte()" titre="Les 8 contrats" (fermee)="listeOuverte.set(false)">
+<app-fenetre [ouverte]="listeOuverte()" titre="Les 6 contrats" (fermee)="listeOuverte.set(false)">
   @if (listeOuverte()) {
     <app-liste-des-contrats />
   }

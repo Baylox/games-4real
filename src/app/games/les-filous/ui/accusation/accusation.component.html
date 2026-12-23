@@ -8,11 +8,11 @@
 } @else if (cible(); as visee) {
   <header class="ecran__entete">
     <h1 class="accusation__titre">Quel est le contrat de {{ visee.prenom }}&nbsp;?</h1>
-    <p class="chapeau">Voici tous ceux que ses plis remplissent.</p>
+    <p class="chapeau">Un contrat raté peut aussi se deviner.</p>
   </header>
 
   <ul class="accusation__liste" role="list" aria-label="Les contrats possibles">
-    @for (possible of visee.contrats; track possible) {
+    @for (possible of contrats; track possible) {
       <li>
         <button
           type="button"
@@ -44,7 +44,9 @@
 } @else {
   <header class="ecran__entete">
     <h1 class="accusation__titre">Qui accuses-tu&nbsp;?</h1>
-    <p class="chapeau">Devine son contrat, et sa manche est perdue.</p>
+    <p class="chapeau">
+      Accusation juste&nbsp;: 1 point pour toi. Fausse&nbsp;: 1 point pour l’autre.
+    </p>
   </header>
 
   <ul class="accusation__liste" role="list" aria-label="Les autres joueurs">
@@ -60,9 +62,7 @@
           <span class="accusation__texte">
             <span class="accusation__prenom">{{ autre.prenom }}</span
             >&ngsp;<span class="accusation__detail">{{ formaterPlis(autre.plis) }}</span
-            >&ngsp;<span class="accusation__detail">{{
-              libelleManchesReussies(autre.reussies)
-            }}</span>
+            >&ngsp;<span class="accusation__detail">{{ formaterPoints(autre.points) }}</span>
           </span>
         </button>
       </li>

@@ -14,6 +14,8 @@ export type Etape =
   | { readonly phase: 'debat' }
   /** Le téléphone refait le tour : `joueur` accuse quelqu'un en secret. */
   | { readonly phase: 'accusation'; readonly joueur: number }
+  /** Qui accuse `joueur`, et de quoi : son contrat reste caché encore un instant. */
+  | { readonly phase: 'soupcons'; readonly joueur: number }
   /** Le contrat de `joueur` se dévoile devant toute la table. */
   | { readonly phase: 'revelation'; readonly joueur: number }
   | { readonly phase: 'bilan' }
@@ -23,7 +25,8 @@ export type Phase = Etape['phase'];
 
 export type EtapeDe<P extends Phase> = Extract<Etape, { readonly phase: P }>;
 
-export const VERSION_SESSION = 1;
+/** 2 : les manches rapportent des points. Une partie d'avant ne se reprend pas. */
+export const VERSION_SESSION = 2;
 
 /** Une manche, au fur et à mesure qu'elle se joue. Un `null` : ce joueur n'est pas encore passé. */
 export interface Manche {

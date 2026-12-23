@@ -1,13 +1,8 @@
 <header class="ecran__entete">
-  <h1 class="fin__titre" data-testid="titre-fin">{{ titre() }}</h1>
+  <h1 class="fin__titre" data-testid="titre-fin">{{ gagnant().prenom }} gagne la partie</h1>
 </header>
 
-<app-joueurs-filous
-  titre="Les manches réussies"
-  testId="reussies"
-  [joueurs]="joueurs()"
-  [details]="reussies()"
-/>
+<app-joueurs-filous titre="Les points" testId="points" [joueurs]="joueurs()" [details]="points()" />
 
 <section class="section fin__film" aria-labelledby="titre-film">
   <h2 id="titre-film">Qui cachait quoi</h2>
@@ -27,6 +22,7 @@
             />
             <p>{{ verdict(ligne) }}</p>
             <p class="chapeau">{{ accusation(ligne) }}</p>
+            <p>{{ formaterPoints(ligne.points) }} cette manche.</p>
           </li>
         }
       </ul>

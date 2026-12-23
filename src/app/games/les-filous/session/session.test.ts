@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { erreurDeCode, mulberry32, pourChaqueGraine } from '../domaine/aides-test';
+import { CONTRATS } from '../domaine/contrats';
+import type { Accusation } from '../domaine/types';
 import {
   ACCUSATIONS_RACONTEES,
   accuserTous,
@@ -18,7 +20,6 @@ import {
   toutReveler,
 } from './aides-test';
 import {
-  accusationsPossibles,
   accuser,
   annulerDernierPli,
   choisirContrat,
@@ -27,10 +28,12 @@ import {
   confirmerLeCompte,
   contratDe,
   corrigerPli,
+  devoiler,
   mancheEnCours,
   manchesTerminees,
   noterPli,
   ordreDeJeu,
+  ordreDeRevelation,
   ouvrirLesAccusations,
   rejouer,
   suite,
@@ -52,7 +55,7 @@ describe('la donne et les contrats', () => {
   });
 
   it('passe le téléphone dans l’ordre du jeu, à partir du premier joueur', () => {
-    let session = avecLesContrats(demarrer(), ['double', 'genereux', 'discret', 'dernier'], CHLOE);
+    let session = avecLesContrats(demarrer(), ['paire', 'gourmand', 'discret', 'dernier'], CHLOE);
     assert.deepEqual(ordreDeJeu(session), [CHLOE, DAVID, ALICE, BRUNO]);
     session = commencerLaManche(session);
     const passages: number[] = [];
@@ -73,7 +76,7 @@ describe('la donne et les contrats', () => {
 
   it('laisse chacun relire son contrat une fois choisi, pas avant', () => {
     assert.equal(contratDe(commencerLaManche(avecLesContrats(demarrer())), ALICE), null);
-    assert.equal(contratDe(distribuer(), ALICE), 'double');
+    assert.equal(contratDe(distribuer(), ALICE), 'paire');
     assert.equal(contratDe(distribuer(), DAVID), 'dernier');
   });
 });
@@ -129,28 +132,31 @@ describe('les accusations', () => {
     });
   });
 
-  it('ne visent ni soi-même, ni un contrat que les plis démentent', () => {
-    assert.deepEqual(accusationsPossibles(debut, DAVID), [
-      'paire',
-      'gourmand',
-      'dernier',
-      'genereux',
-      'jumeau',
-    ]);
-    assert.throws(() => accuser(debut, ALICE, 'double'), erreurDeCode('CHOIX_INVALIDE'));
-    assert.throws(() => accuser(debut, DAVID, 'discret'), erreurDeCode('CHOIX_INVALIDE'));
+  it('peuvent viser tous les contrats, même ratés, mais jamais soi-même', () => {
+    for (const contrat of CONTRATS) {
+      assert.deepEqual(mancheEnCours(accuser(debut, DAVID, contrat)).accusations[ALICE], {
+        cible: DAVID,
+        contrat,
+      });
+    }
+    assert.throws(() => accuser(debut, ALICE, 'paire'), erreurDeCode('CHOIX_INVALIDE'));
     assert.throws(() => accuser(debut, 7, 'discret'), erreurDeCode('CHOIX_INVALIDE'));
   });
 
-  it('se gardent toutes, puis les verdicts tombent un par un jusqu’au bilan', () => {
+  it('se gardent toutes, puis les contrats se dévoilent un par un, celui du plus accusé en dernier', () => {
     let session = accuserTous();
     assert.deepEqual(mancheEnCours(session).accusations, ACCUSATIONS_RACONTEES);
     const reveles: number[] = [];
-    while (session.etape.phase === 'revelation') {
-      reveles.push(session.etape.joueur);
+    while (session.etape.phase === 'soupcons') {
+      const { joueur } = session.etape;
+      reveles.push(joueur);
+      session = devoiler(session);
+      assert.deepEqual(session.etape, { phase: 'revelation', joueur });
       session = verdictSuivant(session);
     }
-    assert.deepEqual(reveles, [ALICE, BRUNO, CHLOE, DAVID]);
+    // Personne n'accuse Chloé, un joueur accuse Bruno, un autre David, et deux accusent Alice.
+    assert.deepEqual(reveles, [CHLOE, BRUNO, DAVID, ALICE]);
+    assert.deepEqual(ordreDeRevelation(session), reveles);
     assert.deepEqual(session.etape, { phase: 'bilan' });
   });
 });
@@ -172,20 +178,21 @@ describe('la suite de la partie', () => {
   });
 
   it('continue tant que la tête est partagée, et finit quand un joueur est seul devant', () => {
-    const exAequo = suite(mancheRacontee(suite(mancheRacontee(), alea)), alea);
-    assert.deepEqual(exAequo.etape, { phase: 'donne' });
-    assert.equal(exAequo.manches.length, 3);
+    // À chaque manche, 3 points pour Alice, pour Chloé et pour David.
+    const accusations: Accusation[] = [
+      { cible: BRUNO, contrat: 'gourmand' },
+      { cible: DAVID, contrat: 'jumeau' },
+      { cible: BRUNO, contrat: 'gourmand' },
+      { cible: BRUNO, contrat: 'jumeau' },
+    ];
+    let session = demarrer();
+    for (let manche = 1; manche <= 3; manche += 1) {
+      session = suite(mancheRacontee(session, accusations), alea);
+    }
+    assert.deepEqual(session.etape, { phase: 'donne' });
+    assert.equal(session.manches.length, 4);
     assert.deepEqual(partieFinie().etape, { phase: 'fin' });
     assert.equal(partieFinie().manches.length, 2);
-  });
-
-  it('s’arrête à la sixième manche, même à égalité', () => {
-    let session = demarrer();
-    for (let manche = 1; manche <= 6; manche += 1) {
-      assert.equal(session.etape.phase, 'donne', String(manche));
-      session = suite(mancheRacontee(session), alea);
-    }
-    assert.deepEqual(session.etape, { phase: 'fin' });
   });
 
   it('rejouer repart de zéro avec les mêmes joueurs', () => {
@@ -200,14 +207,16 @@ describe('les gestes hors de propos', () => {
   it('sont refusés', () => {
     const donne = demarrer();
     const refus = [
-      () => choisirContrat(donne, 'double'),
+      () => choisirContrat(donne, 'paire'),
       () => commencerLesPlis(donne),
       () => noterPli(donne, ALICE),
       () => annulerDernierPli(donne),
       () => confirmerLeCompte(donne),
       () => ouvrirLesAccusations(donne),
       () => accuser(donne, BRUNO, 'discret'),
+      () => devoiler(donne),
       () => verdictSuivant(donne),
+      () => verdictSuivant(accuserTous()),
       () => suite(donne, alea),
       () => rejouer(donne, alea),
       () => commencerLaManche(distribuer()),

@@ -6,25 +6,25 @@ import { CLE_REGLAGES_FILOUS } from './cles';
 import { configurationRetenue, enregistrerReglages, lireReglages } from './reglages';
 
 describe('les réglages retenus', () => {
-  it('se joue en 2 manches réussies sur un appareil neuf', () => {
-    assert.deepEqual(lireReglages(creerStockageEnMemoire()), { objectif: 2 });
+  it('se joue à 7 points sur un appareil neuf', () => {
+    assert.deepEqual(lireReglages(creerStockageEnMemoire()), { objectif: 7 });
   });
 
   it('retient l’objectif, pas les joueurs', () => {
     const stockage = creerStockageEnMemoire();
-    enregistrerReglages(stockage, configuration({ objectif: 3 }));
-    assert.deepEqual(lireReglages(stockage), { objectif: 3 });
+    enregistrerReglages(stockage, configuration({ objectif: 10 }));
+    assert.deepEqual(lireReglages(stockage), { objectif: 10 });
     assert.deepEqual(configurationRetenue(stockage, prenoms(5)), {
       prenoms: prenoms(5),
-      objectif: 3,
+      objectif: 10,
     });
   });
 
-  it('écarte une valeur illisible', () => {
-    for (const valeur of [{ objectif: 12 }, { objectif: '3' }, [], 'x', null]) {
+  it('écarte une valeur illisible, et les anciens réglages comptés en manches', () => {
+    for (const valeur of [{ objectif: 2 }, { objectif: 3 }, { objectif: '10' }, [], 'x', null]) {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_FILOUS, valeur);
-      assert.deepEqual(lireReglages(stockage), { objectif: 2 });
+      assert.deepEqual(lireReglages(stockage), { objectif: 7 });
     }
   });
 

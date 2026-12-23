@@ -85,7 +85,9 @@ gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement 
 Huitième jeu : **Les faussaires**. De 4 à 10 joueurs. À partir de 6, deux faussaires qui se connaissent, et trois
 nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
 être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
-qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le jour, la table débat, puis
+qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Une carte secrète confirme ensuite
+à chacun l’effet de son choix. Le matin, le téléphone annonce si un honnête a lu un faux, ou « un ou
+deux ». Le jour, chacun raconte son télégramme et passe la parole, la table débat, puis
 vote en secret ; le camp du joueur désigné est révélé, et personne n’est éliminé. Les honnêtes gagnent
 en démasquant les deux faussaires, les faussaires à la seconde erreur. À 5, les règles sont les mêmes,
 mais la table vote en montrant du doigt, sans faire tourner le téléphone. À 4, un seul faussaire se
@@ -100,11 +102,12 @@ chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare
 de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
 
 Dixième jeu : **Les filous**. De 3 à 5 joueurs, un vrai jeu de cartes et six plis par manche, sans
-atout. Chacun garde en secret un contrat parmi deux, tirés d’une liste de huit que tous connaissent,
+atout. Chacun garde en secret un contrat parmi deux, tirés d’une liste de six que tous connaissent,
 puis en annonce un à voix haute, vrai ou faux. Qui ramasse un pli touche son prénom sur le téléphone.
-À la fin, chacun accuse en secret un seul joueur d’un contrat : une manche est réussie si le contrat
-est rempli et que personne ne l’a deviné. Le premier seul en tête avec 2 manches réussies gagne (ou 3).
-Ce jeu ne rapporte aucun point.
+À la fin, chacun accuse en secret un seul joueur d’un contrat, rempli ou raté. Un contrat rempli que
+personne n’a deviné rapporte 2 points, une accusation juste 1 point, et être accusé à tort 1 point, une
+seule fois par manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
+points ne sortent pas de la partie : rien pour la soirée.
 
 Onzième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
 fois, en secret : la maison, ou la bande des voleurs, qui se connaissent (deux voleurs jusqu’à 6 joueurs,
@@ -226,7 +229,7 @@ src/app/
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionFaussairesStore
     les-filous/
-      domaine/          les huit contrats et ce qui les remplit, offres, verdicts, gagnants : TypeScript pur
+      domaine/          les six contrats et ce qui les remplit, offres, verdicts, points de la partie : TypeScript pur
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionFilousStore ; un pictogramme par contrat (pictogramme/)
     la-bombe/
@@ -401,12 +404,17 @@ soit la taupe, jusqu'à la révélation, sauf pour celui qui lit son rôle (vér
 même vibration. Une fin déclarée par erreur s'annule tant qu'on n'a pas voté. La pendule se reprend
 après un rechargement comme à La pendule d’échecs.
 
-La session des Faussaires passe par les états `nuit` (lire, puis dire à qui l'on se fie), `debat`,
+La session des Faussaires passe par les états `nuit` (lire, dire à qui l'on se fie, puis lire la
+confirmation, sauf la dernière nuit), `debat`,
 `vote`, `depouillement` ou `egalite`, `revelation` et `fin`. Les télégrammes d'une nuit sont tirés à son
 début et gardés dans la session, avec leurs auteurs : un rechargement ne les change pas. La vue donnée
-aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, qu'un télégramme est faux. Hors de la carte
+aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, quel télégramme est faux. Hors de la carte
 à maintenir, un honnête et un faussaire ont le même écran, et la carte a la même hauteur pour les deux :
-garder cette règle dans tout changement. La chance d'avoir un ou deux faux la première nuit dépend du
+garder cette règle dans tout changement. L'annonce du matin (`fauxAnnonces`, `domaine/nuit.ts`) ne se
+déduit que de ce que toute la table sait déjà, et doit rester vraie : si un faussaire touche son
+complice, un honnête tiré au sort est truqué à sa place (`victimeDe`), et la confirmation le lui dit. Un
+faussaire démasqué le jour même perd son dernier truquage. Un lecteur ne lit jamais deux télégrammes sur
+la même personne, tant qu'il en reste une autre. La chance d'avoir un ou deux faux la première nuit dépend du
 nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites
 dans l'issue du jeu et équilibre les deux camps. Ce qui change avec la taille de la table tient dans
 `formatDe` (`domaine/format.ts`) : nombre de faussaires, de nuits, d'erreurs permises, moment de
@@ -418,11 +426,13 @@ dans la PR qui a ajouté les petites tables.
 
 La session des Filous passe, à chaque manche, par les états `donne`, `choix` (chacun garde un de ses deux
 contrats), `annonces`, `plis`, `compte` (la table vérifie et corrige), `debat`, `accusation`,
-`revelation` (un contrat à la fois) et `bilan`, puis `fin`. La vue donnée aux écrans
-(`ui/vue-partie.ts`) ne contient aucun contrat choisi avant la révélation ; à l’accusation, elle liste
-les contrats que les plis d’un joueur ont remplis, ce que toute la table peut calculer. Les huit
-contrats se recoupent exprès, pour que le compte des plis ne trahisse personne : ne pas en changer un
-sans refaire les simulations décrites dans l’issue du jeu (#327). Ce jeu suit des règles de lecture
+`soupcons` puis `revelation` (un joueur à la fois, le plus accusé en dernier) et `bilan`, puis `fin`.
+La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucun contrat choisi avant la révélation ; à
+l’accusation, l’écran propose les six contrats à tous, sans dire lesquels sont remplis. Ces contrats se
+recoupent exprès, pour que le compte des plis ne trahisse personne : ne changer ni un contrat, ni les
+points (`domaine/verdict.ts`), ni l’objectif sans refaire les simulations décrites dans l’issue du jeu
+(#327) et dans la PR qui a ajouté les points. Une partie enregistrée avant ces points (`version: 1`) est
+ignorée. Ce jeu suit des règles de lecture
 facile : une idée par écran, phrases courtes (`libelles.test.ts` les mesure), rien à écrire, aucun
 temps limité, un nom et un pictogramme par contrat, une couleur à côté de chaque prénom.
 
@@ -504,12 +514,13 @@ et sans navigateur :
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
   Pour Les faussaires (`e2e/les-faussaires.spec.ts`) : une partie gagnée par chaque camp, une partie
   complète à 5 et deux à 4, les faux
-  retrouvés en comparant les télégrammes lus aux camps, une égalité tranchée par la table, la reprise en
+  retrouvés en comparant les télégrammes lus aux camps et aux confirmations, une égalité tranchée par la table, la reprise en
   pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
   prénoms dans les trois affichages.
   Pour Les filous (`e2e/les-filous.spec.ts`) : une partie complète avec un contrat réussi, un découvert
-  et un raté, des plis annulés et corrigés, la relecture d’un contrat, un rechargement à chaque étape
-  sans rien révéler, et chaque écran à 360 × 740 avec cinq longs prénoms dans les trois affichages.
+  et un raté, les points de chacun, des plis annulés et corrigés, la relecture d’un
+  contrat, un rechargement à chaque étape sans rien révéler, une partie d’avant les points laissée de
+  côté, et chaque écran à 360 × 740 avec cinq longs prénoms dans les trois affichages.
   Les scénarios lisent les points avec `lignesDuClassement` (`e2e/classement.ts`), qui ouvre la page du
   classement puis revient : ils prouvent ainsi que recharger ou rouvrir un écran de fin ne les compte
   pas deux fois.
@@ -555,7 +566,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points, comme La taupe, Les faussaires, Les complices, Les filous, Ne quittez pas et Le grain de sable, n'appelle ni l'un ni l'autre.
+   Un jeu sans points pour la soirée, comme La taupe, Les faussaires, Les complices, Les filous, Ne quittez pas et Le grain de sable, n'appelle ni l'un ni l'autre.
 
 Retirer un jeu, c'est supprimer son dossier, ses scénarios et son entrée du registre, puis ajouter son
 nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son ancienne adresse ramène

@@ -9,6 +9,7 @@ export function cleDeLEcran(vue: VuePartie): string {
   switch (vue.phase) {
     case 'choix':
     case 'accusation':
+    case 'soupcons':
     case 'revelation':
       return `${vue.phase}:${vue.numero}:${vue.joueur.id}`;
     case 'plis':
