@@ -383,6 +383,46 @@ describe('les annonces', () => {
 
     expect(enregistree(montage.stockage).annonces).toEqual([1, null, null, null]);
   });
+
+  /** Touche un bouton comme au clavier : il prend le focus, puis s'active. */
+  async function toucherAuClavier(montage: Montage, libelle: string | RegExp): Promise<void> {
+    await montage.attendre();
+    const cible = bouton(montage.racine, libelle);
+    cible.focus();
+    cible.click();
+    await montage.fixture.whenStable();
+  }
+
+  it('posent le focus sur « Comparer » après la dernière annonce', async () => {
+    const montage = await monter(auxAnnonces());
+    for (const ecart of [/^0,5 s/, /^0,5 s/, /^1 s/, /^3 s/]) {
+      await toucherAuClavier(montage, ecart);
+    }
+
+    expect(titre(montage.racine)).toBe('Tout le monde a parlé');
+    expect(document.activeElement).toBe(bouton(montage.racine, 'Comparer'));
+  });
+
+  it('posent le focus sur le premier écart quand la correction efface la seule annonce', async () => {
+    const montage = await monter(auxAnnonces());
+    await toucherAuClavier(montage, /^3 s/);
+    await toucherAuClavier(montage, 'Corriger la dernière annonce');
+
+    const [premier] = Array.from(
+      montage.racine.querySelectorAll<HTMLButtonElement>('[data-testid="ecart-de-la-liste"]'),
+    );
+    expect(premier?.disabled).toBe(false);
+    expect(document.activeElement).toBe(premier);
+  });
+
+  it('laissent le focus sur « Corriger » tant qu’il reste une annonce à corriger', async () => {
+    const montage = await monter(auxAnnonces());
+    await toucherAuClavier(montage, /^3 s/);
+    await toucherAuClavier(montage, /^1 s/);
+    await toucherAuClavier(montage, 'Corriger la dernière annonce');
+
+    expect(document.activeElement).toBe(bouton(montage.racine, 'Corriger la dernière annonce'));
+  });
 });
 
 describe('le vote et la fin', () => {
