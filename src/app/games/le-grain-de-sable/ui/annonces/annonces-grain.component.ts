@@ -1,4 +1,13 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { listerPrenoms } from '../../../../shared/ui/format';
 import {
   chapeauAnnonces,
@@ -29,6 +38,7 @@ import type { JoueurAffiche, LigneAffichee } from '../vue-partie';
             type="button"
             class="annonces__ecart"
             data-testid="ecart-de-la-liste"
+            #ecart
             [disabled]="joueur() === null"
             (click)="annonce.emit(ligne.ecart)"
           >
@@ -48,6 +58,7 @@ import type { JoueurAffiche, LigneAffichee } from '../vue-partie';
       <button
         type="button"
         class="bouton bouton--principal"
+        #boutonComparer
         [disabled]="joueur() !== null"
         (click)="comparaison.emit()"
       >
@@ -83,6 +94,28 @@ export class AnnoncesGrainComponent {
 
   protected readonly formaterEcart = formaterEcart;
   protected readonly libelleSurLaListe = libelleSurLaListe;
+
+  private readonly ecarts = viewChildren<ElementRef<HTMLButtonElement>>('ecart');
+  private readonly boutonComparer =
+    viewChild.required<ElementRef<HTMLButtonElement>>('boutonComparer');
+
+  constructor() {
+    // Le bouton qui vient d'être touché peut se désactiver : le dernier écart annoncé, ou
+    // « Corriger » quand il efface la seule annonce. Le focus tomberait alors sur la page, et il
+    // faudrait repartir du haut au clavier. Il va donc sur le geste suivant.
+    let precedent: { aParler: boolean; corrigeable: boolean } | null = null;
+    afterRenderEffect({
+      read: () => {
+        const actuel = { aParler: this.joueur() !== null, corrigeable: this.corrigeable() };
+        if (precedent?.aParler && !actuel.aParler) {
+          this.boutonComparer().nativeElement.focus();
+        } else if (precedent?.corrigeable && !actuel.corrigeable && actuel.aParler) {
+          this.ecarts()[0]?.nativeElement.focus();
+        }
+        precedent = actuel;
+      },
+    });
+  }
 
   protected prenoms(ligne: LigneAffichee): string {
     return listerPrenoms(ligne.joueurs.map((joueur) => joueur.prenom));
