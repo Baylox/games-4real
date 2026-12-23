@@ -12,6 +12,7 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../domaine/toucher';
 import { CLE_SESSION_FAUSSAIRES } from '../../session/cles';
 import {
   BRUNO,
@@ -138,8 +139,9 @@ async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
   await montage.fixture.whenStable();
 }
 
-/** Le joueur maintient le bouton sous la carte, puis le relâche. */
+/** Le joueur maintient le bouton sous la carte, un peu après l'arrivée de l'écran, puis le relâche. */
 async function lire(montage: Montage): Promise<string> {
+  montage.attendre();
   const appui = element(montage.racine, 'bouton-mot');
   await declencher(montage, appui, 'pointerdown');
   const lu = propre(element(montage.racine, 'telegramme').textContent);
@@ -236,6 +238,45 @@ describe('PartieFaussairesComponent', () => {
       expect(titre(montage.racine)).toBe('À qui fais-tu le plus confiance\u00a0?');
     });
 
+    it('ne dévoile pas le télégramme du suivant sur un double toucher de « Joueur suivant »', async () => {
+      const montage = await monter(demarrer());
+      await lire(montage);
+      await toucher(montage, bouton(montage.racine, 'C’est lu'));
+      await choisir(montage, 'David', 'Joueur suivant');
+      const appui = element(montage.racine, 'bouton-mot');
+      await declencher(montage, appui, 'pointerdown');
+      await declencher(montage, appui, 'click');
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(0);
+      expect(bouton(montage.racine, 'C’est lu').disabled).toBe(true);
+    });
+
+    it('en mode toucher, ignore un double toucher de « Joueur suivant » sur la carte du suivant', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
+      const montage = await monter(demarrer(), stockage);
+      await toucher(montage, element(montage.racine, 'bouton-mot'));
+      await toucher(montage, bouton(montage.racine, 'C’est lu'));
+      await choisir(montage, 'David', 'Joueur suivant');
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'click');
+
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(0);
+      expect(bouton(montage.racine, 'C’est lu').disabled).toBe(true);
+    });
+
+    it('ouvre le télégramme du suivant dès que le délai est passé', async () => {
+      const montage = await monter(demarrer());
+      await lire(montage);
+      await toucher(montage, bouton(montage.racine, 'C’est lu'));
+      await choisir(montage, 'David', 'Joueur suivant');
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(1);
+      expect(bouton(montage.racine, 'C’est lu').disabled).toBe(false);
+    });
+
     it('en mode toucher, un toucher ouvre la carte et le suivant la ferme', async () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
@@ -250,7 +291,9 @@ describe('PartieFaussairesComponent', () => {
 
     it('cache le télégramme quand la page passe en arrière-plan', async () => {
       const montage = await monter(demarrer());
+      montage.attendre();
       await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
+      expect(elements(montage.racine, 'telegramme')).toHaveLength(1);
       document.dispatchEvent(new Event('visibilitychange'));
       await montage.fixture.whenStable();
 

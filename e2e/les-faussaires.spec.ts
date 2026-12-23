@@ -88,6 +88,8 @@ async function lireSonTelegramme(
   await expect(carte).toHaveCount(0);
   await bouton.hover();
   const avant = await bouton.boundingBox();
+  // Une fois passé le délai anti double toucher, comme un joueur qui vient de prendre le téléphone.
+  await page.clock.fastForward(UN_INSTANT);
   await page.mouse.down();
   const camp = (await page.getByTestId('camp').textContent()) ?? '';
   const texte = ((await page.getByTestId('texte-telegramme').textContent()) ?? '').trim();
