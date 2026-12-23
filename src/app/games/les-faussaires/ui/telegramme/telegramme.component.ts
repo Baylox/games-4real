@@ -26,6 +26,7 @@ import {
   texteDuTelegramme,
   titrePassage,
 } from '../libelles';
+import { SessionFaussairesStore } from '../session-faussaires.store';
 
 const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
   evenement.key === ' ' || evenement.key === 'Enter';
@@ -79,6 +80,7 @@ export class TelegrammeComponent {
   protected readonly texte = computed(() => texteDuTelegramme(this.sujet(), this.dit()));
   protected readonly aide = computed(() => aideDuChoix(this.camp(), this.derniereNuit()));
 
+  private readonly store = inject(SessionFaussairesStore);
   private minuterie: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -88,6 +90,10 @@ export class TelegrammeComponent {
   protected appliquer(evenement: EvenementAffichage): void {
     const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
     if (ouverte === this.ouverte()) {
+      return;
+    }
+    // Un double toucher venu de l'écran précédent n'ouvre pas la carte du joueur suivant.
+    if (ouverte && !this.store.toucherAccepte()) {
       return;
     }
     clearTimeout(this.minuterie);
