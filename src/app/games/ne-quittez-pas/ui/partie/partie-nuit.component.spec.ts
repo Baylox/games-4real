@@ -225,6 +225,21 @@ describe('PartieNuitComponent', () => {
       expect(montage.sons).toEqual([sonDuMoment('sonnerie', true)]);
     });
 
+    it('montre un téléphone décoratif pendant la sonnerie, et plus une fois décroché', async () => {
+      const montage = await monter(sonnerie());
+      const { racine } = montage;
+      const [telephone] = elements(racine, 'telephone');
+      expect(telephone?.getAttribute('aria-hidden')).toBe('true');
+      const images = [...(telephone?.querySelectorAll('img') ?? [])];
+      expect(images.map((image) => image.getAttribute('src'))).toEqual([
+        'objets/telephone-corps.webp',
+        'objets/telephone-combine.webp',
+      ]);
+      expect(images.map((image) => image.getAttribute('alt'))).toEqual(['', '']);
+      await toucher(montage, bouton(racine, 'Décrocher'));
+      expect(elements(racine, 'telephone')).toHaveLength(0);
+    });
+
     it('avance question après question, jusqu’au récit', async () => {
       const montage = await monter(sonnerie());
       const { racine } = montage;

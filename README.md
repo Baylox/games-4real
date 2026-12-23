@@ -759,5 +759,5 @@ Pour forcer la mise à jour sur un téléphone :
 Ne pas « effacer les données du site » pour cela : les joueurs, les scores et la partie en cours
 partiraient avec.
 
-Un nouveau type de fichier dans `public/` (autre que `.png`, `favicon.svg` et le manifeste) doit
+Un nouveau type de fichier dans `public/` (autre que `.png`, `objets/`, `favicon.svg` et le manifeste) doit
 être ajouté à `ngsw-config.json`, sinon il manquera hors ligne.
