@@ -137,3 +137,22 @@ test('le site s’installe sous /games-4real/, icônes comprises, même sans ré
     '/games-4real/apple-touch-icon.png': 200,
   });
 });
+
+test('les objets illustrés des jeux s’affichent aussi sans réseau', async ({ page, context }) => {
+  await page.goto('./');
+  await attendreLeSiteEnCache(page);
+  await context.setOffline(true);
+  await page.reload();
+
+  const largeurs = await page.evaluate(() =>
+    Promise.all(
+      ['bombe', 'telephone-corps', 'telephone-combine'].map(async (nom) => {
+        const image = new Image();
+        image.src = `objets/${nom}.webp`;
+        await image.decode();
+        return image.naturalWidth;
+      }),
+    ),
+  );
+  expect(largeurs).toEqual([480, 640, 640]);
+});

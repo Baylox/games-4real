@@ -12,6 +12,7 @@
           "/manifest.webmanifest",
           "/favicon.svg",
           "/*.png",
+          "/objets/**",
           "/*.css",
           "/*.js",
           "/media/**",

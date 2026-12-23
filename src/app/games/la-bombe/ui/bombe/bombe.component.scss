@@ -1,5 +1,6 @@
-// Une bombe ronde au trait, sombre et cerclée d'or, dessinée en SVG. Sa taille suit --taille-bombe.
+// Une image prérendue, à fond transparent : la même à chaque manche. Sa taille suit --taille-bombe.
 :host {
+  position: relative;
   display: block;
   flex: none;
   width: var(--taille-bombe, 7rem);
@@ -9,60 +10,33 @@
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 0.5rem 0.75rem rgb(5 10 25 / 55%));
 }
 
-.bombe__boule {
-  fill: var(--surface);
-  stroke: var(--action);
-  stroke-width: 3;
-}
-
-// Un second cercle, fin, comme le liseré du dos des cartes.
-.bombe__cerne {
-  fill: none;
-  stroke: var(--action);
-  stroke-width: 1;
-  opacity: 0.5;
-}
-
-.bombe__col {
-  fill: var(--action);
-}
-
-.bombe__meche {
-  fill: none;
-  stroke: var(--texte-doux);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-// Mèche éteinte : pas d'étincelle.
+// La braise se pose sur le bout de la mèche, repéré dans l'image, et rougeoie en boucle, à durée
+// fixe : jamais plus vite quand l'explosion approche.
 .bombe__etincelle {
-  display: none;
-}
-
-.bombe__halo {
-  fill: var(--action);
-  opacity: 0.35;
-}
-
-.bombe__braise {
-  fill: var(--couleur-papier);
-}
-
-// La braise rougeoie en boucle, à durée fixe : jamais plus vite quand l'explosion approche.
-:host(.bombe--allumee) {
-  .bombe__etincelle {
-    display: block;
-    animation: bombe-braise 900ms ease-in-out infinite alternate;
-  }
+  position: absolute;
+  top: 6.2%;
+  left: 79.3%;
+  width: 46%;
+  aspect-ratio: 1;
+  margin: -23% 0 0 -23%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff 0 9%,
+    #ffe9ad 15%,
+    rgb(255 178 71 / 75%) 24%,
+    rgb(226 140 50 / 25%) 48%,
+    transparent 100%
+  );
+  will-change: opacity;
+  animation: bombe-braise 900ms ease-in-out infinite alternate;
 }
 
 @keyframes bombe-braise {
   from {
-    opacity: 0.45;
+    opacity: 0.6;
   }
 
   to {
@@ -71,7 +45,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :host(.bombe--allumee) .bombe__etincelle {
+  .bombe__etincelle {
     animation: none;
   }
 }
