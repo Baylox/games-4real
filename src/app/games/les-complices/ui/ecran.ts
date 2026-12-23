@@ -12,6 +12,8 @@ export function cleDeLEcran(vue: VuePartie): string {
       return `${vue.phase}:${vue.joueur.id}`;
     case 'question':
       return `question:${vue.numero}`;
+    case 'debat':
+      return vue.resteUnMot ? 'debat:premier' : 'debat:dernier';
     case 'vote':
       return `vote:${vue.votant.id}`;
     default:

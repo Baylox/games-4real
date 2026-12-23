@@ -7,7 +7,7 @@ import { toucherTropRapproche } from '../../../core/toucher/toucher';
 import type { Configuration, Paire } from '../domaine/types';
 import { CLE_SESSION_COMPLICES } from '../session/cles';
 import { lireDejaVus, retenir } from '../session/deja-vus';
-import { ALIBIS, QUESTIONS } from '../session/donnees';
+import { ALIBIS, QUESTIONS, RELANCES } from '../session/donnees';
 import { partieAReprendre } from '../session/reprise';
 import {
   choisirLaCarteARelire,
@@ -26,7 +26,7 @@ import { estSessionComplices } from '../session/validation';
 import { cleDeLEcran } from './ecran';
 import { vueDeLaPartie } from './vue-partie';
 
-const LISTES = { alibis: ALIBIS, questions: QUESTIONS };
+const LISTES = { alibis: ALIBIS, questions: QUESTIONS, relances: RELANCES };
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionComplices | null =>
   valeur === null || estSessionComplices(valeur);

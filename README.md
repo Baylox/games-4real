@@ -39,12 +39,15 @@ quotidien, Jeux de lettres), pensés pour des adultes.
 
 Troisième jeu : **Les complices**, de 4 à 10 joueurs, le contraire de L’intrus : deux joueurs se
 cherchent, et les autres se font passer pour eux. Deux complices tirés en secret ont le même alibi (« au
-casino »), sans savoir qui est l’autre ; chaque innocent a un alibi à lui. Le téléphone demande trois
+casino »), sans savoir qui est l’autre ; chaque innocent a un alibi à lui. Le téléphone demande deux
 choses (« Un bruit », « Une couleur »), chacun répond à voix haute, en un seul mot, et tout le monde a
-le droit de mentir. Puis chacun touche deux prénoms en secret : un complice, le sien et celui de l’autre
+le droit de mentir. Après une première discussion, il demande une dernière chose, plus concrète (« Un
+souvenir à rapporter ») : chacun redit ses deux premiers mots, puis ajoute le nouveau. Une dernière
+discussion, courte, puis chacun touche deux prénoms en secret : un complice, le sien et celui de l’autre
 ; un innocent, les deux qu’il soupçonne. Les complices gagnent s’ils sont plus nombreux que les
 innocents à avoir trouvé la paire ; sinon, même à égalité, les innocents gagnent. Ce jeu ne rapporte
-aucun point : l’écran de fin raconte qui a trompé qui. Il remplace Le complice, un quiz.
+aucun point : l’écran de fin nomme les complices, puis le plus beau piège, puis ceux qui ont trouvé. Il
+remplace Le complice, un quiz.
 
 Quatrième jeu : **La pendule d’échecs**. Le téléphone sert de pendule pour une vraie partie d’échecs,
 jouée sur un vrai échiquier : ton temps ne s’écoule que pendant ton tour ; s’il tombe à zéro, tu as
@@ -314,9 +317,10 @@ vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucune donnée de temps
 la mèche tourne en boucle à durée fixe. Chaque geste de la zone du pouce est ignoré s'il suit le
 précédent de moins d'une demi-seconde, pour qu'un double toucher ne saute pas un joueur.
 
-La session des Complices passe par les états `cartes` (chacun lit la sienne), `question` (trois fois),
-`debat`, `vote`, `depouillement` et `fin` ; `relecture` interrompt la discussion pour rouvrir une seule
-carte, puis revient où la table en était. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient,
+La session des Complices passe par les états `cartes` (chacun lit la sienne), `question` (deux fois),
+`debat`, `question` (le dernier mot), `debat`, `vote`, `depouillement` et `fin` ; seul le premier débat
+porte `resteUnMot`, si bien qu'une partie enregistrée au débat dans l'ancien ordre mène au vote.
+`relecture` interrompt la discussion pour rouvrir une seule carte, puis revient où la table en était. La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient,
 avant la fin, que la carte de celui qui tient le téléphone. Au vote, complices et innocents ont le même
 écran, la même consigne et la même liste, votant compris ; le téléphone ne refuse aucun choix, car un
 refus trahirait un camp. Le prénom d’un joueur passe toujours par `app-prenom`, qui l’accompagne de sa
@@ -471,8 +475,8 @@ et sans navigateur :
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
   texte abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages. Pour Les complices (`e2e/les-complices.spec.ts`) :
   une victoire de chaque camp, des complices qui se trompent de partenaire, une carte relue, un rechargement
-  à chaque étape sans rien révéler, une partie commencée avec les anciennes questions, un téléphone qui a
-  joué à l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
+  à chaque étape sans rien révéler, une partie commencée avec les anciennes questions ou dans
+  l’ancien ordre, un téléphone qui a joué à l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
   Pour Ne quittez pas (`e2e/ne-quittez-pas.spec.ts`) :
   une victoire de chaque camp à 5, un mensonge, une égalité tranchée par celui qui vient de raccrocher, deux
   égalités à l’aube, un rechargement en plein appel, une partie enregistrée avec trois appels, le dormeur à
@@ -625,7 +629,10 @@ Les alibis sont dans `src/app/games/les-complices/data/alibis.json`. Chacun se l
 quelques mots courts (30 caractères au plus), sans mettre personne mal à l’aise. Les consignes, dans
 `questions.json`, demandent une chose concrète, jamais intime, à dire en un mot : « Un bruit ». Une bonne
 consigne a, pour tous les alibis, des réponses vagues qui vont à beaucoup de lieux et des réponses précises
-qui trahissent. Une partie enregistrée avec les deux questions d’avant se termine avec elles. Le
+qui trahissent. Les `questions` servent aux deux premiers mots. Les `relances`, une dizaine, servent au
+troisième, après la première discussion : du concret qui met une histoire à l’épreuve et marche avec tous
+les alibis (« Quelqu’un que tu as croisé »). « Un moyen d’y aller » n’y va pas : il trahit trop. Une
+partie enregistrée avec les deux questions d’avant se termine avec elles. Le
 test `donnees.test.ts` vérifie les deux fichiers. Un alibi ou une consigne déjà passés sur l’appareil ne
 reviennent pas tant qu’il en reste assez de nouveaux (`les-complices:deja-vus`).
 

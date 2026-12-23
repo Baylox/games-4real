@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { meilleursBluffs, verdict } from './verdict';
+import { plusBeauxPieges, verdict } from './verdict';
 import type { Paire } from './types';
 
 /** Cinq joueurs, les complices sont 1 et 4. */
@@ -37,21 +37,25 @@ describe('le verdict', () => {
   });
 });
 
-describe('les meilleurs bluffs', () => {
-  it('un innocent pris pour un complice par un complice passe avant tout', () => {
-    // 2 trompe le complice 1 ; 3 est soupçonné par deux innocents.
+describe('les plus beaux pièges', () => {
+  it('reviennent à l’innocent qu’un complice a pris pour l’autre', () => {
+    // 2 trompe le complice 1 ; 3 n'est soupçonné que par des innocents.
     const votes: Paire[] = [[1, 3], [1, 2], [0, 3], [0, 1], JUSTE];
-    assert.deepEqual(meilleursBluffs(COMPLICES, votes), [{ joueur: 2, trompes: [1], soupcons: 0 }]);
+    assert.deepEqual(plusBeauxPieges(COMPLICES, votes), [{ joueur: 2, trompes: [1] }]);
   });
 
-  it('sinon, l’innocent le plus soupçonné, ex æquo compris', () => {
-    assert.deepEqual(meilleursBluffs(COMPLICES, [[1, 3], JUSTE, [0, 3], [0, 2], JUSTE]), [
-      { joueur: 0, trompes: [], soupcons: 2 },
-      { joueur: 3, trompes: [], soupcons: 2 },
+  it('reviennent à celui qui a trompé les deux complices, sinon à tous les ex æquo', () => {
+    const F: Paire = [2, 3];
+    assert.deepEqual(plusBeauxPieges(COMPLICES, [F, [1, 2], F, F, [2, 3]]), [
+      { joueur: 2, trompes: [1, 4] },
+    ]);
+    assert.deepEqual(plusBeauxPieges(COMPLICES, [F, [1, 2], F, F, [0, 4]]), [
+      { joueur: 0, trompes: [4] },
+      { joueur: 2, trompes: [1] },
     ]);
   });
 
-  it('ne compte pas un innocent qui touche son propre prénom', () => {
-    assert.deepEqual(meilleursBluffs(COMPLICES, [[0, 1], JUSTE, JUSTE, JUSTE, JUSTE]), []);
+  it('n’existent pas si aucun complice ne s’est trompé', () => {
+    assert.deepEqual(plusBeauxPieges(COMPLICES, [[0, 3], JUSTE, [0, 3], [0, 2], JUSTE]), []);
   });
 });

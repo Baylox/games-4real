@@ -14,7 +14,15 @@ import { CarteSecreteComponent } from '../carte-secrete/carte-secrete.component'
 import { DiscussionComponent } from '../discussion/discussion.component';
 import { cleDeLEcran } from '../ecran';
 import { FinComplicesComponent } from '../fin/fin-complices.component';
-import { libelleApresLecture, libelleApresQuestion, libelleQuestion } from '../libelles';
+import {
+  consigneDuDebat,
+  consigneDuMot,
+  libelleApresDebat,
+  libelleApresLecture,
+  libelleApresQuestion,
+  libelleDebat,
+  libelleQuestion,
+} from '../libelles';
 import { ChoixRelectureComponent } from '../relecture/choix-relecture.component';
 import { SessionComplicesStore } from '../session-complices.store';
 import { VoteComplicesComponent } from '../vote/vote-complices.component';
@@ -56,7 +64,15 @@ export class PartieComplicesComponent {
     return vue === null ? '' : cleDeLEcran(vue);
   });
 
-  protected readonly libelles = { libelleApresLecture, libelleApresQuestion, libelleQuestion };
+  protected readonly libelles = {
+    consigneDuDebat,
+    consigneDuMot,
+    libelleApresDebat,
+    libelleApresLecture,
+    libelleApresQuestion,
+    libelleDebat,
+    libelleQuestion,
+  };
 
   constructor() {
     revenirEnHautAChaqueEcran(this.cle);
