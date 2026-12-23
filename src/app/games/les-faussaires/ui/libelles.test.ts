@@ -7,11 +7,13 @@ import {
   aideDesignation,
   aideDuChoix,
   aideDuree,
+  annonceDuMatin,
   chapeauConfiguration,
   chapeauDesignation,
   chapeauDebat,
   chapeauEgalite,
   chapeauFin,
+  consigneConfirmation,
   consigneLecture,
   exempleDePartie,
   libelleApresDebat,
@@ -27,11 +29,13 @@ import {
   messageJoueursManquants,
   ouEnEstLaPartie,
   reglesDuJeu,
+  texteDeLaConfirmation,
   texteDesPlusCrus,
   texteDuCamp,
   texteDuFaux,
   texteDuTelegramme,
   texteRevelation,
+  titreConfirmation,
   titreDesignation,
   titreEgalite,
   titreFin,
@@ -61,6 +65,9 @@ const COMMUN = [
   'Tout se dit, rien ne se montre',
   'Ni papier, ni crayon',
   'raconte à la fin qui a truqué quoi',
+  'Et toi, tu as lu quoi ?',
+  'parle chaque nuit d’une autre personne, tant que c’est possible',
+  'Après ton choix, le téléphone te dit en secret ce qu’il change.',
 ];
 
 const TOUTES_LES_TABLES = [4, 5, 6, 7, 8, 9, 10];
@@ -101,6 +108,9 @@ describe('les règles de Les faussaires', () => {
       'trois nuits et trois votes au plus',
       'se connaissent',
       'un ou deux télégrammes sont faux d’avance',
+      'S’il peut y en avoir deux, il dit « un ou deux ».',
+      'S’il touche l’autre faussaire, le téléphone truque un honnête au hasard.',
+      'Son dernier truquage est annulé',
       'Les faussaires, eux, lisent toujours la vérité',
       'En cas d’égalité, la table tranche à main levée, sans les faussaires démasqués.',
       'c’est une erreur',
@@ -122,6 +132,10 @@ describe('les règles de Les faussaires', () => {
       'trois nuits et trois votes au plus',
       'se connaissent',
       'un seul télégramme est faux d’avance',
+      'S’il touche l’autre faussaire, le téléphone truque un honnête au hasard.',
+      'Chaque matin, le téléphone annonce combien d’honnêtes ont lu un faux.',
+      'S’il peut y en avoir deux, il dit « un ou deux ».',
+      'Son dernier truquage est annulé',
       'celui qui a parlé en premier tranche',
       'S’il est lui-même à égalité, le suivant qui ne l’est pas tranche.',
       'c’est une erreur',
@@ -129,7 +143,7 @@ describe('les règles de Les faussaires', () => {
     ]) {
       assert.ok(texteDesRegles(5).includes(morceau), morceau);
     }
-    assert.doesNotMatch(texteDesRegles(5), /en secret\. Le camp|main levée|un ou deux/);
+    assert.doesNotMatch(texteDesRegles(5), /en secret\. Le camp|main levée|un ou deux télégrammes/);
   });
 
   it('à 4, disent le seul faussaire, les deux nuits et l’unique accusation', () => {
@@ -155,6 +169,15 @@ describe('l’exemple de partie', () => {
     assert.match(exempleDePartie(5).intro, /^Alice, Bruno, Chloé, David et Emma jouent/);
     assert.match(exempleDePartie(6).intro, /^Alice, Bruno, Chloé, David, Emma et Farid jouent/);
     assert.deepEqual(exempleDePartie(10), exempleDePartie(6));
+  });
+
+  it('cite l’annonce du matin telle que le téléphone la dit', () => {
+    const texte = (nombre: number) => exempleDePartie(nombre).etapes.join(' ');
+    assert.ok(texte(4).includes(annonceDuMatin('un')));
+    assert.ok(texte(5).includes(annonceDuMatin('un')));
+    for (const nombre of [5, 6]) {
+      assert.ok(texte(nombre).includes(annonceDuMatin('un-ou-deux')));
+    }
   });
 
   for (const nombre of [4, 5, 6]) {
@@ -229,6 +252,28 @@ describe('la carte lue la nuit', () => {
     assert.equal(aideDuChoix('faussaire', true), 'Toujours vrai. Dernière nuit.');
   });
 
+  it('confirme le choix : qui lira un faux, ou que rien ne change', () => {
+    assert.equal(titreConfirmation(), 'Ton choix est noté');
+    assert.equal(
+      texteDeLaConfirmation('Lucie', null, A5),
+      'La nuit prochaine, Lucie lira un faux.',
+    );
+    assert.equal(
+      texteDeLaConfirmation('Lucie', 'Emma', A5),
+      'Emma est avec toi. La nuit prochaine, Lucie lira un faux.',
+    );
+    assert.equal(
+      texteDeLaConfirmation(null, null, A5),
+      'Ton choix ne change rien. Il cache les faussaires.',
+    );
+    assert.equal(
+      texteDeLaConfirmation(null, null, A4),
+      'Ton choix ne change rien. Il cache le faussaire.',
+    );
+    assert.equal(consigneConfirmation('maintenir', false), 'Maintiens ici pour lire son effet');
+    assert.equal(consigneConfirmation('toucher', true), 'Touche encore pour cacher son effet');
+  });
+
   it('adapte la consigne au mode de lecture', () => {
     assert.equal(consigneLecture('maintenir', false), 'Maintiens ici pour lire ton télégramme');
     assert.equal(consigneLecture('maintenir', true), 'Relâche pour cacher ton télégramme');
@@ -244,10 +289,19 @@ describe('la carte lue la nuit', () => {
 });
 
 describe('le jour', () => {
-  it('dit qui parle en premier', () => {
+  it('annonce les faux de la nuit, sans trancher entre un et deux', () => {
+    assert.equal(annonceDuMatin('un'), 'Cette nuit, un honnête a lu un faux télégramme.');
+    assert.equal(
+      annonceDuMatin('un-ou-deux'),
+      'Cette nuit, un ou deux honnêtes ont lu un faux télégramme.',
+    );
+    assert.equal(annonceDuMatin(null), 'Le débat');
+  });
+
+  it('dit qui parle en premier, et comment la parole passe', () => {
     assert.equal(
       chapeauDebat('Paul'),
-      'Paul commence. Chacun raconte son télégramme, vrai ou inventé, puis vous débattez.',
+      'Paul raconte son télégramme, vrai ou inventé, puis demande à un autre\u00a0: «\u00a0Et toi, tu as lu quoi\u00a0?\u00a0»',
     );
   });
 
@@ -362,7 +416,7 @@ describe('le jour', () => {
     assert.equal(titreRevelation('Paul', 'faussaire'), 'Paul est faussaire');
     assert.equal(
       texteRevelation('Paul', 'faussaire', { demasques: 1, erreurs: 0 }, A6),
-      'Bien vu. Paul ne vote plus et ne truque plus rien, mais parle toujours.',
+      'Bien vu. Paul parle toujours, mais ne vote plus et ne truque plus rien. Son dernier truquage est annulé.',
     );
     assert.equal(
       texteRevelation('Paul', 'honnete', { demasques: 0, erreurs: 1 }, A6),
@@ -409,11 +463,11 @@ describe('le récit de la fin', () => {
 
   it('dit qui a truqué chaque faux télégramme', () => {
     assert.equal(texteDuFaux('Luc', 'Emma', 'honnete'), 'Luc a lu «\u00a0Emma est honnête\u00a0».');
-    assert.equal(libelleAuteurs([]), 'C’était faux, truqué d’avance.');
-    assert.equal(libelleAuteurs(['Paul']), 'C’était faux, truqué par Paul.');
+    assert.equal(libelleAuteurs([], 1), 'C’était faux, truqué d’avance par le téléphone.');
+    assert.equal(libelleAuteurs(['Paul'], 2), 'C’était faux, truqué par Paul pendant la nuit 1.');
     assert.equal(
-      libelleAuteurs(['Paul', 'Marie']),
-      'C’était faux, truqué par Paul et Marie à la fois.',
+      libelleAuteurs(['Paul', 'Marie'], 3),
+      'C’était faux, truqué par Paul et Marie pendant la nuit 2.',
     );
   });
 

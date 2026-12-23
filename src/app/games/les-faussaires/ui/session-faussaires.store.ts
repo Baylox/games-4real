@@ -72,7 +72,7 @@ export class SessionFaussairesStore {
   }
 
   faireConfiance(joueur: number): void {
-    this.appliquerDuPouce((session) => faireConfiance(session, joueur, this.horloge));
+    this.appliquerDuPouce((session) => faireConfiance(session, joueur, this.alea));
   }
 
   /** Vers l'accusation, ou droit à la nuit suivante si la table n'accuse qu'à la fin. */

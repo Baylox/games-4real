@@ -8,6 +8,7 @@ import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from '../domaine/configuration';
 import { formatDe, type Format } from '../domaine/format';
+import type { FauxAnnonces } from '../domaine/nuit';
 import type { Camp, CodeErreur } from '../domaine/types';
 import type { Bilan } from '../domaine/vote';
 import type { SuiteDuDebat } from '../session/types';
@@ -16,14 +17,22 @@ const LA_NUIT_ET_LE_JOUR = [
   'La nuit, le téléphone fait le tour. Chacun lit en secret son camp et un télégramme.',
   'Le télégramme dit si un autre joueur est honnête ou faussaire. Il peut être faux.',
   'Touche ensuite le prénom de celui à qui tu fais le plus confiance.',
-  'Le jour, chacun raconte son télégramme, vrai ou inventé. Puis vous débattez.',
+  'Le jour, chacun raconte son télégramme, vrai ou inventé. Il demande à un autre : « Et toi, tu as lu quoi ? » Puis vous débattez.',
 ] as const;
 
 const CE_QUE_DIT_UN_TELEGRAMME = [
   'Un exemple : « Paul est honnête », ou « Paul est faussaire ».',
   'Le tien ne parle jamais de toi.',
+  'Il parle chaque nuit d’une autre personne, tant que c’est possible.',
   'Rien ne te prévient s’il est faux.',
 ] as const;
+
+const ANNONCE_DU_MATIN = [
+  'Chaque matin, le téléphone annonce combien d’honnêtes ont lu un faux.',
+  'S’il peut y en avoir deux, il dit « un ou deux ».',
+] as const;
+
+const CONFIRMATION = 'Après ton choix, le téléphone te dit en secret ce qu’il change.';
 
 const PENDANT_LE_DEBAT = 'Tout se dit, rien ne se montre. Ni papier, ni crayon.';
 const EGALITE_AU_DOIGT =
@@ -66,6 +75,7 @@ function reglesAUnFaussaire(): ReglesDuJeu {
       {
         titre: 'Le prénom touché la nuit',
         lignes: [
+          CONFIRMATION,
           'Le choix d’un honnête ne change rien.',
           'Le faussaire, lui, truque. L’honnête qu’il touche lira un télégramme faux la nuit suivante.',
         ],
@@ -102,14 +112,17 @@ function reglesADeux({ vote }: Format): ReglesDuJeu {
           auDoigt
             ? 'La première nuit, un seul télégramme est faux d’avance.'
             : 'La première nuit, un ou deux télégrammes sont faux d’avance.',
+          ...ANNONCE_DU_MATIN,
           'Les faussaires, eux, lisent toujours la vérité.',
         ],
       },
       {
         titre: 'Le prénom touché la nuit',
         lignes: [
+          CONFIRMATION,
           'Le choix d’un honnête ne change rien.',
           'Un faussaire, lui, truque. L’honnête qu’il touche lira un télégramme faux la nuit suivante.',
+          'S’il touche l’autre faussaire, le téléphone truque un honnête au hasard.',
         ],
       },
       {
@@ -125,7 +138,7 @@ function reglesADeux({ vote }: Format): ReglesDuJeu {
         titre: 'Après le vote',
         lignes: [
           'Désigner un honnête, c’est une erreur. Il reste en jeu.',
-          'Un faussaire démasqué parle toujours. Il ne vote plus et ne truque plus rien.',
+          'Un faussaire démasqué parle toujours. Il ne vote plus et ne truque plus rien. Son dernier truquage est annulé.',
           'Les télégrammes suivants ne parlent plus de ces joueurs.',
           LE_RECIT,
         ],
@@ -146,9 +159,9 @@ const EXEMPLE_A_QUATRE: ExempleDePartie = {
   intro: 'Alice, Bruno, Chloé et David jouent. Chloé est faussaire.',
   etapes: [
     'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Alice lit « Bruno est honnête » : c’est vrai. En secret, Chloé touche le prénom d’Alice.',
-    'Jour 1. David accuse Alice, de bonne foi. Chloé invente : « Moi aussi, j’ai lu qu’Alice est faussaire. » Personne n’est encore désigné.',
-    'Nuit 2, la dernière. Alice, truquée par Chloé, lit « Bruno est faussaire » : c’est faux. David lit « Chloé est faussaire » : c’est vrai.',
-    'Jour 2. Alice a lu une chose puis son contraire : un de ses deux télégrammes est faux. David, lui, accuse maintenant Chloé. Qui croire ?',
+    'Jour 1. Le téléphone annonce : « Cette nuit, un honnête a lu un faux télégramme. » David accuse Alice, de bonne foi. Chloé invente : « Moi aussi, j’ai lu qu’Alice est faussaire. » Personne n’est encore désigné.',
+    'Nuit 2, la dernière. Alice, truquée par Chloé, lit « Chloé est honnête » : c’est faux. David lit « Chloé est faussaire » : c’est vrai.',
+    'Jour 2. Encore un faux télégramme cette nuit. Alice défend Chloé, David l’accuse, et aucun des deux ne ment. Qui a lu le faux ?',
     'Chacun montre un joueur du doigt. Chloé est la plus montrée. Elle est faussaire : les honnêtes gagnent.',
   ],
 };
@@ -157,12 +170,12 @@ const EXEMPLE_A_CINQ: ExempleDePartie = {
   intro: 'Alice, Bruno, Chloé, David et Emma jouent. Chloé et Emma sont les deux faussaires.',
   etapes: [
     'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Bruno lit « Emma est faussaire » : c’est vrai. En secret, Chloé et Emma touchent le prénom de Bruno.',
-    'Jour 1. David accuse Alice, de bonne foi. Bruno accuse Emma. Chloé invente : « Moi, j’ai lu que Bruno est faussaire. »',
+    'Jour 1. Le téléphone annonce : « Cette nuit, un honnête a lu un faux télégramme. » David accuse Alice, de bonne foi. Bruno accuse Emma. Chloé invente : « Moi, j’ai lu que Bruno est faussaire. »',
     'Chacun montre un joueur du doigt. Alice est la plus montrée. Alice est honnête : première erreur.',
     'Nuit 2. Bruno, truqué, lit « David est faussaire » : c’est faux. David lit « Emma est faussaire » : c’est vrai. Chloé touche encore le prénom de Bruno.',
-    'Jour 2. David s’est trompé hier, mais il accuse Emma, comme Bruno la veille. Emma est la plus montrée : elle est faussaire.',
+    'Jour 2. Le téléphone annonce : « Cette nuit, un ou deux honnêtes ont lu un faux télégramme. » David s’est trompé hier, mais il accuse Emma, comme Bruno la veille. Emma est la plus montrée : elle est faussaire.',
     'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Bruno, encore truqué, lit « Chloé est honnête ».',
-    'Jour 3. Alice et Bruno se contredisent, et aucun des deux ne ment. Qui a lu un faux ?',
+    'Jour 3. Un seul honnête a lu un faux. Alice et Bruno se contredisent, et aucun des deux ne ment. Qui croire ?',
     'Chloé est la plus montrée. Les deux faussaires sont démasqués : les honnêtes gagnent.',
   ],
 };
@@ -171,14 +184,14 @@ const EXEMPLE_A_SIX: ExempleDePartie = {
   intro:
     'Alice, Bruno, Chloé, David, Emma et Farid jouent. Chloé et Farid sont les deux faussaires.',
   etapes: [
-    'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Emma lit « Farid est faussaire » : c’est vrai. En secret, Chloé touche le prénom d’Emma.',
-    'Jour 1. David accuse Alice, de bonne foi. Emma accuse Farid. Chloé invente : « Moi, j’ai lu qu’Emma est faussaire. »',
+    'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Emma lit « Farid est faussaire » : c’est vrai. En secret, Chloé et Farid touchent le prénom d’Emma.',
+    'Jour 1. Le téléphone annonce : « Cette nuit, un ou deux honnêtes ont lu un faux télégramme. » David accuse Alice, de bonne foi. Emma accuse Farid. Chloé invente : « Moi, j’ai lu qu’Emma est faussaire. »',
     'Vote : Alice 3 voix, Farid 2, Emma 1. Alice est honnête : première erreur.',
-    'Nuit 2. Emma lit « Bruno est faussaire » : faux, truqué par Chloé. David lit « Farid est faussaire » : vrai.',
+    'Nuit 2. Emma lit « Bruno est faussaire » : faux, truqué par Chloé et Farid. David lit « Farid est faussaire » : vrai. Chloé touche encore le prénom d’Emma.',
     'Jour 2. David s’est trompé hier, mais il accuse Farid à son tour, comme Emma la veille. Farid s’étonne : « Vous croyez encore David ? »',
     'Vote : Farid 4 voix, David 2. Farid est faussaire : il parle encore, mais ne vote plus et ne truque plus rien.',
     'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Emma, truquée une seconde fois, lit « Chloé est honnête ».',
-    'Jour 3. Alice et Emma se contredisent, et aucune des deux ne ment. Qui a lu un faux ?',
+    'Jour 3. Un seul honnête a lu un faux. Alice et Emma se contredisent, et aucune des deux ne ment. Qui croire ?',
     'Vote : Chloé 3 voix, Bruno 2. Les deux faussaires sont démasqués : les honnêtes gagnent.',
   ],
 };
@@ -230,7 +243,7 @@ export function descriptionSons(): string {
 }
 
 export function descriptionVibrations(): string {
-  return 'Le téléphone vibre quand un télégramme apparaît et quand un camp est révélé.';
+  return 'Le téléphone vibre quand ta carte s’ouvre et quand un camp est révélé.';
 }
 
 export const libelleNuit = (numero: number): string => `Nuit ${numero}`;
@@ -246,12 +259,18 @@ export function chapeauLecture(): string {
 }
 
 export function consigneLecture(mode: ModeAffichageMot, visible: boolean): string {
+  return consigne(mode, visible, 'ton télégramme');
+}
+
+export function consigneConfirmation(mode: ModeAffichageMot, visible: boolean): string {
+  return consigne(mode, visible, 'son effet');
+}
+
+function consigne(mode: ModeAffichageMot, visible: boolean, secret: string): string {
   if (mode === 'toucher') {
-    return visible
-      ? 'Touche encore pour cacher ton télégramme'
-      : 'Touche ici pour lire ton télégramme';
+    return visible ? `Touche encore pour cacher ${secret}` : `Touche ici pour lire ${secret}`;
   }
-  return visible ? 'Relâche pour cacher ton télégramme' : 'Maintiens ici pour lire ton télégramme';
+  return visible ? `Relâche pour cacher ${secret}` : `Maintiens ici pour lire ${secret}`;
 }
 
 /** `seul` : l'autre faussaire a été démasqué. */
@@ -296,12 +315,53 @@ export function chapeauConfiance(prenom: string): string {
   return `${prenom}, touche un prénom. Personne ne verra ton choix avant la fin de la partie.`;
 }
 
-export function libelleApresConfiance(dernier: boolean): string {
+export function libelleValiderLaConfiance(): string {
+  return 'Valider';
+}
+
+export function titreConfirmation(): string {
+  return 'Ton choix est noté';
+}
+
+/**
+ * Ce que change le choix, lu sur une carte à maintenir : le même écran et les mêmes gestes pour tous,
+ * et des textes de longueur voisine. `victime` : l'honnête qui lira un faux, pour un faussaire.
+ * `complice` : le complice qu'il a touché, que la victime remplace.
+ */
+export function texteDeLaConfirmation(
+  victime: string | null,
+  complice: string | null,
+  { nombreDeFaussaires }: Format,
+): string {
+  if (victime === null) {
+    const caches = nombreDeFaussaires === 1 ? 'le faussaire' : 'les faussaires';
+    return `Ton choix ne change rien. Il cache ${caches}.`;
+  }
+  const effet = `La nuit prochaine, ${victime} lira un faux.`;
+  return complice === null ? effet : `${complice} est avec toi. ${effet}`;
+}
+
+export function libelleApresConfirmation(dernier: boolean): string {
   return dernier ? 'Commencer le débat' : 'Joueur suivant';
 }
 
+/**
+ * La nouvelle du matin, en titre du débat. `null` : une partie enregistrée avant, sans aucun faux cette
+ * nuit-là ; l'écran ne dit alors rien de faux.
+ */
+export function annonceDuMatin(faux: FauxAnnonces | null): string {
+  switch (faux) {
+    case 'un':
+      return 'Cette nuit, un honnête a lu un faux télégramme.';
+    case 'un-ou-deux':
+      return 'Cette nuit, un ou deux honnêtes ont lu un faux télégramme.';
+    case null:
+      return 'Le débat';
+  }
+}
+
 export function chapeauDebat(premier: string): string {
-  return `${premier} commence. Chacun raconte son télégramme, vrai ou inventé, puis vous débattez.`;
+  return `${premier} raconte son télégramme, vrai ou inventé, puis demande à un autre\u00a0: «\u00a0Et toi, tu as lu quoi\u00a0?\u00a0»`;
 }
 
 export function ouEnEstLaPartie(
@@ -413,7 +473,7 @@ export function texteRevelation(
   if (camp === 'faussaire') {
     return demasques >= 2
       ? 'Bien vu\u00a0: les deux faussaires sont démasqués.'
-      : `Bien vu. ${prenom} ne vote plus et ne truque plus rien, mais parle toujours.`;
+      : `Bien vu. ${prenom} parle toujours, mais ne vote plus et ne truque plus rien. Son dernier truquage est annulé.`;
   }
   return erreurs >= 2
     ? 'C’est la seconde erreur\u00a0: les faussaires ont gagné.'
@@ -445,16 +505,14 @@ export function texteDuFaux(lecteur: string, sujet: string, dit: Camp): string {
   return `${lecteur} a lu «\u00a0${texteDuTelegramme(sujet, dit)}\u00a0».`;
 }
 
-/** `auteurs` : vide la première nuit, où les faux sont tirés par le téléphone. */
-export function libelleAuteurs(auteurs: readonly string[]): string {
-  switch (auteurs.length) {
-    case 0:
-      return 'C’était faux, truqué d’avance.';
-    case 1:
-      return `C’était faux, truqué par ${auteurs[0]}.`;
-    default:
-      return `C’était faux, truqué par ${listerPrenoms(auteurs)} à la fois.`;
-  }
+/**
+ * `auteurs` : vide la première nuit, où les faux sont tirés par le téléphone. `nuit` : celle où le faux
+ * a été lu ; il a été truqué la nuit d'avant.
+ */
+export function libelleAuteurs(auteurs: readonly string[], nuit: number): string {
+  return auteurs.length === 0
+    ? 'C’était faux, truqué d’avance par le téléphone.'
+    : `C’était faux, truqué par ${listerPrenoms(auteurs)} pendant la nuit ${nuit - 1}.`;
 }
 
 /** Au-delà, ce n'est plus une tête d'affiche. */

@@ -2,10 +2,12 @@ import { Component, computed, effect, inject, input, output, signal } from '@ang
 import { HORLOGE } from '../../../../core/horloge.token';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Format } from '../../domaine/format';
+import type { FauxAnnonces } from '../../domaine/nuit';
 import type { Bilan } from '../../domaine/vote';
 import type { JoueurRevele } from '../../session/lecture';
 import type { SuiteDuDebat } from '../../session/types';
 import {
+  annonceDuMatin,
   chapeauDebat,
   libelleApresDebat,
   libelleCamp,
@@ -34,6 +36,7 @@ export class DebatComponent {
   /** Heure de fin du débat, en millisecondes. */
   readonly fin = input.required<number>();
   readonly premier = input.required<string>();
+  readonly faux = input.required<FauxAnnonces | null>();
   readonly bilan = input.required<Bilan>();
   readonly reveles = input.required<readonly AvecTeinte<JoueurRevele>[]>();
   readonly suite = input.required<SuiteDuDebat>();
@@ -51,6 +54,7 @@ export class DebatComponent {
   );
 
   protected readonly jour = computed(() => libelleJour(this.numero()));
+  protected readonly annonce = computed(() => annonceDuMatin(this.faux()));
   protected readonly chapeau = computed(() => chapeauDebat(this.premier()));
   protected readonly enjeu = computed(() =>
     ouEnEstLaPartie(this.bilan(), this.format(), this.suite()),

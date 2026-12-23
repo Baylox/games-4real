@@ -11,6 +11,7 @@ import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confir
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
 import { ChoixComponent } from '../choix/choix.component';
+import { ConfirmationDuChoixComponent } from '../confirmation/confirmation-du-choix.component';
 import { DebatComponent } from '../debat/debat.component';
 import { DepouillementComponent } from '../depouillement/depouillement.component';
 import { cleDeLEcran } from '../ecran';
@@ -21,11 +22,11 @@ import {
   chapeauDesignation,
   chapeauEgalite,
   chapeauVote,
-  libelleApresConfiance,
   libelleApresVote,
   libelleDesigner,
   libelleJour,
   libelleNuit,
+  libelleValiderLaConfiance,
   titreConfiance,
   titreDesignation,
   titreEgalite,
@@ -41,6 +42,7 @@ import { vueDeLaPartie, type JoueurAffiche, type VuePartie } from '../vue-partie
   imports: [
     ChoixComponent,
     ConfirmationComponent,
+    ConfirmationDuChoixComponent,
     DebatComponent,
     DepouillementComponent,
     FinFaussairesComponent,
@@ -82,6 +84,7 @@ export class PartieFaussairesComponent {
     libelleDesigner,
     libelleJour,
     libelleNuit,
+    libelleValiderLaConfiance,
     titreConfiance,
     titreDesignation,
     titreEgalite,
@@ -96,9 +99,15 @@ export class PartieFaussairesComponent {
   }
 
   /** Le texte du bouton ne dépend pas du prénom touché : il ne se lit pas par-dessus l'épaule. */
-  protected libelleSuite(dernier: boolean, geste: 'confiance' | 'vote'): () => string {
-    const libelle = geste === 'vote' ? libelleApresVote(dernier) : libelleApresConfiance(dernier);
+  protected libelleSuite(dernier: boolean): () => string {
+    const libelle = libelleApresVote(dernier);
     return () => libelle;
+  }
+
+  /** Le téléphone vibre de la même façon pour un télégramme et pour la confirmation d'un choix. */
+  protected ouvrirLaCarte(): void {
+    this.vibrer('mot');
+    this.store.voirTelegramme();
   }
 
   protected prenomsDe(joueurs: readonly JoueurAffiche[]): string[] {

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BRUNO,
+  confier,
   continuer,
   demarrer,
   demarrerA4,
@@ -26,7 +27,9 @@ function chaqueEtape(): SessionFaussaires[] {
   const debut = demarrer();
   const lu = voirTelegramme(debut);
   const confiance = poserLaCarte(lu, horloge);
-  const suivant = faireConfiance(confiance, 2, horloge);
+  const confirmation = faireConfiance(confiance, 2, () => 0);
+  const suivant = confier(confiance, 2);
+  const complice = faireConfiance(poserLaCarte(voirTelegramme(suivant), horloge), EMMA, () => 0);
   const debat = passerLaNuit();
   const vote = passerAuVote(debat);
   const enPleinVote = voter(vote, 3);
@@ -37,7 +40,10 @@ function chaqueEtape(): SessionFaussaires[] {
     debut,
     lu,
     confiance,
+    confirmation,
+    voirTelegramme(confirmation),
     suivant,
+    complice,
     debat,
     vote,
     enPleinVote,
@@ -108,6 +114,16 @@ describe('estSessionFaussaires', () => {
     }
   });
 
+  it('relit une partie enregistrée avant les confirmations, même si un complice a été touché', () => {
+    const debat = passerLaNuit();
+    const confiances = debat.nuits[0].confiances.map((choix, id) => (id === BRUNO ? EMMA : choix));
+    const ancienne = relire({ ...debat, nuits: [{ ...debat.nuits[0], confiances }] });
+    assert.ok(estSessionFaussaires(ancienne));
+    const lendemain = continuer(toutLeMondeDesigne(ancienne, 0));
+    const truques = lendemain.nuits[1].telegrammes.filter(({ truque }) => truque);
+    assert.deepEqual(truques.flatMap(({ par }) => par).sort(), [BRUNO, EMMA]);
+  });
+
   it('refuse ce qui n’est pas une partie', () => {
     for (const valeur of [null, 'nuit', [], {}, { version: 1 }]) {
       assert.equal(estSessionFaussaires(valeur), false);
@@ -117,6 +133,8 @@ describe('estSessionFaussaires', () => {
   it('refuse une partie abîmée', () => {
     const debut = demarrer();
     const vote = passerAuVote(passerLaNuit());
+    const faite = faireConfiance(poserLaCarte(voirTelegramme(debut), horloge), 2, () => 0);
+    const confirmation = { phase: 'nuit', joueur: 0, temps: 'confirmation', vu: false };
     const abimees: unknown[] = [
       { ...debut, version: 99 },
       { ...debut, faussaires: [1] },
@@ -128,6 +146,8 @@ describe('estSessionFaussaires', () => {
       { ...debut, nuits: [...debut.nuits, ...debut.nuits] },
       { ...debut, etape: { phase: 'nuit', joueur: 7, temps: 'lecture', vu: false } },
       { ...debut, etape: { phase: 'nuit', joueur: 0, temps: 'autre', vu: false } },
+      { ...debut, etape: confirmation },
+      { ...faite, etape: { ...confirmation, complice: 9 } },
       { ...debut, etape: { phase: 'debat', fin: 'bientôt' } },
       { ...debut, etape: { phase: 'revelation' } },
       { ...debut, etape: { phase: 'fin' } },

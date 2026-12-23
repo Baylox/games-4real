@@ -1,5 +1,6 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import type { Format } from '../domaine/format';
+import type { FauxAnnonces } from '../domaine/nuit';
 import type { Camp } from '../domaine/types';
 import type { Bilan } from '../domaine/vote';
 import {
@@ -48,10 +49,23 @@ export type VuePartie =
       readonly dernier: boolean;
     }
   | {
+      readonly phase: 'confirmation';
+      readonly numero: number;
+      readonly joueur: JoueurAffiche;
+      readonly vu: boolean;
+      /** Pour un faussaire, le prénom de l'honnête qui lira un faux ; `null` pour un honnête. */
+      readonly victime: string | null;
+      /** Le complice qu'un faussaire a touché : la victime l'a remplacé. */
+      readonly complice: string | null;
+      readonly dernier: boolean;
+      readonly format: Format;
+    }
+  | {
       readonly phase: 'debat';
       readonly numero: number;
       readonly fin: number;
       readonly premier: JoueurAffiche;
+      readonly faux: FauxAnnonces | null;
       readonly bilan: Bilan;
       readonly reveles: readonly AvecTeinte<JoueurRevele>[];
       readonly suite: SuiteDuDebat;
@@ -130,9 +144,21 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
         complice,
         telegramme,
         autres,
+        confirmation,
         dernier,
         derniereNuit,
       } = nuitEnCours(session);
+      if (confirmation !== null) {
+        return {
+          phase: 'confirmation',
+          numero,
+          joueur: avecTeinte(joueur),
+          vu,
+          ...confirmation,
+          dernier,
+          format,
+        };
+      }
       return temps === 'confiance'
         ? {
             phase: 'confiance',

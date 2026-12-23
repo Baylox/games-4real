@@ -20,8 +20,7 @@
       [dernier]="vue.dernier"
       [derniereNuit]="vue.derniereNuit"
       [mode]="modeLecture()"
-      (lu)="store.voirTelegramme()"
-      (apparition)="vibrer('mot')"
+      (lu)="ouvrirLaCarte()"
       (suivant)="store.poserLaCarte()"
     />
   } @else if (vue.phase === 'confiance') {
@@ -31,14 +30,29 @@
       [titre]="libelles.titreConfiance()"
       [chapeau]="libelles.chapeauConfiance(vue.joueur.prenom)"
       [joueurs]="vue.autres"
-      [libelleValider]="libelleSuite(vue.dernier, 'confiance')"
+      [libelleValider]="libelles.libelleValiderLaConfiance"
       (choisi)="store.faireConfiance($event)"
+    />
+  } @else if (vue.phase === 'confirmation') {
+    <app-confirmation-du-choix
+      [cle]="cle()"
+      [teinte]="vue.joueur.teinte"
+      [numero]="vue.numero"
+      [victime]="vue.victime"
+      [complice]="vue.complice"
+      [vu]="vue.vu"
+      [dernier]="vue.dernier"
+      [format]="vue.format"
+      [mode]="modeLecture()"
+      (lu)="ouvrirLaCarte()"
+      (suivant)="store.poserLaCarte()"
     />
   } @else if (vue.phase === 'debat') {
     <app-debat
       [numero]="vue.numero"
       [fin]="vue.fin"
       [premier]="vue.premier.prenom"
+      [faux]="vue.faux"
       [bilan]="vue.bilan"
       [reveles]="vue.reveles"
       (tempsEcoule)="jouer('bip')"
@@ -64,7 +78,7 @@
       [titre]="libelles.titrePassage(vue.votant.prenom)"
       [chapeau]="libelles.chapeauVote(vue.votant.prenom)"
       [joueurs]="vue.suspects"
-      [libelleValider]="libelleSuite(vue.dernier, 'vote')"
+      [libelleValider]="libelleSuite(vue.dernier)"
       (choisi)="store.voter($event)"
     />
   } @else if (vue.phase === 'egalite') {

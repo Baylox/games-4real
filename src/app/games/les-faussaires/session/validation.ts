@@ -52,6 +52,7 @@ export function estSessionFaussaires(valeur: unknown): valeur is SessionFaussair
     nuitsSansAccusation,
     auTelephone: auTelephone(jours.length),
     votes,
+    confiances: nuits[nuits.length - 1].confiances,
     nuits: nuits.length,
     jours: jours.length,
     finie: vainqueur(faussaires, designes, format.erreursPourPerdre) !== null,
@@ -64,6 +65,8 @@ interface Etat {
   readonly nuitsSansAccusation: number;
   readonly auTelephone: readonly number[];
   readonly votes: readonly (number | null)[];
+  /** Les prénoms touchés pendant la nuit en cours. */
+  readonly confiances: readonly (number | null)[];
   readonly nuits: number;
   readonly jours: number;
   readonly finie: boolean;
@@ -78,6 +81,7 @@ function estEtapeCoherente(valeur: unknown, etat: Etat): boolean {
     return false;
   }
   const { nombre, format, nuitsSansAccusation, auTelephone, votes, nuits, jours, finie } = etat;
+  const { confiances } = etat;
   const { joueur } = valeur;
   /** Les accusations déjà faites avant la nuit en cours. */
   const enCours = jours === Math.max(0, nuits - 1 - nuitsSansAccusation) && !finie;
@@ -92,7 +96,10 @@ function estEtapeCoherente(valeur: unknown, etat: Etat): boolean {
         enCours &&
         estPosition(joueur, nombre) &&
         auTelephone.includes(joueur) &&
-        (valeur['temps'] === 'lecture' || valeur['temps'] === 'confiance') &&
+        (valeur['temps'] === 'lecture' ||
+          valeur['temps'] === 'confiance' ||
+          (valeur['temps'] === 'confirmation' && confiances[joueur] !== null)) &&
+        (valeur['complice'] === undefined || estPosition(valeur['complice'], nombre)) &&
         typeof valeur['vu'] === 'boolean' &&
         votesJusqua(0)
       );

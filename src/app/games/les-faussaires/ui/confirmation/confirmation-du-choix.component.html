@@ -1,0 +1,22 @@
+<header class="ecran__entete">
+  <h1 class="confirmation__titre">{{ titre }}</h1>
+  <p class="chapeau">{{ chapeau }}</p>
+</header>
+
+<app-carte-secrete
+  [cle]="cle()"
+  [teinte]="teinte()"
+  [vu]="vu()"
+  [mode]="mode()"
+  [consigneFermee]="consigneConfirmation(mode(), false)"
+  [consigneOuverte]="consigneConfirmation(mode(), true)"
+  [libelleSuite]="libelleSuite()"
+  (lu)="lu.emit()"
+  (suivant)="suivant.emit()"
+>
+  <ng-template>
+    <span class="confirmation__contenu" data-testid="confirmation">{{ texte() }}</span>
+  </ng-template>
+</app-carte-secrete>
+
+<p class="nuit" data-testid="moment">{{ nuit() }}</p>
