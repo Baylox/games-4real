@@ -22,7 +22,7 @@ import { PartageClassementComponent } from '../shared/ui/partage-classement/part
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { TitresSoireeComponent } from '../shared/ui/titres-soiree/titres-soiree.component';
 import donnees from './data/gages.json';
-import { empanDuPrenom } from './empan';
+import { empanDuPrenom, lettresDuPrenom } from './empan';
 import { derniersDuClassement, libelleDuTirage, tirerUnGage, titreDuGage } from './gage';
 import { libelleDeLaMarche, repartirSurLePodium } from './marches';
 
@@ -56,6 +56,7 @@ export class PodiumComponent {
       ...ligne,
       teinte: teinteDuPrenom(this.joueurs.couleurs(), ligne.prenom),
       empan: empanDuPrenom(ligne.prenom),
+      lettres: lettresDuPrenom(ligne.prenom),
     })),
   );
   private readonly podium = computed(() => repartirSurLePodium(this.classement()));

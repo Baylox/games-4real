@@ -27,7 +27,12 @@
         <p class="visuellement-cache" data-testid="libelle-marche">{{ marche.libelle }}</p>
         <ul class="marche__joueurs" role="list">
           @for (joueur of marche.joueurs; track joueur.prenom) {
-            <li class="marche__joueur" data-testid="joueur-podium" [style.--empan]="joueur.empan">
+            <li
+              class="marche__joueur"
+              data-testid="joueur-podium"
+              [style.--empan]="joueur.empan"
+              [style.--lettres]="joueur.lettres"
+            >
               <app-carte taille="moyenne" [teinte]="joueur.teinte" />
               <span class="marche__prenom"
                 ><span data-testid="prenom-podium">{{ joueur.prenom }}</span></span

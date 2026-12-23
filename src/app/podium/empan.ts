@@ -29,7 +29,17 @@ const largeurDuMorceau = (morceau: string): number =>
  * morceau tient sur sa marche du podium, sans jamais être coupé en plein mot.
  */
 export function empanDuPrenom(prenom: string): number {
-  const morceaux = prenom.split(/\s+|(?<=-)/);
-  const empan = Math.max(LARGEUR_COURANTE, ...morceaux.map(largeurDuMorceau));
+  const empan = Math.max(LARGEUR_COURANTE, ...morceauxInsecables(prenom).map(largeurDuMorceau));
   return Math.round(empan * 100) / 100;
 }
+
+/**
+ * Nombre de caractères du plus long morceau insécable d'un prénom. « Lecture facile » ajoute un
+ * espace après chaque caractère : la taille du prénom en tient compte (podium.component.scss).
+ * Ajouté à l'empan, ce compte couvre toujours le morceau le plus large, espace compris.
+ */
+export function lettresDuPrenom(prenom: string): number {
+  return Math.max(1, ...morceauxInsecables(prenom).map((morceau) => Array.from(morceau).length));
+}
+
+const morceauxInsecables = (prenom: string): string[] => prenom.split(/\s+|(?<=-)/);

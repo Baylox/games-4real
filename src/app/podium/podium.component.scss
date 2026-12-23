@@ -69,9 +69,17 @@
 // Le prénom rétrécit juste assez pour que son plus long morceau (voir empan.ts) tienne sur la
 // largeur de la marche : il ne se coupe alors qu'à l'espace ou au trait d'union. La coupe en
 // plein mot ne reste qu'en dernier recours, pour un prénom hors norme.
+// --espace-des-lettres reprend, sans unité, l'espace que « Lecture facile » ajoute après chaque
+// caractère (styles/_confort.scss) : il s'ajoute à la largeur du morceau, une fois par lettre.
 .marche__prenom {
+  --espace-des-lettres: 0;
+
   max-width: 100%;
-  font-size: clamp(0.72rem, calc(100cqi / var(--empan)), var(--taille-texte));
+  font-size: clamp(
+    0.72rem,
+    calc(100cqi / (var(--empan) + var(--lettres) * var(--espace-des-lettres))),
+    var(--taille-texte)
+  );
   font-weight: 650;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -197,6 +205,15 @@
     width: 6.5rem;
     border-radius: var(--rayon);
   }
+}
+
+// Les mêmes valeurs que le letter-spacing de styles/_confort.scss, en em.
+:host-context([data-lecture-facile]) .marche__prenom {
+  --espace-des-lettres: 0.06;
+}
+
+:host-context([data-lecture-facile][data-grand-texte]) .marche__prenom {
+  --espace-des-lettres: 0.05;
 }
 
 // Sur fond noir, un trait dessine les marches qui ne se détachaient que par leur surface.

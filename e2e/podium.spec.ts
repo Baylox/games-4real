@@ -10,6 +10,7 @@ type Points = readonly (readonly [prenom: string, points: number])[];
 interface Confort {
   readonly grandTexte?: boolean;
   readonly fortContraste?: boolean;
+  readonly lectureFacile?: boolean;
 }
 
 /**
@@ -55,6 +56,7 @@ async function ouvrirAccueilApresLaSoiree(
       );
       ecrire('preferences:grand-texte', confort.grandTexte === true);
       ecrire('preferences:fort-contraste', confort.fortContraste === true);
+      ecrire('preferences:lecture-facile', confort.lectureFacile === true);
     },
     { prefixe: PREFIXE, points, confort },
   );
@@ -144,6 +146,8 @@ const MODES: readonly (readonly [nom: string, confort: Confort])[] = [
   ['en grand texte', { grandTexte: true }],
   ['en fort contraste', { fortContraste: true }],
   ['en grand texte et fort contraste', { grandTexte: true, fortContraste: true }],
+  ['en lecture facile', { lectureFacile: true }],
+  ['en lecture facile et grand texte', { lectureFacile: true, grandTexte: true }],
 ];
 
 for (const [nom, confort] of MODES) {

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { empanDuPrenom } from './empan';
+import { empanDuPrenom, lettresDuPrenom } from './empan';
 
 describe('empanDuPrenom', () => {
   it('ne compte que le plus long morceau insécable : on peut couper à l’espace ou après le trait d’union', () => {
@@ -38,6 +38,41 @@ describe('empanDuPrenom', () => {
   it('ne descend jamais sous une lettre, même pour un prénom vide', () => {
     assert.ok(empanDuPrenom('') > 0);
     assert.ok(empanDuPrenom('   ') > 0);
+  });
+});
+
+describe('lettresDuPrenom', () => {
+  it('compte les caractères du plus long morceau insécable, trait d’union compris', () => {
+    assert.equal(lettresDuPrenom('Maximilien'), 10);
+    assert.equal(lettresDuPrenom('Marie-Christine'), 9);
+    assert.equal(lettresDuPrenom('Jean Christophe'), 10);
+    assert.equal(lettresDuPrenom('Jean-Baptiste'), 8);
+    assert.equal(lettresDuPrenom('Anne-Lise'), 5);
+  });
+
+  it('compte une lettre accentuée ou une ligature comme un seul caractère', () => {
+    assert.equal(lettresDuPrenom('Chloé'), 5);
+    assert.equal(lettresDuPrenom('Lætitia'), 7);
+  });
+
+  it('ne descend jamais sous une lettre, même pour un prénom vide', () => {
+    assert.equal(lettresDuPrenom(''), 1);
+    assert.equal(lettresDuPrenom('   '), 1);
+  });
+
+  it('avec l’espace entre les lettres, couvre toujours le morceau le plus large', () => {
+    // « Lecture facile » ajoute 0,06 em après chaque caractère (styles/_confort.scss).
+    const espacement = 0.06;
+    for (const prenom of ['Marie-Christine', 'Jean-Baptiste', 'Anne-Lise', 'Lili-Rose']) {
+      const morceaux = prenom.split(/(?<=-)/);
+      const plusLarge = Math.max(
+        ...morceaux.map(
+          (morceau) => empanDuPrenom(morceau) + Array.from(morceau).length * espacement,
+        ),
+      );
+      const estimation = empanDuPrenom(prenom) + lettresDuPrenom(prenom) * espacement;
+      assert.ok(estimation >= plusLarge - 1e-9, `${prenom} : ${estimation} < ${plusLarge}`);
+    }
   });
 });
 
