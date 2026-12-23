@@ -4,7 +4,7 @@ import type { Camp, Paire, Raison, Tuyau } from '../domaine/types';
 import { issueDuCompte, verdict } from '../domaine/verdict';
 import { ontDecroche, pairesRacontees, peuventDecrocher } from '../session/session';
 import { ECRAN_DU_TUYAU, type Appel, type SessionNuit, type Tour } from '../session/types';
-import { verdictDuRecit } from './libelles';
+import { aideDuRecit, verdictDuRecit } from './libelles';
 
 /** Un prénom ne va jamais sans sa couleur. */
 export interface JoueurAffiche {
@@ -39,7 +39,8 @@ export interface AppelRaconte {
 /** Ce que lit celui qui tient le téléphone : les mêmes écrans dans les deux camps. */
 export type ContenuDeLAppel =
   | { readonly genre: 'question'; readonly texte: string; readonly jeu: string | null }
-  | { readonly genre: 'tuyau' | 'raccrocher'; readonly message: TuyauAffiche };
+  | { readonly genre: 'tuyau'; readonly message: TuyauAffiche }
+  | { readonly genre: 'raccrocher'; readonly message: TuyauAffiche; readonly aide: string };
 
 interface CarteAffichee {
   readonly joueur: JoueurAffiche;
@@ -61,7 +62,7 @@ export interface FinAffichee {
 
 /**
  * Tout ce que les écrans reçoivent de la session. Avant que la nuit soit rejouée, aucun camp n'y
- * figure, sauf sur la carte de celui qui tient le téléphone.
+ * figure, sauf pour celui qui tient le téléphone : sur sa carte, et dans l'aide avant de raccrocher.
  */
 export type VuePartie =
   | (CarteAffichee & {
@@ -71,7 +72,7 @@ export type VuePartie =
     })
   | (CarteAffichee & { readonly phase: 'relecture' })
   | { readonly phase: 'choix-relecture'; readonly joueurs: readonly JoueurAffiche[] }
-  | { readonly phase: 'annonce'; readonly nombre: number }
+  | { readonly phase: 'annonce'; readonly nombre: number; readonly total: number }
   | {
       readonly phase: 'sonnerie';
       readonly joueur: JoueurAffiche;
@@ -101,13 +102,24 @@ export type VuePartie =
       readonly total: number;
       readonly candidats: readonly JoueurAffiche[];
     })
-  | { readonly phase: 'designation'; readonly candidats: readonly JoueurAffiche[] }
+  | {
+      readonly phase: 'designation';
+      readonly candidats: readonly JoueurAffiche[];
+      /** Celui qui vient de raccrocher : il choisit en cas d'égalité. */
+      readonly arbitre: JoueurAffiche;
+    }
   | { readonly phase: 'aube' }
-  | { readonly phase: 'compte'; readonly vols: number; readonly decide: boolean }
+  | {
+      readonly phase: 'compte';
+      readonly vols: number;
+      readonly decide: boolean;
+      readonly candidats: readonly JoueurAffiche[];
+    }
   | (RecitsAffiches & {
       readonly phase: 'accusation';
       readonly tour: Tour;
       readonly vols: number;
+      readonly candidats: readonly JoueurAffiche[];
     })
   | {
       readonly phase: 'accuses';
@@ -170,6 +182,7 @@ export function vueDeLaPartie(session: SessionNuit, teinteDe: TeinteDuPrenom): V
     };
   };
   const { vols, decide } = issueDuCompte(voleurs, ontDecroche(session));
+  const accusables = ontDecroche(session).map(voir);
 
   switch (etape.phase) {
     case 'cartes':
@@ -180,7 +193,7 @@ export function vueDeLaPartie(session: SessionNuit, teinteDe: TeinteDuPrenom): V
         dernier: etape.joueur === prenoms.length - 1,
       };
     case 'annonce':
-      return { phase: 'annonce', nombre: prenoms.length };
+      return { phase: 'annonce', nombre: prenoms.length, total };
     case 'relecture':
       return etape.joueur === null
         ? { phase: 'choix-relecture', joueurs: prenoms.map((_, id) => voir(id)) }
@@ -226,19 +239,23 @@ export function vueDeLaPartie(session: SessionNuit, teinteDe: TeinteDuPrenom): V
         ...entendu(),
       };
     case 'designation':
-      return { phase: 'designation', candidats: peuventDecrocher(session).map(voir) };
+      return {
+        phase: 'designation',
+        candidats: peuventDecrocher(session).map(voir),
+        arbitre: voir(appels[appels.length - 1].joueur),
+      };
     case 'aube':
       return { phase: 'aube' };
     case 'compte':
-      return { phase: 'compte', vols, decide };
+      return { phase: 'compte', vols, decide, candidats: accusables };
     case 'accusation':
-      return { phase: 'accusation', tour: etape.tour, vols, ...entendu() };
+      return { phase: 'accusation', tour: etape.tour, vols, candidats: accusables, ...entendu() };
     case 'accuses':
       return {
         phase: 'accuses',
         tour: etape.tour,
         vols,
-        candidats: ontDecroche(session).map(voir),
+        candidats: accusables,
       };
     case 'nuit':
       return {
@@ -264,7 +281,8 @@ function contenuDeLAppel(
   ecran: number,
   message: TuyauAffiche,
 ): ContenuDeLAppel {
-  const { questions, jeu } = session.fiches[session.appels.length - 1];
+  const rang = session.appels.length - 1;
+  const { questions, jeu } = session.fiches[rang];
   if (ecran < ECRAN_DU_TUYAU) {
     return {
       genre: 'question',
@@ -277,5 +295,9 @@ function contenuDeLAppel(
   }
   return ecran === ECRAN_DU_TUYAU + 1
     ? { genre: 'question', texte: questions[2], jeu: null }
-    : { genre: 'raccrocher', message };
+    : {
+        genre: 'raccrocher',
+        message,
+        aide: aideDuRecit(session.voleurs.includes(session.appels[rang].joueur)),
+      };
 }

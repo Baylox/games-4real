@@ -1,12 +1,4 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  linkedSignal,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -19,6 +11,7 @@ import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confir
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
 import type { Tuyau } from '../../domaine/types';
+import { AccusablesComponent } from '../accusables/accusables.component';
 import { AppelComponent } from '../appel/appel.component';
 import { CarteRoleComponent } from '../carte-role/carte-role.component';
 import { ChoixJoueursComponent } from '../choix/choix.component';
@@ -31,7 +24,7 @@ import {
   libelleApresLAppel,
   libelleApresLecture,
   libelleNumeroDAppel,
-  texteDeLAccusation,
+  signalDeLAccusation,
   texteDuCompte,
 } from '../libelles';
 import { NuitComponent } from '../nuit/nuit.component';
@@ -45,6 +38,7 @@ import { vueDeLaPartie } from '../vue-partie';
 @Component({
   selector: 'app-partie-nuit',
   imports: [
+    AccusablesComponent,
     AppelComponent,
     CarteRoleComponent,
     ChoixJoueursComponent,
@@ -82,17 +76,11 @@ export class PartieNuitComponent {
     return vue === null ? '' : cleDeLEcran(vue);
   });
 
-  /** La table hésite entre plusieurs personnes : le téléphone tirera au sort. */
-  protected readonly exAequo = linkedSignal({ source: this.cle, computation: () => false });
-
   /**
-   * Le contenu affiché : l'écran, plus ce qui le remplace sans en changer (l'appel couvert puis
-   * repris, l'égalité déclarée ou retirée). Le bouton touché disparaît avec lui : le focus doit
-   * suivre jusqu'au nouveau titre.
+   * Le contenu affiché : l'écran, plus l'appel couvert puis repris, qui le remplace sans en changer.
+   * Le bouton touché disparaît avec lui : le focus doit suivre jusqu'au nouveau titre.
    */
-  private readonly contenuAffiche = computed(
-    () => `${this.cle()}|${this.store.appelCouvert()}|${this.exAequo()}`,
-  );
+  private readonly contenuAffiche = computed(() => `${this.cle()}|${this.store.appelCouvert()}`);
 
   protected readonly libelles = {
     annonceDeLaNuit,
@@ -101,7 +89,7 @@ export class PartieNuitComponent {
     libelleApresLAppel,
     libelleApresLecture,
     libelleNumeroDAppel,
-    texteDeLAccusation,
+    signalDeLAccusation,
     texteDuCompte,
   };
 
@@ -127,11 +115,6 @@ export class PartieNuitComponent {
       this.store.designer(joueur);
       this.sonner();
     }
-  }
-
-  protected departager(exAequo: readonly number[]): void {
-    this.store.departager(exAequo);
-    this.sonner();
   }
 
   protected raconter(recit: Tuyau): void {

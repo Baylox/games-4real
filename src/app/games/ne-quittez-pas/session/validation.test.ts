@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { prenoms } from '../domaine/aides-test';
 import {
+  ancienne,
   BRUNO,
   CHLOE,
   DAVID,
   demarrer,
+  demarrerSansVol,
   EMMA,
   faireSonnerChez,
   finir,
@@ -44,20 +46,35 @@ const enChemin = [
   faireSonnerChez(passerLaNuit([]), DAVID),
   passerLaNuit([BRUNO], demarrer(7, [1, 4, 6])),
   passerLaNuit([BRUNO], demarrer(4, [1, 4])),
-  passerLaNuit([BRUNO, CHLOE]),
-  passerAuCompte([BRUNO, CHLOE]),
-  passerALAccusation([BRUNO, CHLOE]),
-  passerAuxAccuses(passerALAccusation([BRUNO, CHLOE])),
+  passerLaNuit([BRUNO, CHLOE, DAVID]),
+  passerAuCompte([BRUNO, CHLOE, DAVID]),
+  passerALAccusation([BRUNO, CHLOE, DAVID]),
+  passerAuxAccuses(passerALAccusation([BRUNO, CHLOE, DAVID])),
 ];
 const finies = [
-  finir([BRUNO, CHLOE], [BRUNO]),
-  finir([BRUNO, EMMA], 'egalite'),
-  finir([2, 3], null),
+  finir([BRUNO, CHLOE, DAVID], [BRUNO]),
+  finir([BRUNO, EMMA, CHLOE], 'egalite'),
+  finir([CHLOE, DAVID], null, demarrerSansVol()),
 ];
 
 describe('une partie enregistrée', () => {
   it('se relit telle quelle, à chaque étape', () => {
     for (const session of [...enChemin, ...finies]) {
+      assert.equal(estSessionNuit(relire(session)), true, JSON.stringify(session.etape));
+    }
+  });
+
+  it('commencée avec un appel de moins, se relit jusqu’à la fin', () => {
+    const cinq = ancienne(demarrer());
+    for (const session of [
+      cinq,
+      lireLesCartes(cinq),
+      passerLaNuit([BRUNO], cinq),
+      passerLaNuit([BRUNO, CHLOE], cinq),
+      finir([BRUNO, CHLOE], [BRUNO], cinq),
+      finir([CHLOE, DAVID], null, cinq),
+      ancienne(demarrer(6)),
+    ]) {
       assert.equal(estSessionNuit(relire(session)), true, JSON.stringify(session.etape));
     }
   });
@@ -76,7 +93,7 @@ describe('une partie enregistrée', () => {
 
   it('est refusée si elle est abîmée', () => {
     const debut = demarrer();
-    const aube = passerLaNuit([BRUNO, CHLOE]);
+    const aube = passerLaNuit([BRUNO, CHLOE, DAVID]);
     const fin = finies[0];
     for (const abimee of [
       null,
@@ -90,6 +107,11 @@ describe('une partie enregistrée', () => {
       { ...debut, voleurs: [1, 9] },
       { ...debut, premier: 5 },
       { ...debut, fiches: [] },
+      { ...debut, fiches: debut.fiches.slice(0, 2) },
+      { ...debut, fiches: [...debut.fiches, debut.fiches[0]] },
+      ancienne(demarrer(4, [1, 4])),
+      ancienne(demarrer(7, [1, 4, 6])),
+      { ...ancienne(debut), etape: { phase: 'aube' } },
       { ...debut, fiches: debut.fiches.map((fiche) => ({ ...fiche, questions: ['une'] })) },
       { ...debut, fiches: debut.fiches.map((fiche) => ({ ...fiche, jeu: { question: 2 } })) },
       { ...debut, etape: { phase: 'cartes', joueur: 5, vu: false } },
@@ -100,10 +122,10 @@ describe('une partie enregistrée', () => {
       { ...debut, etape: { phase: 'relecture', retour: { phase: 'fin' }, joueur: null } },
       { ...aube, appels: aube.appels.map((appel) => ({ ...appel, joueur: 0 })) },
       { ...aube, appels: aube.appels.map((appel) => ({ ...appel, recit: null })) },
-      { ...aube, appels: aube.appels.slice(0, 2) },
+      { ...aube, appels: aube.appels.slice(0, 3) },
       { ...fin, accuses: null },
       { ...fin, accuses: [EMMA] },
-      { ...fin, etape: { phase: 'nuit', appel: 3 } },
+      { ...fin, etape: { phase: 'nuit', appel: 4 } },
     ]) {
       assert.equal(estSessionNuit(relire(abimee)), false, JSON.stringify(abimee));
     }
@@ -128,11 +150,11 @@ describe('ce que l’appareil a déjà montré', () => {
     const stockage = creerStockageEnMemoire();
     retenir(stockage, LISTES, demarrer().fiches);
     const vus = lireDejaVus(stockage);
-    assert.deepEqual([vus.questions.length, vus.reactions.length, vus.jeux.length], [6, 3, 3]);
+    assert.deepEqual([vus.questions.length, vus.reactions.length, vus.jeux.length], [8, 4, 4]);
     const courte = { ...LISTES, jeux: vus.jeux };
     retenir(stockage, courte, demarrer().fiches.slice(0, 1));
     assert.equal(lireDejaVus(stockage).jeux.length, 1);
-    assert.equal(lireDejaVus(stockage).questions.length, 6);
+    assert.equal(lireDejaVus(stockage).questions.length, 8);
   });
 });
 

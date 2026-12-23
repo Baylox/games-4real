@@ -9,7 +9,7 @@ import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { prenoms } from '../../domaine/aides-test';
 import { CLE_SESSION_NUIT } from '../../session/cles';
-import { BRUNO, CHLOE, demarrer, finir } from '../../session/aides-test';
+import { BRUNO, CHLOE, DAVID, demarrer, finir } from '../../session/aides-test';
 import type { SessionNuit } from '../../session/types';
 import { exempleDePartie, reglesDuJeu } from '../libelles';
 import { SessionNuitStore } from '../session-nuit.store';
@@ -109,7 +109,7 @@ describe('ConfigurationNuitComponent', () => {
     const enCours = await monter({ session: demarrer() });
     expect(present(enCours.racine, 'partie-en-cours')).toBe(true);
     TestBed.resetTestingModule();
-    const finie = await monter({ session: finir([BRUNO, CHLOE], [BRUNO]) });
+    const finie = await monter({ session: finir([BRUNO, CHLOE, DAVID], [BRUNO]) });
     expect(present(finie.racine, 'partie-en-cours')).toBe(false);
   });
 });
