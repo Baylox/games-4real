@@ -2,12 +2,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   demarrer,
+  ancienDebat,
   demarrerAncienne,
   FAUSSE,
   jouer,
   JUSTE,
   lireLesCartes,
   passerAuDebat,
+  passerAuPremierDebat,
   passerAuVote,
   toutLeMondeVote,
 } from './aides-test';
@@ -32,7 +34,11 @@ describe('estSessionComplices', () => {
       voirLaCarte(demarrer()),
       question,
       passerALaSuite(question),
+      passerAuPremierDebat(),
+      relireUneCarte(passerAuPremierDebat()),
+      passerALaSuite(passerAuPremierDebat()),
       passerAuDebat(),
+      ancienDebat(),
       relireUneCarte(question),
       relecture,
       choisirLaCarteARelire(relecture, 3),
@@ -53,6 +59,8 @@ describe('estSessionComplices', () => {
     }
     const trop = { ...ancienne, etape: { phase: 'question', numero: 2 } };
     assert.equal(estSessionComplices(relire(trop)), false);
+    const sansTroisiemeMot = { ...ancienne, etape: { phase: 'debat', resteUnMot: true } };
+    assert.equal(estSessionComplices(relire(sansTroisiemeMot)), false);
   });
 
   it('refuse ce qui n’est pas une partie, comme une partie de l’ancien quiz', () => {
@@ -89,6 +97,7 @@ describe('estSessionComplices', () => {
       { ...debut, etape: { phase: 'question', numero: 3 } },
       { ...debut, etape: { phase: 'relecture', retour: { phase: 'fin' }, joueur: null } },
       { ...debut, etape: { phase: 'relecture', retour: { phase: 'debat' }, joueur: 8 } },
+      { ...debut, etape: { phase: 'debat', resteUnMot: 'oui' } },
       { ...debut, etape: { phase: 'fin' } },
       { ...debut, etape: { phase: 'autre' } },
       { ...vote, votes: [[1, 1], null, null, null, null], etape: { phase: 'vote', joueur: 1 } },

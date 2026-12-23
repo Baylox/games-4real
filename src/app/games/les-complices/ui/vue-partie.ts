@@ -13,16 +13,10 @@ import type { SessionComplices } from '../session/types';
 /** Un prénom ne va jamais sans sa couleur. */
 export type JoueurAffiche = JoueurVisible & { readonly teinte: Teinte };
 
-export interface CompliceAffiche {
+export interface PiegeAffiche {
   readonly joueur: JoueurAffiche;
-  readonly trouve: boolean;
-  readonly touches: readonly JoueurAffiche[];
-}
-
-export interface BluffAffiche {
-  readonly joueur: JoueurAffiche;
+  readonly alibi: string;
   readonly trompes: readonly JoueurAffiche[];
-  readonly soupcons: number;
 }
 
 export interface JoueurRaconteAffiche {
@@ -41,10 +35,11 @@ interface CarteAffichee {
 export interface FinAffichee {
   readonly phase: 'fin';
   readonly vainqueur: Camp;
-  readonly complices: readonly CompliceAffiche[];
+  readonly complices: readonly JoueurAffiche[];
   readonly alibiCommun: string;
+  readonly trouveurs: readonly JoueurAffiche[];
   readonly temoins: readonly JoueurAffiche[];
-  readonly bluffs: readonly BluffAffiche[];
+  readonly pieges: readonly PiegeAffiche[];
   readonly joueurs: readonly JoueurRaconteAffiche[];
 }
 
@@ -65,7 +60,7 @@ export type VuePartie =
       readonly texte: string;
       readonly premier: JoueurAffiche;
     }
-  | { readonly phase: 'debat' }
+  | { readonly phase: 'debat'; readonly resteUnMot: boolean }
   | { readonly phase: 'choix-relecture'; readonly joueurs: readonly JoueurAffiche[] }
   | (CarteAffichee & { readonly phase: 'relecture' })
   | {
@@ -104,7 +99,7 @@ export function vueDeLaPartie(session: SessionComplices, teinteDe: TeinteDuPreno
       return { phase: 'question', ...question, premier: colorer(question.premier) };
     }
     case 'debat':
-      return { phase: 'debat' };
+      return { phase: 'debat', resteUnMot: etape.resteUnMot === true };
     case 'relecture':
       return etape.joueur === null
         ? { phase: 'choix-relecture', joueurs: tablee(session).map(colorer) }
@@ -120,16 +115,13 @@ export function vueDeLaPartie(session: SessionComplices, teinteDe: TeinteDuPreno
       return {
         phase: 'fin',
         ...recit,
-        complices: recit.complices.map((complice) => ({
-          ...complice,
-          joueur: colorer(complice.joueur),
-          touches: complice.touches.map(colorer),
-        })),
+        complices: recit.complices.map(colorer),
+        trouveurs: recit.trouveurs.map(colorer),
         temoins: recit.temoins.map(colorer),
-        bluffs: recit.bluffs.map((bluff) => ({
-          ...bluff,
-          joueur: colorer(bluff.joueur),
-          trompes: bluff.trompes.map(colorer),
+        pieges: recit.pieges.map((piege) => ({
+          ...piege,
+          joueur: colorer(piege.joueur),
+          trompes: piege.trompes.map(colorer),
         })),
         joueurs: recit.joueurs.map((ligne) => ({
           ...ligne,

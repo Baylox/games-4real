@@ -1,5 +1,6 @@
 import { validerConfiguration } from '../domaine/configuration';
 import type { Configuration, Paire } from '../domaine/types';
+import { MOTS_AVANT_LA_DISCUSSION } from './session';
 import { VERSION_SESSION, type EtapeDeDiscussion, type SessionComplices } from './types';
 
 type Objet = Record<string, unknown>;
@@ -75,11 +76,13 @@ function estEtapeCoherente(
 }
 
 function estEtapeDeDiscussion(valeur: unknown, consignes: number): valeur is EtapeDeDiscussion {
-  return (
-    estObjet(valeur) &&
-    (valeur['phase'] === 'debat' ||
-      (valeur['phase'] === 'question' && estPosition(valeur['numero'], consignes)))
-  );
+  if (!estObjet(valeur)) {
+    return false;
+  }
+  const { phase, numero, resteUnMot } = valeur;
+  return phase === 'debat'
+    ? resteUnMot === undefined || (resteUnMot === true && consignes > MOTS_AVANT_LA_DISCUSSION)
+    : phase === 'question' && estPosition(numero, consignes);
 }
 
 function estConfiguration(valeur: unknown): valeur is Configuration {

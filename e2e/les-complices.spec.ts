@@ -107,11 +107,18 @@ async function discuter(page: Page, verifier: Verification = rienAVerifier): Pro
   await verifier('consigne');
   await toucher(page, 'Mot suivant');
   await expect(page.getByTestId('moment')).toHaveText('Mot 2 sur 3');
-  await toucher(page, 'Mot suivant');
-  await expect(page.getByTestId('moment')).toHaveText('Mot 3 sur 3');
-  await toucher(page, 'Ouvrir le débat');
+  await toucher(page, 'Ouvrir la discussion');
+  await expect(page.getByTestId('moment')).toHaveText('Première discussion');
   await expect(titre(page)).toHaveText('Qui sont les deux complices\u00a0?');
-  await verifier('debat');
+  await expect(page.getByText('Vous pouvez dire où vous étiez, en vrai ou en faux.')).toBeVisible();
+  await verifier('premiere-discussion');
+  await toucher(page, 'Dernier mot');
+  await expect(page.getByTestId('moment')).toHaveText('Mot 3 sur 3');
+  await expect(page.getByText('Chacun redit ses deux premiers mots')).toBeVisible();
+  await verifier('dernier-mot');
+  await toucher(page, 'Dernière discussion');
+  await expect(page.getByTestId('moment')).toHaveText('Dernière discussion');
+  await verifier('derniere-discussion');
   await toucher(page, 'Passer au vote');
 }
 
@@ -158,6 +165,9 @@ function camps(cartes: Cartes): { complices: Vote; innocents: string[] } {
   return { complices: [un, deux], innocents: du('Innocent') };
 }
 
+const verite = ([un, deux]: Vote): RegExp =>
+  new RegExp(`^\\s*${un}\\s+et\\s+${deux}\\s+étaient complices\\s*$`);
+
 /** Le texte affiché, espaces insécables ramenées à des espaces simples. */
 const lignes = async (page: Page, testId: string): Promise<string[]> =>
   (await page.getByTestId(testId).allTextContents()).map((texte) =>
@@ -175,25 +185,22 @@ test('les complices gagnent : ils se trouvent, un seul innocent les a vus', asyn
     complices.includes(prenom) || prenom === temoin ? complices : [complices[0], innocents[1]],
   );
 
-  await expect(titre(page)).toHaveText('Les complices gagnent');
-  await expect(page.getByTestId('chapeau-fin')).toHaveText(
-    'Les deux complices se sont trouvés. Un seul innocent les a démasqués.',
-  );
+  await expect(titre(page)).toHaveText(verite(complices));
   await expect(page.getByTestId('alibi-commun')).toContainText(
     cartes.get(complices[0])?.lieu ?? '',
   );
-  expect(await lignes(page, 'complice')).toEqual([
-    `${complices[0]} a touché ${complices[1]}. C’est juste.`,
-    `${complices[1]} a touché ${complices[0]}. C’est juste.`,
+  await expect(page.getByTestId('piege')).toHaveCount(0);
+  expect(await lignes(page, 'compte')).toEqual([
+    `Ont trouvé la paire : ${complices[0]} et ${complices[1]} chez les complices, ${temoin} chez les innocents.`,
   ]);
-  expect(await lignes(page, 'temoin')).toEqual([temoin]);
+  expect(await lignes(page, 'verdict')).toEqual(['Deux contre un : les complices gagnent.']);
   expect(await lignes(page, 'alibi')).toEqual(
     PRENOMS.map((prenom) => `${prenom} ${cartes.get(prenom)?.lieu}`),
   );
 
   // La fin survit à un rechargement, puis « Rejouer » distribue d'autres alibis.
   await page.reload();
-  await expect(titre(page)).toHaveText('Les complices gagnent');
+  await expect(titre(page)).toHaveText(verite(complices));
   await toucher(page, 'Rejouer');
   const nouvelles = await lireToutesLesCartes(page, PRENOMS);
   const anciens = [...cartes.values()].map(({ lieu }) => lieu);
@@ -209,11 +216,8 @@ test('les innocents gagnent : les complices se trouvent, mais deux innocents les
   await toutLeMondeVote(page, PRENOMS, (prenom) =>
     prenom === innocents[2] ? [innocents[0], innocents[1]] : complices,
   );
-  await expect(titre(page)).toHaveText('Les innocents gagnent');
-  await expect(page.getByTestId('chapeau-fin')).toHaveText(
-    'Les deux complices se sont trouvés. 2 innocents les ont démasqués. À égalité, les innocents gagnent.',
-  );
-  await expect(page.getByTestId('temoin')).toHaveCount(2);
+  await expect(titre(page)).toHaveText(verite(complices));
+  expect(await lignes(page, 'verdict')).toEqual(['Deux partout : les innocents gagnent.']);
 
   // Le jeu ne rapporte aucun point : rien au classement, rien à reprendre.
   await toucher(page, 'Retour à l’accueil');
@@ -228,26 +232,53 @@ test('les complices se trompent de partenaire : l’innocent qui les a trompés 
   page,
 }) => {
   await commencerUnePartie(page, PRENOMS);
-  const { complices, innocents } = camps(await lireToutesLesCartes(page, PRENOMS));
+  const cartes = await lireToutesLesCartes(page, PRENOMS);
+  const { complices, innocents } = camps(cartes);
   await discuter(page);
   const menteur = innocents[1];
   await toutLeMondeVote(page, PRENOMS, (prenom) =>
     complices.includes(prenom) ? [prenom, menteur] : [innocents[0], innocents[2]],
   );
-  await expect(titre(page)).toHaveText('Les innocents gagnent');
-  await expect(page.getByTestId('chapeau-fin')).toHaveText('Aucun complice n’a trouvé l’autre.');
-  expect(await lignes(page, 'complice')).toEqual(
-    complices.map((prenom) => `${prenom} a touché ${menteur}. C’est faux.`),
-  );
-  expect(await lignes(page, 'bluff')).toEqual([
-    `${menteur} a trompé ${complices[0]} et ${complices[1]}.`,
+  await expect(titre(page)).toHaveText(verite(complices));
+  expect(await lignes(page, 'piege')).toEqual([
+    `${complices[0]} et ${complices[1]} ont pris ${menteur} pour l’autre complice. ${menteur} était ${cartes.get(menteur)?.lieu}.`,
   ]);
-  await expect(page.getByTestId('temoin')).toHaveCount(0);
+  expect(await lignes(page, 'compte')).toEqual(['Personne n’a trouvé la paire.']);
+  expect(await lignes(page, 'verdict')).toEqual(['Zéro partout : les innocents gagnent.']);
+});
+
+test('une partie enregistrée dans l’ancien ordre se termine normalement, où qu’elle en soit', async ({
+  page,
+}) => {
+  await commencerUnePartie(page, PRENOMS);
+  const { complices } = camps(await lireToutesLesCartes(page, PRENOMS));
+  await expect(page.getByTestId('moment')).toHaveText('Mot 1 sur 3');
+  const reprendreA = async (etape: object): Promise<void> => {
+    await page.evaluate((ancienneEtape) => {
+      const cle = 'games-4real:v1:les-complices:session';
+      const session = JSON.parse(localStorage.getItem(cle) ?? '{}');
+      session.questions = ['Un bruit', 'Une couleur', 'Une chose interdite'];
+      session.etape = ancienneEtape;
+      localStorage.setItem(cle, JSON.stringify(session));
+    }, etape);
+    await page.reload();
+  };
+
+  await reprendreA({ phase: 'question', numero: 2 });
+  await expect(titre(page)).toHaveText('Une chose interdite');
+  await toucher(page, 'Dernière discussion');
+  await expect(page.getByRole('button', { name: 'Passer au vote' })).toBeVisible();
+
+  await reprendreA({ phase: 'debat' });
+  await toucher(page, 'Passer au vote');
+  await toutLeMondeVote(page, PRENOMS, () => complices);
+  await expect(titre(page)).toHaveText(verite(complices));
 });
 
 test('un rechargement à chaque étape reprend au même endroit, sans rien révéler', async ({
   page,
 }) => {
+  test.slow();
   await commencerUnePartie(page, PRENOMS);
   const recharger = async (attendu: string | RegExp): Promise<void> => {
     await page.reload();
@@ -315,10 +346,10 @@ test('une partie enregistrée avec les deux questions d’avant se termine norma
   await expect(titre(page)).toHaveText('Qui commandait là-bas\u00a0?');
   await expect(page.getByTestId('moment')).toHaveText('Mot 1 sur 2');
   await toucher(page, 'Mot suivant');
-  await toucher(page, 'Ouvrir le débat');
+  await toucher(page, 'Dernière discussion');
   await toucher(page, 'Passer au vote');
   await toutLeMondeVote(page, PRENOMS, () => complices);
-  await expect(titre(page)).toHaveText('Les innocents gagnent');
+  await expect(titre(page)).toHaveText(verite(complices));
 });
 
 test('un téléphone qui a joué à l’ancien quiz : ses adresses mènent au nouveau jeu, rien ne casse', async ({
@@ -454,7 +485,9 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
         if (carteOuverte) {
           const depassement = await page
             .getByTestId('carte')
-            .evaluate((contenu) => contenu.scrollHeight - contenu.clientHeight);
+            .evaluate(
+              (contenu) => contenu.scrollHeight - (contenu.parentElement?.clientHeight ?? 0),
+            );
           expect(depassement, nom).toBeLessThanOrEqual(0);
         }
         if (nom.startsWith('lecture-')) {
@@ -490,11 +523,62 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
         (prenom) => (prenom === complices[1] ? [prenom, innocents[0]] : complices),
         verifier,
       );
-      await expect(titre(page)).toHaveText('Les innocents gagnent');
+      await expect(titre(page)).toHaveText(verite(complices));
       await page.getByText('Tous les votes').click();
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await verifier('fin');
       await page.screenshot({ path: info.outputPath(`${mode}-fin-entiere.png`), fullPage: true });
+    });
+
+    test(`affichage ${mode} : le lieu le plus long tient sur la carte, et rien ne dit le camp de loin`, async ({
+      page,
+    }, info) => {
+      test.slow();
+      await page.clock.install();
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await choisirLAffichage(page, mode);
+      await page.goto('./#/les-complices');
+      await lancer(page);
+      const missions = new Set<number>();
+      for (const lieu of ['dans un ascenseur en panne', 'dans un refuge de montagne']) {
+        for (const complices of [
+          [0, 1],
+          [2, 3],
+        ]) {
+          await page.evaluate(
+            ([alibi, paire]) => {
+              const cle = 'games-4real:v1:les-complices:session';
+              const session = JSON.parse(localStorage.getItem(cle) ?? '{}');
+              session.complices = paire;
+              session.alibis = session.alibis.map(() => alibi);
+              localStorage.setItem(cle, JSON.stringify(session));
+            },
+            [lieu, complices] as const,
+          );
+          await page.reload();
+          await expect(titre(page)).toHaveText(passeA(PRENOMS_LONGS[0]));
+          await page.evaluate(() => document.fonts.ready);
+          const bouton = await page.getByTestId('bouton-mot').boundingBox();
+          const nom = `${lieu}, ${complices.includes(0) ? 'complice' : 'innocent'}`;
+          expect
+            .soft((bouton?.y ?? 0) + (bouton?.height ?? HAUTEUR), nom)
+            .toBeLessThanOrEqual(HAUTEUR);
+          await lireSaCarte(page, async () => {
+            const carte = page.getByTestId('carte');
+            const mesures = await carte.evaluate((contenu) => ({
+              contenu: contenu.scrollHeight,
+              place: contenu.parentElement?.clientHeight ?? 0,
+              mission: contenu.lastElementChild?.clientHeight ?? 0,
+            }));
+            expect.soft(mesures.contenu, nom).toBeLessThanOrEqual(mesures.place);
+            missions.add(mesures.mission);
+            await page.screenshot({
+              path: info.outputPath(`${mode}-long-${nom.replaceAll(' ', '-')}.png`),
+            });
+          });
+        }
+      }
+      expect.soft(missions.size, 'missions de même hauteur').toBe(1);
     });
   }
 });

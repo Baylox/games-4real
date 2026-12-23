@@ -8,7 +8,9 @@ import {
   JUSTE,
   lireLesCartes,
   LISTE_DE_QUESTIONS,
+  LISTE_DE_RELANCES,
   passerAuDebat,
+  passerAuPremierDebat,
   passerAuVote,
 } from './aides-test';
 import { carteDe, recitDeLaPartie, voteEnCours, questionEnCours } from './lecture';
@@ -42,6 +44,12 @@ describe('la consigne en cours', () => {
       texte: LISTE_DE_QUESTIONS[1],
       premier: ALICE,
     });
+    assert.deepEqual(questionEnCours(passerALaSuite(passerAuPremierDebat())), {
+      numero: 3,
+      nombre: 3,
+      texte: LISTE_DE_RELANCES[0],
+      premier: DAVID,
+    });
     assert.throws(() => questionEnCours(passerAuDebat()));
   });
 });
@@ -56,29 +64,22 @@ describe('le vote en cours', () => {
 });
 
 describe('le récit de la partie', () => {
-  it('raconte une victoire des complices', () => {
+  it('nomme les complices, leur lieu, et ceux qui ont trouvé dans chaque camp', () => {
     const recit = recitDeLaPartie(jouer([JUSTE, JUSTE, [0, 3], [0, 1], JUSTE]));
     assert.equal(recit.vainqueur, 'complices');
-    assert.deepEqual(recit.complices, [
-      { joueur: BRUNO, trouve: true, touches: [EMMA_] },
-      { joueur: EMMA_, trouve: true, touches: [BRUNO] },
-    ]);
+    assert.deepEqual(recit.complices, [BRUNO, EMMA_]);
     assert.equal(recit.alibiCommun, 'au casino');
+    assert.deepEqual(recit.trouveurs, [BRUNO, EMMA_]);
     assert.deepEqual(recit.temoins, [ALICE]);
-    assert.deepEqual(recit.bluffs, [{ joueur: ALICE, trompes: [], soupcons: 2 }]);
+    assert.deepEqual(recit.pieges, []);
   });
 
-  it('raconte qui a trompé un complice', () => {
+  it('raconte qui a piégé un complice, et où il était vraiment', () => {
     const recit = recitDeLaPartie(jouer([[1, 2], [1, 2], FAUSSE, FAUSSE, JUSTE]));
     // Emma, elle, a trouvé Bruno, et aucun innocent n'a la paire.
     assert.equal(recit.vainqueur, 'complices');
-    assert.deepEqual(recit.complices[0], { joueur: BRUNO, trouve: false, touches: [CHLOE] });
-    assert.deepEqual(recit.bluffs, [{ joueur: CHLOE, trompes: [BRUNO], soupcons: 2 }]);
-  });
-
-  it('garde les deux prénoms d’un complice qui n’a pas touché le sien', () => {
-    const recit = recitDeLaPartie(jouer([FAUSSE, JUSTE, JUSTE, JUSTE, [0, 1]]));
-    assert.deepEqual(recit.complices[1], { joueur: EMMA_, trouve: false, touches: [ALICE, BRUNO] });
+    assert.deepEqual(recit.trouveurs, [EMMA_]);
+    assert.deepEqual(recit.pieges, [{ joueur: CHLOE, alibi: 'au bowling', trompes: [BRUNO] }]);
   });
 
   it('donne les alibis et les votes de tous', () => {
