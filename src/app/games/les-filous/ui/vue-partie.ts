@@ -1,13 +1,13 @@
 import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
-import { compterLesPlis, voisinDe } from '../domaine/contrats';
-import type { Contrat, MancheJouee, Objectif, Offre, Verdict } from '../domaine/types';
-import { gagnants, manchesReussies, verdicts } from '../domaine/verdict';
+import { compterLesPlis, CONTRATS, voisinDe } from '../domaine/contrats';
+import type { Contrat, Gain, MancheJouee, Objectif, Offre, Verdict } from '../domaine/types';
+import { devinsDe, enTete, gains, pointsDe, totaux, verdicts } from '../domaine/verdict';
 import {
-  accusationsPossibles,
   mancheEnCours,
   mancheJouee,
   manchesTerminees,
   ordreDeJeu,
+  ordreDeRevelation,
   partieJouee,
 } from '../session/session';
 import type { SessionFilous } from '../session/types';
@@ -20,14 +20,19 @@ export interface JoueurAffiche {
 
 export type JoueurAvecPlis = JoueurAffiche & { readonly plis: number };
 
-export type JoueurAvecManches = JoueurAffiche & { readonly reussies: number };
+export type JoueurAvecPoints = JoueurAffiche & { readonly points: number };
 
-/** Un joueur qu'on peut accuser, et les contrats que ses plis ont remplis. */
-export type Cible = JoueurAvecPlis &
-  JoueurAvecManches & {
-    readonly voisin: string;
-    readonly contrats: readonly Contrat[];
-  };
+/** Au bilan : le total, et ce que la manche a rapporté. */
+export type JoueurAuBilan = JoueurAvecPoints & { readonly gagnes: number };
+
+/** Un contrat prêté à un joueur, et les prénoms de ceux qui y croient. */
+export interface Soupcon {
+  readonly contrat: Contrat;
+  readonly accusateurs: readonly string[];
+}
+
+/** Un joueur qu'on peut accuser. */
+export type Cible = JoueurAvecPlis & JoueurAvecPoints & { readonly voisin: string };
 
 /** Ce qu'il y a à dire d'un joueur quand son contrat est dévoilé. */
 export interface LigneDeManche {
@@ -36,8 +41,11 @@ export interface LigneDeManche {
   readonly contrat: Contrat;
   readonly plis: number;
   readonly verdict: Verdict;
-  /** Les prénoms de ceux qui ont deviné un contrat rempli. */
+  /** Les prénoms de ceux qui ont deviné ce contrat, rempli ou raté. */
   readonly devins: readonly string[];
+  readonly gain: Gain;
+  /** La somme de ce gain. */
+  readonly points: number;
   readonly accusation: {
     readonly cible: string;
     readonly voisinDeLaCible: string;
@@ -53,7 +61,7 @@ export interface MancheRacontee {
 
 /**
  * Tout ce que les écrans reçoivent de la session. Avant la révélation, jamais un contrat choisi : au
- * choix, l'offre de celui qui tient le téléphone ; à l'accusation, ce que disent les plis de tous.
+ * choix, l'offre de celui qui tient le téléphone ; à l'accusation, les plis de tous.
  */
 export type VuePartie =
   | {
@@ -101,6 +109,13 @@ export type VuePartie =
       readonly joueur: JoueurAffiche;
       readonly cibles: readonly Cible[];
     }
+  | {
+      readonly phase: 'soupcons';
+      readonly numero: number;
+      readonly joueur: JoueurAffiche;
+      /** Le contrat le plus soupçonné d'abord. */
+      readonly soupcons: readonly Soupcon[];
+    }
   | ({
       readonly phase: 'revelation';
       readonly numero: number;
@@ -109,15 +124,15 @@ export type VuePartie =
   | {
       readonly phase: 'bilan';
       readonly numero: number;
-      /** Ceux qui ont réussi le plus de manches d'abord. */
-      readonly joueurs: readonly JoueurAvecManches[];
+      /** Ceux qui ont le plus de points d'abord. */
+      readonly joueurs: readonly JoueurAuBilan[];
       readonly objectif: Objectif;
       readonly termine: boolean;
     }
   | {
       readonly phase: 'fin';
-      readonly gagnants: readonly JoueurAffiche[];
-      readonly joueurs: readonly JoueurAvecManches[];
+      readonly gagnant: JoueurAffiche;
+      readonly joueurs: readonly JoueurAvecPoints[];
       readonly manches: readonly MancheRacontee[];
     };
 
@@ -131,7 +146,7 @@ export function vueDeLaPartie(session: SessionFilous, teinteDe: TeinteDuPrenom):
   const numero = session.manches.length;
   const manche = mancheEnCours(session);
   const ordre = ordreDeJeu(session);
-  const reussies = manchesReussies(manchesTerminees(session), nombre);
+  const points = totaux(manchesTerminees(session), nombre);
   const comptes = compterLesPlis(manche.plis, nombre);
 
   const joueur = (id: number): JoueurAffiche => ({
@@ -141,27 +156,33 @@ export function vueDeLaPartie(session: SessionFilous, teinteDe: TeinteDuPrenom):
   });
   const avecPlis = (id: number): JoueurAvecPlis => ({ ...joueur(id), plis: comptes[id] });
   const voisin = (id: number): string => prenoms[voisinDe(id, nombre)];
-  const parMerite = (): JoueurAvecManches[] =>
+  const parMerite = (): JoueurAvecPoints[] =>
     prenoms
-      .map((_, id) => ({ ...joueur(id), reussies: reussies[id] }))
-      .sort((un, autre) => autre.reussies - un.reussies);
+      .map((_, id) => ({ ...joueur(id), points: points[id] }))
+      .sort((un, autre) => autre.points - un.points);
+  const soupconsContre = (cible: number): Soupcon[] =>
+    CONTRATS.map((contrat) => ({
+      contrat,
+      accusateurs: prenoms.filter((_, id) => {
+        const accusation = manche.accusations[id];
+        return accusation?.cible === cible && accusation.contrat === contrat;
+      }),
+    }))
+      .filter(({ accusateurs }) => accusateurs.length > 0)
+      .sort((un, autre) => autre.accusateurs.length - un.accusateurs.length);
   const ligne = (jouee: MancheJouee, id: number): LigneDeManche => {
     const contrat = jouee.contrats[id];
-    const verdict = verdicts(jouee)[id];
+    const gain = gains(jouee)[id];
     const { cible, contrat: suppose } = jouee.accusations[id];
     return {
       joueur: joueur(id),
       voisin: voisin(id),
       contrat,
       plis: compterLesPlis(jouee.plis, nombre)[id],
-      verdict,
-      devins:
-        verdict === 'decouvert'
-          ? prenoms.filter((_, accusateur) => {
-              const accusation = jouee.accusations[accusateur];
-              return accusation.cible === id && accusation.contrat === contrat;
-            })
-          : [],
+      verdict: verdicts(jouee)[id],
+      devins: devinsDe(jouee, id).map((devin) => prenoms[devin]),
+      gain,
+      points: pointsDe(gain),
       accusation: {
         cible: prenoms[cible],
         voisinDeLaCible: voisin(cible),
@@ -211,30 +232,38 @@ export function vueDeLaPartie(session: SessionFilous, teinteDe: TeinteDuPrenom):
           .filter((id) => id !== etape.joueur)
           .map((id) => ({
             ...avecPlis(id),
-            reussies: reussies[id],
+            points: points[id],
             voisin: voisin(id),
-            contrats: accusationsPossibles(session, id),
           })),
+      };
+    case 'soupcons':
+      return {
+        phase: 'soupcons',
+        numero,
+        joueur: joueur(etape.joueur),
+        soupcons: soupconsContre(etape.joueur),
       };
     case 'revelation':
       return {
         phase: 'revelation',
         numero,
-        dernier: etape.joueur === ordre[nombre - 1],
+        dernier: etape.joueur === ordreDeRevelation(session)[nombre - 1],
         ...ligne(mancheJouee(manche), etape.joueur),
       };
-    case 'bilan':
+    case 'bilan': {
+      const gagnes = gains(mancheJouee(manche)).map(pointsDe);
       return {
         phase: 'bilan',
         numero,
-        joueurs: parMerite(),
+        joueurs: parMerite().map((place) => ({ ...place, gagnes: gagnes[place.id] })),
         objectif,
         termine: partieJouee(session),
       };
+    }
     case 'fin':
       return {
         phase: 'fin',
-        gagnants: gagnants(reussies).map(joueur),
+        gagnant: joueur(enTete(points)[0]),
         joueurs: parMerite(),
         manches: manchesTerminees(session).map((jouee, rang) => ({
           numero: rang + 1,

@@ -167,7 +167,7 @@ async function accuserTous(
   }
 }
 
-/** Le verdict de chaque joueur, lu à la révélation. */
+/** Le verdict de chaque joueur, lu à la révélation, dans l'ordre où les contrats se dévoilent. */
 async function lireLesVerdicts(
   page: Page,
   ordre: readonly string[],
@@ -175,13 +175,18 @@ async function lireLesVerdicts(
   verifier: Verification = rienAVerifier,
 ): Promise<Map<string, string>> {
   const verdicts = new Map<string, string>();
-  for (const [rang, prenom] of ordre.entries()) {
+  for (const rang of ordre.keys()) {
+    await expect(titre(page)).toContainText('Que cachait ');
+    const question = (await titre(page).textContent()) ?? '';
+    const prenom = ordre.find((nom) => question.includes(` ${nom}\u00a0?`)) ?? '';
+    await verifier(`soupcons-${rang + 1}`);
+    await toucher(page, 'Voir son contrat');
     await expect(titre(page)).toHaveText(
       `${prenom} avait ${nomDuContrat(contrats.get(prenom) as Contrat)}`,
     );
     await verifier(`revelation-${rang + 1}`);
     verdicts.set(prenom, (await page.getByTestId('verdict').textContent()) ?? '');
-    await toucher(page, rang === ordre.length - 1 ? 'Voir le bilan' : 'Contrat suivant');
+    await toucher(page, rang === ordre.length - 1 ? 'Voir le bilan' : 'Joueur suivant');
   }
   return verdicts;
 }
@@ -236,11 +241,16 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
     [decouvert]: 'Contrat découvert',
     [rate]: 'Contrat raté',
   });
+  expect([...verdicts.keys()], 'le plus accusé en dernier').toEqual([rate, heros, decouvert]);
   await expect(titre(page)).toHaveText('Bilan de la manche 1');
   await expect(page.getByTestId('texte-bilan')).toHaveText(
-    'Il faut 2 manches réussies pour gagner.',
+    'Le premier à 7 points gagne la partie.',
   );
-  await expect(page.getByTestId('reussies').first()).toContainText(heros);
+  await expect(page.getByTestId('points')).toHaveText([
+    new RegExp(`${heros}\\s*4 points`),
+    new RegExp(`${decouvert}\\s*1 point`),
+    new RegExp(`${rate}\\s*0 point`),
+  ]);
   await toucher(page, 'Manche suivante');
 
   // Seconde manche : elle s'ouvre par le voisin, et le même joueur gagne la partie.
@@ -261,7 +271,9 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
     `A accusé ${decouvert}\u00a0: ${nomDuContrat(contrats.get(decouvert) as Contrat)}. C’était juste.`,
   );
 
-  // La fin survit à un rechargement. Aucun point : rien au classement, rien à reprendre.
+  await expect(page.getByTestId('points').first()).toContainText('8 points');
+
+  // La fin survit à un rechargement. Ces points ne sortent pas de la partie : rien au classement, rien à reprendre.
   await page.reload();
   await expect(titre(page)).toHaveText(`${heros} gagne la partie`);
   await toucher(page, 'Retour à l’accueil');
@@ -339,10 +351,40 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   }
 
   // Une révélation rechargée montre toujours le même contrat.
-  await expect(titre(page)).toContainText(`${ordre[0]} avait `);
+  await expect(titre(page)).toContainText('Que cachait ');
+  await toucher(page, 'Voir son contrat');
+  await expect(titre(page)).toContainText(' avait ');
   const devoile = (await titre(page).textContent()) ?? '';
   await page.reload();
   await expect(titre(page)).toHaveText(devoile);
+});
+
+test('une partie enregistrée avec les anciennes règles se ferme sans dégât', async ({ page }) => {
+  await commencerUnePartie(page);
+  await page.evaluate(() => {
+    const cle = Object.keys(localStorage).find((nom) => nom.includes('les-filous:session'));
+    if (cle === undefined) {
+      throw new Error('Aucune partie enregistrée');
+    }
+    const session = JSON.parse(localStorage.getItem(cle) ?? '{}') as Record<string, unknown>;
+    const configuration = session['configuration'] as object;
+    localStorage.setItem(
+      cle,
+      JSON.stringify({
+        ...session,
+        version: 1,
+        configuration: { ...configuration, objectif: 2 },
+      }),
+    );
+  });
+  await page.reload();
+  await expect(titre(page)).toHaveText('Les filous');
+  await expect(page.getByTestId('partie-en-cours')).toHaveCount(0);
+  await page.goto('./');
+  await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
+  await page.goto('./#/les-filous');
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+  await expect(titre(page)).toHaveText('Manche 1');
 });
 
 test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => {
@@ -460,7 +502,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await page.getByRole('button', { name: 'Lancer la partie' }).click();
       await expect(titre(page)).toHaveText('Manche 1');
       await verifier('donne');
-      await toucher(page, 'Les 8 contrats');
+      await toucher(page, 'Les 6 contrats');
       await verifier('fenetre-contrats');
       await toucher(page, 'Fermer');
 

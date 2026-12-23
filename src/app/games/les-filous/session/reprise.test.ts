@@ -18,6 +18,10 @@ describe('partieAReprendre', () => {
     assert.equal(partieAReprendre(partieFinie()), false);
   });
 
+  it('ne propose pas une partie enregistrée avec les anciennes règles', () => {
+    assert.equal(partieAReprendre({ ...demarrer(), version: 1 }), false);
+  });
+
   it('ne propose rien sans partie enregistrée, ou si elle est illisible', () => {
     for (const valeur of [null, undefined, 'partie', 3, [], {}, { etape: null }, { etape: {} }]) {
       assert.equal(partieAReprendre(valeur), false, JSON.stringify(valeur));

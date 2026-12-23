@@ -1,0 +1,17 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-5);
+}
+
+.soupcons__titre {
+  @include commun.mots-entiers;
+}
+
+.soupcons__table {
+  gap: var(--espace-3);
+}
+
+.soupcons__liste {
+  @include commun.liste-de-cibles;
+}

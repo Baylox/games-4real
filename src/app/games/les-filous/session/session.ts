@@ -1,8 +1,8 @@
 import { validerConfiguration } from '../domaine/configuration';
-import { contratsRemplis, PLIS_PAR_MANCHE, tirerOffres, voisinDe } from '../domaine/contrats';
+import { PLIS_PAR_MANCHE, tirerOffres, voisinDe } from '../domaine/contrats';
 import { ErreurJeu } from '../domaine/erreurs';
 import type { Alea, Configuration, Contrat, MancheJouee } from '../domaine/types';
-import { estTerminee, manchesReussies } from '../domaine/verdict';
+import { estTerminee, totaux } from '../domaine/verdict';
 import { exigerPhase } from './phase';
 import { VERSION_SESSION, type Etape, type Manche, type SessionFilous } from './types';
 
@@ -44,6 +44,14 @@ export function ordreDeJeu(session: SessionFilous): number[] {
   const { premier } = mancheEnCours(session);
   const nombre = nombreDeJoueurs(session);
   return Array.from({ length: nombre }, (_, rang) => (premier + rang) % nombre);
+}
+
+/** L'ordre des révélations : le moins accusé d'abord, le plus accusé en dernier. */
+export function ordreDeRevelation(session: SessionFilous): number[] {
+  const { accusations } = mancheEnCours(session);
+  const contre = (joueur: number): number =>
+    accusations.filter((accusation) => accusation?.cible === joueur).length;
+  return ordreDeJeu(session).sort((un, autre) => contre(un) - contre(autre));
 }
 
 /** Les cartes sont en main : le téléphone passe au premier joueur. */
@@ -119,47 +127,45 @@ export function ouvrirLesAccusations(session: SessionFilous): SessionFilous {
   return aLEtape(session, { phase: 'accusation', joueur: mancheEnCours(session).premier });
 }
 
-/**
- * Les contrats dont on peut accuser ce joueur : ceux que ses plis ont remplis. La liste se déduit de
- * plis connus de tous, elle ne dit rien de son vrai contrat.
- */
-export function accusationsPossibles(session: SessionFilous, cible: number): Contrat[] {
-  return contratsRemplis(cible, mancheEnCours(session).plis, nombreDeJoueurs(session));
-}
-
+/** Tous les contrats peuvent s'accuser, même ratés : l'écran ne dit pas lesquels sont remplis. */
 export function accuser(session: SessionFilous, cible: number, contrat: Contrat): SessionFilous {
   const { joueur } = exigerPhase(session, 'accusation');
   exigerJoueur(session, cible);
-  if (cible === joueur || !accusationsPossibles(session, cible).includes(contrat)) {
+  if (cible === joueur) {
     throw new ErreurJeu('CHOIX_INVALIDE');
   }
-  const { accusations, premier } = mancheEnCours(session);
   const suivant = joueurSuivant(session, joueur);
-  return avecLaManche(
+  const accusee = avecLaManche(
     session,
-    { accusations: remplacer(accusations, joueur, { cible, contrat }) },
-    suivant === null
-      ? { phase: 'revelation', joueur: premier }
-      : { phase: 'accusation', joueur: suivant },
+    { accusations: remplacer(mancheEnCours(session).accusations, joueur, { cible, contrat }) },
+    { phase: 'accusation', joueur: suivant ?? joueur },
   );
+  return suivant === null
+    ? aLEtape(accusee, { phase: 'soupcons', joueur: ordreDeRevelation(accusee)[0] })
+    : accusee;
 }
 
-/** Le verdict suivant ; après le dernier, le bilan de la manche. */
+/** La table a vu les accusations : le contrat se dévoile. */
+export function devoiler(session: SessionFilous): SessionFilous {
+  const { joueur } = exigerPhase(session, 'soupcons');
+  return aLEtape(session, { phase: 'revelation', joueur });
+}
+
+/** Le joueur suivant ; après le dernier, le bilan de la manche. */
 export function verdictSuivant(session: SessionFilous): SessionFilous {
   const { joueur } = exigerPhase(session, 'revelation');
-  const suivant = joueurSuivant(session, joueur);
+  const ordre = ordreDeRevelation(session);
+  const rang = ordre.indexOf(joueur) + 1;
   return aLEtape(
     session,
-    suivant === null ? { phase: 'bilan' } : { phase: 'revelation', joueur: suivant },
+    rang === ordre.length ? { phase: 'bilan' } : { phase: 'soupcons', joueur: ordre[rang] },
   );
 }
 
 /** Vrai si la partie s'arrête après les manches terminées. */
 export function partieJouee(session: SessionFilous): boolean {
-  const terminees = manchesTerminees(session);
   return estTerminee(
-    manchesReussies(terminees, nombreDeJoueurs(session)),
-    terminees.length,
+    totaux(manchesTerminees(session), nombreDeJoueurs(session)),
     session.configuration.objectif,
   );
 }
