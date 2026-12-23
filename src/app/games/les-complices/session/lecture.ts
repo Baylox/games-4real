@@ -1,5 +1,5 @@
 import type { Camp, Paire } from '../domaine/types';
-import { estLaBonnePaire, meilleursBluffs, verdict } from '../domaine/verdict';
+import { plusBeauxPieges, verdict } from '../domaine/verdict';
 import { exigerPhase } from './phase';
 import { estLeDernier } from './session';
 import type { SessionComplices } from './types';
@@ -32,20 +32,12 @@ export interface VoteVisible {
   readonly dernier: boolean;
 }
 
-export interface CompliceRaconte {
+export interface PiegeRaconte {
   readonly joueur: JoueurVisible;
-  /** Vrai s'il a trouvé l'autre. */
-  readonly trouve: boolean;
-  /** Les prénoms qu'il a touchés, sans le sien. */
-  readonly touches: readonly JoueurVisible[];
-}
-
-export interface BluffRaconte {
-  readonly joueur: JoueurVisible;
+  /** Où il était vraiment. */
+  readonly alibi: string;
   /** Les complices qui l'ont pris pour l'autre. */
   readonly trompes: readonly JoueurVisible[];
-  /** Combien d'autres innocents l'ont soupçonné. */
-  readonly soupcons: number;
 }
 
 export interface JoueurRaconte {
@@ -57,11 +49,13 @@ export interface JoueurRaconte {
 
 export interface RecitDeLaPartie {
   readonly vainqueur: Camp;
-  readonly complices: readonly CompliceRaconte[];
+  readonly complices: readonly JoueurVisible[];
   readonly alibiCommun: string;
+  /** Les complices qui ont trouvé la paire. */
+  readonly trouveurs: readonly JoueurVisible[];
   /** Les innocents qui ont trouvé la paire. */
   readonly temoins: readonly JoueurVisible[];
-  readonly bluffs: readonly BluffRaconte[];
+  readonly pieges: readonly PiegeRaconte[];
   readonly joueurs: readonly JoueurRaconte[];
 }
 
@@ -102,21 +96,18 @@ export function recitDeLaPartie(session: SessionComplices): RecitDeLaPartie {
   exigerPhase(session, 'fin');
   const { complices, alibis } = session;
   const votes = session.votes as readonly Paire[];
-  const { vainqueur, temoins } = verdict(complices, votes);
+  const { vainqueur, trouveurs, temoins } = verdict(complices, votes);
   const voir = (id: number): JoueurVisible => visible(session, id);
   return {
     vainqueur,
-    complices: complices.map((id) => ({
-      joueur: voir(id),
-      trouve: estLaBonnePaire(complices, votes[id]),
-      touches: votes[id].filter((touche) => touche !== id).map(voir),
-    })),
+    complices: complices.map(voir),
     alibiCommun: alibis[complices[0]],
+    trouveurs: trouveurs.map(voir),
     temoins: temoins.map(voir),
-    bluffs: meilleursBluffs(complices, votes).map(({ joueur, trompes, soupcons }) => ({
+    pieges: plusBeauxPieges(complices, votes).map(({ joueur, trompes }) => ({
       joueur: voir(joueur),
+      alibi: alibis[joueur],
       trompes: trompes.map(voir),
-      soupcons,
     })),
     joueurs: votes.map((touches, id) => ({
       ...carteDe(session, id),

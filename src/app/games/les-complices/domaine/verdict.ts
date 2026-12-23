@@ -31,36 +31,22 @@ export function verdict(complices: Paire, votes: readonly Paire[]): Verdict {
   };
 }
 
-export interface Bluff {
+export interface Piege {
   readonly joueur: number;
   /** Les complices qui l'ont pris pour l'autre. */
   readonly trompes: readonly number[];
-  /** Combien d'autres innocents l'ont soupçonné. */
-  readonly soupcons: number;
 }
 
-/**
- * Les innocents qui ont le mieux menti, ex æquo compris : ceux qui ont trompé le plus de complices,
- * puis ceux que les autres innocents ont le plus soupçonnés. Vide si personne n'a trompé personne.
- */
-export function meilleursBluffs(complices: Paire, votes: readonly Paire[]): Bluff[] {
-  const bluffs = votes
-    .map((_, joueur): Bluff => {
-      const soupconneurs = votes.flatMap((vote, votant) =>
-        votant !== joueur && vote.includes(joueur) ? [votant] : [],
-      );
-      const trompes = soupconneurs.filter((votant) => complices.includes(votant));
-      return { joueur, trompes, soupcons: soupconneurs.length - trompes.length };
-    })
-    .filter(({ joueur }) => !complices.includes(joueur));
-  const [meilleur] = [...bluffs].sort(
-    (a, b) => b.trompes.length - a.trompes.length || b.soupcons - a.soupcons,
-  );
-  if (meilleur.trompes.length === 0 && meilleur.soupcons === 0) {
-    return [];
-  }
-  return bluffs.filter(
-    ({ trompes, soupcons }) =>
-      trompes.length === meilleur.trompes.length && soupcons === meilleur.soupcons,
-  );
+/** Les innocents qui ont trompé le plus de complices, ex æquo compris. Vide si aucun ne s'est trompé. */
+export function plusBeauxPieges(complices: Paire, votes: readonly Paire[]): Piege[] {
+  const pieges = votes
+    .map(
+      (_, joueur): Piege => ({
+        joueur,
+        trompes: complices.filter((complice) => votes[complice].includes(joueur)),
+      }),
+    )
+    .filter(({ joueur, trompes }) => !complices.includes(joueur) && trompes.length > 0);
+  const record = Math.max(...pieges.map(({ trompes }) => trompes.length));
+  return pieges.filter(({ trompes }) => trompes.length === record);
 }

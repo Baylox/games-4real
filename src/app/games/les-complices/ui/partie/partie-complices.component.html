@@ -26,7 +26,7 @@
         [moment]="libelles.libelleQuestion(vue.numero, vue.nombre)"
         [titre]="vue.texte"
         [premier]="vue.premier"
-        consigne="Pense à ton alibi. Chacun dit un seul mot. Mentir est permis."
+        [consigne]="libelles.consigneDuMot(vue.numero)"
         [libelleSuite]="libelles.libelleApresQuestion(vue.numero, vue.nombre)"
         (suite)="store.passerALaSuite()"
         (relire)="store.relireUneCarte()"
@@ -34,9 +34,10 @@
     }
     @case ('debat') {
       <app-discussion
+        [moment]="libelles.libelleDebat(vue.resteUnMot)"
         titre="Qui sont les deux complices&nbsp;?"
-        consigne="Parlez-en. Accusez, niez, mentez. Puis chacun votera en secret."
-        libelleSuite="Passer au vote"
+        [consigne]="libelles.consigneDuDebat(vue.resteUnMot)"
+        [libelleSuite]="libelles.libelleApresDebat(vue.resteUnMot)"
         (suite)="store.passerALaSuite()"
         (relire)="store.relireUneCarte()"
       />

@@ -4,20 +4,22 @@ import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import {
   aideDeLaCarte,
-  chapeauFin,
+  consigneDuDebat,
+  consigneDuMot,
   consigneLecture,
   descriptionVibrations,
   exempleDePartie,
   introDeLAlibi,
+  libelleApresDebat,
   libelleApresLecture,
   libelleApresQuestion,
   libelleApresVote,
+  libelleDebat,
   libelleQuestion,
   messageConfiguration,
   reglesDuJeu,
-  texteDesSoupcons,
   texteDuCamp,
-  titreFin,
+  verdictEnChiffres,
 } from './libelles';
 
 const phrases = (texte: string): string[] =>
@@ -57,13 +59,15 @@ describe('les règles des Complices', () => {
       '4 à 10',
       'le même alibi',
       'ne savent pas qui est l’autre',
-      'trois choses',
       'un seul mot',
       'le droit de mentir',
-      'deux prénoms',
-      'son prénom et celui de l’autre',
-      'Plus de complices que d’innocents',
-      'même à égalité',
+      'Après deux mots, discutez.',
+      'Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
+      'Chacun redit ses deux premiers mots, puis ajoute le nouveau',
+      'Craquement, souffler, cousin',
+      'touche son prénom et celui de l’autre',
+      'plus nombreux que les innocents',
+      'À égalité, les innocents gagnent',
       'aucun point',
     ]) {
       assert.ok(regles.includes(passage), passage);
@@ -91,8 +95,20 @@ describe('la carte', () => {
     assert.equal(texteDuCamp(false), 'Innocent');
     assert.equal(introDeLAlibi(true), 'Vous étiez');
     assert.equal(introDeLAlibi(false), 'Tu étais');
-    assert.equal(aideDeLaCarte(true), 'Trouve l’autre complice.');
-    assert.equal(aideDeLaCarte(false), 'Tu as le droit de mentir.');
+  });
+
+  it('donne à chaque camp sa mission, aussi longue pour l’un que pour l’autre', () => {
+    const complice = aideDeLaCarte(true);
+    const innocent = aideDeLaCarte(false);
+    assert.equal(
+      innocent.replaceAll('\u00a0', ' '),
+      'Trouve les deux complices. Tu peux te faire passer pour l’un d’eux : ils se tromperont.',
+    );
+    assert.equal(
+      complice.replaceAll('\u00a0', ' '),
+      'Trouve l’autre complice. Méfie-toi des innocents : ils mentent pour te tromper.',
+    );
+    assert.ok(Math.abs(complice.length - innocent.length) <= 8);
   });
 
   it('se lit selon le mode choisi sur le téléphone', () => {
@@ -108,46 +124,51 @@ describe('les boutons', () => {
     assert.equal(libelleApresLecture(false), 'Joueur suivant');
     assert.equal(libelleApresLecture(true), 'Premier mot');
     assert.equal(libelleQuestion(2, 3), 'Mot 2 sur 3');
-    assert.equal(libelleApresQuestion(2, 3), 'Mot suivant');
-    assert.equal(libelleApresQuestion(3, 3), 'Ouvrir le débat');
-    assert.equal(libelleApresQuestion(2, 2), 'Ouvrir le débat');
+    assert.equal(libelleApresQuestion(1, 3), 'Mot suivant');
+    assert.equal(libelleApresQuestion(2, 3), 'Ouvrir la discussion');
+    assert.equal(libelleApresQuestion(3, 3), 'Dernière discussion');
+    assert.equal(libelleApresQuestion(1, 2), 'Mot suivant');
+    assert.equal(libelleApresQuestion(2, 2), 'Dernière discussion');
+    assert.equal(libelleDebat(true), 'Première discussion');
+    assert.equal(libelleDebat(false), 'Dernière discussion');
+    assert.equal(libelleApresDebat(true), 'Dernier mot');
+    assert.equal(libelleApresDebat(false), 'Passer au vote');
     assert.equal(libelleApresVote(false), 'Joueur suivant');
     assert.equal(libelleApresVote(true), 'Finir le vote');
   });
 });
 
 describe('la fin', () => {
-  it('nomme le camp vainqueur', () => {
-    assert.equal(titreFin('complices'), 'Les complices gagnent');
-    assert.equal(titreFin('innocents'), 'Les innocents gagnent');
-  });
-
-  it('dit pourquoi : combien ont trouvé dans chaque camp', () => {
+  it('compte, puis conclut', () => {
     for (const [trouveurs, temoins, attendu] of [
-      [2, 0, 'Les deux complices se sont trouvés. Aucun innocent ne les a démasqués.'],
-      [2, 1, 'Les deux complices se sont trouvés. Un seul innocent les a démasqués.'],
-      [
-        2,
-        2,
-        'Les deux complices se sont trouvés. 2 innocents les ont démasqués. À égalité, les innocents gagnent.',
-      ],
-      [2, 3, 'Les deux complices se sont trouvés. 3 innocents les ont démasqués.'],
-      [1, 0, 'Un seul complice a trouvé l’autre. Aucun innocent ne les a démasqués.'],
-      [
-        1,
-        1,
-        'Un seul complice a trouvé l’autre. Un seul innocent les a démasqués. À égalité, les innocents gagnent.',
-      ],
-      [0, 0, 'Aucun complice n’a trouvé l’autre.'],
-      [0, 1, 'Aucun complice n’a trouvé l’autre. Un seul innocent les a démasqués.'],
+      [1, 1, 'Un partout : les innocents gagnent.'],
+      [2, 2, 'Deux partout : les innocents gagnent.'],
+      [0, 0, 'Zéro partout : les innocents gagnent.'],
+      [2, 1, 'Deux contre un : les complices gagnent.'],
+      [1, 0, 'Un contre zéro : les complices gagnent.'],
+      [0, 8, 'Huit contre zéro : les innocents gagnent.'],
     ] as const) {
-      assert.equal(chapeauFin(trouveurs, temoins), attendu);
+      assert.equal(verdictEnChiffres(trouveurs, temoins).replaceAll('\u00a0', ' '), attendu);
     }
   });
+});
 
-  it('compte ceux qui ont cru au bluff', () => {
-    assert.equal(texteDesSoupcons(1), 'Un innocent y a cru.');
-    assert.equal(texteDesSoupcons(3), '3 innocents y ont cru.');
+describe('les consignes de la table', () => {
+  it('demandent un mot, puis de redire les deux premiers avec le dernier', () => {
+    assert.equal(consigneDuMot(1), 'Pense à ton alibi. Chacun dit un seul mot. Mentir est permis.');
+    assert.equal(consigneDuMot(2), consigneDuMot(1));
+    assert.equal(consigneDuMot(3), 'Chacun redit ses deux premiers mots, puis ajoute le nouveau.');
+  });
+
+  it('disent ce qu’on a le droit de dire, puis renvoient aux premiers mots', () => {
+    assert.equal(
+      consigneDuDebat(true),
+      'Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
+    );
+    assert.equal(
+      consigneDuDebat(false),
+      'Faites court. Repensez aux premiers mots de chacun, puis votez en secret.',
+    );
   });
 });
 
