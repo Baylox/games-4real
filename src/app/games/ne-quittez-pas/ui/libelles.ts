@@ -22,13 +22,14 @@ const partageEnMots = (joueurs: string, nombre: number): string => {
 /** Les règles affichées sur l'écran de configuration. Les nombres viennent du jeu. */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Une bande de voleurs se cache parmi vous : à l’aube, il faudra accuser les bons.',
+    but: 'Des voleurs se cachent parmi vous : trouvez ceux qui ont volé.',
     etapes: [
-      'Chacun lit son camp en secret : la maison, ou la bande. Les voleurs de la bande se connaissent.',
-      'Le téléphone sonne. La table choisit qui décroche. On ne décroche qu’une seule fois.',
-      'Celui qui décroche répond à voix haute. Il lit aussi un tuyau, toujours vrai. Puis il raccroche et raconte.',
-      'La maison dit toujours la vérité. La bande peut mentir. Un voleur qui décroche vole un tableau.',
-      'À l’aube, le téléphone compte les tableaux volés. Accusez tous ceux qui ont volé, et la maison gagne. Un innocent accusé, et la bande gagne.',
+      'Chacun lit son camp en secret : la maison (les honnêtes) ou la bande (les voleurs). Les voleurs se connaissent.',
+      'Le téléphone fait semblant de sonner : personne n’appelle vraiment. La table choisit qui décroche. On ne décroche qu’une seule fois.',
+      'Qui décroche joue la scène. Il répond à voix haute à des questions que lui seul voit.',
+      'Il lit aussi un tuyau sur deux autres joueurs : même camp, ou camps opposés. Ce tuyau est toujours vrai.',
+      'Il le raconte à la table. La maison dit toujours la vérité. La bande peut mentir.',
+      'Un voleur qui décroche vole un tableau. À la fin, accusez ceux qui ont volé. Un innocent accusé, et la bande gagne.',
     ],
     details: [
       {
@@ -39,6 +40,14 @@ export function reglesDuJeu(): ReglesDuJeu {
           partageEnMots('6', 6),
           partageEnMots('7 ou 8', 7),
           'À 4 joueurs, un cinquième client dort. Le dormeur est de la maison ou de la bande. Il ne décroche pas et ne vote pas.',
+        ],
+      },
+      {
+        titre: 'Pourquoi décrocher',
+        lignes: [
+          'L’appel donne un indice à toute la table.',
+          'Mais si c’est un voleur qui décroche, il vole, et son récit peut être faux.',
+          'Écoutez aussi ses réponses : la table n’entend pas les questions.',
         ],
       },
       {
