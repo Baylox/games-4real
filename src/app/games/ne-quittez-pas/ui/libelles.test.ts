@@ -33,9 +33,22 @@ describe('les règles de Ne quittez pas', () => {
   const regles = reglesDuJeu();
   const tout = simple(textesDesRegles(regles).join(' '));
 
-  it('se lisent facilement, en cinq étapes', () => {
+  it('se lisent facilement, en six étapes', () => {
     assert.deepEqual(fautesDeLectureFacile(regles), []);
-    assert.equal(regles.etapes.length, 5);
+    assert.equal(regles.etapes.length, 6);
+  });
+
+  it('expliquent d’emblée que personne n’appelle, et qui est la maison et la bande', () => {
+    const essentiel = simple([regles.but, ...regles.etapes].join(' '));
+    for (const passage of [
+      'personne n’appelle vraiment',
+      'la maison (les honnêtes) ou la bande (les voleurs)',
+      'que lui seul voit',
+      'La maison dit toujours la vérité',
+      'Un innocent accusé, et la bande gagne',
+    ]) {
+      assert.ok(essentiel.includes(passage), passage);
+    }
   });
 
   it('disent tout ce qu’il faut pour jouer et gagner', () => {

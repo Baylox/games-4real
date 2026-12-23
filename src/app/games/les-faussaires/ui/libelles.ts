@@ -14,14 +14,14 @@ import type { Bilan } from '../domaine/vote';
 import type { SuiteDuDebat } from '../session/types';
 
 const LA_NUIT_ET_LE_JOUR = [
-  'La nuit, le téléphone fait le tour. Chacun lit en secret son camp et un télégramme.',
-  'Le télégramme dit si un autre joueur est honnête ou faussaire. Il peut être faux.',
-  'Touche ensuite le prénom de celui à qui tu fais le plus confiance.',
-  'Le jour, chacun raconte son télégramme, vrai ou inventé. Il demande à un autre : « Et toi, tu as lu quoi ? » Puis vous débattez.',
+  'La nuit, le téléphone fait le tour. Chacun lit en secret son camp : honnête ou faussaire.',
+  'Il lit aussi un télégramme sur un autre joueur : « Paul est honnête », par exemple. Chaque nuit, un honnête au moins lit un télégramme faux, sans le savoir.',
+  'Touche ensuite un prénom. Honnête, ton choix ne change rien. Faussaire, celui que tu touches lira un télégramme faux la nuit suivante.',
+  'Le jour, posez le téléphone. Chacun dit ce qu’il a lu, en vrai ou en mentant. Puis vous débattez.',
 ] as const;
 
 const CE_QUE_DIT_UN_TELEGRAMME = [
-  'Un exemple : « Paul est honnête », ou « Paul est faussaire ».',
+  'Chacun raconte le sien, puis demande à un autre : « Et toi, tu as lu quoi ? »',
   'Le tien ne parle jamais de toi.',
   'Il parle chaque nuit d’une autre personne, tant que c’est possible.',
   'Rien ne te prévient s’il est faux.',
@@ -62,6 +62,7 @@ function reglesAUnFaussaire(): ReglesDuJeu {
           'Un seul faussaire se cache parmi vous.',
           'Il y a deux nuits et deux débats.',
           'Personne n’est éliminé.',
+          'Un seul téléphone suffit : pas de cartes, pas de matériel.',
         ],
       },
       {
@@ -102,6 +103,7 @@ function reglesADeux({ vote }: Format): ReglesDuJeu {
         lignes: [
           'Les deux faussaires se connaissent.',
           'Personne n’est éliminé.',
+          'Un seul téléphone suffit : pas de cartes, pas de matériel.',
           'Il y a trois nuits et trois votes au plus.',
         ],
       },
