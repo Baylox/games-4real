@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { figer } from '../domaine/aides-test';
 import {
   BRUNO,
+  confier,
   continuer,
   demarrer,
   demarrerA4,
@@ -37,7 +38,7 @@ const auJoueur = (session: SessionFaussaires, joueur: number): SessionFaussaires
   while (courante.etape.phase === 'nuit' && courante.etape.joueur < joueur) {
     courante = poserLaCarte(voirTelegramme(courante), horloge);
     if (courante.etape.phase === 'nuit' && courante.etape.temps === 'confiance') {
-      courante = faireConfiance(courante, courante.etape.joueur === 0 ? 2 : 0, horloge);
+      courante = confier(courante, courante.etape.joueur === 0 ? 2 : 0);
     }
   }
   return courante;
@@ -88,6 +89,23 @@ describe('ce que voit celui qui tient le téléphone, la nuit', () => {
     assert.deepEqual(noms(nuitEnCours(lendemain).autres), ['Chloé', 'David', 'Emma', 'Fanny']);
   });
 
+  it('confirme au faussaire qui lira un faux, et à l’honnête que son choix ne change rien', () => {
+    const choix = (session: SessionFaussaires) => poserLaCarte(voirTelegramme(session), horloge);
+    const honnete = faireConfiance(choix(demarrer()), 3, () => 0);
+    assert.deepEqual(nuitEnCours(honnete).confirmation, { victime: null, complice: null });
+
+    const bruno = choix(auJoueur(demarrer(), BRUNO));
+    assert.equal(nuitEnCours(bruno).confirmation, null);
+    assert.deepEqual(nuitEnCours(faireConfiance(bruno, 3, () => 0)).confirmation, {
+      victime: 'David',
+      complice: null,
+    });
+    assert.deepEqual(nuitEnCours(faireConfiance(bruno, EMMA, () => 0)).confirmation, {
+      victime: 'Alice',
+      complice: 'Emma',
+    });
+  });
+
   it('signale le dernier lecteur et la dernière nuit', () => {
     assert.equal(nuitEnCours(demarrer()).dernier, false);
     assert.equal(nuitEnCours(auJoueur(demarrer(), 5)).dernier, true);
@@ -101,6 +119,20 @@ describe('le jour', () => {
     assert.equal(debatEnCours(passerLaNuit(debut)).premier.prenom, 'Alice');
     const lendemain = continuer(jouerLaJournee(debut, BRUNO));
     assert.equal(debatEnCours(passerLaNuit(lendemain)).premier.prenom, 'Chloé');
+  });
+
+  it('annonce chaque matin les faux de la nuit, sans jamais dire s’il y en a un ou deux', () => {
+    const matin = (session: SessionFaussaires) => debatEnCours(passerLaNuit(session)).faux;
+    assert.equal(matin(demarrer()), 'un-ou-deux');
+    assert.equal(matin(demarrerA5()), 'un');
+    assert.equal(matin(demarrerA4()), 'un');
+    assert.equal(debatEnCours(jusquAuSecondDebatA4()).faux, 'un');
+    // Les deux faussaires ont touché le même honnête : un seul faux, et l'annonce ne le dit pas.
+    const memeVictime = continuer(
+      jouerLaJournee(demarrerA5(), 0, (joueur) => (joueur === 3 ? 0 : 3)),
+    );
+    assert.equal(matin(memeVictime), 'un-ou-deux');
+    assert.equal(matin(continuer(jouerLaJournee(demarrerA5(), BRUNO))), 'un');
   });
 
   it('rappelle les camps déjà révélés et où en est la partie', () => {

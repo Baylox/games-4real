@@ -4,12 +4,15 @@ export type Etape =
   /**
    * Le téléphone fait le tour. `lecture` : le joueur lit son télégramme, `vu` dès qu'il l'a affiché.
    * `confiance` : il touche le prénom de celui à qui il se fie, sauf la dernière nuit.
+   * `confirmation` : il lit en secret ce que change son choix, `vu` dès qu'il l'a affiché.
    */
   | {
       readonly phase: 'nuit';
       readonly joueur: number;
-      readonly temps: 'lecture' | 'confiance';
+      readonly temps: 'lecture' | 'confiance' | 'confirmation';
       readonly vu: boolean;
+      /** À la confirmation, le complice qu'un faussaire a touché : un honnête est truqué à sa place. */
+      readonly complice?: number;
     }
   /** Toute la table débat. `fin` : l'heure où le minuteur tombe à zéro ; il ne bloque rien. */
   | { readonly phase: 'debat'; readonly fin: number }

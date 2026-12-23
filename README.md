@@ -82,7 +82,9 @@ gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement 
 Huitième jeu : **Les faussaires**. De 4 à 10 joueurs. À partir de 6, deux faussaires qui se connaissent, et trois
 nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
 être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
-qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le jour, la table débat, puis
+qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Une carte secrète confirme ensuite
+à chacun l’effet de son choix. Le matin, le téléphone annonce si un honnête a lu un faux, ou « un ou
+deux ». Le jour, chacun raconte son télégramme et passe la parole, la table débat, puis
 vote en secret ; le camp du joueur désigné est révélé, et personne n’est éliminé. Les honnêtes gagnent
 en démasquant les deux faussaires, les faussaires à la seconde erreur. À 5, les règles sont les mêmes,
 mais la table vote en montrant du doigt, sans faire tourner le téléphone. À 4, un seul faussaire se
@@ -391,12 +393,17 @@ soit la taupe, jusqu'à la révélation, sauf pour celui qui lit son rôle (vér
 même vibration. Une fin déclarée par erreur s'annule tant qu'on n'a pas voté. La pendule se reprend
 après un rechargement comme à La pendule d’échecs.
 
-La session des Faussaires passe par les états `nuit` (lire, puis dire à qui l'on se fie), `debat`,
+La session des Faussaires passe par les états `nuit` (lire, dire à qui l'on se fie, puis lire la
+confirmation, sauf la dernière nuit), `debat`,
 `vote`, `depouillement` ou `egalite`, `revelation` et `fin`. Les télégrammes d'une nuit sont tirés à son
 début et gardés dans la session, avec leurs auteurs : un rechargement ne les change pas. La vue donnée
-aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, qu'un télégramme est faux. Hors de la carte
+aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, quel télégramme est faux. Hors de la carte
 à maintenir, un honnête et un faussaire ont le même écran, et la carte a la même hauteur pour les deux :
-garder cette règle dans tout changement. La chance d'avoir un ou deux faux la première nuit dépend du
+garder cette règle dans tout changement. L'annonce du matin (`fauxAnnonces`, `domaine/nuit.ts`) ne se
+déduit que de ce que toute la table sait déjà, et doit rester vraie : si un faussaire touche son
+complice, un honnête tiré au sort est truqué à sa place (`victimeDe`), et la confirmation le lui dit. Un
+faussaire démasqué le jour même perd son dernier truquage. Un lecteur ne lit jamais deux télégrammes sur
+la même personne, tant qu'il en reste une autre. La chance d'avoir un ou deux faux la première nuit dépend du
 nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites
 dans l'issue du jeu et équilibre les deux camps. Ce qui change avec la taille de la table tient dans
 `formatDe` (`domaine/format.ts`) : nombre de faussaires, de nuits, d'erreurs permises, moment de
@@ -493,7 +500,7 @@ et sans navigateur :
   quitté tout en bas, et ne bouge pas pendant qu'on y agit.
   Pour Les faussaires (`e2e/les-faussaires.spec.ts`) : une partie gagnée par chaque camp, une partie
   complète à 5 et deux à 4, les faux
-  retrouvés en comparant les télégrammes lus aux camps, une égalité tranchée par la table, la reprise en
+  retrouvés en comparant les télégrammes lus aux camps et aux confirmations, une égalité tranchée par la table, la reprise en
   pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
   prénoms dans les trois affichages.
   Pour Les filous (`e2e/les-filous.spec.ts`) : une partie complète avec un contrat réussi, un découvert

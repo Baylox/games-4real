@@ -107,7 +107,31 @@ async function lireSonTelegramme(
   };
 }
 
-/** Une nuit entière. `seFier` : le prénom que touche chacun ; jamais appelé la dernière nuit. */
+/**
+ * Après le choix, chacun lit en secret ce qu'il change : qui lira un faux, pour un faussaire. S'il a
+ * touché son complice, la confirmation nomme l'honnête tiré au sort à sa place.
+ */
+async function lireLaConfirmation(
+  page: Page,
+  pendantLAppui: () => Promise<void> = async () => undefined,
+): Promise<string> {
+  await expect(titre(page)).toHaveText('Ton choix est noté');
+  const carte = page.getByTestId('confirmation');
+  await expect(carte).toHaveCount(0);
+  await page.getByTestId('bouton-mot').hover();
+  await page.clock.fastForward(UN_INSTANT);
+  await page.mouse.down();
+  const texte = ((await carte.textContent()) ?? '').trim();
+  await pendantLAppui();
+  await page.mouse.up();
+  await expect(carte).toHaveCount(0);
+  return texte;
+}
+
+/**
+ * Une nuit entière. `seFier` : le prénom que touche chacun ; jamais appelé la dernière nuit. `victimes`
+ * reçoit les prénoms de ceux qui liront un faux la nuit suivante, tels que les faussaires les ont lus.
+ */
 async function passerLaNuit(
   page: Page,
   numero: number,
@@ -115,6 +139,7 @@ async function passerLaNuit(
   seFier: (prenom: string, lectures: Nuit) => string,
   verifier: Verification = rienAVerifier,
   nuits = TROIS_NUITS,
+  victimes = new Set<string>(),
 ): Promise<Nuit> {
   const lectures = new Map<string, Lecture>();
   for (const [rang, prenom] of lecteurs.entries()) {
@@ -133,16 +158,35 @@ async function passerLaNuit(
       if (rang === 0) {
         await verifier(`nuit${numero}-confiance`);
       }
-      await choisir(
-        page,
-        seFier(prenom, lectures),
-        dernier ? 'Commencer le débat' : 'Joueur suivant',
-      );
+      const choisi = seFier(prenom, lectures);
+      await choisir(page, choisi, 'Valider');
+      if (rang === 0) {
+        await verifier(`nuit${numero}-confirmation-1`);
+      }
+      const faussaire = lectures.get(prenom)?.camp === 'faussaire';
+      const effet = await lireLaConfirmation(page, async () => {
+        if (faussaire || rang === 0) {
+          await verifier(`nuit${numero}-carte-effet-${rang + 1}`);
+        }
+      });
+      if (faussaire) {
+        const lu = /^(?:(.+) est avec toi\. )?La nuit prochaine, (.+) lira un faux\.$/.exec(effet);
+        expect(lu, effet).not.toBeNull();
+        expect(lu?.[1] ?? lu?.[2]).toBe(choisi);
+        victimes.add(lu?.[2] ?? '');
+      } else {
+        expect(effet).toMatch(
+          /^Ton choix ne change rien\. Il cache (le faussaire|les faussaires)\.$/,
+        );
+      }
+      await toucher(page, dernier ? 'Commencer le débat' : 'Joueur suivant');
     } else {
       await toucher(page, dernier ? 'Commencer le débat' : 'Joueur suivant');
     }
   }
-  await expect(titre(page)).toHaveText('Le débat');
+  await expect(titre(page)).toHaveText(
+    /^Cette nuit, (un honnête a|un ou deux honnêtes ont) lu un faux télégramme\.$/,
+  );
   await expect(page.getByTestId('moment')).toHaveText(`Jour ${numero}`);
   await verifier(`jour${numero}-debat`);
   return lectures;
@@ -229,13 +273,19 @@ test('les honnêtes gagnent à la troisième nuit, malgré les télégrammes tru
   await commencerUnePartie(page, PRENOMS);
 
   // Première nuit : un ou deux faux, toujours chez des honnêtes. Les choix se font en aveugle.
-  const choix = new Map<string, string>();
-  const seFier = (prenom: string): string => {
-    const choisi = PRENOMS[(PRENOMS.indexOf(prenom) + 1) % PRENOMS.length];
-    choix.set(prenom, choisi);
-    return choisi;
-  };
-  const premiere = await passerLaNuit(page, 1, PRENOMS, seFier);
+  const seFier = (prenom: string): string =>
+    PRENOMS[(PRENOMS.indexOf(prenom) + 1) % PRENOMS.length];
+  const victimes = new Set<string>();
+  const premiere = await passerLaNuit(
+    page,
+    1,
+    PRENOMS,
+    seFier,
+    rienAVerifier,
+    TROIS_NUITS,
+    victimes,
+  );
+  await expect(titre(page)).toContainText('un ou deux honnêtes');
   const faussaires = auCamp(premiere, 'faussaire');
   const honnetes = auCamp(premiere, 'honnête');
   expect(faussaires).toHaveLength(2);
@@ -248,15 +298,17 @@ test('les honnêtes gagnent à la troisième nuit, malgré les télégrammes tru
   await designer(page, PRENOMS, honnetes[0], honnetes[1], 'honnête');
   await toucher(page, 'Commencer la nuit 2');
 
-  // Seconde nuit : le faux est chez les honnêtes que les faussaires ont touchés, et nulle part ailleurs.
-  const cibles = faussaires
-    .map((prenom) => choix.get(prenom) ?? '')
-    .filter((prenom) => honnetes.includes(prenom));
+  // Seconde nuit : le faux est chez les honnêtes que la confirmation a nommés, et nulle part ailleurs.
   const deuxieme = await passerLaNuit(page, 2, PRENOMS, (prenom) =>
     prenom === honnetes[1] ? honnetes[2] : honnetes[1],
   );
-  expect(lecteursDeFaux(deuxieme, faussaires).sort()).toEqual([...cibles].sort());
+  expect(lecteursDeFaux(deuxieme, faussaires).sort()).toEqual([...victimes].sort());
   expect([...deuxieme.values()].some(({ sujet }) => sujet === honnetes[0])).toBe(false);
+  // Personne ne relit le même télégramme.
+  for (const [prenom, { sujet }] of deuxieme) {
+    expect(sujet).not.toBe(premiere.get(prenom)?.sujet);
+  }
+  await expect(titre(page)).toContainText('un ou deux honnêtes');
 
   // Un faussaire démasqué : il ne reçoit plus le téléphone.
   const [demasque, dernier] = faussaires;
@@ -271,6 +323,7 @@ test('les honnêtes gagnent à la troisième nuit, malgré les télégrammes tru
   const restants = PRENOMS.filter((prenom) => prenom !== demasque);
   const troisieme = await passerLaNuit(page, 3, restants, () => '');
   expect(lecteursDeFaux(troisieme, faussaires)).toEqual([honnetes[1]]);
+  await expect(titre(page)).toContainText('un honnête a lu');
   await expect(page.getByTestId('enjeu')).toContainText('le prochain vote décide de tout');
   await expect(page.getByTestId('revele')).toHaveCount(2);
 
@@ -284,7 +337,9 @@ test('les honnêtes gagnent à la troisième nuit, malgré les télégrammes tru
   await expect(journees).toHaveCount(3);
   await expect(journees.nth(0)).toContainText('truqué d’avance');
   await expect(journees.nth(2).getByTestId('faux')).toHaveText(
-    new RegExp(`^\\s*${honnetes[1]} a lu .* C’était faux, truqué par ${dernier}\\.\\s*$`),
+    new RegExp(
+      `^\\s*${honnetes[1]} a lu .* C’était faux, truqué par ${dernier} pendant la nuit 2\\.\\s*$`,
+    ),
   );
 
   // Le jeu ne rapporte aucun point : rien au classement, rien à reprendre.
@@ -355,13 +410,11 @@ test('à 5, une partie complète : le vote au doigt, sans faire tourner le tél�
   await expect(page.getByLabel('3 min')).toBeChecked();
   await lancer(page);
 
-  const choix = new Map<string, string>();
-  const seFier = (prenom: string): string => {
-    const choisi = table[(table.indexOf(prenom) + 1) % table.length];
-    choix.set(prenom, choisi);
-    return choisi;
-  };
-  const premiere = await passerLaNuit(page, 1, table, seFier);
+  const seFier = (prenom: string): string => table[(table.indexOf(prenom) + 1) % table.length];
+  const victimes = new Set<string>();
+  const premiere = await passerLaNuit(page, 1, table, seFier, rienAVerifier, TROIS_NUITS, victimes);
+  await expect(titre(page)).toContainText('un honnête a lu');
+  await expect(page.getByTestId('chapeau-debat')).toContainText('Et toi, tu as lu quoi\u00a0?');
   const faussaires = auCamp(premiere, 'faussaire');
   const honnetes = auCamp(premiere, 'honnête');
   expect(faussaires).toHaveLength(2);
@@ -372,13 +425,10 @@ test('à 5, une partie complète : le vote au doigt, sans faire tourner le tél�
   // Une erreur : un honnête désigné, qu'on ne propose plus ensuite.
   await accuser(page, table, honnetes[0], 'honnête');
   await toucher(page, 'Commencer la nuit 2');
-  const cibles = faussaires
-    .map((prenom) => choix.get(prenom) ?? '')
-    .filter((prenom) => honnetes.includes(prenom));
   const deuxieme = await passerLaNuit(page, 2, table, (prenom) =>
     prenom === honnetes[1] ? honnetes[2] : honnetes[1],
   );
-  expect(lecteursDeFaux(deuxieme, faussaires).sort()).toEqual([...cibles].sort());
+  expect(lecteursDeFaux(deuxieme, faussaires).sort()).toEqual([...victimes].sort());
   const [demasque, dernier] = faussaires;
   await accuser(
     page,
@@ -461,7 +511,12 @@ test('un rechargement en pleine nuit reprend au même joueur, sans rien révéle
   await commencerUnePartie(page, PRENOMS);
   await lireSonTelegramme(page);
   await toucher(page, 'C’est lu');
-  await choisir(page, 'David', 'Joueur suivant');
+  await choisir(page, 'David', 'Valider');
+
+  // La confirmation revient fermée, et il faut la relire.
+  await page.reload();
+  await lireLaConfirmation(page);
+  await toucher(page, 'Joueur suivant');
 
   // Bruno a lu, mais n'a pas encore reposé sa carte : elle revient fermée.
   const lecture = await lireSonTelegramme(page);
@@ -483,7 +538,9 @@ test('un rechargement en pleine nuit reprend au même joueur, sans rien révéle
   await page.goto('./');
   await expect(page.getByText('Une partie des Faussaires est en cours.')).toBeVisible();
   await page.getByRole('link', { name: 'Reprendre la partie' }).click();
-  await choisir(page, 'Emma', 'Joueur suivant');
+  await choisir(page, 'Emma', 'Valider');
+  await lireLaConfirmation(page);
+  await toucher(page, 'Joueur suivant');
   await expect(titre(page)).toHaveText('Passe le téléphone à Chloé');
 });
 
@@ -582,16 +639,16 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       if (carteOuverte) {
         // Le contenu tient dans la face, en hauteur aussi.
         const depassement = await page
-          .getByTestId('telegramme')
+          .getByTestId(nom.includes('-effet-') ? 'confirmation' : 'telegramme')
           .evaluate((contenu) => contenu.scrollHeight - contenu.clientHeight);
         expect(depassement, nom).toBeLessThanOrEqual(0);
       }
-      if (nom.includes('-lecture-')) {
+      if (nom.includes('-lecture-') || nom.includes('-confirmation-')) {
         const bouton = await page.getByTestId('bouton-mot').boundingBox();
         expect((bouton?.y ?? 0) + (bouton?.height ?? HAUTEUR), nom).toBeLessThanOrEqual(HAUTEUR);
       }
       await page.screenshot({ path: info.outputPath(`${prefixe}-${nom}.png`) });
-      if (!carteOuverte && !nom.includes('-lecture-')) {
+      if (!carteOuverte && !/-(lecture|confirmation)-/.test(nom)) {
         await page.evaluate(() =>
           window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
         );
@@ -628,7 +685,17 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
 
       const seFier = (prenom: string): string =>
         PRENOMS_LONGS[(PRENOMS_LONGS.indexOf(prenom) + 1) % PRENOMS_LONGS.length];
-      const nuit = await passerLaNuit(page, 1, PRENOMS_LONGS, seFier, verifier);
+      // Le second faussaire touche son complice : c'est la plus longue des confirmations.
+      const nuit = await passerLaNuit(
+        page,
+        1,
+        PRENOMS_LONGS,
+        (prenom, lectures) =>
+          lectures.get(prenom)?.camp === 'faussaire'
+            ? (auCamp(lectures, 'faussaire').find((autre) => autre !== prenom) ?? seFier(prenom))
+            : seFier(prenom),
+        verifier,
+      );
       const [premier, second] = auCamp(nuit, 'faussaire');
       const [un, deux] = auCamp(nuit, 'honnête');
 

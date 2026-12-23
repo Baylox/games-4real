@@ -16,6 +16,7 @@ import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../domaine/toucher';
 import { CLE_SESSION_FAUSSAIRES } from '../../session/cles';
 import {
   BRUNO,
+  confier,
   continuer,
   demarrer,
   demarrerA4,
@@ -30,13 +31,7 @@ import {
   passerLaNuit,
   toutLeMondeVote,
 } from '../../session/aides-test';
-import {
-  faireConfiance,
-  passerAuVote,
-  poserLaCarte,
-  voirTelegramme,
-  voter,
-} from '../../session/session';
+import { passerAuVote, poserLaCarte, voirTelegramme, voter } from '../../session/session';
 import type { SessionFaussaires } from '../../session/types';
 import { SessionFaussairesStore } from '../session-faussaires.store';
 import { PartieFaussairesComponent } from './partie-faussaires.component';
@@ -163,7 +158,19 @@ const squelette = (racine: HTMLElement): string =>
   propre(racine.textContent).replace(/Alice|Bruno|Chloé|David|Emma|Fanny/g, '…');
 
 const chezBruno = (): SessionFaussaires =>
-  faireConfiance(poserLaCarte(voirTelegramme(demarrer()), horloge), 2, horloge);
+  confier(poserLaCarte(voirTelegramme(demarrer()), horloge), 2);
+
+/** Après le choix : la confirmation, à lire comme un télégramme, puis le téléphone passe. */
+async function confirmer(montage: Montage, libelle = 'Joueur suivant'): Promise<string> {
+  expect(titre(montage.racine)).toBe('Ton choix est noté');
+  montage.attendre();
+  const appui = element(montage.racine, 'bouton-mot');
+  await declencher(montage, appui, 'pointerdown');
+  const lu = propre(element(montage.racine, 'confirmation').textContent);
+  await declencher(montage, appui, 'pointerup');
+  await toucher(montage, bouton(montage.racine, libelle));
+  return lu;
+}
 
 describe('PartieFaussairesComponent', () => {
   afterEach(() => {
@@ -219,11 +226,38 @@ describe('PartieFaussairesComponent', () => {
 
       expect(titre(montage.racine)).toBe('À qui fais-tu le plus confiance\u00a0?');
       expect(prenoms(montage.racine)).toEqual(['Bruno', 'Chloé', 'David', 'Emma', 'Fanny']);
-      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
-      await choisir(montage, 'David', 'Joueur suivant');
+      expect(bouton(montage.racine, 'Valider').disabled).toBe(true);
+      await choisir(montage, 'David', 'Valider');
+      await confirmer(montage);
 
       expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
       expect(montage.racine.textContent).not.toContain('David');
+    });
+
+    it('confirme le choix en secret, sur le même écran pour un honnête et un faussaire', async () => {
+      const confirmation = async (session: SessionFaussaires, prenom: string) => {
+        TestBed.resetTestingModule();
+        const montage = await monter(session);
+        await lire(montage);
+        await toucher(montage, bouton(montage.racine, 'C’est lu'));
+        await choisir(montage, prenom, 'Valider');
+        const ecran = squelette(montage.racine);
+        expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+        expect(elements(montage.racine, 'confirmation')).toHaveLength(0);
+        return { ecran, lu: await confirmer(montage), apres: titre(montage.racine) };
+      };
+
+      const honnete = await confirmation(demarrer(), 'David');
+      expect(honnete.lu).toBe('Ton choix ne change rien. Il cache les faussaires.');
+      expect(honnete.apres).toBe('Passe le téléphone à Bruno');
+      const faussaire = await confirmation(chezBruno(), 'David');
+      expect(faussaire.lu).toBe('La nuit prochaine, David lira un faux.');
+      const complice = await confirmation(chezBruno(), 'Emma');
+      expect(complice.lu).toMatch(
+        /^Emma est avec toi\. La nuit prochaine, (Alice|Chloé|David|Fanny) lira un faux\.$/,
+      );
+      expect(faussaire.ecran).toBe(honnete.ecran);
+      expect(complice.ecran).toBe(honnete.ecran);
     });
 
     it('ignore un double toucher à l’arrivée d’un écran', async () => {
@@ -232,7 +266,7 @@ describe('PartieFaussairesComponent', () => {
       await toucher(montage, bouton(montage.racine, 'C’est lu'));
       elements(montage.racine, 'choix')[0].click();
       await montage.fixture.whenStable();
-      bouton(montage.racine, 'Joueur suivant').click();
+      bouton(montage.racine, 'Valider').click();
       await montage.fixture.whenStable();
 
       expect(titre(montage.racine)).toBe('À qui fais-tu le plus confiance\u00a0?');
@@ -242,7 +276,8 @@ describe('PartieFaussairesComponent', () => {
       const montage = await monter(demarrer());
       await lire(montage);
       await toucher(montage, bouton(montage.racine, 'C’est lu'));
-      await choisir(montage, 'David', 'Joueur suivant');
+      await choisir(montage, 'David', 'Valider');
+      await confirmer(montage);
       const appui = element(montage.racine, 'bouton-mot');
       await declencher(montage, appui, 'pointerdown');
       await declencher(montage, appui, 'click');
@@ -258,7 +293,10 @@ describe('PartieFaussairesComponent', () => {
       const montage = await monter(demarrer(), stockage);
       await toucher(montage, element(montage.racine, 'bouton-mot'));
       await toucher(montage, bouton(montage.racine, 'C’est lu'));
-      await choisir(montage, 'David', 'Joueur suivant');
+      await choisir(montage, 'David', 'Valider');
+      await toucher(montage, element(montage.racine, 'bouton-mot'));
+      expect(elements(montage.racine, 'confirmation')).toHaveLength(1);
+      await toucher(montage, bouton(montage.racine, 'Joueur suivant'));
       await declencher(montage, element(montage.racine, 'bouton-mot'), 'click');
 
       expect(elements(montage.racine, 'telegramme')).toHaveLength(0);
@@ -269,7 +307,8 @@ describe('PartieFaussairesComponent', () => {
       const montage = await monter(demarrer());
       await lire(montage);
       await toucher(montage, bouton(montage.racine, 'C’est lu'));
-      await choisir(montage, 'David', 'Joueur suivant');
+      await choisir(montage, 'David', 'Valider');
+      await confirmer(montage);
       montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
       await declencher(montage, element(montage.racine, 'bouton-mot'), 'pointerdown');
 
@@ -311,6 +350,20 @@ describe('PartieFaussairesComponent', () => {
   });
 
   describe('le débat', () => {
+    it('ouvre sur le nombre de faux possibles, puis dit comment la parole passe', async () => {
+      const { racine } = await monter(passerLaNuit(demarrerA5()));
+
+      expect(titre(racine)).toBe('Cette nuit, un honnête a lu un faux télégramme.');
+      expect(propre(element(racine, 'chapeau-debat').textContent)).toContain(
+        'Et toi, tu as lu quoi\u00a0?',
+      );
+    });
+
+    it('à la deuxième nuit, ne dit pas s’il y a un faux ou deux', async () => {
+      const { racine } = await monter(passerLaNuit(jouer([0], undefined, demarrerA5())));
+      expect(titre(racine)).toBe('Cette nuit, un ou deux honnêtes ont lu un faux télégramme.');
+    });
+
     it('décompte le temps, puis invite au vote sans rien bloquer', async () => {
       vi.useFakeTimers();
       try {
@@ -420,7 +473,7 @@ describe('PartieFaussairesComponent', () => {
       expect(propre(racine.textContent)).toContain('Les faussaires étaient Bruno et Emma.');
       expect(elements(racine, 'journee')).toHaveLength(3);
       expect(propre(elements(racine, 'journee')[1].textContent)).toContain(
-        'C’était faux, truqué par Bruno et Emma à la fois.',
+        'C’était faux, truqué par Bruno et Emma pendant la nuit 1.',
       );
       expect(propre(elements(racine, 'journee')[0].textContent)).toContain('truqué d’avance');
       expect(ajouter).not.toHaveBeenCalled();
@@ -502,7 +555,7 @@ describe('PartieFaussairesComponent', () => {
       const [premiere, seconde] = elements(racine, 'journee').map((j) => propre(j.textContent));
       expect(premiere).toContain('truqué d’avance');
       expect(premiere).not.toContain('La table a désigné');
-      expect(seconde).toContain('truqué par Bruno');
+      expect(seconde).toContain('truqué par Bruno pendant la nuit 1');
       expect(seconde).toContain('La table a désigné Chloé\u00a0: honnête.');
     });
 

@@ -46,6 +46,50 @@ export function campDe(faussaires: readonly number[], joueur: number): Camp {
   return faussaires.includes(joueur) ? 'faussaire' : 'honnete';
 }
 
+/** Ce que toute la table apprend le matin : jamais le nombre exact quand il peut y en avoir deux. */
+export type FauxAnnonces = 'un' | 'un-ou-deux';
+
+/**
+ * Combien d'honnêtes ont pu lire un faux la dernière nuit, d'après ce que toute la table sait déjà : la
+ * taille de la table la première nuit, les faussaires encore cachés ensuite. Le vrai nombre ne compte
+ * pas : deux faussaires qui truquent le même honnête ne changent pas l'annonce. `null` si personne n'a
+ * lu de faux, ce qui n'arrive que dans une partie enregistrée avant qu'un complice touché soit remplacé.
+ */
+export function fauxAnnonces(
+  nombreJoueurs: number,
+  faussaires: readonly number[],
+  nuits: readonly Nuit[],
+): FauxAnnonces | null {
+  const { telegrammes } = nuits[nuits.length - 1];
+  if (!telegrammes.some(({ truque }) => truque)) {
+    return null;
+  }
+  const unSeul =
+    nuits.length === 1
+      ? CHANCE_D_UN_SEUL_FAUX[nombreJoueurs] === 1
+      : telegrammes.filter(({ lecteur }) => faussaires.includes(lecteur)).length === 1;
+  return unSeul ? 'un' : 'un-ou-deux';
+}
+
+/**
+ * L'honnête dont le prochain télégramme sera truqué : celui que le faussaire a touché, ou un autre au
+ * hasard s'il a touché son complice. Chaque nuit compte ainsi au moins un faux, et l'écran du choix
+ * reste le même pour tous.
+ */
+export function victimeDe(
+  cible: number,
+  faussaires: readonly number[],
+  nombreJoueurs: number,
+  alea: Alea,
+): number {
+  return faussaires.includes(cible)
+    ? piocher(
+        tousLesJoueurs(nombreJoueurs).filter((id) => !faussaires.includes(id)),
+        alea,
+      )
+    : cible;
+}
+
 /** La première nuit, personne n'a encore rien pu truquer : un ou deux télégrammes le sont d'avance. */
 export function premiereNuit(
   nombreJoueurs: number,
@@ -57,43 +101,55 @@ export function premiereNuit(
   const truques = new Map(
     piocherPlusieurs(honnetes, combien, alea).map((id) => [id, [] as number[]]),
   );
-  return ecrireLaNuit(nombreJoueurs, faussaires, [], truques, alea);
+  return ecrireLaNuit(nombreJoueurs, faussaires, [], [], truques, alea);
 }
 
 /**
  * Les nuits suivantes, un télégramme est truqué quand un faussaire pas encore démasqué a touché le
- * prénom de son lecteur la nuit d'avant. Toucher l'autre faussaire ne truque rien.
+ * prénom de son lecteur la nuit d'avant.
  * `reveles` : les joueurs déjà désignés par la table, dont le camp est connu.
+ * `nuits` : celles déjà passées, dans l'ordre.
  */
 export function nuitSuivante(
   nombreJoueurs: number,
   faussaires: readonly number[],
   reveles: readonly number[],
-  confiances: readonly (number | null)[],
+  nuits: readonly Nuit[],
   alea: Alea,
 ): Nuit {
+  const { confiances } = nuits[nuits.length - 1];
   const truques = new Map<number, number[]>();
   for (const faussaire of faussaires) {
     const cible = confiances[faussaire];
-    if (reveles.includes(faussaire) || cible === null || faussaires.includes(cible)) {
+    if (reveles.includes(faussaire) || cible === null) {
       continue;
     }
-    truques.set(cible, [...(truques.get(cible) ?? []), faussaire]);
+    const victime = victimeDe(cible, faussaires, nombreJoueurs, alea);
+    truques.set(victime, [...(truques.get(victime) ?? []), faussaire]);
   }
-  return ecrireLaNuit(nombreJoueurs, faussaires, reveles, truques, alea);
+  return ecrireLaNuit(nombreJoueurs, faussaires, reveles, nuits, truques, alea);
 }
 
 function ecrireLaNuit(
   nombreJoueurs: number,
   faussaires: readonly number[],
   reveles: readonly number[],
+  nuitsPassees: readonly Nuit[],
   truques: ReadonlyMap<number, readonly number[]>,
   alea: Alea,
 ): Nuit {
   const joueurs = tousLesJoueurs(nombreJoueurs);
   const lecteurs = joueurs.filter((id) => !(faussaires.includes(id) && reveles.includes(id)));
   const inconnus = joueurs.filter((id) => !reveles.includes(id));
-  const sujets = repartirLesSujets(lecteurs, inconnus, alea);
+  const dejaLus = nuitsPassees.flatMap(({ telegrammes }) => telegrammes);
+  const sujetsPossibles = lecteurs.map((lecteur) => {
+    const autres = inconnus.filter((id) => id !== lecteur);
+    const nouveaux = autres.filter(
+      (id) => !dejaLus.some((lu) => lu.lecteur === lecteur && lu.sujet === id),
+    );
+    return nouveaux.length > 0 ? nouveaux : autres;
+  });
+  const sujets = repartirLesSujets(sujetsPossibles, inconnus, alea);
   return {
     telegrammes: lecteurs.map((lecteur, rang): Telegramme => {
       const sujet = sujets[rang];
@@ -113,21 +169,19 @@ function ecrireLaNuit(
 
 const contraire = (camp: Camp): Camp => (camp === 'honnete' ? 'faussaire' : 'honnete');
 
-/** De qui parle le télégramme de chaque lecteur : jamais de lui, et de tous à peu près autant. */
+/**
+ * De qui parle le télégramme de chaque lecteur, et de tous à peu près autant. `possibles` : pour chaque
+ * lecteur, ceux sur qui il n'a encore rien lu, ou tous les autres s'il n'en reste pas ; jamais lui.
+ */
 function repartirLesSujets(
-  lecteurs: readonly number[],
+  possibles: readonly (readonly number[])[],
   inconnus: readonly number[],
   alea: Alea,
 ): number[] {
   let meilleurs: number[] = [];
   let moindreEcart = Infinity;
   for (let essai = 0; essai < ESSAIS_DE_REPARTITION; essai++) {
-    const sujets = lecteurs.map((lecteur) =>
-      piocher(
-        inconnus.filter((id) => id !== lecteur),
-        alea,
-      ),
-    );
+    const sujets = possibles.map((parmi) => piocher(parmi, alea));
     const ecart = inconnus
       .map((id) => sujets.filter((sujet) => sujet === id).length)
       .reduce((somme, citations) => somme + citations ** 2, 0);

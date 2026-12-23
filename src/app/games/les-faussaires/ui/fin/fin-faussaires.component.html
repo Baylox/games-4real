@@ -15,7 +15,7 @@
     @for (faux of fauxDe(journee); track faux.lecteur.id) {
       <p data-testid="faux">
         {{ texteDuFaux(faux.lecteur.prenom, faux.sujet.prenom, faux.dit) }}
-        <span class="fin__verite">{{ libelleAuteurs(nomsDe(faux.par)) }}</span>
+        <span class="fin__verite">{{ libelleAuteurs(nomsDe(faux.par), journee.numero) }}</span>
       </p>
     } @empty {
       <p data-testid="faux">Tous les télégrammes étaient vrais.</p>
