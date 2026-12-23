@@ -160,6 +160,7 @@ async function passerLaNuit(
       }
       const choisi = seFier(prenom, lectures);
       await choisir(page, choisi, 'Valider');
+      await expect(titre(page)).toHaveText('Ton choix est noté');
       if (rang === 0) {
         await verifier(`nuit${numero}-confirmation-1`);
       }
