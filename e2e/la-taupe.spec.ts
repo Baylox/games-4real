@@ -53,8 +53,11 @@ async function lancerLaPartie(page: Page): Promise<void> {
 
 /** Attend que l'écran accepte les gestes, puis touche le bouton. */
 async function toucher(page: Page, libelle: string): Promise<void> {
+  const bouton = page.getByRole('button', { name: libelle, exact: true });
+  // Le délai part de l'arrivée de l'écran : l'attendre avant d'avancer l'horloge.
+  await expect(bouton).toBeVisible();
   await page.clock.runFor(LE_TEMPS_DE_LIRE);
-  await page.getByRole('button', { name: libelle, exact: true }).click();
+  await bouton.click();
   await page.clock.runFor(50);
 }
 

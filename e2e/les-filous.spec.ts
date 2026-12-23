@@ -61,8 +61,11 @@ async function commencerUnePartie(page: Page): Promise<void> {
 
 /** Touche un bouton, une fois passé le délai anti double toucher. */
 async function toucher(page: Page, libelle: string): Promise<void> {
+  const bouton = page.getByRole('button', { name: libelle, exact: true });
+  // Le délai part de l'arrivée de l'écran : l'attendre avant d'avancer l'horloge.
+  await expect(bouton).toBeVisible();
   await page.clock.fastForward(UN_INSTANT);
-  await page.getByRole('button', { name: libelle, exact: true }).click();
+  await bouton.click();
 }
 
 /** Les prénoms dans l'ordre du jeu de cette manche, lus sur l'écran de la donne. */

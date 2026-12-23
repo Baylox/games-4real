@@ -60,10 +60,15 @@ async function lancer(page: Page): Promise<void> {
   await expect(page).toHaveTitle('Partie des Complices – La Veillée');
 }
 
-/** Touche un bouton, une fois passé le délai anti double toucher. */
+/**
+ * Touche un bouton, une fois passé le délai anti double toucher. Ce délai part de l'arrivée de
+ * l'écran : avancer l'horloge avant, juste après un rechargement, ferait ignorer le toucher.
+ */
 async function toucher(page: Page, libelle: string): Promise<void> {
+  const bouton = page.getByRole('button', { name: libelle, exact: true });
+  await expect(bouton).toBeVisible();
   await page.clock.fastForward(UN_INSTANT);
-  await page.getByRole('button', { name: libelle, exact: true }).click();
+  await bouton.click();
 }
 
 /** Le joueur maintient le bouton : sa carte n'est à l'écran que le temps de l'appui. */

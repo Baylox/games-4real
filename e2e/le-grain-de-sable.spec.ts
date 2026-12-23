@@ -66,8 +66,11 @@ async function avancer(page: Page, millisecondes: number): Promise<void> {
 
 /** Touche un bouton, une fois passé le délai anti double toucher. */
 async function toucher(page: Page, libelle: string | RegExp): Promise<void> {
+  const bouton = page.getByRole('button', { name: libelle, exact: typeof libelle === 'string' });
+  // Le délai part de l'arrivée de l'écran : l'attendre avant d'avancer l'horloge.
+  await expect(bouton).toBeVisible();
   await avancer(page, UN_INSTANT);
-  await page.getByRole('button', { name: libelle, exact: typeof libelle === 'string' }).click();
+  await bouton.click();
   await avancer(page, UN_RIEN);
 }
 
