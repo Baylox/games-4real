@@ -54,9 +54,12 @@ const texteDesRegles = (nombre: number): string =>
 /** Ce que disent les règles à toutes les tables. */
 const COMMUN = [
   'le téléphone fait le tour',
-  'lit en secret son camp et un télégramme',
-  'le plus confiance',
-  'vrai ou inventé',
+  'lit en secret son camp : honnête ou faussaire',
+  'un télégramme sur un autre joueur',
+  'lit un télégramme faux, sans le savoir',
+  'Honnête, ton choix ne change rien',
+  'en vrai ou en mentant',
+  'Un seul téléphone suffit : pas de cartes, pas de matériel.',
   'Personne n’est éliminé',
   'ne parle jamais de toi',
   'Rien ne te prévient',
