@@ -10,11 +10,14 @@ export interface Partage {
   readonly repondeur: boolean;
 }
 
+/** À 5 et à 6, tout le monde décroche sauf un : la bande, à deux, vole au moins une fois. */
+const appelsDeLaNuit = (nombre: number): number => (nombre === 5 || nombre === 6 ? nombre - 1 : 3);
+
 export function partageDeLaNuit(nombre: number): Partage {
   return {
     sieges: Math.max(nombre, 5),
     voleurs: nombre >= 7 ? 3 : 2,
-    appels: nombre === 6 ? 4 : 3,
+    appels: appelsDeLaNuit(nombre),
     dormeur: nombre < 5,
     repondeur: nombre >= 7,
   };

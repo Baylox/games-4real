@@ -17,7 +17,6 @@ import {
   compterLesTableaux,
   decrocher,
   demarrerSession,
-  departager,
   designer,
   egaliteALAccusation,
   passerALaDesignation,
@@ -133,10 +132,6 @@ export class SessionNuitStore {
 
   designer(joueur: number): void {
     this.appliquerDuPouce((session) => designer(session, joueur));
-  }
-
-  departager(exAequo: readonly number[]): void {
-    this.appliquerDuPouce((session) => departager(session, exAequo, this.alea));
   }
 
   revenirEnArriere(): void {

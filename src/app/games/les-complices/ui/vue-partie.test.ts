@@ -1,12 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ancienDebat,
   demarrer,
   FAUSSE,
   jouer,
   JUSTE,
   lireLesCartes,
   passerAuDebat,
+  passerAuPremierDebat,
   passerAuVote,
   toutLeMondeVote,
 } from '../session/aides-test';
@@ -41,6 +43,7 @@ describe('ce que les écrans des Complices reçoivent', () => {
     for (const session of [
       lireLesCartes(),
       passerAuDebat(),
+      passerAuPremierDebat(),
       relireUneCarte(passerAuDebat()),
       passerAuVote(),
       voter(passerAuVote(), JUSTE),
@@ -66,6 +69,14 @@ describe('ce que les écrans des Complices reçoivent', () => {
   });
 });
 
+describe('la discussion', () => {
+  it('dit s’il reste un mot à demander', () => {
+    assert.deepEqual(vue(passerAuPremierDebat()), { phase: 'debat', resteUnMot: true });
+    assert.deepEqual(vue(passerAuDebat()), { phase: 'debat', resteUnMot: false });
+    assert.deepEqual(vue(ancienDebat()), { phase: 'debat', resteUnMot: false });
+  });
+});
+
 describe('la clé de l’écran', () => {
   it('change à chaque écran, pas quand on lit sa carte', () => {
     const debut = demarrer();
@@ -78,6 +89,7 @@ describe('la clé de l’écran', () => {
       question,
       relecture,
       choisirLaCarteARelire(relecture, 2),
+      passerAuPremierDebat(),
       passerAuDebat(),
       passerAuVote(),
       voter(passerAuVote(), JUSTE),

@@ -76,7 +76,14 @@ export function commencerLaNuit(session: SessionNuit): SessionNuit {
 export function decrocher(session: SessionNuit, alea: Alea): SessionNuit {
   const { joueur } = exigerPhase(session, 'sonnerie');
   const { sieges } = partageDeLaNuit(session.configuration.prenoms.length);
-  const tuyau = tirerTuyau(session.voleurs, sieges, joueur, pairesSorties(session), alea);
+  const tuyau = tirerTuyau(
+    session.voleurs,
+    sieges,
+    joueur,
+    pairesRacontees(session),
+    pairesDonnees(session),
+    alea,
+  );
   return {
     ...session,
     appels: [...session.appels, { joueur, tuyau, recit: null }],
@@ -107,10 +114,9 @@ export function pairesRacontees(session: SessionNuit): Paire[] {
   ];
 }
 
-const pairesSorties = (session: SessionNuit): Paire[] => [
-  ...session.appels.map(({ tuyau }) => tuyau.paire),
-  ...pairesRacontees(session),
-];
+/** Celles des vrais tuyaux, que seuls leurs auditeurs connaissent. */
+const pairesDonnees = (session: SessionNuit): Paire[] =>
+  session.appels.map(({ tuyau }) => tuyau.paire);
 
 /**
  * Ce que dit celui qui vient de raccrocher, vrai ou faux. Rien n'est refusé à un seul camp : un vrai
@@ -143,7 +149,14 @@ export function raconter(session: SessionNuit, recit: Tuyau, alea: Alea): Sessio
   if (repondeur && suite.appels.length === 2) {
     return {
       ...suite,
-      repondeur: tirerTuyau(suite.voleurs, sieges, null, pairesSorties(suite), alea),
+      repondeur: tirerTuyau(
+        suite.voleurs,
+        sieges,
+        null,
+        pairesRacontees(suite),
+        pairesDonnees(suite),
+        alea,
+      ),
       etape: { phase: 'repondeur' },
     };
   }
@@ -175,22 +188,7 @@ export function designer(session: SessionNuit, joueur: number): SessionNuit {
   return vers(session, { phase: 'sonnerie', joueur, tirage: false });
 }
 
-/** Égalité des doigts pointés : le téléphone tire au sort entre les ex æquo. */
-export function departager(
-  session: SessionNuit,
-  exAequo: readonly number[],
-  alea: Alea,
-): SessionNuit {
-  exigerPhase(session, 'designation');
-  exigerParmi(exAequo, peuventDecrocher(session));
-  if (exAequo.length < 2) {
-    throw new ErreurJeu('CHOIX_INVALIDE');
-  }
-  const joueur = exAequo[entierAleatoire(exAequo.length, alea)];
-  return vers(session, { phase: 'sonnerie', joueur, tirage: true });
-}
-
-/** Un doigt a glissé, ou la table veut encore parler. Un tirage au sort, lui, ne se refait pas. */
+/** Un doigt a glissé, ou la table veut encore parler. Le tirage au sort du premier appel, lui, ne se refait pas. */
 export function revenirEnArriere(session: SessionNuit): SessionNuit {
   const etape = exigerPhase(session, 'sonnerie', 'designation', 'accuses');
   if (etape.phase === 'designation') {

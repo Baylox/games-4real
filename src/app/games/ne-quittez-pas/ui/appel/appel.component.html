@@ -43,9 +43,12 @@
       <header class="ecran__entete">
         <p class="moment">Au téléphone</p>
         <h1 class="appel__titre">Relis ton tuyau</h1>
-        <p class="chapeau">Tu vas le raconter. La maison dit vrai. La bande peut mentir.</p>
+        <p class="chapeau">Tu vas le raconter.</p>
       </header>
-      <app-tuyau data-testid="tuyau" [tuyau]="ecran.message" [grand]="true" />
+      <div class="appel__message">
+        <app-tuyau data-testid="tuyau" [tuyau]="ecran.message" [grand]="true" />
+        <p class="appel__aide" data-testid="aide">{{ ecran.aide }}</p>
+      </div>
       <div class="zone-pouce">
         <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
           Raccrocher

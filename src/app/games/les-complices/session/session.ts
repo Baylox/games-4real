@@ -6,8 +6,8 @@ import { ErreurSession } from './erreurs';
 import { exigerPhase } from './phase';
 import { VERSION_SESSION, type Etape, type Listes, type SessionComplices } from './types';
 
-/** Un mot en dit peu : il en faut trois pour que les complices aient une chance de se trouver. */
-const NOMBRE_DE_CONSIGNES = 3;
+/** Les mots dits avant la première discussion ; un dernier, tiré des relances, la suit. */
+export const MOTS_AVANT_LA_DISCUSSION = 2;
 
 export function demarrerSession(
   configuration: Configuration,
@@ -18,7 +18,10 @@ export function demarrerSession(
   validerConfiguration(configuration);
   const nombre = configuration.prenoms.length;
   const complices = tirerComplices(nombre, alea);
-  const questions = tirerNouveaux(listes.questions, dejaVus.questions, NOMBRE_DE_CONSIGNES, alea);
+  const questions = [
+    ...tirerNouveaux(listes.questions, dejaVus.questions, MOTS_AVANT_LA_DISCUSSION, alea),
+    ...tirerNouveaux(listes.relances, dejaVus.relances, 1, alea),
+  ];
   const premier = Math.floor(alea() * nombre);
   return {
     version: VERSION_SESSION,
@@ -55,16 +58,26 @@ export function passerLaCarte(session: SessionComplices): SessionComplices {
   );
 }
 
-/** Tout le monde a répondu : consigne suivante, débat, puis vote. */
+/** Deux mots, une discussion, le dernier mot, une dernière discussion, puis le vote. */
 export function passerALaSuite(session: SessionComplices): SessionComplices {
   const etape = exigerPhase(session, 'question', 'debat');
   if (etape.phase === 'debat') {
-    return vers(session, { phase: 'vote', joueur: 0 });
+    return vers(
+      session,
+      etape.resteUnMot
+        ? { phase: 'question', numero: MOTS_AVANT_LA_DISCUSSION }
+        : { phase: 'vote', joueur: 0 },
+    );
   }
   const numero = etape.numero + 1;
+  if (numero === session.questions.length) {
+    return vers(session, { phase: 'debat' });
+  }
   return vers(
     session,
-    numero < session.questions.length ? { phase: 'question', numero } : { phase: 'debat' },
+    numero === MOTS_AVANT_LA_DISCUSSION
+      ? { phase: 'debat', resteUnMot: true }
+      : { phase: 'question', numero },
   );
 }
 

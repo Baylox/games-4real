@@ -10,7 +10,7 @@ import { partageDeLaNuit } from '../domaine/partage';
 import { memePaire } from '../domaine/tirage';
 import type { Camp, CodeErreur, Raison, Tuyau } from '../domaine/types';
 
-const NOMBRES = ['aucun', 'un', 'deux', 'trois', 'quatre'];
+const NOMBRES = ['aucun', 'un', 'deux', 'trois', 'quatre', 'cinq'];
 
 const enTete = (texte: string): string => texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
 
@@ -46,7 +46,8 @@ export function reglesDuJeu(): ReglesDuJeu {
         lignes: [
           'Au premier appel, le téléphone tire au sort.',
           'Ensuite, parlez-en. À trois, chacun pointe du doigt une autre personne.',
-          'La personne la plus pointée décroche. En cas d’égalité, le téléphone tire au sort.',
+          'La personne la plus pointée décroche.',
+          'En cas d’égalité, la personne qui vient de raccrocher choisit, à voix haute.',
         ],
       },
       {
@@ -63,7 +64,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'Le récit',
         lignes: [
           'Dis deux prénoms, puis « même camp » ou « camps opposés ». Touche-les sur l’écran.',
-          'Un voleur peut changer les prénoms, le reste, ou rien du tout.',
+          'Un voleur peut dire vrai, retourner le camp, ou changer les prénoms.',
           'Garde les questions pour toi : le téléphone les montrera à la fin.',
         ],
       },
@@ -98,11 +99,11 @@ export function exempleDePartie(): ExempleDePartie {
       'Sophie rit : « Donc c’est Hélène ou moi. Bonsoir, Hélène. »',
       'La table choisit Karim. Son tuyau : Paul et Julie sont du même camp.',
       'Karim ment : « Paul et Sophie, même camp. » Il vole aussi un tableau.',
-      'Sophie veut décrocher. « C’est louche », dit Paul. On choisit Julie.',
+      'Julie et Sophie sont à égalité. Karim vient de raccrocher : il choisit Julie.',
       'Julie dit vrai : « Karim et Sophie, même camp. »',
-      'L’aube : un tableau a disparu. Le voleur est Paul, Karim ou Julie.',
-      'Karim et Sophie pointent Julie. Les trois autres pointent Karim.',
-      'Karim avait bien volé : la maison gagne.',
+      'Hélène décroche en dernier. Elle dit vrai : « Paul et Karim, camps opposés. »',
+      'L’aube : un tableau a disparu. Accusez une personne : Paul, Karim, Julie ou Hélène.',
+      'Karim et Sophie pointent Julie. Les autres pointent Karim. Il avait volé : la maison gagne.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
@@ -159,8 +160,8 @@ export const libelleApresLecture = (dernier: boolean): string =>
   dernier ? 'Commencer la nuit' : 'Joueur suivant';
 
 /** À lire à voix haute avant le premier appel : le strict nécessaire. */
-export function annonceDeLaNuit(nombre: number): readonly string[] {
-  const { voleurs, appels, dormeur } = partageDeLaNuit(nombre);
+export function annonceDeLaNuit(nombre: number, appels: number): readonly string[] {
+  const { voleurs, dormeur } = partageDeLaNuit(nombre);
   return [
     `${enTete(NOMBRES[voleurs])} voleurs se cachent parmi vous.`,
     `Le téléphone va sonner ${NOMBRES[appels]} fois.`,
@@ -169,6 +170,15 @@ export function annonceDeLaNuit(nombre: number): readonly string[] {
     ...(dormeur ? ['Le dormeur a un camp, lui aussi. Il ne décroche pas.'] : []),
   ];
 }
+
+/**
+ * Juste avant de raccrocher : ce que chaque camp a le droit de dire. Les deux phrases ont la même
+ * longueur et la même forme : de loin, l'écran ne dit pas qui le tient.
+ */
+export const aideDuRecit = (voleur: boolean): string =>
+  voleur
+    ? 'Dis vrai, retourne le camp, ou change les prénoms.'
+    : 'Dis vrai, répète le tuyau, et ne change aucun mot.';
 
 export const libelleNumeroDAppel = (numero: number, total: number): string =>
   `Appel ${numero} sur ${total}`;
@@ -187,18 +197,22 @@ export function texteDuCompte(vols: number): string {
   }
 }
 
-export function chapeauDuCompte(vols: number, decide: boolean): string {
-  if (!decide) {
-    return 'Il est temps d’accuser.';
-  }
-  return vols === 0 ? 'Aucun voleur n’a décroché.' : 'Seuls des voleurs ont décroché.';
-}
+/** Rien ou tout a disparu : il n'y a personne à accuser. */
+export const chapeauDuCompte = (vols: number): string =>
+  vols === 0 ? 'Aucun voleur n’a décroché.' : 'Seuls des voleurs ont décroché.';
 
-export function texteDeLAccusation(vols: number): string {
-  return vols === 1
-    ? 'Il y a un voleur parmi ceux qui ont décroché. Parlez-en. Puis, à trois, chacun pointe une personne.'
-    : `Il y a ${NOMBRES[vols]} voleurs parmi ceux qui ont décroché. Parlez-en. Puis, à trois, chacun pointe ${NOMBRES[vols]} personnes, une par main.`;
-}
+/** Ce qui entoure les prénoms de ceux qu'on peut accuser. */
+export const accusationAttendue = (
+  vols: number,
+): { readonly debut: string; readonly liaison: string } =>
+  vols === 1
+    ? { debut: 'Accusez une personne\u00a0:', liaison: 'ou' }
+    : { debut: `Accusez ${NOMBRES[vols]} personnes parmi`, liaison: 'et' };
+
+export const signalDeLAccusation = (vols: number): string =>
+  vols === 1
+    ? 'Parlez-en. Puis, à trois, chacun pointe une personne.'
+    : `Parlez-en. Puis, à trois, chacun pointe ${NOMBRES[vols]} personnes, une par main.`;
 
 export const consigneDesAccuses = (vols: number): string =>
   vols === 1

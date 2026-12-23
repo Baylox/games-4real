@@ -1,7 +1,9 @@
 <header class="ecran__entete">
   <h1>Passe le téléphone à <app-prenom [joueur]="votant()" /></h1>
-  <p><strong>Touche les deux complices.</strong></p>
-  <p class="chapeau">Tu es complice&nbsp;? Touche ton prénom et celui de l’autre.</p>
+  <p data-testid="consigne-vote">
+    <strong>Touche les deux complices.</strong> Si tu en es un, touche ton prénom et celui de
+    l’autre.
+  </p>
 </header>
 
 <ul class="vote" role="list" aria-label="Les joueurs">
