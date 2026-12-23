@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
@@ -16,6 +16,15 @@ const PRENOMS_LONGS = [
 
 /** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
 const UN_INSTANT = 600;
+
+/** Ce que lit un voleur, puis la maison, avant de raccrocher. */
+const AIDES = [
+  'Dis vrai, retourne le camp, ou change les prénoms.',
+  'Dis vrai, répète le tuyau, et ne change aucun mot.',
+];
+
+/** À cinq, quatre personnes décrochent : un voleur au moins en fait partie. */
+const APPELS_A_CINQ = 4;
 
 /** Une nuit entière fait une cinquantaine d'écrans : plus que les 30 secondes habituelles. */
 test.setTimeout(90_000);
@@ -168,30 +177,40 @@ const quiDecroche = async (page: Page, prenoms: readonly string[]): Promise<stri
   return prenoms.find((prenom) => texte.includes(prenom)) ?? '';
 };
 
-async function faireSonnerChez(page: Page, prenom: string): Promise<void> {
+async function faireSonnerChez(
+  page: Page,
+  prenom: string,
+  verifier: Verification = rienAVerifier,
+): Promise<void> {
   await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
   await toucher(page, 'Choisir qui décroche');
+  await verifier('designation');
   await choix(page, prenom).click();
   await toucher(page, 'Faire sonner');
 }
 
 /**
- * Une nuit à cinq, chacun disant son vrai tuyau. `suivants` choisit, parmi ceux qui restent, qui
- * décroche aux deuxième et troisième appels. Rend ceux qui ont décroché.
+ * Une nuit entière, à cinq sauf mention contraire, chacun disant son vrai tuyau. `suivants` choisit, parmi ceux qui restent, qui
+ * décroche après le premier appel. Rend ceux qui ont décroché.
  */
 async function passerLaNuit(
   page: Page,
   prenoms: readonly string[],
   suivants: (restants: readonly string[]) => string,
   verifier: Verification = rienAVerifier,
+  appels = APPELS_A_CINQ,
 ): Promise<string[]> {
   await toucher(page, 'Commencer la nuit');
   const appeles: string[] = [];
-  for (let appel = 1; appel <= 3; appel++) {
+  for (let appel = 1; appel <= appels; appel++) {
     if (appel > 1) {
       await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
       await verifier(`debat-${appel}`);
-      await faireSonnerChez(page, suivants(prenoms.filter((p) => !appeles.includes(p))));
+      await faireSonnerChez(
+        page,
+        suivants(prenoms.filter((p) => !appeles.includes(p))),
+        appel === 2 ? verifier : rienAVerifier,
+      );
     }
     await expect(titre(page)).toHaveText('Le téléphone sonne');
     appeles.push(await quiDecroche(page, prenoms));
@@ -208,16 +227,16 @@ async function passerLaNuit(
   return appeles;
 }
 
-async function rejouerLaNuit(page: Page, verifier: Verification = rienAVerifier): Promise<void> {
-  for (const [rang, libelle] of [
-    'Appel suivant',
-    'Appel suivant',
-    'Qui a gagné\u00a0?',
-  ].entries()) {
+async function rejouerLaNuit(
+  page: Page,
+  verifier: Verification = rienAVerifier,
+  appels = APPELS_A_CINQ,
+): Promise<void> {
+  for (let rang = 0; rang < appels; rang++) {
     await expect(titre(page)).toHaveText(/a décroché/);
-    await expect(page.getByTestId('moment')).toHaveText(`Appel ${rang + 1} sur 3`);
+    await expect(page.getByTestId('moment')).toHaveText(`Appel ${rang + 1} sur ${appels}`);
     await verifier(`nuit-${rang + 1}`);
-    await toucher(page, libelle);
+    await toucher(page, rang === appels - 1 ? 'Qui a gagné\u00a0?' : 'Appel suivant');
   }
 }
 
@@ -238,9 +257,14 @@ test('la maison gagne : un voleur décroche, la table l’accuse', async ({ page
     voleurs.length === 1 ? 'Un tableau a disparu.' : 'Deux tableaux ont disparu.',
   );
   await toucher(page, voleurs.length === 1 ? 'Chercher le voleur' : 'Chercher les voleurs');
-  await expect(page.getByTestId('recit')).toHaveCount(3);
+  await expect(page.getByTestId('recit')).toHaveCount(4);
+  for (const prenom of PRENOMS) {
+    await expect(page.getByTestId('accusables').filter({ hasText: prenom })).toHaveCount(
+      appeles.includes(prenom) ? 1 : 0,
+    );
+  }
   await toucher(page, voleurs.length === 1 ? 'Désigner l’accusé' : 'Désigner les accusés');
-  await expect(page.getByTestId('choix')).toHaveCount(3);
+  await expect(page.getByTestId('choix')).toHaveCount(4);
   for (const voleur of voleurs) {
     await choix(page, voleur).click();
   }
@@ -287,53 +311,90 @@ test('la bande gagne : deux égalités de suite à l’aube', async ({ page }) =
   await expect(titre(page)).toHaveText(passeA('Alice'));
 });
 
-test('la bande gagne : un voleur ment, et la table accuse un innocent', async ({ page }) => {
+test('la bande gagne : une égalité, un voleur ment, et la table accuse un innocent', async ({
+  page,
+}) => {
   await commencerUnePartie(page, PRENOMS);
   const { bande, maison } = await lireToutesLesCartes(page, PRENOMS);
   await toucher(page, 'Commencer la nuit');
   const premier = await quiDecroche(page, PRENOMS);
-  await raconter(page, await tenirLAppel(page, PRENOMS));
-
-  // Égalité au deuxième appel : entre les deux voleurs, ou entre deux innocents si un voleur a déjà
-  // décroché. Dans les deux cas, un seul tableau disparaît de la nuit.
-  const exAequo = bande.includes(premier) ? maison.slice(0, 2) : bande;
-  await toucher(page, 'Choisir qui décroche');
-  await toucher(page, 'Il y a égalité');
-  for (const prenom of exAequo) {
-    await choix(page, prenom).click();
-  }
-  await toucher(page, 'Tirer au sort');
-  await expect(page.getByRole('button', { name: 'Choisir quelqu’un d’autre' })).toHaveCount(0);
-  const deuxieme = await quiDecroche(page, PRENOMS);
-  expect(exAequo).toContain(deuxieme);
-  const tuyau = await tenirLAppel(page, PRENOMS);
-  const mensonge: Tuyau = {
-    ...tuyau,
-    camps: tuyau.camps === 'Même camp' ? 'Camps opposés' : 'Même camp',
+  const appeles = [premier];
+  const mentir = async (): Promise<void> => {
+    const tuyau = await tenirLAppel(page, PRENOMS);
+    await raconter(page, {
+      ...tuyau,
+      camps: tuyau.camps === 'Même camp' ? 'Camps opposés' : 'Même camp',
+    });
   };
-  await raconter(page, bande.includes(deuxieme) ? mensonge : tuyau);
-  await expect(page.getByTestId('recit')).toHaveCount(2);
+  if (bande.includes(premier)) {
+    await mentir();
+  } else {
+    await raconter(page, await tenirLAppel(page, PRENOMS));
+  }
 
-  const dernier = PRENOMS.find(
-    (prenom) => maison.includes(prenom) && ![premier, deuxieme].includes(prenom),
-  );
-  await faireSonnerChez(page, dernier ?? '');
-  await raconter(page, await tenirLAppel(page, PRENOMS));
+  // Égalité : celui qui vient de raccrocher choisit à voix haute, et la table touche ce prénom. Un
+  // voleur au moins décroche ; l'autre reste à table, donc un seul tableau disparaît.
+  await toucher(page, 'Choisir qui décroche');
+  await expect(page.getByTestId('egalite')).toContainText(premier);
+  await expect(page.getByTestId('egalite')).toContainText('choisit à voix haute');
+  await toucher(page, 'Revenir au débat');
+  const suivants = [
+    ...(bande.includes(premier) ? [] : bande.slice(0, 1)),
+    ...maison.filter((prenom) => prenom !== premier),
+  ];
+  for (const prenom of suivants) {
+    await faireSonnerChez(page, prenom);
+    appeles.push(prenom);
+    if (bande.includes(prenom)) {
+      await mentir();
+    } else {
+      await raconter(page, await tenirLAppel(page, PRENOMS));
+    }
+  }
+  expect(appeles).toHaveLength(APPELS_A_CINQ);
+
   await toucher(page, 'Compter les tableaux');
   await expect(titre(page)).toHaveText('Un tableau a disparu.');
+  await expect(page.getByTestId('accusables')).toContainText('Accusez une personne\u00a0:');
   await toucher(page, 'Chercher le voleur');
   await toucher(page, 'Désigner l’accusé');
-  await choix(page, dernier ?? '').click();
+  await choix(page, appeles.find((prenom) => maison.includes(prenom)) ?? '').click();
   await toucher(page, 'Accuser');
-  await toucher(page, 'Appel suivant');
-  if (bande.includes(deuxieme)) {
-    await expect(page.getByTestId('jugement')).toHaveText('C’était faux.');
-    await expect(page.getByTestId('vol')).toHaveText('Un tableau a disparu.');
+  for (const [rang, prenom] of appeles.entries()) {
+    if (bande.includes(prenom)) {
+      await expect(page.getByTestId('jugement')).toHaveText('C’était faux.');
+      await expect(page.getByTestId('vol')).toHaveText('Un tableau a disparu.');
+    }
+    await toucher(page, rang === APPELS_A_CINQ - 1 ? 'Qui a gagné\u00a0?' : 'Appel suivant');
   }
-  await toucher(page, 'Appel suivant');
-  await toucher(page, 'Qui a gagné\u00a0?');
   await expect(titre(page)).toHaveText('La bande gagne');
   await expect(page.getByTestId('chapeau-fin')).toHaveText('La table a accusé un innocent.');
+});
+
+test('une partie enregistrée avec trois appels se termine avec trois appels', async ({ page }) => {
+  await commencerUnePartie(page, PRENOMS);
+  const { bande } = await lireToutesLesCartes(page, PRENOMS);
+  await expect(page.getByTestId('annonce').filter({ hasText: 'quatre fois' })).toHaveCount(1);
+  await page.evaluate(() => {
+    for (const cle of Object.keys(localStorage)) {
+      const valeur: unknown = JSON.parse(localStorage.getItem(cle) ?? 'null');
+      if (typeof valeur === 'object' && valeur !== null && 'fiches' in valeur) {
+        const fiches = (valeur.fiches as unknown[]).slice(0, 3);
+        localStorage.setItem(cle, JSON.stringify({ ...valeur, fiches }));
+      }
+    }
+  });
+  await page.reload();
+  await expect(page.getByTestId('annonce').filter({ hasText: 'trois fois' })).toHaveCount(1);
+  await passerLaNuit(
+    page,
+    PRENOMS,
+    (restants) => restants.find((prenom) => bande.includes(prenom)) ?? restants[0],
+    rienAVerifier,
+    3,
+  );
+  await toucher(page, 'Compter les tableaux');
+  await expect(titre(page)).toHaveText(/disparu/);
 });
 
 test('un rechargement en plein appel reprend au même endroit, sans montrer le tuyau', async ({
@@ -509,6 +570,92 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     expect(bande).toHaveLength(3);
   });
 
+  /** L'aide de l'autre camp prendrait exactement la même place : de loin, rien ne les distingue. */
+  async function memeEcranPourLesDeuxCamps(page: Page): Promise<void> {
+    const mesures = await page.getByTestId('aide').evaluate((aide, phrases) => {
+      const avant = aide.textContent;
+      const lire = phrases.map((phrase) => {
+        aide.textContent = phrase;
+        const texte = document.createRange();
+        texte.selectNodeContents(aide);
+        const lignes = Array.from(texte.getClientRects()).map(({ width }) => width);
+        return { cadre: JSON.stringify(aide.getBoundingClientRect()), lignes };
+      });
+      aide.textContent = avant;
+      return { lire, connue: phrases.includes(avant.trim()) };
+    }, AIDES);
+    expect(mesures.connue).toBe(true);
+    const [voleur, maison] = mesures.lire;
+    expect(voleur.cadre).toBe(maison.cadre);
+    expect(voleur.lignes).toHaveLength(maison.lignes.length);
+    for (const [rang, largeur] of voleur.lignes.entries()) {
+      expect(Math.abs(largeur - maison.lignes[rang]), `ligne ${rang + 1}`).toBeLessThan(40);
+    }
+  }
+
+  function verificationComplete(page: Page, info: TestInfo, mode: string): Verification {
+    return async (nom) => {
+      const carteOuverte = nom.startsWith('carte-');
+      if (!carteOuverte) {
+        expect.soft(await page.evaluate(() => window.scrollY), `haut de page : ${nom}`).toBe(0);
+      }
+      await page.evaluate(() =>
+        Promise.all(
+          document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+      expect(await defautsDeLecture(page), nom).toEqual([]);
+      if (carteOuverte) {
+        const depassement = await page
+          .getByTestId('carte')
+          .evaluate((contenu) => contenu.scrollHeight - contenu.clientHeight);
+        expect(depassement, nom).toBeLessThanOrEqual(0);
+      }
+      // Pendant l'appel, tout tient sans défiler : celui qui le tient n'a rien à chercher.
+      if (/^(lecture|question|tuyau|raccrocher|sonnerie)/.test(nom)) {
+        const bouton = nom.startsWith('lecture')
+          ? page.getByTestId('bouton-mot')
+          : page.locator('.bouton--principal');
+        const cadre = await bouton.boundingBox();
+        expect((cadre?.y ?? 0) + (cadre?.height ?? HAUTEUR), nom).toBeLessThanOrEqual(HAUTEUR);
+        if (!nom.startsWith('lecture')) {
+          const reste = await page.evaluate(
+            () => document.documentElement.scrollHeight - window.innerHeight,
+          );
+          expect(reste, `défilement : ${nom}`).toBeLessThanOrEqual(1);
+        }
+      }
+      if (nom === 'raccrocher') {
+        await memeEcranPourLesDeuxCamps(page);
+      }
+      await page.screenshot({ path: info.outputPath(`${mode}-${nom}.png`), fullPage: true });
+    };
+  }
+
+  test('à 6, cinq appels : les cinq récits restent lisibles dans le plus grand affichage', async ({
+    page,
+  }, info) => {
+    test.slow();
+    const six = [...PRENOMS_LONGS, 'Marie-Antoinette'];
+    const mode = 'lecture-facile-et-grand-texte';
+    await page.clock.install();
+    await inscrireLesJoueurs(page, six);
+    await choisirLAffichage(page, mode);
+    await page.goto('./#/ne-quittez-pas');
+    await lancer(page);
+    await lireToutesLesCartes(page, six);
+    const verifier = verificationComplete(page, info, `six-${mode}`);
+    const appeles = await passerLaNuit(page, six, ([premier]) => premier, verifier, 5);
+    expect(new Set(appeles).size).toBe(5);
+    await toucher(page, 'Compter les tableaux');
+    await expect(titre(page)).toHaveText(/^(Un tableau a|Deux tableaux ont) disparu\.$/);
+    await verifier('compte');
+    await page.clock.fastForward(UN_INSTANT);
+    await page.getByRole('button', { name: /^Chercher/ }).click();
+    await expect(page.getByTestId('recit')).toHaveCount(5);
+    await verifier('accusation');
+  });
+
   for (const mode of AFFICHAGES) {
     test(`affichage ${mode} : chaque écran se lit sans effort, rien ne dépasse`, async ({
       page,
@@ -520,40 +667,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await page.goto('./#/ne-quittez-pas');
       await expect(titre(page)).toHaveText('Ne quittez pas');
 
-      const verifier: Verification = async (nom) => {
-        const carteOuverte = nom.startsWith('carte-');
-        if (!carteOuverte) {
-          expect.soft(await page.evaluate(() => window.scrollY), `haut de page : ${nom}`).toBe(0);
-        }
-        await page.evaluate(() =>
-          Promise.all(
-            document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
-          ),
-        );
-        expect(await defautsDeLecture(page), nom).toEqual([]);
-        if (carteOuverte) {
-          const depassement = await page
-            .getByTestId('carte')
-            .evaluate((contenu) => contenu.scrollHeight - contenu.clientHeight);
-          expect(depassement, nom).toBeLessThanOrEqual(0);
-        }
-        // Pendant l'appel, tout tient sans défiler : celui qui le tient n'a rien à chercher.
-        if (/^(lecture|question|tuyau|raccrocher|sonnerie)/.test(nom)) {
-          const bouton = nom.startsWith('lecture')
-            ? page.getByTestId('bouton-mot')
-            : page.locator('.bouton--principal');
-          const cadre = await bouton.boundingBox();
-          expect((cadre?.y ?? 0) + (cadre?.height ?? HAUTEUR), nom).toBeLessThanOrEqual(HAUTEUR);
-          if (!nom.startsWith('lecture')) {
-            const reste = await page.evaluate(
-              () => document.documentElement.scrollHeight - window.innerHeight,
-            );
-            expect(reste, `défilement : ${nom}`).toBeLessThanOrEqual(1);
-          }
-        }
-        await page.screenshot({ path: info.outputPath(`${mode}-${nom}.png`), fullPage: true });
-      };
-
+      const verifier = verificationComplete(page, info, mode);
       await verifier('configuration');
       await page.getByText('Les règles du jeu').click();
       await verifier('regles');

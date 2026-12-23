@@ -21,10 +21,10 @@ export function estSessionNuit(valeur: unknown): valeur is SessionNuit {
     voleurs.length === partage.voleurs &&
     estPlace(premier, nombre) &&
     Array.isArray(fiches) &&
-    fiches.length === partage.appels &&
+    estNombreDAppels(fiches.length, nombre, partage) &&
     fiches.every(estFiche) &&
     Array.isArray(appels) &&
-    appels.length <= partage.appels &&
+    appels.length <= fiches.length &&
     sontDesPlaces(
       appels.map((appel) => (estObjet(appel) ? appel['joueur'] : null)),
       nombre,
@@ -34,12 +34,16 @@ export function estSessionNuit(valeur: unknown): valeur is SessionNuit {
         estTuyau(tuyau, partage.sieges) && (recit === null || estTuyau(recit, partage.sieges)),
     ) &&
     (repondeur === null || estTuyau(repondeur, partage.sieges)) &&
-    estEtapeCoherente(valeur as unknown as SessionNuit, partage)
+    estEtapeCoherente(valeur as unknown as SessionNuit)
   );
 }
 
+/** À 5 et à 6, une partie enregistrée avec un appel de moins se termine comme elle a commencé. */
+const estNombreDAppels = (appels: number, nombre: number, partage: Partage): boolean =>
+  appels === partage.appels || ((nombre === 5 || nombre === 6) && appels === partage.appels - 1);
+
 /** Chaque étape suppose ce qui la précède : des appels racontés, la nuit finie, une accusation. */
-function estEtapeCoherente(session: SessionNuit, partage: Partage): boolean {
+function estEtapeCoherente(session: SessionNuit): boolean {
   const etape: unknown = session.etape;
   if (!estObjet(etape)) {
     return false;
@@ -49,7 +53,7 @@ function estEtapeCoherente(session: SessionNuit, partage: Partage): boolean {
   const racontes = appels.filter(({ recit }) => recit !== null).length;
   const tousRacontes = racontes === appels.length;
   const debut = appels.length === 0;
-  const nuitFinie = tousRacontes && appels.length === partage.appels;
+  const nuitFinie = tousRacontes && appels.length === session.fiches.length;
   const enNuit = tousRacontes && !debut && !nuitFinie;
   const appeles = appels.map(({ joueur }) => joueur);
   const { vols, decide } = issueDuCompte(session.voleurs, appeles);

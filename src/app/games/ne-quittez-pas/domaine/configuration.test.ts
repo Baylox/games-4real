@@ -45,8 +45,8 @@ describe('partageDeLaNuit', () => {
       }),
       [
         [4, 5, 2, 3],
-        [5, 5, 2, 3],
-        [6, 6, 2, 4],
+        [5, 5, 2, 4],
+        [6, 6, 2, 5],
         [7, 7, 3, 3],
         [8, 8, 3, 3],
       ],
@@ -57,6 +57,13 @@ describe('partageDeLaNuit', () => {
     for (const nombre of [4, 5, 6, 7, 8]) {
       assert.equal(partageDeLaNuit(nombre).dormeur, nombre === 4);
       assert.equal(partageDeLaNuit(nombre).repondeur, nombre >= 7);
+    }
+  });
+
+  it('à 5 et à 6, garantit qu’un voleur au moins décroche', () => {
+    for (const nombre of [5, 6]) {
+      const { voleurs, appels } = partageDeLaNuit(nombre);
+      assert.ok(voleurs + appels > nombre, `${nombre} joueurs`);
     }
   });
 

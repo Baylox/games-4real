@@ -2,12 +2,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { erreurDeCode, mulberry32, pourChaqueGraine, prenoms } from '../domaine/aides-test';
 import { memePaire, sontDuMemeCamp } from '../domaine/tirage';
+import type { Paire } from '../domaine/types';
 import {
   ALICE,
+  ancienne,
   BRUNO,
   CHLOE,
   DAVID,
   demarrer,
+  demarrerSansVol,
   direLeTuyau,
   EMMA,
   faireSonnerChez,
@@ -28,9 +31,9 @@ import {
   compterLesTableaux,
   decrocher,
   demarrerSession,
-  departager,
   designer,
   egaliteALAccusation,
+  pairesRacontees,
   passerALaDesignation,
   passerApresLeCompte,
   passerAuxAccuses,
@@ -51,8 +54,8 @@ describe('le début d’une partie', () => {
   it('tire les voleurs, qui décroche en premier et ce que l’informateur dira', () => {
     for (const [nombre, sieges, voleurs, appels] of [
       [4, 5, 2, 3],
-      [5, 5, 2, 3],
-      [6, 6, 2, 4],
+      [5, 5, 2, 4],
+      [6, 6, 2, 5],
       [8, 8, 3, 3],
     ] as const) {
       pourChaqueGraine((alea) => {
@@ -70,9 +73,9 @@ describe('le début d’une partie', () => {
     pourChaqueGraine((alea) => {
       const { fiches } = demarrerSession({ prenoms: prenoms(6) }, LISTES, NEUF, alea);
       const questions = fiches.flatMap((fiche) => fiche.questions);
-      assert.equal(questions.length, 12);
-      assert.equal(new Set(questions).size, 12);
-      assert.equal(new Set(fiches.map((fiche) => fiche.jeu.texte)).size, 4);
+      assert.equal(questions.length, 15);
+      assert.equal(new Set(questions).size, 15);
+      assert.equal(new Set(fiches.map((fiche) => fiche.jeu.texte)).size, 5);
       for (const { questions: posees, jeu } of fiches) {
         assert.ok(LISTES.questions.includes(posees[0]) && LISTES.questions.includes(posees[1]));
         assert.ok(LISTES.reactions.includes(posees[2]), 'la dernière réagit au tuyau');
@@ -191,28 +194,15 @@ describe('qui décroche ensuite', () => {
     assert.throws(() => designer(choix, ALICE), erreurDeCode('CHOIX_INVALIDE'));
   });
 
-  it('se tire au sort entre les ex æquo', () => {
-    const choix = passerALaDesignation(debat);
-    const tires = new Set<number>();
-    pourChaqueGraine((alea) => {
-      const { etape } = departager(choix, [BRUNO, DAVID], alea);
-      assert.ok(etape.phase === 'sonnerie' && etape.tirage);
-      tires.add(etape.joueur);
-    });
-    assert.deepEqual([...tires].sort(), [BRUNO, DAVID]);
-    assert.throws(() => departager(choix, [BRUNO], Math.random), erreurDeCode('CHOIX_INVALIDE'));
-    assert.throws(
-      () => departager(choix, [ALICE, BRUNO], Math.random),
-      erreurDeCode('CHOIX_INVALIDE'),
-    );
-  });
-
-  it('se corrige tant que personne n’a décroché, mais pas après un tirage au sort', () => {
+  it('se corrige tant que personne n’a décroché', () => {
     const choisi = faireSonnerChez(debat, DAVID);
     assert.deepEqual(revenirEnArriere(choisi).etape, { phase: 'designation' });
     assert.deepEqual(revenirEnArriere(revenirEnArriere(choisi)).etape, { phase: 'debat' });
-    const tire = departager(passerALaDesignation(debat), [BRUNO, DAVID], Math.random);
-    assert.throws(() => revenirEnArriere(tire), erreurDeCode('PHASE_INCORRECTE'));
+  });
+
+  it('le premier tirage au sort, lui, ne se refait pas', () => {
+    const premier = commencerLaNuit(lireLesCartes());
+    assert.throws(() => revenirEnArriere(premier), erreurDeCode('PHASE_INCORRECTE'));
   });
 });
 
@@ -247,24 +237,91 @@ describe('à 7, le répondeur', () => {
 
   it('se tait à 5', () => {
     assert.deepEqual(passerLaNuit([BRUNO]).etape, { phase: 'debat' });
-    assert.equal(passerLaNuit([BRUNO, CHLOE]).repondeur, null);
+    assert.equal(passerLaNuit([BRUNO, CHLOE, DAVID]).repondeur, null);
+  });
+});
+
+describe('le nombre d’appels', () => {
+  it('à 5, la nuit s’arrête après le quatrième, et quelqu’un a forcément volé', () => {
+    assert.deepEqual(passerLaNuit([BRUNO, CHLOE]).etape, { phase: 'debat' });
+    const aube = passerLaNuit([CHLOE, DAVID, BRUNO]);
+    assert.deepEqual(aube.etape, { phase: 'aube' });
+    assert.deepEqual(peuventDecrocher(aube), [EMMA]);
+  });
+
+  it('une partie enregistrée avec trois appels se termine avec trois appels', () => {
+    const debut = ancienne(demarrer());
+    assert.equal(debut.fiches.length, 3);
+    assert.deepEqual(passerLaNuit([BRUNO, CHLOE], debut).etape, { phase: 'aube' });
+    const fin = finir([BRUNO, CHLOE], [BRUNO], debut);
+    assert.deepEqual(fin.etape, { phase: 'fin' });
+    assert.equal(rejouer(fin, LISTES, NEUF, () => 0.1).fiches.length, 4, 'la suivante en a quatre');
+  });
+
+  it('chacun reçoit un tuyau que la table n’a jamais entendu, quoi que racontent les autres', () => {
+    pourChaqueGraine((alea) => {
+      for (const nombre of [4, 5, 6, 7, 8]) {
+        let session = demarrerSession({ prenoms: prenoms(nombre) }, LISTES, NEUF, alea);
+        const { voleurs } = session;
+        session = commencerLaNuit(lireLesCartes(session));
+        while (session.etape.phase !== 'aube') {
+          session = decrocher(session, alea);
+          const { joueur, tuyau } = session.appels[session.appels.length - 1];
+          assert.equal(tuyau.paire.includes(joueur), false);
+          assert.equal(tuyau.memeCamp, sontDuMemeCamp(voleurs, tuyau.paire));
+          const racontees = pairesRacontees(session);
+          assert.equal(
+            racontees.some((paire) => memePaire(paire, tuyau.paire)),
+            false,
+          );
+          while (session.etape.phase === 'appel') {
+            session = avancerLAppel(session);
+          }
+          // Le pire cas : chacun raconte une autre paire que la sienne.
+          const sieges = Math.max(nombre, 5);
+          const libres = Array.from(
+            { length: sieges * sieges },
+            (_, i): Paire => [Math.floor(i / sieges), i % sieges],
+          ).filter(
+            (paire) =>
+              paire[0] < paire[1] &&
+              !paire.includes(joueur) &&
+              ![tuyau.paire, ...racontees].some((dite) => memePaire(dite, paire)),
+          );
+          const paire = libres[Math.floor(alea() * libres.length)];
+          session = raconter(session, { paire, memeCamp: true }, alea);
+          if (session.etape.phase === 'repondeur') {
+            session = passerLeRepondeur(session);
+          }
+          if (session.etape.phase === 'debat') {
+            session = faireSonnerChez(session, peuventDecrocher(session)[0]);
+          }
+        }
+      }
+    });
   });
 });
 
 describe('l’aube', () => {
   it('arrive après le dernier appel, puis compte les tableaux', () => {
-    const aube = passerLaNuit([BRUNO, CHLOE]);
+    const aube = passerLaNuit([BRUNO, CHLOE, DAVID]);
     assert.deepEqual(aube.etape, { phase: 'aube' });
     assert.deepEqual(compterLesTableaux(aube).etape, { phase: 'compte' });
   });
 
   it('ouvre l’accusation s’il manque un ou deux tableaux', () => {
-    assert.deepEqual(passerALAccusation([BRUNO, CHLOE]).etape, { phase: 'accusation', tour: 1 });
-    assert.deepEqual(passerALAccusation([BRUNO, EMMA]).etape, { phase: 'accusation', tour: 1 });
+    assert.deepEqual(passerALAccusation([BRUNO, CHLOE, DAVID]).etape, {
+      phase: 'accusation',
+      tour: 1,
+    });
+    assert.deepEqual(passerALAccusation([BRUNO, EMMA, CHLOE]).etape, {
+      phase: 'accusation',
+      tour: 1,
+    });
   });
 
   it('passe au récit de la nuit quand rien n’a disparu', () => {
-    assert.deepEqual(passerApresLeCompte(passerAuCompte([CHLOE, DAVID])).etape, {
+    assert.deepEqual(passerApresLeCompte(passerAuCompte([CHLOE, DAVID], demarrerSansVol())).etape, {
       phase: 'nuit',
       appel: 0,
     });
@@ -272,13 +329,13 @@ describe('l’aube', () => {
 });
 
 describe('l’accusation', () => {
-  const choix = passerAuxAccuses(passerALAccusation([BRUNO, EMMA]));
+  const choix = passerAuxAccuses(passerALAccusation([BRUNO, EMMA, CHLOE]));
 
   it('désigne autant de personnes que de tableaux, parmi celles qui ont décroché', () => {
     const suite = accuser(choix, [EMMA, ALICE]);
     assert.deepEqual(suite.accuses, [ALICE, EMMA]);
     assert.deepEqual(suite.etape, { phase: 'nuit', appel: 0 });
-    for (const faux of [[EMMA], [EMMA, EMMA], [EMMA, CHLOE], [ALICE, BRUNO, EMMA]]) {
+    for (const faux of [[EMMA], [EMMA, EMMA], [EMMA, DAVID], [ALICE, BRUNO, EMMA]]) {
       assert.throws(() => accuser(choix, faux), erreurDeCode('CHOIX_INVALIDE'));
     }
   });
@@ -299,8 +356,11 @@ describe('l’accusation', () => {
 
 describe('la fin', () => {
   it('raconte chaque appel, puis donne le vainqueur', () => {
-    let session = accuser(passerAuxAccuses(passerALAccusation([BRUNO, EMMA])), [BRUNO, EMMA]);
-    for (const appel of [0, 1, 2]) {
+    let session = accuser(passerAuxAccuses(passerALAccusation([BRUNO, EMMA, CHLOE])), [
+      BRUNO,
+      EMMA,
+    ]);
+    for (const appel of [0, 1, 2, 3]) {
       assert.deepEqual(session.etape, { phase: 'nuit', appel });
       session = poursuivreLeRecit(session);
     }
@@ -308,7 +368,7 @@ describe('la fin', () => {
   });
 
   it('« Rejouer » repart avec les mêmes joueurs', () => {
-    const fin = finir([BRUNO, CHLOE], [BRUNO]);
+    const fin = finir([BRUNO, CHLOE, DAVID], [BRUNO]);
     const suivante = rejouer(fin, LISTES, NEUF, () => 0.1);
     assert.deepEqual(suivante.configuration, fin.configuration);
     assert.deepEqual(suivante.etape, { phase: 'cartes', joueur: 0, vu: false });
@@ -318,7 +378,11 @@ describe('la fin', () => {
 
 describe('une carte oubliée', () => {
   it('se relit à chaque débat, puis la table reprend où elle en était', () => {
-    for (const depart of [lireLesCartes(), passerLaNuit([]), passerALAccusation([BRUNO, CHLOE])]) {
+    for (const depart of [
+      lireLesCartes(),
+      passerLaNuit([]),
+      passerALAccusation([BRUNO, CHLOE, DAVID]),
+    ]) {
       const choix = relireUneCarte(depart);
       assert.deepEqual(choix.etape, { phase: 'relecture', retour: depart.etape, joueur: null });
       const carte = choisirLaCarteARelire(choix, EMMA);
