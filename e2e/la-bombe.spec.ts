@@ -52,8 +52,11 @@ async function avancer(page: Page, millisecondes: number): Promise<void> {
 
 /** Touche un bouton de la zone du pouce, une fois passé le délai anti double toucher. */
 async function toucher(page: Page, libelle: string): Promise<void> {
+  const bouton = page.getByRole('button', { name: libelle, exact: true });
+  // Le délai part de l'arrivée de l'écran : l'attendre avant d'avancer l'horloge.
+  await expect(bouton).toBeVisible();
   await avancer(page, UN_INSTANT);
-  await page.getByRole('button', { name: libelle, exact: true }).click();
+  await bouton.click();
 }
 
 async function allumerLaMeche(page: Page): Promise<string> {

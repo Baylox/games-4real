@@ -20,8 +20,11 @@ test.beforeEach(async ({ page }) => {
  * le jeu le prendrait pour le second toucher d'un double toucher, et l'ignorerait.
  */
 async function toucher(page: Page, libelle: string): Promise<void> {
+  const bouton = page.getByRole('button', { name: libelle });
+  // Le délai part de l'arrivée de l'écran : l'attendre avant d'avancer l'horloge.
+  await expect(bouton).toBeVisible();
   await page.clock.fastForward(UN_INSTANT);
-  await page.getByRole('button', { name: libelle }).click();
+  await bouton.click();
 }
 
 /** Ouvre un volet de l'écran de configuration en touchant son titre. */
