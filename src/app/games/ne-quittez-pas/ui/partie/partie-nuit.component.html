@@ -28,7 +28,7 @@
         <p class="chapeau">Posez le téléphone au milieu. Quelqu’un lit à voix haute.</p>
       </header>
       <ul class="partie__annonce" role="list">
-        @for (ligne of libelles.annonceDeLaNuit(vue.nombre); track ligne) {
+        @for (ligne of libelles.annonceDeLaNuit(vue.nombre, vue.total); track ligne) {
           <li data-testid="annonce">{{ ligne }}</li>
         }
       </ul>
@@ -125,42 +125,24 @@
       </div>
     }
     @case ('designation') {
-      @if (exAequo()) {
-        <header class="ecran__entete">
-          <h1>Égalité</h1>
-          <p class="chapeau">Touche toutes les personnes à égalité.</p>
-        </header>
-        <app-choix-joueurs
-          [joueurs]="vue.candidats"
-          [minimum]="2"
-          [maximum]="vue.candidats.length"
-          libelle="Tirer au sort"
-          (valide)="departager($event)"
-        />
-        <button type="button" class="bouton bouton--discret" (click)="exAequo.set(false)">
-          Il n’y a pas égalité
+      <header class="ecran__entete">
+        <h1>Qui est le plus pointé&nbsp;?</h1>
+        <p class="chapeau">Touche son prénom.</p>
+        <p data-testid="egalite">
+          En cas d’égalité, <app-prenom [joueur]="vue.arbitre" /> choisit à voix haute entre les
+          plus pointés.
+        </p>
+      </header>
+      <app-choix-joueurs
+        [joueurs]="vue.candidats"
+        libelle="Faire sonner"
+        (valide)="designer($event)"
+      />
+      <div class="partie__boutons">
+        <button type="button" class="bouton bouton--discret" (click)="store.revenirEnArriere()">
+          Revenir au débat
         </button>
-      } @else {
-        <header class="ecran__entete">
-          <h1>Qui est le plus pointé&nbsp;?</h1>
-          <p class="chapeau">Touche son prénom.</p>
-        </header>
-        <app-choix-joueurs
-          [joueurs]="vue.candidats"
-          libelle="Faire sonner"
-          (valide)="designer($event)"
-        />
-        <div class="partie__boutons">
-          @if (vue.candidats.length > 1) {
-            <button type="button" class="bouton bouton--discret" (click)="exAequo.set(true)">
-              Il y a égalité
-            </button>
-          }
-          <button type="button" class="bouton bouton--discret" (click)="store.revenirEnArriere()">
-            Revenir au débat
-          </button>
-        </div>
-      }
+      </div>
     }
     @case ('choix-relecture') {
       <header class="ecran__entete">
@@ -205,7 +187,13 @@
     @case ('compte') {
       <header class="ecran__entete">
         <h1>{{ libelles.texteDuCompte(vue.vols) }}</h1>
-        <p class="chapeau">{{ libelles.chapeauDuCompte(vue.vols, vue.decide) }}</p>
+        @if (vue.decide) {
+          <p class="chapeau">{{ libelles.chapeauDuCompte(vue.vols) }}</p>
+        } @else {
+          <p class="chapeau" data-testid="accusables">
+            <app-accusables [vols]="vue.vols" [joueurs]="vue.candidats" />
+          </p>
+        }
       </header>
       <div class="zone-pouce">
         <button
@@ -229,7 +217,10 @@
           <p class="moment" data-testid="moment">Égalité&nbsp;: dernier essai</p>
         }
         <h1>Qui a volé&nbsp;?</h1>
-        <p class="chapeau">{{ libelles.texteDeLAccusation(vue.vols) }}</p>
+        <p class="chapeau" data-testid="accusables">
+          <app-accusables [vols]="vue.vols" [joueurs]="vue.candidats" />
+        </p>
+        <p class="chapeau">{{ libelles.signalDeLAccusation(vue.vols) }}</p>
       </header>
       <app-recits [entendu]="vue" />
       <div class="partie__boutons">

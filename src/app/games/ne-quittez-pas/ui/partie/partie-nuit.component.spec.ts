@@ -14,10 +14,12 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
   ALICE,
+  ancienne,
   BRUNO,
   CHLOE,
   DAVID,
   demarrer,
+  demarrerSansVol,
   direLeTuyau,
   EMMA,
   faireSonnerChez,
@@ -33,6 +35,7 @@ import { lireDejaVus } from '../../session/deja-vus';
 import {
   commencerLaNuit,
   decrocher,
+  passerALaDesignation,
   passerAuxAccuses,
   passerLaCarte,
   voirLaCarte,
@@ -221,7 +224,7 @@ describe('PartieNuitComponent', () => {
       await toucher(montage, bouton(racine, 'Commencer la nuit'));
       expect(titre(racine)).toBe('Le téléphone sonne');
       expect(textes(racine, 'appele')).toEqual(['Alice décroche.']);
-      expect(textes(racine, 'moment')).toEqual(['Appel 1 sur 3']);
+      expect(textes(racine, 'moment')).toEqual(['Appel 1 sur 4']);
       expect(montage.sons).toEqual([sonDuMoment('sonnerie', true)]);
     });
 
@@ -272,9 +275,18 @@ describe('PartieNuitComponent', () => {
         }
         ecrans.push(squelette(montage.racine));
         TestBed.resetTestingModule();
-        return ecrans.map((ecran) => ecran.replace(/=Mêmecamp|≠Campsopposés/, '?'));
+        return ecrans.map((ecran) =>
+          ecran
+            .replace(/=Mêmecamp|≠Campsopposés/, '?')
+            .replace(
+              /Disvrai,retournelecamp,ouchangelesprénoms\.|Disvrai,répèteletuyau,etnechangeaucunmot\./,
+              'aide',
+            ),
+        );
       };
-      expect(await parcourir(BRUNO)).toEqual(await parcourir(ALICE));
+      const voleur = await parcourir(BRUNO);
+      expect(voleur).toEqual(await parcourir(ALICE));
+      expect(voleur.at(-1)).toContain('aide');
     });
 
     it('ne presse jamais : l’écran attend celui qui tient le téléphone', async () => {
@@ -382,18 +394,19 @@ describe('PartieNuitComponent', () => {
       expect(titre(racine)).toBe('Qui est le plus pointé ?');
     });
 
-    it('une égalité se tire au sort entre les ex æquo', async () => {
-      const montage = await monter(passerLaNuit([]));
+    it('en cas d’égalité, celui qui vient de raccrocher choisit à voix haute', async () => {
+      const montage = await monter(passerLaNuit([BRUNO]));
       const { racine } = montage;
       await toucher(montage, bouton(racine, 'Choisir qui décroche'));
-      await toucher(montage, bouton(racine, 'Il y a égalité'));
-      const tirer = bouton(racine, 'Tirer au sort');
-      await toucher(montage, choix(racine, 'Bruno'));
-      expect(tirer.disabled).toBe(true);
-      await toucher(montage, choix(racine, 'Emma'));
-      await toucher(montage, tirer);
-      expect(textes(racine, 'appele')[0]).toMatch(/^(Bruno|Emma) décroche\.$/);
-      expect(racine.textContent).not.toContain('Choisir quelqu’un d’autre');
+      expect(textes(racine, 'egalite')).toEqual([
+        'En cas d’égalité, Bruno choisit à voix haute entre les plus pointés.',
+      ]);
+      expect(racine.textContent).not.toMatch(/tir\S+ au sort/);
+    });
+
+    it('une partie commencée avec trois appels annonce trois appels', async () => {
+      const { racine } = await monter(lireLesCartes(ancienne(demarrer())));
+      expect(textes(racine, 'annonce').join(' ')).toContain('trois fois');
     });
   });
 
@@ -415,37 +428,36 @@ describe('PartieNuitComponent', () => {
       expect(elements(montage.racine, 'question')).toHaveLength(1);
       titreFocalise(montage.racine);
     });
-
-    it('après « Il y a égalité », puis « Il n’y a pas égalité »', async () => {
-      const montage = await monter(passerLaNuit([]));
-      const { racine } = montage;
-      await activer(montage, 'Choisir qui décroche');
-      await activer(montage, 'Il y a égalité');
-      expect(titre(racine)).toBe('Égalité');
-      titreFocalise(racine);
-      await activer(montage, 'Il n’y a pas égalité');
-      expect(titre(racine)).toBe('Qui est le plus pointé ?');
-      titreFocalise(racine);
-    });
   });
 
   describe('l’aube', () => {
     it('compte les tableaux quand toute la table regarde', async () => {
-      const montage = await monter(passerLaNuit([BRUNO, EMMA]));
+      const montage = await monter(passerLaNuit([BRUNO, EMMA, CHLOE]));
       const { racine } = montage;
       expect(titre(racine)).toBe('C’est l’aube');
       expect(racine.textContent).not.toContain('disparu.');
       await toucher(montage, bouton(racine, 'Compter les tableaux'));
       expect(titre(racine)).toBe('Deux tableaux ont disparu.');
+      const consigne = 'Accusez deux personnes parmi Alice, Bruno, Emma et Chloé.';
+      expect(textes(racine, 'accusables')).toEqual([consigne]);
       await toucher(montage, bouton(racine, 'Chercher les voleurs'));
       expect(titre(racine)).toBe('Qui a volé ?');
-      expect(elements(racine, 'recit')).toHaveLength(3);
+      expect(textes(racine, 'accusables')).toEqual([consigne]);
+      expect(elements(racine, 'recit')).toHaveLength(4);
+    });
+
+    it('nomme les seules personnes qu’on peut accuser', async () => {
+      const { racine } = await monter(passerAuCompte([BRUNO, CHLOE, DAVID]));
+      expect(titre(racine)).toBe('Un tableau a disparu.');
+      expect(textes(racine, 'accusables')).toEqual([
+        'Accusez une personne : Alice, Bruno, Chloé ou David.',
+      ]);
     });
 
     it('demande autant de personnes que de tableaux, parmi celles qui ont décroché', async () => {
-      const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, EMMA])));
+      const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, EMMA, CHLOE])));
       const { racine } = montage;
-      expect(elements(racine, 'choix')).toHaveLength(3);
+      expect(elements(racine, 'choix')).toHaveLength(4);
       await toucher(montage, choix(racine, 'Bruno'));
       expect(bouton(racine, 'Accuser').disabled).toBe(true);
       await toucher(montage, choix(racine, 'Emma'));
@@ -454,13 +466,13 @@ describe('PartieNuitComponent', () => {
     });
 
     it('se rejoue sur une égalité, puis la bande s’échappe', async () => {
-      const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, CHLOE])));
+      const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, CHLOE, DAVID])));
       const { racine } = montage;
       await toucher(montage, bouton(racine, 'Il y a égalité'));
       expect(textes(racine, 'moment')).toEqual(['Égalité : dernier essai']);
       await toucher(montage, bouton(racine, 'Désigner l’accusé'));
       await toucher(montage, bouton(racine, 'Encore une égalité'));
-      for (const libelle of ['Appel suivant', 'Appel suivant', 'Qui a gagné ?']) {
+      for (const libelle of [...Array<string>(3).fill('Appel suivant'), 'Qui a gagné ?']) {
         await toucher(montage, bouton(racine, libelle));
       }
       expect(titre(racine)).toBe('La bande gagne');
@@ -471,7 +483,7 @@ describe('PartieNuitComponent', () => {
     });
 
     it('passe au récit de la nuit quand rien n’a disparu', async () => {
-      const montage = await monter(passerAuCompte([CHLOE, DAVID]));
+      const montage = await monter(passerAuCompte([CHLOE, DAVID], demarrerSansVol()));
       await toucher(montage, bouton(montage.racine, 'Revoir la nuit'));
       expect(titre(montage.racine)).toBe('Alice a décroché');
       expect(textes(montage.racine, 'vol')).toEqual(['Rien n’a disparu.']);
@@ -480,7 +492,7 @@ describe('PartieNuitComponent', () => {
 
   describe('la fin', () => {
     it('rejoue chaque appel : questions, vrai tuyau, récit, vol', async () => {
-      const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, CHLOE])));
+      const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, CHLOE, DAVID])));
       const { racine } = montage;
       await toucher(montage, choix(racine, 'Bruno'));
       await toucher(montage, bouton(racine, 'Accuser'));
@@ -493,32 +505,32 @@ describe('PartieNuitComponent', () => {
     });
 
     it('donne le vainqueur, la bande et les accusés', async () => {
-      const { racine, sons } = await monter(finir([BRUNO, CHLOE], [BRUNO]));
+      const { racine, sons } = await monter(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
       expect(titre(racine)).toBe('La maison gagne');
       expect(textes(racine, 'chapeau-fin')).toEqual(['La table a trouvé le voleur.']);
       expect(textes(racine, 'voleur')).toEqual(['Bruno', 'Emma']);
       expect(textes(racine, 'accuse')).toEqual(['Bruno']);
-      expect(elements(racine, 'appel-raconte')).toHaveLength(3);
+      expect(elements(racine, 'appel-raconte')).toHaveLength(4);
       // Réafficher une partie déjà finie ne rejoue pas le son.
       expect(sons).toEqual([]);
     });
 
     it('ne touche ni au classement ni à l’historique', async () => {
-      const montage = await monter(finir([BRUNO, CHLOE], [CHLOE]));
+      const montage = await monter(finir([BRUNO, CHLOE, DAVID], [CHLOE]));
       expect(titre(montage.racine)).toBe('La bande gagne');
       expect(TestBed.inject(ScoresService).classement()).toEqual([]);
       expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toEqual([]);
     });
 
     it('« Rejouer » distribue une nouvelle nuit et retient les questions', async () => {
-      const montage = await monter(finir([BRUNO, CHLOE], [BRUNO]));
+      const montage = await monter(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
       await toucher(montage, bouton(montage.racine, 'Rejouer'));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
-      expect(lireDejaVus(montage.stockage).questions).toHaveLength(6);
+      expect(lireDejaVus(montage.stockage).questions).toHaveLength(8);
     });
 
     it('« Retour à l’accueil » quitte la partie', async () => {
-      const montage = await monter(finir([BRUNO, CHLOE], [BRUNO]));
+      const montage = await monter(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
       const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       await toucher(montage, bouton(montage.racine, 'Retour à l’accueil'));
       expect(naviguer).toHaveBeenCalledWith(['/']);
@@ -544,8 +556,10 @@ describe('PartieNuitComponent', () => {
       enPleinAppel(),
       tenirLAppel(sonnerie()),
       passerLaNuit([BRUNO]),
-      passerALAccusation([BRUNO, EMMA]),
-      finir([BRUNO, CHLOE], [BRUNO]),
+      passerALaDesignation(passerLaNuit([BRUNO])),
+      passerAuCompte([BRUNO, CHLOE, DAVID]),
+      passerALAccusation([BRUNO, EMMA, CHLOE]),
+      finir([BRUNO, CHLOE, DAVID], [BRUNO]),
     ]) {
       const { racine } = await monter(session);
       const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);

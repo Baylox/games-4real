@@ -35,6 +35,13 @@ export const CHLOE = 2;
 export const DAVID = 3;
 export const EMMA = 4;
 
+/** Une partie enregistrée avant le quatrième appel : la nuit s'arrête une fiche plus tôt. */
+export const ancienne = (session: SessionNuit): SessionNuit =>
+  figer({ ...session, fiches: session.fiches.slice(0, -1) });
+
+/** Sans aucun vol : c'est encore possible à 4, quand le dormeur est un voleur. */
+export const demarrerSansVol = (): SessionNuit => demarrer(4, [BRUNO, 4]);
+
 /** Une partie au tout début : Bruno et Emma sont les voleurs, Alice décroche en premier. */
 export function demarrer(nombre = 5, voleurs: readonly number[] = [BRUNO, EMMA]): SessionNuit {
   const session = demarrerSession({ prenoms: prenoms(nombre) }, LISTES, NEUF, () => 0.4);
@@ -75,8 +82,11 @@ export function passerLaNuit(
   );
 }
 
-export function passerAuCompte(suivants: readonly number[]): SessionNuit {
-  return figer(compterLesTableaux(passerLaNuit(suivants)));
+export function passerAuCompte(
+  suivants: readonly number[],
+  session: SessionNuit = demarrer(),
+): SessionNuit {
+  return figer(compterLesTableaux(passerLaNuit(suivants, session)));
 }
 
 export function passerALAccusation(suivants: readonly number[]): SessionNuit {
@@ -84,8 +94,12 @@ export function passerALAccusation(suivants: readonly number[]): SessionNuit {
 }
 
 /** Jusqu'à l'écran de fin, récit de la nuit passé. */
-export function finir(suivants: readonly number[], accuses: Accusation | null): SessionNuit {
-  let session = passerAuCompte(suivants);
+export function finir(
+  suivants: readonly number[],
+  accuses: Accusation | null,
+  debut: SessionNuit = demarrer(),
+): SessionNuit {
+  let session = passerAuCompte(suivants, debut);
   session = passerApresLeCompte(session);
   if (accuses === 'egalite') {
     session = egaliteALAccusation(passerAuxAccuses(session));

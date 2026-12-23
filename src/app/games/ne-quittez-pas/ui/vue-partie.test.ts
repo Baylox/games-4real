@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { TEINTES, type Teinte } from '../../../shared/ui/teintes';
 import {
   ALICE,
+  ancienne,
   BRUNO,
   CHLOE,
   DAVID,
@@ -27,6 +28,7 @@ import {
 } from '../session/session';
 import type { SessionNuit } from '../session/types';
 import { cleDeLEcran } from './ecran';
+import { aideDuRecit } from './libelles';
 import { vueDeLaPartie, type VuePartie } from './vue-partie';
 
 const teinteDe = (prenom: string): Teinte => TEINTES[prenom.length % TEINTES.length];
@@ -67,10 +69,10 @@ describe('ce que montrent les écrans', () => {
       tenirLAppel(commencerLaNuit(lireLesCartes())),
       passerLaNuit([]),
       passerALaDesignation(passerLaNuit([])),
-      passerLaNuit([BRUNO, CHLOE]),
-      passerAuCompte([BRUNO, CHLOE]),
-      passerALAccusation([BRUNO, CHLOE]),
-      passerAuxAccuses(passerALAccusation([BRUNO, CHLOE])),
+      passerLaNuit([BRUNO, CHLOE, DAVID]),
+      passerAuCompte([BRUNO, CHLOE, DAVID]),
+      passerALAccusation([BRUNO, CHLOE, DAVID]),
+      passerAuxAccuses(passerALAccusation([BRUNO, CHLOE, DAVID])),
     ]) {
       assert.doesNotMatch(JSON.stringify(vue(session)), interdits, session.etape.phase);
     }
@@ -124,14 +126,57 @@ describe('ce que montrent les écrans', () => {
     assert.deepEqual(prenomsDe(debat.recits.map(({ joueur }) => joueur)), ['Alice', 'Bruno']);
     assert.equal(debat.numero, 3);
     assert.deepEqual(prenomsDe(debat.candidats), ['Chloé', 'David', 'Emma']);
-    const accusation = vue(passerALAccusation([BRUNO, EMMA]));
+    const accusation = vue(passerALAccusation([BRUNO, EMMA, CHLOE]));
     assert.ok(accusation.phase === 'accusation');
     assert.equal(accusation.vols, 2);
-    assert.equal(accusation.recits.length, 3);
+    assert.equal(accusation.recits.length, 4);
+  });
+
+  it('à l’aube, seuls ceux qui ont décroché peuvent être accusés', () => {
+    for (const session of [
+      passerAuCompte([BRUNO, CHLOE, DAVID]),
+      passerALAccusation([BRUNO, CHLOE, DAVID]),
+      passerAuxAccuses(passerALAccusation([BRUNO, CHLOE, DAVID])),
+    ]) {
+      const aube = vue(session);
+      assert.ok(aube.phase === 'compte' || aube.phase === 'accusation' || aube.phase === 'accuses');
+      assert.deepEqual(prenomsDe(aube.candidats), ['Alice', 'Bruno', 'Chloé', 'David']);
+    }
+  });
+
+  it('en cas d’égalité, celui qui vient de raccrocher choisit', () => {
+    const designation = vue(passerALaDesignation(passerLaNuit([BRUNO])));
+    assert.ok(designation.phase === 'designation');
+    assert.equal(designation.arbitre.prenom, 'Bruno');
+  });
+
+  it('annonce les appels de la partie, même commencée avec trois appels', () => {
+    const totaux = [demarrer(), ancienne(demarrer())].map((debut) => {
+      const annonce = vue(lireLesCartes(debut));
+      return annonce.phase === 'annonce' ? annonce.total : null;
+    });
+    assert.deepEqual(totaux, [4, 3]);
+  });
+
+  it('avant de raccrocher, chacun lit l’aide de son camp', () => {
+    const aide = (premier: number): string => {
+      let session = decrocher(
+        commencerLaNuit(lireLesCartes({ ...demarrer(), premier })),
+        () => 0.4,
+      );
+      while (session.etape.phase === 'appel' && session.etape.ecran < 4) {
+        session = avancerLAppel(session);
+      }
+      const ecran = vue(session);
+      assert.ok(ecran.phase === 'appel' && ecran.contenu.genre === 'raccrocher');
+      return ecran.contenu.aide;
+    };
+    assert.equal(aide(BRUNO), aideDuRecit(true));
+    assert.equal(aide(ALICE), aideDuRecit(false));
   });
 
   it('la nuit se rejoue avec les questions, le vrai tuyau, le récit et le vol', () => {
-    const fin = vue(finir([BRUNO, CHLOE], [BRUNO]));
+    const fin = vue(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
     assert.ok(fin.phase === 'fin');
     assert.equal(fin.vainqueur, 'maison');
     assert.deepEqual(
@@ -140,6 +185,7 @@ describe('ce que montrent les écrans', () => {
         ['Alice', false],
         ['Bruno', true],
         ['Chloé', false],
+        ['David', false],
       ],
     );
     assert.equal(fin.appels[0].questions.length, 3);
@@ -159,7 +205,7 @@ describe('ce que montrent les écrans', () => {
       tenirLAppel(sonnerie),
       passerLaNuit([]),
       passerLaNuit([BRUNO]),
-      passerLaNuit([BRUNO, CHLOE]),
+      passerLaNuit([BRUNO, CHLOE, DAVID]),
     ].map((session) => cleDeLEcran(vue(session)));
     assert.equal(new Set(cles).size, cles.length);
   });
