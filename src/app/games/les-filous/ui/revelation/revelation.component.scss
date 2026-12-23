@@ -1,7 +1,7 @@
 @use '../commun';
 
 :host {
-  gap: var(--espace-5);
+  gap: var(--espace-4);
 }
 
 .revelation__titre {
@@ -27,6 +27,16 @@
 
 .revelation__bref {
   font-weight: 650;
+}
+
+.revelation__gains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  font-weight: 650;
+  list-style: none;
 }
 
 // Le verdict se lit dans le texte ; la barre de couleur ne fait que l'appuyer.

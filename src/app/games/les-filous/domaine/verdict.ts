@@ -1,47 +1,62 @@
 import { estRempli } from './contrats';
-import type { MancheJouee, Objectif, Verdict } from './types';
+import type { Gain, MancheJouee, Objectif, Verdict } from './types';
+
+/** Ceux qui ont deviné le contrat de `cible`, qu'il soit rempli ou raté. */
+export function devinsDe({ contrats, accusations }: MancheJouee, cible: number): number[] {
+  return accusations.flatMap((accusation, accusateur) =>
+    accusation.cible === cible && accusation.contrat === contrats[cible] ? [accusateur] : [],
+  );
+}
 
 /** Un contrat est réussi s'il est rempli et que personne ne l'a deviné. */
-export function verdicts({ contrats, plis, accusations }: MancheJouee): Verdict[] {
+export function verdicts(manche: MancheJouee): Verdict[] {
+  const { contrats, plis } = manche;
   return contrats.map((contrat, joueur) => {
     if (!estRempli(contrat, joueur, plis, contrats.length)) {
       return 'rate';
     }
-    const devine = accusations.some(
-      (accusation) => accusation.cible === joueur && accusation.contrat === contrat,
-    );
-    return devine ? 'decouvert' : 'reussi';
+    return devinsDe(manche, joueur).length > 0 ? 'decouvert' : 'reussi';
   });
 }
 
-/** Le nombre de manches réussies par chaque joueur. */
-export function manchesReussies(manches: readonly MancheJouee[], nombre: number): number[] {
-  const parManche = manches.map(verdicts);
-  return Array.from(
-    { length: nombre },
-    (_, id) => parManche.filter((verdict) => verdict[id] === 'reussi').length,
+/**
+ * Ce que la manche rapporte à chacun. Une accusation juste paie même contre un contrat raté, et une
+ * fausse paie celui qu'elle vise : un joueur dont le contrat est raté a encore quelque chose à jouer.
+ */
+export function gains(manche: MancheJouee): Gain[] {
+  const { contrats, accusations } = manche;
+  return verdicts(manche).map((verdict, joueur) => {
+    const { cible, contrat } = accusations[joueur];
+    const trompe = accusations.some(
+      (accusation) => accusation.cible === joueur && accusation.contrat !== contrats[joueur],
+    );
+    return {
+      contrat: verdict === 'reussi' ? 2 : 0,
+      leurre: trompe ? 1 : 0,
+      accusation: contrats[cible] === contrat ? 1 : 0,
+    };
+  });
+}
+
+export function pointsDe({ contrat, leurre, accusation }: Gain): number {
+  return contrat + leurre + accusation;
+}
+
+/** Les points de chaque joueur, toutes manches réunies. */
+export function totaux(manches: readonly MancheJouee[], nombre: number): number[] {
+  const parManche = manches.map((manche) => gains(manche).map(pointsDe));
+  return Array.from({ length: nombre }, (_, id) =>
+    parManche.reduce((total, points) => total + points[id], 0),
   );
 }
 
-/** Le nombre de manches après lequel la partie s'arrête quoi qu'il arrive. */
-export function mancheLaPlusLongue(objectif: Objectif): number {
-  return objectif * 3;
+/** Terminée dès qu'un joueur a assez de points, seul en tête. */
+export function estTerminee(points: readonly number[], objectif: Objectif): boolean {
+  return Math.max(...points) >= objectif && enTete(points).length === 1;
 }
 
-/** Terminée dès qu'un joueur est seul en tête avec assez de manches, ou à la dernière possible. */
-export function estTerminee(
-  reussies: readonly number[],
-  manchesJouees: number,
-  objectif: Objectif,
-): boolean {
-  return (
-    manchesJouees >= mancheLaPlusLongue(objectif) ||
-    (Math.max(...reussies) >= objectif && gagnants(reussies).length === 1)
-  );
-}
-
-/** Les joueurs en tête ; personne si aucune manche n'a été réussie. */
-export function gagnants(reussies: readonly number[]): number[] {
-  const meilleur = Math.max(...reussies);
-  return meilleur === 0 ? [] : reussies.flatMap((nombre, id) => (nombre === meilleur ? [id] : []));
+/** Les joueurs qui ont le plus de points. */
+export function enTete(points: readonly number[]): number[] {
+  const meilleur = Math.max(...points);
+  return points.flatMap((nombre, id) => (nombre === meilleur ? [id] : []));
 }

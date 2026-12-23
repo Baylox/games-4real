@@ -25,7 +25,6 @@ import {
   confirmerLeCompte,
   mancheEnCours,
   ouvrirLesAccusations,
-  verdictSuivant,
 } from '../../session/session';
 import type { SessionFilous } from '../../session/types';
 import { SessionFilousStore } from '../session-filous.store';
@@ -112,26 +111,26 @@ describe('PartieFilousComponent', () => {
     const montage = await monter(auChoix());
     const { racine } = montage;
     expect(titre(racine)).toBe('Passe le téléphone à Alice');
-    expect(racine.textContent).not.toContain('Le doublé');
+    expect(racine.textContent).not.toContain('La paire');
 
     await toucher(montage, 'C’est moi');
     expect(titre(racine)).toBe('Choisis ton contrat');
     expect(elements(racine, 'offre').map((offre) => propre(offre.textContent))).toEqual([
-      'Le doublé Ramasse deux plis de suite.',
+      'La paire Ramasse 2 plis, pas plus.',
       'Le jumeau Ramasse au moins un pli, et autant qu’un autre joueur.',
     ]);
     expect(bouton(racine, 'Garder ce contrat').disabled).toBe(true);
 
-    await toucher(montage, 'Le doublé');
+    await toucher(montage, 'La paire');
     await toucher(montage, 'Garder ce contrat');
     expect(titre(racine)).toBe('Passe le téléphone à Bruno');
-    expect(racine.textContent).not.toContain('Le doublé');
-    expect(mancheEnCours(enregistree(montage)).contrats[0]).toBe('double');
+    expect(racine.textContent).not.toContain('La paire');
+    expect(mancheEnCours(enregistree(montage)).contrats[0]).toBe('paire');
   });
 
   it('nomme le voisin dans un contrat secret', async () => {
     const montage = await monter(
-      commencerLaManche(avecLesContrats(demarrer(), ['suiveur', 'genereux', 'discret', 'dernier'])),
+      commencerLaManche(avecLesContrats(demarrer(), ['suiveur', 'gourmand', 'discret', 'dernier'])),
     );
     await toucher(montage, 'C’est moi');
     expect(montage.racine.textContent).toContain('Ramasse moins de plis que Bruno.');
@@ -151,7 +150,7 @@ describe('PartieFilousComponent', () => {
     const montage = await monter(auChoix());
     const { fixture, racine } = montage;
     await toucher(montage, 'C’est moi');
-    await toucher(montage, 'Le doublé');
+    await toucher(montage, 'La paire');
     await toucher(montage, 'Garder ce contrat');
     bouton(racine, 'C’est moi').click();
     await fixture.whenStable();
@@ -254,23 +253,25 @@ describe('PartieFilousComponent', () => {
     expect(document.activeElement).toBe(elements(racine, 'contrat-relu')[0]);
   });
 
-  it('accuse un seul joueur, d’un contrat que les plis permettent', async () => {
+  it('accuse un seul joueur, d’un contrat parmi les six, même raté', async () => {
     const montage = await monter(aLAccusation());
     const { racine } = montage;
     expect(titre(racine)).toBe('Passe le téléphone à Alice');
     await toucher(montage, 'C’est moi');
     expect(titre(racine)).toBe('Qui accuses-tu ?');
     expect(elements(racine, 'cible').map((cible) => propre(cible.textContent))).toEqual([
-      'Bruno 1 pli Aucune manche réussie',
-      'Chloé 1 pli Aucune manche réussie',
-      'David 2 plis Aucune manche réussie',
+      'Bruno 1 pli 0 point',
+      'Chloé 1 pli 0 point',
+      'David 2 plis 0 point',
     ]);
     await toucher(montage, 'Chloé');
     expect(titre(racine)).toBe('Quel est le contrat de Chloé ?');
     expect(elements(racine, 'accusation').map((choix) => propre(choix.textContent))).toEqual([
       'Le discret 0 ou 1 pli',
+      'La paire 2 plis, pas plus',
+      'Le gourmand Personne n’a plus de plis',
+      'Le dernier Le dernier pli',
       'Le suiveur Moins de plis que David',
-      'Le généreux David a au moins 2 plis',
       'Le jumeau Au moins un pli, autant qu’un autre',
     ]);
 
@@ -286,30 +287,62 @@ describe('PartieFilousComponent', () => {
     });
   });
 
-  it('dévoile les contrats un par un, puis le bilan', async () => {
+  it('dévoile un joueur à la fois, le plus accusé en dernier, puis le bilan', async () => {
     const montage = await monter(accuserTous());
     const { racine } = montage;
-    expect(titre(racine)).toBe('Alice avait Le doublé');
-    expect(propre(elements(racine, 'verdict')[0].textContent)).toBe('Contrat réussi');
-    expect(racine.textContent).not.toContain('Le dernier');
-    await toucher(montage, 'Contrat suivant');
-    expect(propre(elements(racine, 'verdict')[0].textContent)).toBe('Contrat raté');
-    await toucher(montage, 'Contrat suivant');
-    await toucher(montage, 'Contrat suivant');
-    expect(propre(elements(racine, 'verdict')[0].textContent)).toBe('Contrat découvert');
-    expect(propre(elements(racine, 'raison')[0].textContent)).toBe(
-      'Il est rempli, mais Alice l’a deviné.',
-    );
+    const textes = (testId: string): string[] =>
+      elements(racine, testId).map((element) => propre(element.textContent));
+
+    expect(titre(racine)).toBe('Que cachait Chloé ?');
+    expect(textes('sans-soupcon')).toEqual(['Personne n’a accusé Chloé.']);
+    expect(racine.textContent).not.toContain('Le discret');
+    await toucher(montage, 'Voir son contrat');
+    expect(titre(racine)).toBe('Chloé avait Le discret');
+    expect(textes('verdict')).toEqual(['Contrat réussi']);
+    expect(textes('gain')).toEqual(['Chloé a réussi son contrat : 2 points.']);
+
+    await toucher(montage, 'Joueur suivant');
+    expect(titre(racine)).toBe('Que cachait Bruno ?');
+    expect(textes('soupcon')).toEqual(['Le suiveur Selon Chloé']);
+    await toucher(montage, 'Voir son contrat');
+    expect(textes('verdict')).toEqual(['Contrat raté']);
+    expect(textes('gain')).toEqual(['Bruno a trompé la table : 1 point.']);
+
+    await toucher(montage, 'Joueur suivant');
+    await toucher(montage, 'Voir son contrat');
+    expect(textes('verdict')).toEqual(['Contrat découvert']);
+    expect(textes('raison')).toEqual(['Il est rempli, mais Alice l’a deviné.']);
+    expect(textes('gain')).toEqual(['Alice a deviné : 1 point.']);
+
+    await toucher(montage, 'Joueur suivant');
+    expect(titre(racine)).toBe('Que cachait Alice ?');
+    expect(textes('soupcon')).toEqual(['Le gourmand Selon David', 'Le jumeau Selon Bruno']);
+    await toucher(montage, 'Voir son contrat');
     await toucher(montage, 'Voir le bilan');
     expect(titre(racine)).toBe('Bilan de la manche 1');
-    expect(elements(racine, 'reussies').map((ligne) => propre(ligne.textContent))).toEqual([
-      'Alice 1 manche réussie',
-      'Chloé 1 manche réussie',
-      'Bruno Aucune manche réussie',
-      'David Aucune manche réussie',
+    expect(textes('points')).toEqual([
+      'Alice 4 points',
+      'Chloé 2 points',
+      'Bruno 1 point',
+      'David 0 point',
     ]);
     await toucher(montage, 'Manche suivante');
     expect(titre(racine)).toBe('Manche 2');
+  });
+
+  it('à l’annonce, rappelle que dire vrai est permis', async () => {
+    const { racine } = await monter(distribuer());
+    expect(propre(elements(racine, 'rappel-annonce')[0].textContent)).toBe(
+      'Plusieurs joueurs peuvent avoir le même contrat. Dire vrai est permis.',
+    );
+  });
+
+  it('ne saute pas un contrat sur un double toucher de « Voir son contrat »', async () => {
+    const montage = await monter(accuserTous());
+    await toucher(montage, 'Voir son contrat');
+    bouton(montage.racine, 'Joueur suivant').click();
+    await montage.fixture.whenStable();
+    expect(titre(montage.racine)).toBe('Chloé avait Le discret');
   });
 
   it('dit qui gagne, raconte la partie, et n’ajoute rien au classement', async () => {
@@ -334,16 +367,16 @@ describe('PartieFilousComponent', () => {
       distribuer(),
       jouerLesPlis(),
       aLAccusation(),
-      verdictSuivant(accuserTous()),
+      accuserTous(),
       mancheRacontee(),
     ]) {
       const montage = await monter(session);
-      await toucher(montage, 'Les 8 contrats');
+      await toucher(montage, 'Les 6 contrats');
       const contrats = elements(montage.racine, 'contrat').map((element) =>
         propre(element.textContent),
       );
-      expect(contrats, session.etape.phase).toHaveLength(8);
-      expect(contrats[5]).toBe('Le suiveur Ramasse moins de plis que ton voisin.');
+      expect(contrats, session.etape.phase).toHaveLength(6);
+      expect(contrats[4]).toBe('Le suiveur Ramasse moins de plis que ton voisin.');
       TestBed.resetTestingModule();
     }
   });

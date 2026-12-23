@@ -3,7 +3,7 @@ import type { Alea, Contrat, Offre } from './types';
 export const PLIS_PAR_MANCHE = 6;
 
 /**
- * La liste publique, dans l'ordre où elle s'affiche. Ces huit contrats se recoupent exprès : les
+ * La liste publique, dans l'ordre où elle s'affiche. Ces six contrats se recoupent exprès : les
  * plis de chacun en remplissent en général plusieurs, et le compte des plis ne trahit personne.
  */
 export const CONTRATS: readonly Contrat[] = [
@@ -11,9 +11,7 @@ export const CONTRATS: readonly Contrat[] = [
   'paire',
   'gourmand',
   'dernier',
-  'double',
   'suiveur',
-  'genereux',
   'jumeau',
 ];
 
@@ -46,24 +44,11 @@ export function estRempli(
       return siens === Math.max(...comptes);
     case 'dernier':
       return plis[plis.length - 1] === joueur;
-    case 'double':
-      return plis.some((gagnant, rang) => gagnant === joueur && plis[rang + 1] === joueur);
     case 'suiveur':
       return siens < voisin;
-    case 'genereux':
-      return voisin >= 2;
     case 'jumeau':
       return siens >= 1 && comptes.some((compte, id) => id !== joueur && compte === siens);
   }
-}
-
-/** Les contrats que ce joueur a pu remplir : seuls ceux-là valent une accusation. */
-export function contratsRemplis(
-  joueur: number,
-  plis: readonly number[],
-  nombre: number,
-): Contrat[] {
-  return CONTRATS.filter((contrat) => estRempli(contrat, joueur, plis, nombre));
 }
 
 /** Deux contrats différents par joueur. Deux joueurs peuvent recevoir les mêmes. */

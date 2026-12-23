@@ -62,17 +62,15 @@
             [checked]="objectif() === choix"
             (change)="objectif.set(choix)"
           />
-          {{ choix }} manches
+          {{ choix }} points
         </label>
       }
     </div>
-    <p class="option__aide">
-      Avec 2 manches à réussir, compte 20 minutes. Avec 3, compte une demi-heure.
-    </p>
+    <p class="option__aide">En 7 points, compte 20 minutes. En 10 points, compte une demi-heure.</p>
   </fieldset>
 
   <section class="section configuration__section" aria-labelledby="titre-contrats">
-    <h2 id="titre-contrats">Les 8 contrats</h2>
+    <h2 id="titre-contrats">Les 6 contrats</h2>
     <p class="option__aide">Tout le monde connaît cette liste. Elle reste à portée de main.</p>
     <app-liste-des-contrats />
   </section>

@@ -4,8 +4,8 @@ import type { Configuration, Objectif } from './types';
 
 export { JOUEURS_MAXIMUM, JOUEURS_MINIMUM } from './joueurs';
 
-export const OBJECTIFS_POSSIBLES = [2, 3] as const satisfies readonly Objectif[];
-export const OBJECTIF_PAR_DEFAUT: Objectif = 2;
+export const OBJECTIFS_POSSIBLES = [7, 10] as const satisfies readonly Objectif[];
+export const OBJECTIF_PAR_DEFAUT: Objectif = 7;
 
 export function estObjectif(valeur: unknown): valeur is Objectif {
   return OBJECTIFS_POSSIBLES.includes(valeur as Objectif);

@@ -4,13 +4,14 @@ import {
   contratEnBref,
   formaterPlis,
   libelleVerdict,
+  lignesDePoints,
   nomDuContrat,
   texteDuVerdict,
 } from '../libelles';
 import { PictogrammeComponent } from '../pictogramme/pictogramme.component';
 import type { LigneDeManche } from '../vue-partie';
 
-/** Un contrat dévoilé devant toute la table, et son verdict. */
+/** Un contrat dévoilé devant toute la table, son verdict et les points qu'il rapporte. */
 @Component({
   selector: 'app-revelation-filous',
   imports: [CarteComponent, PictogrammeComponent],
@@ -36,5 +37,8 @@ export class RevelationFilousComponent {
   protected readonly verdict = computed(() => libelleVerdict(this.ligne().verdict));
   protected readonly raison = computed(() =>
     texteDuVerdict(this.ligne().verdict, this.ligne().devins),
+  );
+  protected readonly gains = computed(() =>
+    lignesDePoints(this.ligne().joueur.prenom, this.ligne().gain, this.ligne().devins),
   );
 }

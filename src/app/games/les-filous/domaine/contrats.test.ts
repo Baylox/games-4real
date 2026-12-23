@@ -4,7 +4,6 @@ import { pourChaqueGraine } from './aides-test';
 import {
   compterLesPlis,
   CONTRATS,
-  contratsRemplis,
   estRempli,
   PLIS_PAR_MANCHE,
   tirerOffres,
@@ -16,9 +15,9 @@ import type { Contrat } from './types';
 const PLIS = [0, 0, 3, 2, 1, 3];
 
 describe('les contrats', () => {
-  it('sont huit, pour six plis', () => {
-    assert.equal(CONTRATS.length, 8);
-    assert.equal(new Set(CONTRATS).size, 8);
+  it('sont six, pour six plis', () => {
+    assert.equal(CONTRATS.length, 6);
+    assert.equal(new Set(CONTRATS).size, 6);
     assert.equal(PLIS_PAR_MANCHE, 6);
   });
 
@@ -55,50 +54,14 @@ describe('les contrats', () => {
     assert.deepEqual(remplis('dernier', PLIS, 4), [3]);
   });
 
-  it('Le doublé : deux plis de suite, à n’importe quel moment', () => {
-    assert.deepEqual(remplis('double', PLIS, 4), [0]);
-    assert.deepEqual(remplis('double', [0, 1, 0, 1, 2, 2], 3), [2]);
-    assert.deepEqual(remplis('double', [0, 1, 2, 0, 1, 2], 3), []);
-  });
-
   it('Le suiveur : moins de plis que le voisin, pas autant', () => {
     assert.deepEqual(remplis('suiveur', PLIS, 4), [2]);
     assert.deepEqual(remplis('suiveur', [1, 1, 1, 2, 2, 2], 3), [0]);
   });
 
-  it('Le généreux : le voisin a au moins deux plis', () => {
-    assert.deepEqual(remplis('genereux', PLIS, 4), [2, 3]);
-  });
-
   it('Le jumeau : au moins un pli, et autant qu’un autre', () => {
     assert.deepEqual(remplis('jumeau', PLIS, 4), [0, 1, 2, 3]);
     assert.deepEqual(remplis('jumeau', [0, 0, 0, 0, 1, 1], 4), []);
-  });
-
-  it('laissent toujours au moins un contrat rempli à chacun : on a toujours quoi accuser', () => {
-    for (const nombre of [3, 4, 5]) {
-      for (let code = 0; code < nombre ** PLIS_PAR_MANCHE; code += 1) {
-        const plis = Array.from(
-          { length: PLIS_PAR_MANCHE },
-          (_, rang) => Math.floor(code / nombre ** rang) % nombre,
-        );
-        for (let joueur = 0; joueur < nombre; joueur += 1) {
-          if (contratsRemplis(joueur, plis, nombre).length === 0) {
-            assert.fail(`${nombre} joueurs, plis ${plis.join()}, joueur ${joueur}`);
-          }
-        }
-      }
-    }
-  });
-
-  it('listent les contrats remplis d’un joueur dans l’ordre de la liste publique', () => {
-    assert.deepEqual(contratsRemplis(3, PLIS, 4), [
-      'paire',
-      'gourmand',
-      'dernier',
-      'genereux',
-      'jumeau',
-    ]);
   });
 });
 
@@ -126,7 +89,7 @@ describe('les offres', () => {
     for (const place of vus) {
       for (const contrat of CONTRATS) {
         const part = (place.get(contrat) ?? 0) / 1_500;
-        assert.ok(part > 0.09 && part < 0.16, `${contrat} : ${part}`);
+        assert.ok(part > 0.13 && part < 0.21, `${contrat} : ${part}`);
       }
     }
   });
