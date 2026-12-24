@@ -122,8 +122,8 @@ export const introDeLAlibi = (complice: boolean): string => (complice ? 'Vous é
 export const aideDeLaCarte = (complice: boolean): string =>
   avecInsecables(
     complice
-      ? 'Trouve l’autre complice. Méfie-toi des innocents : ils mentent pour te tromper.'
-      : 'Trouve les deux complices. Tu peux te faire passer pour l’un d’eux : ils se tromperont.',
+      ? 'Trouve l’autre complice. Conseil : méfie-toi des innocents, ils te piègent.'
+      : 'Trouve les deux complices. Conseil : fais semblant d’en être un, ils se tromperont.',
   );
 
 export const libelleApresLecture = (dernier: boolean): string =>

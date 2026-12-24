@@ -15,7 +15,10 @@
   (suivant)="suivant.emit()"
 >
   <ng-template>
-    <span class="confirmation__contenu" data-testid="confirmation">{{ texte() }}</span>
+    <span class="confirmation__contenu" data-testid="confirmation">
+      <span data-testid="effet">{{ texte() }}</span>
+      <span class="confirmation__conseil" data-testid="conseil">{{ conseil() }}</span>
+    </span>
   </ng-template>
 </app-carte-secrete>
 

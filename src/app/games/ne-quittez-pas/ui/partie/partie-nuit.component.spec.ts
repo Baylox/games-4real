@@ -174,7 +174,11 @@ describe('PartieNuitComponent', () => {
     it('ne montrent le camp que pendant l’appui, avec le nom du complice', async () => {
       const montage = await monter(passerLaCarte(voirLaCarte(demarrer())));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
-      expect(await lire(montage)).toEqual(['La bande', 'Avec Emma', 'Tu as le droit de mentir.']);
+      expect(await lire(montage)).toEqual([
+        'La bande',
+        'Avec Emma',
+        'Tu as le droit de mentir. Conseil : essaie de décrocher, toi aussi.',
+      ]);
       expect(elements(montage.racine, 'carte')).toHaveLength(0);
       expect(montage.racine.textContent).not.toContain('Emma');
     });
@@ -183,7 +187,7 @@ describe('PartieNuitComponent', () => {
       expect(await lire(await monter(demarrer()))).toEqual([
         'La maison',
         'Deux voleurs se cachent.',
-        'Dis toujours la vérité.',
+        'Dis toujours la vérité. Conseil : méfie-toi de qui veut décrocher.',
       ]);
     });
 

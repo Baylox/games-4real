@@ -343,6 +343,13 @@ export function texteDeLaConfirmation(
   return complice === null ? effet : `${complice} est avec toi. ${effet}`;
 }
 
+/** Un conseil avant le débat, pas une règle : chaque camp en lit un, de longueur voisine. */
+export function conseilPourLeDebat(camp: Camp): string {
+  return avecInsecables(
+    camp === 'honnete' ? 'Conseil : demande qui a lu quoi.' : 'Conseil : invente ton télégramme.',
+  );
+}
+
 export function libelleApresConfirmation(dernier: boolean): string {
   return dernier ? 'Commencer le débat' : 'Joueur suivant';
 }

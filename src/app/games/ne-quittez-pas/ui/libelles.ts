@@ -163,7 +163,11 @@ export const texteDesVoleurs = (nombre: number): string =>
   `${enTete(NOMBRES[nombre])} voleurs se cachent.`;
 
 export const aideDeLaCarte = (voleur: boolean): string =>
-  voleur ? 'Tu as le droit de mentir.' : 'Dis toujours la vérité.';
+  avecInsecables(
+    voleur
+      ? 'Tu as le droit de mentir. Conseil : essaie de décrocher, toi aussi.'
+      : 'Dis toujours la vérité. Conseil : méfie-toi de qui veut décrocher.',
+  );
 
 export const libelleApresLecture = (dernier: boolean): string =>
   dernier ? 'Commencer la nuit' : 'Joueur suivant';

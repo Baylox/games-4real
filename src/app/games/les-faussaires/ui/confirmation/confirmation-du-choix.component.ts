@@ -5,6 +5,7 @@ import type { Format } from '../../domaine/format';
 import { CarteSecreteComponent } from '../carte-secrete/carte-secrete.component';
 import {
   chapeauLecture,
+  conseilPourLeDebat,
   consigneConfirmation,
   libelleApresConfirmation,
   libelleNuit,
@@ -44,6 +45,10 @@ export class ConfirmationDuChoixComponent {
   protected readonly nuit = computed(() => libelleNuit(this.numero()));
   protected readonly texte = computed(() =>
     texteDeLaConfirmation(this.victime(), this.complice(), this.format()),
+  );
+  /** Seul un faussaire a une victime. */
+  protected readonly conseil = computed(() =>
+    conseilPourLeDebat(this.victime() === null ? 'honnete' : 'faussaire'),
   );
   protected readonly libelleSuite = computed(() => libelleApresConfirmation(this.dernier()));
   protected readonly consigneConfirmation = consigneConfirmation;

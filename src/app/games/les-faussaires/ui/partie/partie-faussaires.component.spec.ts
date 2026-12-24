@@ -166,7 +166,7 @@ async function confirmer(montage: Montage, libelle = 'Joueur suivant'): Promise<
   montage.attendre();
   const appui = element(montage.racine, 'bouton-mot');
   await declencher(montage, appui, 'pointerdown');
-  const lu = propre(element(montage.racine, 'confirmation').textContent);
+  const lu = propre(element(montage.racine, 'effet').textContent);
   await declencher(montage, appui, 'pointerup');
   await toucher(montage, bouton(montage.racine, libelle));
   return lu;
