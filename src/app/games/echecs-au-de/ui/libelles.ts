@@ -1,3 +1,4 @@
+import { reglesDuPari } from '../../../shared/paris/libelles-paris';
 import {
   ecrireRegles,
   type ExempleDePartie,
@@ -86,6 +87,7 @@ export function reglesDuJeu(): ReglesDuJeu {
           'Nulle : personne ne gagne.',
         ],
       },
+      reglesDuPari(false),
     ],
   });
 }

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
+import { sansPari } from './paris';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -52,6 +53,7 @@ async function ouvrirLeJeu(page: Page): Promise<void> {
 async function reglerLExemple(page: Page): Promise<void> {
   await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
   await page.getByLabel('Joueur avec les noirs').selectOption('Bruno');
+  await sansPari(page);
 }
 
 async function lancerLaPartie(page: Page): Promise<void> {
@@ -388,6 +390,8 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
       await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
       await page.getByRole('radio', { name: 'Avec la pendule' }).check();
+      // Les écrans des paris, communs, se mesurent à La pendule d’échecs et à Échecs au dé.
+      await sansPari(page);
       await lancerLaPartie(page);
       const [, paireDesNoirs] = await decouvrirLesPaires(
         page,

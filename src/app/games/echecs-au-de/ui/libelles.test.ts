@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { reglesDuPari } from '../../../shared/paris/libelles-paris';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import { PIECES } from '../domaine/de';
 import {
@@ -34,6 +35,12 @@ describe('les règles de Échecs au dé', () => {
       regles.but.replace(/\u00a0/g, ' '),
       'Prends le roi adverse, avec les pièces que le dé te donne.',
     );
+  });
+
+  it('expliquent le pari de la table, dans les détails seulement', () => {
+    const section = regles.details.find(({ titre }) => titre === 'Le pari de la table');
+    assert.equal(section?.lignes.length, reglesDuPari(false).lignes.length);
+    assert.equal(texte.includes('comment la partie finit'), false);
   });
 
   it('se lisent facilement : peu d’étapes, des phrases courtes', () => {

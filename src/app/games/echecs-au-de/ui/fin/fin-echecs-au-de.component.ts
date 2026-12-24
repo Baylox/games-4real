@@ -31,6 +31,8 @@ import type { JoueurAffiche } from '../vue-partie';
       </ul>
     </section>
 
+    <ng-content />
+
     <div class="zone-pouce">
       <button type="button" class="bouton bouton--principal" (click)="revanche.emit()">
         Revanche

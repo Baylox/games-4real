@@ -19,6 +19,8 @@ import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { BilanDesParisComponent } from '../../../../shared/paris/bilan-des-paris.component';
+import { PriseDeParisComponent } from '../../../../shared/paris/prise-de-paris.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
 import { SuiviDesBips } from '../../../la-pendule/ui/bips';
@@ -63,6 +65,8 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
 @Component({
   selector: 'app-partie-paire',
   imports: [
+    BilanDesParisComponent,
+    PriseDeParisComponent,
     CotePaireComponent,
     DeclarationComponent,
     DecouvertePaireComponent,
@@ -70,7 +74,9 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
     PenduleComponent,
   ],
   template: `
-    @if (vue(); as vue) {
+    @if (store.paris.enCours()) {
+      <app-prise-de-paris [paris]="store.paris" />
+    } @else if (vue(); as vue) {
       @switch (vue.phase) {
         @case ('decouverte') {
           <app-decouverte-paire
@@ -92,7 +98,13 @@ const VIBRATIONS: Readonly<Record<Evenement, MomentDeVibration>> = {
             [joueurs]="vue.joueurs"
             (revanche)="revanche()"
             (accueil)="quitter()"
-          />
+          >
+            <app-bilan-des-paris
+              [paris]="store.paris"
+              [gagnant]="vue.gagnant"
+              [fin]="vue.comment"
+            />
+          </app-fin-paire>
         }
         @case ('pendule') {
           @if (declaration()) {
@@ -162,6 +174,9 @@ export class PartiePaireComponent {
 
   private readonly ecran = computed(() => {
     const vue = this.vue();
+    if (this.store.paris.enCours()) {
+      return 'paris';
+    }
     return vue === null ? null : cleDeLEcran(vue, this.declaration());
   });
 

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
+import { parier, sansPari } from './paris';
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
@@ -115,6 +116,7 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByLabel('Joueur avec les blancs')).toHaveValue('Marie-Christine');
     await toucher(page, 'Commencer');
     await expect(page).toHaveTitle('Partie d’Échecs au dé – La Veillée');
+    await parier(page, 'Maximilien', ['Jean-Baptiste', 'Tour'], (ecran) => verifier(page, ecran));
 
     const trait = page.getByTestId('trait');
     await expect(trait).toHaveText('À Marie-Christine de jouer');
@@ -182,8 +184,14 @@ for (const affichage of AFFICHAGES) {
       '2Marie-Christine0point',
     ]);
 
+    await toucher(page, 'Tour');
+    await expect(page.getByTestId('meilleur-flair')).toHaveText('Meilleur flair : Maximilien');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await verifier(page, 'paris-devoiles');
+
     // La revanche inverse les couleurs.
     await toucher(page, 'Revanche');
+    await toucher(page, 'Clore les paris et jouer');
     await expect(trait).toHaveText('À Jean-Baptiste de jouer');
     await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
   });
@@ -197,6 +205,7 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
   await page.getByRole('link', { name: /^Échecs au dé/ }).click();
   await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
   await page.getByLabel('Joueur avec les noirs').selectOption('Bruno');
+  await sansPari(page);
   await toucher(page, 'Commencer');
 
   const trait = page.getByTestId('trait');
