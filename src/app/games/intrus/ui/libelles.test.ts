@@ -1,7 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { textesDesRegles } from '../../../shared/ui/regles/regles';
+import { construirePartie } from '../domaine/aides-test';
 import { CONTRAINTES } from '../domaine/contraintes';
+import { resoudreDevinette } from '../domaine/devinette';
+import { eliminerJoueur } from '../domaine/elimination';
 import type { ResultatJoueur } from '../session/lecture';
 import {
   libelleLancerLeChrono,
@@ -26,6 +30,7 @@ import {
   mentionInseparable,
   rappelDeLaPartie,
   regleDuMotJuste,
+  exempleDePartie,
   reglesDuJeu,
   descriptionIntrusLeSait,
   mentionIntrus,
@@ -321,14 +326,14 @@ describe('libellés de L’intrus', () => {
   it('décrit le joueur sans mot : ce qu’il reçoit, son camp et comment il gagne', () => {
     assert.equal(
       descriptionRoleEnOption('sans-mot'),
-      'Il n’a pas de mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne aussi. Éliminé, il a un seul essai pour dire le mot des civils\u00a0: s’il le trouve, il gagne seul. Il gagne seul aussi s’il tient jusqu’au bout, une fois tous les intrus éliminés.',
+      'Il n’a pas de mot et doit bluffer. Il ne parle jamais en premier. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne aussi. Éliminé, il a un seul essai pour dire le mot des civils\u00a0: s’il le trouve, il gagne seul. Il gagne seul aussi s’il tient jusqu’au bout, une fois tous les intrus éliminés.',
     );
   });
 
   it('décrit le dindon : ce qu’il sait et comment il gagne, sans promettre que la partie continue', () => {
     assert.equal(
       descriptionRoleEnOption('dindon'),
-      'Il a le mot des civils et sait qu’il est le dindon. Il veut se faire éliminer. S’il y arrive, il gagne, quel que soit le camp vainqueur.',
+      'Il a le mot des civils et sait qu’il est le dindon. Il veut se faire éliminer. S’il y arrive, il gagne, quel que soit le camp vainqueur. Sinon, il perd, même si les civils gagnent.',
     );
   });
 
@@ -372,8 +377,48 @@ describe('libellés de L’intrus', () => {
 
   it('écrit des règles faciles à lire, le but en une phrase d’abord', () => {
     const regles = reglesDuJeu();
-    assert.equal(regles.but, 'Démasquez l’intrus\u00a0: il n’a pas le même mot que vous.');
+    assert.equal(
+      regles.but,
+      'Les civils ont tous le même mot et cherchent l’intrus, qui en a un autre et veut leur échapper.',
+    );
     assert.deepEqual(fautesDeLectureFacile(regles), []);
+  });
+
+  it('tranche ce qui se discute à table, et montre un bon indice', () => {
+    const regles = textesDesRegles(reglesDuJeu()).join('\n').replaceAll('\u00a0', ' ');
+    for (const morceau of [
+      'Le téléphone ne dit à personne son camp : l’intrus, c’est peut-être toi.',
+      'Trop précis : « marée »',
+      'Trop vague : « agréable »',
+      'Bien choisi : « serviette »',
+      'Un indice interdit ? La table le refuse, et tu en donnes un autre.',
+      'Un joueur éliminé ne donne plus d’indice et ne vote plus.',
+      'Il faut éliminer quelqu’un à chaque tour',
+      'il ne dit pas son mot',
+      'À 3 joueurs',
+    ]) {
+      assert.ok(regles.includes(morceau), morceau);
+    }
+  });
+
+  it('raconte une partie facile à lire, et que le jeu fait finir pareil', () => {
+    const { intro, etapes } = exempleDePartie();
+    assert.deepEqual(
+      fautesDeLectureFacile({
+        but: 'Un exemple.',
+        etapes: [],
+        details: [{ titre: '', lignes: [intro, ...etapes] }],
+      }),
+      [],
+    );
+    // Alice 0, Bruno 1 (l'intrus), Chloé 2, David 3, Emma 4 : Emma sort, puis Bruno devine.
+    const depart = construirePartie({ roles: ['civil', 'intrus', 'civil', 'civil', 'civil'] });
+    const sansEmma = eliminerJoueur(depart, 4);
+    assert.equal(sansEmma.statut, 'en-cours');
+    const sansBruno = eliminerJoueur(sansEmma, 1);
+    assert.equal(sansBruno.statut, 'attente-devinette');
+    assert.equal(resoudreDevinette(sansBruno, true).vainqueur, 'intrus');
+    assert.equal(resoudreDevinette(sansBruno, false).vainqueur, 'civils');
   });
 
   it('dit ce que la devinette fait gagner, selon le rôle de celui qui devine', () => {
@@ -508,7 +553,7 @@ describe('L’intrus le sait', () => {
   it('décrit la variante : l’intrus lit son rôle et doit bluffer', () => {
     assert.equal(
       descriptionIntrusLeSait(),
-      'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot. Il ne sait pas qui sont les autres. Il bluffe, et écoute les indices pour deviner le mot des civils.',
+      'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot. S’il y en a deux, ils ne se connaissent pas. Chacun bluffe, et écoute les indices pour deviner le mot des civils.',
     );
   });
 

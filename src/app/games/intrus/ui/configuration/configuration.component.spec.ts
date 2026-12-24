@@ -482,12 +482,12 @@ describe('ConfigurationComponent', () => {
       expect(texte(element(racine, 'regles-but'))).toBe(reglesDuJeu().but.replace(/\u00a0/g, ' '));
       const etapes = Array.from(element(racine, 'regles-etapes').querySelectorAll('li')).map(texte);
       expect(etapes).toEqual([
-        'Chacun lit son mot en secret, puis passe le téléphone.',
-        'Les civils ont tous le même mot. L’intrus en a un proche, et il ne le sait pas.',
-        'Chacun à son tour dit un seul mot qui évoque le sien, sans le trahir.',
-        'Votez pour éliminer un joueur. Son rôle est révélé.',
-        'Un intrus éliminé a une dernière chance : dire le mot des civils à voix haute. S’il le trouve, son camp gagne.',
-        'Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste qu’un joueur avec le mot des civils.',
+        'Passez-vous le téléphone. Chacun lit son mot en secret, et ne le montre à personne.',
+        'Les civils ont tous le même mot, par exemple plage. L’intrus a un mot proche, par exemple piscine. Le téléphone ne dit à personne son camp : l’intrus, c’est peut-être toi.',
+        'Chacun à son tour donne un indice à voix haute : un seul mot qui va avec le sien. Trop précis, il aide l’intrus. Trop vague, il te rend suspect.',
+        'Discutez, puis votez pour éliminer un joueur. Le téléphone révèle son rôle. Si c’était un civil, la partie continue sans lui, avec un nouveau tour d’indices.',
+        'Un intrus éliminé a une dernière chance : deviner le mot des civils et le dire à voix haute. S’il le trouve, son camp gagne.',
+        'Les civils gagnent quand tous les intrus sont éliminés. Les intrus gagnent dès qu’il ne reste qu’un seul civil en jeu.',
       ]);
     });
 
@@ -496,17 +496,17 @@ describe('ConfigurationComponent', () => {
 
       const details = texte(element(racine, 'regles-details'));
       for (const morceau of [
-        'Avec la variante « L’intrus le sait », l’intrus sait qui il est.',
+        'Avec la variante « L’intrus le sait », le téléphone prévient l’intrus.',
         'Ne dis jamais ton mot, ni un mot de la même famille.',
         'On vote à main levée, ou sur le téléphone avec la variante « Vote secret ».',
-        'En cas d’égalité, vous revotez entre les ex æquo.',
-        'L’éliminé a un seul essai.',
-        'Le téléphone montre ensuite le mot des civils, et la table tranche.',
-        'Si la partie peut encore continuer, l’éliminé vérifie le mot seul, en secret.',
+        'En cas d’égalité, vous revotez entre les ex æquo, jusqu’à ce qu’un seul soit en tête.',
+        'L’intrus éliminé dit un seul mot. Il n’a pas de second essai.',
+        'Si la partie finit là de toute façon, le téléphone montre le mot des civils à tous. La table tranche.',
+        'Si la partie peut encore continuer, lui seul regarde ce mot, en secret, et dit s’il l’avait trouvé.',
         regleDuMotJuste().replace(/\u00a0/g, ' '),
         'Avec un joueur sans mot, les civils doivent l’éliminer aussi.',
-        'Le dindon compte parmi les civils.',
-        'S’il ne reste qu’un joueur avec le mot des civils, et plus aucun intrus, le joueur sans mot gagne seul.',
+        'Le dindon a le mot des civils : pour ce compte, c’est un civil.',
+        'Plus aucun intrus, et un seul joueur avec le mot des civils ? Le joueur sans mot gagne seul.',
       ]) {
         expect(details).toContain(morceau);
       }
@@ -579,7 +579,9 @@ describe('ConfigurationComponent', () => {
     it('dit comment on gagne, sans parler de points', async () => {
       const { racine } = await monter();
 
-      expect(texte(element(racine, 'regles'))).toContain('Les civils gagnent s’ils éliminent');
+      expect(texte(element(racine, 'regles'))).toContain(
+        'Les civils gagnent quand tous les intrus sont éliminés',
+      );
       expect(texte(element(racine, 'regles'))).not.toMatch(/points|marque/);
     });
 
