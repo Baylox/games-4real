@@ -32,6 +32,8 @@ export class TelegrammeComponent {
   readonly camp = input.required<Camp>();
   /** Le prénom de l'autre faussaire, pour un faussaire, tant qu'il n'est pas démasqué. */
   readonly complice = input.required<string | null>();
+  /** Le prénom de l'honnête que l'autre faussaire a déjà truqué cette nuit. */
+  readonly dejaTruque = input.required<string | null>();
   readonly sujet = input.required<string>();
   readonly dit = input.required<Camp>();
   readonly vu = input.required<boolean>();
@@ -54,5 +56,7 @@ export class TelegrammeComponent {
     texteDuCamp(this.camp(), this.complice(), this.complice() === null),
   );
   protected readonly texte = computed(() => texteDuTelegramme(this.sujet(), this.dit()));
-  protected readonly aide = computed(() => aideDuChoix(this.camp(), this.derniereNuit()));
+  protected readonly aide = computed(() =>
+    aideDuChoix(this.camp(), this.derniereNuit(), this.dejaTruque()),
+  );
 }
