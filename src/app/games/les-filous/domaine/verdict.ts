@@ -22,7 +22,8 @@ export function verdicts(manche: MancheJouee): Verdict[] {
 /**
  * Ce que la manche rapporte à chacun. Une accusation juste paie même contre un contrat raté, et une
  * fausse paie celui qu'elle vise : un joueur dont le contrat est raté a encore quelque chose à jouer.
- * Dire vrai paie un point de plus que mentir, sans quoi personne n'a de raison de dire vrai.
+ * Une annonce vraie paie même un contrat deviné : sinon, dire vrai coûte plus qu'il ne rapporte.
+ * Une manche sans annonces notées garde l'ancien décompte : 2 points si réussi, rien si découvert.
  */
 export function gains(manche: MancheJouee): Gain[] {
   const { contrats, annonces, accusations } = manche;
@@ -31,17 +32,18 @@ export function gains(manche: MancheJouee): Gain[] {
     const trompe = accusations.some(
       (accusation) => accusation.cible === joueur && accusation.contrat !== contrats[joueur],
     );
-    const reussite = annonces?.[joueur] === contrats[joueur] ? 3 : 2;
     return {
-      contrat: verdict === 'reussi' ? reussite : 0,
+      rempli: verdict === 'reussi' || (verdict === 'decouvert' && annonces !== undefined) ? 1 : 0,
+      secret: verdict === 'reussi' ? 1 : 0,
+      annonce: verdict !== 'rate' && annonces?.[joueur] === contrats[joueur] ? 1 : 0,
       leurre: trompe ? 1 : 0,
       accusation: contrats[cible] === contrat ? 1 : 0,
     };
   });
 }
 
-export function pointsDe({ contrat, leurre, accusation }: Gain): number {
-  return contrat + leurre + accusation;
+export function pointsDe({ rempli, secret, annonce, leurre, accusation }: Gain): number {
+  return rempli + secret + annonce + leurre + accusation;
 }
 
 /** Les points de chaque joueur, toutes manches réunies. */

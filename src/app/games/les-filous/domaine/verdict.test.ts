@@ -45,25 +45,25 @@ describe('le verdict d’une manche', () => {
 });
 
 describe('les points d’une manche', () => {
+  const RIEN = { rempli: 0, secret: 0, annonce: 0, leurre: 0, accusation: 0 } as const;
+
   it('suivent la manche racontée dans les règles', () => {
     assert.deepEqual(gains(MANCHE), [
-      { contrat: 2, leurre: 1, accusation: 1 },
-      { contrat: 0, leurre: 1, accusation: 0 },
-      { contrat: 3, leurre: 0, accusation: 0 },
-      { contrat: 0, leurre: 0, accusation: 0 },
+      { ...RIEN, rempli: 1, secret: 1, leurre: 1, accusation: 1 },
+      { ...RIEN, leurre: 1 },
+      { ...RIEN, rempli: 1, secret: 1, annonce: 1 },
+      { ...RIEN, rempli: 1 },
     ]);
-    assert.deepEqual(points(MANCHE), [4, 1, 3, 0]);
+    assert.deepEqual(points(MANCHE), [4, 1, 3, 1]);
   });
 
-  it('une annonce vraie ne rapporte rien si le contrat est raté ou deviné', () => {
-    const annonces = MANCHE.contrats;
-    assert.deepEqual(
-      gains({ ...MANCHE, annonces }).map(({ contrat }) => contrat),
-      [3, 0, 3, 0],
-    );
+  it('une annonce vraie paie même un contrat deviné, jamais un contrat raté', () => {
+    const [, bruno, , david] = gains({ ...MANCHE, annonces: MANCHE.contrats });
+    assert.deepEqual(bruno, { ...RIEN, leurre: 1 });
+    assert.deepEqual(david, { ...RIEN, rempli: 1, annonce: 1 });
   });
 
-  it('sans annonces notées, un contrat réussi rapporte 2 points, comme avant', () => {
+  it('sans annonces notées, l’ancien décompte : 2 points si réussi, rien si découvert', () => {
     assert.deepEqual(points({ ...MANCHE, annonces: undefined }), [4, 1, 2, 0]);
   });
 
@@ -80,11 +80,7 @@ describe('les points d’une manche', () => {
   it('un contrat découvert peut encore avoir trompé quelqu’un d’autre', () => {
     const accusations = [...MANCHE.accusations];
     accusations[1] = { cible: 3, contrat: 'jumeau' };
-    assert.deepEqual(gains({ ...MANCHE, accusations })[3], {
-      contrat: 0,
-      leurre: 1,
-      accusation: 0,
-    });
+    assert.deepEqual(gains({ ...MANCHE, accusations })[3], { ...RIEN, rempli: 1, leurre: 1 });
   });
 
   it('attirer toutes les accusations rapporte moins que remplir son contrat en silence', () => {
@@ -96,7 +92,7 @@ describe('les points d’une manche', () => {
 describe('la fin de la partie', () => {
   it('additionne les points de chacun', () => {
     assert.deepEqual(totaux([], 4), [0, 0, 0, 0]);
-    assert.deepEqual(totaux([MANCHE, MANCHE], 4), [8, 2, 6, 0]);
+    assert.deepEqual(totaux([MANCHE, MANCHE], 4), [8, 2, 6, 2]);
   });
 
   it('s’arrête quand un joueur est seul en tête avec assez de points', () => {

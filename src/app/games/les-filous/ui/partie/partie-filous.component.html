@@ -72,10 +72,7 @@
     @case ('debat') {
       <header class="ecran__entete">
         <h1>Qui cache quoi&nbsp;?</h1>
-        <p class="chapeau">
-          Discutez, puis chacun accusera un joueur en secret. Contrat raté&nbsp;? Fais-toi accuser à
-          tort&nbsp;: 1&nbsp;point.
-        </p>
+        <p class="chapeau">Discutez, puis chacun accusera un joueur en secret.</p>
       </header>
       <app-joueurs-filous
         titre="Les plis et les annonces"
@@ -83,6 +80,7 @@
         [joueurs]="vue.joueurs"
         [details]="plisEtAnnonces(vue.joueurs)"
       />
+      <p>Contrat raté&nbsp;? Fais-toi accuser à tort&nbsp;: 1&nbsp;point.</p>
       <button
         type="button"
         class="bouton bouton--discret partie__relire"

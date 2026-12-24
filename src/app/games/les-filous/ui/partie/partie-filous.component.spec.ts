@@ -126,7 +126,7 @@ describe('PartieFilousComponent', () => {
     expect(titre(racine)).toBe('Choisis ton contrat');
     expect(elements(racine, 'offre').map((offre) => propre(offre.textContent))).toEqual([
       'La paire Ramasse 2 plis, pas plus.',
-      'Le jumeau Ramasse au moins un pli, et autant qu’un autre joueur.',
+      'Le jumeau Ramasse autant de plis qu’un autre joueur. Zéro pli, ça ne compte pas.',
     ]);
     expect(bouton(racine, 'Garder ce contrat').disabled).toBe(true);
 
@@ -278,10 +278,10 @@ describe('PartieFilousComponent', () => {
     expect(elements(racine, 'accusation').map((choix) => propre(choix.textContent))).toEqual([
       'Le discret 0 ou 1 pli',
       'La paire 2 plis, pas plus',
-      'Le gourmand Personne n’a plus de plis',
+      'Le gourmand Le plus de plis, même à égalité',
       'Le dernier Le dernier pli',
       'Le suiveur Moins de plis que David',
-      'Le jumeau Au moins un pli, autant qu’un autre',
+      'Le jumeau Autant qu’un autre, zéro exclu',
     ]);
 
     await toucher(montage, 'Changer de joueur');
@@ -309,7 +309,9 @@ describe('PartieFilousComponent', () => {
     expect(titre(racine)).toBe('Chloé avait Le discret');
     expect(textes('verdict')).toEqual(['Contrat réussi']);
     expect(textes('gain')).toEqual([
-      'Chloé a réussi son contrat, et son annonce était vraie : 3 points.',
+      'Contrat rempli : 1 point.',
+      'Personne ne l’a deviné : 1 point.',
+      'Annonce vraie : 1 point.',
     ]);
     expect(textes('annonce-devoilee')).toEqual(['Annonce : Le discret. C’était vrai.']);
 
@@ -318,13 +320,12 @@ describe('PartieFilousComponent', () => {
     expect(textes('soupcon')).toEqual(['Le suiveur Selon Chloé']);
     await toucher(montage, 'Voir son contrat');
     expect(textes('verdict')).toEqual(['Contrat raté']);
-    expect(textes('gain')).toEqual(['Bruno a trompé la table : 1 point.']);
+    expect(textes('gain')).toEqual(['On accuse Bruno à tort : 1 point.']);
 
     await toucher(montage, 'Joueur suivant');
     await toucher(montage, 'Voir son contrat');
     expect(textes('verdict')).toEqual(['Contrat découvert']);
-    expect(textes('raison')).toEqual(['Il est rempli, mais Alice l’a deviné.']);
-    expect(textes('gain')).toEqual(['Alice a deviné : 1 point.']);
+    expect(textes('gain')).toEqual(['Contrat rempli : 1 point.', 'Alice a deviné : 1 point.']);
 
     await toucher(montage, 'Joueur suivant');
     expect(titre(racine)).toBe('Que cachait Alice ?');
@@ -336,7 +337,7 @@ describe('PartieFilousComponent', () => {
       'Alice 4 points',
       'Chloé 3 points',
       'Bruno 1 point',
-      'David 0 point',
+      'David 1 point',
     ]);
     await toucher(montage, 'Manche suivante');
     expect(titre(racine)).toBe('Manche 2');
@@ -347,7 +348,7 @@ describe('PartieFilousComponent', () => {
     const { racine } = montage;
     expect(titre(racine)).toBe('Qu’annonce Alice ?');
     expect(propre(elements(racine, 'rappel-annonce')[0].textContent)).toBe(
-      'Annonce vraie et contrat réussi : 3 points, et non 2.',
+      'Annonce vraie, contrat rempli : 1 point de plus.',
     );
     expect(elements(racine, 'annonce')).toHaveLength(6);
     await toucher(montage, 'Le jumeau');
@@ -426,9 +427,10 @@ describe('PartieFilousComponent', () => {
     expect(propre(suite.racine.textContent)).toContain('Rappelez d’abord son annonce');
     await toucher(suite, 'Voir son contrat');
     expect(elements(suite.racine, 'annonce-devoilee')).toHaveLength(0);
-    expect(propre(elements(suite.racine, 'gain')[0].textContent)).toBe(
-      'Chloé a réussi son contrat : 2 points.',
-    );
+    expect(elements(suite.racine, 'gain').map((gain) => propre(gain.textContent))).toEqual([
+      'Contrat rempli : 1 point.',
+      'Personne ne l’a deviné : 1 point.',
+    ]);
   });
 
   it('ne saute pas un contrat sur un double toucher de « Voir son contrat »', async () => {

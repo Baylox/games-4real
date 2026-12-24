@@ -195,7 +195,7 @@ describe('la vue donnée aux écrans', () => {
 
     const david = vueDe(devoiler(passer(passer(accuserTous()))));
     assert.ok(david.phase === 'revelation');
-    assert.deepEqual([david.verdict, david.devins, david.points], ['decouvert', ['Alice'], 0]);
+    assert.deepEqual([david.verdict, david.devins, david.points], ['decouvert', ['Alice'], 1]);
 
     const alice = vueDe(devoiler(passer(passer(passer(accuserTous())))));
     assert.ok(alice.phase === 'revelation');
@@ -238,7 +238,7 @@ describe('la vue donnée aux écrans', () => {
         ['Alice', 4, 4],
         ['Chloé', 3, 3],
         ['Bruno', 1, 1],
-        ['David', 0, 0],
+        ['David', 1, 1],
       ],
     );
     assert.equal(vue.termine, false);
@@ -259,8 +259,8 @@ describe('la vue donnée aux écrans', () => {
       plis: 2,
       verdict: 'decouvert',
       devins: ['Alice'],
-      gain: { contrat: 0, leurre: 0, accusation: 0 },
-      points: 0,
+      gain: { rempli: 1, secret: 0, annonce: 0, leurre: 0, accusation: 0 },
+      points: 1,
       accusation: { cible: 'Alice', voisinDeLaCible: 'Bruno', contrat: 'gourmand', juste: false },
     });
   });

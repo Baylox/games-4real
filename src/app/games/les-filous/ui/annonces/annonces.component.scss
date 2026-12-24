@@ -65,3 +65,16 @@
 .annonces__relire {
   align-self: flex-start;
 }
+
+// Les six contrats restent à l'écran en grand texte : le dessin cède la place au nom.
+:host-context([data-grand-texte]) {
+  .annonces__tuile {
+    gap: 0;
+    padding: var(--espace-2) var(--espace-3);
+    min-height: 3.5rem;
+  }
+
+  app-pictogramme {
+    zoom: 0.5;
+  }
+}

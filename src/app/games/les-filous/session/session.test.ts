@@ -232,7 +232,7 @@ describe('la suite de la partie', () => {
   });
 
   it('continue tant que la tête est partagée, et finit quand un joueur est seul devant', () => {
-    // Tout le monde ment. À chaque manche, 3 points pour Alice, pour Chloé et pour David.
+    // Tout le monde ment. À chaque manche, 3 points pour Alice et pour Chloé, qui restent à égalité.
     const annonces: Contrat[] = ['jumeau', 'jumeau', 'jumeau', 'jumeau'];
     const accusations: Accusation[] = [
       { cible: BRUNO, contrat: 'gourmand' },
@@ -255,7 +255,7 @@ describe('la suite de la partie', () => {
     assert.equal(manchesTerminees(bilan)[0].annonces, undefined);
     assert.deepEqual(totaux(manchesTerminees(bilan), 4), [4, 1, 2, 0]);
     const seconde = mancheRacontee(suite(bilan, alea));
-    assert.deepEqual(totaux(manchesTerminees(seconde), 4), [8, 2, 5, 0]);
+    assert.deepEqual(totaux(manchesTerminees(seconde), 4), [8, 2, 5, 1]);
     assert.deepEqual(suite(seconde, alea).etape, { phase: 'fin' });
   });
 

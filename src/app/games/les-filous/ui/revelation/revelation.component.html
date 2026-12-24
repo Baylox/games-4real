@@ -19,14 +19,23 @@
 
 <div class="revelation__verdict" role="status" [attr.data-verdict]="ligne().verdict">
   <p class="revelation__resultat" data-testid="verdict">{{ verdict() }}</p>
-  <p data-testid="raison">{{ raison() }}</p>
 </div>
 
-<ul class="revelation__gains" role="list" aria-label="Les points">
-  @for (gain of gains(); track gain) {
-    <li data-testid="gain">{{ gain }}</li>
+<section class="section revelation__points" aria-labelledby="titre-points">
+  <h2 id="titre-points" class="revelation__pour">Pour {{ ligne().joueur.prenom }}</h2>
+  <ul class="revelation__gains" role="list" aria-labelledby="titre-points">
+    @for (point of points(); track point) {
+      <li data-testid="gain">{{ point }}</li>
+    }
+  </ul>
+  @if (devins().length > 0) {
+    <ul class="revelation__gains" role="list" aria-label="Pour ceux qui ont deviné">
+      @for (point of devins(); track point) {
+        <li data-testid="gain">{{ point }}</li>
+      }
+    </ul>
   }
-</ul>
+</section>
 
 <div class="zone-pouce">
   <button type="button" class="bouton bouton--principal" (click)="suite.emit()">

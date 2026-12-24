@@ -291,7 +291,7 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
   );
   await expect(page.getByTestId('points')).toHaveText([
     new RegExp(`${heros}\\s*5 points`),
-    new RegExp(`${decouvert}\\s*1 point`),
+    new RegExp(`${decouvert}\\s*2 points`),
     new RegExp(`${rate}\\s*0 point`),
   ]);
   await toucher(page, 'Manche suivante');
@@ -595,11 +595,9 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       const ordre = await ordreDuJeu(page, PRENOMS_LONGS);
       const contrats = await choisirLesContrats(page, ordre, verifier);
       await verifier('annonce');
-      // Les six contrats sont à l'écran sans défiler, sauf en grand texte.
-      if (!mode.includes('grand-texte')) {
-        const jumeau = await page.getByTestId('annonce').last().boundingBox();
-        expect((jumeau?.y ?? HAUTEUR) + (jumeau?.height ?? 0)).toBeLessThanOrEqual(HAUTEUR);
-      }
+      // Les six contrats sont à l'écran sans défiler, même en grand texte.
+      const jumeau = await page.getByTestId('annonce').last().boundingBox();
+      expect((jumeau?.y ?? HAUTEUR) + (jumeau?.height ?? 0)).toBeLessThanOrEqual(HAUTEUR);
       await toucher(page, 'Relire mon contrat');
       await verifier('fenetre-relecture');
       await page.getByTestId('lecteur').first().click();
@@ -627,6 +625,16 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await toucher(page, 'Le compte est bon');
       await expect(titre(page)).toHaveText('Qui cache quoi\u00a0?');
       await verifier('debat');
+      // Les cinq annonces se lisent au-dessus du bouton. En lecture facile ou en grand texte, on défile.
+      if (mode === 'habituel' || mode === 'fort-contraste') {
+        const derniere = await page.getByTestId('compte').last().boundingBox();
+        const bouton = await page
+          .getByRole('button', { name: 'Passer aux accusations' })
+          .boundingBox();
+        expect((derniere?.y ?? HAUTEUR) + (derniere?.height ?? 0)).toBeLessThanOrEqual(
+          (bouton?.y ?? 0) - 8,
+        );
+      }
       await accuserTous(
         page,
         ordre,

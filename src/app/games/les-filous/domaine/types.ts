@@ -35,8 +35,12 @@ export type Verdict = 'reussi' | 'rate' | 'decouvert';
 
 /** Les points d'un joueur à une manche. Ils ne sortent jamais de la partie. */
 export interface Gain {
-  /** Son contrat est rempli, et personne ne l'a deviné : 3 s'il l'avait annoncé, 2 sinon. */
-  readonly contrat: 0 | 2 | 3;
+  /** Son contrat est rempli, même deviné. */
+  readonly rempli: 0 | 1;
+  /** Et personne ne l'a deviné. */
+  readonly secret: 0 | 1;
+  /** Et il l'avait annoncé pour de bon, même deviné. */
+  readonly annonce: 0 | 1;
   /** Au moins un joueur l'a accusé à tort. */
   readonly leurre: 0 | 1;
   /** Il a deviné le contrat de celui qu'il accuse. */

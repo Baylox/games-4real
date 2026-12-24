@@ -106,8 +106,9 @@ atout. Chacun garde en secret un contrat parmi deux, tirés d’une liste de six
 puis en annonce un à voix haute, vrai ou faux ; un toucher sur le téléphone, au milieu de la table, note
 l’annonce, qui se relit ensuite jusqu’à la révélation. Qui ramasse un pli touche son prénom sur le
 téléphone. À la fin, chacun accuse en secret un seul joueur d’un contrat, rempli ou raté. Un contrat
-rempli que personne n’a deviné rapporte 2 points, ou 3 si l’annonce était vraie. Une accusation juste
-rapporte 1 point, et être accusé à tort 1 point, une seule fois par manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
+rempli rapporte 1 point, même deviné ; 1 de plus si personne ne l’a deviné, et 1 de plus si l’annonce
+était vraie. Une accusation juste rapporte 1 point, et être accusé à tort 1 point, une seule fois par
+manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
 points ne sortent pas de la partie : rien pour la soirée.
 
 Onzième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
@@ -439,7 +440,7 @@ recoupent exprès, pour que le compte des plis ne trahisse personne : ne changer
 points (`domaine/verdict.ts`), ni l’objectif sans refaire les simulations décrites dans l’issue du jeu
 (#327) et dans la PR qui a ajouté les points. Une partie enregistrée avant ces points (`version: 1`) est
 ignorée. Une manche enregistrée sans annonces notées (`annonces` absent) se finit avec l’ancien décompte,
-2 points par contrat réussi ; la manche suivante les note. Ce jeu suit des règles de lecture
+2 points par contrat réussi et rien pour un découvert ; la manche suivante les note. Ce jeu suit des règles de lecture
 facile : une idée par écran, phrases courtes (`libelles.test.ts` les mesure), rien à écrire, aucun
 temps limité, un nom et un pictogramme par contrat, une couleur à côté de chaque prénom.
 

@@ -116,7 +116,7 @@ export function toutReveler(depart: SessionFilous = accuserTous()): SessionFilou
   return figer(session);
 }
 
-/** Une manche racontée de plus, de la donne au bilan : 4 points, 1, 3 et 0. */
+/** Une manche racontée de plus, de la donne au bilan : 4 points, 1, 3 et 1. */
 export function mancheRacontee(
   depart: SessionFilous = demarrer(),
   accusations: readonly Accusation[] = ACCUSATIONS_RACONTEES,
