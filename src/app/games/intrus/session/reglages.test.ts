@@ -72,7 +72,10 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
       categories: [DEUXIEME],
     };
     assert.deepEqual(lireReglages(stockage), attendus);
-    assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_INTRUS, null, quelconque), attendus);
+    assert.deepEqual(stockage.lire<unknown>(CLE_REGLAGES_INTRUS, null, quelconque), {
+      ...attendus,
+      categoriesConnues: CATEGORIES_DU_JEU,
+    });
   });
 
   it('lit « L’intrus le sait » comme décochée dans des réglages enregistrés avant l’option', () => {
@@ -169,6 +172,44 @@ describe('réglages de L’intrus retenus sur l’appareil', () => {
 
       assert.deepEqual(lireReglages(stockage), REGLAGES_PAR_DEFAUT, JSON.stringify(valeur));
     }
+  });
+
+  describe('catégories ajoutées au jeu depuis la dernière partie', () => {
+    const NOUVELLES = ['la-france-et-ses-cliches', 'annees-80-a-2000', 'situations-de-la-vie'];
+    const ANCIENNES = CATEGORIES_DU_JEU.filter((id) => !NOUVELLES.includes(id));
+    const lues = (reglages: object): readonly string[] => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_INTRUS, reglages);
+      return categoriesRetenues(lireReglages(stockage).categories, DONNEES_INTRUS);
+    };
+
+    it('arrivent cochées sur un appareil qui gardait tout', () => {
+      assert.deepEqual(lues({ categories: ANCIENNES }), CATEGORIES_DU_JEU);
+      assert.deepEqual(
+        lues({ categories: [PREMIERE], categoriesConnues: [PREMIERE] }),
+        CATEGORIES_DU_JEU,
+      );
+    });
+
+    it('arrivent cochées sur un appareil qui n’avait écarté que quelques catégories', () => {
+      const gardees = ANCIENNES.filter((id) => id !== 'star-wars' && id !== 'heroic-fantasy');
+
+      assert.deepEqual(
+        lues({ categories: gardees }),
+        CATEGORIES_DU_JEU.filter((id) => id !== 'star-wars' && id !== 'heroic-fantasy'),
+      );
+    });
+
+    it('ne s’ajoutent pas à un choix étroit', () => {
+      assert.deepEqual(lues({ categories: ['star-wars'] }), ['star-wars']);
+    });
+
+    it('restent décochées une fois écartées', () => {
+      const stockage = creerStockageEnMemoire();
+      enregistrerReglages(stockage, { ...TOUT_EN_OPTION, categories: ANCIENNES });
+
+      assert.deepEqual(lireReglages(stockage).categories, ANCIENNES);
+    });
   });
 
   describe('catégories retenues', () => {
