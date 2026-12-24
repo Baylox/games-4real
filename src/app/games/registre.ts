@@ -6,12 +6,6 @@ import { partieAReprendre } from './intrus/session/reprise';
 import { CLE_SESSION_BOMBE } from './la-bombe/session/cles';
 import { partieAReprendre as partieDeBombeAReprendre } from './la-bombe/session/reprise';
 import {
-  JOUEURS_MAXIMUM as MAXIMUM_GRAIN,
-  JOUEURS_MINIMUM as MINIMUM_GRAIN,
-} from './le-grain-de-sable/domaine/joueurs';
-import { CLE_SESSION_GRAIN } from './le-grain-de-sable/session/cles';
-import { partieAReprendre as partieDeGrainAReprendre } from './le-grain-de-sable/session/reprise';
-import {
   JOUEURS_MAXIMUM as MAXIMUM_PENDULE,
   JOUEURS_MINIMUM as MINIMUM_PENDULE,
 } from './la-pendule/domaine/joueurs';
@@ -180,7 +174,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'ne-quittez-pas',
     titre: 'Ne quittez pas',
-    accroche: 'Le téléphone sonne. Qui décroche\u00a0? Et qui ment en raccrochant\u00a0?',
+    accroche: 'Des voleurs se cachent parmi vous. Décrochez, écoutez, démasquez-les.',
     joueursMin: MINIMUM_NUIT,
     joueursMax: MAXIMUM_NUIT,
     famille: 'menteurs',
@@ -255,23 +249,6 @@ export const JEUX: readonly Jeu[] = [
     chargerConfigurationRetenue: () =>
       import('./la-pendule/session/reglages').then((module) => module.configurationRetenue),
   },
-  {
-    id: 'le-grain-de-sable',
-    titre: 'Le grain de sable',
-    accroche: 'Tout le monde compte dans sa tête. Quelqu’un rate exprès.',
-    joueursMin: MINIMUM_GRAIN,
-    joueursMax: MAXIMUM_GRAIN,
-    famille: 'vite',
-    disponible: true,
-    routes: () =>
-      import('./le-grain-de-sable/le-grain-de-sable.routes').then(
-        (module) => module.ROUTES_GRAIN_DE_SABLE,
-      ),
-    cleSession: CLE_SESSION_GRAIN,
-    partieAReprendre: partieDeGrainAReprendre,
-    chargerConfigurationRetenue: () =>
-      import('./le-grain-de-sable/session/reglages').then((module) => module.configurationRetenue),
-  },
 ];
 
 export const JEUX_DISPONIBLES: readonly JeuDisponible[] = JEUX.filter(
@@ -286,6 +263,7 @@ const JEUX_RETIRES: readonly (readonly [id: string, titre: string])[] = [
   ['la-guirlande', 'La guirlande'],
   ['le-chrono', 'Le chrono à l’aveugle'],
   ['le-complice', 'Le complice'],
+  ['le-grain-de-sable', 'Le grain de sable'],
 ];
 
 /** Le titre de chaque jeu par identifiant, jeux retirés compris, pour lire les soirées passées. */

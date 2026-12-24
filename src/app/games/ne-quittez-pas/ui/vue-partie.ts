@@ -4,7 +4,7 @@ import type { Camp, Paire, Raison, Tuyau } from '../domaine/types';
 import { issueDuCompte, verdict } from '../domaine/verdict';
 import { ontDecroche, pairesRacontees, peuventDecrocher } from '../session/session';
 import { ECRAN_DU_TUYAU, type Appel, type SessionNuit, type Tour } from '../session/types';
-import { aideDuRecit, verdictDuRecit } from './libelles';
+import { aideDuRecit, questionsApresLAppel, verdictDuRecit } from './libelles';
 
 /** Un prénom ne va jamais sans sa couleur. */
 export interface JoueurAffiche {
@@ -103,6 +103,9 @@ export type VuePartie =
       readonly numero: number;
       readonly total: number;
       readonly candidats: readonly JoueurAffiche[];
+      /** Celui qui vient de raccrocher : la table lui pose une question, proposée ou inventée. */
+      readonly interroge: JoueurAffiche;
+      readonly questions: readonly string[];
     })
   | {
       readonly phase: 'designation';
@@ -238,6 +241,8 @@ export function vueDeLaPartie(session: SessionNuit, teinteDe: TeinteDuPrenom): V
         numero: appels.length + 1,
         total,
         candidats: peuventDecrocher(session).map(voir),
+        interroge: voir(appels[appels.length - 1].joueur),
+        questions: questionsApresLAppel(appels.length),
         ...entendu(),
       };
     case 'designation':
