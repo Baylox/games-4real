@@ -75,9 +75,10 @@ revanche inverse les couleurs.
 
 Dans ces trois jeux d’échecs à deux, **le pari de la table** fait jouer ceux qui regardent. À trois
 présents ou plus, une option cochée par défaut leur passe le téléphone avant le premier coup : en
-secret, chacun parie sur le vainqueur, la première pièce prise et la façon dont la partie finit (pas
-de pari sur la fin à Échecs au dé, qui ne connaît que la victoire et la nulle). On commente et on
-chambre, sans jamais souffler un coup. À la fin, la table dit quelle pièce a été prise en premier, le
+secret, chacun parie sur le vainqueur, sur celui qui perd sa dame en premier (ou personne) et sur la
+façon dont la partie finit (pas de pari sur la fin à Échecs au dé, qui ne connaît que la victoire et
+la nulle). Une dame sacrifiée ou échangée compte, celle d’un pion promu non. On commente et on
+chambre, sans jamais souffler un coup. À la fin, la table dit qui a perdu sa dame en premier, le
 téléphone dévoile les paris et nomme le meilleur flair, qui peut défier le vainqueur. Rien ne
 s’ajoute au classement.
 

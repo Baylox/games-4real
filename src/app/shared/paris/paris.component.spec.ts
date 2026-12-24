@@ -117,38 +117,38 @@ describe('le pari de la table', () => {
     const valider = Array.from(racine.querySelectorAll('button')).at(-1);
     expect(valider?.disabled).toBe(true);
     await toucher(montage, 'Léa');
-    await toucher(montage, 'Pion');
+    await toucher(montage, 'Léa (blancs)');
     expect(valider?.disabled).toBe(true);
     await toucher(montage, 'Mat ou abandon');
     await toucher(montage, 'C’est parié');
 
     // Emma ne voit rien des paris de Tom, et repart de zéro.
     expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Emma');
-    expect(propre(racine.textContent)).not.toContain('Pion');
+    expect(propre(racine.textContent)).not.toContain('blancs');
     await toucher(montage, 'C’est moi');
     expect(racine.querySelectorAll('input[type="radio"]:checked')).toHaveLength(0);
-    for (const libelle of ['Bruno', 'Fou', 'Nulle', 'C’est parié']) {
+    for (const libelle of ['Bruno', 'Bruno (noirs)', 'Nulle', 'C’est parié']) {
       await toucher(montage, libelle);
     }
 
     // Rien ne se dévoile avant la réponse de la table.
     expect(racine.querySelector('[data-testid="parieur"]')).toBeNull();
-    await toucher(montage, 'Pion');
+    await toucher(montage, 'Léa (blancs)');
     expect(lire(racine, 'meilleur-flair')).toBe('Meilleur flair : Tom');
     expect(lire(racine, 'defi')).toBe('Tom peut défier Léa.');
     expect(racine.querySelectorAll('[data-testid="parieur"]')).toHaveLength(2);
     expect(lire(racine, 'parieur')).toContain('3 paris justes');
 
     // Une réponse touchée par erreur se corrige.
-    await toucher(montage, 'Corriger la première prise');
-    await toucher(montage, 'Fou');
+    await toucher(montage, 'Corriger la réponse');
+    await toucher(montage, 'Bruno (noirs)');
     expect(lire(racine, 'parieur')).toContain('2 paris justes');
   });
 
   it('se reprend après un rechargement au même parieur, téléphone caché', async () => {
     const montage = await monter(TABLE);
     await ouvrir(montage);
-    await parier(montage, ['Léa', 'Pion', 'Nulle']);
+    await parier(montage, ['Léa', 'Léa (blancs)', 'Nulle']);
     await toucher(montage, 'C’est moi');
     const { racine } = await monter(TABLE, montage.stockage);
     expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Emma');

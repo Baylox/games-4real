@@ -1,18 +1,9 @@
 import { listerPrenoms } from '../ui/format';
 import type { SectionDeRegles } from '../ui/regles/regles';
-import type { FinAParier, PariJuge, PremierePrise, Question } from './paris';
+import type { FinAParier, PariJuge, PremiereDame, Question } from './paris';
 
 /** Espace insécable, avant « : » et « ? ». */
 const INS = '\u00a0';
-
-const PRISES: Readonly<Record<PremierePrise, string>> = {
-  pion: 'Pion',
-  cavalier: 'Cavalier',
-  fou: 'Fou',
-  tour: 'Tour',
-  dame: 'Dame',
-  aucune: 'Aucune, ou on ne sait plus',
-};
 
 const FINS: Readonly<Record<FinAParier, string>> = {
   paire: 'Paire prise',
@@ -23,7 +14,7 @@ const FINS: Readonly<Record<FinAParier, string>> = {
 
 const QUESTIONS: Readonly<Record<Question, string>> = {
   vainqueur: `Qui gagne${INS}?`,
-  prise: `Première pièce prise${INS}?`,
+  dame: `Qui perd sa dame en premier${INS}?`,
   fin: `Comment ça finit${INS}?`,
 };
 
@@ -33,7 +24,18 @@ const VERDICTS: Readonly<Record<PariJuge['verdict'], string>> = {
   annule: 'Ne compte pas',
 };
 
-export const libellePrise = (prise: PremierePrise): string => PRISES[prise];
+/** « Léa (blancs) », « Bruno (noirs) », « Personne ». `duellistes` : les blancs, puis les noirs. */
+export function libelleDame(dame: PremiereDame, duellistes: readonly string[]): string {
+  switch (dame) {
+    case 'personne':
+      return 'Personne';
+    case 'inconnue':
+      return 'On ne sait plus';
+    default:
+      return `${duellistes[dame]} (${dame === 0 ? 'blancs' : 'noirs'})`;
+  }
+}
+
 export const libelleFin = (fin: FinAParier): string => FINS[fin];
 export const libelleQuestion = (question: Question): string => QUESTIONS[question];
 export const libelleVerdict = (verdict: PariJuge['verdict']): string => VERDICTS[verdict];
@@ -42,8 +44,8 @@ export function libelleChoix({ question, choix }: PariJuge): string {
   switch (question) {
     case 'vainqueur':
       return choix;
-    case 'prise':
-      return libellePrise(choix as PremierePrise);
+    case 'dame':
+      return choix === 'personne' ? 'Personne' : choix;
     case 'fin':
       return libelleFin(choix as FinAParier);
   }
@@ -88,10 +90,11 @@ export function reglesDuPari(avecLaFin: boolean): SectionDeRegles {
       'À trois ou plus, ceux qui regardent parient avant le premier coup. Une case, avant la partie, permet de s’en passer.',
       'Le téléphone passe entre eux, en secret.',
       avecLaFin
-        ? 'On parie sur le vainqueur, la première pièce prise, et comment la partie finit.'
-        : 'On parie sur le vainqueur et sur la première pièce prise.',
+        ? 'On parie sur trois choses : qui gagne, qui perd sa dame en premier, et comment la partie finit.'
+        : 'On parie sur deux choses : qui gagne, et qui perd sa dame en premier.',
       'Pendant la partie, commentez et chambrez. Jamais souffler un coup.',
-      'Retenez la première pièce prise : le téléphone la demande à la fin, puis dévoile les paris.',
+      'Une dame sacrifiée ou échangée compte. Celle d’un pion promu ne compte pas.',
+      'Retenez qui perd sa dame en premier. Le téléphone le demande à la fin, puis dévoile les paris.',
       'Personne ne sait plus ? Ce pari ne compte pas.',
       'Nulle : sans vainqueur, le pari sur le vainqueur est raté pour tous.',
       'Le meilleur flair peut défier le vainqueur à la partie suivante. Il n’y a rien d’autre à gagner.',

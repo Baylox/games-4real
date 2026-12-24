@@ -116,7 +116,9 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByLabel('Joueur avec les blancs')).toHaveValue('Marie-Christine');
     await toucher(page, 'Commencer');
     await expect(page).toHaveTitle('Partie d’Échecs au dé – La Veillée');
-    await parier(page, 'Maximilien', ['Jean-Baptiste', 'Tour'], (ecran) => verifier(page, ecran));
+    await parier(page, 'Maximilien', ['Jean-Baptiste', 'Jean-Baptiste (noirs)'], (ecran) =>
+      verifier(page, ecran),
+    );
 
     const trait = page.getByTestId('trait');
     await expect(trait).toHaveText('À Marie-Christine de jouer');
@@ -184,7 +186,7 @@ for (const affichage of AFFICHAGES) {
       '2Marie-Christine0point',
     ]);
 
-    await toucher(page, 'Tour');
+    await toucher(page, 'Jean-Baptiste (noirs)');
     await expect(page.getByTestId('meilleur-flair')).toHaveText('Meilleur flair : Maximilien');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await verifier(page, 'paris-devoiles');

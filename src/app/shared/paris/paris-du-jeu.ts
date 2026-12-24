@@ -8,11 +8,11 @@ import {
   ouvrirLesParis,
   parieurSuivant,
   placerUnPari,
-  repondreALaPremierePrise,
+  repondreSurLaDame,
   type FinAParier,
   type Pari,
   type ParisDeLaTable,
-  type PremierePrise,
+  type PremiereDame,
 } from './paris';
 
 /** L'option « Le pari de la table », la même pour tous les jeux : cochée sur un appareil neuf. */
@@ -89,8 +89,8 @@ export class ParisDuJeu {
     this.appliquer(clore);
   }
 
-  repondre(premierePrise: PremierePrise | null): void {
-    this.appliquer((table) => repondreALaPremierePrise(table, premierePrise));
+  repondre(premiereDame: PremiereDame | null): void {
+    this.appliquer((table) => repondreSurLaDame(table, premiereDame));
   }
 
   oublier(): void {

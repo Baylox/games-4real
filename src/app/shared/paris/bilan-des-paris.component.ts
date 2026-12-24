@@ -16,17 +16,17 @@ import {
   defiDuFlair,
   libelleChoix,
   libelleJustes,
-  libellePrise,
+  libelleDame,
   libelleQuestion,
   libelleVerdict,
 } from './libelles-paris';
-import { bilanDesParis, PIECES_A_PARIER, type PremierePrise } from './paris';
+import { bilanDesParis, DAMES_A_PARIER, type PremiereDame } from './paris';
 import type { ParisDuJeu } from './paris-du-jeu';
 
-const REPONSES: readonly PremierePrise[] = [...PIECES_A_PARIER, 'aucune'];
+const REPONSES: readonly PremiereDame[] = [...DAMES_A_PARIER, 'inconnue'];
 
 /**
- * Sur l'écran de fin, sous le résultat : une question à la table, la première pièce prise, puis
+ * Sur l'écran de fin, sous le résultat : une question à la table, qui a perdu sa dame en premier, puis
  * les paris dévoilés et le meilleur flair. Rien si personne n'a parié.
  */
 @Component({
@@ -63,22 +63,17 @@ const REPONSES: readonly PremierePrise[] = [...PIECES_A_PARIER, 'aucune'];
               }
             </ul>
             <button type="button" class="bouton bouton--discret" (click)="repondre(null)">
-              Corriger la première prise
+              Corriger la réponse
             </button>
           } @else {
-            <h2 #titre id="titre-paris" tabindex="-1" data-testid="question-prise">
-              Quelle pièce a été prise en premier&nbsp;?
+            <h2 #titre id="titre-paris" tabindex="-1" data-testid="question-dame">
+              Qui a perdu sa dame en premier&nbsp;?
             </h2>
             <p class="chapeau">Réponds pour dévoiler les paris de la table.</p>
             <div class="bilan__reponses">
               @for (reponse of reponses; track reponse) {
-                <button
-                  type="button"
-                  class="bouton bouton--secondaire"
-                  [class.bilan__aucune]="reponse === 'aucune'"
-                  (click)="repondre(reponse)"
-                >
-                  {{ libellePrise(reponse) }}
+                <button type="button" class="bouton bouton--secondaire" (click)="repondre(reponse)">
+                  {{ libelleDame(reponse, table.duellistes) }}
                 </button>
               }
             </div>
@@ -119,13 +114,9 @@ const REPONSES: readonly PremierePrise[] = [...PIECES_A_PARIER, 'aucune'];
     }
 
     .bilan__reponses {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-direction: column;
       gap: var(--espace-3);
-    }
-
-    .bilan__aucune {
-      grid-column: 1 / -1;
     }
   `,
 })
@@ -153,7 +144,7 @@ export class BilanDesParisComponent {
   protected readonly annonceDuFlair = annonceDuFlair;
   protected readonly libelleChoix = libelleChoix;
   protected readonly libelleJustes = libelleJustes;
-  protected readonly libellePrise = libellePrise;
+  protected readonly libelleDame = libelleDame;
   protected readonly libelleQuestion = libelleQuestion;
   protected readonly libelleVerdict = libelleVerdict;
 
@@ -162,7 +153,7 @@ export class BilanDesParisComponent {
   }
 
   /** Le bouton touché disparaît : le focus va au titre de ce qui le remplace. */
-  protected repondre(reponse: PremierePrise | null): void {
+  protected repondre(reponse: PremiereDame | null): void {
     this.paris().repondre(reponse);
     afterNextRender(
       { write: () => this.titre()?.nativeElement.focus() },

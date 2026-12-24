@@ -653,14 +653,14 @@ describe('PartiePenduleComponent', () => {
       const { racine, stockage } = montage;
       expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
       await toucherLeBouton(montage, 'C’est moi');
-      for (const choix of ['Bruno', 'Pion', 'Mat ou abandon']) {
+      for (const choix of ['Bruno', 'Léa (noirs)', 'Mat ou abandon']) {
         await choisir(montage, choix);
       }
       await toucherLeBouton(montage, 'C’est parié');
       expect(aUnBouton(racine, 'Commencer')).toBe(true);
       await toucherLeBouton(montage, 'Fin de partie');
       await toucherLeBouton(montage, 'Bruno');
-      await toucherLeBouton(montage, 'Pion');
+      await toucherLeBouton(montage, 'Léa (noirs)');
       expect(texte(racine, 'meilleur-flair')).toBe('Meilleur flair : Tom');
       expect(texte(racine, 'defi')).toBe('Tom peut défier Bruno.');
       expect(texte(racine, 'parieur')).toContain('3 paris justes');

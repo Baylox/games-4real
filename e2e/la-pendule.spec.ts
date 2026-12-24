@@ -338,7 +338,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
         parier(
           page,
           'Maximilien',
-          ['Marie-Christine', 'Cavalier', 'Mat ou abandon'],
+          ['Marie-Christine', 'Marie-Christine (blancs)', 'Mat ou abandon'],
           async (ecran) => {
             await avancer(page, UN_RIEN);
             await verifier(page, ecran, info);
@@ -374,7 +374,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await expect(page.getByTestId('titre-fin')).toHaveText('Marie-Christine gagne');
       await verifier(page, 'fin', info);
 
-      await toucher(page, 'Cavalier');
+      await toucher(page, 'Marie-Christine (blancs)');
       await expect(page.getByTestId('meilleur-flair')).toContainText('Maximilien');
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await verifier(page, 'paris-devoiles', info);
@@ -390,19 +390,19 @@ test('le pari de la table à cinq : secrets, repris après un rechargement, dév
   await expect(page.getByTestId('option-paris').getByRole('checkbox')).toBeChecked();
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
 
-  await parier(page, 'Tom', ['Léa', 'Pion', 'Au temps']);
+  await parier(page, 'Tom', ['Léa', 'Léa (noirs)', 'Au temps']);
   // Rechargée au milieu des paris, la page revient au suivant, sans rien montrer.
   await expect(titre(page)).toHaveText('Passe le téléphone à Emma');
   await page.reload();
-  await parier(page, 'Emma', ['Bruno', 'Cavalier', 'Mat ou abandon']);
-  await parier(page, 'Paul', ['Bruno', 'Pion', 'Mat ou abandon']);
+  await parier(page, 'Emma', ['Bruno', 'Bruno (blancs)', 'Mat ou abandon']);
+  await parier(page, 'Paul', ['Bruno', 'Léa (noirs)', 'Mat ou abandon']);
 
   await page.getByRole('button', { name: 'Commencer' }).click();
   await page.getByRole('button', { name: 'Fin de partie' }).click();
   await page.getByRole('button', { name: 'Bruno' }).click();
   await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
   await expect(page.getByTestId('parieur')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Pion' }).click();
+  await page.getByRole('button', { name: 'Léa (noirs)' }).click();
   await expect(page.getByTestId('meilleur-flair')).toHaveText('Meilleur flair : Paul');
   await expect(page.getByTestId('meilleur-flair')).toBeFocused();
   await expect(page.getByTestId('defi')).toHaveText('Paul peut défier Bruno.');
@@ -417,7 +417,7 @@ test('le pari de la table à cinq : secrets, repris après un rechargement, dév
   await page.getByRole('button', { name: 'Fin de partie' }).click();
   await page.getByRole('button', { name: 'Nulle' }).click();
   await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
-  await expect(page.getByTestId('question-prise')).toHaveCount(0);
+  await expect(page.getByTestId('question-dame')).toHaveCount(0);
   await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
   await page.getByRole('link', { name: 'Rejouer à La pendule d’échecs' }).click();
   await expect(titre(page)).toHaveText('Passe le téléphone à Tom');

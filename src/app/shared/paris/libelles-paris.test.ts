@@ -2,7 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ecrireRegles } from '../ui/regles/regles';
 import { fautesDeLectureFacile } from '../ui/regles/aides-test';
-import { annonceDuFlair, defiDuFlair, libelleJustes, reglesDuPari } from './libelles-paris';
+import {
+  annonceDuFlair,
+  defiDuFlair,
+  libelleDame,
+  libelleJustes,
+  reglesDuPari,
+} from './libelles-paris';
 
 const net = (texte: string): string => texte.replace(/\u00a0/g, ' ');
 
@@ -22,6 +28,14 @@ describe('les mots du pari de la table', () => {
     );
     assert.equal(net(defiDuFlair(['Tom'], null, duel) ?? ''), 'Tom peut défier Léa ou Bruno.');
     assert.equal(defiDuFlair([], 'Léa', duel), null);
+  });
+
+  it('nomme les deux joueurs avec leur couleur, puis « Personne »', () => {
+    const duel = ['Léa', 'Bruno'];
+    assert.equal(net(libelleDame(0, duel)), 'Léa (blancs)');
+    assert.equal(net(libelleDame(1, duel)), 'Bruno (noirs)');
+    assert.equal(libelleDame('personne', duel), 'Personne');
+    assert.equal(libelleDame('inconnue', duel), 'On ne sait plus');
   });
 
   it('accorde le nombre de paris justes', () => {
@@ -47,7 +61,9 @@ describe('les règles du pari de la table', () => {
         'avant le premier coup',
         'en secret',
         'Jamais souffler un coup',
-        'première pièce prise',
+        'perd sa dame en premier',
+        'sacrifiée ou échangée compte',
+        'pion promu ne compte pas',
         'Nulle',
         'peut défier le vainqueur',
         'rien d’autre à gagner',

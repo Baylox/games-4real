@@ -488,14 +488,14 @@ describe('PartieEchecsAuDeComponent', () => {
       const { racine, stockage } = montage;
       expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
       await toucher(montage, 'C’est moi');
-      for (const choix of ['Bruno', 'Pion']) {
+      for (const choix of ['Bruno', 'Léa (noirs)']) {
         await choisir(montage, choix);
       }
       await toucher(montage, 'C’est parié');
       expect(texte(racine, 'trait')).toBe('À Bruno de jouer');
       await toucher(montage, 'Fin de partie');
       await toucher(montage, 'Bruno');
-      await toucher(montage, 'Pion');
+      await toucher(montage, 'Léa (noirs)');
       expect(texte(racine, 'meilleur-flair')).toBe('Meilleur flair : Tom');
       expect(texte(racine, 'defi')).toBe('Tom peut défier Bruno.');
       expect(texte(racine, 'parieur')).toContain('2 paris justes');

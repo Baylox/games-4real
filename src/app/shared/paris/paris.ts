@@ -3,17 +3,18 @@ import { memePrenom } from '../../core/joueurs/joueurs';
 /**
  * Le pari de la table : pendant un duel d'échecs, ceux qui regardent parient en secret avant le
  * premier coup. Un pari se vérifie par ce que le téléphone sait (qui gagne, comment ça finit) ou
- * par une seule question posée à la table à la fin (la première pièce prise).
+ * par une seule question posée à la table à la fin (qui a perdu sa dame en premier).
  */
 
 /** 0 pour le joueur qui a les blancs, 1 pour celui qui a les noirs. */
 export type Duelliste = 0 | 1;
 
-export const PIECES_A_PARIER = ['pion', 'cavalier', 'fou', 'tour', 'dame'] as const;
-export type PieceAParier = (typeof PIECES_A_PARIER)[number];
+/** Qui perd sa dame en premier : l'un des deux joueurs, ou personne. */
+export const DAMES_A_PARIER = [0, 1, 'personne'] as const;
+export type DameAParier = (typeof DAMES_A_PARIER)[number];
 
-/** Ce que la table répond à la fin ; `aucune` aussi quand elle ne sait plus. */
-export type PremierePrise = PieceAParier | 'aucune';
+/** Ce que la table répond à la fin ; `inconnue` quand elle ne sait plus. */
+export type PremiereDame = DameAParier | 'inconnue';
 
 /** Les fins que le téléphone connaît : chaque jeu propose les siennes. */
 export const FINS_A_PARIER = ['paire', 'mat', 'temps', 'nulle'] as const;
@@ -21,7 +22,7 @@ export type FinAParier = (typeof FINS_A_PARIER)[number];
 
 export interface Pari {
   readonly vainqueur: Duelliste;
-  readonly prise: PieceAParier;
+  readonly dame: DameAParier;
   /** `null` dans un jeu qui ne fait pas parier sur la fin. */
   readonly fin: FinAParier | null;
 }
@@ -38,14 +39,14 @@ export interface ParisDeLaTable {
   /** Les paris déjà pris, dans l'ordre de `parieurs` : au suivant tant qu'il en manque. */
   readonly paris: readonly Pari[];
   /** `null` tant que la table n'a pas répondu. */
-  readonly premierePrise: PremierePrise | null;
+  readonly premiereDame: PremiereDame | null;
 }
 
-export type Question = 'vainqueur' | 'prise' | 'fin';
+export type Question = 'vainqueur' | 'dame' | 'fin';
 
 export interface PariJuge {
   readonly question: Question;
-  /** Le prénom parié, la pièce ou la fin. */
+  /** Le prénom parié, `personne` ou la fin. */
   readonly choix: string;
   /** `annule` : le pari ne compte pour personne. */
   readonly verdict: 'juste' | 'rate' | 'annule';
@@ -81,7 +82,7 @@ export function ouvrirLesParis(
         parieurs,
         fins: [...fins],
         paris: [],
-        premierePrise: null,
+        premiereDame: null,
       };
 }
 
@@ -100,11 +101,11 @@ export function clore(table: ParisDeLaTable): ParisDeLaTable {
 }
 
 /** La réponse de la table ; `null` pour la corriger. */
-export function repondreALaPremierePrise(
+export function repondreSurLaDame(
   table: ParisDeLaTable,
-  premierePrise: PremierePrise | null,
+  premiereDame: PremiereDame | null,
 ): ParisDeLaTable {
-  return { ...table, premierePrise };
+  return { ...table, premiereDame };
 }
 
 /**
@@ -116,8 +117,8 @@ export function bilanDesParis(
   gagnant: string | null,
   fin: string,
 ): BilanDesParis | null {
-  const { duellistes, premierePrise, paris, parieurs } = table;
-  if (premierePrise === null || paris.length === 0) {
+  const { duellistes, premiereDame, paris, parieurs } = table;
+  if (premiereDame === null || paris.length === 0) {
     return null;
   }
   const juger = (question: Question, choix: string, juste: boolean): PariJuge => ({
@@ -127,11 +128,12 @@ export function bilanDesParis(
   });
   const bilans = paris.map((pari, rang): BilanDuParieur => {
     const vainqueur = duellistes[pari.vainqueur];
+    const dame = pari.dame === 'personne' ? pari.dame : duellistes[pari.dame];
     const verdicts: PariJuge[] = [
       juger('vainqueur', vainqueur, vainqueur === gagnant),
-      premierePrise === 'aucune'
-        ? { question: 'prise', choix: pari.prise, verdict: 'annule' }
-        : juger('prise', pari.prise, pari.prise === premierePrise),
+      premiereDame === 'inconnue'
+        ? { question: 'dame', choix: dame, verdict: 'annule' }
+        : juger('dame', dame, pari.dame === premiereDame),
       ...(pari.fin === null ? [] : [juger('fin', pari.fin, pari.fin === fin)]),
     ];
     const justes = verdicts.filter(({ verdict }) => verdict === 'juste').length;
@@ -152,7 +154,7 @@ export function estParisDeLaTable(valeur: unknown): valeur is ParisDeLaTable {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { version, duellistes, parieurs, fins, paris, premierePrise } = valeur;
+  const { version, duellistes, parieurs, fins, paris, premiereDame } = valeur;
   return (
     version === VERSION_PARIS &&
     sontPrenoms(duellistes) &&
@@ -163,7 +165,7 @@ export function estParisDeLaTable(valeur: unknown): valeur is ParisDeLaTable {
     Array.isArray(paris) &&
     paris.length <= parieurs.length &&
     paris.every((pari) => estPari(pari, fins)) &&
-    (premierePrise === null || premierePrise === 'aucune' || estPieceAParier(premierePrise))
+    (premiereDame === null || premiereDame === 'inconnue' || estDameAParier(premiereDame))
   );
 }
 
@@ -171,16 +173,15 @@ function estPari(valeur: unknown, fins: readonly unknown[]): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { vainqueur, prise, fin } = valeur;
+  const { vainqueur, dame, fin } = valeur;
   return (
     (vainqueur === 0 || vainqueur === 1) &&
-    estPieceAParier(prise) &&
+    estDameAParier(dame) &&
     (fins.length === 0 ? fin === null : fins.includes(fin))
   );
 }
 
-const estPieceAParier = (valeur: unknown): boolean =>
-  PIECES_A_PARIER.includes(valeur as PieceAParier);
+const estDameAParier = (valeur: unknown): boolean => DAMES_A_PARIER.includes(valeur as DameAParier);
 
 const sontPrenoms = (valeur: unknown): valeur is readonly string[] =>
   Array.isArray(valeur) && valeur.every((prenom) => typeof prenom === 'string');

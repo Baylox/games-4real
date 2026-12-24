@@ -3,8 +3,8 @@ import { JoueursService } from '../../core/joueurs/joueurs.service';
 import { CarteComponent } from '../ui/carte/carte.component';
 import { revenirEnHautAChaqueEcran } from '../ui/haut-de-page';
 import { teinteDuPrenom } from '../ui/teintes';
-import { libelleFin, libellePrise, libelleQuestion } from './libelles-paris';
-import { PIECES_A_PARIER, type Duelliste, type FinAParier, type PieceAParier } from './paris';
+import { libelleDame, libelleFin, libelleQuestion } from './libelles-paris';
+import { DAMES_A_PARIER, type DameAParier, type Duelliste, type FinAParier } from './paris';
 import type { ParisDuJeu } from './paris-du-jeu';
 
 /**
@@ -61,17 +61,17 @@ import type { ParisDuJeu } from './paris-du-jeu';
         </fieldset>
 
         <fieldset class="paris__question">
-          <legend>{{ libelleQuestion('prise') }}</legend>
+          <legend>{{ libelleQuestion('dame') }}</legend>
           <div class="segments paris__choix">
-            @for (piece of pieces; track piece) {
+            @for (choix of dames; track choix) {
               <label class="segment">
                 <input
                   type="radio"
-                  name="pari-prise"
-                  [checked]="prise() === piece"
-                  (change)="prise.set(piece)"
+                  name="pari-dame"
+                  [checked]="dame() === choix"
+                  (change)="dame.set(choix)"
                 />
-                {{ libellePrise(piece) }}
+                {{ libelleDame(choix, table()?.duellistes ?? []) }}
               </label>
             }
           </div>
@@ -178,7 +178,7 @@ export class PriseDeParisComponent {
     source: this.parieur,
     computation: () => null,
   });
-  protected readonly prise = linkedSignal<string | null, PieceAParier | null>({
+  protected readonly dame = linkedSignal<string | null, DameAParier | null>({
     source: this.parieur,
     computation: () => null,
   });
@@ -190,13 +190,13 @@ export class PriseDeParisComponent {
   protected readonly complet = computed(
     () =>
       this.vainqueur() !== null &&
-      this.prise() !== null &&
+      this.dame() !== null &&
       (this.fins().length === 0 || this.fin() !== null),
   );
 
-  protected readonly pieces = PIECES_A_PARIER;
+  protected readonly dames = DAMES_A_PARIER;
   protected readonly libelleQuestion = libelleQuestion;
-  protected readonly libellePrise = libellePrise;
+  protected readonly libelleDame = libelleDame;
   protected readonly libelleFin = libelleFin;
 
   constructor() {
@@ -208,9 +208,9 @@ export class PriseDeParisComponent {
   }
 
   protected valider(): void {
-    const [vainqueur, prise] = [this.vainqueur(), this.prise()];
-    if (vainqueur !== null && prise !== null && this.complet()) {
-      this.paris().placer({ vainqueur, prise, fin: this.fin() });
+    const [vainqueur, dame] = [this.vainqueur(), this.dame()];
+    if (vainqueur !== null && dame !== null && this.complet()) {
+      this.paris().placer({ vainqueur, dame, fin: this.fin() });
     }
   }
 }
