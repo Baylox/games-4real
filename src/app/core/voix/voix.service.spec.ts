@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { VoixDuNavigateur } from './voix';
+import { fichierDeLaPhrase } from './enregistrements';
 import { VoixService } from './voix.service';
 
 class EnonceSimule extends EventTarget {
@@ -22,12 +23,37 @@ class SyntheseSimulee extends EventTarget {
 
 const FRANCAISE: VoixDuNavigateur = { lang: 'fr-FR', localService: true, default: true };
 
-function monter(synthese: SyntheseSimulee | undefined): VoixService {
+class LecteurSimule extends EventTarget {
+  static dernier: LecteurSimule | null = null;
+  src = '';
+  joues: string[] = [];
+  constructor() {
+    super();
+    LecteurSimule.dernier = this;
+  }
+  play = (): Promise<void> => {
+    this.joues.push(this.src);
+    return Promise.resolve();
+  };
+  pause = (): void => undefined;
+}
+
+function monter(
+  synthese: SyntheseSimulee | undefined,
+  enregistrees: readonly string[] = [],
+): VoixService {
   const fenetre =
     synthese === undefined
       ? {}
       : { speechSynthesis: synthese, SpeechSynthesisUtterance: EnonceSimule };
-  const faux = { defaultView: Object.assign(new EventTarget(), fenetre) };
+  const presents = new Set(enregistrees.map(fichierDeLaPhrase));
+  const audio = {
+    Audio: LecteurSimule,
+    URL: { createObjectURL: (blob: Blob) => `blob:${blob.type}` },
+    fetch: (url: string) =>
+      Promise.resolve({ ok: presents.has(url), blob: () => Promise.resolve({ type: url }) }),
+  };
+  const faux = { defaultView: Object.assign(new EventTarget(), fenetre, audio) };
   TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: faux }] });
   return TestBed.inject(VoixService);
 }
@@ -39,7 +65,7 @@ describe('VoixService', () => {
 
   it('n’est pas disponible quand le navigateur ne sait pas parler, et ne casse rien', () => {
     const service = monter(undefined);
-    expect(service.disponible()).toBe(false);
+    expect(service.peutLire(['Un.'])).toBe(false);
     service.lire(['Bonjour']);
     service.arreter();
     expect(service.enLecture()).toBe(false);
@@ -48,11 +74,11 @@ describe('VoixService', () => {
   it('devient disponible quand la liste des voix arrive enfin', () => {
     const synthese = new SyntheseSimulee();
     const service = monter(synthese);
-    expect(service.disponible()).toBe(false);
+    expect(service.peutLire(['Un.'])).toBe(false);
 
     synthese.voix = [FRANCAISE];
     synthese.dispatchEvent(new Event('voiceschanged'));
-    expect(service.disponible()).toBe(true);
+    expect(service.peutLire(['Un.'])).toBe(true);
   });
 
   it('lit chaque texte avec la voix du téléphone, puis se tait', () => {
@@ -85,5 +111,57 @@ describe('VoixService', () => {
     service.lire(['Deux.']);
     premier.dispatchEvent(new Event('error'));
     expect(service.enLecture()).toBe(true);
+  });
+
+  describe('règles enregistrées', () => {
+    const UN = `blob:${fichierDeLaPhrase('Un.')}`;
+    const DEUX = `blob:${fichierDeLaPhrase('Deux.')}`;
+
+    it('se lisent sans voix sur le téléphone, une phrase après l’autre', async () => {
+      const service = monter(undefined, ['Un.', 'Deux.']);
+      expect(service.peutLire(['Un.', 'Deux.'])).toBe(false);
+      await service.preparer(['Un.', 'Deux.']);
+      expect(service.estEnregistre(['Un.', 'Deux.'])).toBe(true);
+      expect(service.peutLire(['Un.', 'Deux.'])).toBe(true);
+
+      service.lire(['Un.', 'Deux.']);
+      const lecteur = LecteurSimule.dernier!;
+      expect(lecteur.joues).toEqual([UN]);
+      lecteur.dispatchEvent(new Event('ended'));
+      expect(lecteur.joues).toEqual([UN, DEUX]);
+      expect(service.enLecture()).toBe(true);
+      lecteur.dispatchEvent(new Event('ended'));
+      expect(service.enLecture()).toBe(false);
+    });
+
+    it('passent avant la voix du téléphone', async () => {
+      const synthese = new SyntheseSimulee();
+      synthese.voix = [FRANCAISE];
+      const service = monter(synthese, ['Un.']);
+      await service.preparer(['Un.']);
+      service.lire(['Un.']);
+      expect(synthese.file).toEqual([]);
+    });
+
+    it('laissent la place à la voix du téléphone s’il en manque une', async () => {
+      const synthese = new SyntheseSimulee();
+      synthese.voix = [FRANCAISE];
+      const service = monter(synthese, ['Un.']);
+      await service.preparer(['Un.', 'Deux.']);
+      expect(service.estEnregistre(['Un.', 'Deux.'])).toBe(false);
+      service.lire(['Un.', 'Deux.']);
+      expect(synthese.file.map((enonce) => enonce.text)).toEqual(['Un.', 'Deux.']);
+    });
+
+    it('se taisent quand on le demande', async () => {
+      const service = monter(undefined, ['Un.', 'Deux.']);
+      await service.preparer(['Un.', 'Deux.']);
+      service.lire(['Un.', 'Deux.']);
+      const lecteur = LecteurSimule.dernier!;
+      service.arreter();
+      lecteur.dispatchEvent(new Event('ended'));
+      expect(lecteur.joues).toEqual([UN]);
+      expect(service.enLecture()).toBe(false);
+    });
   });
 });
