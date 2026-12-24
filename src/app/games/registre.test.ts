@@ -5,11 +5,6 @@ import {
   JOUEURS_MAXIMUM as MAXIMUM_COMPLICES,
   JOUEURS_MINIMUM as MINIMUM_COMPLICES,
 } from './les-complices/domaine/configuration';
-import {
-  JOUEURS_MAXIMUM as MAXIMUM_GRAIN,
-  JOUEURS_MINIMUM as MINIMUM_GRAIN,
-} from './le-grain-de-sable/domaine/configuration';
-import { CLE_SESSION_GRAIN } from './le-grain-de-sable/session/cles';
 import { CLE_SESSION_COMPLICES } from './les-complices/session/cles';
 import { creerStockageEnMemoire } from '../core/stockage/stockage';
 import { CLE_REGLAGES_BOMBE, CLE_SESSION_BOMBE } from './la-bombe/session/cles';
@@ -57,7 +52,7 @@ describe('registre des jeux', () => {
     }
   });
 
-  it('propose L’intrus, La bombe, Les faussaires, Les complices, Les filous, Ne quittez pas, les quatre jeux d’échecs, puis Le grain de sable, dans cet ordre', () => {
+  it('propose L’intrus, La bombe, Les faussaires, Les complices, Les filous, Ne quittez pas, puis les quatre jeux d’échecs, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
       [
@@ -71,7 +66,6 @@ describe('registre des jeux', () => {
         'Échec et paire',
         'Échecs au dé',
         'La pendule d’échecs',
-        'Le grain de sable',
       ],
     );
   });
@@ -88,7 +82,6 @@ describe('registre des jeux', () => {
       'echec-et-paire': 'echiquier',
       'echecs-au-de': 'echiquier',
       'la-pendule': 'echiquier',
-      'le-grain-de-sable': 'vite',
     });
   });
 
@@ -106,11 +99,12 @@ describe('registre des jeux', () => {
     );
   });
 
-  it('ne propose plus La guirlande, Le chrono à l’aveugle ni Le complice, retirés, mais garde leur nom pour les soirées passées', () => {
+  it('ne propose plus La guirlande, Le chrono à l’aveugle, Le complice ni Le grain de sable, retirés, mais garde leur nom pour les soirées passées', () => {
     const retires = [
       ['la-guirlande', 'La guirlande'],
       ['le-chrono', 'Le chrono à l’aveugle'],
       ['le-complice', 'Le complice'],
+      ['le-grain-de-sable', 'Le grain de sable'],
     ] as const;
 
     for (const [id, titre] of retires) {
@@ -261,22 +255,6 @@ describe('registre des jeux', () => {
       assert.equal(faussaires?.partieAReprendre({ etape: { phase: 'nuit' } }), true);
       assert.equal(faussaires?.partieAReprendre({ etape: { phase: 'fin' } }), false);
       assert.equal(faussaires?.partieAReprendre(null), false);
-    });
-  });
-
-  describe('Le grain de sable', () => {
-    const grain = JEUX_DISPONIBLES.find((jeu) => jeu.id === 'le-grain-de-sable');
-
-    it('annonce le nombre de joueurs que le jeu accepte vraiment, et son accroche', () => {
-      assert.equal(grain?.joueursMin, MINIMUM_GRAIN);
-      assert.equal(grain?.joueursMax, MAXIMUM_GRAIN);
-      assert.equal(grain?.accroche, 'Tout le monde compte dans sa tête. Quelqu’un rate exprès.');
-    });
-
-    it('retrouve sa partie en cours sous la clé de sa session, sauf si elle est finie', () => {
-      assert.equal(grain?.cleSession, CLE_SESSION_GRAIN);
-      assert.equal(grain?.partieAReprendre({ etape: { phase: 'annonces' } }), true);
-      assert.equal(grain?.partieAReprendre({ etape: { phase: 'fin' } }), false);
     });
   });
 
