@@ -125,8 +125,8 @@ describe('PartieFilousComponent', () => {
     await toucher(montage, 'C’est moi');
     expect(titre(racine)).toBe('Choisis ton contrat');
     expect(elements(racine, 'offre').map((offre) => propre(offre.textContent))).toEqual([
-      'La paire Ramasse 2 plis, pas plus.',
-      'Le jumeau Ramasse autant de plis qu’un autre joueur. Zéro pli, ça ne compte pas.',
+      'La paire Ramasse exactement 2 plis.',
+      'Le jumeau Ramasse autant de plis qu’un autre joueur. Avec 0 pli, c’est raté.',
     ]);
     expect(bouton(racine, 'Garder ce contrat').disabled).toBe(true);
 
@@ -277,7 +277,7 @@ describe('PartieFilousComponent', () => {
     expect(titre(racine)).toBe('Quel est le contrat de Chloé ?');
     expect(elements(racine, 'accusation').map((choix) => propre(choix.textContent))).toEqual([
       'Le discret 0 ou 1 pli',
-      'La paire 2 plis, pas plus',
+      'La paire Exactement 2 plis',
       'Le gourmand Le plus de plis, même à égalité',
       'Le dernier Le dernier pli',
       'Le suiveur Moins de plis que David',
@@ -473,7 +473,9 @@ describe('PartieFilousComponent', () => {
         propre(element.textContent),
       );
       expect(contrats, session.etape.phase).toHaveLength(6);
-      expect(contrats[4]).toBe('Le suiveur Ramasse moins de plis que ton voisin.');
+      expect(contrats[4]).toBe(
+        'Le suiveur Ramasse moins de plis que ton voisin. À égalité, c’est raté.',
+      );
       TestBed.resetTestingModule();
     }
   });

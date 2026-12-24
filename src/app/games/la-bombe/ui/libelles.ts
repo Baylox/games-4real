@@ -1,4 +1,9 @@
-import { ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
+import {
+  avecInsecables,
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import { dePrenom, formaterPoints, listerPrenoms } from '../../../shared/ui/format';
 import { JOUEURS_MAXIMUM, JOUEURS_MINIMUM, MANCHES_POSSIBLES } from '../domaine/configuration';
 import { DUREES_DE_MECHE } from '../domaine/meche';
@@ -28,26 +33,38 @@ export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
     but: 'Ne tiens pas le téléphone quand la bombe explose.',
     etapes: [
-      'Celui qui commence lit le thème à toute la table. Prenez votre temps : la mèche ne brûle pas encore.',
-      'Il allume la mèche. Le thème reste affiché.',
-      'Celui qui tient le téléphone dit un mot qui convient. Il touche « Passé ! » et donne le téléphone à son voisin.',
+      'Celui qui commence lit à voix haute le thème, par exemple une excuse pour arriver en retard. Prenez votre temps : la mèche ne brûle pas encore.',
+      'Il allume la mèche. La bombe explosera, mais personne ne sait quand. Le thème reste affiché.',
+      'Celui qui tient le téléphone dit à voix haute un mot qui va avec le thème. Tant qu’il ne trouve rien, il garde le téléphone. Puis il touche « Passé ! » et le donne à son voisin, qui fait pareil.',
       `Quand la bombe explose, celui qui tient le téléphone perd la manche. Tous les autres marquent ${formaterPoints(POINTS_PAR_EXPLOSION_EVITEE)}.`,
-      'Le perdant commence la manche suivante.',
-      'À la fin, celui qui a le plus de points gagne.',
+      'Le perdant commence la manche suivante, avec un nouveau thème.',
+      `Après ${enumerer(MANCHES_POSSIBLES)} manches, au choix, celui qui a le plus de points gagne.`,
     ],
     details: [
       {
         titre: 'Les mots',
         lignes: [
-          'Un mot déjà dit dans la manche ne compte pas.',
-          'La table juge si un mot convient. Si elle le refuse, garde le téléphone et trouve un autre mot.',
+          'Tu ne trouves rien ? Garde le téléphone et cherche encore. On ne passe jamais son tour.',
+          'Un mot déjà dit dans la manche ne compte pas. Il peut resservir dans une autre manche.',
+          'La table juge si un mot va avec le thème. En cas de doute, il est accepté.',
+          'La table refuse ton mot ? Alors garde le téléphone et cherche un autre mot.',
+          'Attends que la table ait entendu : une fois « Passé ! » touché, c’est trop tard pour refuser.',
+          'Quelques mots sont permis si le thème le demande : « Mon réveil n’a pas sonné ».',
+        ],
+      },
+      {
+        titre: 'Qui tient la bombe',
+        lignes: [
+          'La bombe, c’est le téléphone.',
+          'Dès que tu touches « Passé ! », la bombe est à ton voisin, même si tu as encore le téléphone en main.',
+          'Tu as oublié de toucher « Passé ! » ? La bombe est encore à toi.',
+          'L’écran fait foi : à l’explosion, il donne le prénom du perdant.',
         ],
       },
       {
         titre: 'Le thème',
         lignes: [
-          'Un exemple : « Une excuse pour arriver en retard ».',
-          'Il est tiré au sort dans les familles cochées.',
+          'Il est tiré au sort dans les familles cochées avant la partie : À table, Voyages…',
           'Il ne revient pas tant qu’il en reste d’autres.',
         ],
       },
@@ -55,7 +72,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'La mèche',
         lignes: [
           `Elle brûle un temps secret, entre ${normale.minimum / 1000} et ${normale.maximum / 1000} secondes.`,
-          `La mèche courte brûle entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes.`,
+          `La mèche courte brûle entre ${courte.minimum / 1000} et ${courte.maximum / 1000} secondes. Elle se choisit avant la partie.`,
           'Rien à l’écran ne dit quand elle va sauter.',
           'Le tic-tac garde le même rythme jusqu’au bout. Il ne dit rien du temps qui reste.',
         ],
@@ -81,14 +98,15 @@ export function reglesDuJeu(): ReglesDuJeu {
       {
         titre: 'La partie',
         lignes: [
-          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée.`,
-          `En ${enumerer(MANCHES_POSSIBLES)} manches.`,
+          `De ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM} joueurs, dans l’ordre de la tablée : celui de la liste des joueurs.`,
+          'À la première manche, le premier de la liste des joueurs commence.',
+          `En ${enumerer(MANCHES_POSSIBLES)} manches : choisissez avant de lancer la partie.`,
         ],
       },
       {
         titre: 'Les égalités',
         lignes: [
-          'Si plusieurs joueurs sont en tête, eux seuls jouent une manche de départage.',
+          'Si plusieurs joueurs sont en tête, eux seuls jouent une manche de départage. L’écran dit qui commence.',
           'Celui qui tient le téléphone à l’explosion sort. On recommence jusqu’à ce qu’il n’en reste qu’un : il gagne la partie.',
           'Le départage ne rapporte aucun point.',
           'Si tout le monde est à égalité, pas de départage : c’est une égalité parfaite.',
@@ -96,6 +114,24 @@ export function reglesDuJeu(): ReglesDuJeu {
       },
     ],
   });
+}
+
+/** Une partie de trois manches, sous les règles : les tests comptent ses points comme le jeu. */
+export function exempleDePartie(): ExempleDePartie {
+  const etapes = [
+    'Alice commence. Elle lit le thème : « Un arbre ». Elle allume la mèche.',
+    'Elle dit « chêne », touche « Passé ! » et donne le téléphone à Bruno.',
+    'Bruno dit « sapin », touche « Passé ! » et donne le téléphone à Chloé.',
+    'Chloé dit « chêne ». Le mot a déjà été dit : elle garde le téléphone et cherche.',
+    'La bombe explose. Chloé perd la manche : 1 point pour Alice, et 1 pour Bruno.',
+    'Chloé commence la manche 2. Bruno a le téléphone à l’explosion : 1 point pour Alice, et 1 pour Chloé.',
+    'Bruno commence la manche 3. Chloé a le téléphone à l’explosion : 1 point pour Alice, et 1 pour Bruno.',
+    'Alice a 3 points, Bruno 2 et Chloé 1. Alice gagne la partie.',
+  ];
+  return {
+    intro: 'Alice, Bruno et Chloé jouent trois manches, dans cet ordre.',
+    etapes: etapes.map(avecInsecables),
+  };
 }
 
 export function libelleNombreDeManches(manches: number): string {
@@ -118,7 +154,7 @@ export function aideDerniereMancheExplosive(): string {
  * vérifié par les tests.
  */
 export function aideDemiTour(): string {
-  return 'Une fois sur cinq, «\u00a0Passé\u00a0!\u00a0» inverse le sens du passage.';
+  return 'Au hasard, une fois sur cinq, «\u00a0Passé\u00a0!\u00a0» inverse le sens du passage.';
 }
 
 /** À l'écran de la mèche, quand le « Passé ! » qui a amené le téléphone a inversé le sens. */
