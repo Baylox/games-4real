@@ -451,10 +451,10 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil,
-  qui range les jeux par groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande, Le chrono à
-  l’aveugle et Le grain de sable, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
+  qui range les jeux par groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
+  l’aveugle, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
   ni la reprise ni « Rejouer », leurs adresses ramènent à l'accueil, la soirée entamée se termine, le
-  palmarès nomme encore ces jeux, et un ancien texte de « Changer de téléphone » se reprend. La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
+  palmarès nomme encore ces jeux, de même pour Le grain de sable, et un ancien texte de « Changer de téléphone » se reprend. La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
   simulé, « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone
   et ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les trois affichages. « Changer de téléphone » (`e2e/changer-de-telephone.spec.ts`) : les réglages
   copiés, l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un
