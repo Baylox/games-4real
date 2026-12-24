@@ -1,0 +1,77 @@
+<button
+  type="button"
+  class="bouton bouton--secondaire"
+  data-testid="on-joue-a-quoi"
+  aria-controls="choix"
+  [attr.aria-expanded]="ouvert()"
+  (click)="basculer()"
+>
+  On joue à quoi&nbsp;?
+</button>
+
+@if (ouvert()) {
+  <div id="choix" class="choix" data-testid="choix">
+    <fieldset class="choix__materiel">
+      <legend>Vous avez sous la main&nbsp;:</legend>
+      <div class="pastilles">
+        @for (option of materiels; track option.id) {
+          <label class="pastille">
+            <input
+              #coche
+              type="checkbox"
+              [attr.data-testid]="'materiel-' + option.id"
+              [checked]="materiel().includes(option.id)"
+              (change)="cocher(option.id, coche.checked)"
+            />
+            <svg
+              class="pastille__coche"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 13l4.5 4.5L19 7" />
+            </svg>
+            {{ option.nom }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div aria-live="polite">
+      @if (jeu(); as jeu) {
+        <div class="jeu" [attr.data-teinte]="teintes[jeu.famille]">
+          <app-icone-jeu [jeu]="jeu.id" />
+          <div class="jeu__textes">
+            <h3 class="jeu__titre" data-testid="jeu-propose-titre">{{ jeu.titre }}</h3>
+            <p class="jeu__accroche">{{ jeu.accroche }}</p>
+          </div>
+        </div>
+      } @else {
+        <p class="choix__aucun" data-testid="aucun-jeu">{{ pourquoiAucun() }}</p>
+      }
+    </div>
+
+    @if (jeu(); as jeu) {
+      <a
+        class="bouton bouton--principal"
+        data-testid="jeu-propose-lien"
+        [routerLink]="['/', jeu.id]"
+        >Jouer {{ aJeu(jeu.titre) }}</a
+      >
+      @if (possibles().length > 1) {
+        <button
+          type="button"
+          class="bouton bouton--secondaire"
+          data-testid="un-autre"
+          (click)="unAutre()"
+        >
+          Un autre
+        </button>
+      }
+    }
+  </div>
+}
