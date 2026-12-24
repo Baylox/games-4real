@@ -1,5 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
+/** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
+const UN_INSTANT = 600;
+
 /** Décoche « Le pari de la table » sur l'écran de configuration : le téléphone le retient. */
 export async function sansPari(page: Page): Promise<void> {
   await page.getByTestId('option-paris').getByRole('checkbox').uncheck();
@@ -18,6 +21,12 @@ export async function parier(
   const titre = page.getByRole('heading', { level: 1 });
   await expect(titre).toHaveText(`Passe le téléphone à ${prenom}`);
   await apres('paris-passage');
+  // Touché trop tôt après le « C’est parié » d'avant, « C’est moi » passerait pour une maladresse.
+  if (await page.evaluate(() => '__pwClock' in globalThis)) {
+    await page.clock.runFor(UN_INSTANT);
+  } else {
+    await page.waitForTimeout(UN_INSTANT);
+  }
   await page.getByRole('button', { name: 'C’est moi', exact: true }).click();
   await apres('paris-choix');
   await expect(titre).toHaveText(`${prenom}, fais tes paris`);
