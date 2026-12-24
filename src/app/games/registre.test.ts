@@ -291,7 +291,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof nuit.routes, 'function');
       assert.equal(
         nuit.accroche,
-        'Le téléphone sonne. Qui décroche\u00a0? Et qui ment en raccrochant\u00a0?',
+        'Des voleurs se cachent parmi vous. Décrochez, écoutez, démasquez-les.',
       );
     });
 
