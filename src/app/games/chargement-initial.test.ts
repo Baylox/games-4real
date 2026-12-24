@@ -91,7 +91,6 @@ describe('Les jeux dans le chargement initial', () => {
       'les-faussaires',
       'les-filous',
       'ne-quittez-pas',
-      'le-grain-de-sable',
       'la-pendule',
       'echec-et-paire',
       'echecs-au-de',

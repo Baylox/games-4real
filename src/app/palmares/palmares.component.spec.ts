@@ -129,19 +129,20 @@ describe('PalmaresComponent', () => {
     );
   });
 
-  it('nomme encore La guirlande et Le chrono à l’aveugle, retirés, dans une soirée passée', async () => {
+  it('nomme encore La guirlande, Le chrono à l’aveugle et Le grain de sable, retirés, dans une soirée passée', async () => {
     await ouvrirLePalmares([
       {
         ...NOEL,
         parties: [
           { jeu: 'la-guirlande', nombre: 2 },
           { jeu: 'le-chrono', nombre: 1 },
+          { jeu: 'le-grain-de-sable', nombre: 1 },
         ],
       },
     ]);
 
     expect(textes('[data-testid="parties-soiree"]')).toEqual([
-      '3 parties : 2 à La guirlande et 1 au Chrono à l’aveugle',
+      '4 parties : 2 à La guirlande, 1 au Chrono à l’aveugle et 1 au Grain de sable',
     ]);
   });
 

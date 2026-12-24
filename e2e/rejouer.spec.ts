@@ -85,17 +85,17 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
   for (const mode of AFFICHAGES) {
-    test(`affichage ${mode} : « Rejouer au Grain de sable » tient dans l’écran, sans débordement`, async ({
+    test(`affichage ${mode} : « Rejouer à Ne quittez pas » tient dans l’écran, sans débordement`, async ({
       page,
     }) => {
       await inscrireLesJoueurs(page, PRENOMS_LONGS);
       await choisirLAffichage(page, mode);
-      await page.goto('./#/le-grain-de-sable');
+      await page.goto('./#/ne-quittez-pas');
       await page.getByRole('button', { name: 'Lancer la partie' }).click();
-      await expect(page).toHaveTitle('Partie du Grain de sable – La Veillée');
+      await expect(page).toHaveTitle('Partie de Ne quittez pas – La Veillée');
       await abandonner(page);
 
-      const rejouer = page.getByRole('link', { name: 'Rejouer au Grain de sable' });
+      const rejouer = page.getByRole('link', { name: 'Rejouer à Ne quittez pas' });
       await expect(rejouer).toBeVisible();
       await expect
         .poll(() =>

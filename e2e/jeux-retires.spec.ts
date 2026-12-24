@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * La guirlande et Le chrono à l'aveugle ont été retirés. Un téléphone qui y a joué garde leurs
+ * La guirlande, Le chrono à l'aveugle et Le grain de sable ont été retirés. Un téléphone qui y a joué garde leurs
  * parties, leurs réglages et leurs soirées : rien de tout cela ne doit gêner, ni se perdre.
  */
 test.use({ timezoneId: 'Europe/Paris' });
@@ -31,6 +31,22 @@ const SESSION_CHRONO = {
   temps: [962, null, null],
   manchesJouees: [],
   etape: { phase: 'chrono', depart: 1_234.5 },
+};
+
+const PRENOMS_GRAIN = [...PRENOMS, 'David'];
+
+const SESSION_GRAIN = {
+  version: 1,
+  configuration: { prenoms: PRENOMS_GRAIN },
+  saboteur: 2,
+  questions: Array.from({ length: 12 }, (_, rang) => `Qui de nous, question ${rang} ?`),
+  manchesJouees: [],
+  votes: [],
+  manche: 1,
+  joueur: 0,
+  ecarts: [null, null, null, null],
+  annonces: [null, null, null, null],
+  etape: { phase: 'passage' },
 };
 
 const partie = (jeu: string) => ({
@@ -65,6 +81,8 @@ const APPAREIL = {
   'la-guirlande:reglages': { tours: 2, deuxPapillotes: true, aRebours: false },
   'le-chrono:session': SESSION_CHRONO,
   'le-chrono:reglages': { manches: 5, sansDepasser: true, sansRepere: false },
+  'le-grain-de-sable:session': SESSION_GRAIN,
+  'le-grain-de-sable:questions-posees': SESSION_GRAIN.questions,
 };
 
 async function installer(page: Page, contenu: Readonly<Record<string, unknown>>): Promise<void> {
@@ -92,7 +110,7 @@ function noterLesErreurs(page: Page): string[] {
   return erreurs;
 }
 
-for (const jeu of ['la-guirlande', 'le-chrono']) {
+for (const jeu of ['la-guirlande', 'le-chrono', 'le-grain-de-sable']) {
   test(`un téléphone avec une partie en cours et « ${jeu} » en dernier jeu : ni reprise, ni « Rejouer », ses adresses ramènent à l’accueil`, async ({
     page,
   }) => {
@@ -102,7 +120,7 @@ for (const jeu of ['la-guirlande', 'le-chrono']) {
     await expect(page.getByRole('link', { name: /^L’intrus/ })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Reprendre la partie' })).toHaveCount(0);
     await expect(page.getByTestId('rejouer')).toHaveCount(0);
-    await expect(page.getByText(/guirlande|chrono à l’aveugle/i)).toHaveCount(0);
+    await expect(page.getByText(/guirlande|chrono à l’aveugle|grain de sable/i)).toHaveCount(0);
 
     // Un favori ou un onglet resté ouvert sur n'importe quel écran du jeu.
     for (const adresse of [jeu, `${jeu}/partie`, `${jeu}/rejouer`]) {
