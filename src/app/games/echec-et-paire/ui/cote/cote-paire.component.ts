@@ -114,7 +114,7 @@ type Choix = 'prise' | 'accusation';
             </div>
           }
           @default {
-            <p class="cote__ligne cote__consigne">{{ consigne }}</p>
+            <p class="cote__ligne cote__consigne">{{ consigneDuTour(actions.paireDeduite) }}</p>
             <div class="cote__ligne">
               <button
                 #ouvrirPrise
@@ -175,7 +175,7 @@ export class CotePaireComponent {
   private readonly ouvrirPrise = viewChild<ElementRef<HTMLButtonElement>>('ouvrirPrise');
   private readonly ouvrirAccusation = viewChild<ElementRef<HTMLButtonElement>>('ouvrirAccusation');
 
-  protected readonly consigne = consigneDuTour();
+  protected readonly consigneDuTour = consigneDuTour;
   protected readonly nomDeLaPiece = nomDeLaPiece;
   protected readonly texteSecret = texteSecret;
   protected readonly libelleAccuser = libelleAccuser;

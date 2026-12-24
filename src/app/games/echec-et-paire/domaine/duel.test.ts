@@ -6,6 +6,7 @@ import {
   ACCUSATIONS_PAR_JOUEUR,
   nouveauDuel,
   paireAdverseConnue,
+  paireAdverseDeduite,
   paireConnueDeTous,
   paireTouchee,
   peutAccuser,
@@ -156,6 +157,36 @@ describe('les accusations', () => {
 
     assert.equal(peutAccuser(touche, LEA), false);
     assert.throws(() => accuser(touche, LEA, 'tour'), erreurDeCode('PAIRE_DEJA_CONNUE'));
+  });
+
+  it('ne se font plus quand il ne reste qu’une paire possible : il faut avoir un doute', () => {
+    const unTypeManque = figer(prendre(exemple(), LEA, 'tour').duel);
+    assert.equal(paireAdverseDeduite(unTypeManque, LEA), false);
+    assert.equal(peutAccuser(unTypeManque, LEA), true);
+
+    // Deux tours prises n'écartent qu'un type.
+    const deuxTours = figer(prendre(unTypeManque, LEA, 'tour').duel);
+    assert.equal(peutAccuser(deuxTours, LEA), true);
+
+    const deuxTypesManques = figer(prendre(unTypeManque, LEA, 'cavalier').duel);
+    assert.equal(paireAdverseDeduite(deuxTypesManques, LEA), true);
+    assert.equal(peutAccuser(deuxTypesManques, LEA), false);
+    assert.throws(() => accuser(deuxTypesManques, LEA, 'fou'), erreurDeCode('PAIRE_DEJA_CONNUE'));
+    // L'autre joueur, lui, n'a rien appris.
+    assert.equal(peutAccuser(deuxTypesManques, PAPI), true);
+
+    // Il faut alors prendre les deux pièces.
+    const touche = prendre(deuxTypesManques, LEA, 'fou');
+    assert.equal(touche.effet, 'touche');
+    assert.equal(prendre(touche.duel, LEA, 'fou').effet, 'paire-prise');
+  });
+
+  it('restent possibles en silence après deux types pris : rien ne dit s’ils étaient manqués', () => {
+    let duel = figer(nouveauDuel(['tour', 'fou'], true));
+    duel = figer(prendre(duel, LEA, 'tour').duel);
+    duel = figer(prendre(duel, LEA, 'cavalier').duel);
+    assert.equal(paireAdverseDeduite(duel, LEA), false);
+    assert.equal(peutAccuser(duel, LEA), true);
   });
 
   it('demandent une paire intacte : il faut avoir quelque chose à perdre', () => {

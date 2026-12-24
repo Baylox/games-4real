@@ -2,7 +2,13 @@ import type { Teinte, TeinteDuPrenom } from '../../../shared/ui/teintes';
 import { adversaire } from '../../la-pendule/domaine/horloge';
 import { enAlerte, formaterPendule } from '../../la-pendule/domaine/temps';
 import type { MoitieAffichee } from '../../la-pendule/ui/vue-partie';
-import { paireConnueDeTous, peutAccuser, peutPrendre, PIECES } from '../domaine/duel';
+import {
+  paireAdverseDeduite,
+  paireConnueDeTous,
+  peutAccuser,
+  peutPrendre,
+  PIECES,
+} from '../domaine/duel';
 import type { Joueur, Piece } from '../domaine/types';
 import { CAMPS, joueurVisible, resultatDeLaPartie, type Camp } from '../session/lecture';
 import { restantsA } from '../session/session';
@@ -22,6 +28,8 @@ export interface ActionsAffichees {
    * adverse, ou qu'il a déjà déclaré une prise ce tour-ci.
    */
   readonly accuserPossible: boolean;
+  /** Paire adverse trouvée par élimination, et ses deux pièces à prendre : on ne peut plus l'accuser. */
+  readonly paireDeduite: boolean;
 }
 
 /** Ce qu'Échec et paire ajoute à la moitié d'un joueur, sous sa pendule. */
@@ -155,6 +163,7 @@ export function vueDeLaPartie(
               prendrePossible: !etape.priseDeclaree && etape.accusationFaite !== true,
               accusations: duel.accusations[id],
               accuserPossible: !etape.priseDeclaree && peutAccuser(duel, id),
+              paireDeduite: paireAdverseDeduite(duel, id) && !duel.fragiles[adversaire(id)],
             }
           : null,
     })),

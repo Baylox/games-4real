@@ -84,6 +84,15 @@ export function paireAdverseConnue(duel: Duel, joueur: Joueur): boolean {
   return duel.devinees[joueur] || paireConnueDeTous(duel, adversaire(joueur));
 }
 
+/**
+ * Vrai quand `joueur` a manqué deux types de pièces : la paire de l'autre est forcément le
+ * troisième. L'accuser ne risquerait rien. En silence, une prise ne dit pas si elle a manqué.
+ */
+export function paireAdverseDeduite(duel: Duel, joueur: Joueur): boolean {
+  const typesPris = PIECES.filter((piece) => duel.prises[joueur][piece] > 0);
+  return duel.enSilence !== true && !paireAdverseConnue(duel, joueur) && typesPris.length >= 2;
+}
+
 export function peutPrendre(duel: Duel, joueur: Joueur, piece: Piece): boolean {
   return duel.prises[joueur][piece] < PRISES_PAR_TYPE_AU_PLUS;
 }
@@ -98,7 +107,10 @@ export function paireIntacte(duel: Duel, joueur: Joueur): boolean {
 
 export function peutAccuser(duel: Duel, joueur: Joueur): boolean {
   return (
-    duel.accusations[joueur] > 0 && paireIntacte(duel, joueur) && !paireAdverseConnue(duel, joueur)
+    duel.accusations[joueur] > 0 &&
+    paireIntacte(duel, joueur) &&
+    !paireAdverseConnue(duel, joueur) &&
+    !paireAdverseDeduite(duel, joueur)
   );
 }
 
@@ -133,8 +145,8 @@ export function prendre(
 
 /**
  * `joueur` accuse : la paire de l'autre serait `piece`. Juste, la paire de l'autre devient
- * fragile ; fausse, c'est la sienne. Il faut une paire intacte pour accuser : une fausse
- * accusation coûte toujours quelque chose.
+ * fragile ; fausse, c'est la sienne. Il faut un doute et une paire intacte pour accuser : on y risque
+ * toujours quelque chose.
  */
 export function accuser(
   duel: Duel,
@@ -147,7 +159,7 @@ export function accuser(
   if (!paireIntacte(duel, joueur)) {
     throw new ErreurJeu('PAIRE_PAS_INTACTE');
   }
-  if (paireAdverseConnue(duel, joueur)) {
+  if (paireAdverseConnue(duel, joueur) || paireAdverseDeduite(duel, joueur)) {
     throw new ErreurJeu('PAIRE_DEJA_CONNUE');
   }
   const autre = adversaire(joueur);
