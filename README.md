@@ -85,7 +85,8 @@ gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement 
 Huitième jeu : **Les faussaires**. De 4 à 10 joueurs. À partir de 6, deux faussaires qui se connaissent, et trois
 nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
 être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
-qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Une carte secrète confirme ensuite
+qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le second des deux faussaires lit sur
+sa carte qui le premier a déjà truqué. Une carte secrète confirme ensuite
 à chacun l’effet de son choix. Le matin, le téléphone annonce si un honnête a lu un faux, ou « un ou
 deux ». Le jour, chacun raconte son télégramme et passe la parole, la table débat, puis
 vote en secret ; le camp du joueur désigné est révélé, et personne n’est éliminé. Les honnêtes gagnent
@@ -412,7 +413,9 @@ aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, quel télégramme 
 à maintenir, un honnête et un faussaire ont le même écran, et la carte a la même hauteur pour les deux :
 garder cette règle dans tout changement. L'annonce du matin (`fauxAnnonces`, `domaine/nuit.ts`) ne se
 déduit que de ce que toute la table sait déjà, et doit rester vraie : si un faussaire touche son
-complice, un honnête tiré au sort est truqué à sa place (`victimeDe`), et la confirmation le lui dit. Un
+complice, un honnête tiré au sort est truqué à sa place (`victimeDe`), et la confirmation le lui dit. Le
+second faussaire de la nuit lit sous son télégramme qui le premier a déjà truqué (`dejaTruque`), dans une
+phrase aussi longue que celle des autres : les deux peuvent ainsi se répartir les victimes. Un
 faussaire démasqué le jour même perd son dernier truquage. Un lecteur ne lit jamais deux télégrammes sur
 la même personne, tant qu'il en reste une autre. La chance d'avoir un ou deux faux la première nuit dépend du
 nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites

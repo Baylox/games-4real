@@ -125,6 +125,7 @@ function reglesADeux({ vote }: Format): ReglesDuJeu {
           'Le choix d’un honnête ne change rien.',
           'Un faussaire, lui, truque. L’honnête qu’il touche lira un télégramme faux la nuit suivante.',
           'S’il touche l’autre faussaire, le téléphone truque un honnête au hasard.',
+          'Le second faussaire lit sur sa carte qui son complice a déjà truqué. À lui d’en choisir un autre, ou le même.',
         ],
       },
       {
@@ -174,7 +175,7 @@ const EXEMPLE_A_CINQ: ExempleDePartie = {
     'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Bruno lit « Emma est faussaire » : c’est vrai. En secret, Chloé et Emma touchent le prénom de Bruno.',
     'Jour 1. Le téléphone annonce : « Cette nuit, un honnête a lu un faux télégramme. » David accuse Alice, de bonne foi. Bruno accuse Emma. Chloé invente : « Moi, j’ai lu que Bruno est faussaire. »',
     'Chacun montre un joueur du doigt. Alice est la plus montrée. Alice est honnête : première erreur.',
-    'Nuit 2. Bruno, truqué, lit « David est faussaire » : c’est faux. David lit « Emma est faussaire » : c’est vrai. Chloé touche encore le prénom de Bruno.',
+    'Nuit 2. Bruno, truqué, lit « David est faussaire » : c’est faux. David lit « Emma est faussaire » : c’est vrai. Chloé touche encore le prénom de Bruno. Emma, prévenue par sa carte, touche le prénom de David.',
     'Jour 2. Le téléphone annonce : « Cette nuit, un ou deux honnêtes ont lu un faux télégramme. » David s’est trompé hier, mais il accuse Emma, comme Bruno la veille. Emma est la plus montrée : elle est faussaire.',
     'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Bruno, encore truqué, lit « Chloé est honnête ».',
     'Jour 3. Un seul honnête a lu un faux. Alice et Bruno se contredisent, et aucun des deux ne ment. Qui croire ?',
@@ -189,7 +190,7 @@ const EXEMPLE_A_SIX: ExempleDePartie = {
     'Nuit 1. David lit « Alice est faussaire » : c’est faux, mais il n’en sait rien. Emma lit « Farid est faussaire » : c’est vrai. En secret, Chloé et Farid touchent le prénom d’Emma.',
     'Jour 1. Le téléphone annonce : « Cette nuit, un ou deux honnêtes ont lu un faux télégramme. » David accuse Alice, de bonne foi. Emma accuse Farid. Chloé invente : « Moi, j’ai lu qu’Emma est faussaire. »',
     'Vote : Alice 3 voix, Farid 2, Emma 1. Alice est honnête : première erreur.',
-    'Nuit 2. Emma lit « Bruno est faussaire » : faux, truqué par Chloé et Farid. David lit « Farid est faussaire » : vrai. Chloé touche encore le prénom d’Emma.',
+    'Nuit 2. Emma lit « Bruno est faussaire » : faux, truqué par Chloé et Farid. David lit « Farid est faussaire » : vrai. Chloé touche encore le prénom d’Emma. Farid, prévenu par sa carte, touche le prénom de David.',
     'Jour 2. David s’est trompé hier, mais il accuse Farid à son tour, comme Emma la veille. Farid s’étonne : « Vous croyez encore David ? »',
     'Vote : Farid 4 voix, David 2. Farid est faussaire : il parle encore, mais ne vote plus et ne truque plus rien.',
     'Nuit 3, la dernière. Alice, que tout le monde sait honnête, lit « Chloé est faussaire ». Emma, truquée une seconde fois, lit « Chloé est honnête ».',
@@ -291,15 +292,22 @@ export function texteDuTelegramme(sujet: string, dit: Camp): string {
 
 /**
  * Sous le télégramme : s'il est sûr, et ce que fait le choix qui suit. L'écran du choix, lui, est le
- * même pour tous. Les deux textes ont presque la même longueur : le temps de lecture ne trahit
- * personne.
+ * même pour tous. Les textes ont presque la même longueur : le temps de lecture ne trahit personne.
+ * `dejaTruque` : l'honnête que l'autre faussaire vient de truquer, pour en choisir un autre.
  */
-export function aideDuChoix(camp: Camp, derniereNuit: boolean): string {
+export function aideDuChoix(
+  camp: Camp,
+  derniereNuit: boolean,
+  dejaTruque: string | null = null,
+): string {
   const fiable = camp === 'honnete' ? 'Peut-être faux.' : 'Toujours vrai.';
   if (derniereNuit) {
     return `${fiable} Dernière nuit.`;
   }
-  return `${fiable} ${camp === 'honnete' ? 'Ton choix ne change rien.' : 'Ton choix lira du faux.'}`;
+  if (camp === 'honnete') {
+    return `${fiable} Ton choix ne change rien.`;
+  }
+  return `${fiable} ${dejaTruque ?? 'Ton choix'} lira ${dejaTruque === null ? '' : 'déjà '}du faux.`;
 }
 
 export function libelleApresLecture(derniereNuit: boolean, dernier: boolean): string {

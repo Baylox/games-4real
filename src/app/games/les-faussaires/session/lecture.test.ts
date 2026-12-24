@@ -68,6 +68,35 @@ describe('ce que voit celui qui tient le téléphone, la nuit', () => {
     assert.equal(vue.complice, null);
   });
 
+  it('le second faussaire voit qui le premier a truqué, et lui seul', () => {
+    const bruno = auJoueur(demarrer(), BRUNO);
+    assert.equal(nuitEnCours(bruno).dejaTruque, null, 'le premier faussaire');
+    const choix = poserLaCarte(voirTelegramme(bruno), horloge);
+    let session = confier(choix, 3);
+    for (const joueur of [2, 3]) {
+      assert.equal(nuitEnCours(session).dejaTruque, null, `l’honnête ${joueur}`);
+      session = auJoueur(session, joueur + 1);
+    }
+    assert.equal(nuitEnCours(session).camp, 'faussaire');
+    assert.equal(nuitEnCours(session).dejaTruque, 'David');
+  });
+
+  it('un complice touché n’est pas nommé : c’est l’honnête truqué à sa place', () => {
+    const choix = poserLaCarte(voirTelegramme(auJoueur(demarrer(), BRUNO)), horloge);
+    const session = confier(choix, EMMA);
+    const victime = session.nuits[0].confiances[BRUNO] as number;
+    assert.equal(
+      nuitEnCours(auJoueur(session, EMMA)).dejaTruque,
+      session.configuration.prenoms[victime],
+    );
+  });
+
+  it('seul, un faussaire ne lit le choix de personne', () => {
+    const seul = continuer(jouerLaJournee(demarrer(), BRUNO));
+    assert.equal(nuitEnCours(auJoueur(seul, EMMA)).dejaTruque, null);
+    assert.equal(nuitEnCours(auJoueur(demarrerA4(), BRUNO)).dejaTruque, null);
+  });
+
   it('rien ne dit jamais qu’un télégramme est faux', () => {
     let session = figer(demarrer());
     for (let joueur = 0; joueur < 6; joueur++) {

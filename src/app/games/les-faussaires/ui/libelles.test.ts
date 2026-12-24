@@ -129,6 +129,13 @@ describe('les règles de Les faussaires', () => {
     assert.equal(texteDesRegles(10), texteDesRegles(6));
   });
 
+  it('disent que le second faussaire sait qui est déjà truqué, sauf à 4', () => {
+    const regle = 'Le second faussaire lit sur sa carte qui son complice a déjà truqué.';
+    assert.ok(texteDesRegles(5).includes(regle));
+    assert.ok(texteDesRegles(6).includes(regle));
+    assert.ok(!texteDesRegles(4).includes('complice'));
+  });
+
   it('à 5, disent le vote au doigt et le seul faux de la première nuit', () => {
     for (const morceau of [
       'chacun montre un joueur du doigt',
@@ -173,6 +180,14 @@ describe('l’exemple de partie', () => {
     assert.match(exempleDePartie(5).intro, /^Alice, Bruno, Chloé, David et Emma jouent/);
     assert.match(exempleDePartie(6).intro, /^Alice, Bruno, Chloé, David, Emma et Farid jouent/);
     assert.deepEqual(exempleDePartie(10), exempleDePartie(6));
+  });
+
+  it('montre deux faussaires qui se répartissent les victimes, sauf à 4', () => {
+    const texte = (nombre: number) => exempleDePartie(nombre).etapes.join(' ');
+    for (const nombre of [5, 6]) {
+      assert.match(texte(nombre), /par sa carte, touche le prénom de David/);
+    }
+    assert.doesNotMatch(texte(4), /par sa carte/);
   });
 
   it('cite l’annonce du matin telle que le téléphone la dit', () => {
@@ -253,7 +268,14 @@ describe('la carte lue la nuit', () => {
     assert.equal(faussaire, 'Toujours vrai. Ton choix lira du faux.');
     assert.ok(Math.abs(honnete.length - faussaire.length) <= 5);
     assert.equal(aideDuChoix('honnete', true), 'Peut-être faux. Dernière nuit.');
+    assert.equal(aideDuChoix('faussaire', true, 'Lucie'), 'Toujours vrai. Dernière nuit.');
     assert.equal(aideDuChoix('faussaire', true), 'Toujours vrai. Dernière nuit.');
+  });
+
+  it('dit au second faussaire qui son complice a déjà truqué, sans allonger la carte', () => {
+    const second = aideDuChoix('faussaire', false, 'Lucie');
+    assert.equal(second, 'Toujours vrai. Lucie lira déjà du faux.');
+    assert.ok(Math.abs(second.length - aideDuChoix('honnete', false).length) <= 5);
   });
 
   it('donne un conseil pour le débat, aussi long pour un camp que pour l’autre', () => {

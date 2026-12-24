@@ -36,6 +36,8 @@ export type VuePartie =
       readonly camp: Camp;
       /** Le prénom de l'autre faussaire, pour un faussaire, tant qu'il n'est pas démasqué. */
       readonly complice: string | null;
+      /** L'honnête que l'autre faussaire a déjà truqué cette nuit, pour le second faussaire. */
+      readonly dejaTruque: string | null;
       readonly sujet: string;
       readonly dit: Camp;
       readonly dernier: boolean;
@@ -142,6 +144,7 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
         vu,
         camp,
         complice,
+        dejaTruque,
         telegramme,
         autres,
         confirmation,
@@ -174,6 +177,7 @@ export function vueDeLaPartie(session: SessionFaussaires, teinteDe: TeinteDuPren
             vu,
             camp,
             complice: complice?.prenom ?? null,
+            dejaTruque,
             sujet: telegramme.sujet.prenom,
             dit: telegramme.dit,
             dernier,
