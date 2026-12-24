@@ -13,12 +13,12 @@
   @switch (ecran.genre) {
     @case ('question') {
       <header class="ecran__entete">
-        <p class="moment">Au téléphone</p>
+        <p class="moment">Le témoin te demande</p>
         <h1 class="appel__question" data-testid="question">{{ ecran.texte }}</h1>
         @if (ecran.jeu; as jeu) {
           <p class="appel__jeu" data-testid="jeu">{{ jeu }}</p>
         }
-        <p class="chapeau">Réponds à voix haute, sans dire de prénom.</p>
+        <p class="chapeau">Réponds à voix haute ce que tu veux, sans dire de prénom.</p>
       </header>
       <div class="zone-pouce">
         <button type="button" class="bouton bouton--principal" (click)="suite.emit()">
@@ -28,8 +28,8 @@
     }
     @case ('tuyau') {
       <header class="ecran__entete">
-        <p class="moment">Au téléphone</p>
-        <h1 class="appel__titre">Ton tuyau secret</h1>
+        <p class="moment">Le témoin au téléphone</p>
+        <h1 class="appel__titre">Ton indice secret</h1>
         <p class="chapeau">Il est vrai. Dis seulement «&nbsp;D’accord&nbsp;».</p>
       </header>
       <app-tuyau data-testid="tuyau" [tuyau]="ecran.message" [grand]="true" />
@@ -41,8 +41,8 @@
     }
     @case ('raccrocher') {
       <header class="ecran__entete">
-        <p class="moment">Au téléphone</p>
-        <h1 class="appel__titre">Relis ton tuyau</h1>
+        <p class="moment">Le témoin au téléphone</p>
+        <h1 class="appel__titre">Relis ton indice</h1>
         <p class="chapeau">Tu vas le raconter.</p>
       </header>
       <div class="appel__message">

@@ -22,14 +22,14 @@ const partageEnMots = (joueurs: string, nombre: number): string => {
 /** Les règles affichées sur l'écran de configuration. Les nombres viennent du jeu. */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Des voleurs se cachent parmi vous : les honnêtes doivent les trouver, les voleurs doivent faire accuser un innocent.',
+    but: 'Des voleurs se cachent parmi vous : les honnêtes doivent les trouver, les voleurs doivent faire accuser un honnête.',
     etapes: [
-      'Chacun lit son camp en secret : la maison (les honnêtes) ou la bande (les voleurs). Les voleurs se connaissent.',
-      'Le téléphone sonne pour de faux. Qui décroche reçoit un indice. Mais si c’est un voleur, il vole un tableau.',
-      'Le premier est tiré au sort. Ensuite, la table choisit qui décroche. On ne décroche qu’une seule fois.',
-      'Qui décroche répond à voix haute à des questions que lui seul voit. Puis il lit son indice, le tuyau : deux autres joueurs sont du même camp, ou de camps opposés.',
-      'Il raccroche et raconte son tuyau à la table. Le tuyau est toujours vrai, mais un voleur peut mentir en le racontant. La maison dit toujours la vérité.',
-      'À la fin, le téléphone compte les tableaux volés. Accusez ceux qui ont volé. Vous les trouvez tous : la maison gagne. Un seul innocent accusé : la bande gagne.',
+      'Chacun lit son camp en secret sur le téléphone : honnête ou voleur. Les voleurs se connaissent entre eux. Les honnêtes ne savent pas qui est voleur.',
+      'La nuit, le téléphone sonne : c’est un témoin, joué par l’écran. Personne n’appelle pour de vrai. Ce témoin sait qui est voleur. Il donne un indice vrai à la personne qui décroche.',
+      'Le danger : si un voleur décroche, il vole aussi un tableau, sans que personne le voie. La première personne est tirée au sort. Ensuite, la table choisit. Personne ne décroche deux fois.',
+      'La personne qui décroche cache l’écran. Elle répond à voix haute aux questions du témoin. Les autres écoutent. Puis elle lit son indice : deux autres joueurs sont du même camp, ou de camps opposés.',
+      'Elle raccroche et dit son indice à toute la table. Un honnête le répète sans rien changer. Un voleur a le droit de mentir. Comparez les indices pour trouver qui ment.',
+      'Après le dernier appel, l’écran compte les tableaux volés. Accusez autant de personnes que de tableaux. Toutes ont volé : les honnêtes gagnent. Un honnête parmi elles : les voleurs gagnent.',
     ],
     details: [
       {
@@ -39,63 +39,69 @@ export function reglesDuJeu(): ReglesDuJeu {
           partageEnMots('5', 5),
           partageEnMots('6', 6),
           partageEnMots('7 ou 8', 7),
-          'À 4 joueurs, un cinquième client dort. Le dormeur est de la maison ou de la bande. Il ne décroche pas et ne vote pas.',
+          'À 4 joueurs : deux voleurs, trois appels, et un cinquième client qui dort.',
+          'Ce dormeur est peut-être un des deux voleurs. Il ne décroche pas et ne vote pas.',
         ],
       },
       {
         titre: 'Pourquoi décrocher',
         lignes: [
-          'L’appel donne un indice, le tuyau, à toute la table.',
-          'Mais si c’est un voleur qui décroche, il vole, et son récit peut être faux.',
-          'Essayez donc de faire décrocher les honnêtes.',
-          'Écoutez aussi ses réponses : la table n’entend pas les questions.',
+          'Sans appel, pas d’indice : c’est le seul moyen de savoir qui est du même camp.',
+          'Les honnêtes veulent faire décrocher un honnête : il répétera son indice sans mentir.',
+          'Les voleurs veulent décrocher aussi. Si aucun d’eux ne vole, ils perdent.',
         ],
       },
       {
-        titre: 'Qui décroche',
+        titre: 'Choisir qui décroche',
         lignes: [
-          'Au premier appel, le téléphone tire au sort.',
-          'Ensuite, une personne qui n’a pas décroché pose une question à celle qui vient de raccrocher.',
-          'L’écran en propose. Vous pouvez aussi inventer la vôtre.',
-          'Parlez-en. À trois, chacun pointe du doigt une autre personne.',
-          'On ne se pointe jamais soi-même. La personne la plus pointée décroche.',
-          'En cas d’égalité, la personne qui vient de raccrocher choisit, à voix haute.',
+          'Après un appel, une personne qui n’a pas décroché pose d’abord une question à celle qui vient de raccrocher.',
+          'L’écran propose des questions. Vous pouvez aussi inventer la vôtre.',
+          'Discutez, puis comptez jusqu’à trois. Chacun pointe du doigt une personne qui n’a pas encore décroché. Jamais soi-même.',
+          'La personne la plus pointée décroche. Elle ne peut pas refuser.',
+          'En cas d’égalité, la personne qui vient de raccrocher choisit entre les plus pointées, à voix haute.',
         ],
       },
       {
-        titre: 'L’appel',
+        titre: 'Pendant l’appel',
         lignes: [
-          'Ne montre jamais l’écran. Prends ton temps.',
-          'Trois questions s’affichent. Réponds ce que tu veux, sans dire de prénom.',
-          'Le téléphone demande aussi un petit jeu : parler bas, sourire. Il le demande aux deux camps.',
-          'Le tuyau parle de deux autres personnes. Elles sont du même camp, ou de camps opposés.',
-          'La dernière question vient juste après le tuyau.',
+          'Ne montre jamais l’écran. Ne lis pas les questions à voix haute.',
+          'Le témoin pose trois questions. Réponds ce que tu veux, même si tu es honnête, mais sans dire de prénom.',
+          'Avec une question, il demande aussi un petit jeu : parler bas, sourire. Il le demande aux deux camps, donc cela ne prouve rien.',
+          'L’indice arrive avant la dernière question. Dis seulement « D’accord ».',
         ],
       },
       {
-        titre: 'Le récit',
+        titre: 'Dire son indice',
         lignes: [
-          'Dis deux prénoms, puis « même camp » ou « camps opposés ». Touche-les sur l’écran.',
-          'Un voleur peut dire vrai, retourner le camp, ou changer les prénoms.',
-          'Garde les questions pour toi : le téléphone les montrera à la fin.',
+          'Dis deux prénoms, puis « même camp » ou « camps opposés ». Touche ensuite ce que tu as dit.',
+          'Un voleur peut dire vrai, changer les camps, changer les prénoms, ou les deux.',
+          'Deux prénoms déjà annoncés ensemble ne s’annoncent plus, même par un voleur. Un vrai indice ne les redonne jamais.',
+          'Indice oublié ? Touche « Relire mon indice » avant de valider. Après, rien ne change plus.',
+          'Garde les questions du témoin pour toi : l’écran les montrera à la fin.',
         ],
       },
       {
         titre: 'Le répondeur, à 7 ou 8',
-        lignes: ['Après le deuxième appel, le répondeur donne un tuyau vrai à toute la table.'],
+        lignes: [
+          'Après le deuxième appel, le témoin laisse un message à toute la table. C’est un indice vrai, lu par tous.',
+        ],
       },
       {
-        titre: 'L’aube',
+        titre: 'À l’aube, accuser',
         lignes: [
-          'Un tableau volé : pointez une personne. Deux tableaux : pointez-en deux, une par main.',
+          'Comptez jusqu’à trois. Un tableau volé : chacun pointe une personne. Deux tableaux : deux personnes, une par main.',
           'On accuse seulement ceux qui ont décroché. Tout le monde vote, jamais contre soi.',
-          'Aucun tableau volé : la maison gagne. Volés à chaque appel : la bande gagne.',
-          'En cas d’égalité, débattez encore, puis recommencez. Deuxième égalité : la bande s’échappe et gagne.',
+          'Un voleur qui n’a pas décroché n’a rien volé. Personne ne l’accuse, mais il gagne ou perd avec les voleurs.',
+          'Aucun tableau volé : les honnêtes gagnent. Un tableau volé à chaque appel : les voleurs gagnent. Personne n’accuse.',
+          'Égalité, et vous ne savez pas qui accuser : discutez encore, puis pointez de nouveau. Une seconde égalité : les voleurs gagnent.',
         ],
       },
       {
         titre: 'Le reste',
-        lignes: ['On peut relire sa carte pendant les débats.', 'Il n’y a aucun point à compter.'],
+        lignes: [
+          'On peut relire sa carte pendant les discussions.',
+          'Il n’y a aucun point à compter.',
+        ],
       },
     ],
   });
@@ -107,16 +113,16 @@ export function exempleDePartie(): ExempleDePartie {
     intro:
       'Hélène, Paul, Karim, Julie et Sophie jouent. Karim et Sophie sont les voleurs. Les autres ne le savent pas.',
     etapes: [
-      'Premier appel : Paul, tiré au sort, décroche. Il répond à voix haute : « Non, ils me regardent tous. »',
-      'Il lit son tuyau et raccroche. Il est honnête, donc il dit vrai : « Hélène et Sophie, camps opposés. »',
-      'L’une des deux est donc une voleuse. La table ne sait pas encore laquelle.',
+      'Premier appel : Paul, tiré au sort, décroche. L’écran lui demande : « Vous pouvez parler ? » Il répond : « Non, ils me regardent tous. »',
+      'Il lit son indice et raccroche. Il est honnête, donc il le répète : « Hélène et Sophie, camps opposés. »',
+      'Si Paul dit vrai, Hélène ou Sophie est voleuse. La table ne sait pas encore laquelle.',
       'Deuxième appel : la table choisit Karim. C’est un voleur : en décrochant, il vole un tableau.',
-      'Son tuyau dit : Paul et Julie, même camp. Il ment : « Paul et Sophie, même camp. »',
-      'Troisième appel : Julie. Elle est honnête, donc elle dit vrai : « Karim et Sophie, même camp. »',
-      'Quatrième et dernier appel : Hélène. Elle dit vrai : « Paul et Karim, camps opposés. »',
-      'La nuit est finie : un seul tableau a disparu.',
-      'Donc un seul voleur a décroché, et l’autre est Sophie. C’est la seule qui n’a pas décroché.',
-      'Or Julie a dit : « Karim et Sophie, même camp. » La table accuse Karim. Il avait volé : la maison gagne.',
+      'Son indice dit : Paul et Julie, même camp. Il ment : « Paul et Sophie, même camp. »',
+      'Troisième appel : Julie. Elle est honnête et dit vrai : « Karim et Sophie, même camp. »',
+      'Quatrième et dernier appel : Hélène. Elle dit vrai aussi : « Paul et Karim, camps opposés. »',
+      'L’écran compte : un tableau volé. Un seul voleur a donc décroché. L’autre est Sophie, la seule qui n’a pas décroché.',
+      'Qui est du camp de Sophie ? Karim a dit Paul. Julie a dit Karim. L’un des deux ment.',
+      'Si c’était Paul, Julie serait honnête, et Karim serait voleur aussi : un de trop. La table accuse Karim. Il a volé : les honnêtes gagnent.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
@@ -160,9 +166,9 @@ export function consigneLecture(mode: ModeAffichageMot, visible: boolean): strin
   return visible ? 'Relâche pour cacher ta carte' : 'Maintiens ici pour lire ta carte';
 }
 
-export const libelleDuCamp = (voleur: boolean): string => (voleur ? 'La bande' : 'La maison');
+export const libelleDuCamp = (voleur: boolean): string => (voleur ? 'Voleur' : 'Honnête');
 
-/** La ligne du milieu, pour la maison : elle sait combien ils sont, pas qui. */
+/** La ligne du milieu, pour un honnête : il sait combien ils sont, pas qui. */
 export const texteDesVoleurs = (nombre: number): string =>
   `${enTete(NOMBRES[nombre])} voleurs se cachent.`;
 
@@ -180,23 +186,22 @@ export const libelleApresLecture = (dernier: boolean): string =>
 export function annonceDeLaNuit(nombre: number, appels: number): readonly string[] {
   const { voleurs, dormeur } = partageDeLaNuit(nombre);
   return [
-    `${enTete(NOMBRES[voleurs])} voleurs se cachent parmi vous : la bande.`,
-    'Le but de la maison : trouver ceux qui ont volé.',
-    'Le but de la bande : faire accuser un innocent.',
-    `Le téléphone va sonner ${NOMBRES[appels]} fois. Décrocher donne un indice. Mais un voleur qui décroche vole un tableau.`,
-    'La maison dit toujours la vérité. La bande peut mentir.',
+    `${enTete(NOMBRES[voleurs])} voleurs se cachent parmi vous.`,
+    'Le but des honnêtes : trouver qui a volé.',
+    'Le but des voleurs : faire accuser un honnête.',
+    `Un témoin va téléphoner ${NOMBRES[appels]} fois. Décrocher donne un indice vrai. Mais un voleur qui décroche vole un tableau.`,
+    'Un honnête dit toujours la vérité. Un voleur peut mentir.',
     ...(dormeur ? ['Le dormeur a un camp, lui aussi. Il ne décroche pas.'] : []),
   ].map(avecInsecables);
 }
 
 /**
- * Juste avant de raccrocher : ce que chaque camp a le droit de dire. Les deux phrases ont la même
- * longueur et la même forme : de loin, l'écran ne dit pas qui le tient.
+ * Juste avant de raccrocher : ce que chaque camp a le droit de dire. Les deux phrases ont, à une lettre
+ * près, la même longueur et les mêmes coupures de ligne dans tous les affichages : de loin, l'écran ne
+ * dit pas qui le tient.
  */
 export const aideDuRecit = (voleur: boolean): string =>
-  voleur
-    ? 'Dis vrai, retourne le camp, ou change les prénoms.'
-    : 'Dis vrai, répète le tuyau, et ne change aucun mot.';
+  voleur ? 'Tu peux modifier le camp ou les prénoms.' : 'Tu dois respecter le camp et les prénoms.';
 
 /**
  * Ce que la table peut demander à celui qui vient de raccrocher : des questions où il doit prendre
@@ -252,7 +257,7 @@ export const libelleApresLAppel = (numero: number, total: number): string =>
   numero === total ? 'Qui a gagné\u00a0?' : 'Appel suivant';
 
 export const titreFin = (vainqueur: Camp): string =>
-  vainqueur === 'maison' ? 'La maison gagne' : 'La bande gagne';
+  vainqueur === 'honnetes' ? 'Les honnêtes gagnent' : 'Les voleurs gagnent';
 
 export function chapeauFin(raison: Raison, vols: number): string {
   switch (raison) {
@@ -265,13 +270,13 @@ export function chapeauFin(raison: Raison, vols: number): string {
         ? 'La table a trouvé le voleur.'
         : `La table a trouvé les ${NOMBRES[vols]} voleurs.`;
     case 'innocent-accuse':
-      return 'La table a accusé un innocent.';
+      return 'La table a accusé un honnête.';
     case 'egalite':
-      return 'La table n’a pas su choisir. La bande s’est échappée.';
+      return 'La table n’a pas su choisir. Les voleurs se sont échappés.';
   }
 }
 
-/** Le récit face au vrai tuyau. La maison n'a pas le droit de mentir : elle s'est trompée. */
+/** Le récit face au vrai indice. Un honnête n'a pas le droit de mentir : il s'est trompé. */
 export function verdictDuRecit(tuyau: Tuyau, recit: Tuyau, voleur: boolean): string {
   if (memePaire(tuyau.paire, recit.paire) && tuyau.memeCamp === recit.memeCamp) {
     return 'C’était vrai.';

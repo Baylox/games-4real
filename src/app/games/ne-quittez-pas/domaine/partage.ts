@@ -10,7 +10,7 @@ export interface Partage {
   readonly repondeur: boolean;
 }
 
-/** À 5 et à 6, tout le monde décroche sauf un : la bande, à deux, vole au moins une fois. */
+/** À 5 et à 6, tout le monde décroche sauf un : à deux, les voleurs volent au moins une fois. */
 const appelsDeLaNuit = (nombre: number): number => (nombre === 5 || nombre === 6 ? nombre - 1 : 3);
 
 export function partageDeLaNuit(nombre: number): Partage {
