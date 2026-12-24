@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
+import { parier, sansPari } from './paris';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -46,6 +47,7 @@ async function avancer(page: Page, millisecondes: number): Promise<void> {
 async function reglerLExemple(page: Page, minutesDeBruno: 1 | 5): Promise<void> {
   await page.getByLabel('Joueur avec les blancs').selectOption('Léa');
   await page.getByLabel('Joueur avec les noirs').selectOption('Bruno');
+  await sansPari(page);
   await page.getByLabel('15 minutes pour les blancs', { exact: true }).check();
   await page
     .getByLabel(minutesDeBruno === 1 ? '1 minute pour les noirs' : '5 minutes pour les noirs', {
@@ -64,9 +66,14 @@ async function avancerJusquA(page: Page, element: Locator): Promise<void> {
     .toBeGreaterThan(0);
 }
 
-async function lancerLaPartie(page: Page): Promise<void> {
+/** `parierAvant` : ce que font ceux qui regardent avant que la pendule s'affiche. */
+async function lancerLaPartie(
+  page: Page,
+  parierAvant: () => Promise<void> = async () => undefined,
+): Promise<void> {
   await page.getByRole('button', { name: 'Lancer la partie' }).click();
   await avancer(page, UN_RIEN);
+  await parierAvant();
   await expect(page).toHaveTitle('Partie de La pendule d’échecs – La Veillée');
   await expect(moitie(page, 'blancs')).toBeVisible();
 }
@@ -327,7 +334,17 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
       await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
       await arreterLHorloge(page);
-      await lancerLaPartie(page);
+      await lancerLaPartie(page, () =>
+        parier(
+          page,
+          'Maximilien',
+          ['Marie-Christine', 'Marie-Christine (blancs)', 'Mat ou abandon'],
+          async (ecran) => {
+            await avancer(page, UN_RIEN);
+            await verifier(page, ecran, info);
+          },
+        ),
+      );
       await verifier(page, 'pendule', info);
 
       await toucher(page, 'Commencer');
@@ -356,8 +373,54 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       await toucher(page, 'Marie-Christine');
       await expect(page.getByTestId('titre-fin')).toHaveText('Marie-Christine gagne');
       await verifier(page, 'fin', info);
+
+      await toucher(page, 'Marie-Christine (blancs)');
+      await expect(page.getByTestId('meilleur-flair')).toContainText('Maximilien');
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await verifier(page, 'paris-devoiles', info);
     });
   }
+});
+
+test('le pari de la table à cinq : secrets, repris après un rechargement, dévoilés à la fin', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page, ['Bruno', 'Léa', 'Tom', 'Emma', 'Paul']);
+  await ouvrirLaPendule(page);
+  await expect(page.getByTestId('option-paris').getByRole('checkbox')).toBeChecked();
+  await page.getByRole('button', { name: 'Lancer la partie' }).click();
+
+  await parier(page, 'Tom', ['Léa', 'Léa (noirs)', 'Au temps']);
+  // Rechargée au milieu des paris, la page revient au suivant, sans rien montrer.
+  await expect(titre(page)).toHaveText('Passe le téléphone à Emma');
+  await page.reload();
+  await parier(page, 'Emma', ['Bruno', 'Bruno (blancs)', 'Mat ou abandon']);
+  await parier(page, 'Paul', ['Bruno', 'Léa (noirs)', 'Mat ou abandon']);
+
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Fin de partie' }).click();
+  await page.getByRole('button', { name: 'Bruno' }).click();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Bruno gagne');
+  await expect(page.getByTestId('parieur')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Léa (noirs)' }).click();
+  await expect(page.getByTestId('meilleur-flair')).toHaveText('Meilleur flair : Paul');
+  await expect(page.getByTestId('meilleur-flair')).toBeFocused();
+  await expect(page.getByTestId('defi')).toHaveText('Paul peut défier Bruno.');
+  await expect(page.getByTestId('parieur')).toHaveCount(3);
+  // Les paris ne donnent rien au classement.
+  expect(await lignesDuClassement(page)).toEqual(['1Bruno3points', '2Léa0point']);
+
+  // « Revanche », puis « Rejouer » : on parie de nouveau, ou on clôt les paris.
+  await page.getByRole('button', { name: 'Revanche' }).click();
+  await expect(titre(page)).toHaveText('Passe le téléphone à Tom');
+  await page.getByRole('button', { name: 'Clore les paris et jouer' }).click();
+  await page.getByRole('button', { name: 'Fin de partie' }).click();
+  await page.getByRole('button', { name: 'Nulle' }).click();
+  await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
+  await expect(page.getByTestId('question-dame')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
+  await page.getByRole('link', { name: 'Rejouer à La pendule d’échecs' }).click();
+  await expect(titre(page)).toHaveText('Passe le téléphone à Tom');
 });
 
 test('Armageddon : la nulle fait gagner les noirs ; « Fin de partie » avant « Commencer »', async ({

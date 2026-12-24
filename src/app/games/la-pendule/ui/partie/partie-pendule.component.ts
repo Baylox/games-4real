@@ -19,6 +19,8 @@ import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { BilanDesParisComponent } from '../../../../shared/paris/bilan-des-paris.component';
+import { PriseDeParisComponent } from '../../../../shared/paris/prise-de-paris.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
 import type { Joueur } from '../../domaine/types';
@@ -36,9 +38,17 @@ export const RAFRAICHISSEMENT_EN_MS = 100;
 
 @Component({
   selector: 'app-partie-pendule',
-  imports: [DeclarationComponent, FinPenduleComponent, PenduleComponent],
+  imports: [
+    BilanDesParisComponent,
+    PriseDeParisComponent,
+    DeclarationComponent,
+    FinPenduleComponent,
+    PenduleComponent,
+  ],
   template: `
-    @if (vue(); as vue) {
+    @if (store.paris.enCours()) {
+      <app-prise-de-paris [paris]="store.paris" />
+    } @else if (vue(); as vue) {
       @if (vue.phase === 'fin') {
         <app-fin-pendule
           [comment]="vue.comment"
@@ -47,7 +57,9 @@ export const RAFRAICHISSEMENT_EN_MS = 100;
           [joueurs]="vue.joueurs"
           (revanche)="revanche()"
           (accueil)="quitter()"
-        />
+        >
+          <app-bilan-des-paris [paris]="store.paris" [gagnant]="vue.gagnant" [fin]="vue.comment" />
+        </app-fin-pendule>
       } @else if (declaration()) {
         <app-declaration-pendule
           [joueurs]="vue.moities"
@@ -99,6 +111,9 @@ export class PartiePenduleComponent {
 
   private readonly ecran = computed(() => {
     const vue = this.vue();
+    if (this.store.paris.enCours()) {
+      return 'paris';
+    }
     return vue === null ? null : cleDeLEcran(vue, this.declaration());
   });
 

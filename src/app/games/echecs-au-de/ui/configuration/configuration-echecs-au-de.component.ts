@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { OptionParisComponent } from '../../../../shared/paris/option-paris.component';
 import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -22,7 +23,7 @@ import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 
 @Component({
   selector: 'app-configuration-echecs-au-de',
-  imports: [RouterLink, ReglesComponent],
+  imports: [RouterLink, OptionParisComponent, ReglesComponent],
   templateUrl: './configuration-echecs-au-de.component.html',
   styleUrl: './configuration-echecs-au-de.component.scss',
   host: { class: 'ecran' },

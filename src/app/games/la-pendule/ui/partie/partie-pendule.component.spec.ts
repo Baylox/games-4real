@@ -9,6 +9,7 @@ import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/v
 import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { CLE_JOUEURS } from '../../../../core/joueurs/joueurs';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VeilleService } from '../../../../core/veille/veille.service';
@@ -616,5 +617,56 @@ describe('PartiePenduleComponent', () => {
     montage.fixture.destroy();
     expect(montage.veille).toEqual(['activer', 'desactiver']);
     expect(absent(montage.racine, 'titre-fin')).toBe(true);
+  });
+
+  describe('le pari de la table', () => {
+    const TABLE = ['Bruno', 'Léa', 'Tom'];
+
+    async function choisir(montage: Montage, libelle: string): Promise<void> {
+      const cible = Array.from(montage.racine.querySelectorAll('label')).find(
+        (candidat) => propre(candidat.textContent) === libelle,
+      );
+      cible?.click();
+      await montage.fixture.whenStable();
+    }
+
+    /** La partie est finie ; « Revanche » relance Bruno, blancs, contre Léa, devant Tom. */
+    async function revancheDevantTom(): Promise<Montage> {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, TABLE);
+      const montage = await monter(auDebut(), { stockage });
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Nulle');
+      await toucherLeBouton(montage, 'Revanche');
+      return montage;
+    }
+
+    it('une partie enregistrée sans paris se joue et finit sans eux', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_JOUEURS, TABLE);
+      const { racine } = await monter(auDebut(), { stockage });
+      expect(racine.querySelector('app-prise-de-paris')).toBeNull();
+    });
+
+    it('à la revanche, Tom parie avant le premier coup, et la fin dévoile son pari', async () => {
+      const montage = await revancheDevantTom();
+      const { racine, stockage } = montage;
+      expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
+      await toucherLeBouton(montage, 'C’est moi');
+      for (const choix of ['Bruno', 'Léa (noirs)', 'Mat ou abandon']) {
+        await choisir(montage, choix);
+      }
+      await toucherLeBouton(montage, 'C’est parié');
+      expect(aUnBouton(racine, 'Commencer')).toBe(true);
+      await toucherLeBouton(montage, 'Fin de partie');
+      await toucherLeBouton(montage, 'Bruno');
+      await toucherLeBouton(montage, 'Léa (noirs)');
+      expect(texte(racine, 'meilleur-flair')).toBe('Meilleur flair : Tom');
+      expect(texte(racine, 'defi')).toBe('Tom peut défier Bruno.');
+      expect(texte(racine, 'parieur')).toContain('3 paris justes');
+
+      await toucherLeBouton(montage, 'Retour à l’accueil');
+      expect(stockage.lire('la-pendule:paris', null, (v): v is null => v !== null)).toBeNull();
+    });
   });
 });

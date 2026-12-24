@@ -5,6 +5,7 @@ import { HistoriqueService } from '../../../core/historique/historique.service';
 import { HORLOGE } from '../../../core/horloge.token';
 import { ScoresService } from '../../../core/scores/scores.service';
 import { StockageService } from '../../../core/stockage/stockage.service';
+import { creerParisDuJeu } from '../../../shared/paris/paris-du-jeu';
 import type { Configuration } from '../domaine/types';
 import { CLE_SESSION_ECHECS_AU_DE } from '../session/cles';
 import { resultatDeLaPartie } from '../session/lecture';
@@ -42,6 +43,8 @@ export class SessionEchecsAuDeStore {
   );
 
   readonly session = this.etat.asReadonly();
+  /** « Le pari de la table », enregistré à côté de la session. */
+  readonly paris = creerParisDuJeu(JEU_ECHECS_AU_DE, this.etat()?.configuration.prenoms);
   readonly enCours = computed(() => this.etat() !== null);
   /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
@@ -51,6 +54,7 @@ export class SessionEchecsAuDeStore {
     enregistrerReglages(this.stockage, configuration);
     enregistrerDernierJeu(this.stockage, JEU_ECHECS_AU_DE);
     this.enregistrer(demarrerSession(configuration));
+    this.ouvrirLesParis(configuration);
   }
 
   /** Vrai si le dé est lancé : faux pour un toucher ignoré. */
@@ -78,12 +82,19 @@ export class SessionEchecsAuDeStore {
     const session = this.etat();
     if (session !== null) {
       enregistrerReglages(this.stockage, session.configuration);
+      this.ouvrirLesParis(session.configuration);
     }
   }
 
   quitter(): void {
     this.etat.set(null);
     this.stockage.supprimer(CLE_SESSION_ECHECS_AU_DE);
+    this.paris.oublier();
+  }
+
+  /** Ceux qui regardent parient avant le premier coup. Ici, ni mat ni temps : pas de pari sur la fin. */
+  private ouvrirLesParis(configuration: Configuration): void {
+    this.paris.ouvrir(configuration.prenoms, []);
   }
 
   /** Applique la transition ; vrai si elle a changé la session. */

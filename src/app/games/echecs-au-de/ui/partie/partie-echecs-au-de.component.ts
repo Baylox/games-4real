@@ -15,6 +15,8 @@ import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { BilanDesParisComponent } from '../../../../shared/paris/bilan-des-paris.component';
+import { PriseDeParisComponent } from '../../../../shared/paris/prise-de-paris.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
@@ -34,9 +36,17 @@ import { vueDeLaPartie } from '../vue-partie';
  */
 @Component({
   selector: 'app-partie-echecs-au-de',
-  imports: [DeclarationComponent, FinEchecsAuDeComponent, CarteComponent],
+  imports: [
+    BilanDesParisComponent,
+    PriseDeParisComponent,
+    DeclarationComponent,
+    FinEchecsAuDeComponent,
+    CarteComponent,
+  ],
   template: `
-    @if (vue(); as vue) {
+    @if (store.paris.enCours()) {
+      <app-prise-de-paris [paris]="store.paris" />
+    } @else if (vue(); as vue) {
       @if (vue.phase === 'fin') {
         <app-fin-echecs-au-de
           [comment]="vue.comment"
@@ -45,7 +55,9 @@ import { vueDeLaPartie } from '../vue-partie';
           [joueurs]="vue.joueurs"
           (revanche)="revanche()"
           (accueil)="quitter()"
-        />
+        >
+          <app-bilan-des-paris [paris]="store.paris" [gagnant]="vue.gagnant" [fin]="vue.comment" />
+        </app-fin-echecs-au-de>
       } @else if (declaration()) {
         <app-declaration-pendule
           [joueurs]="vue.joueurs"
@@ -249,6 +261,9 @@ export class PartieEchecsAuDeComponent {
 
   private readonly ecran = computed(() => {
     const vue = this.vue();
+    if (this.store.paris.enCours()) {
+      return 'paris';
+    }
     return vue === null ? null : cleDeLEcran(vue, this.declaration());
   });
 

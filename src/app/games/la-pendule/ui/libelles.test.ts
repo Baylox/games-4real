@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
+import { reglesDuPari } from '../../../shared/paris/libelles-paris';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import type { CodeErreur } from '../domaine/types';
 import {
@@ -34,6 +35,12 @@ describe('les règles de La pendule d’échecs', () => {
       regles.but.replace(/\u00a0/g, ' '),
       'Gagne ta partie d’échecs avant que ton temps tombe à zéro.',
     );
+  });
+
+  it('expliquent le pari de la table, dans les détails seulement', () => {
+    const section = regles.details.find(({ titre }) => titre === 'Le pari de la table');
+    assert.equal(section?.lignes.length, reglesDuPari(true).lignes.length);
+    assert.equal(texte.includes('comment la partie finit'), true);
   });
 
   it('se lisent facilement : peu d’étapes, des phrases courtes', () => {

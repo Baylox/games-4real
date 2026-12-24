@@ -73,6 +73,15 @@ aucune ne peut bouger, « Relancer » tire une autre pièce, pas encore écarté
 gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme l’abandon et la nulle. La
 revanche inverse les couleurs.
 
+Dans ces trois jeux d’échecs à deux, **le pari de la table** fait jouer ceux qui regardent. À trois
+présents ou plus, une option cochée par défaut leur passe le téléphone avant le premier coup : en
+secret, chacun parie sur le vainqueur, sur celui qui perd sa dame en premier (ou personne) et sur la
+façon dont la partie finit (pas de pari sur la fin à Échecs au dé, qui ne connaît que la victoire et
+la nulle). Une dame sacrifiée ou échangée compte, celle d’un pion promu non. On commente et on
+chambre, sans jamais souffler un coup. À la fin, la table dit qui a perdu sa dame en premier, le
+téléphone dévoile les paris et nomme le meilleur flair, qui peut défier le vainqueur. Rien ne
+s’ajoute au classement.
+
 Septième jeu : **La taupe**. Une vraie partie d’échecs à deux contre deux : dans chaque camp, on
 joue un coup sur deux, et l’un des quatre joueurs, tiré en secret, est la taupe. Le téléphone sert
 de pendule (5, 10 ou 15 minutes par camp) et dit à qui de jouer. À plus de quatre, les autres sont
@@ -205,6 +214,9 @@ src/app/
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée, règles du jeu (but, étapes, détails repliés)
+  shared/paris/         le pari de la table, commun à La pendule d’échecs, Échec et paire et Échecs au
+                        dé : règles pures (paris.ts), enregistrement (paris-du-jeu.ts), option, prise
+                        des paris et bilan à glisser dans l'écran de fin
   accueil/              liste des jeux par groupes, joueurs, « On joue à quoi ? », reprise de partie, carte
                         d'installation, et un lien discret vers le classement s'il y a de quoi
   soiree/               page du classement de la soirée (#/soiree) : points, partage, titres, remise à
@@ -353,6 +365,11 @@ moitié de celui dont ce n'est pas le tour ne fait rien : il n'y a pas d'anti-re
 toucher ne rend pas le tour. L'écran reste allumé par `VeilleService` (Screen Wake Lock), redemandé
 au retour sur la page, sans rien afficher de plus sur un appareil qui ne le connaît pas.
 
+Le pari de la table s’enregistre à côté de la session, sous `<jeu>:paris`, jamais dedans : une partie
+enregistrée avant lui se reprend telle quelle, et des paris illisibles ou pris sur un autre duel sont
+oubliés sans toucher à la partie. Le store du jeu ouvre les paris au lancement et à la revanche ; tant
+qu’il en manque un, l’écran de partie montre la prise des paris.
+
 La session d’Échec et paire reprend celle de La pendule d’échecs et ses horloges
 (`la-pendule/domaine/horloge.ts`, sans copie) : `decouverte` (« Passe le téléphone à … », puis la
 paire à l'appui maintenu, les blancs d'abord), `pret`, `tour`, `pause` et `fin` (paire prise, temps
@@ -484,7 +501,8 @@ et sans navigateur :
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
   un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
   moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
-  débordement. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
+  débordement, et le pari de la table à cinq (ses écrans sont mesurés ici et à Échecs au dé).
+  Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
   la paire (les paires lues à l'appui maintenu, « Manqué », « Touché », la revanche et « Rejouer »), une
   accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,
   prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
@@ -569,7 +587,8 @@ lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la mèche
 téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
 qui retiennent les deux joueurs à leurs couleurs (La taupe retient ses quatre places) : s'ils sont tous deux présents, la partie suivante
 les reprend, sinon elle prend les deux premiers présents. La pendule d’échecs retient aussi l’option
-« Armageddon » ; une session ou des réglages enregistrés avant l’option se relisent sans elle. L'écran de configuration reprend ces
+« Armageddon » ; une session ou des réglages enregistrés avant l’option se relisent sans elle. L’option
+« Le pari de la table » est commune aux trois (`paris-de-la-table`), cochée sur un appareil neuf. L'écran de configuration reprend ces
 réglages la fois suivante. La lecture est validée champ par champ : une valeur illisible,
 ou devenue impossible avec les joueurs présents (deux intrus à cinq, par exemple), retombe sur sa
 valeur par défaut, sans erreur. Les catégories de L'intrus qui n'existent plus sont écartées ; s'il

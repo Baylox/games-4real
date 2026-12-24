@@ -5,6 +5,7 @@ import { HORLOGE } from '../../../core/horloge.token';
 import { HORLOGE_MONOTONE } from '../../../core/horloge-monotone.token';
 import { ScoresService } from '../../../core/scores/scores.service';
 import { StockageService } from '../../../core/stockage/stockage.service';
+import { creerParisDuJeu } from '../../../shared/paris/paris-du-jeu';
 import type { Configuration, Joueur } from '../domaine/types';
 import { CLE_SESSION_PENDULE } from '../session/cles';
 import { resultatDeLaPartie } from '../session/lecture';
@@ -52,6 +53,8 @@ export class SessionPenduleStore {
   );
 
   readonly session = this.etat.asReadonly();
+  /** « Le pari de la table », enregistré à côté de la session. */
+  readonly paris = creerParisDuJeu(JEU_PENDULE, this.etat()?.configuration.prenoms);
   readonly enCours = computed(() => this.etat() !== null);
   /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
@@ -74,6 +77,7 @@ export class SessionPenduleStore {
     enregistrerReglages(this.stockage, configuration);
     enregistrerDernierJeu(this.stockage, JEU_PENDULE);
     this.enregistrer(demarrerSession(configuration));
+    this.ouvrirLesParis(configuration);
   }
 
   commencer(): void {
@@ -113,12 +117,19 @@ export class SessionPenduleStore {
     const session = this.etat();
     if (session !== null) {
       enregistrerReglages(this.stockage, session.configuration);
+      this.ouvrirLesParis(session.configuration);
     }
   }
 
   quitter(): void {
     this.etat.set(null);
     this.stockage.supprimer(CLE_SESSION_PENDULE);
+    this.paris.oublier();
+  }
+
+  /** Ceux qui regardent parient avant le premier coup, aussi sur les fins que le jeu connaît. */
+  private ouvrirLesParis(configuration: Configuration): void {
+    this.paris.ouvrir(configuration.prenoms, ['mat', 'temps', 'nulle']);
   }
 
   /** Applique la transition ; vrai si elle a fait tomber un temps à zéro. */

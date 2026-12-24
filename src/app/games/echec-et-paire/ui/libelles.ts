@@ -1,3 +1,4 @@
+import { reglesDuPari } from '../../../shared/paris/libelles-paris';
 import {
   ecrireRegles,
   type ExempleDePartie,
@@ -121,6 +122,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'L’option « Touché en silence »',
         lignes: [descriptionToucheEnSilence()],
       },
+      reglesDuPari(true),
     ],
   });
 }
