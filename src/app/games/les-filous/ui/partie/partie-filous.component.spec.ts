@@ -11,12 +11,14 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import {
   accuserTous,
   avecLesContrats,
+  choisirTous,
   demarrer,
   distribuer,
   jouerLesPlis,
   MAINTENANT,
   mancheRacontee,
   partieFinie,
+  sansAnnonces,
 } from '../../session/aides-test';
 import { CLE_SESSION_FILOUS } from '../../session/cles';
 import {
@@ -92,6 +94,13 @@ async function toucher({ fixture, racine, attendre }: Montage, libelle: string):
   await fixture.whenStable();
 }
 
+/** Dans la fenêtre de relecture : les prénoms sont aussi sur l'écran derrière elle. */
+async function choisirLeLecteur(montage: Montage, id: number): Promise<void> {
+  montage.attendre();
+  elements(montage.racine, 'lecteur')[id].click();
+  await montage.fixture.whenStable();
+}
+
 const enregistree = (montage: Montage): SessionFilous =>
   montage.stockage.lire(
     CLE_SESSION_FILOUS,
@@ -117,7 +126,7 @@ describe('PartieFilousComponent', () => {
     expect(titre(racine)).toBe('Choisis ton contrat');
     expect(elements(racine, 'offre').map((offre) => propre(offre.textContent))).toEqual([
       'La paire Ramasse 2 plis, pas plus.',
-      'Le jumeau Ramasse au moins un pli, et autant qu’un autre joueur.',
+      'Le jumeau Ramasse autant de plis qu’un autre joueur. Zéro pli, ça ne compte pas.',
     ]);
     expect(bouton(racine, 'Garder ce contrat').disabled).toBe(true);
 
@@ -215,7 +224,7 @@ describe('PartieFilousComponent', () => {
     const { racine } = montage;
     await toucher(montage, 'Relire mon contrat');
     expect(racine.textContent).not.toContain('Ramasse le dernier pli.');
-    await toucher(montage, 'David');
+    await choisirLeLecteur(montage, 3);
     expect(elements(racine, 'contrat-relu')).toHaveLength(0);
     await toucher(montage, 'Voir mon contrat');
     expect(propre(elements(racine, 'contrat-relu')[0].textContent)).toContain(
@@ -229,7 +238,7 @@ describe('PartieFilousComponent', () => {
     const montage = await monter(distribuer());
     const { fixture, racine, attendre } = montage;
     await toucher(montage, 'Relire mon contrat');
-    await toucher(montage, 'David');
+    await choisirLeLecteur(montage, 3);
     attendre(100);
     bouton(racine, 'Voir mon contrat').click();
     await fixture.whenStable();
@@ -245,8 +254,8 @@ describe('PartieFilousComponent', () => {
     const montage = await monter(distribuer());
     const { racine } = montage;
     await toucher(montage, 'Relire mon contrat');
-    bouton(racine, 'David').focus();
-    await toucher(montage, 'David');
+    elements(racine, 'lecteur')[3].focus();
+    await choisirLeLecteur(montage, 3);
     expect(document.activeElement).toBe(bouton(racine, 'Voir mon contrat'));
 
     await toucher(montage, 'Voir mon contrat');
@@ -260,19 +269,19 @@ describe('PartieFilousComponent', () => {
     await toucher(montage, 'C’est moi');
     expect(titre(racine)).toBe('Qui accuses-tu ?');
     expect(elements(racine, 'cible').map((cible) => propre(cible.textContent))).toEqual([
-      'Bruno 1 pli 0 point',
-      'Chloé 1 pli 0 point',
-      'David 2 plis 0 point',
+      'Bruno Annonce : Le suiveur 1 pli 0 point',
+      'Chloé Annonce : Le discret 1 pli 0 point',
+      'David Annonce : Le discret 2 plis 0 point',
     ]);
     await toucher(montage, 'Chloé');
     expect(titre(racine)).toBe('Quel est le contrat de Chloé ?');
     expect(elements(racine, 'accusation').map((choix) => propre(choix.textContent))).toEqual([
       'Le discret 0 ou 1 pli',
       'La paire 2 plis, pas plus',
-      'Le gourmand Personne n’a plus de plis',
+      'Le gourmand Le plus de plis, même à égalité',
       'Le dernier Le dernier pli',
       'Le suiveur Moins de plis que David',
-      'Le jumeau Au moins un pli, autant qu’un autre',
+      'Le jumeau Autant qu’un autre, zéro exclu',
     ]);
 
     await toucher(montage, 'Changer de joueur');
@@ -295,24 +304,28 @@ describe('PartieFilousComponent', () => {
 
     expect(titre(racine)).toBe('Que cachait Chloé ?');
     expect(textes('sans-soupcon')).toEqual(['Personne n’a accusé Chloé.']);
-    expect(racine.textContent).not.toContain('Le discret');
+    expect(propre(racine.querySelector('.chapeau')?.textContent)).toBe('Annonce : Le discret');
     await toucher(montage, 'Voir son contrat');
     expect(titre(racine)).toBe('Chloé avait Le discret');
     expect(textes('verdict')).toEqual(['Contrat réussi']);
-    expect(textes('gain')).toEqual(['Chloé a réussi son contrat : 2 points.']);
+    expect(textes('gain')).toEqual([
+      'Contrat rempli : 1 point.',
+      'Personne ne l’a deviné : 1 point.',
+      'Annonce vraie : 1 point.',
+    ]);
+    expect(textes('annonce-devoilee')).toEqual(['Annonce : Le discret. C’était vrai.']);
 
     await toucher(montage, 'Joueur suivant');
     expect(titre(racine)).toBe('Que cachait Bruno ?');
     expect(textes('soupcon')).toEqual(['Le suiveur Selon Chloé']);
     await toucher(montage, 'Voir son contrat');
     expect(textes('verdict')).toEqual(['Contrat raté']);
-    expect(textes('gain')).toEqual(['Bruno a trompé la table : 1 point.']);
+    expect(textes('gain')).toEqual(['On accuse Bruno à tort : 1 point.']);
 
     await toucher(montage, 'Joueur suivant');
     await toucher(montage, 'Voir son contrat');
     expect(textes('verdict')).toEqual(['Contrat découvert']);
-    expect(textes('raison')).toEqual(['Il est rempli, mais Alice l’a deviné.']);
-    expect(textes('gain')).toEqual(['Alice a deviné : 1 point.']);
+    expect(textes('gain')).toEqual(['Contrat rempli : 1 point.', 'Alice a deviné : 1 point.']);
 
     await toucher(montage, 'Joueur suivant');
     expect(titre(racine)).toBe('Que cachait Alice ?');
@@ -322,19 +335,102 @@ describe('PartieFilousComponent', () => {
     expect(titre(racine)).toBe('Bilan de la manche 1');
     expect(textes('points')).toEqual([
       'Alice 4 points',
-      'Chloé 2 points',
+      'Chloé 3 points',
       'Bruno 1 point',
-      'David 0 point',
+      'David 1 point',
     ]);
     await toucher(montage, 'Manche suivante');
     expect(titre(racine)).toBe('Manche 2');
   });
 
-  it('à l’annonce, rappelle que dire vrai est permis', async () => {
-    const { racine } = await monter(distribuer());
+  it('note chaque annonce d’un seul toucher, puis laisse corriger', async () => {
+    const montage = await monter(choisirTous());
+    const { racine } = montage;
+    expect(titre(racine)).toBe('Qu’annonce Alice ?');
     expect(propre(elements(racine, 'rappel-annonce')[0].textContent)).toBe(
-      'Plusieurs joueurs peuvent avoir le même contrat. Dire vrai est permis.',
+      'Annonce vraie, contrat rempli : 1 point de plus.',
     );
+    expect(elements(racine, 'annonce')).toHaveLength(6);
+    await toucher(montage, 'Le jumeau');
+    expect(titre(racine)).toBe('Qu’annonce Bruno ?');
+    await toucher(montage, 'Le suiveur');
+    await toucher(montage, 'Le discret');
+    await toucher(montage, 'Le discret');
+
+    expect(titre(racine)).toBe('Les annonces');
+    expect(elements(racine, 'annonce-notee').map((ligne) => propre(ligne.textContent))).toEqual([
+      'Alice Annonce : Le jumeau',
+      'Bruno Annonce : Le suiveur',
+      'Chloé Annonce : Le discret',
+      'David Annonce : Le discret',
+    ]);
+    await toucher(montage, 'Bruno');
+    montage.attendre();
+    elements(racine, 'corriger-annonce')[1].click();
+    await montage.fixture.whenStable();
+    expect(elements(racine, 'corriger-annonce')).toHaveLength(0);
+    expect(mancheEnCours(enregistree(montage)).annonces).toEqual([
+      'jumeau',
+      'paire',
+      'discret',
+      'discret',
+    ]);
+    await toucher(montage, 'Jouer les plis');
+    expect(titre(racine)).toBe('Pli 1 sur 6');
+  });
+
+  it('un double toucher ne note pas l’annonce du suivant, et ne corrige rien', async () => {
+    const montage = await monter(choisirTous());
+    const { fixture, racine } = montage;
+    await toucher(montage, 'Le jumeau');
+    bouton(racine, 'Le jumeau').click();
+    await fixture.whenStable();
+    expect(titre(racine)).toBe('Qu’annonce Bruno ?');
+    for (let id = 1; id < 4; id += 1) {
+      await toucher(montage, 'Le discret');
+    }
+    elements(racine, 'annonce-notee')[3].click();
+    await fixture.whenStable();
+    expect(elements(racine, 'corriger-annonce')).toHaveLength(0);
+
+    await toucher(montage, 'David');
+    elements(racine, 'corriger-annonce')[0].click();
+    await fixture.whenStable();
+    expect(mancheEnCours(enregistree(montage)).annonces?.[3]).toBe('discret');
+    expect(elements(racine, 'corriger-annonce')).toHaveLength(6);
+  });
+
+  it('rappelle les annonces au débat et à l’accusation', async () => {
+    const montage = await monter(confirmerLeCompte(jouerLesPlis()));
+    const { racine } = montage;
+    expect(propre(elements(racine, 'compte')[0].textContent)).toBe(
+      'Alice 2 plis. Annonce : Le jumeau',
+    );
+    await toucher(montage, 'Passer aux accusations');
+    await toucher(montage, 'C’est moi');
+    await toucher(montage, 'Bruno');
+    expect(propre(elements(racine, 'annonce-de-la-cible')[0].textContent)).toBe(
+      'Annonce : Le suiveur',
+    );
+  });
+
+  it('termine comme avant une partie enregistrée sans annonces', async () => {
+    const montage = await monter(sansAnnonces(confirmerLeCompte(jouerLesPlis())));
+    const { racine } = montage;
+    expect(racine.textContent).not.toContain('Annonce');
+    await toucher(montage, 'Passer aux accusations');
+    await toucher(montage, 'C’est moi');
+    expect(propre(elements(racine, 'cible')[0].textContent)).toBe('Bruno 1 pli 0 point');
+    TestBed.resetTestingModule();
+
+    const suite = await monter(sansAnnonces(accuserTous()));
+    expect(propre(suite.racine.textContent)).toContain('Rappelez d’abord son annonce');
+    await toucher(suite, 'Voir son contrat');
+    expect(elements(suite.racine, 'annonce-devoilee')).toHaveLength(0);
+    expect(elements(suite.racine, 'gain').map((gain) => propre(gain.textContent))).toEqual([
+      'Contrat rempli : 1 point.',
+      'Personne ne l’a deviné : 1 point.',
+    ]);
   });
 
   it('ne saute pas un contrat sur un double toucher de « Voir son contrat »', async () => {
@@ -364,6 +460,7 @@ describe('PartieFilousComponent', () => {
     for (const session of [
       demarrer(),
       auChoix(),
+      choisirTous(),
       distribuer(),
       jouerLesPlis(),
       aLAccusation(),

@@ -27,6 +27,8 @@ interface Lecture {
   readonly camp: Camp;
   readonly sujet: string;
   readonly dit: Camp;
+  /** Sous le télégramme : ce que change le choix, et qui est déjà truqué. */
+  readonly aide: string;
 }
 
 type Nuit = ReadonlyMap<string, Lecture>;
@@ -96,6 +98,7 @@ async function lireSonTelegramme(
   await page.mouse.down();
   const camp = (await page.getByTestId('camp').textContent()) ?? '';
   const texte = ((await page.getByTestId('texte-telegramme').textContent()) ?? '').trim();
+  const aide = ((await page.getByTestId('aide-telegramme').textContent()) ?? '').trim();
   // La carte qui s'ouvre ne fait pas bouger le bouton sous le doigt.
   expect(await bouton.boundingBox()).toEqual(avant);
   await pendantLAppui();
@@ -107,6 +110,7 @@ async function lireSonTelegramme(
     camp: camp.includes('Tu es faussaire') ? 'faussaire' : 'honnête',
     sujet: lu?.[1] ?? '',
     dit: (lu?.[2] ?? 'honnête') as Camp,
+    aide,
   };
 }
 
@@ -146,6 +150,8 @@ async function passerLaNuit(
   victimes = new Set<string>(),
 ): Promise<Nuit> {
   const lectures = new Map<string, Lecture>();
+  /** L'honnête que le premier faussaire de la nuit vient de truquer. */
+  let dejaTruque: string | null = null;
   for (const [rang, prenom] of lecteurs.entries()) {
     const dernier = rang === lecteurs.length - 1;
     await expect(titre(page)).toHaveText(`Passe le téléphone à ${prenom}`);
@@ -169,6 +175,14 @@ async function passerLaNuit(
         await verifier(`nuit${numero}-confirmation-1`);
       }
       const faussaire = lectures.get(prenom)?.camp === 'faussaire';
+      // Le second faussaire, et lui seul, sait qui son complice a déjà truqué.
+      expect(lectures.get(prenom)?.aide).toBe(
+        !faussaire
+          ? 'Peut-être faux. Ton choix ne change rien.'
+          : dejaTruque === null
+            ? 'Toujours vrai. Ton choix lira du faux.'
+            : `Toujours vrai. ${dejaTruque} lira déjà du faux.`,
+      );
       const effet = await lireLaConfirmation(page, async () => {
         if (faussaire || rang === 0) {
           await verifier(`nuit${numero}-carte-effet-${rang + 1}`);
@@ -179,6 +193,7 @@ async function passerLaNuit(
         expect(lu, effet).not.toBeNull();
         expect(lu?.[1] ?? lu?.[2]).toBe(choisi);
         victimes.add(lu?.[2] ?? '');
+        dejaTruque = lu?.[2] ?? null;
       } else {
         expect(effet).toMatch(
           /^Ton choix ne change rien\. Il cache (le faussaire|les faussaires)\.$/,
@@ -617,6 +632,28 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
     }, LARGEUR);
   }
 
+  /**
+   * Le prénom du truqué est tiré au sort : on essaie le plus long dans la carte ouverte. Elle ne déborde
+   * pas, et l'aide prend autant de lignes que celle d'un honnête.
+   */
+  function avecLePlusLongPrenom(
+    page: Page,
+  ): Promise<{ readonly depasse: boolean; readonly lignesEnPlus: number }> {
+    return page.getByTestId('aide-telegramme').evaluate((aide: HTMLElement) => {
+      const contenu = aide.parentElement as HTMLElement;
+      const avant = aide.textContent;
+      const lignes = (texte: string): number => {
+        aide.textContent = texte;
+        return Math.round(aide.offsetHeight / parseFloat(getComputedStyle(aide).lineHeight));
+      };
+      const honnete = lignes('Peut-être faux. Ton choix ne change rien.');
+      const second = lignes('Toujours vrai. Marie-Christine lira déjà du faux.');
+      const depasse = contenu.scrollHeight > contenu.clientHeight;
+      aide.textContent = avant;
+      return { depasse, lignesEnPlus: second - honnete };
+    });
+  }
+
   function verificateur(page: Page, info: TestInfo, prefixe: string): Verification {
     return async (nom) => {
       const carteOuverte = nom.includes('-carte-');
@@ -647,6 +684,12 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
           .getByTestId(nom.includes('-effet-') ? 'confirmation' : 'telegramme')
           .evaluate((contenu) => contenu.scrollHeight - contenu.clientHeight);
         expect(depassement, nom).toBeLessThanOrEqual(0);
+        if (!nom.includes('-effet-')) {
+          expect(await avecLePlusLongPrenom(page), `aide la plus longue : ${nom}`).toEqual({
+            depasse: false,
+            lignesEnPlus: 0,
+          });
+        }
       }
       if (nom.includes('-lecture-') || nom.includes('-confirmation-')) {
         const bouton = await page.getByTestId('bouton-mot').boundingBox();

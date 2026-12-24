@@ -30,6 +30,8 @@ export interface NuitVisible {
   readonly camp: Camp;
   /** Pour un faussaire, l'autre ; `null` pour un honnête, ou si l'autre est démasqué. */
   readonly complice: JoueurVisible | null;
+  /** L'honnête que l'autre faussaire a truqué plus tôt cette nuit ; `null` s'il n'a pas encore choisi. */
+  readonly dejaTruque: string | null;
   readonly telegramme: { readonly sujet: JoueurVisible; readonly dit: Camp };
   /** Ceux à qui il peut faire confiance. */
   readonly autres: readonly JoueurVisible[];
@@ -163,6 +165,10 @@ export function nuitEnCours(session: SessionFaussaires): NuitVisible {
     complice:
       camp === 'faussaire' && autreFaussaire !== undefined
         ? visible(session, autreFaussaire)
+        : null,
+    dejaTruque:
+      camp === 'faussaire' && autreFaussaire !== undefined
+        ? prenomDe(session, confiances[autreFaussaire])
         : null,
     telegramme: { sujet: visible(session, sien.sujet), dit: sien.dit },
     autres: joueursDeConfiance(session, joueur).map((id) => visible(session, id)),

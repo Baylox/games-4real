@@ -28,13 +28,13 @@ export function consigneDuContrat(contrat: Contrat, voisin?: string): string {
     case 'paire':
       return 'Ramasse 2 plis, pas plus.';
     case 'gourmand':
-      return 'Personne ne doit ramasser plus de plis que toi.';
+      return 'Personne ne doit ramasser plus de plis que toi. À égalité, ça compte.';
     case 'dernier':
       return 'Ramasse le dernier pli.';
     case 'suiveur':
       return `Ramasse moins de plis que ${voisin ?? 'ton voisin'}.`;
     case 'jumeau':
-      return 'Ramasse au moins un pli, et autant qu’un autre joueur.';
+      return 'Ramasse autant de plis qu’un autre joueur. Zéro pli, ça ne compte pas.';
   }
 }
 
@@ -46,13 +46,13 @@ export function contratEnBref(contrat: Contrat, voisin: string): string {
     case 'paire':
       return '2 plis, pas plus';
     case 'gourmand':
-      return 'Personne n’a plus de plis';
+      return 'Le plus de plis, même à égalité';
     case 'dernier':
       return 'Le dernier pli';
     case 'suiveur':
       return `Moins de plis que ${voisin}`;
     case 'jumeau':
-      return 'Au moins un pli, autant qu’un autre';
+      return 'Autant qu’un autre, zéro exclu';
   }
 }
 
@@ -65,8 +65,8 @@ export function reglesDuJeu(): ReglesDuJeu {
       'Sur le téléphone, garde un contrat secret parmi deux.',
       'Chacun annonce un contrat à voix haute. Dis vrai, ou mens.',
       'Jouez six plis. À chaque pli, chacun pose une carte, et la plus forte ramasse tout. Qui ramasse touche son prénom.',
-      'Discutez. Puis chacun accuse en secret un seul joueur d’avoir tel contrat.',
-      'Contrat rempli et pas deviné : 2\u00a0points. Accusation juste : 1\u00a0point. On t’accuse à tort : 1\u00a0point.',
+      'Discutez. Puis chacun accuse en secret un seul joueur d’avoir tel contrat. Accusation juste : 1\u00a0point. On t’accuse à tort : 1\u00a0point.',
+      'Contrat rempli : 1\u00a0point. Si personne ne l’a deviné : 1\u00a0point de plus. Si ton annonce était vraie : 1\u00a0point de plus.',
     ],
     details: [
       {
@@ -90,7 +90,8 @@ export function reglesDuJeu(): ReglesDuJeu {
       {
         titre: 'Le droit de mentir',
         lignes: [
-          'On peut tout dire. Dire vrai est permis.',
+          'Posez le téléphone au milieu. Touchez le contrat que chacun annonce.',
+          'On peut tout dire. Dire vrai est permis, et peut rapporter plus.',
           'Plusieurs joueurs peuvent avoir le même contrat.',
           'On ne montre ni ses cartes, ni son contrat.',
         ],
@@ -98,6 +99,7 @@ export function reglesDuJeu(): ReglesDuJeu {
       {
         titre: 'Les points',
         lignes: [
+          'Contrat raté ? Il ne rapporte rien, même si ton annonce était vraie.',
           'Deviner un contrat rapporte 1 point, même si ce contrat est raté.',
           'On t’accuse plusieurs fois à tort ? Cela rapporte 1 point, pas plus.',
           'Ton contrat est raté ? Fais-toi accuser à tort.',
@@ -127,16 +129,19 @@ export function exempleDeManche(): Exemple {
     intro: 'Alice, Bruno, Chloé et David jouent dans cet ordre.',
     etapes: [
       'En secret, Alice garde La paire, et Bruno Le gourmand. Chloé garde Le discret, et David Le dernier.',
-      'Alice annonce : « Moi, c’est Le jumeau. » David annonce : « Le discret, promis. »',
+      'Alice annonce Le jumeau, et Bruno Le suiveur. Ils mentent.',
+      'Chloé annonce Le discret : c’est vrai. David annonce aussi Le discret : c’est faux.',
       'Alice ramasse les plis 1 et 2. Sa paire est faite : elle se fait oublier.',
       'David ramasse le pli 3, Chloé le 4, Bruno le 5.',
       'David ramasse le pli 6. « Zut, le dernier ! » Alice n’y croit pas.',
       'Bruno n’a qu’un pli : son contrat est raté. Il joue les suspects pour se faire accuser.',
-      'Chloé accuse Bruno du Suiveur. C’est faux : Bruno gagne 1 point.',
-      'Alice accuse David du Dernier. C’est juste : 1 point pour Alice, et rien pour David.',
+      'Chloé croit Bruno, et l’accuse du Suiveur. C’est faux : Bruno gagne 1 point.',
+      'Alice accuse David du Dernier. C’est juste : 1 point pour Alice.',
       'Bruno et David accusent Alice à tort. Elle gagne 1 point, pas plus.',
-      'Alice et Chloé ont rempli leur contrat, et personne ne l’a deviné : 2 points chacune.',
-      'Au total : Alice 4 points, Chloé 2, Bruno 1, David 0.',
+      'Alice, Chloé et David ont rempli leur contrat : 1 point chacun.',
+      'Personne n’a deviné ceux d’Alice et de Chloé : 1 point de plus chacune.',
+      'Chloé avait dit vrai : encore 1 point.',
+      'Au total : Alice 4 points, Chloé 3, Bruno 1, David 1.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
@@ -165,6 +170,22 @@ export function messageConfiguration(code: CodeErreur): string {
 
 export function formaterPlis(nombre: number): string {
   return `${nombre} ${nombre >= 2 ? 'plis' : 'pli'}`;
+}
+
+export function libelleAnnonce(annonce: Contrat): string {
+  return `Annonce\u00a0: ${nomDuContrat(annonce)}`;
+}
+
+/** Au débat : les plis d'un joueur et ce qu'il a annoncé, si le téléphone l'a noté. */
+export function plisEtAnnonce(plis: number, annonce: Contrat | null): string {
+  return annonce === null
+    ? formaterPlis(plis)
+    : `${formaterPlis(plis)}. ${libelleAnnonce(annonce)}`;
+}
+
+/** L'annonce face au contrat dévoilé. */
+export function texteDeLAnnonce(annonce: Contrat, contrat: Contrat): string {
+  return `${libelleAnnonce(annonce)}. C’était ${annonce === contrat ? 'vrai' : 'faux'}.`;
 }
 
 /** Où en est un joueur au bilan : son total, et ce que la manche vient de lui rapporter. */
@@ -198,18 +219,23 @@ export function texteDuVerdict(verdict: Verdict, devins: readonly string[]): str
   }
 }
 
-/** Les points que ce contrat dévoilé rapporte : à son joueur, puis à ceux qui l'ont deviné. */
-export function lignesDePoints(
+/** À la révélation, un point par ligne et sa raison. Son accusation à lui se compte chez sa cible. */
+export function pointsDuJoueur(
   prenom: string,
-  { contrat, leurre }: Gain,
-  devins: readonly string[],
+  { rempli, secret, annonce, leurre }: Gain,
 ): string[] {
   const lignes = [
-    ...(contrat > 0 ? [`${prenom} a réussi son contrat : 2\u00a0points.`] : []),
-    ...(leurre > 0 ? [`${prenom} a trompé la table : 1\u00a0point.`] : []),
-    ...devins.map((devin) => `${devin} a deviné : 1\u00a0point.`),
+    ...(rempli > 0 ? ['Contrat rempli : 1\u00a0point.'] : []),
+    ...(secret > 0 ? ['Personne ne l’a deviné : 1\u00a0point.'] : []),
+    ...(annonce > 0 ? ['Annonce vraie : 1\u00a0point.'] : []),
+    ...(leurre > 0 ? [`On accuse ${prenom} à tort : 1\u00a0point.`] : []),
   ];
-  return (lignes.length === 0 ? ['Aucun point pour ce contrat.'] : lignes).map(avecInsecables);
+  return (lignes.length === 0 ? ['Aucun point.'] : lignes).map(avecInsecables);
+}
+
+/** Les points de ceux qui ont deviné ce contrat. */
+export function pointsDesDevins(devins: readonly string[]): string[] {
+  return devins.map((devin) => avecInsecables(`${devin} a deviné : 1\u00a0point.`));
 }
 
 /** Où en est la partie, d'après les points de chacun. */

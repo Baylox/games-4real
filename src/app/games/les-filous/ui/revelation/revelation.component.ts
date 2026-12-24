@@ -4,9 +4,10 @@ import {
   contratEnBref,
   formaterPlis,
   libelleVerdict,
-  lignesDePoints,
   nomDuContrat,
-  texteDuVerdict,
+  pointsDesDevins,
+  pointsDuJoueur,
+  texteDeLAnnonce,
 } from '../libelles';
 import { PictogrammeComponent } from '../pictogramme/pictogramme.component';
 import type { LigneDeManche } from '../vue-partie';
@@ -34,11 +35,13 @@ export class RevelationFilousComponent {
   protected readonly plis = computed(
     () => `${this.ligne().joueur.prenom} a ramassé ${formaterPlis(this.ligne().plis)}.`,
   );
+  protected readonly annonce = computed(() => {
+    const { annonce, contrat } = this.ligne();
+    return annonce === null ? null : texteDeLAnnonce(annonce, contrat);
+  });
   protected readonly verdict = computed(() => libelleVerdict(this.ligne().verdict));
-  protected readonly raison = computed(() =>
-    texteDuVerdict(this.ligne().verdict, this.ligne().devins),
+  protected readonly points = computed(() =>
+    pointsDuJoueur(this.ligne().joueur.prenom, this.ligne().gain),
   );
-  protected readonly gains = computed(() =>
-    lignesDePoints(this.ligne().joueur.prenom, this.ligne().gain, this.ligne().devins),
-  );
+  protected readonly devins = computed(() => pointsDesDevins(this.ligne().devins));
 }

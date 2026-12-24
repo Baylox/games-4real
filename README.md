@@ -94,7 +94,8 @@ gagner personne. Le jeu ne rapporte aucun point : il n’entre ni au classement 
 Huitième jeu : **Les faussaires**. De 4 à 10 joueurs. À partir de 6, deux faussaires qui se connaissent, et trois
 nuits au plus. La nuit, chacun lit en secret son camp et un télégramme (« Paul est honnête »), qui peut
 être faux sans qu’il le sache, puis touche le prénom de celui à qui il fait le plus confiance : c’est ainsi
-qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Une carte secrète confirme ensuite
+qu’un faussaire truque le télégramme suivant de l’honnête qu’il touche. Le second des deux faussaires lit sur
+sa carte qui le premier a déjà truqué. Une carte secrète confirme ensuite
 à chacun l’effet de son choix. Le matin, le téléphone annonce si un honnête a lu un faux, ou « un ou
 deux ». Le jour, chacun raconte son télégramme et passe la parole, la table débat, puis
 vote en secret ; le camp du joueur désigné est révélé, et personne n’est éliminé. Les honnêtes gagnent
@@ -105,10 +106,12 @@ raconte qui a truqué quoi.
 
 Neuvième jeu : **Les filous**. De 3 à 5 joueurs, un vrai jeu de cartes et six plis par manche, sans
 atout. Chacun garde en secret un contrat parmi deux, tirés d’une liste de six que tous connaissent,
-puis en annonce un à voix haute, vrai ou faux. Qui ramasse un pli touche son prénom sur le téléphone.
-À la fin, chacun accuse en secret un seul joueur d’un contrat, rempli ou raté. Un contrat rempli que
-personne n’a deviné rapporte 2 points, une accusation juste 1 point, et être accusé à tort 1 point, une
-seule fois par manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
+puis en annonce un à voix haute, vrai ou faux ; un toucher sur le téléphone, au milieu de la table, note
+l’annonce, qui se relit ensuite jusqu’à la révélation. Qui ramasse un pli touche son prénom sur le
+téléphone. À la fin, chacun accuse en secret un seul joueur d’un contrat, rempli ou raté. Un contrat
+rempli rapporte 1 point, même deviné ; 1 de plus si personne ne l’a deviné, et 1 de plus si l’annonce
+était vraie. Une accusation juste rapporte 1 point, et être accusé à tort 1 point, une seule fois par
+manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
 points ne sortent pas de la partie : rien pour la soirée.
 
 Dixième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
@@ -410,7 +413,9 @@ aux écrans (`ui/vue-partie.ts`) ne dit jamais, avant la fin, quel télégramme 
 à maintenir, un honnête et un faussaire ont le même écran, et la carte a la même hauteur pour les deux :
 garder cette règle dans tout changement. L'annonce du matin (`fauxAnnonces`, `domaine/nuit.ts`) ne se
 déduit que de ce que toute la table sait déjà, et doit rester vraie : si un faussaire touche son
-complice, un honnête tiré au sort est truqué à sa place (`victimeDe`), et la confirmation le lui dit. Un
+complice, un honnête tiré au sort est truqué à sa place (`victimeDe`), et la confirmation le lui dit. Le
+second faussaire de la nuit lit sous son télégramme qui le premier a déjà truqué (`dejaTruque`), dans une
+phrase aussi longue que celle des autres : les deux peuvent ainsi se répartir les victimes. Un
 faussaire démasqué le jour même perd son dernier truquage. Un lecteur ne lit jamais deux télégrammes sur
 la même personne, tant qu'il en reste une autre. La chance d'avoir un ou deux faux la première nuit dépend du
 nombre de joueurs (`CHANCE_D_UN_SEUL_FAUX`, `domaine/nuit.ts`) : elle vient de simulations décrites
@@ -423,14 +428,15 @@ qui vaut pour les joueurs présents. Ne pas changer ces réglages sans refaire l
 dans la PR qui a ajouté les petites tables.
 
 La session des Filous passe, à chaque manche, par les états `donne`, `choix` (chacun garde un de ses deux
-contrats), `annonces`, `plis`, `compte` (la table vérifie et corrige), `debat`, `accusation`,
-`soupcons` puis `revelation` (un joueur à la fois, le plus accusé en dernier) et `bilan`, puis `fin`.
+contrats), `annonces` (un toucher par joueur, puis la table relit et corrige), `plis`, `compte` (la table
+vérifie et corrige), `debat`, `accusation`, `soupcons` puis `revelation` (un joueur à la fois, le plus accusé en dernier) et `bilan`, puis `fin`.
 La vue donnée aux écrans (`ui/vue-partie.ts`) ne contient aucun contrat choisi avant la révélation ; à
 l’accusation, l’écran propose les six contrats à tous, sans dire lesquels sont remplis. Ces contrats se
 recoupent exprès, pour que le compte des plis ne trahisse personne : ne changer ni un contrat, ni les
 points (`domaine/verdict.ts`), ni l’objectif sans refaire les simulations décrites dans l’issue du jeu
 (#327) et dans la PR qui a ajouté les points. Une partie enregistrée avant ces points (`version: 1`) est
-ignorée. Ce jeu suit des règles de lecture
+ignorée. Une manche enregistrée sans annonces notées (`annonces` absent) se finit avec l’ancien décompte,
+2 points par contrat réussi et rien pour un découvert ; la manche suivante les note. Ce jeu suit des règles de lecture
 facile : une idée par écran, phrases courtes (`libelles.test.ts` les mesure), rien à écrire, aucun
 temps limité, un nom et un pictogramme par contrat, une couleur à côté de chaque prénom.
 
@@ -515,8 +521,8 @@ et sans navigateur :
   pleine nuit sans rien révéler, le minuteur du débat, et chaque écran à 360 × 740 avec de longs
   prénoms dans les trois affichages.
   Pour Les filous (`e2e/les-filous.spec.ts`) : une partie complète avec un contrat réussi, un découvert
-  et un raté, les points de chacun, des plis annulés et corrigés, la relecture d’un
-  contrat, un rechargement à chaque étape sans rien révéler, une partie d’avant les points laissée de
+  et un raté, les points de chacun, une annonce et des plis corrigés, une manche enregistrée sans
+  annonces, la relecture d’un contrat, un rechargement à chaque étape sans rien révéler, une partie d’avant les points laissée de
   côté, et chaque écran à 360 × 740 avec cinq longs prénoms dans les trois affichages.
   Les scénarios lisent les points avec `lignesDuClassement` (`e2e/classement.ts`), qui ouvre la page du
   classement puis revient : ils prouvent ainsi que recharger ou rouvrir un écran de fin ne les compte

@@ -31,9 +31,11 @@ export function manchesTerminees(session: SessionFilous): MancheJouee[] {
 
 /** Une manche où chacun a choisi et accusé. */
 export function mancheJouee(manche: Manche): MancheJouee {
+  const annonces = manche.annonces?.filter((annonce) => annonce !== null);
   return {
     premier: manche.premier,
     contrats: manche.contrats.filter((contrat) => contrat !== null),
+    ...(annonces === undefined ? {} : { annonces }),
     plis: manche.plis,
     accusations: manche.accusations.filter((accusation) => accusation !== null),
   };
@@ -80,8 +82,32 @@ export function contratDe(session: SessionFilous, joueur: number): Contrat | nul
   return mancheEnCours(session).contrats[joueur] ?? null;
 }
 
+/** Le premier, dans l'ordre du jeu, dont l'annonce n'est pas notée ; `null` si toutes le sont. */
+export function joueurQuiAnnonce(session: SessionFilous): number | null {
+  const { annonces } = mancheEnCours(session);
+  return ordreDeJeu(session).find((id) => (annonces?.[id] ?? null) === null) ?? null;
+}
+
+/** Note l'annonce du joueur dont c'est le tour, ou corrige une annonce déjà notée. */
+export function noterAnnonce(
+  session: SessionFilous,
+  joueur: number,
+  contrat: Contrat,
+): SessionFilous {
+  const etape = exigerPhase(session, 'annonces');
+  exigerJoueur(session, joueur);
+  const annonces = mancheEnCours(session).annonces ?? personne(nombreDeJoueurs(session));
+  if (annonces[joueur] === null && joueur !== joueurQuiAnnonce(session)) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
+  return avecLaManche(session, { annonces: remplacer(annonces, joueur, contrat) }, etape);
+}
+
 export function commencerLesPlis(session: SessionFilous): SessionFilous {
   exigerPhase(session, 'annonces');
+  if (joueurQuiAnnonce(session) !== null) {
+    throw new ErreurJeu('CHOIX_INVALIDE');
+  }
   return aLEtape(session, { phase: 'plis' });
 }
 
@@ -191,14 +217,19 @@ export function rejouer(session: SessionFilous, alea: Alea): SessionFilous {
 }
 
 function nouvelleManche(nombre: number, premier: number, alea: Alea): Manche {
-  const personne = Array.from({ length: nombre }, () => null);
   return {
     premier,
     offres: tirerOffres(nombre, alea),
-    contrats: personne,
+    contrats: personne(nombre),
+    annonces: personne(nombre),
     plis: [],
-    accusations: personne,
+    accusations: personne(nombre),
   };
+}
+
+/** Une place par joueur, encore vide. */
+function personne(nombre: number): null[] {
+  return Array.from({ length: nombre }, () => null);
 }
 
 function nombreDeJoueurs(session: SessionFilous): number {

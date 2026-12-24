@@ -8,13 +8,17 @@ import {
   contratEnBref,
   exempleDeManche,
   formaterPlis,
+  libelleAnnonce,
   libelleBilan,
   libelleVerdict,
-  lignesDePoints,
+  pointsDesDevins,
+  pointsDuJoueur,
   messageConfiguration,
   messageJoueursManquants,
   nomDuContrat,
+  plisEtAnnonce,
   reglesDuJeu,
+  texteDeLAnnonce,
   texteDuBilan,
   texteDuVerdict,
 } from './libelles';
@@ -48,15 +52,22 @@ describe('les contrats à l’écran', () => {
     assert.deepEqual(brefs, [
       '0 ou 1 pli',
       '2 plis, pas plus',
-      'Personne n’a plus de plis',
+      'Le plus de plis, même à égalité',
       'Le dernier pli',
       'Moins de plis que Paul',
-      'Au moins un pli, autant qu’un autre',
+      'Autant qu’un autre, zéro exclu',
     ]);
   });
 
-  it('rappellent que le jumeau doit avoir au moins un pli, comme le verdict', () => {
-    assert.match(contratEnBref('jumeau', 'Paul'), /au moins un pli/i);
+  it('tranchent les cas mal compris : zéro pli pour le jumeau, l’égalité pour le gourmand', () => {
+    assert.equal(
+      consigneDuContrat('jumeau'),
+      'Ramasse autant de plis qu’un autre joueur. Zéro pli, ça ne compte pas.',
+    );
+    assert.equal(
+      consigneDuContrat('gourmand'),
+      'Personne ne doit ramasser plus de plis que toi. À égalité, ça compte.',
+    );
   });
 
   it('chaque consigne est une phrase courte', () => {
@@ -80,6 +91,12 @@ describe('les règles affichées', () => {
       'seul en tête',
       'juste après toi',
       'peuvent avoir le même contrat',
+      'Contrat rempli\u00a0: 1\u00a0point.',
+      'Si personne ne l’a deviné\u00a0: 1\u00a0point de plus.',
+      'Si ton annonce était vraie\u00a0: 1\u00a0point de plus.',
+      'Accusation juste\u00a0: 1\u00a0point.',
+      'On t’accuse à tort\u00a0: 1\u00a0point.',
+      'Touchez le contrat que chacun annonce',
       '7 points',
       '10 points',
     ]) {
@@ -123,6 +140,19 @@ describe('les verdicts', () => {
   });
 });
 
+describe('les annonces à l’écran', () => {
+  it('se rappellent en deux mots, seules ou avec les plis', () => {
+    assert.equal(libelleAnnonce('jumeau'), 'Annonce\u00a0: Le jumeau');
+    assert.equal(plisEtAnnonce(2, 'jumeau'), '2 plis. Annonce\u00a0: Le jumeau');
+    assert.equal(plisEtAnnonce(1, null), '1 pli');
+  });
+
+  it('se comparent au contrat dévoilé', () => {
+    assert.equal(texteDeLAnnonce('paire', 'paire'), 'Annonce\u00a0: La paire. C’était vrai.');
+    assert.equal(texteDeLAnnonce('jumeau', 'paire'), 'Annonce\u00a0: Le jumeau. C’était faux.');
+  });
+});
+
 describe('le compte', () => {
   it('s’accorde', () => {
     assert.deepEqual([0, 1, 2].map(formaterPlis), ['0 pli', '1 pli', '2 plis']);
@@ -141,17 +171,19 @@ describe('le compte', () => {
     assert.equal(texteDuBilan([8, 6, 0], 7), 'La partie est jouée.');
   });
 
-  it('la révélation dit qui marque, et pourquoi', () => {
-    assert.deepEqual(lignesDePoints('Alice', { contrat: 2, leurre: 1, accusation: 1 }, []), [
-      'Alice a réussi son contrat\u00a0: 2\u00a0points.',
-      'Alice a trompé la table\u00a0: 1\u00a0point.',
+  it('la révélation donne chaque point sur sa ligne, avec sa raison', () => {
+    const tout = { rempli: 1, secret: 1, annonce: 1, leurre: 1, accusation: 1 } as const;
+    assert.deepEqual(pointsDuJoueur('Alice', tout), [
+      'Contrat rempli\u00a0: 1\u00a0point.',
+      'Personne ne l’a deviné\u00a0: 1\u00a0point.',
+      'Annonce vraie\u00a0: 1\u00a0point.',
+      'On accuse Alice à tort\u00a0: 1\u00a0point.',
     ]);
-    assert.deepEqual(
-      lignesDePoints('David', { contrat: 0, leurre: 0, accusation: 0 }, ['Alice', 'Bruno']),
-      ['Alice a deviné\u00a0: 1\u00a0point.', 'Bruno a deviné\u00a0: 1\u00a0point.'],
-    );
-    assert.deepEqual(lignesDePoints('Emma', { contrat: 0, leurre: 0, accusation: 1 }, []), [
-      'Aucun point pour ce contrat.',
+    const rien = { rempli: 0, secret: 0, annonce: 0, leurre: 0, accusation: 1 } as const;
+    assert.deepEqual(pointsDuJoueur('Emma', rien), ['Aucun point.']);
+    assert.deepEqual(pointsDesDevins(['Alice', 'Bruno']), [
+      'Alice a deviné\u00a0: 1\u00a0point.',
+      'Bruno a deviné\u00a0: 1\u00a0point.',
     ]);
   });
 });

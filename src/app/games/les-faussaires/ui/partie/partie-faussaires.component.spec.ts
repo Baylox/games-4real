@@ -196,6 +196,23 @@ describe('PartieFaussairesComponent', () => {
       expect(lu).toContain('Peut-être faux.');
     });
 
+    it('le second faussaire lit sur sa carte qui est déjà truqué, sur le même écran que tous', async () => {
+      const honnete = await monter(demarrer());
+      const ecran = squelette(honnete.racine);
+      expect(await lire(honnete)).not.toContain('déjà');
+      TestBed.resetTestingModule();
+
+      const premier = await monter(chezBruno());
+      expect(await lire(premier)).toContain('Ton choix lira du faux.');
+      TestBed.resetTestingModule();
+
+      const passer = (session: SessionFaussaires, choix: number): SessionFaussaires =>
+        confier(poserLaCarte(voirTelegramme(session), horloge), choix);
+      const second = await monter(passer(passer(passer(chezBruno(), 3), 0), 0));
+      expect(squelette(second.racine)).toBe(ecran);
+      expect(await lire(second)).toContain('Toujours vrai. David lira déjà du faux.');
+    });
+
     it('attend que le télégramme soit lu', async () => {
       const montage = await monter(demarrer());
 
