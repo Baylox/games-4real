@@ -28,7 +28,17 @@
         ["Clémentine", "Orange"],
         ["Anniversaire", "Mariage"],
         ["Nouvel An", "Quatorze Juillet"],
-        ["Messe de minuit", "Repas de famille"]
+        ["Messe de minuit", "Repas de famille"],
+        ["Crèche", "Calendrier de l’Avent"],
+        ["Pétard", "Feu d’artifice"],
+        ["Confettis", "Paillettes"],
+        ["Marrons glacés", "Truffes au chocolat"],
+        ["Halloween", "Carnaval"],
+        ["Gueule de bois", "Indigestion"],
+        ["Bonnes résolutions", "Régime"],
+        ["Bougie parfumée", "Boîte de chocolats"],
+        ["Danse des canards", "La chenille"],
+        ["Plan de table", "Liste d’invités"]
       ]
     },
     {
@@ -59,7 +69,17 @@
         ["Pastis", "Kir"],
         ["Saucisson", "Jambon"],
         ["Spaghetti", "Lasagnes"],
-        ["Yaourt", "Fromage blanc"]
+        ["Yaourt", "Fromage blanc"],
+        ["Choucroute", "Cassoulet"],
+        ["Roquefort", "Munster"],
+        ["Merguez", "Chipolata"],
+        ["Kebab", "Tacos"],
+        ["Tripes", "Boudin noir"],
+        ["Barbecue", "Plancha"],
+        ["Ail", "Oignon"],
+        ["Rosé", "Mojito"],
+        ["Choux de Bruxelles", "Épinards"],
+        ["Digestif", "Tisane"]
       ]
     },
     {
@@ -90,7 +110,16 @@
         ["Télécommande", "Manette"],
         ["Table de chevet", "Commode"],
         ["Volet", "Rideau"],
-        ["Sonnette", "Interphone"]
+        ["Sonnette", "Interphone"],
+        ["Voisin", "Concierge"],
+        ["Adolescent", "Colocataire"],
+        ["Sieste", "Grasse matinée"],
+        ["Piscine", "Jacuzzi"],
+        ["Tronçonneuse", "Perceuse"],
+        ["Miroir", "Balance"],
+        ["Déménagement", "Travaux"],
+        ["Papier peint", "Moquette"],
+        ["Ronfleur", "Somnambule"]
       ]
     },
     {
@@ -121,7 +150,17 @@
         ["Karaoké", "Blind test"],
         ["Escalade", "Via ferrata"],
         ["Pictionary", "Time’s Up"],
-        ["Casino", "Loto"]
+        ["Casino", "Loto"],
+        ["Golf", "Billard"],
+        ["Pêche", "Cueillette de champignons"],
+        ["Théâtre", "Opéra"],
+        ["Concert", "Boîte de nuit"],
+        ["Canoë", "Pédalo"],
+        ["Saut à l’élastique", "Parachute"],
+        ["Aquagym", "Zumba"],
+        ["Vélo d’appartement", "Tapis de course"],
+        ["Ticket à gratter", "PMU"],
+        ["Karting", "Paintball"]
       ]
     },
     {
@@ -152,7 +191,18 @@
         ["Le Parrain", "Scarface"],
         ["Thalassa", "Ushuaïa"],
         ["Sherlock Holmes", "Hercule Poirot"],
-        ["Intouchables", "Les Choristes"]
+        ["Intouchables", "Les Choristes"],
+        ["Columbo", "Derrick"],
+        ["Florence Foresti", "Muriel Robin"],
+        ["Les Inconnus", "Les Nuls"],
+        ["Jean-Paul Belmondo", "Alain Delon"],
+        ["Jean-Jacques Goldman", "Francis Cabrel"],
+        ["Mylène Farmer", "Madonna"],
+        ["Star Academy", "The Voice"],
+        ["Eurovision", "Miss France"],
+        ["Top Chef", "Le Meilleur Pâtissier"],
+        ["Jurassic Park", "King Kong"],
+        ["Rocky", "Rambo"]
       ]
     },
     {
@@ -188,7 +238,16 @@
         ["Désert", "Steppe"],
         ["Aurore boréale", "Éclipse"],
         ["Tempête", "Cyclone"],
-        ["Canicule", "Sécheresse"]
+        ["Canicule", "Sécheresse"],
+        ["Araignée", "Serpent"],
+        ["Coq", "Paon"],
+        ["Dauphin", "Baleine"],
+        ["Chameau", "Lama"],
+        ["Taupe", "Limace"],
+        ["Chauve-souris", "Chouette"],
+        ["Muguet", "Jonquille"],
+        ["Pelouse", "Potager"],
+        ["Orage", "Grêle"]
       ]
     },
     {
@@ -219,7 +278,17 @@
         ["Croisière", "Club de vacances"],
         ["Embouteillage", "Péage"],
         ["Station de ski", "Station balnéaire"],
-        ["Safari", "Trek"]
+        ["Safari", "Trek"],
+        ["Auberge de jeunesse", "Refuge de montagne"],
+        ["Ibiza", "Saint-Tropez"],
+        ["Belgique", "Suisse"],
+        ["Guadeloupe", "La Réunion"],
+        ["Australie", "Canada"],
+        ["GPS", "Carte routière"],
+        ["Pyramides", "Muraille de Chine"],
+        ["Versailles", "Le Louvre"],
+        ["Carte postale", "Aimant de frigo"],
+        ["Mal de mer", "Décalage horaire"]
       ]
     },
     {
@@ -250,7 +319,18 @@
         ["Médecin", "Dentiste"],
         ["Supermarché", "Marché"],
         ["Ascenseur", "Escalator"],
-        ["Bus", "Taxi"]
+        ["Bus", "Taxi"],
+        ["Coiffeur", "Tatoueur"],
+        ["Plombier", "Garagiste"],
+        ["Appareil dentaire", "Plâtre"],
+        ["Déodorant", "Parfum"],
+        ["Rouge à lèvres", "Vernis à ongles"],
+        ["Chargeur", "Piles"],
+        ["Radar", "Parcmètre"],
+        ["Vide-grenier", "Leboncoin"],
+        ["Caisse automatique", "Drive"],
+        ["Colis", "Recommandé"],
+        ["Sèche-cheveux", "Fer à repasser"]
       ]
     },
     {
@@ -284,7 +364,98 @@
         ["Contrôle technique", "Vidange"],
         ["Agenda", "Post-it"],
         ["Bail", "État des lieux"],
-        ["Syndic", "Propriétaire"]
+        ["Syndic", "Propriétaire"],
+        ["Jour férié", "Arrêt maladie"],
+        ["Cantine", "Ticket restaurant"],
+        ["Mot de passe", "Numéro fiscal"],
+        ["Musique d’attente", "Répondeur"],
+        ["Commercial", "Consultant"],
+        ["Huissier", "Inspecteur des impôts"],
+        ["Amende", "Découvert bancaire"],
+        ["Carte Vitale", "Mutuelle"],
+        ["Promotion", "Mutation"]
+      ]
+    },
+    {
+      "id": "la-france-et-ses-cliches",
+      "nom": "La France et ses clichés",
+      "paires": [
+        ["Béret", "Marinière"],
+        ["Accordéon", "Cornemuse"],
+        ["Tour de France", "Roland-Garros"],
+        ["Apéro", "Pique-nique"],
+        ["2 CV", "4L"],
+        ["La bise", "Poignée de main"],
+        ["Râler", "Klaxonner"],
+        ["Parisien", "Marseillais"],
+        ["Breton", "Ch’ti"],
+        ["Cuisses de grenouille", "Tête de veau"],
+        ["Notre-Dame", "Sacré-Cœur"],
+        ["Moulin Rouge", "Bateau-mouche"],
+        ["Napoléon", "Louis XIV"],
+        ["La Marseillaise", "Allumer le feu"],
+        ["Bistrot", "Bar-tabac"],
+        ["Défilé de mode", "Festival de Cannes"],
+        ["Zidane", "Mbappé"],
+        ["Bordeaux", "Bourgogne"],
+        ["Rond-point", "Dos-d’âne"],
+        ["Serveur parisien", "Chauffeur de taxi"],
+        ["Vacances en août", "Pont de mai"]
+      ]
+    },
+    {
+      "id": "annees-80-a-2000",
+      "nom": "Années 80 à 2000",
+      "paires": [
+        ["Minitel", "Cabine téléphonique"],
+        ["Walkman", "Radiocassette"],
+        ["Magnétoscope", "Caméscope"],
+        ["Nokia 3310", "BlackBerry"],
+        ["Tamagotchi", "Furby"],
+        ["Club Dorothée", "Récré A2"],
+        ["Fax", "Modem"],
+        ["Franc", "Chéquier"],
+        ["Annuaire", "Encyclopédie"],
+        ["Appareil jetable", "Polaroid"],
+        ["Dallas", "Beverly Hills"],
+        ["MacGyver", "K 2000"],
+        ["Spice Girls", "2Be3"],
+        ["Macarena", "Lambada"],
+        ["Permanente", "Coupe mulet"],
+        ["Sac banane", "Jean taille basse"],
+        ["Mondial 98", "Éclipse de 1999"],
+        ["Vidéoclub", "Cybercafé"],
+        ["Service militaire", "Colonie de vacances"],
+        ["Boum", "Slow"],
+        ["Photo de classe", "Bulletin scolaire"],
+        ["Mobylette", "Renault 5"]
+      ]
+    },
+    {
+      "id": "situations-de-la-vie",
+      "nom": "Situations de la vie",
+      "paires": [
+        ["Train raté", "Panne de réveil"],
+        ["Pneu crevé", "Panne d’essence"],
+        ["Clés perdues", "Porte claquée"],
+        ["Fou rire", "Hoquet"],
+        ["Coup de soleil", "Ampoule au pied"],
+        ["Premier rendez-vous", "Entretien d’embauche"],
+        ["Oral du bac", "Leçon de conduite"],
+        ["Gaffe", "Mensonge"],
+        ["Trou de mémoire", "Lapsus"],
+        ["Insomnie", "Cauchemar"],
+        ["Fuite d’eau", "Panne de courant"],
+        ["Braguette ouverte", "Tache de café"],
+        ["Croiser son ex", "Croiser son patron"],
+        ["Anniversaire oublié", "Prénom oublié"],
+        ["Addition salée", "Carte refusée"],
+        ["Plat brûlé", "Plat trop salé"],
+        ["Déclaration d’amour", "Demande en mariage"],
+        ["Panne d’ascenseur", "Retard d’avion"],
+        ["Blague ratée", "Cadeau raté"],
+        ["Mal de dos", "Torticolis"],
+        ["Invité surprise", "Invité en retard"]
       ]
     },
     {
@@ -315,7 +486,9 @@
         ["Chasseur TIE", "Speeder"],
         ["Lando Calrissian", "Poe Dameron"],
         ["Padawan", "Maître Jedi"],
-        ["Chasseur de primes", "Contrebandier"]
+        ["Chasseur de primes", "Contrebandier"],
+        ["Qui-Gon Jinn", "Mace Windu"],
+        ["Droïde de combat", "Stormtrooper"]
       ]
     },
     {
@@ -341,7 +514,10 @@
         ["Super-héros", "Super-vilain"],
         ["Batmobile", "Bat-Signal"],
         ["Cape", "Masque"],
-        ["Lex Luthor", "Bouffon vert"]
+        ["Lex Luthor", "Bouffon vert"],
+        ["Hulk", "La Chose"],
+        ["Magneto", "Docteur Octopus"],
+        ["Supergirl", "Captain Marvel"]
       ]
     },
     {
@@ -373,7 +549,10 @@
         ["Loup-garou", "Vampire"],
         ["Narnia", "Terre du Milieu"],
         ["Minotaure", "Cyclope"],
-        ["Poudlard", "Winterfell"]
+        ["Poudlard", "Winterfell"],
+        ["Cape d’invisibilité", "Anneau unique"],
+        ["Hermione Granger", "Arya Stark"],
+        ["Balrog", "Détraqueur"]
       ]
     }
   ]

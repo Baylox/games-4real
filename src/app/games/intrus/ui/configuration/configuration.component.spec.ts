@@ -939,7 +939,7 @@ describe('ConfigurationComponent', () => {
         ],
       );
       expect(familles).toEqual([
-        ['Pour tout le monde', 9],
+        ['Pour tout le monde', 12],
         ['Pour les fans', 3],
       ]);
     });
@@ -971,7 +971,7 @@ describe('ConfigurationComponent', () => {
 
       await basculer(montage, 'Star Wars');
 
-      expect(texte(resume(montage.racine, 'mots'))).toBe('11 catégories sur 12');
+      expect(texte(resume(montage.racine, 'mots'))).toBe('14 catégories sur 15');
     });
 
     it('nomme la catégorie quand il n’en reste qu’une', async () => {
@@ -1057,7 +1057,7 @@ describe('ConfigurationComponent', () => {
 
       expect(familles(racine)).toEqual([
         ['Mots de la famille', 1],
-        ['Pour tout le monde', 9],
+        ['Pour tout le monde', 12],
         ['Pour les fans', 3],
       ]);
     });
@@ -1066,7 +1066,7 @@ describe('ConfigurationComponent', () => {
       const montage = await avecMotsFamille();
 
       expect(champ(montage.racine, 'Mots de la famille').checked).toBe(false);
-      expect(texte(resume(montage.racine, 'mots'))).toBe('12 catégories sur 13');
+      expect(texte(resume(montage.racine, 'mots'))).toBe('15 catégories sur 16');
 
       await cliquer(montage, 'Lancer la partie');
       const session = TestBed.inject(SessionIntrusStore).session();
