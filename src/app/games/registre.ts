@@ -66,6 +66,8 @@ interface DescriptionJeu {
   readonly accroche: string;
   readonly joueursMin: number;
   readonly joueursMax: number;
+  /** Vrai quand deux joueurs s'affrontent, même si toute la tablée est inscrite. */
+  readonly enDuel?: boolean;
   /** Groupe où l'accueil range le jeu (voir `groupes.ts`). */
   readonly famille: FamilleDeJeu;
 }
@@ -105,7 +107,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Tout le monde a le même mot, sauf l’intrus. À vous de le démasquer.',
     joueursMin: 3,
     joueursMax: 12,
-    famille: 'soiree',
+    famille: 'menteurs',
     disponible: true,
     routes: () => import('./intrus/intrus.routes').then((module) => module.ROUTES_INTRUS),
     cleSession: CLE_SESSION_INTRUS,
@@ -119,7 +121,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Trouve un mot sur le thème, et passe vite le téléphone.',
     joueursMin: 3,
     joueursMax: 12,
-    famille: 'soiree',
+    famille: 'vite',
     disponible: true,
     routes: () => import('./la-bombe/la-bombe.routes').then((module) => module.ROUTES_BOMBE),
     cleSession: CLE_SESSION_BOMBE,
@@ -133,7 +135,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Chaque nuit, un télégramme te livre un camp. Mais certains sont truqués.',
     joueursMin: MINIMUM_FAUSSAIRES,
     joueursMax: MAXIMUM_FAUSSAIRES,
-    famille: 'soiree',
+    famille: 'menteurs',
     disponible: true,
     routes: () =>
       import('./les-faussaires/les-faussaires.routes').then((module) => module.ROUTES_FAUSSAIRES),
@@ -149,7 +151,7 @@ export const JEUX: readonly Jeu[] = [
       'Deux complices ont le même alibi et se cherchent. Les autres mentent pour les piéger.',
     joueursMin: MINIMUM_COMPLICES,
     joueursMax: MAXIMUM_COMPLICES,
-    famille: 'soiree',
+    famille: 'menteurs',
     disponible: true,
     routes: () =>
       import('./les-complices/les-complices.routes').then((module) => module.ROUTES_COMPLICES),
@@ -167,7 +169,7 @@ export const JEUX: readonly Jeu[] = [
       'Un vrai jeu de cartes, et un contrat secret. Remplis-le sans que personne le devine.',
     joueursMin: MINIMUM_FILOUS,
     joueursMax: MAXIMUM_FILOUS,
-    famille: 'soiree',
+    famille: 'cartes',
     disponible: true,
     routes: () => import('./les-filous/les-filous.routes').then((module) => module.ROUTES_FILOUS),
     cleSession: CLE_SESSION_FILOUS,
@@ -181,7 +183,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Le téléphone sonne. Qui décroche\u00a0? Et qui ment en raccrochant\u00a0?',
     joueursMin: MINIMUM_NUIT,
     joueursMax: MAXIMUM_NUIT,
-    famille: 'soiree',
+    famille: 'menteurs',
     disponible: true,
     routes: () =>
       import('./ne-quittez-pas/ne-quittez-pas.routes').then((module) => module.ROUTES_NUIT),
@@ -193,18 +195,18 @@ export const JEUX: readonly Jeu[] = [
       ),
   },
   {
-    id: 'la-pendule',
-    titre: 'La pendule d’échecs',
-    accroche: 'Le téléphone sert de pendule pour une vraie partie d’échecs.',
-    joueursMin: MINIMUM_PENDULE,
-    joueursMax: MAXIMUM_PENDULE,
-    famille: 'echecs',
+    id: 'la-taupe',
+    titre: 'La taupe',
+    accroche: 'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.',
+    joueursMin: MINIMUM_TAUPE,
+    joueursMax: MAXIMUM_TAUPE,
+    famille: 'echiquier',
     disponible: true,
-    routes: () => import('./la-pendule/la-pendule.routes').then((module) => module.ROUTES_PENDULE),
-    cleSession: CLE_SESSION_PENDULE,
-    partieAReprendre: partieDePenduleAReprendre,
+    routes: () => import('./la-taupe/la-taupe.routes').then((module) => module.ROUTES_TAUPE),
+    cleSession: CLE_SESSION_TAUPE,
+    partieAReprendre: partieDeTaupeAReprendre,
     chargerConfigurationRetenue: () =>
-      import('./la-pendule/session/reglages').then((module) => module.configurationRetenue),
+      import('./la-taupe/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'echec-et-paire',
@@ -212,7 +214,8 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Une vraie partie d’échecs, et une paire secrète à prendre à l’autre.',
     joueursMin: MINIMUM_PAIRE,
     joueursMax: MAXIMUM_PAIRE,
-    famille: 'echecs',
+    enDuel: true,
+    famille: 'echiquier',
     disponible: true,
     routes: () =>
       import('./echec-et-paire/echec-et-paire.routes').then((module) => module.ROUTES_PAIRE),
@@ -227,7 +230,8 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Le téléphone tire la pièce que tu dois jouer. On gagne en prenant le roi.',
     joueursMin: MINIMUM_ECHECS_AU_DE,
     joueursMax: MAXIMUM_ECHECS_AU_DE,
-    famille: 'echecs',
+    enDuel: true,
+    famille: 'echiquier',
     disponible: true,
     routes: () =>
       import('./echecs-au-de/echecs-au-de.routes').then((module) => module.ROUTES_ECHECS_AU_DE),
@@ -237,18 +241,19 @@ export const JEUX: readonly Jeu[] = [
       import('./echecs-au-de/session/reglages').then((module) => module.configurationRetenue),
   },
   {
-    id: 'la-taupe',
-    titre: 'La taupe',
-    accroche: 'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.',
-    joueursMin: MINIMUM_TAUPE,
-    joueursMax: MAXIMUM_TAUPE,
-    famille: 'echecs',
+    id: 'la-pendule',
+    titre: 'La pendule d’échecs',
+    accroche: 'Le téléphone sert de pendule pour une vraie partie d’échecs.',
+    joueursMin: MINIMUM_PENDULE,
+    joueursMax: MAXIMUM_PENDULE,
+    enDuel: true,
+    famille: 'echiquier',
     disponible: true,
-    routes: () => import('./la-taupe/la-taupe.routes').then((module) => module.ROUTES_TAUPE),
-    cleSession: CLE_SESSION_TAUPE,
-    partieAReprendre: partieDeTaupeAReprendre,
+    routes: () => import('./la-pendule/la-pendule.routes').then((module) => module.ROUTES_PENDULE),
+    cleSession: CLE_SESSION_PENDULE,
+    partieAReprendre: partieDePenduleAReprendre,
     chargerConfigurationRetenue: () =>
-      import('./la-taupe/session/reglages').then((module) => module.configurationRetenue),
+      import('./la-pendule/session/reglages').then((module) => module.configurationRetenue),
   },
   {
     id: 'le-grain-de-sable',
@@ -256,7 +261,7 @@ export const JEUX: readonly Jeu[] = [
     accroche: 'Tout le monde compte dans sa tête. Quelqu’un rate exprès.',
     joueursMin: MINIMUM_GRAIN,
     joueursMax: MAXIMUM_GRAIN,
-    famille: 'autres',
+    famille: 'vite',
     disponible: true,
     routes: () =>
       import('./le-grain-de-sable/le-grain-de-sable.routes').then(

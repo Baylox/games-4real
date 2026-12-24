@@ -1,0 +1,43 @@
+// Une carte à jouer, comme celles de l'en-tête : dos à la couleur du groupe, liseré clair.
+:host {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 5 / 7;
+  border-radius: 0.36rem;
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgb(255 255 255 / 22%), transparent 60%),
+    linear-gradient(160deg, var(--teinte), var(--teinte-sombre));
+  box-shadow: 0 0.18rem 0.42rem rgb(5 10 25 / 50%);
+  color: #fff;
+
+  &::before {
+    position: absolute;
+    inset: 0.22rem;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 0.2rem;
+    content: '';
+  }
+}
+
+svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plein {
+  fill: currentColor;
+  stroke: none;
+}
+
+// Le pion plein garde son trait : sa base n'est qu'une ligne.
+.pion {
+  stroke: currentColor;
+}

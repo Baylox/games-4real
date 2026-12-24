@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { AFFICHAGES, choisirLAffichage } from './confort';
 
 test('l’ancienne adresse de De 1 à 10, jeu retiré, ramène à l’accueil, qui ne le propose plus', async ({
   page,
@@ -20,32 +21,44 @@ test('l’accueil n’annonce plus de jeu à venir : ni « Bientôt », ni Longu
   await expect(page.getByText('Longueur d’onde')).toHaveCount(0);
 });
 
-test('l’accueil range les jeux en trois groupes : les jeux, les échecs, puis les autres jeux', async ({
-  page,
-}) => {
+test('l’accueil range les jeux par envie et par matériel', async ({ page }) => {
   await page.goto('./');
 
   const section = page.getByRole('region', { name: 'Les jeux' });
   const groupes = section.getByTestId('groupe-de-jeux');
-  await expect(groupes).toHaveCount(3);
-  await expect(section.getByRole('heading', { level: 3 })).toHaveText([
-    'Les échecs',
-    'Les autres jeux',
-  ]);
-
-  const titres = [
-    ['L’intrus', 'La bombe', 'Les faussaires', 'Les complices', 'Les filous', 'Ne quittez pas'],
-    ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe'],
-    ['Le grain de sable'],
+  const attendus: readonly (readonly [string, readonly string[]])[] = [
+    ['Qui ment\u00a0?', ['L’intrus', 'Les faussaires', 'Les complices', 'Ne quittez pas']],
+    ['Avec un jeu de cartes', ['Les filous']],
+    ['Vite joués', ['La bombe', 'Le grain de sable']],
+    ['Avec un échiquier', ['La taupe', 'Échec et paire', 'Échecs au dé', 'La pendule d’échecs']],
   ];
-  for (const [rang, attendus] of titres.entries()) {
+  await expect(groupes).toHaveCount(attendus.length);
+  for (const [rang, [nom, titres]] of attendus.entries()) {
+    await expect(groupes.nth(rang)).toHaveAccessibleName(nom);
     const liens = groupes.nth(rang).getByRole('link');
-    await expect(liens).toHaveCount(attendus.length);
-    for (const [position, titre] of attendus.entries()) {
+    await expect(liens).toHaveCount(titres.length);
+    for (const [position, titre] of titres.entries()) {
       await expect(liens.nth(position)).toContainText(titre);
     }
   }
-  await expect(groupes.nth(0)).toHaveAccessibleName('Les jeux');
-  await expect(groupes.nth(1)).toHaveAccessibleName('Les échecs');
-  await expect(groupes.nth(2)).toHaveAccessibleName('Les autres jeux');
 });
+
+for (const affichage of AFFICHAGES) {
+  test(`à 360 px, rien ne dépasse de l’accueil, affichage ${affichage}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('./');
+    await choisirLAffichage(page, affichage);
+    await expect(page.getByTestId('groupe-de-jeux').first()).toBeVisible();
+    const depassements = await page
+      .getByTestId('groupe-de-jeux')
+      .locator('a, a *')
+      .evaluateAll(
+        (elements) =>
+          elements.filter((element) => {
+            const { left, right } = element.getBoundingClientRect();
+            return left < 0 || right > window.innerWidth;
+          }).length,
+      );
+    expect(depassements).toBe(0);
+  });
+}

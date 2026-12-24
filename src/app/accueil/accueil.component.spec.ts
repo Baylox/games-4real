@@ -308,12 +308,11 @@ describe('AccueilComponent, groupes de jeux', () => {
     TestBed.resetTestingModule();
   });
 
-  async function afficherLesJeux(): Promise<HTMLElement> {
+  async function afficherLesJeux(prenoms: readonly string[] = []): Promise<HTMLElement> {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_JOUEURS, prenoms);
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: StockageService, useValue: creerStockageEnMemoire() },
-      ],
+      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
     });
     const fixture = TestBed.createComponent(AccueilComponent);
     fixture.autoDetectChanges();
@@ -334,29 +333,57 @@ describe('AccueilComponent, groupes de jeux', () => {
       (lien) => lien.querySelector('span')?.textContent?.trim() ?? '',
     );
 
-  it('affiche les jeux, puis les échecs, puis les autres jeux, chacun nommé par son titre', async () => {
+  it('range les jeux par envie et par matériel, chaque groupe nommé par son titre', async () => {
     const racine = await afficherLesJeux();
 
     expect(
       groupes(racine).map((groupe) => [nomDuGroupe(racine, groupe), titresDesJeux(groupe)]),
     ).toEqual([
-      [
-        'Les jeux',
-        ['L’intrus', 'La bombe', 'Les faussaires', 'Les complices', 'Les filous', 'Ne quittez pas'],
-      ],
-      ['Les échecs', ['La pendule d’échecs', 'Échec et paire', 'Échecs au dé', 'La taupe']],
-      ['Les autres jeux', ['Le grain de sable']],
+      ['Qui ment\u00a0?', ['L’intrus', 'Les faussaires', 'Les complices', 'Ne quittez pas']],
+      ['Avec un jeu de cartes', ['Les filous']],
+      ['Vite joués', ['La bombe', 'Le grain de sable']],
+      ['Avec un échiquier', ['La taupe', 'Échec et paire', 'Échecs au dé', 'La pendule d’échecs']],
     ]);
   });
 
-  it('garde « Les jeux » comme titre de section et range les deux autres groupes en sous-titres', async () => {
+  it('garde « Les jeux » comme titre de section, et chaque groupe en sous-titre avec sa phrase', async () => {
     const racine = await afficherLesJeux();
     const section = racine.querySelector('section[aria-labelledby="titre-jeux"]');
 
     expect(section?.querySelector('h2')?.textContent?.trim()).toBe('Les jeux');
-    expect(
-      Array.from(section?.querySelectorAll('h3') ?? []).map((titre) => titre.textContent?.trim()),
-    ).toEqual(['Les échecs', 'Les autres jeux']);
+    expect(section?.querySelectorAll('h3').length).toBe(4);
+    expect(section?.querySelectorAll('[data-testid="resume-du-groupe"]').length).toBe(4);
+  });
+
+  it('dessine chaque jeu, sans rien ajouter à son nom pour un lecteur d’écran', async () => {
+    const racine = await afficherLesJeux();
+    const dessins = groupes(racine).flatMap((groupe) =>
+      Array.from(groupe.querySelectorAll('a')).map((lien) => lien.querySelector('app-icone-jeu')),
+    );
+
+    expect(dessins.length).toBe(11);
+    const traces = dessins.map((dessin) => dessin?.querySelector('svg')?.innerHTML ?? '');
+    expect(new Set(traces).size).toBe(11);
+    for (const dessin of dessins) {
+      expect(dessin?.querySelector('svg')?.childElementCount).toBeGreaterThan(0);
+      expect(dessin?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('signale les jeux où la tablée n’a pas le bon nombre', async () => {
+    const racine = await afficherLesJeux(['Alice', 'Bruno', 'Chloé']);
+    const effectifs = Object.fromEntries(
+      groupes(racine).flatMap((groupe) =>
+        Array.from(groupe.querySelectorAll('a')).map((lien) => [
+          lien.getAttribute('href'),
+          lien.querySelector('[data-testid="effectif"]')?.textContent?.trim(),
+        ]),
+      ),
+    );
+
+    expect(effectifs['/les-filous']).toBe('De 3 à 5 joueurs');
+    expect(effectifs['/les-complices']).toBe('De 4 à 10 joueurs\u00a0: il en manque 1');
+    expect(effectifs['/la-pendule']).toBe('À deux, l’un contre l’autre');
   });
 
   it('mène chaque carte à son jeu', async () => {
@@ -367,16 +394,16 @@ describe('AccueilComponent, groupes de jeux', () => {
 
     expect(liens).toEqual([
       '/intrus',
-      '/la-bombe',
       '/les-faussaires',
       '/les-complices',
-      '/les-filous',
       '/ne-quittez-pas',
-      '/la-pendule',
+      '/les-filous',
+      '/la-bombe',
+      '/le-grain-de-sable',
+      '/la-taupe',
       '/echec-et-paire',
       '/echecs-au-de',
-      '/la-taupe',
-      '/le-grain-de-sable',
+      '/la-pendule',
     ]);
   });
 });
