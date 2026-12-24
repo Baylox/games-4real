@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import { SacreComponent } from '../../../../shared/ui/sacre/sacre.component';
 import { formaterPoints } from '../../../../shared/ui/format';
 import { ContratComponent } from '../contrat/contrat.component';
 import { JoueursFilousComponent } from '../joueurs/joueurs.component';
@@ -9,7 +10,7 @@ import type { JoueurAffiche, JoueurAvecPoints, LigneDeManche, MancheRacontee } f
 /** Qui gagne, puis toute la partie : le contrat de chacun, son sort, et ses accusations. */
 @Component({
   selector: 'app-fin-filous',
-  imports: [CarteComponent, ContratComponent, JoueursFilousComponent],
+  imports: [CarteComponent, ContratComponent, JoueursFilousComponent, SacreComponent],
   templateUrl: './fin-filous.component.html',
   styleUrl: './fin-filous.component.scss',
   host: { class: 'ecran' },

@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { SacreComponent } from '../../../../shared/ui/sacre/sacre.component';
 import type { Format } from '../../domaine/format';
 import type { Camp } from '../../domaine/types';
 import type { JourneeRacontee, JoueurVisible, TelegrammeRaconte } from '../../session/lecture';
@@ -11,17 +12,20 @@ import {
   texteDuFaux,
   titreFin,
 } from '../libelles';
+import type { JoueurAffiche } from '../vue-partie';
 
 /** La partie à livre ouvert : les faussaires, les télégrammes truqués et par qui, nuit après nuit. */
 @Component({
   selector: 'app-fin-faussaires',
+  imports: [SacreComponent],
   templateUrl: './fin-faussaires.component.html',
   styleUrl: './fin-faussaires.component.scss',
   host: { class: 'ecran' },
 })
 export class FinFaussairesComponent {
   readonly vainqueur = input.required<Camp>();
-  readonly faussaires = input.required<readonly JoueurVisible[]>();
+  readonly faussaires = input.required<readonly JoueurAffiche[]>();
+  readonly honnetes = input.required<readonly JoueurAffiche[]>();
   readonly journees = input.required<readonly JourneeRacontee[]>();
   readonly plusCrus = input.required<readonly { readonly prenom: string; readonly camp: Camp }[]>();
   readonly fois = input.required<number>();
@@ -30,6 +34,11 @@ export class FinFaussairesComponent {
   readonly rejouer = output<void>();
   readonly accueil = output<void>();
 
+  protected readonly teintes = computed(() =>
+    (this.vainqueur() === 'honnete' ? this.honnetes() : this.faussaires()).map(
+      ({ teinte }) => teinte,
+    ),
+  );
   protected readonly titre = computed(() => titreFin(this.vainqueur(), this.format()));
   protected readonly chapeau = computed(() => chapeauFin(this.nomsDe(this.faussaires())));
   protected readonly texteDesPlusCrus = computed(() =>

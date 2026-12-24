@@ -3,6 +3,7 @@ import type { ModeAffichageMot } from '../../../../core/preferences/affichage-mo
 import { dePrenom } from '../../../../shared/ui/format';
 import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import { CartesCacheesComponent } from '../../../../shared/ui/cartes-cachees/cartes-cachees.component';
 import type { DevinetteEnCours } from '../../session/lecture';
 import { AppuiMotComponent } from '../appui-mot/appui-mot.component';
 import { enjeuDevinette, regleDuMotJuste } from '../libelles';
@@ -14,7 +15,7 @@ import type { AvecTeinte } from '../vue-partie';
  */
 @Component({
   selector: 'app-devinette',
-  imports: [AppuiMotComponent, CarteComponent],
+  imports: [AppuiMotComponent, CarteComponent, CartesCacheesComponent],
   templateUrl: './devinette.component.html',
   styleUrl: './devinette.component.scss',
   host: { class: 'ecran' },

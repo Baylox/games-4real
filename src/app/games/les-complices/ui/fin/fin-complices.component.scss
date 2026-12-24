@@ -13,6 +13,12 @@
   font-size: var(--taille-intertitre);
 }
 
+.fin__verdict {
+  color: var(--action);
+  font-size: var(--taille-intertitre);
+  line-height: 1.3;
+}
+
 .fin__lieu {
   display: block;
 }

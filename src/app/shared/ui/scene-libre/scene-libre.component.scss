@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 18rem;
+  container-type: size;
+}
+
+.scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-4);
+  height: 100%;
+  border-radius: var(--rayon-grand);
+  background:
+    radial-gradient(60% 75% at 50% 50%, rgb(226 176 74 / 18%), transparent 75%),
+    var(--surface-creuse);
+}
+
+// Trop peu de place pour le reconnaître : mieux vaut rien qu'une vignette.
+@container (max-height: 7rem) {
+  .scene {
+    display: none;
+  }
+}

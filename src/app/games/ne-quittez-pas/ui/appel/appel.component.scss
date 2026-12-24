@@ -10,6 +10,8 @@
 
 // Une phrase entière à lire d'un coup d'œil : la police de texte, plus simple que celle des titres.
 .appel__question {
+  @include commun.papier;
+
   font-family: var(--police-texte);
   font-weight: 700;
   line-height: 1.3;

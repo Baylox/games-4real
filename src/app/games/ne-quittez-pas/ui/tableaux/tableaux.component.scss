@@ -1,0 +1,48 @@
+:host {
+  display: contents;
+}
+
+.tableau {
+  width: min(80cqh, calc(74cqw / var(--nombre)));
+  max-width: 11rem;
+}
+
+.tableau__fil {
+  stroke: var(--texte-doux);
+  stroke-width: 1;
+}
+
+.tableau__clou,
+.tableau__soleil {
+  fill: var(--couleur-or);
+}
+
+.tableau__cadre {
+  stroke: var(--couleur-or);
+  stroke-width: 6;
+}
+
+.tableau__mur {
+  fill: var(--couleur-nuit);
+}
+
+.tableau__toile {
+  fill: var(--couleur-papier);
+}
+
+.tableau__ciel {
+  fill: var(--couleur-givre);
+}
+
+.tableau__colline {
+  fill: var(--couleur-sapin);
+}
+
+.tableau__drap {
+  fill: #35508a;
+}
+
+.tableau__pli {
+  stroke: rgb(5 10 25 / 45%);
+  stroke-width: 1.5;
+}

@@ -178,6 +178,7 @@
           Le téléphone ne sonnera plus. Il va dire combien il manque de tableaux.
         </p>
       </header>
+      <app-tableaux [vols]="null" />
       <div class="zone-pouce">
         <button type="button" class="bouton bouton--principal" (click)="store.compterLesTableaux()">
           Compter les tableaux
@@ -195,6 +196,7 @@
           </p>
         }
       </header>
+      <app-tableaux [vols]="vue.vols" />
       <div class="zone-pouce">
         <button
           type="button"

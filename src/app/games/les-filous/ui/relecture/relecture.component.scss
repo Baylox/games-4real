@@ -1,5 +1,10 @@
 @use '../commun';
 
+// Une fenêtre fermée ne prend pas de place : sans cela, elle ajouterait un vide sous les boutons.
+:host {
+  display: contents;
+}
+
 .relecture__consigne {
   margin-bottom: var(--espace-4);
 }

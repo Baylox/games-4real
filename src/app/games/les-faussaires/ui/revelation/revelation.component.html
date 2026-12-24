@@ -5,7 +5,11 @@
 </header>
 
 <div class="scene-carte">
-  <app-carte taille="moyenne" [teinte]="joueur().teinte" />
+  <app-carte [teinte]="joueur().teinte" [ouverte]="ouverte()">
+    <span class="mot-secret" data-testid="camp-revele" [style.--lettres]="lettres()">{{
+      motDuCamp()
+    }}</span>
+  </app-carte>
 </div>
 
 @if (!termine()) {

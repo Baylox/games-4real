@@ -1,0 +1,77 @@
+:host {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-5);
+  padding: var(--espace-5) var(--espace-4) var(--espace-4);
+  overflow: clip;
+  border-radius: var(--rayon-grand);
+  background: var(--surface-creuse);
+  // Double filet doré, comme le liseré d'une carte.
+  box-shadow:
+    inset 0 0 0 2px var(--couleur-or),
+    var(--ombre);
+}
+
+// Rayons dorés derrière les cartes seulement : ils s'éteignent avant le texte.
+:host::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 11rem;
+  background:
+    radial-gradient(45% 60% at 50% 45%, rgb(226 176 74 / 40%), transparent 100%),
+    repeating-conic-gradient(
+      from 0deg at 50% 45%,
+      rgb(226 176 74 / 24%) 0deg 7deg,
+      transparent 7deg 18deg
+    );
+  content: '';
+  mask-image: radial-gradient(75% 52% at 50% 45%, black 20%, transparent 100%);
+}
+
+.sacre__eventail {
+  // Les cartes se chevauchent d'un tiers ; leur largeur baisse quand elles sont nombreuses.
+  --largeur-carte: min(3.6rem, calc(13.5rem / (0.66 * var(--nombre) + 0.34)));
+
+  display: flex;
+  justify-content: center;
+  padding-block: var(--espace-2);
+}
+
+.sacre__carte {
+  display: flex;
+  transform: rotate(var(--angle));
+  // Les cartes tournent autour d'un point sous l'éventail, comme dans une main.
+  transform-origin: 50% 220%;
+
+  & + & {
+    margin-left: calc(-0.34 * var(--largeur-carte));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host::before {
+    animation: sacre-lumiere 700ms ease-out backwards;
+  }
+
+  .sacre__carte {
+    animation: sacre-donne var(--duree-carte) var(--courbe-carte) backwards;
+    animation-delay: calc(var(--rang) * 60ms);
+  }
+}
+
+@keyframes sacre-lumiere {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes sacre-donne {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}

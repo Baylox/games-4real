@@ -1,10 +1,12 @@
-<header class="ecran__entete">
-  <h1><app-prenoms [joueurs]="fin().complices" /> étaient complices</h1>
-  <p data-testid="alibi-commun">
-    Leur alibi&nbsp;: <strong>{{ fin().alibiCommun }}</strong
-    >.
-  </p>
-</header>
+<app-sacre [teintes]="teintes()">
+  <header class="ecran__entete">
+    <h1><app-prenoms [joueurs]="fin().complices" /> étaient complices</h1>
+    <p data-testid="alibi-commun">
+      Leur alibi&nbsp;: <strong>{{ fin().alibiCommun }}</strong
+      >.
+    </p>
+  </header>
+</app-sacre>
 
 @if (fin().pieges.length > 0) {
   <section class="section fin__bloc" aria-labelledby="titre-piege">
@@ -26,7 +28,7 @@
       Ont trouvé la paire&nbsp;:&ngsp;@if (fin().trouveurs.length > 0) {<app-prenoms [joueurs]="fin().trouveurs" /> chez les complices, @if (fin().temoins.length === 0) {aucun innocent.}}@if (fin().temoins.length > 0) {<app-prenoms [joueurs]="fin().temoins" /> chez les innocents@if (fin().trouveurs.length === 0) {, aucun complice}.}
     }
   </p>
-  <p data-testid="verdict">
+  <p class="fin__verdict" data-testid="verdict">
     <strong>{{ verdict() }}</strong>
   </p>
 </section>

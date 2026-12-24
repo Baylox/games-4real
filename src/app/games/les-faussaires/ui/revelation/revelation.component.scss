@@ -1,5 +1,14 @@
 @use '../commun';
 
+:host {
+  gap: var(--espace-5);
+}
+
+// Plus serré que l'écrin habituel : l'enjeu, sous la carte, se lit sans défiler.
+.scene-carte {
+  padding-block: var(--espace-4);
+}
+
 .moment {
   @include commun.etiquette;
 }

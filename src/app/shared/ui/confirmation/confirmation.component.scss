@@ -1,3 +1,8 @@
+// Une fenêtre fermée ne prend pas de place : sans cela, elle ajouterait un vide sous les boutons.
+:host {
+  display: contents;
+}
+
 .confirmation {
   width: min(calc(100vw - 2 * var(--espace-5)), calc(var(--largeur-max) - 2 * var(--espace-5)));
   max-width: none;

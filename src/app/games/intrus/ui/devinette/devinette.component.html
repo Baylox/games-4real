@@ -67,6 +67,8 @@
 
   <p data-testid="enjeu-devinette">{{ enjeu() }}</p>
 
+  <app-cartes-cachees [cartes]="['inconnue']" />
+
   <div class="zone-pouce">
     <button type="button" class="bouton bouton--principal" (click)="reponseDite.emit()">
       J’ai dit mon mot

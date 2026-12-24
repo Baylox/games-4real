@@ -7,6 +7,7 @@ import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type MomentDeSon } from '../../../../core/son/sons';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import { CartesCacheesComponent } from '../../../../shared/ui/cartes-cachees/cartes-cachees.component';
 import { ConfirmationComponent } from '../../../../shared/ui/confirmation/confirmation.component';
 import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom } from '../../../../shared/ui/teintes';
@@ -31,6 +32,7 @@ import { vueDeLaPartie } from '../vue-partie';
 @Component({
   selector: 'app-partie-complices',
   imports: [
+    CartesCacheesComponent,
     CarteSecreteComponent,
     ChoixRelectureComponent,
     ConfirmationComponent,
