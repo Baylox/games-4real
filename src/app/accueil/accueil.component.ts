@@ -6,29 +6,29 @@ import { resumeDuConfort } from '../core/preferences/confort-lecture';
 import { ConfortLectureService } from '../core/preferences/confort-lecture.service';
 import { ScoresService } from '../core/scores/scores.service';
 import { StockageService } from '../core/stockage/stockage.service';
-import { grouperLesJeux, type FamilleDeJeu } from '../games/groupes';
+import { grouperLesJeux } from '../games/groupes';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
+import { ChoixComponent } from './choix/choix.component';
 import { effectif } from './effectif';
 import { IconeJeuComponent } from './icone-jeu/icone-jeu.component';
 import { InstallationComponent } from './installation/installation.component';
 import { aJeu, deJeu } from '../shared/ui/format';
 import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
-import type { Teinte } from '../shared/ui/teintes';
 import { dernierJeuARejouer, jeuARejouer, type ConfigurationRetenue } from './rejouer';
 import { partieEnCours } from './reprise';
-
-/** La couleur des cartes de chaque groupe, pour le repérer d'un coup d'œil. */
-const TEINTE_DU_GROUPE: Readonly<Record<FamilleDeJeu, Teinte>> = {
-  menteurs: 'griotte',
-  cartes: 'sapin',
-  vite: 'cuivre',
-  echiquier: 'prune',
-};
+import { TEINTE_DU_GROUPE } from './teintes-des-groupes';
 
 @Component({
   selector: 'app-accueil',
-  imports: [InstallationComponent, IconeJeuComponent, CarteComponent, RouterLink, TableeComponent],
+  imports: [
+    ChoixComponent,
+    InstallationComponent,
+    IconeJeuComponent,
+    CarteComponent,
+    RouterLink,
+    TableeComponent,
+  ],
   templateUrl: './accueil.component.html',
   styleUrl: './accueil.component.scss',
   host: { class: 'ecran' },
