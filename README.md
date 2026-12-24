@@ -94,14 +94,7 @@ mais la table vote en montrant du doigt, sans faire tourner le téléphone. À 4
 cache : deux nuits, deux débats, puis une seule accusation. Comme La taupe, ce jeu ne rapporte aucun point : l’écran de fin
 raconte qui a truqué quoi.
 
-Neuvième jeu : **Le grain de sable**, de 4 à 10 joueurs. Toute la table arrête à tour de rôle un chrono caché, au
-plus près de 8, 12 puis 16 secondes, mais un saboteur tiré en secret doit rater d’au moins 2 secondes
-(« poser un grain de sable ») dans deux manches sur trois sans se faire démasquer. Pendant l’essai, la
-table débat d’une question lue à voix haute. Ensuite, le téléphone montre les écarts sans les prénoms,
-chacun dit lequel est le sien, en mentant s’il veut, et le téléphone compare. Deux manches sans grain
-de sable, et la table gagne aussitôt ; sinon, vote secret à la fin. Ce jeu ne rapporte aucun point.
-
-Dixième jeu : **Les filous**. De 3 à 5 joueurs, un vrai jeu de cartes et six plis par manche, sans
+Neuvième jeu : **Les filous**. De 3 à 5 joueurs, un vrai jeu de cartes et six plis par manche, sans
 atout. Chacun garde en secret un contrat parmi deux, tirés d’une liste de six que tous connaissent,
 puis en annonce un à voix haute, vrai ou faux. Qui ramasse un pli touche son prénom sur le téléphone.
 À la fin, chacun accuse en secret un seul joueur d’un contrat, rempli ou raté. Un contrat rempli que
@@ -109,7 +102,7 @@ personne n’a deviné rapporte 2 points, une accusation juste 1 point, et être
 seule fois par manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
 points ne sortent pas de la partie : rien pour la soirée.
 
-Onzième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
+Dixième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
 fois, en secret : la maison, ou la bande des voleurs, qui se connaissent (deux voleurs jusqu’à 6 joueurs,
 trois à 7 et 8). Puis le téléphone sonne : trois appels, quatre à 5 joueurs et cinq à 6, où un voleur au
 moins décroche donc toujours. Le sort désigne le premier, et la table choisit les suivants en pointant du
@@ -129,8 +122,8 @@ le lien « Le classement de la soirée », en bas de l’accueil, mène à la pa
 podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
 L’accueil range les jeux par envie et par matériel, dans cet ordre : « Qui ment ? » (L’intrus, Les
-faussaires, Les complices, Ne quittez pas), « Avec un jeu de cartes » (Les filous), « Vite joués »
-(La bombe, Le grain de sable), puis « Avec un échiquier » (La taupe, Échec et paire, Échecs au dé, La
+faussaires, Les complices, Ne quittez pas), « Avec un jeu de cartes » (Les filous), « Vite joué »
+(La bombe), puis « Avec un échiquier » (La taupe, Échec et paire, Échecs au dé, La
 pendule d’échecs). Chaque jeu a son dessin (`src/app/accueil/icone-jeu/`), et l’accueil dit s’il
 manque des joueurs ou s’ils sont trop. Chaque jeu porte sa `famille` dans le registre ;
 les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
@@ -247,11 +240,6 @@ src/app/
       data/             questions de l’informateur, réactions et petits jeux (informateur.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionNuitStore
-    le-grain-de-sable/
-      domaine/          cibles, mesure du temps, écart à la demi-seconde, liste et annonces, verdict : TypeScript pur
-      data/             questions lues à la table (questions.json)
-      session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionGrainStore
     la-pendule/
       domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points, et
                         l'horloge à deux temps (horloge.ts) : TypeScript pur, partagé avec Échec et paire
@@ -343,24 +331,11 @@ vue (`ui/vue-partie.ts`) ne contient aucun camp avant que la nuit soit rejouée,
 le téléphone, sur sa carte et dans cette phrase. L’appel se joue à l’écran, pas à
 l’oreille : une page web ne choisit pas l’écouteur du téléphone.
 
-La session du Grain de sable passe par les états `roles`, puis `passage`, `essai`, `chrono` et
-`ecart` pour chaque joueur, `annonces` et `bilan` pour chaque manche, enfin `debat`, `vote` et `fin`.
-Un essai dure la même chose pour tous, jusqu’à 3 secondes après la cible (`dureeDeLEssai`) : « Stop »
-retient l’écart sans changer d’écran, et l’essai n’a ni son ni vibration. Un essai coupé (rechargement,
-arrière-plan) recommence avant « Stop », et garde son écart après ; le temps se lit sur une horloge
-monotone injectée (`HORLOGE_MONOTONE`, `core/horloge-monotone.token.ts`, `performance.now()`), dont
-les heures ne valent que dans la page qui les a lues. L’écart se compte en demi-secondes :
-plusieurs joueurs partagent le même, et un mensonge désigne un groupe, pas une personne. Une manche
-propre (aucun écart de 2 secondes ou plus) n’a pas d’annonces. La vue donnée aux écrans ne contient,
-avant la fin, que le rôle ou l’écart de celui qui tient le téléphone. Rien ne va au classement ni à
-l’historique de la soirée : le store n’appelle ni `ScoresService` ni `HistoriqueService`. Les
-questions (`data/questions.json`) commencent par « Qui de nous » et n’appellent aucun nombre ; elles ne
-reviennent pas tant qu’il en reste assez de nouvelles (`le-grain-de-sable:questions-posees`).
-
 La session de La pendule d’échecs passe par les états `pret` (avant « Commencer »), `tour` (le
 temps du joueur au trait s'écoule), `pause` et `fin` (temps tombé, mat ou abandon, nulle). Elle
 garde les temps restants, le joueur au trait et l'instant où son tour a commencé, lu sur les deux
-horloges injectées : `HORLOGE_MONOTONE` mesure le temps dans la page, `HORLOGE` (l'heure murale)
+horloges injectées : `HORLOGE_MONOTONE` (`core/horloge-monotone.token.ts`,
+`performance.now()`) mesure le temps dans la page, `HORLOGE` (l'heure murale)
 sert seule après un rechargement. Un tour trouvé en cours à la création du store (page rechargée,
 écran quitté puis repris) est décompté à l'heure murale, et la partie revient en pause en le disant ;
 si le temps est tombé entre-temps, la partie est perdue au temps. La pendule se redessine au dixième
@@ -476,8 +451,8 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil,
-  qui range les jeux par groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
-  l’aveugle, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
+  qui range les jeux par groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande, Le chrono à
+  l’aveugle et Le grain de sable, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
   ni la reprise ni « Rejouer », leurs adresses ramènent à l'accueil, la soirée entamée se termine, le
   palmarès nomme encore ces jeux, et un ancien texte de « Changer de téléphone » se reprend. La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
   simulé, « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone
@@ -497,9 +472,7 @@ et sans navigateur :
   et « Rejouer »), un mat puis une nulle déclarés avec « Fin de partie », la pause et la reprise après
   un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
   moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
-  débordement. Pour Le grain de sable (`e2e/le-grain-de-sable.spec.ts`), horloge pilotée elle aussi : le
-  saboteur qui s’échappe, démasqué, ou battu par deux manches propres, des rechargements avant et après
-  « Stop », et tous les écrans à 360 × 740 jusqu’à dix longs prénoms, dans les trois affichages. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
+  débordement. Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
   la paire (les paires lues à l'appui maintenu, « Manqué », « Touché », la revanche et « Rejouer »), une
   accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,
   prises gardées), et, avec de longs prénoms, chaque écran ouvert en haut sans débordement, la pendule
@@ -567,7 +540,7 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
    en sont tirés. Les deux services ignorent les prénoms qui ne sont plus inscrits : un joueur
    renommé ou retiré pendant la partie ne revient pas en fantôme au classement ni dans
    l'historique, et ne reçoit pas les points de cette partie-là.
-   Un jeu sans points pour la soirée, comme La taupe, Les faussaires, Les complices, Les filous, Ne quittez pas et Le grain de sable, n'appelle ni l'un ni l'autre.
+   Un jeu sans points pour la soirée, comme La taupe, Les faussaires, Les complices, Les filous et Ne quittez pas, n'appelle ni l'un ni l'autre.
 
 Retirer un jeu, c'est supprimer son dossier, ses scénarios et son entrée du registre, puis ajouter son
 nom à `JEUX_RETIRES` (`registre.ts`) pour que le palmarès le nomme encore. Son ancienne adresse ramène

@@ -181,7 +181,7 @@ describe('AccueilComponent, reprise de partie', () => {
     expect(racine.textContent).toContain('Une partie de L’intrus est en cours.');
   });
 
-  it.each(['la-guirlande', 'le-chrono', 'le-complice'])(
+  it.each(['la-guirlande', 'le-chrono', 'le-complice', 'le-grain-de-sable'])(
     'ne propose pas la partie en cours d’un jeu retiré : %s',
     async (jeu) => {
       const racine = await afficherAvecSessions(
@@ -263,7 +263,7 @@ describe('AccueilComponent, rejouer au dernier jeu lancé', () => {
     expect(lienRejouer(await afficher({}))).toBeNull();
   });
 
-  it.each(['la-guirlande', 'le-chrono', 'le-complice'])(
+  it.each(['la-guirlande', 'le-chrono', 'le-complice', 'le-grain-de-sable'])(
     'ne propose pas de rejouer à un jeu retiré : %s',
     async (jeu) => {
       expect(lienRejouer(await afficher({ dernierJeu: jeu }))).toBeNull();
@@ -341,7 +341,7 @@ describe('AccueilComponent, groupes de jeux', () => {
     ).toEqual([
       ['Qui ment\u00a0?', ['L’intrus', 'Les faussaires', 'Les complices', 'Ne quittez pas']],
       ['Avec un jeu de cartes', ['Les filous']],
-      ['Vite joués', ['La bombe', 'Le grain de sable']],
+      ['Vite joué', ['La bombe']],
       ['Avec un échiquier', ['La taupe', 'Échec et paire', 'Échecs au dé', 'La pendule d’échecs']],
     ]);
   });
@@ -361,9 +361,9 @@ describe('AccueilComponent, groupes de jeux', () => {
       Array.from(groupe.querySelectorAll('a')).map((lien) => lien.querySelector('app-icone-jeu')),
     );
 
-    expect(dessins.length).toBe(11);
+    expect(dessins.length).toBe(10);
     const traces = dessins.map((dessin) => dessin?.querySelector('svg')?.innerHTML ?? '');
-    expect(new Set(traces).size).toBe(11);
+    expect(new Set(traces).size).toBe(10);
     for (const dessin of dessins) {
       expect(dessin?.querySelector('svg')?.childElementCount).toBeGreaterThan(0);
       expect(dessin?.getAttribute('aria-hidden')).toBe('true');
@@ -399,7 +399,6 @@ describe('AccueilComponent, groupes de jeux', () => {
       '/ne-quittez-pas',
       '/les-filous',
       '/la-bombe',
-      '/le-grain-de-sable',
       '/la-taupe',
       '/echec-et-paire',
       '/echecs-au-de',

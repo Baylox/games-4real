@@ -29,7 +29,7 @@ test('l’accueil range les jeux par envie et par matériel', async ({ page }) =
   const attendus: readonly (readonly [string, readonly string[]])[] = [
     ['Qui ment\u00a0?', ['L’intrus', 'Les faussaires', 'Les complices', 'Ne quittez pas']],
     ['Avec un jeu de cartes', ['Les filous']],
-    ['Vite joués', ['La bombe', 'Le grain de sable']],
+    ['Vite joué', ['La bombe']],
     ['Avec un échiquier', ['La taupe', 'Échec et paire', 'Échecs au dé', 'La pendule d’échecs']],
   ];
   await expect(groupes).toHaveCount(attendus.length);

@@ -24,7 +24,7 @@ export const GROUPES_DE_JEUX: readonly DescriptionGroupe[] = [
     titre: 'Avec un jeu de cartes',
     resume: 'Sortez 32 ou 52 cartes.',
   },
-  { famille: 'vite', titre: 'Vite joués', resume: 'Pour s’échauffer, ou entre deux parties.' },
+  { famille: 'vite', titre: 'Vite joué', resume: 'Pour s’échauffer, ou entre deux parties.' },
   {
     famille: 'echiquier',
     titre: 'Avec un échiquier',
