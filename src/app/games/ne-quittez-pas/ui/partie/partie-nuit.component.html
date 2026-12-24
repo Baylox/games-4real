@@ -106,10 +106,20 @@
           {{ libelles.libelleNumeroDAppel(vue.numero, vue.total) }}
         </p>
         <h1>Qui décroche&nbsp;?</h1>
-        <p class="chapeau">
-          Parlez-en. Puis, à trois, chacun pointe une autre personne qui n’a pas encore décroché.
+        <p class="chapeau" data-testid="pointer">
+          Parlez-en. Puis, à trois, chacun pointe une personne qui n’a pas encore décroché. Jamais
+          soi-même.
         </p>
       </header>
+      <section class="section partie__question" data-testid="question-de-table">
+        <h2>Une question à <app-prenom [joueur]="vue.interroge" /></h2>
+        <p>Quelqu’un qui n’a pas décroché la pose. Par exemple&nbsp;:</p>
+        <ul>
+          @for (question of vue.questions; track question) {
+            <li data-testid="question-proposee">{{ question }}</li>
+          }
+        </ul>
+      </section>
       <app-recits [entendu]="vue" />
       <div class="partie__boutons">
         <button

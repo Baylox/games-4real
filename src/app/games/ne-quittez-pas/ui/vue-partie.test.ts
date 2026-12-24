@@ -144,6 +144,17 @@ describe('ce que montrent les écrans', () => {
     }
   });
 
+  it('au débat, on questionne celui qui vient de raccrocher', () => {
+    const premier = vue(passerLaNuit([]));
+    assert.ok(premier.phase === 'debat');
+    assert.equal(premier.interroge.prenom, 'Alice');
+    assert.equal(premier.questions.length, 2);
+    const deuxieme = vue(passerLaNuit([BRUNO]));
+    assert.ok(deuxieme.phase === 'debat');
+    assert.equal(deuxieme.interroge.prenom, 'Bruno');
+    assert.equal(deuxieme.questions.length, 3);
+  });
+
   it('en cas d’égalité, celui qui vient de raccrocher choisit', () => {
     const designation = vue(passerALaDesignation(passerLaNuit([BRUNO])));
     assert.ok(designation.phase === 'designation');
