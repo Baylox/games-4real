@@ -5,7 +5,7 @@ export type Etape =
   | { readonly phase: 'donne' }
   /** Le téléphone fait le tour : `joueur` garde un de ses deux contrats. */
   | { readonly phase: 'choix'; readonly joueur: number }
-  /** Chacun annonce un contrat à voix haute, vrai ou faux. */
+  /** Chacun annonce un contrat à voix haute, vrai ou faux, et le touche. */
   | { readonly phase: 'annonces' }
   /** Les plis se jouent sur la table ; qui ramasse touche son prénom. */
   | { readonly phase: 'plis' }
@@ -34,6 +34,8 @@ export interface Manche {
   readonly premier: number;
   readonly offres: readonly Offre[];
   readonly contrats: readonly (Contrat | null)[];
+  /** Absent d'une manche commencée avant que le téléphone note les annonces : ancien décompte. */
+  readonly annonces?: readonly (Contrat | null)[];
   /** Le joueur qui a ramassé chaque pli, dans l'ordre. */
   readonly plis: readonly number[];
   readonly accusations: readonly (Accusation | null)[];

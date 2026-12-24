@@ -187,6 +187,7 @@ async function faireSonnerChez(
 ): Promise<void> {
   await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
   await toucher(page, 'Choisir qui décroche');
+  await expect(titre(page)).toHaveText('Qui est le plus pointé\u00a0?');
   await verifier('designation');
   await choix(page, prenom).click();
   await toucher(page, 'Faire sonner');
@@ -208,6 +209,9 @@ async function passerLaNuit(
   for (let appel = 1; appel <= appels; appel++) {
     if (appel > 1) {
       await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
+      // Celui qui vient de raccrocher est questionné ; avant le deuxième récit, personne n'a pu mentir.
+      await expect(page.getByTestId('question-de-table')).toContainText(appeles[appel - 2]);
+      await expect(page.getByTestId('question-proposee')).toHaveCount(appel === 2 ? 2 : 3);
       await verifier(`debat-${appel}`);
       await faireSonnerChez(
         page,
@@ -242,6 +246,23 @@ async function rejouerLaNuit(
     await toucher(page, rang === appels - 1 ? 'Qui a gagné\u00a0?' : 'Appel suivant');
   }
 }
+
+test('la partie en exemple s’ouvre sans déplier les règles, et la nuit rappelle les deux buts', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await inscrireLesJoueurs(page, PRENOMS);
+  await page.goto('./#/ne-quittez-pas');
+  await page.getByText('Une partie, en exemple').click();
+  await expect(page.getByTestId('exemple')).toContainText('Karim et Sophie sont les voleurs.');
+  await expect(page.getByTestId('exemple').getByRole('listitem').last()).toBeVisible();
+  await lancer(page);
+  await lireToutesLesCartes(page, PRENOMS);
+  await expect(page.getByTestId('annonce').filter({ hasText: 'Le but de la' })).toHaveText([
+    /maison\s: trouver ceux qui ont volé\./,
+    /bande\s: faire accuser un innocent\./,
+  ]);
+});
 
 test('la maison gagne : un voleur décroche, la table l’accuse', async ({ page }) => {
   await commencerUnePartie(page, PRENOMS);

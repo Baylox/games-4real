@@ -4,7 +4,13 @@ import { SacreComponent } from '../../../../shared/ui/sacre/sacre.component';
 import { formaterPoints } from '../../../../shared/ui/format';
 import { ContratComponent } from '../contrat/contrat.component';
 import { JoueursFilousComponent } from '../joueurs/joueurs.component';
-import { contratEnBref, libelleVerdict, nomDuContrat, texteDuVerdict } from '../libelles';
+import {
+  contratEnBref,
+  libelleVerdict,
+  nomDuContrat,
+  texteDeLAnnonce,
+  texteDuVerdict,
+} from '../libelles';
 import type { JoueurAffiche, JoueurAvecPoints, LigneDeManche, MancheRacontee } from '../vue-partie';
 
 /** Qui gagne, puis toute la partie : le contrat de chacun, son sort, et ses accusations. */
@@ -28,6 +34,7 @@ export class FinFilousComponent {
   );
 
   protected readonly contratEnBref = contratEnBref;
+  protected readonly texteDeLAnnonce = texteDeLAnnonce;
   protected readonly formaterPoints = formaterPoints;
 
   protected verdict({ verdict, devins }: LigneDeManche): string {

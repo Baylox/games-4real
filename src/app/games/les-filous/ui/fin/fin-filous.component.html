@@ -22,6 +22,9 @@
               [contrat]="ligne.contrat"
               [texte]="contratEnBref(ligne.contrat, ligne.voisin)"
             />
+            @if (ligne.annonce; as annonce) {
+              <p class="chapeau">{{ texteDeLAnnonce(annonce, ligne.contrat) }}</p>
+            }
             <p>{{ verdict(ligne) }}</p>
             <p class="chapeau">{{ accusation(ligne) }}</p>
             <p>{{ formaterPoints(ligne.points) }} cette manche.</p>

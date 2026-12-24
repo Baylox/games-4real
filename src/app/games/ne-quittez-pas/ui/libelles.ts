@@ -22,14 +22,14 @@ const partageEnMots = (joueurs: string, nombre: number): string => {
 /** Les règles affichées sur l'écran de configuration. Les nombres viennent du jeu. */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Des voleurs se cachent parmi vous : trouvez ceux qui ont volé.',
+    but: 'Des voleurs se cachent parmi vous : les honnêtes doivent les trouver, les voleurs doivent faire accuser un innocent.',
     etapes: [
       'Chacun lit son camp en secret : la maison (les honnêtes) ou la bande (les voleurs). Les voleurs se connaissent.',
-      'Le téléphone fait semblant de sonner : personne n’appelle vraiment. La table choisit qui décroche. On ne décroche qu’une seule fois.',
-      'Qui décroche joue la scène. Il répond à voix haute à des questions que lui seul voit.',
-      'Il lit aussi un tuyau sur deux autres joueurs : même camp, ou camps opposés. Ce tuyau est toujours vrai.',
-      'Il le raconte à la table. La maison dit toujours la vérité. La bande peut mentir.',
-      'Un voleur qui décroche vole un tableau. À la fin, accusez ceux qui ont volé. Un innocent accusé, et la bande gagne.',
+      'Le téléphone sonne pour de faux. Qui décroche reçoit un indice. Mais si c’est un voleur, il vole un tableau.',
+      'Le premier est tiré au sort. Ensuite, la table choisit qui décroche. On ne décroche qu’une seule fois.',
+      'Qui décroche répond à voix haute à des questions que lui seul voit. Puis il lit son indice, le tuyau : deux autres joueurs sont du même camp, ou de camps opposés.',
+      'Il raccroche et raconte son tuyau à la table. Le tuyau est toujours vrai, mais un voleur peut mentir en le racontant. La maison dit toujours la vérité.',
+      'À la fin, le téléphone compte les tableaux volés. Accusez ceux qui ont volé. Vous les trouvez tous : la maison gagne. Un seul innocent accusé : la bande gagne.',
     ],
     details: [
       {
@@ -45,8 +45,9 @@ export function reglesDuJeu(): ReglesDuJeu {
       {
         titre: 'Pourquoi décrocher',
         lignes: [
-          'L’appel donne un indice à toute la table.',
+          'L’appel donne un indice, le tuyau, à toute la table.',
           'Mais si c’est un voleur qui décroche, il vole, et son récit peut être faux.',
+          'Essayez donc de faire décrocher les honnêtes.',
           'Écoutez aussi ses réponses : la table n’entend pas les questions.',
         ],
       },
@@ -54,8 +55,10 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'Qui décroche',
         lignes: [
           'Au premier appel, le téléphone tire au sort.',
-          'Ensuite, parlez-en. À trois, chacun pointe du doigt une autre personne.',
-          'La personne la plus pointée décroche.',
+          'Ensuite, une personne qui n’a pas décroché pose une question à celle qui vient de raccrocher.',
+          'L’écran en propose. Vous pouvez aussi inventer la vôtre.',
+          'Parlez-en. À trois, chacun pointe du doigt une autre personne.',
+          'On ne se pointe jamais soi-même. La personne la plus pointée décroche.',
           'En cas d’égalité, la personne qui vient de raccrocher choisit, à voix haute.',
         ],
       },
@@ -101,18 +104,19 @@ export function reglesDuJeu(): ReglesDuJeu {
 /** Une partie racontée pas à pas : `libelles.test.ts` la vérifie avec les vraies règles. */
 export function exempleDePartie(): ExempleDePartie {
   const { intro, etapes } = {
-    intro: 'Hélène, Paul, Karim, Julie et Sophie jouent. Karim et Sophie sont de la bande.',
+    intro:
+      'Hélène, Paul, Karim, Julie et Sophie jouent. Karim et Sophie sont les voleurs. Les autres ne le savent pas.',
     etapes: [
-      'Le téléphone tire Paul au sort. « Oui, bonsoir. » « Non, ils me regardent tous. »',
-      'Il raccroche et dit vrai : « Hélène et Sophie, camps opposés. »',
-      'Sophie rit : « Donc c’est Hélène ou moi. Bonsoir, Hélène. »',
-      'La table choisit Karim. Son tuyau : Paul et Julie sont du même camp.',
-      'Karim ment : « Paul et Sophie, même camp. » Il vole aussi un tableau.',
-      'Julie et Sophie sont à égalité. Karim vient de raccrocher : il choisit Julie.',
-      'Julie dit vrai : « Karim et Sophie, même camp. »',
-      'Hélène décroche en dernier. Elle dit vrai : « Paul et Karim, camps opposés. »',
-      'L’aube : un tableau a disparu. Accusez une personne : Paul, Karim, Julie ou Hélène.',
-      'Karim et Sophie pointent Julie. Les autres pointent Karim. Il avait volé : la maison gagne.',
+      'Premier appel : Paul, tiré au sort, décroche. Il répond à voix haute : « Non, ils me regardent tous. »',
+      'Il lit son tuyau et raccroche. Il est honnête, donc il dit vrai : « Hélène et Sophie, camps opposés. »',
+      'L’une des deux est donc une voleuse. La table ne sait pas encore laquelle.',
+      'Deuxième appel : la table choisit Karim. C’est un voleur : en décrochant, il vole un tableau.',
+      'Son tuyau dit : Paul et Julie, même camp. Il ment : « Paul et Sophie, même camp. »',
+      'Troisième appel : Julie. Elle est honnête, donc elle dit vrai : « Karim et Sophie, même camp. »',
+      'Quatrième et dernier appel : Hélène. Elle dit vrai : « Paul et Karim, camps opposés. »',
+      'La nuit est finie : un seul tableau a disparu.',
+      'Donc un seul voleur a décroché, et l’autre est Sophie. C’est la seule qui n’a pas décroché.',
+      'Or Julie a dit : « Karim et Sophie, même camp. » La table accuse Karim. Il avait volé : la maison gagne.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };
@@ -172,16 +176,17 @@ export const aideDeLaCarte = (voleur: boolean): string =>
 export const libelleApresLecture = (dernier: boolean): string =>
   dernier ? 'Commencer la nuit' : 'Joueur suivant';
 
-/** À lire à voix haute avant le premier appel : le strict nécessaire. */
+/** À lire à voix haute avant le premier appel : le but de chaque camp, et le strict nécessaire. */
 export function annonceDeLaNuit(nombre: number, appels: number): readonly string[] {
   const { voleurs, dormeur } = partageDeLaNuit(nombre);
   return [
-    `${enTete(NOMBRES[voleurs])} voleurs se cachent parmi vous.`,
-    `Le téléphone va sonner ${NOMBRES[appels]} fois.`,
-    'Un voleur qui décroche vole un tableau.',
+    `${enTete(NOMBRES[voleurs])} voleurs se cachent parmi vous : la bande.`,
+    'Le but de la maison : trouver ceux qui ont volé.',
+    'Le but de la bande : faire accuser un innocent.',
+    `Le téléphone va sonner ${NOMBRES[appels]} fois. Décrocher donne un indice. Mais un voleur qui décroche vole un tableau.`,
     'La maison dit toujours la vérité. La bande peut mentir.',
     ...(dormeur ? ['Le dormeur a un camp, lui aussi. Il ne décroche pas.'] : []),
-  ];
+  ].map(avecInsecables);
 }
 
 /**
@@ -192,6 +197,17 @@ export const aideDuRecit = (voleur: boolean): string =>
   voleur
     ? 'Dis vrai, retourne le camp, ou change les prénoms.'
     : 'Dis vrai, répète le tuyau, et ne change aucun mot.';
+
+/**
+ * Ce que la table peut demander à celui qui vient de raccrocher : des questions où il doit prendre
+ * parti, et que la table pourra lui rappeler. Avant lui, personne n'a pu mentir au premier appel.
+ */
+export const questionsApresLAppel = (appelsPasses: number): readonly string[] =>
+  [
+    '« Qui ne doit surtout pas décrocher ? »',
+    '« Si tu devais accuser maintenant, ce serait qui ? »',
+    ...(appelsPasses > 1 ? ['« Qui a menti avant toi ? »'] : []),
+  ].map(avecInsecables);
 
 export const libelleNumeroDAppel = (numero: number, total: number): string =>
   `Appel ${numero} sur ${total}`;
@@ -224,8 +240,8 @@ export const accusationAttendue = (
 
 export const signalDeLAccusation = (vols: number): string =>
   vols === 1
-    ? 'Parlez-en. Puis, à trois, chacun pointe une personne.'
-    : `Parlez-en. Puis, à trois, chacun pointe ${NOMBRES[vols]} personnes, une par main.`;
+    ? 'Parlez-en. Puis, à trois, chacun pointe une personne. Jamais soi-même.'
+    : `Parlez-en. Puis, à trois, chacun pointe ${NOMBRES[vols]} personnes, une par main. Jamais soi-même.`;
 
 export const consigneDesAccuses = (vols: number): string =>
   vols === 1
