@@ -224,7 +224,7 @@ describe('PartieNuitComponent', () => {
     it('sonne chez quelqu’un, au son du réglage « Sons »', async () => {
       const montage = await monter(lireLesCartes());
       const { racine } = montage;
-      expect(elements(racine, 'annonce').length).toBe(4);
+      expect(elements(racine, 'annonce').length).toBe(5);
       await toucher(montage, bouton(racine, 'Commencer la nuit'));
       expect(titre(racine)).toBe('Le téléphone sonne');
       expect(textes(racine, 'appele')).toEqual(['Alice décroche.']);
@@ -406,6 +406,18 @@ describe('PartieNuitComponent', () => {
         'En cas d’égalité, Bruno choisit à voix haute entre les plus pointés.',
       ]);
       expect(racine.textContent).not.toMatch(/tir\S+ au sort/);
+    });
+
+    it('propose des questions à celui qui vient de raccrocher, et rappelle de ne pas se pointer', async () => {
+      const { racine } = await monter(passerLaNuit([BRUNO]));
+      expect(propre(element(racine, 'question-de-table').textContent)).toContain(
+        'Une question à Bruno',
+      );
+      expect(textes(racine, 'question-proposee')).toHaveLength(3);
+      expect(textes(racine, 'pointer')[0]).toContain('Jamais soi-même.');
+      TestBed.resetTestingModule();
+      const premier = await monter(passerLaNuit([]));
+      expect(textes(premier.racine, 'question-proposee')).toHaveLength(2);
     });
 
     it('une partie commencée avec trois appels annonce trois appels', async () => {

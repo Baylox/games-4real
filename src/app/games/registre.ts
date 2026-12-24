@@ -174,7 +174,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'ne-quittez-pas',
     titre: 'Ne quittez pas',
-    accroche: 'Le téléphone sonne. Qui décroche\u00a0? Et qui ment en raccrochant\u00a0?',
+    accroche: 'Des voleurs se cachent parmi vous. Décrochez, écoutez, démasquez-les.',
     joueursMin: MINIMUM_NUIT,
     joueursMax: MAXIMUM_NUIT,
     famille: 'menteurs',
