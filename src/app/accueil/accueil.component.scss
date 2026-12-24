@@ -1,3 +1,5 @@
+@use './jeu';
+
 :host {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--espace-6));
 }
@@ -66,16 +68,8 @@
   color: var(--texte-doux);
 }
 
-.jeu {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espace-4);
-  padding: var(--espace-4);
-  border: 1px solid rgb(185 194 214 / 22%);
-  border-radius: var(--rayon-grand);
-  background: var(--surface);
-  color: var(--texte);
-  text-decoration: none;
+// Dans la liste, toute la carte est un lien : elle répond au doigt.
+a.jeu {
   transition: transform var(--duree-retour) ease-out;
 
   &:active {
@@ -83,32 +77,9 @@
   }
 }
 
-:where(:root[data-contraste='fort']) .jeu {
-  border-color: var(--texte-doux);
-}
-
-.jeu__textes {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--espace-1);
-  min-width: 0;
-}
-
-.jeu__titre {
-  font-family: var(--police-titre);
-  color: var(--action);
-  font-size: var(--taille-intertitre);
-  line-height: 1.15;
-}
-
 // Sans joueurs, c'est l'ajout des joueurs qui doit attirer l'œil.
 .jeu--en-attente .jeu__titre {
   color: var(--texte);
-}
-
-.jeu__accroche {
-  color: var(--texte-doux);
 }
 
 .jeu__joueurs {

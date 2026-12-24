@@ -136,6 +136,11 @@ pendule d’échecs). Chaque jeu a son dessin (`src/app/accueil/icone-jeu/`), et
 manque des joueurs ou s’ils sont trop. Chaque jeu porte sa `famille` dans le registre ;
 les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 
+Sous la tablée, « On joue à quoi ? » propose un seul jeu, et « Un autre » en change. Le tirage
+(`src/app/accueil/choix/choix.ts`) ne regarde que le nombre de joueurs présents et le matériel coché,
+un jeu de cartes ou un échiquier, retenu sur l’appareil. Un duel d’échecs n’est proposé qu’à deux. Le
+dernier jeu joué et les jeux écartés ne reviennent qu’une fois les autres passés.
+
 ## Prérequis
 
 - Node.js 22.12 ou plus récent (la version de référence est dans `.nvmrc` : `nvm use`)
@@ -204,7 +209,7 @@ src/app/
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée, règles du jeu (but, étapes, détails repliés)
-  accueil/              liste des jeux par groupes, joueurs, reprise de partie, carte
+  accueil/              liste des jeux par groupes, joueurs, « On joue à quoi ? », reprise de partie, carte
                         d'installation, et un lien discret vers le classement s'il y a de quoi
   soiree/               page du classement de la soirée (#/soiree) : points, partage, titres, remise à
                         zéro, et liens vers le podium et le palmarès
@@ -477,7 +482,7 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil,
-  qui range les jeux par groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
+  qui range les jeux par groupes, dans l'ordre, et propose un jeu à la tablée (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
   l’aveugle, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
   ni la reprise ni « Rejouer », leurs adresses ramènent à l'accueil, la soirée entamée se termine, le
   palmarès nomme encore ces jeux, et un ancien texte de « Changer de téléphone » se reprend. La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`

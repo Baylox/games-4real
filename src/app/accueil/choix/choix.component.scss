@@ -1,0 +1,30 @@
+@use '../jeu';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.choix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.choix__materiel {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--espace-2);
+    padding: 0;
+  }
+}
+
+.choix__aucun,
+.jeu__accroche {
+  margin: 0;
+}
