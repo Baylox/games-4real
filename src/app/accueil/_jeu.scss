@@ -1,0 +1,35 @@
+// La carte d'un jeu : dans la liste de l'accueil, et sous « On joue à quoi ? ».
+.jeu {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-4);
+  padding: var(--espace-4);
+  border: 1px solid rgb(185 194 214 / 22%);
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+:where(:root[data-contraste='fort']) .jeu {
+  border-color: var(--texte-doux);
+}
+
+.jeu__textes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.jeu__titre {
+  font-family: var(--police-titre);
+  color: var(--action);
+  font-size: var(--taille-intertitre);
+  line-height: 1.15;
+}
+
+.jeu__accroche {
+  color: var(--texte-doux);
+}
