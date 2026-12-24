@@ -81,7 +81,7 @@ export function reglesDuJeu(): ReglesDuJeu {
     but: 'Marque le plus de points : remplis ton contrat secret aux cartes, sans que les autres le devinent.',
     etapes: [
       `Distribuez ${PLIS_PAR_MANCHE} cartes à chacun. Garde les tiennes cachées. Vous les jouerez une par une, en ${PLIS_PAR_MANCHE} tours. Chaque tour s’appelle un pli.`,
-      'Passez-vous le téléphone. Il te montre, à toi seul, deux contrats parmi six, comme ramasser le dernier pli. Choisis celui que tu veux remplir : c’est ton contrat secret.',
+      'Passez-vous le téléphone. Il te montre, à toi seul, deux contrats parmi six, par exemple ramasser le dernier pli. Choisis celui que tu veux remplir : c’est ton contrat secret.',
       'Posez le téléphone au milieu. Chacun annonce à voix haute le contrat qu’il dit avoir choisi, et le touche à l’écran. Tu as le droit de mentir.',
       `Jouez les ${PLIS_PAR_MANCHE} plis. Le premier pose une carte, et les autres suivent sa couleur s’ils le peuvent. La plus forte carte de cette couleur ramasse le pli : l’as, puis le roi. Celui qui ramasse touche son prénom et commence le pli suivant.`,
       'Discutez. Puis chacun, en secret sur le téléphone, accuse un seul joueur d’avoir choisi tel contrat. Si c’est juste, l’accusateur marque 1\u00a0point. Si c’est faux, l’accusé marque 1\u00a0point.',
