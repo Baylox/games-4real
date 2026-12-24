@@ -13,6 +13,7 @@ const ACTIONS: ActionsAffichees = {
   prendrePossible: true,
   accusations: 2,
   accuserPossible: true,
+  paireDeduite: false,
 };
 
 const coteAvec = (actions: ActionsAffichees | null): CoteAffiche => ({

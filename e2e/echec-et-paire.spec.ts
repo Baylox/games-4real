@@ -272,6 +272,32 @@ test('accusation fausse, puis juste : les paires deviennent fragiles', async ({ 
   await expect(page.getByTestId('titre-fin')).toHaveText('Échec et paire : Bruno gagne');
 });
 
+test('par élimination, la paire ne fait plus de doute : on ne peut plus l’accuser', async ({
+  page,
+}) => {
+  await inscrireLesJoueurs(page, FAMILLE);
+  await ouvrirLeJeu(page);
+  await reglerLExemple(page);
+  await lancerLaPartie(page);
+  const [, paireDeBruno] = await decouvrirLesPaires(page, 'Léa', 'Bruno');
+  await toucher(page, 'Commencer');
+  const [premier, second] = (Object.keys(PIECE) as Paire[]).filter((p) => p !== paireDeBruno);
+  const jAccuse = cote(page, 'blancs').getByRole('button', { name: 'J’accuse (1)' });
+
+  await prendre(page, 'blancs', PIECE[premier]);
+  await moitie(page, 'blancs').click();
+  await moitie(page, 'noirs').click();
+  await expect(jAccuse).toBeEnabled();
+  await prendre(page, 'blancs', PIECE[second]);
+  await moitie(page, 'blancs').click();
+  await moitie(page, 'noirs').click();
+
+  await expect(jAccuse).toBeDisabled();
+  await expect(cote(page, 'blancs')).toContainText('Paire devinée\u00a0: prends les deux pièces.');
+  await prendre(page, 'blancs', PIECE[paireDeBruno]);
+  await annonce(page, 'Touché, Léa : plus qu’une');
+});
+
 test('avec la pendule, reprise après un rechargement : paires, prises et temps gardés, en pause', async ({
   page,
 }) => {

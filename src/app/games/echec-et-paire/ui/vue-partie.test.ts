@@ -94,6 +94,7 @@ describe('vueDeLaPartie', () => {
         prendrePossible: true,
         accusations: 1,
         accuserPossible: true,
+        paireDeduite: false,
       });
 
       const enPause = pendule(figer(mettreEnPause(auTourDeBruno(AVEC_PENDULE), apres(30_000))));

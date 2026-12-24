@@ -84,6 +84,8 @@ describe('les règles de Échec et paire', () => {
       'On accuse à son tour',
       'ni fragile, ni touchée',
       'Une prise ou une accusation par tour, pas les deux',
+      'Il te faut un doute',
+      'Tu ne peux plus accuser : prends ses deux pièces',
       'L’autre attend le tour suivant',
       'son type reste secret',
       'Avec la pendule',
@@ -246,7 +248,8 @@ describe('libellés d’Échec et paire', () => {
   });
 
   it('rappelle au joueur au trait qu’il déclare avant de finir son tour', () => {
-    assert.equal(consigneDuTour(), 'Une prise ou une accusation, pas les deux.');
+    assert.equal(consigneDuTour(false), 'Une prise ou une accusation, pas les deux.');
+    assert.equal(consigneDuTour(true), 'Paire devinée\u00a0: prends les deux pièces.');
   });
 
   it('compte les accusations restantes sur « J’accuse »', () => {
