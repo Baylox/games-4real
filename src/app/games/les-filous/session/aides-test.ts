@@ -8,7 +8,9 @@ import {
   confirmerLeCompte,
   demarrerSession,
   devoiler,
+  noterAnnonce,
   noterPli,
+  ordreDeJeu,
   ouvrirLesAccusations,
   suite,
   verdictSuivant,
@@ -22,6 +24,7 @@ export const [ALICE, BRUNO, CHLOE, DAVID] = [0, 1, 2, 3];
 
 /** La manche racontée dans les règles. */
 export const CONTRATS_RACONTES: readonly Contrat[] = ['paire', 'gourmand', 'discret', 'dernier'];
+export const ANNONCES_RACONTEES: readonly Contrat[] = ['jumeau', 'suiveur', 'discret', 'discret'];
 export const PLIS_RACONTES: readonly number[] = [ALICE, ALICE, DAVID, CHLOE, BRUNO, DAVID];
 export const ACCUSATIONS_RACONTEES: readonly Accusation[] = [
   { cible: DAVID, contrat: 'dernier' },
@@ -53,8 +56,8 @@ export function avecLesContrats(
 const joueurAuTelephone = (session: SessionFilous): number =>
   'joueur' in session.etape ? session.etape.joueur : -1;
 
-/** De la donne aux annonces. */
-export function distribuer(
+/** De la donne à la première annonce. */
+export function choisirTous(
   depart: SessionFilous = avecLesContrats(demarrer()),
   contrats: readonly Contrat[] = CONTRATS_RACONTES,
 ): SessionFilous {
@@ -63,6 +66,24 @@ export function distribuer(
     session = choisirContrat(session, contrats[joueurAuTelephone(session)]);
   }
   return figer(session);
+}
+
+/** De la donne à la dernière annonce : il ne reste qu'à jouer les plis. */
+export function distribuer(
+  depart?: SessionFilous,
+  contrats?: readonly Contrat[],
+  annonces: readonly Contrat[] = ANNONCES_RACONTEES,
+): SessionFilous {
+  const session = choisirTous(depart, contrats);
+  return figer(
+    ordreDeJeu(session).reduce((suivante, id) => noterAnnonce(suivante, id, annonces[id]), session),
+  );
+}
+
+/** La même partie, enregistrée avant que le téléphone note les annonces : le champ n'existe pas. */
+export function sansAnnonces(session: SessionFilous): SessionFilous {
+  const manches = session.manches.map((manche) => ({ ...manche, annonces: undefined }));
+  return figer(JSON.parse(JSON.stringify({ ...session, manches })) as SessionFilous);
 }
 
 /** De la donne au compte des plis. */
@@ -95,12 +116,14 @@ export function toutReveler(depart: SessionFilous = accuserTous()): SessionFilou
   return figer(session);
 }
 
-/** Une manche racontée de plus, de la donne au bilan : 4 points, 1, 2 et 0. */
+/** Une manche racontée de plus, de la donne au bilan : 4 points, 1, 3 et 1. */
 export function mancheRacontee(
   depart: SessionFilous = demarrer(),
   accusations: readonly Accusation[] = ACCUSATIONS_RACONTEES,
+  annonces: readonly Contrat[] = ANNONCES_RACONTEES,
 ): SessionFilous {
-  return toutReveler(accuserTous(jouerLesPlis(distribuer(avecLesContrats(depart))), accusations));
+  const annoncee = distribuer(avecLesContrats(depart), CONTRATS_RACONTES, annonces);
+  return toutReveler(accuserTous(jouerLesPlis(annoncee), accusations));
 }
 
 /** Alice gagne en deux manches, avec 8 points. */

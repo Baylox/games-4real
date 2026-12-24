@@ -19,6 +19,7 @@ import {
   corrigerPli,
   demarrerSession,
   devoiler,
+  noterAnnonce,
   noterPli,
   ouvrirLesAccusations,
   rejouer,
@@ -70,6 +71,10 @@ export class SessionFilousStore {
 
   choisirContrat(contrat: Contrat): void {
     this.appliquerDuPouce((session) => choisirContrat(session, contrat));
+  }
+
+  noterAnnonce(joueur: number, contrat: Contrat): void {
+    this.appliquerDuPouce((session) => noterAnnonce(session, joueur, contrat));
   }
 
   commencerLesPlis(): void {

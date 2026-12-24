@@ -12,6 +12,8 @@ export function cleDeLEcran(vue: VuePartie): string {
     case 'soupcons':
     case 'revelation':
       return `${vue.phase}:${vue.numero}:${vue.joueur.id}`;
+    case 'annonces':
+      return `annonces:${vue.numero}:${vue.joueur?.id ?? 'notees'}`;
     case 'plis':
       return `plis:${vue.numero}:${vue.pli}`;
     case 'fin':

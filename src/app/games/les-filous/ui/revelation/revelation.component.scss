@@ -10,12 +10,12 @@
 
 .revelation__scene {
   display: flex;
-  --largeur-carte: 5.5rem;
+  --largeur-carte: 3.6rem;
 
   align-items: center;
   justify-content: center;
   gap: var(--espace-4);
-  padding: var(--espace-5) var(--espace-4);
+  padding: var(--espace-3) var(--espace-4);
   border-radius: var(--rayon-grand);
   background:
     radial-gradient(60% 75% at 50% 50%, rgb(226 176 74 / 18%), transparent 75%),
@@ -39,7 +39,7 @@
 .revelation__pictogramme {
   background: none;
   color: var(--couleur-encre);
-  scale: 2;
+  scale: 1.3;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -66,11 +66,22 @@
 .revelation__gains {
   display: flex;
   flex-direction: column;
-  gap: var(--espace-2);
+  gap: var(--espace-1);
   margin: 0;
   padding: 0;
-  font-weight: 650;
   list-style: none;
+}
+
+.revelation__points {
+  gap: var(--espace-2);
+}
+
+.revelation__pour {
+  @include commun.mots-entiers;
+
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
 }
 
 // Le verdict se lit dans le texte ; la barre de couleur ne fait que l'appuyer.
@@ -92,15 +103,4 @@
 .revelation__resultat {
   font-size: var(--taille-intertitre);
   font-weight: 700;
-}
-
-// Le verdict doit se voir sans défiler : en grand texte, c'est l'image qui cède la place.
-:host-context([data-grand-texte]) .revelation__scene {
-  --largeur-carte: 3.6rem;
-
-  padding-block: var(--espace-3);
-
-  .revelation__pictogramme {
-    scale: 1.3;
-  }
 }
