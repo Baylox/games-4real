@@ -49,7 +49,7 @@ describe('les règles de Ne quittez pas', () => {
   it('racontent la partie dans l’ordre : les camps, le risque de décrocher, l’indice, la fin', () => {
     const reperes = [
       'la maison (les honnêtes) ou la bande (les voleurs)',
-      'personne n’appelle vraiment',
+      'pour de faux',
       'reçoit un indice',
       'si c’est un voleur, il vole',
       'que lui seul voit',

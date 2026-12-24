@@ -25,7 +25,7 @@ export function reglesDuJeu(): ReglesDuJeu {
     but: 'Des voleurs se cachent parmi vous : les honnêtes doivent les trouver, les voleurs doivent faire accuser un innocent.',
     etapes: [
       'Chacun lit son camp en secret : la maison (les honnêtes) ou la bande (les voleurs). Les voleurs se connaissent.',
-      'Le téléphone sonne : c’est le jeu, personne n’appelle vraiment. La personne qui décroche reçoit un indice. Mais si c’est un voleur, il vole un tableau.',
+      'Le téléphone sonne pour de faux. Qui décroche reçoit un indice. Mais si c’est un voleur, il vole un tableau.',
       'Le premier est tiré au sort. Ensuite, la table choisit qui décroche. On ne décroche qu’une seule fois.',
       'Qui décroche répond à voix haute à des questions que lui seul voit. Puis il lit son indice, le tuyau : deux autres joueurs sont du même camp, ou de camps opposés.',
       'Il raccroche et raconte son tuyau à la table. Le tuyau est toujours vrai, mais un voleur peut mentir en le racontant. La maison dit toujours la vérité.',
