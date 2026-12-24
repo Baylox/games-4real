@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { OptionParisComponent } from '../../../../shared/paris/option-paris.component';
+import { DemoEchecsComponent } from '../../../../shared/ui/demo-echecs/demo-echecs.component';
 import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -11,6 +12,7 @@ import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configurati
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration } from '../../domaine/types';
 import { configurationRetenue } from '../../session/reglages';
+import { demoDuJeu } from '../demo';
 import {
   descriptionSons,
   descriptionVibrations,
@@ -23,7 +25,7 @@ import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 
 @Component({
   selector: 'app-configuration-echecs-au-de',
-  imports: [RouterLink, OptionParisComponent, ReglesComponent],
+  imports: [DemoEchecsComponent, RouterLink, OptionParisComponent, ReglesComponent],
   templateUrl: './configuration-echecs-au-de.component.html',
   styleUrl: './configuration-echecs-au-de.component.scss',
   host: { class: 'ecran' },
@@ -40,6 +42,7 @@ export class ConfigurationEchecsAuDeComponent {
 
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDePartie();
+  protected readonly demo = demoDuJeu();
   protected readonly messageJoueursManquants = messageJoueursManquants();
 
   protected readonly sonsProposes = inject(SonService).disponible;
