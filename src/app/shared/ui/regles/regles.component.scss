@@ -45,6 +45,11 @@
   margin-bottom: var(--espace-3);
 }
 
+.regles__voix {
+  margin: 0 0 var(--espace-3);
+  font-size: var(--taille-detail);
+}
+
 .regles__but {
   color: var(--texte);
   font-weight: 650;

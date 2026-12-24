@@ -188,8 +188,8 @@ src/app/
     palmares/           soirées archivées (au plus 30, relues soirée par soirée) et tableau des
                         victoires : règles pures + PalmaresService, qui date l'archive avec HORLOGE
     preferences/        réglages mémorisés (affichage du mot, sons, vibrations, confort de lecture) : règles pures + services
-    voix/               lecture des règles à voix haute par le navigateur, seulement avec une voix
-                        française installée sur le téléphone (sans réseau)
+    voix/               lecture des règles à voix haute, sans réseau : phrases enregistrées dans
+                        `public/voix/`, sinon la voix française du téléphone
     veille/             l'écran reste allumé sur toute route `/<jeu>/partie` : règle pure, branchée une
                         seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
@@ -685,6 +685,22 @@ trois mots et 30 caractères au plus chacun, pas de doublon même inversé, 100 
 forment la catégorie « Mots de la famille », décochée par défaut, fusionnée aux mots du jeu au
 moment de tirer la paire (`session/mots-famille.ts`).
 
+## La voix des règles
+
+« Écouter » lit le but et les étapes de chaque jeu avec des phrases enregistrées à l'avance, dans
+`public/voix/` : un fichier MP3 par phrase, gardé hors ligne. Le nom du fichier vient du texte
+(`src/app/core/voix/enregistrements.ts`). S'il en manque un, la voix du téléphone lit à la place.
+
+Changer une phrase de `but` ou de `etapes` demande donc un nouvel enregistrement. Le test
+`enregistrements.test.ts` nomme les phrases à enregistrer et les fichiers à supprimer.
+
+Les enregistrements viennent de [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)
+(licence OpenRAIL-M) : voix `M5`, langue `fr`, 16 étapes, vitesse 1. Avant l'enregistrement, on retire
+les guillemets, on écrit les nombres en lettres, et on corrige la prononciation de quelques mots
+(« gagnent » écrit « gagne », « camps » écrit « kan »). Une transcription automatique relit ensuite
+chaque son. Les fichiers sont en mono, à 48 kbit/s. La licence
+demande de signaler une voix de synthèse : l'écran l'écrit sous le bouton.
+
 ## Changer de téléphone
 
 Tout reste sur l'appareil, mais on peut emporter ses réglages sur un autre téléphone sans serveur.
@@ -785,5 +801,5 @@ Pour forcer la mise à jour sur un téléphone :
 Ne pas « effacer les données du site » pour cela : les joueurs, les scores et la partie en cours
 partiraient avec.
 
-Un nouveau type de fichier dans `public/` (autre que `.png`, `objets/`, `favicon.svg` et le manifeste) doit
+Un nouveau type de fichier dans `public/` (autre que `.png`, `objets/`, `voix/`, `favicon.svg` et le manifeste) doit
 être ajouté à `ngsw-config.json`, sinon il manquera hors ligne.
