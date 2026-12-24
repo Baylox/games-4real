@@ -156,3 +156,17 @@ test('les objets illustrés des jeux s’affichent aussi sans réseau', async ({
   );
   expect(largeurs).toEqual([480, 640, 640]);
 });
+
+test('les règles enregistrées se chargent aussi sans réseau', async ({ page, context }) => {
+  await page.goto('./');
+  await attendreLeSiteEnCache(page);
+  await context.setOffline(true);
+  await page.reload();
+
+  // « Deux complices se cherchent… », la première phrase des Complices.
+  const taille = await page.evaluate(async () => {
+    const reponse = await fetch('voix/c784cfa4-67.mp3');
+    return reponse.ok ? (await reponse.blob()).size : 0;
+  });
+  expect(taille).toBeGreaterThan(5_000);
+});
