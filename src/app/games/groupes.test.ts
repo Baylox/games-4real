@@ -12,7 +12,7 @@ describe('groupes de jeux de l’accueil', () => {
       [
         ['menteurs', 'Qui ment\u00a0?'],
         ['cartes', 'Avec un jeu de cartes'],
-        ['vite', 'Vite joués'],
+        ['vite', 'Vite joué'],
         ['echiquier', 'Avec un échiquier'],
       ],
     );
@@ -50,7 +50,7 @@ describe('groupes de jeux de l’accueil', () => {
       [
         ['Qui ment\u00a0?', ['L’intrus', 'Les faussaires', 'Les complices', 'Ne quittez pas']],
         ['Avec un jeu de cartes', ['Les filous']],
-        ['Vite joués', ['La bombe', 'Le grain de sable']],
+        ['Vite joué', ['La bombe']],
         [
           'Avec un échiquier',
           ['La taupe', 'Échec et paire', 'Échecs au dé', 'La pendule d’échecs'],
