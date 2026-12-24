@@ -41,6 +41,22 @@ export const REGLAGES_PAR_DEFAUT: ReglagesIntrus = {
   categories: CATEGORIES_DU_JEU,
 };
 
+/** Les catégories du jeu avant que les réglages ne retiennent celles qu'ils connaissaient. */
+const CATEGORIES_D_ORIGINE: readonly string[] = [
+  'noel-et-fetes',
+  'a-table',
+  'vie-de-famille-et-maison',
+  'loisirs-et-jeux',
+  'cinema-tele-et-musique',
+  'animaux-et-nature',
+  'voyages-et-lieux',
+  'vie-quotidienne-et-objets',
+  'boulot-et-paperasse',
+  'star-wars',
+  'comics-et-super-heros',
+  'heroic-fantasy',
+];
+
 const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
   typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 
@@ -57,10 +73,23 @@ function booleen(brut: Record<string, unknown>, champ: keyof ReglagesIntrus): bo
   return typeof valeur === 'boolean' ? valeur : (REGLAGES_PAR_DEFAUT[champ] as boolean);
 }
 
+/**
+ * Les catégories enregistrées, plus celles ajoutées au jeu depuis : elles arrivent cochées si
+ * l'appareil gardait la plupart des catégories qu'il connaissait. Un choix étroit reste tel quel.
+ */
+function avecLesNouvelles(gardees: readonly string[], connues: readonly string[]): string[] {
+  const connuesGardees = connues.filter((id) => gardees.includes(id));
+  const nouvelles =
+    connuesGardees.length * 2 > connues.length
+      ? CATEGORIES_DU_JEU.filter((id) => !connues.includes(id) && !gardees.includes(id))
+      : [];
+  return [...gardees, ...nouvelles];
+}
+
 /** Les réglages retenus, chaque valeur illisible remplacée par sa valeur par défaut. */
 export function lireReglages(stockage: Stockage): ReglagesIntrus {
   const brut = stockage.lire<Record<string, unknown>>(CLE_REGLAGES_INTRUS, {}, estObjet);
-  const { nombreIntrus, minuteurDiscussion, categories } = brut;
+  const { nombreIntrus, minuteurDiscussion, categories, categoriesConnues } = brut;
   return {
     nombreIntrus: estNombreIntrus(nombreIntrus) ? nombreIntrus : REGLAGES_PAR_DEFAUT.nombreIntrus,
     joueurSansMot: booleen(brut, 'joueurSansMot'),
@@ -72,7 +101,12 @@ export function lireReglages(stockage: Stockage): ReglagesIntrus {
     voteSecret: booleen(brut, 'voteSecret'),
     indicesChronometres: booleen(brut, 'indicesChronometres'),
     enqueteur: booleen(brut, 'enqueteur'),
-    categories: estListeDeTextes(categories) ? categories : REGLAGES_PAR_DEFAUT.categories,
+    categories: estListeDeTextes(categories)
+      ? avecLesNouvelles(
+          categories,
+          estListeDeTextes(categoriesConnues) ? categoriesConnues : CATEGORIES_D_ORIGINE,
+        )
+      : REGLAGES_PAR_DEFAUT.categories,
   };
 }
 
@@ -90,7 +124,7 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
     enqueteur: configuration.enqueteur ?? false,
     categories: configuration.categories,
   };
-  stockage.ecrire(CLE_REGLAGES_INTRUS, reglages);
+  stockage.ecrire(CLE_REGLAGES_INTRUS, { ...reglages, categoriesConnues: CATEGORIES_DU_JEU });
 }
 
 /**

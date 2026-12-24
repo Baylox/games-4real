@@ -667,7 +667,7 @@ Les paires de L'intrus sont dans `src/app/games/intrus/data/paires.json`, rangé
 
 Chaque paire réunit deux mots proches mais distincts, pensés pour des adultes (trois mots et
 30 caractères au plus pour chacun). Le test `paires.test.ts` vérifie le fichier (forme, longueur,
-typographie, doublons même inversés, au moins 15 paires par catégorie) : lancez
+typographie, doublons même inversés, au moins 20 paires par catégorie, aucun mot dans plus de deux paires) : lancez
 `npm run test:domaine` après chaque modification. Une nouvelle catégorie apparaît d'elle-même
 dans l'écran de configuration, dans la famille « Pour tout le monde » ; les univers qui demandent
 de connaître l'œuvre (Star Wars, comics, heroic fantasy) sont rangés dans « Pour les fans »
