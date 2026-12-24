@@ -124,7 +124,8 @@ async function lireLaConfirmation(
   await page.getByTestId('bouton-mot').hover();
   await page.clock.fastForward(UN_INSTANT);
   await page.mouse.down();
-  const texte = ((await carte.textContent()) ?? '').trim();
+  const texte = ((await page.getByTestId('effet').textContent()) ?? '').trim();
+  await expect(page.getByTestId('conseil')).toHaveText(/^Conseil\s:/);
   await pendantLAppui();
   await page.mouse.up();
   await expect(carte).toHaveCount(0);

@@ -97,16 +97,16 @@ describe('la carte', () => {
     assert.equal(introDeLAlibi(false), 'Tu étais');
   });
 
-  it('donne à chaque camp sa mission, aussi longue pour l’un que pour l’autre', () => {
+  it('donne à chaque camp sa mission et un conseil, texte aussi long pour l’un que pour l’autre', () => {
     const complice = aideDeLaCarte(true);
     const innocent = aideDeLaCarte(false);
     assert.equal(
       innocent.replaceAll('\u00a0', ' '),
-      'Trouve les deux complices. Tu peux te faire passer pour l’un d’eux : ils se tromperont.',
+      'Trouve les deux complices. Conseil : fais semblant d’en être un, ils se tromperont.',
     );
     assert.equal(
       complice.replaceAll('\u00a0', ' '),
-      'Trouve l’autre complice. Méfie-toi des innocents : ils mentent pour te tromper.',
+      'Trouve l’autre complice. Conseil : méfie-toi des innocents, ils te piègent.',
     );
     assert.ok(Math.abs(complice.length - innocent.length) <= 8);
   });

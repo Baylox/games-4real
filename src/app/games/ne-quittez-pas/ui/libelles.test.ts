@@ -131,8 +131,17 @@ describe('la carte', () => {
   it('tient en quelques mots, autant pour un voleur que pour la maison', () => {
     assert.equal(libelleDuCamp(true), 'La bande');
     assert.equal(libelleDuCamp(false), 'La maison');
-    assert.equal(aideDeLaCarte(true), 'Tu as le droit de mentir.');
-    assert.equal(aideDeLaCarte(false), 'Dis toujours la vérité.');
+    const bande = aideDeLaCarte(true);
+    const maison = aideDeLaCarte(false);
+    assert.equal(
+      simple(bande),
+      'Tu as le droit de mentir. Conseil : essaie de décrocher, toi aussi.',
+    );
+    assert.equal(
+      simple(maison),
+      'Dis toujours la vérité. Conseil : méfie-toi de qui veut décrocher.',
+    );
+    assert.ok(Math.abs(bande.length - maison.length) <= 5);
     assert.equal(consigneLecture('maintenir', false), 'Maintiens ici pour lire ta carte');
     assert.equal(consigneLecture('maintenir', true), 'Relâche pour cacher ta carte');
     assert.equal(consigneLecture('toucher', false), 'Touche ici pour lire ta carte');

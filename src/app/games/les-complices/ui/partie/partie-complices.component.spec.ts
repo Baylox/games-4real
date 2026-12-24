@@ -170,7 +170,7 @@ describe('PartieComplicesComponent', () => {
         'Complice',
         'Vous étiez',
         'au casino',
-        'Trouve l’autre complice. Méfie-toi des innocents : ils mentent pour te tromper.',
+        'Trouve l’autre complice. Conseil : méfie-toi des innocents, ils te piègent.',
       ]);
       expect(elements(montage.racine, 'carte')).toHaveLength(0);
       expect(montage.racine.textContent).not.toContain('casino');
@@ -181,7 +181,7 @@ describe('PartieComplicesComponent', () => {
         'Innocent',
         'Tu étais',
         'au zoo',
-        'Trouve les deux complices. Tu peux te faire passer pour l’un d’eux : ils se tromperont.',
+        'Trouve les deux complices. Conseil : fais semblant d’en être un, ils se tromperont.',
       ]);
     });
 

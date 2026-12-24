@@ -15,6 +15,9 @@
 .confirmation__contenu {
   @include commun.mots-entiers;
 
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
   align-self: center;
   // Le texte ne touche pas le liseré de la carte, même en « Lecture facile ».
   padding-inline: var(--espace-3);
@@ -22,4 +25,11 @@
   font-weight: 650;
   line-height: 1.4;
   text-wrap: balance;
+}
+
+// Un conseil, pas une règle : en plus petit, sous l'effet du choix.
+.confirmation__conseil {
+  font-size: var(--taille-detail);
+  font-weight: 400;
+  line-height: 1.3;
 }

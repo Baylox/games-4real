@@ -13,6 +13,7 @@ import {
   chapeauDebat,
   chapeauEgalite,
   chapeauFin,
+  conseilPourLeDebat,
   consigneConfirmation,
   consigneLecture,
   exempleDePartie,
@@ -253,6 +254,14 @@ describe('la carte lue la nuit', () => {
     assert.ok(Math.abs(honnete.length - faussaire.length) <= 5);
     assert.equal(aideDuChoix('honnete', true), 'Peut-être faux. Dernière nuit.');
     assert.equal(aideDuChoix('faussaire', true), 'Toujours vrai. Dernière nuit.');
+  });
+
+  it('donne un conseil pour le débat, aussi long pour un camp que pour l’autre', () => {
+    const honnete = conseilPourLeDebat('honnete').replaceAll('\u00a0', ' ');
+    const faussaire = conseilPourLeDebat('faussaire').replaceAll('\u00a0', ' ');
+    assert.equal(honnete, 'Conseil : demande qui a lu quoi.');
+    assert.equal(faussaire, 'Conseil : invente ton télégramme.');
+    assert.ok(Math.abs(honnete.length - faussaire.length) <= 5);
   });
 
   it('confirme le choix : qui lira un faux, ou que rien ne change', () => {
