@@ -187,6 +187,7 @@ async function faireSonnerChez(
 ): Promise<void> {
   await expect(titre(page)).toHaveText('Qui décroche\u00a0?');
   await toucher(page, 'Choisir qui décroche');
+  await expect(titre(page)).toHaveText('Qui est le plus pointé\u00a0?');
   await verifier('designation');
   await choix(page, prenom).click();
   await toucher(page, 'Faire sonner');
