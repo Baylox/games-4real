@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DemoEchecsComponent } from './demo-echecs.component';
 import { ecrireDemo } from './demo';
 import { POSITION_DE_DEPART } from './echiquier';
@@ -50,6 +50,33 @@ async function toucher({ fixture, racine }: Montage, repere: string): Promise<vo
 }
 
 describe('DemoEchecsComponent', () => {
+  // jsdom ne sait pas défiler.
+  const defiler = vi.fn();
+  beforeEach(() => {
+    defiler.mockClear();
+    Element.prototype.scrollIntoView = defiler;
+  });
+
+  it('vient en haut de l’écran à l’ouverture, et seulement là', async () => {
+    const montage = await monter(false);
+    expect(defiler).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const ouvert = await monter();
+    expect(defiler).toHaveBeenCalledTimes(1);
+    await toucher(ouvert, 'demo-suivant');
+    expect(defiler).toHaveBeenCalledTimes(1);
+    expect(montage.racine.querySelector('details')!.open).toBe(false);
+  });
+
+  it('met les boutons juste sous l’échiquier, le texte après', async () => {
+    const { racine } = await monter();
+    const reperes = [...racine.querySelectorAll('[data-testid]')].map((e) =>
+      e.getAttribute('data-testid'),
+    );
+    const ordre = ['demo-blancs', 'demo-etape', 'demo-precedent', 'demo-suivant', 'demo-texte'];
+    expect(reperes.filter((repere) => ordre.includes(repere!))).toEqual(ordre);
+  });
+
   it('est replié, sans rien dessiner, jusqu’à ce qu’on l’ouvre', async () => {
     const { racine } = await monter(false);
     expect(racine.querySelector('details')!.open).toBe(false);

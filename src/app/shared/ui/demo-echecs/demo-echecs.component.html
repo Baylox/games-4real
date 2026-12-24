@@ -1,4 +1,4 @@
-<details class="demo" data-testid="demo" (toggle)="surBascule($event)">
+<details #volet class="demo" data-testid="demo" (toggle)="surBascule($event)">
   <summary>
     <svg class="demo__signe" viewBox="0 0 100 100" aria-hidden="true">
       <path [attr.d]="silhouettes.cavalier" />
@@ -57,23 +57,9 @@
     </div>
     <p class="visuellement-cache" [id]="idPosition">{{ position() }}</p>
 
-    <!-- Les textes de toutes les étapes se superposent : la place est prise d'avance, et les
-         boutons ne bougent pas sous le doigt. Seul le premier se voit et se lit. -->
-    <div class="superposes demo__textes">
-      <div class="demo__texte" aria-live="polite" data-testid="demo-texte">
-        <ng-container
-          *ngTemplateOutlet="recit; context: { $implicit: etape(), rang: rang(), reel: true }"
-        />
-      </div>
-      @for (autre of demo().etapes; track $index) {
-        <div class="demo__texte gabarit" aria-hidden="true">
-          <ng-container
-            *ngTemplateOutlet="recit; context: { $implicit: autre, rang: $index, reel: false }"
-          />
-        </div>
-      }
-    </div>
-
+    <p class="demo__etape" data-testid="demo-etape">
+      Étape {{ rang() + 1 }} sur {{ demo().etapes.length }}
+    </p>
     <div class="demo__boutons">
       <button
         type="button"
@@ -92,6 +78,19 @@
       >
         {{ derniere() ? 'Revoir' : 'Suivant' }}
       </button>
+    </div>
+
+    <!-- Les textes de toutes les étapes se superposent : la place est prise d'avance, et la page
+         ne bouge pas d'une étape à l'autre. Seul le premier se voit et se lit. -->
+    <div class="superposes demo__textes">
+      <div class="demo__texte" aria-live="polite" data-testid="demo-texte">
+        <ng-container *ngTemplateOutlet="recit; context: { $implicit: etape(), reel: true }" />
+      </div>
+      @for (autre of demo().etapes; track $index) {
+        <div class="demo__texte gabarit" aria-hidden="true">
+          <ng-container *ngTemplateOutlet="recit; context: { $implicit: autre, reel: false }" />
+        </div>
+      }
     </div>
   }
 </details>
@@ -119,19 +118,19 @@
     ></span>
     @for (prenom of joueursDe(camp); track prenom) {
       <span class="bande__joueur" [class.bande__joueur--actif]="prenom === etape.joueur"
-        >{{ prenom }}{{ prenom === etape.joueur ? ' joue' : '' }}</span
-      >
+        >{{ prenom }}
+        @if (prenom === etape.joueur) {
+          <span class="visuellement-cache">joue</span>
+        }
+      </span>
     }
   </p>
   @if (secretDe(etape, camp); as secret) {
-    <p class="bande__secret"><strong>Secret&nbsp;:</strong> {{ secret }}</p>
+    <p class="bande__secret">{{ secret }}</p>
   }
 </ng-template>
 
-<ng-template #recit let-etape let-rang="rang" let-reel="reel">
-  <p class="demo__etape" [attr.data-testid]="reel ? 'demo-etape' : null">
-    Étape {{ rang + 1 }} sur {{ demo().etapes.length }}
-  </p>
+<ng-template #recit let-etape let-reel="reel">
   <p>{{ etape.texte }}</p>
   @if (etape.telephone) {
     <p class="demo__telephone" [attr.data-testid]="reel ? 'demo-telephone' : null">

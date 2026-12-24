@@ -18,7 +18,7 @@
 }
 
 .demo {
-  padding: 0 var(--espace-3);
+  padding: 0 var(--espace-2);
   border-radius: var(--rayon);
   background: var(--surface-creuse);
   // Un filet or : la démo se remarque sous les règles.
@@ -123,8 +123,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espace-1) var(--espace-3);
-  min-height: 2rem;
+  gap: var(--espace-1);
   font-size: var(--taille-detail);
 }
 
@@ -132,7 +131,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espace-2);
+  gap: var(--espace-1);
 }
 
 .bande__pion {
@@ -149,10 +148,19 @@
 }
 
 .bande__joueur {
-  padding: 0.1rem var(--espace-2);
+  padding: 0.1rem var(--espace-1);
   border-radius: var(--rayon-petit);
   color: var(--texte-doux);
   font-weight: 650;
+}
+
+// Le joueur au trait se voit aussi sans la couleur : une flèche précède son prénom.
+.bande__joueur--actif::before {
+  display: inline-block;
+  margin-right: var(--espace-1);
+  border-block: 0.35em solid transparent;
+  border-left: 0.5em solid currentcolor;
+  content: '';
 }
 
 .bande__joueur--actif {
@@ -161,7 +169,7 @@
 }
 
 .bande__secret {
-  padding: 0.1rem var(--espace-2);
+  padding: 0 var(--espace-1);
   border: 1px dashed var(--texte-doux);
   border-radius: var(--rayon-petit);
   color: var(--texte);
@@ -182,7 +190,7 @@
 }
 
 .demo__textes {
-  margin-top: var(--espace-3);
+  margin-block: var(--espace-3);
 }
 
 .demo__texte {
@@ -195,6 +203,7 @@
   color: var(--texte-doux);
   font-size: var(--taille-detail);
   font-weight: 650;
+  text-align: center;
 }
 
 .demo__telephone {
@@ -208,8 +217,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--espace-3);
-  margin-top: var(--espace-4);
-  padding-bottom: var(--espace-3);
 
   .bouton {
     padding-inline: var(--espace-2);

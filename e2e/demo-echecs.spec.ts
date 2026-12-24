@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { AFFICHAGES, choisirLAffichage } from './confort';
+import { AFFICHAGES, choisirLAffichage, estAgrandi } from './confort';
 
 const DEMOS = [
   {
@@ -18,6 +18,24 @@ test.use({ viewport: { width: LARGEUR, height: HAUTEUR } });
 
 const suivant = (page: Page) => page.getByTestId('demo-suivant');
 
+/** Ce qui dépasse de l'écran, ou passe sous la barre collante « Lancer la partie ». */
+async function horsDeVue(page: Page, reperes: readonly string[]): Promise<string[]> {
+  return page.evaluate((cibles) => {
+    const barre = document.querySelector('.zone-pouce')!.getBoundingClientRect().top;
+    return cibles.filter((cible) => {
+      const { top, bottom } = document.querySelector(cible)!.getBoundingClientRect();
+      // Du texte, on demande le début : deux lignes.
+      return top < -0.5 || (cible.includes('demo-texte') ? top + 54 : bottom) > barre + 0.5;
+    });
+  }, reperes);
+}
+
+const ESSENTIEL = [
+  'svg.echiquier',
+  '[data-testid="demo-precedent"]',
+  '[data-testid="demo-suivant"]',
+] as const;
+
 async function ouvrir(page: Page, { adresse, jeu }: (typeof DEMOS)[number]): Promise<void> {
   await page.goto(adresse);
   await expect(page.getByRole('heading', { name: jeu, level: 1 })).toBeVisible();
@@ -32,9 +50,18 @@ for (const affichage of AFFICHAGES) {
     // Vingt-six étapes mesurées.
     test.slow();
     await choisirLAffichage(page, affichage);
+    // Assez de joueurs pour les trois jeux : la barre « Lancer la partie » est là.
+    await page.goto('./#/joueurs');
+    for (const prenom of ['Léa', 'Bruno', 'Tom', 'Chloé']) {
+      await page.getByLabel('Prénom', { exact: true }).fill(prenom);
+      await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    }
     for (const demo of DEMOS) {
       const { adresse, etapes, fin } = demo;
       await ouvrir(page, demo);
+      const aVoir = estAgrandi(affichage)
+        ? ESSENTIEL
+        : ['[data-testid="demo-noirs"]', ...ESSENTIEL, '[data-testid="demo-texte"]'];
       const place = await suivant(page).evaluate((bouton) => (bouton as HTMLElement).offsetTop);
       for (let etape = 1; etape <= etapes; etape += 1) {
         await expect(page.getByTestId('demo-etape')).toHaveText(`Étape ${etape} sur ${etapes}`);
@@ -60,13 +87,15 @@ for (const affichage of AFFICHAGES) {
           await suivant(page).evaluate((bouton) => (bouton as HTMLElement).offsetTop),
           `${adresse}, étape ${etape}`,
         ).toBe(place);
+        // Plateau, boutons et début du texte se voient ensemble, sans défiler, à chaque étape.
+        expect(await horsDeVue(page, aVoir), `${adresse}, étape ${etape}`).toEqual([]);
         if (etape < etapes) {
           await suivant(page).click();
         }
       }
       await expect(page.getByTestId('demo-telephone')).toContainText(fin);
       await expect(suivant(page)).toHaveText('Revoir');
-      await page.getByTestId('demo').screenshot({
+      await page.screenshot({
         path: info.outputPath(`${adresse.replace('./#/', '')}.png`),
         animations: 'disabled',
       });

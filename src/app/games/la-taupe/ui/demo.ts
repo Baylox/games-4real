@@ -2,7 +2,7 @@ import { ecrireDemo, type DemoEchecs } from '../../../shared/ui/demo-echecs/demo
 import { POSITION_DE_DEPART } from '../../../shared/ui/demo-echecs/echiquier';
 import { libelleEnsuite, titreFin, titreJugement } from './libelles';
 
-const SECRETS = { blancs: 'Tom est la taupe', noirs: 'aucune taupe' };
+const SECRETS = { blancs: 'Taupe : Tom' };
 
 /** Le mat le plus court des échecs, un coup par joueur, puis le jugement : « Voir une démo ». */
 export function demoDuJeu(): DemoEchecs {

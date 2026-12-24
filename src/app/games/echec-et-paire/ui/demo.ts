@@ -6,8 +6,8 @@ const annonce = (joueur: 0 | 1, effet: Parameters<typeof texteAnnonce>[0]['effet
   `« ${texteAnnonce({ joueur, effet }, PRENOMS)} »`;
 
 const secrets = (blancs: string, noirs: string) => ({
-  blancs: `les tours${blancs}`,
-  noirs: `les fous${noirs}`,
+  blancs: `Secret : les tours${blancs}`,
+  noirs: `Secret : les fous${noirs}`,
 });
 const INTACTES = secrets('', '');
 const LEA_FRAGILE = secrets(', fragiles', '');

@@ -18,7 +18,7 @@ export interface EtapeDeDemo {
   readonly texte: string;
   readonly telephone?: string;
   /** Ce que seul le lecteur de la démo voit, à côté de chaque camp. */
-  readonly secrets?: Readonly<Record<CampAuxEchecs, string>>;
+  readonly secrets?: Readonly<Partial<Record<CampAuxEchecs, string>>>;
 }
 
 export interface DemoEchecs {
@@ -30,6 +30,11 @@ export interface DemoEchecs {
   readonly etapes: readonly EtapeDeDemo[];
 }
 
+const typographier = (secrets: NonNullable<EtapeDeDemo['secrets']>): typeof secrets =>
+  Object.fromEntries(
+    Object.entries(secrets).map(([camp, secret]) => [camp, avecInsecables(secret)]),
+  );
+
 /** Une démo écrite avec des espaces simples, rendue avec la typographie française. */
 export function ecrireDemo(demo: DemoEchecs): DemoEchecs {
   return {
@@ -37,6 +42,7 @@ export function ecrireDemo(demo: DemoEchecs): DemoEchecs {
     etapes: demo.etapes.map((etape) => ({
       ...etape,
       texte: avecInsecables(etape.texte),
+      ...(etape.secrets === undefined ? {} : { secrets: typographier(etape.secrets) }),
       ...(etape.telephone === undefined ? {} : { telephone: avecInsecables(etape.telephone) }),
     })),
   };

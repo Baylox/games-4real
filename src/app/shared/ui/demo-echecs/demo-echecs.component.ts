@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   decrireLaPosition,
   decrireLeCoup,
@@ -47,6 +57,9 @@ export class DemoEchecsComponent {
   protected readonly silhouettes = SILHOUETTES;
   protected readonly carreaux = CARREAUX;
   protected readonly idPosition = `position-demo-${(demosCreees += 1)}`;
+
+  private readonly injector = inject(Injector);
+  private readonly volet = viewChild.required<ElementRef<HTMLElement>>('volet');
 
   protected readonly ouverte = signal(false);
   protected readonly rang = signal(0);
@@ -103,8 +116,17 @@ export class DemoEchecsComponent {
     return secrets?.[camp] ?? null;
   }
 
+  /** À l'ouverture, la démo vient en haut de l'écran : l'échiquier et les boutons se voient ensemble. */
   protected surBascule(evenement: Event): void {
-    this.ouverte.set((evenement.target as HTMLDetailsElement).open);
+    const { open } = evenement.target as HTMLDetailsElement;
+    const vientDeSOuvrir = open && !this.ouverte();
+    this.ouverte.set(open);
+    if (vientDeSOuvrir) {
+      afterNextRender(
+        { write: () => this.volet().nativeElement.scrollIntoView({ block: 'start' }) },
+        { injector: this.injector },
+      );
+    }
   }
 
   /** Au bout, on repart du début. */
