@@ -1,9 +1,11 @@
 import { Component, inject, Injectable } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { HORLOGE } from '../../core/horloge.token';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../../core/joueurs/joueurs';
 import { creerStockageEnMemoire, type Stockage } from '../../core/stockage/stockage';
 import { StockageService } from '../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../core/toucher/toucher';
 import { BilanDesParisComponent } from './bilan-des-paris.component';
 import { OptionParisComponent } from './option-paris.component';
 import { creerParisDuJeu } from './paris-du-jeu';
@@ -37,6 +39,8 @@ interface Montage {
   readonly fixture: ComponentFixture<EssaiParisComponent>;
   readonly racine: HTMLElement;
   readonly stockage: Stockage;
+  /** Fait avancer l'horloge du téléphone. */
+  readonly attendre: (millisecondes: number) => void;
 }
 
 async function monter(
@@ -44,14 +48,24 @@ async function monter(
   stockage = creerStockageEnMemoire(),
 ): Promise<Montage> {
   stockage.ecrire(CLE_JOUEURS, presents);
+  let maintenant = 1_000_000;
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [JeuDEssai, { provide: StockageService, useValue: stockage }],
+    providers: [
+      JeuDEssai,
+      { provide: StockageService, useValue: stockage },
+      { provide: HORLOGE, useValue: () => maintenant },
+    ],
   });
   const fixture = TestBed.createComponent(EssaiParisComponent);
   fixture.autoDetectChanges();
   await fixture.whenStable();
-  return { fixture, racine: fixture.nativeElement as HTMLElement, stockage };
+  return {
+    fixture,
+    racine: fixture.nativeElement as HTMLElement,
+    stockage,
+    attendre: (millisecondes) => (maintenant += millisecondes),
+  };
 }
 
 const propre = (texte: string | null | undefined): string =>
@@ -60,7 +74,18 @@ const propre = (texte: string | null | undefined): string =>
 const lire = (racine: HTMLElement, testId: string): string =>
   propre(racine.querySelector(`[data-testid="${testId}"]`)?.textContent);
 
-async function toucher({ fixture, racine }: Montage, libelle: string): Promise<void> {
+/**
+ * Touche un bouton ou un choix, en prenant son temps : un toucher trop rapproché de l'arrivée
+ * de l'écran serait pris pour une maladresse. `aussitot` touche sans laisser passer le temps.
+ */
+async function toucher(
+  { fixture, racine, attendre }: Montage,
+  libelle: string,
+  { aussitot = false } = {},
+): Promise<void> {
+  if (!aussitot) {
+    attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+  }
   const cible = Array.from(racine.querySelectorAll<HTMLElement>('button, label')).find(
     (candidat) => propre(candidat.textContent) === libelle,
   );
@@ -161,6 +186,47 @@ describe('le pari de la table', () => {
     await toucher(montage, 'Clore les paris et jouer');
     expect(montage.racine.querySelector('app-prise-de-paris')).toBeNull();
     expect(propre(montage.racine.querySelector('app-bilan-des-paris')?.textContent)).toBe('');
+  });
+
+  describe('un double toucher sur « C’est parié »', () => {
+    const titre = (racine: HTMLElement) => propre(racine.querySelector('h1')?.textContent);
+
+    async function apresLePariDeTom(): Promise<Montage> {
+      const montage = await monter(TABLE);
+      await ouvrir(montage);
+      await parier(montage, ['Léa', 'Léa (blancs)', 'Nulle']);
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Emma');
+      return montage;
+    }
+
+    it('ne clôt pas les paris : Emma reste attendue', async () => {
+      const montage = await apresLePariDeTom();
+      await toucher(montage, 'Clore les paris et jouer', { aussitot: true });
+      expect(montage.racine.querySelector('app-prise-de-paris')).not.toBeNull();
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Emma');
+    });
+
+    it('n’ouvre pas les paris d’Emma sous les yeux de Tom', async () => {
+      const montage = await apresLePariDeTom();
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS - 1);
+      await toucher(montage, 'C’est moi', { aussitot: true });
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Emma');
+      expect(montage.racine.querySelector('input[type="radio"]')).toBeNull();
+    });
+
+    it('passé le délai, « C’est moi » ouvre les paris d’Emma', async () => {
+      const montage = await apresLePariDeTom();
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucher(montage, 'C’est moi', { aussitot: true });
+      expect(titre(montage.racine)).toBe('Emma, fais tes paris');
+    });
+
+    it('passé le délai, « Clore les paris et jouer » clôt les paris', async () => {
+      const montage = await apresLePariDeTom();
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucher(montage, 'Clore les paris et jouer', { aussitot: true });
+      expect(montage.racine.querySelector('app-prise-de-paris')).toBeNull();
+    });
   });
 
   it('oublie des paris abîmés, ou ceux d’un autre duel', async () => {
