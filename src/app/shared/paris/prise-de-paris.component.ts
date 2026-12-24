@@ -1,5 +1,7 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { HORLOGE } from '../../core/horloge.token';
 import { JoueursService } from '../../core/joueurs/joueurs.service';
+import { toucherTropRapproche } from '../../core/toucher/toucher';
 import { CarteComponent } from '../ui/carte/carte.component';
 import { revenirEnHautAChaqueEcran } from '../ui/haut-de-page';
 import { teinteDuPrenom } from '../ui/teintes';
@@ -30,11 +32,11 @@ import type { ParisDuJeu } from './paris-du-jeu';
           <button
             type="button"
             class="bouton bouton--principal bouton-geant"
-            (click)="enMain.set(true)"
+            (click)="prendreEnMain()"
           >
             C’est moi
           </button>
-          <button type="button" class="bouton bouton--discret" (click)="paris().clore()">
+          <button type="button" class="bouton bouton--discret" (click)="clore()">
             Clore les paris et jouer
           </button>
         </div>
@@ -164,6 +166,13 @@ export class PriseDeParisComponent {
   readonly paris = input.required<ParisDuJeu>();
 
   private readonly joueurs = inject(JoueursService);
+  private readonly horloge = inject(HORLOGE);
+
+  /**
+   * Heure du dernier « C’est parié ». Le second toucher d'un double toucher tombe sur l'écran
+   * « Passe le téléphone à… » : il ne doit ni ouvrir les paris du suivant, ni clore ceux des autres.
+   */
+  private dernierPari: number | null = null;
 
   protected readonly table = computed(() => this.paris().table());
   private readonly parieur = computed(() => this.paris().parieur());
@@ -210,7 +219,24 @@ export class PriseDeParisComponent {
   protected valider(): void {
     const [vainqueur, dame] = [this.vainqueur(), this.dame()];
     if (vainqueur !== null && dame !== null && this.complet()) {
+      this.dernierPari = this.horloge();
       this.paris().placer({ vainqueur, dame, fin: this.fin() });
     }
+  }
+
+  protected prendreEnMain(): void {
+    if (!this.maladresse()) {
+      this.enMain.set(true);
+    }
+  }
+
+  protected clore(): void {
+    if (!this.maladresse()) {
+      this.paris().clore();
+    }
+  }
+
+  private maladresse(): boolean {
+    return this.dernierPari !== null && toucherTropRapproche(this.dernierPari, this.horloge());
   }
 }
