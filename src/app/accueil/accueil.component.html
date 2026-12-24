@@ -38,34 +38,44 @@
 </section>
 
 <section class="section" aria-labelledby="titre-jeux">
-  <h2 #titreJeux id="titre-jeux" tabindex="-1">Les jeux</h2>
-  @for (groupe of groupesDeJeux; track groupe.famille; let premier = $first) {
-    <!-- Le premier groupe porte le titre de la section ; les suivants ont leur sous-titre. -->
-    @if (!premier) {
-      <h3 [id]="'titre-jeux-' + groupe.famille" class="accueil__groupe-titre">
-        {{ groupe.titre }}
-      </h3>
-    }
-    <ul
-      class="liste"
-      role="list"
-      data-testid="groupe-de-jeux"
-      [attr.aria-labelledby]="premier ? 'titre-jeux' : 'titre-jeux-' + groupe.famille"
-    >
-      @for (jeu of groupe.jeux; track jeu.id) {
-        <li>
-          <a
-            class="jeu"
-            [class.jeu--en-attente]="prenoms().length === 0"
-            [routerLink]="['/', jeu.id]"
-          >
-            <span class="jeu__titre">{{ jeu.titre }}</span>
-            <span class="jeu__accroche">{{ jeu.accroche }}</span>
-            <span class="jeu__joueurs">De {{ jeu.joueursMin }} à {{ jeu.joueursMax }} joueurs</span>
-          </a>
-        </li>
-      }
-    </ul>
+  <h2 #titreJeux id="titre-jeux" class="accueil__titre-jeux" tabindex="-1">Les jeux</h2>
+  @for (groupe of groupesDeJeux(); track groupe.famille) {
+    <div class="accueil__groupe" [attr.data-teinte]="groupe.teinte">
+      <div class="accueil__groupe-entete">
+        <h3 [id]="'titre-jeux-' + groupe.famille" class="accueil__groupe-titre">
+          {{ groupe.titre }}
+        </h3>
+        <p class="accueil__groupe-resume" data-testid="resume-du-groupe">{{ groupe.resume }}</p>
+      </div>
+      <ul
+        class="liste"
+        role="list"
+        data-testid="groupe-de-jeux"
+        [attr.aria-labelledby]="'titre-jeux-' + groupe.famille"
+      >
+        @for (jeu of groupe.jeux; track jeu.id) {
+          <li>
+            <a
+              class="jeu"
+              [class.jeu--en-attente]="prenoms().length === 0"
+              [routerLink]="['/', jeu.id]"
+            >
+              <app-icone-jeu [jeu]="jeu.id" />
+              <div class="jeu__textes">
+                <span class="jeu__titre">{{ jeu.titre }}</span>
+                <span class="jeu__accroche">{{ jeu.accroche }}</span>
+                <span
+                  class="jeu__joueurs"
+                  [class.jeu__joueurs--non]="!jeu.effectif.convient"
+                  data-testid="effectif"
+                  >{{ jeu.effectif.texte }}</span
+                >
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
   }
 </section>
 

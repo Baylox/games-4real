@@ -1,9 +1,11 @@
 /** Famille d'un jeu : elle décide du groupe où l'accueil le range. */
-export type FamilleDeJeu = 'soiree' | 'echecs' | 'autres';
+export type FamilleDeJeu = 'menteurs' | 'cartes' | 'vite' | 'echiquier';
 
 export interface DescriptionGroupe {
   readonly famille: FamilleDeJeu;
   readonly titre: string;
+  /** Ce que le groupe a de particulier, en une phrase courte. */
+  readonly resume: string;
 }
 
 export interface GroupeDeJeux<J> extends DescriptionGroupe {
@@ -12,9 +14,22 @@ export interface GroupeDeJeux<J> extends DescriptionGroupe {
 
 /** Les groupes de l'accueil, dans l'ordre où ils s'affichent. */
 export const GROUPES_DE_JEUX: readonly DescriptionGroupe[] = [
-  { famille: 'soiree', titre: 'Les jeux' },
-  { famille: 'echecs', titre: 'Les échecs' },
-  { famille: 'autres', titre: 'Les autres jeux' },
+  {
+    famille: 'menteurs',
+    titre: 'Qui ment\u00a0?',
+    resume: 'Des rôles cachés, des débats, des accusations.',
+  },
+  {
+    famille: 'cartes',
+    titre: 'Avec un jeu de cartes',
+    resume: 'Sortez 32 ou 52 cartes.',
+  },
+  { famille: 'vite', titre: 'Vite joués', resume: 'Pour s’échauffer, ou entre deux parties.' },
+  {
+    famille: 'echiquier',
+    titre: 'Avec un échiquier',
+    resume: 'Le téléphone accompagne une vraie partie.',
+  },
 ];
 
 /**

@@ -67,10 +67,10 @@ describe('registre des jeux', () => {
         'Les complices',
         'Les filous',
         'Ne quittez pas',
-        'La pendule d’échecs',
+        'La taupe',
         'Échec et paire',
         'Échecs au dé',
-        'La taupe',
+        'La pendule d’échecs',
         'Le grain de sable',
       ],
     );
@@ -78,18 +78,25 @@ describe('registre des jeux', () => {
 
   it('range chaque jeu dans sa famille, pour les groupes de l’accueil', () => {
     assert.deepEqual(Object.fromEntries(JEUX.map((jeu) => [jeu.id, jeu.famille])), {
-      intrus: 'soiree',
-      'la-bombe': 'soiree',
-      'les-faussaires': 'soiree',
-      'les-complices': 'soiree',
-      'les-filous': 'soiree',
-      'ne-quittez-pas': 'soiree',
-      'la-pendule': 'echecs',
-      'echec-et-paire': 'echecs',
-      'echecs-au-de': 'echecs',
-      'la-taupe': 'echecs',
-      'le-grain-de-sable': 'autres',
+      intrus: 'menteurs',
+      'la-bombe': 'vite',
+      'les-faussaires': 'menteurs',
+      'les-complices': 'menteurs',
+      'les-filous': 'cartes',
+      'ne-quittez-pas': 'menteurs',
+      'la-taupe': 'echiquier',
+      'echec-et-paire': 'echiquier',
+      'echecs-au-de': 'echiquier',
+      'la-pendule': 'echiquier',
+      'le-grain-de-sable': 'vite',
     });
+  });
+
+  it('signale les jeux où seuls deux joueurs s’affrontent', () => {
+    assert.deepEqual(
+      JEUX.filter((jeu) => jeu.enDuel).map((jeu) => jeu.id),
+      ['echec-et-paire', 'echecs-au-de', 'la-pendule'],
+    );
   });
 
   it('ne propose plus De 1 à 10, retiré : ni parmi les jeux, ni parmi les jeux à venir', () => {

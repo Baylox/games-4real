@@ -128,11 +128,11 @@ rien ; à L’intrus, 2 par civil gagnant, 6 par intrus ou dindon gagnant, 8 pou
 le lien « Le classement de la soirée », en bas de l’accueil, mène à la page qui les montre, puis au
 podium, au gage du dernier, à « Nouvelle soirée » et au palmarès.
 
-L’accueil range les jeux en trois groupes, dans cet ordre : « Les jeux » (L’intrus, La bombe, Les
-faussaires, Les complices, Les filous, Ne quittez pas),
-« Les échecs » (La pendule d’échecs, Échec et paire, Échecs au dé,
-La taupe), puis « Les autres jeux »
-(Le grain de sable). Chaque jeu porte sa `famille` dans le registre ;
+L’accueil range les jeux par envie et par matériel, dans cet ordre : « Qui ment ? » (L’intrus, Les
+faussaires, Les complices, Ne quittez pas), « Avec un jeu de cartes » (Les filous), « Vite joués »
+(La bombe, Le grain de sable), puis « Avec un échiquier » (La taupe, Échec et paire, Échecs au dé, La
+pendule d’échecs). Chaque jeu a son dessin (`src/app/accueil/icone-jeu/`), et l’accueil dit s’il
+manque des joueurs ou s’ils sont trop. Chaque jeu porte sa `famille` dans le registre ;
 les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 
 ## Prérequis
@@ -203,7 +203,7 @@ src/app/
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée, règles du jeu (but, étapes, détails repliés)
-  accueil/              liste des jeux en trois groupes, joueurs, reprise de partie, carte
+  accueil/              liste des jeux par groupes, joueurs, reprise de partie, carte
                         d'installation, et un lien discret vers le classement s'il y a de quoi
   soiree/               page du classement de la soirée (#/soiree) : points, partage, titres, remise à
                         zéro, et liens vers le podium et le palmarès
@@ -217,7 +217,7 @@ src/app/
   games/
     registre.ts         les jeux proposés à l'accueil, leur famille et leurs routes ; le nom des jeux
                         retirés, que les soirées archivées citent encore
-    groupes.ts          groupes de l'accueil (« Les jeux », « Les échecs », « Les autres jeux »)
+    groupes.ts          groupes de l'accueil (« Qui ment ? », « Avec un jeu de cartes »…)
                         et leur ordre, pur
     intrus/
       domaine/          règles du jeu, TypeScript pur
@@ -476,7 +476,7 @@ et sans navigateur :
   la bombe n'a pas explosé, les sons demandés au navigateur (un battement par seconde, rien quand
   le réglage « Sons » est coupé, rien avant un premier geste), et tous les écrans à 360 px avec de longs prénoms et les plus longs
   thèmes, en affichage habituel, grand texte et fort contraste. L'ancienne adresse de De 1 à 10, jeu retiré, ramène à l'accueil,
-  qui range les jeux en trois groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
+  qui range les jeux par groupes, dans l'ordre (`e2e/accueil.spec.ts`). Pour La guirlande et Le chrono à
   l’aveugle, retirés eux aussi (`e2e/jeux-retires.spec.ts`) : un téléphone qui y a joué n'en propose plus
   ni la reprise ni « Rejouer », leurs adresses ramènent à l'accueil, la soirée entamée se termine, le
   palmarès nomme encore ces jeux, et un ancien texte de « Changer de téléphone » se reprend. La carte d'installation (`e2e/installation.spec.ts`) : `beforeinstallprompt`
@@ -538,7 +538,8 @@ Les fichiers `*.test.ts` et `aides-test.ts` ont leur propre configuration TypeSc
 2. Écrire `<jeu>.routes.ts` qui exporte les routes du jeu. Si le jeu garde une partie en cours,
    y fournir son store (`providers`) comme le fait `intrus.routes.ts`.
 3. Déclarer le jeu dans `src/app/games/registre.ts` avec `disponible: true`, sa `famille` (le
-   groupe de l'accueil où il apparaît : `soiree`, `echecs` ou `autres`), sa fonction `routes`
+   groupe de l'accueil où il apparaît : `menteurs`, `cartes`, `vite` ou `echiquier`), son dessin dans
+   `src/app/accueil/icone-jeu/`, sa fonction `routes`
    (import paresseux), la clé de stockage de sa session et `partieAReprendre`, qui dit si la
    session lue est une partie arrêtée en chemin : l'accueil l'affiche et propose
    « Reprendre la partie » tout seul, sauf pour une partie terminée. Quand plusieurs jeux ont

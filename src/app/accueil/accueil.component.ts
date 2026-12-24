@@ -6,18 +6,29 @@ import { resumeDuConfort } from '../core/preferences/confort-lecture';
 import { ConfortLectureService } from '../core/preferences/confort-lecture.service';
 import { ScoresService } from '../core/scores/scores.service';
 import { StockageService } from '../core/stockage/stockage.service';
-import { grouperLesJeux } from '../games/groupes';
+import { grouperLesJeux, type FamilleDeJeu } from '../games/groupes';
 import { JEUX, JEUX_DISPONIBLES, type JeuAVenir } from '../games/registre';
+import { effectif } from './effectif';
+import { IconeJeuComponent } from './icone-jeu/icone-jeu.component';
 import { InstallationComponent } from './installation/installation.component';
 import { aJeu, deJeu } from '../shared/ui/format';
 import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { TableeComponent } from '../shared/ui/tablee/tablee.component';
+import type { Teinte } from '../shared/ui/teintes';
 import { dernierJeuARejouer, jeuARejouer, type ConfigurationRetenue } from './rejouer';
 import { partieEnCours } from './reprise';
 
+/** La couleur des cartes de chaque groupe, pour le repérer d'un coup d'œil. */
+const TEINTE_DU_GROUPE: Readonly<Record<FamilleDeJeu, Teinte>> = {
+  menteurs: 'griotte',
+  cartes: 'sapin',
+  vite: 'cuivre',
+  echiquier: 'prune',
+};
+
 @Component({
   selector: 'app-accueil',
-  imports: [InstallationComponent, CarteComponent, RouterLink, TableeComponent],
+  imports: [InstallationComponent, IconeJeuComponent, CarteComponent, RouterLink, TableeComponent],
   templateUrl: './accueil.component.html',
   styleUrl: './accueil.component.scss',
   host: { class: 'ecran' },
@@ -27,7 +38,6 @@ export class AccueilComponent {
   private readonly scores = inject(ScoresService);
   private readonly stockage = inject(StockageService);
 
-  protected readonly groupesDeJeux = grouperLesJeux(JEUX_DISPONIBLES);
   protected readonly deJeu = deJeu;
   protected readonly aJeu = aJeu;
   protected readonly jeuxAVenir = JEUX.filter((jeu): jeu is JeuAVenir => !jeu.disponible);
@@ -35,6 +45,14 @@ export class AccueilComponent {
   protected readonly prenoms = this.joueurs.prenoms;
   protected readonly enPause = this.joueurs.enPause;
   protected readonly couleurs = this.joueurs.couleurs;
+  protected readonly groupesDeJeux = computed(() => {
+    const presents = this.joueurs.presents().length;
+    return grouperLesJeux(JEUX_DISPONIBLES).map((groupe) => ({
+      ...groupe,
+      teinte: TEINTE_DU_GROUPE[groupe.famille],
+      jeux: groupe.jeux.map((jeu) => ({ ...jeu, effectif: effectif(jeu, presents) })),
+    }));
+  });
   protected readonly partieEnCours = partieEnCours(JEUX_DISPONIBLES, this.stockage);
   private readonly dernierJeu = dernierJeuARejouer(
     JEUX_DISPONIBLES,
