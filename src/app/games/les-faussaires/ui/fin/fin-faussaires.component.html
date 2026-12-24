@@ -1,7 +1,9 @@
-<header class="ecran__entete">
-  <h1 class="fin__titre" data-testid="titre-fin">{{ titre() }}</h1>
-  <p class="chapeau" data-testid="chapeau-fin">{{ chapeau() }}</p>
-</header>
+<app-sacre [teintes]="teintes()">
+  <header class="ecran__entete">
+    <h1 class="fin__titre" data-testid="titre-fin">{{ titre() }}</h1>
+    <p class="chapeau" data-testid="chapeau-fin">{{ chapeau() }}</p>
+  </header>
+</app-sacre>
 
 @for (journee of journees(); track journee.numero) {
   <section

@@ -1,0 +1,39 @@
+<app-scene-libre>
+  @for (tableau of tableaux(); track $index) {
+    <svg
+      class="tableau"
+      viewBox="0 0 100 100"
+      fill="none"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      [attr.data-tableau]="tableau"
+      [style.--nombre]="tableaux().length"
+    >
+      <!-- Le clou et le fil. -->
+      <path class="tableau__fil" d="M24 26 50 8 76 26" />
+      <circle class="tableau__clou" cx="50" cy="8" r="2.5" />
+      @switch (tableau) {
+        @case ('vide') {
+          <!-- Le cadre est resté, la toile a été découpée. -->
+          <rect class="tableau__mur" x="12" y="26" width="76" height="64" rx="2" />
+          <rect class="tableau__cadre" x="12" y="26" width="76" height="64" rx="2" />
+          <path class="tableau__toile" d="M20 34h9l-4 4-5 6zM80 34v8l-5-4-3-4zM20 82v-8l6 3 5 5z" />
+        }
+        @default {
+          <rect class="tableau__ciel" x="12" y="26" width="76" height="64" rx="2" />
+          <circle class="tableau__soleil" cx="58" cy="56" r="10" />
+          <path class="tableau__colline" d="M16 74q18-20 36-6t32-4v22H16z" />
+          <rect class="tableau__cadre" x="12" y="26" width="76" height="64" rx="2" />
+        }
+      }
+      @if (tableau === 'voile') {
+        <!-- Le drap couvre la toile, le cadre dépasse dessous. -->
+        <path
+          class="tableau__drap"
+          d="M6 22q44-6 88 0l1 56q-7 6-15 0-8 6-15 0-8 6-15 0-8 6-15 0-8 6-15 0-8 6-15 0z"
+        />
+        <path class="tableau__pli" d="M24 27q3 25-3 47M50 25q-3 26 0 49M77 27q-3 25 2 47" />
+      }
+    </svg>
+  }
+</app-scene-libre>

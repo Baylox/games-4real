@@ -1,5 +1,10 @@
 @use '../commun';
 
+// Une fenêtre fermée ne prend pas de place : sans cela, elle ajouterait un vide sous les boutons.
+:host {
+  display: contents;
+}
+
 .fenetre {
   width: min(calc(100vw - 2 * var(--espace-3)), 30rem);
   max-width: none;

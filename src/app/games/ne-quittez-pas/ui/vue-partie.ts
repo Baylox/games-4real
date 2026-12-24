@@ -53,6 +53,8 @@ interface CarteAffichee {
 export interface FinAffichee {
   readonly phase: 'fin';
   readonly vainqueur: Camp;
+  /** Tout le camp vainqueur, dans l'ordre de la tablée. */
+  readonly gagnants: readonly JoueurAffiche[];
   readonly raison: Raison;
   readonly vols: number;
   readonly voleurs: readonly JoueurAffiche[];
@@ -264,15 +266,21 @@ export function vueDeLaPartie(session: SessionNuit, teinteDe: TeinteDuPrenom): V
         total,
         appel: raconter(appels[etape.appel], etape.appel),
       };
-    case 'fin':
+    case 'fin': {
+      const issue = verdict(voleurs, ontDecroche(session), session.accuses);
       return {
         phase: 'fin',
-        ...verdict(voleurs, ontDecroche(session), session.accuses),
+        ...issue,
+        gagnants: prenoms
+          .map((_, id) => id)
+          .filter((id) => voleurs.includes(id) === (issue.vainqueur === 'bande'))
+          .map(voir),
         vols,
         voleurs: voleurs.map(voir),
         accuses: Array.isArray(session.accuses) ? session.accuses.map(voir) : null,
         appels: appels.map(raconter),
       };
+    }
   }
 }
 

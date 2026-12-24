@@ -1,18 +1,20 @@
-<header class="ecran__entete fin__entete">
-  <h1 data-testid="titre-fin">{{ titre() }}</h1>
-  <ul class="fin__annonces" role="list">
-    @for (annonce of annonces(); track annonce.role) {
-      <li class="fin__annonce" [attr.data-testid]="'annonce-' + annonce.role">
-        <span class="fin__cartes">
-          @for (joueur of annonce.joueurs; track joueur.id) {
-            <app-carte taille="mini" [teinte]="joueur.teinte" />
-          }
-        </span>
-        {{ annonce.texte }}
-      </li>
-    }
-  </ul>
-</header>
+<app-sacre [teintes]="teintes()">
+  <header class="ecran__entete fin__entete">
+    <h1 data-testid="titre-fin">{{ titre() }}</h1>
+    <ul class="fin__annonces" role="list">
+      @for (annonce of annonces(); track annonce.role) {
+        <li class="fin__annonce" [attr.data-testid]="'annonce-' + annonce.role">
+          <span class="fin__cartes">
+            @for (joueur of annonce.joueurs; track joueur.id) {
+              <app-carte taille="mini" [teinte]="joueur.teinte" />
+            }
+          </span>
+          {{ annonce.texte }}
+        </li>
+      }
+    </ul>
+  </header>
+</app-sacre>
 
 <div class="fin__mots" [style.--lettres]="lettres()">
   <figure class="face-carte fin__carte" data-testid="mot-civils">

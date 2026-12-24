@@ -22,6 +22,8 @@
   }
 </section>
 
+<app-cartes-cachees [cartes]="[joueur().teinte]" />
+
 <div class="zone-pouce">
   <button type="button" class="bouton bouton--principal" (click)="devoiler.emit()">
     Voir son contrat

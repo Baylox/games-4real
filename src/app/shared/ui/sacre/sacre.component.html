@@ -1,0 +1,8 @@
+<div class="sacre__eventail" aria-hidden="true" [style.--nombre]="eventail().length">
+  @for (carte of eventail(); track $index) {
+    <span class="sacre__carte" [style.--angle]="carte.angle" [style.--rang]="$index">
+      <app-carte taille="moyenne" [teinte]="carte.teinte" />
+    </span>
+  }
+</div>
+<ng-content />

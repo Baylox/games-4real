@@ -1,0 +1,28 @@
+:host {
+  display: contents;
+}
+
+.cachee {
+  // La carte suit la hauteur de son écrin (voir scene-libre) : ni minuscule, ni débordante.
+  --largeur-carte: clamp(3.4rem, 48cqh, 6.5rem);
+
+  display: flex;
+
+  &:nth-child(odd):not(:only-child) {
+    rotate: -5deg;
+  }
+
+  &:nth-child(even) {
+    rotate: 5deg;
+  }
+}
+
+// Bleu nuit à filet doré : la couleur d'aucun joueur.
+.cachee--inconnue app-carte {
+  --teinte: #263a66;
+  --teinte-claire: #48639c;
+  --teinte-sombre: #131f3b;
+
+  border-radius: calc(0.12 * var(--largeur-carte));
+  box-shadow: 0 0 0 2px var(--action);
+}

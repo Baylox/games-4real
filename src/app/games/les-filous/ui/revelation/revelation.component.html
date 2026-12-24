@@ -4,7 +4,9 @@
 
 <div class="revelation__scene">
   <app-carte taille="moyenne" [teinte]="ligne().joueur.teinte" />
-  <app-pictogramme class="revelation__pictogramme" [contrat]="ligne().contrat" />
+  <span class="revelation__contrat">
+    <app-pictogramme class="revelation__pictogramme" [contrat]="ligne().contrat" />
+  </span>
 </div>
 
 <div class="section revelation__texte">

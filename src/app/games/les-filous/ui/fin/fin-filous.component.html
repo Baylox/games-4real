@@ -1,6 +1,8 @@
-<header class="ecran__entete">
-  <h1 class="fin__titre" data-testid="titre-fin">{{ gagnant().prenom }} gagne la partie</h1>
-</header>
+<app-sacre [teintes]="[gagnant().teinte]">
+  <header class="ecran__entete">
+    <h1 class="fin__titre" data-testid="titre-fin">{{ gagnant().prenom }} gagne la partie</h1>
+  </header>
+</app-sacre>
 
 <app-joueurs-filous titre="Les points" testId="points" [joueurs]="joueurs()" [details]="points()" />
 

@@ -193,6 +193,15 @@ describe('ce que montrent les écrans', () => {
     assert.deepEqual(prenomsDe(fin.accuses ?? []), ['Bruno']);
   });
 
+  it('la fin met à l’honneur tout le camp vainqueur, et lui seul', () => {
+    const maison = vue(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
+    assert.ok(maison.phase === 'fin');
+    assert.deepEqual(prenomsDe(maison.gagnants), ['Alice', 'Chloé', 'David']);
+    const bande = vue(finir([BRUNO, CHLOE, DAVID], [CHLOE]));
+    assert.ok(bande.phase === 'fin');
+    assert.deepEqual(prenomsDe(bande.gagnants), ['Bruno', 'Emma']);
+  });
+
   it('chaque étape a sa clé d’écran', () => {
     const sonnerie = commencerLaNuit(lireLesCartes());
     const appel = decrocher(sonnerie, () => 0.4);

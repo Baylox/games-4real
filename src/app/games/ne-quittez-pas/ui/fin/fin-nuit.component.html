@@ -1,7 +1,9 @@
-<header class="ecran__entete">
-  <h1>{{ titre() }}</h1>
-  <p class="chapeau" data-testid="chapeau-fin">{{ chapeau() }}</p>
-</header>
+<app-sacre [teintes]="teintes()">
+  <header class="ecran__entete">
+    <h1>{{ titre() }}</h1>
+    <p class="chapeau" data-testid="chapeau-fin">{{ chapeau() }}</p>
+  </header>
+</app-sacre>
 
 <section class="section fin__bloc" aria-labelledby="titre-bande">
   <h2 id="titre-bande" class="fin__sous-titre">La bande</h2>

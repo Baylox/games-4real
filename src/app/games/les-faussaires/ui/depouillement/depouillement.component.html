@@ -14,6 +14,8 @@
   }
 </ul>
 
+<app-cartes-cachees [cartes]="teintes()" />
+
 <div class="zone-pouce">
   <button type="button" class="bouton bouton--principal" (click)="reveler.emit()">
     {{ libelleReveler() }}

@@ -9,7 +9,7 @@
 .configuration__lien,
 .configuration__tout {
   align-self: flex-start;
-  margin-block: calc(-1 * var(--espace-2));
+  margin: calc(-1 * var(--espace-2));
 }
 
 // Sous une option grisée : ce qu'il faut pour la débloquer, distinct de la description du rôle.

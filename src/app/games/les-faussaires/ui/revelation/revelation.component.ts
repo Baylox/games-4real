@@ -1,5 +1,15 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
+import { longueurDuPlusLongSegment } from '../../../../shared/ui/carte/mesure';
 import type { Format } from '../../domaine/format';
 import type { Camp } from '../../domaine/types';
 import type { Bilan } from '../../domaine/vote';
@@ -12,7 +22,7 @@ import {
 } from '../libelles';
 import type { JoueurAffiche } from '../vue-partie';
 
-/** Le camp du joueur désigné, devant toute la table. */
+/** Le camp du joueur désigné, devant toute la table : sa carte se retourne, la même pour les deux camps. */
 @Component({
   selector: 'app-revelation',
   imports: [CarteComponent],
@@ -39,4 +49,18 @@ export class RevelationComponent {
   protected readonly libelleSuite = computed(() =>
     libelleSuiteRevelation(this.numero(), this.termine()),
   );
+  protected readonly motDuCamp = computed(() =>
+    this.camp() === 'honnete' ? 'Honnête' : 'Faussaire',
+  );
+  protected readonly lettres = computed(() => longueurDuPlusLongSegment(this.motDuCamp()));
+  protected readonly ouverte = signal(false);
+
+  constructor() {
+    const hote = inject<ElementRef<HTMLElement>>(ElementRef);
+    afterNextRender(() => {
+      // Mesurer fige l'état fermé à l'écran : l'ouverture qui suit est donc animée, une seule fois.
+      hote.nativeElement.getBoundingClientRect();
+      this.ouverte.set(true);
+    });
+  }
 }

@@ -32,6 +32,7 @@ import { PrenomComponent } from '../prenom/prenom.component';
 import { RecitComponent } from '../recit/recit.component';
 import { RecitsComponent } from '../recits/recits.component';
 import { SessionNuitStore } from '../session-nuit.store';
+import { TableauxComponent } from '../tableaux/tableaux.component';
 import { TelephoneComponent } from '../telephone/telephone.component';
 import { TuyauComponent } from '../tuyau/tuyau.component';
 import { vueDeLaPartie } from '../vue-partie';
@@ -49,6 +50,7 @@ import { vueDeLaPartie } from '../vue-partie';
     PrenomComponent,
     RecitComponent,
     RecitsComponent,
+    TableauxComponent,
     TelephoneComponent,
     TuyauComponent,
   ],

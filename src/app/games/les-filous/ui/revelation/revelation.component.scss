@@ -10,15 +10,49 @@
 
 .revelation__scene {
   display: flex;
+  --largeur-carte: 5.5rem;
+
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: center;
+  gap: var(--espace-4);
   padding: var(--espace-5) var(--espace-4);
   border-radius: var(--rayon-grand);
-  background: var(--surface-creuse);
+  background:
+    radial-gradient(60% 75% at 50% 50%, rgb(226 176 74 / 18%), transparent 75%),
+    var(--surface-creuse);
+}
+
+// Le contrat dévoilé : une carte retournée, à la taille de celle du joueur.
+.revelation__contrat {
+  display: grid;
+  place-items: center;
+  width: var(--largeur-carte);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(0.12 * var(--largeur-carte));
+  background: var(--couleur-papier);
+  box-shadow:
+    inset 0 0 0 0.3rem var(--couleur-papier),
+    inset 0 0 0 0.36rem rgb(27 27 47 / 30%),
+    var(--ombre);
 }
 
 .revelation__pictogramme {
+  background: none;
+  color: var(--couleur-encre);
   scale: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .revelation__contrat {
+    animation: revelation-retourne var(--duree-carte) var(--courbe-carte) backwards;
+  }
+}
+
+@keyframes revelation-retourne {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateY(-90deg);
+  }
 }
 
 .revelation__texte {
@@ -58,4 +92,15 @@
 .revelation__resultat {
   font-size: var(--taille-intertitre);
   font-weight: 700;
+}
+
+// Le verdict doit se voir sans défiler : en grand texte, c'est l'image qui cède la place.
+:host-context([data-grand-texte]) .revelation__scene {
+  --largeur-carte: 3.6rem;
+
+  padding-block: var(--espace-3);
+
+  .revelation__pictogramme {
+    scale: 1.3;
+  }
 }

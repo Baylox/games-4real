@@ -10,3 +10,9 @@
   font-weight: 700;
   line-height: 1.3;
 }
+
+.discussion__titre--papier {
+  @include commun.papier;
+
+  min-height: 9rem;
+}
