@@ -25,6 +25,23 @@
   list-style: none;
 }
 
+// Avant les récits, sans encadré : seuls les récits sont des preuves à relire.
+.partie__question {
+  gap: var(--espace-2);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-2);
+    margin: 0;
+    padding-left: var(--espace-5);
+  }
+
+  li {
+    font-weight: 650;
+  }
+}
+
 // Après une liste, les boutons la suivent : collés en bas, ils la couvriraient.
 .partie__boutons {
   display: flex;

@@ -59,7 +59,7 @@ describe('ConfigurationNuitComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('affiche les règles et la partie racontée, dans un volet replié', async () => {
+  it('affiche les règles dans un volet replié', async () => {
     const { racine } = await monter();
     const volet = racine.querySelector<HTMLDetailsElement>('[data-testid="regles"]');
 
@@ -69,9 +69,15 @@ describe('ConfigurationNuitComponent', () => {
         propre(r.textContent),
       ),
     ).toEqual(reglesDuJeu().etapes.map(propre));
-    expect(racine.querySelectorAll('[data-testid="exemple"] li')).toHaveLength(
-      exempleDePartie().etapes.length,
-    );
+  });
+
+  it('montre la partie en exemple sans avoir à déplier les règles', async () => {
+    const { racine } = await monter();
+    const exemple = racine.querySelector<HTMLDetailsElement>('[data-testid="exemple"]');
+
+    expect(exemple?.closest('[data-testid="regles"]')).toBeNull();
+    expect(exemple?.open).toBe(false);
+    expect(exemple?.querySelectorAll('li')).toHaveLength(exempleDePartie().etapes.length);
   });
 
   it('lance la partie avec les joueurs présents', async () => {

@@ -113,7 +113,8 @@ Onzième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. 
 fois, en secret : la maison, ou la bande des voleurs, qui se connaissent (deux voleurs jusqu’à 6 joueurs,
 trois à 7 et 8). Puis le téléphone sonne : trois appels, quatre à 5 joueurs et cinq à 6, où un voleur au
 moins décroche donc toujours. Le sort désigne le premier, et la table choisit les suivants en pointant du
-doigt ; en cas d’égalité, la personne qui vient de raccrocher choisit à voix haute. Celui qui décroche répond à voix haute à des questions que lui seul voit, et lit un
+doigt ; en cas d’égalité, la personne qui vient de raccrocher choisit à voix haute. Avant ce choix, quelqu’un
+qui n’a pas décroché lui pose une question : l’écran en propose qui l’obligent à prendre parti. Celui qui décroche répond à voix haute à des questions que lui seul voit, et lit un
 tuyau toujours vrai sur deux autres personnes : même camp, ou camps opposés. Il raccroche et raconte. La
 maison dit toujours vrai, la bande peut mentir, et un voleur qui décroche vole un tableau. À l’aube, le
 téléphone dit combien de tableaux ont disparu : autant de voleurs à trouver parmi ceux qui ont décroché,
@@ -488,7 +489,7 @@ et sans navigateur :
   à chaque étape sans rien révéler, une partie commencée avec les anciennes questions ou dans
   l’ancien ordre, un téléphone qui a joué à l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
   Pour Ne quittez pas (`e2e/ne-quittez-pas.spec.ts`) :
-  une victoire de chaque camp à 5, un mensonge, une égalité tranchée par celui qui vient de raccrocher, deux
+  la partie en exemple et le rappel des deux buts, une victoire de chaque camp à 5, un mensonge, une égalité tranchée par celui qui vient de raccrocher, deux
   égalités à l’aube, un rechargement en plein appel, une partie enregistrée avec trois appels, le dormeur à
   4, les cinq récits à 6, le répondeur à 7, et chaque écran à 360 × 740 dans tous les affichages, l’aide
   avant de raccrocher prenant la même place dans les deux camps. Pour La pendule d’échecs

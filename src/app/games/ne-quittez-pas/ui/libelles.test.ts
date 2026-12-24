@@ -18,6 +18,7 @@ import {
   libelleDuCamp,
   libelleNumeroDAppel,
   messageConfiguration,
+  questionsApresLAppel,
   reglesDuJeu,
   signalDeLAccusation,
   texteDuCompte,
@@ -38,17 +39,32 @@ describe('les règles de Ne quittez pas', () => {
     assert.equal(regles.etapes.length, 6);
   });
 
-  it('expliquent d’emblée que personne n’appelle, et qui est la maison et la bande', () => {
-    const essentiel = simple([regles.but, ...regles.etapes].join(' '));
-    for (const passage of [
-      'personne n’appelle vraiment',
+  it('donnent d’abord le but des deux camps', () => {
+    const but = simple(regles.but);
+    assert.match(but, /^Des voleurs se cachent parmi vous/);
+    assert.match(but, /les honnêtes doivent les trouver/);
+    assert.match(but, /les voleurs doivent faire accuser un innocent/);
+  });
+
+  it('racontent la partie dans l’ordre : les camps, le risque de décrocher, l’indice, la fin', () => {
+    const reperes = [
       'la maison (les honnêtes) ou la bande (les voleurs)',
+      'personne n’appelle vraiment',
+      'reçoit un indice',
+      'si c’est un voleur, il vole',
       'que lui seul voit',
-      'La maison dit toujours la vérité',
-      'Un innocent accusé, et la bande gagne',
-    ]) {
-      assert.ok(essentiel.includes(passage), passage);
+      'toujours vrai',
+      'un voleur peut mentir',
+      'Accusez ceux qui ont volé',
+      'la maison gagne',
+      'Un seul innocent accusé : la bande gagne',
+    ];
+    const essentiel = simple(regles.etapes.join(' '));
+    const places = reperes.map((repere) => essentiel.indexOf(repere));
+    for (const [rang, place] of places.entries()) {
+      assert.ok(place > (places[rang - 1] ?? -1), reperes[rang]);
     }
+    assert.ok(simple(regles.etapes[1]).includes('reçoit un indice'), 'le risque se dit tôt');
   });
 
   it('disent tout ce qu’il faut pour jouer et gagner', () => {
@@ -56,13 +72,15 @@ describe('les règles de Ne quittez pas', () => {
       '4 à 8 joueurs',
       'toujours vrai',
       'La maison dit toujours la vérité',
-      'La bande peut mentir',
+      'un voleur peut mentir',
       'vole un tableau',
       'une seule fois',
       'même camp',
       'camps opposés',
       'tire au sort',
       'En cas d’égalité, la personne qui vient de raccrocher choisit, à voix haute',
+      'pose une question à celle qui vient de raccrocher',
+      'On ne se pointe jamais soi-même',
       'dire vrai, retourner le camp, ou changer les prénoms',
       'Aucun tableau volé',
       'la bande s’échappe',
@@ -105,8 +123,10 @@ describe('la partie en exemple', () => {
     }
   });
 
-  it('montre une égalité, tranchée par celui qui vient de raccrocher', () => {
-    assert.ok(tout.includes('à égalité. Karim vient de raccrocher : il choisit Julie.'));
+  it('dit qui est voleur, et pourquoi on accuse la bonne personne', () => {
+    assert.ok(tout.includes('Karim et Sophie sont les voleurs'));
+    assert.ok(tout.includes('C’est un voleur : en décrochant, il vole un tableau'));
+    assert.ok(tout.includes('un seul voleur a décroché, et l’autre est Sophie'));
   });
 
   it('suit les vraies règles : tuyaux, vol et vainqueur', () => {
@@ -114,7 +134,7 @@ describe('la partie en exemple', () => {
     const voleurs = [karim, sophie];
     assert.ok(tout.includes('Hélène et Sophie, camps opposés'));
     assert.equal(sontDuMemeCamp(voleurs, [helene, sophie]), false);
-    assert.ok(tout.includes('Paul et Julie sont du même camp'));
+    assert.ok(tout.includes('Paul et Julie, même camp'));
     assert.equal(sontDuMemeCamp(voleurs, [paul, julie]), true);
     assert.ok(tout.includes('Paul et Sophie, même camp'));
     assert.equal(sontDuMemeCamp(voleurs, [paul, sophie]), false, 'Karim ment');
@@ -122,7 +142,7 @@ describe('la partie en exemple', () => {
     assert.equal(verdict(voleurs, [paul, karim, julie, helene], [karim]).vainqueur, 'maison');
     assert.ok(tout.includes('Paul et Karim, camps opposés'));
     assert.equal(sontDuMemeCamp(voleurs, [paul, karim]), false);
-    assert.ok(tout.includes('Accusez une personne : Paul, Karim, Julie ou Hélène'));
+    assert.ok(tout.includes('La table accuse Karim'));
     assert.ok(tout.includes('la maison gagne'));
   });
 });
@@ -154,7 +174,7 @@ describe('la carte', () => {
 describe('la nuit', () => {
   it('s’annonce selon la tablée, dormeur compris', () => {
     const cinq = annonceDeLaNuit(5, 4).map(simple);
-    assert.ok(cinq.includes('Deux voleurs se cachent parmi vous.'), cinq.join(' '));
+    assert.ok(cinq.includes('Deux voleurs se cachent parmi vous : la bande.'), cinq.join(' '));
     assert.ok(cinq.some((ligne) => ligne.includes('quatre fois')));
     assert.equal(
       cinq.some((ligne) => ligne.includes('dormeur')),
@@ -167,10 +187,38 @@ describe('la nuit', () => {
     assert.ok(annonceDeLaNuit(4, 3).some((ligne) => ligne.includes('dormeur')));
     assert.ok(annonceDeLaNuit(7, 3)[0].startsWith('Trois voleurs'));
     for (const nombre of [4, 5, 6, 7, 8]) {
-      assert.ok(annonceDeLaNuit(nombre, 5).length <= 5);
+      assert.ok(annonceDeLaNuit(nombre, 5).length <= 6);
       for (const phrase of annonceDeLaNuit(nombre, 5).flatMap(phrases)) {
         assert.ok(phrase.split(/\s+/).length <= 14, phrase);
       }
+    }
+  });
+
+  it('rappelle le but de chaque camp avant le premier appel, en une phrase chacun', () => {
+    for (const nombre of [4, 5, 7]) {
+      const lignes = annonceDeLaNuit(nombre, 3).map(simple);
+      assert.deepEqual(lignes.slice(1, 3), [
+        'Le but de la maison : trouver ceux qui ont volé.',
+        'Le but de la bande : faire accuser un innocent.',
+      ]);
+    }
+  });
+
+  it('propose des questions qui obligent à se mouiller', () => {
+    assert.deepEqual(questionsApresLAppel(1).map(simple), [
+      '« Qui ne doit surtout pas décrocher ? »',
+      '« Si tu devais accuser maintenant, ce serait qui ? »',
+    ]);
+    assert.deepEqual(questionsApresLAppel(2).map(simple), [
+      '« Qui ne doit surtout pas décrocher ? »',
+      '« Si tu devais accuser maintenant, ce serait qui ? »',
+      '« Qui a menti avant toi ? »',
+    ]);
+  });
+
+  it('rappelle qu’on ne se pointe jamais soi-même', () => {
+    for (const vols of [1, 2, 3]) {
+      assert.ok(signalDeLAccusation(vols).endsWith(' Jamais soi-même.'), signalDeLAccusation(vols));
     }
   });
 
@@ -193,8 +241,8 @@ describe('la nuit', () => {
       debut: 'Accusez deux personnes parmi',
       liaison: 'et',
     });
-    assert.ok(signalDeLAccusation(1).endsWith('chacun pointe une personne.'));
-    assert.ok(signalDeLAccusation(2).endsWith('chacun pointe deux personnes, une par main.'));
+    assert.ok(signalDeLAccusation(1).includes('chacun pointe une personne.'));
+    assert.ok(signalDeLAccusation(2).includes('chacun pointe deux personnes, une par main.'));
   });
 
   it('aide à raconter, dans une phrase aussi longue et bâtie pareil pour les deux camps', () => {

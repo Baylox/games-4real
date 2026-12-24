@@ -16,9 +16,19 @@
 <header class="ecran__entete">
   <h1>Ne quittez pas</h1>
   <p class="chapeau">
-    Un hôtel, la nuit. Le téléphone sonne. Qui décroche&nbsp;? Et qui ment en raccrochant&nbsp;?
+    Un hôtel, la nuit. Des voleurs se cachent parmi vous. Trouvez-les&nbsp;: décrocher donne des
+    indices.
   </p>
-  <app-regles [regles]="regles" [exemple]="exemple" />
+  <app-regles [regles]="regles" />
+  <details class="configuration__exemple" data-testid="exemple">
+    <summary>Une partie, en exemple</summary>
+    <p>{{ exemple.intro }}</p>
+    <ol>
+      @for (etape of exemple.etapes; track etape) {
+        <li>{{ etape }}</li>
+      }
+    </ol>
+  </details>
 </header>
 
 @if (!assezDeJoueurs()) {
