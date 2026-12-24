@@ -62,7 +62,7 @@ Cinquième jeu : **Échec et paire**. Une variante d’échecs, sur un vrai éch
 à côté : chacun a en secret une paire (ses tours, ses fous ou ses cavaliers), et le premier qui prend
 les deux pièces de la paire adverse, ou qui fait mat, gagne. On déclare ses prises avec « J’ai
 pris… » avant de finir son tour ; « J’accuse », une fois par partie, rend fragile la paire adverse si
-l’on a deviné juste, la sienne sinon. On n’accuse que dans le doute : deux types de pièces pris sans
+l’on a deviné juste, la sienne sinon. On n’accuse que tant que le doute est permis : deux types de pièces pris sans
 « Touché », et il faut prendre les deux pièces du troisième. Une prise ou une accusation par tour, pas les deux. Avec la pendule ou sans limite de temps. L’option « Touché en silence », dans les variantes, fait taire le
 « Touché » : toute prise qui ne gagne pas s’annonce « Prise notée », la paire touchée reste secrète,
 et chacun peut toujours accuser et être accusé.

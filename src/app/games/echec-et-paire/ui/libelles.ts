@@ -61,7 +61,7 @@ export function reglesDuJeu(): ReglesDuJeu {
       'Tu prends une tour, un fou ou un cavalier : déclare-le avec « J’ai pris… » avant de finir ton tour.',
       'Une pièce de la paire adverse, et le téléphone annonce « Touché : plus qu’une ».',
       'La deuxième, et tu gagnes : « Échec et paire ». Le mat gagne aussi.',
-      'Une fois par partie, tant que tu as un doute, touche « J’accuse » et nomme la paire adverse. Juste : elle devient fragile, une seule prise suffit. Faux : c’est la tienne qui devient fragile.',
+      'Une fois par partie, tant que le doute est permis, touche « J’accuse » et nomme la paire adverse. Juste : elle devient fragile, une seule prise suffit. Faux : c’est la tienne qui devient fragile.',
     ],
     details: [
       {
@@ -93,7 +93,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         lignes: [
           'On accuse à son tour.',
           'Ta paire doit être intacte : ni fragile, ni touchée.',
-          'Il te faut un doute. Tu as pris une tour et un fou sans « Touché » ? Sa paire, ce sont forcément les cavaliers. Tu ne peux plus accuser : prends ses deux pièces.',
+          'On n’accuse que tant que le doute est permis. Tu as pris une tour et un fou sans « Touché » ? Sa paire, ce sont forcément les cavaliers. Tu ne peux plus accuser : prends ses deux pièces.',
           'Une prise ou une accusation par tour, pas les deux. L’autre attend le tour suivant.',
           'Si tu te trompes, ta paire devient fragile, mais son type reste secret.',
         ],
