@@ -16,15 +16,26 @@ const REGLES = ecrireRegles({
 
 const enLecture = signal(false);
 const lus: (readonly string[])[] = [];
+const prepares: (readonly string[])[] = [];
 
 async function monter(
   exemple: ExempleDePartie | null = null,
   saitParler = false,
+  enregistre = false,
 ): Promise<HTMLElement> {
   lus.length = 0;
+  prepares.length = 0;
   enLecture.set(false);
-  const doublure: Pick<VoixService, 'disponible' | 'enLecture' | 'lire' | 'arreter'> = {
-    disponible: signal(saitParler),
+  const doublure: Pick<
+    VoixService,
+    'peutLire' | 'estEnregistre' | 'preparer' | 'enLecture' | 'lire' | 'arreter'
+  > = {
+    peutLire: () => saitParler,
+    estEnregistre: () => enregistre,
+    preparer: (textes) => {
+      prepares.push(textes);
+      return Promise.resolve();
+    },
     enLecture,
     lire: (textes) => {
       lus.push(textes);
@@ -116,5 +127,21 @@ describe('ReglesComponent', () => {
     expect(enLecture()).toBe(true);
     TestBed.resetTestingModule();
     expect(enLecture()).toBe(false);
+  });
+
+  it('ne prépare les enregistrements qu’à l’ouverture des règles', async () => {
+    const racine = await monter(null, true);
+    expect(prepares).toEqual([]);
+    const volet = racine.querySelector<HTMLDetailsElement>('[data-testid="regles"]')!;
+    volet.open = true;
+    volet.dispatchEvent(new Event('toggle'));
+    TestBed.tick();
+    expect(prepares).toEqual([['Démasque l’intrus.', 'Lis ton mot.', 'Vote.']]);
+  });
+
+  it('dit que la voix enregistrée est une voix de synthèse', async () => {
+    expect((await monter(null, true)).textContent).not.toContain('Voix de synthèse');
+    TestBed.resetTestingModule();
+    expect((await monter(null, true, true)).textContent).toContain('Voix de synthèse');
   });
 });

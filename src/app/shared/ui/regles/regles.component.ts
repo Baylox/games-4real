@@ -1,4 +1,13 @@
-import { Component, DestroyRef, inject, input } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { VoixService } from '../../../core/voix/voix.service';
 import type { ExempleDePartie, LigneDeRegle, ReglesDuJeu } from './regles';
 
@@ -17,23 +26,34 @@ export class ReglesComponent {
   readonly regles = input.required<ReglesDuJeu>();
   readonly exemple = input<ExempleDePartie | null>(null);
 
+  /** L'essentiel seulement : le but et les étapes. */
+  protected readonly aLire = computed(() => [this.regles().but, ...this.regles().etapes]);
+  private readonly ouvertes = signal(false);
+
   constructor() {
+    effect(() => {
+      if (this.ouvertes()) {
+        const textes = this.aLire();
+        // Hors suivi : la préparation lit et change la liste des sons, l'effet tournerait en boucle.
+        untracked(() => void this.voix.preparer(textes));
+      }
+    });
     inject(DestroyRef).onDestroy(() => this.voix.arreter());
   }
 
-  /** L'essentiel seulement : le but et les étapes. */
   protected ecouterOuArreter(): void {
     if (this.voix.enLecture()) {
       this.voix.arreter();
       return;
     }
-    const { but, etapes } = this.regles();
-    this.voix.lire([but, ...etapes]);
+    this.voix.lire(this.aLire());
   }
 
   /** Règles repliées, lecture finie. */
   protected surBascule(evenement: Event): void {
-    if (!(evenement.target as HTMLDetailsElement).open) {
+    const { open } = evenement.target as HTMLDetailsElement;
+    this.ouvertes.set(open);
+    if (!open) {
       this.voix.arreter();
     }
   }
