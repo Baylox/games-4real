@@ -48,10 +48,34 @@ describe('données paires.json', () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
-  it('contient au moins 15 paires par catégorie', () => {
+  it('contient au moins 20 paires par catégorie', () => {
     for (const categorie of categories()) {
-      assert.ok(categorie.paires.length >= 15, `${categorie.id} : ${categorie.paires.length} paires`);
+      assert.ok(categorie.paires.length >= 20, `${categorie.id} : ${categorie.paires.length} paires`);
     }
+  });
+
+  it('propose les clichés français, les années 80 à 2000 et les situations de la vie', () => {
+    const noms = new Map(categories().map((c) => [c.id, c.nom]));
+    assert.equal(noms.get('la-france-et-ses-cliches'), 'La France et ses clichés');
+    assert.equal(noms.get('annees-80-a-2000'), 'Années 80 à 2000');
+    assert.equal(noms.get('situations-de-la-vie'), 'Situations de la vie');
+  });
+
+  it('compte au moins 34 paires dans les catégories générales les plus anciennes', () => {
+    const generales = ['noel-et-fetes', 'a-table', 'vie-de-famille-et-maison', 'loisirs-et-jeux', 'cinema-tele-et-musique', 'animaux-et-nature', 'voyages-et-lieux', 'vie-quotidienne-et-objets', 'boulot-et-paperasse'];
+    for (const id of generales) {
+      const categorie = categories().find((c) => c.id === id);
+      assert.ok(categorie, `catégorie ${id} absente`);
+      assert.ok(categorie.paires.length >= 34, `${id} : ${categorie.paires.length} paires`);
+    }
+  });
+
+  it('ne reprend aucun mot dans plus de deux paires', () => {
+    const compte = new Map<string, number>();
+    for (const mot of categories().flatMap((c) => c.paires.flat())) {
+      compte.set(normaliser(mot), (compte.get(normaliser(mot)) ?? 0) + 1);
+    }
+    assert.deepEqual([...compte].filter(([, fois]) => fois > 2), []);
   });
 
   it('compte au moins 25 paires dans la catégorie Star Wars', () => {

@@ -85,7 +85,7 @@ describe('familles de catégories de L’intrus', () => {
       ]),
       [
         ['Mots de la famille', 1],
-        ['Pour tout le monde', 9],
+        ['Pour tout le monde', 12],
         ['Pour les fans', 3],
       ],
     );
@@ -99,7 +99,7 @@ describe('familles de catégories de L’intrus', () => {
     assert.deepEqual(
       familles.map((famille) => [famille.titre, famille.categories.length]),
       [
-        ['Pour tout le monde', 9],
+        ['Pour tout le monde', 12],
         ['Pour les fans', 3],
       ],
     );
