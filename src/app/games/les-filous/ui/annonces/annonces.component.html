@@ -1,0 +1,93 @@
+@if (joueur(); as annonceur) {
+  <header class="ecran__entete">
+    <h1 class="annonces__titre">Qu’annonce {{ annonceur.prenom }}&nbsp;?</h1>
+    <p class="chapeau">Dis un contrat à voix haute, vrai ou faux, et touche-le.</p>
+  </header>
+
+  <p data-testid="rappel-annonce">
+    Annonce vraie et contrat réussi&nbsp;: 3&nbsp;points, et non&nbsp;2.
+  </p>
+
+  <ul class="annonces__tuiles" role="list" aria-label="Les contrats possibles">
+    @for (possible of contrats; track possible) {
+      <li>
+        <button
+          type="button"
+          class="annonces__tuile"
+          data-testid="annonce"
+          (click)="noter.emit({ joueur: annonceur.id, contrat: possible })"
+        >
+          <app-pictogramme [contrat]="possible" />
+          <span>{{ nomDuContrat(possible) }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <button type="button" class="bouton bouton--discret annonces__relire" (click)="relire.emit()">
+    Relire mon contrat
+  </button>
+} @else {
+  <header class="ecran__entete">
+    <h1>Les annonces</h1>
+    <p class="chapeau">Une erreur&nbsp;? Touche le prénom.</p>
+  </header>
+
+  <ul class="annonces__liste" role="list" aria-label="Les annonces">
+    @for (autre of annonces(); track autre.id) {
+      <li>
+        <button
+          type="button"
+          class="annonces__choix"
+          data-testid="annonce-notee"
+          (click)="ouvrirLaCorrection(autre)"
+        >
+          <app-carte taille="mini" [teinte]="autre.teinte" />
+          <span class="annonces__texte">
+            <span class="annonces__prenom">{{ autre.prenom }}</span>
+            @if (autre.annonce; as annonce) {
+              &ngsp;<span class="annonces__detail">{{ libelleAnnonce(annonce) }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <p>{{ premier().prenom }} joue la première carte.</p>
+
+  <button type="button" class="bouton bouton--discret annonces__relire" (click)="relire.emit()">
+    Relire mon contrat
+  </button>
+
+  <div class="zone-pouce">
+    <button type="button" class="bouton bouton--principal" (click)="jouer.emit()">
+      Jouer les plis
+    </button>
+  </div>
+}
+
+<app-fenetre
+  [ouverte]="aCorriger() !== null"
+  titre="Corriger une annonce"
+  (fermee)="aCorriger.set(null)"
+>
+  @if (aCorriger(); as vise) {
+    <p class="annonces__question">Qu’a annoncé {{ vise.prenom }}&nbsp;?</p>
+    <ul class="annonces__tuiles" role="list" aria-label="Les contrats possibles">
+      @for (possible of contrats; track possible) {
+        <li>
+          <button
+            type="button"
+            class="annonces__tuile"
+            data-testid="corriger-annonce"
+            (click)="corriger(vise, possible)"
+          >
+            <app-pictogramme [contrat]="possible" />
+            <span>{{ nomDuContrat(possible) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</app-fenetre>

@@ -36,6 +36,16 @@ function estEtapeCoherente(session: SessionFilous): boolean {
   const rang = ordre.indexOf(etape['joueur'] as number);
   const passes = (liste: readonly unknown[], combien: number): boolean =>
     ordre.every((id, place) => (liste[id] !== null) === place < combien);
+  // Sans annonces notées, la manche date d'avant : elle se finit avec l'ancien décompte.
+  const { annonces } = manche;
+  if (annonces !== undefined) {
+    const notees = annonces.filter((annonce) => annonce !== null).length;
+    const avantLesAnnonces = etape['phase'] === 'donne' || etape['phase'] === 'choix';
+    const attendues = avantLesAnnonces ? 0 : ordre.length;
+    if (!passes(annonces, etape['phase'] === 'annonces' ? notees : attendues)) {
+      return false;
+    }
+  }
   switch (etape['phase']) {
     case 'donne':
       return avancement(manche, 'vierge');
@@ -83,6 +93,7 @@ function avancement(manche: Manche, etat: 'vierge' | 'choisie' | 'complete'): bo
     case 'complete':
       return (
         toutes(manche.contrats) &&
+        toutes(manche.annonces ?? []) &&
         toutes(manche.accusations) &&
         manche.plis.length === PLIS_PAR_MANCHE
       );
@@ -109,7 +120,7 @@ function estManche(valeur: unknown, nombre: number): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
-  const { premier, offres, contrats, plis, accusations } = valeur;
+  const { premier, offres, contrats, annonces, plis, accusations } = valeur;
   return (
     estPosition(premier, nombre) &&
     Array.isArray(plis) &&
@@ -127,6 +138,10 @@ function estManche(valeur: unknown, nombre: number): boolean {
     Array.isArray(contrats) &&
     contrats.length === nombre &&
     contrats.every((contrat, id) => contrat === null || offres[id].includes(contrat)) &&
+    (annonces === undefined ||
+      (Array.isArray(annonces) &&
+        annonces.length === nombre &&
+        annonces.every((annonce) => annonce === null || estContrat(annonce)))) &&
     Array.isArray(accusations) &&
     accusations.length === nombre &&
     accusations.every(

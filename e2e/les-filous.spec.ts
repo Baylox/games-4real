@@ -98,8 +98,30 @@ async function choisirLesContrats(
     await verifier(`contrat-${rang + 1}`);
     await toucher(page, 'Garder ce contrat');
   }
-  await expect(titre(page)).toHaveText('Annoncez, ou mentez');
+  await expect(titre(page)).toHaveText(`Qu’annonce ${ordre[0]}\u00a0?`);
   return contrats;
+}
+
+/** Chacun annonce un contrat, le vrai pour les `sinceres`, un autre pour les menteurs. */
+async function annoncerTous(
+  page: Page,
+  ordre: readonly string[],
+  contrats: ReadonlyMap<string, Contrat>,
+  sinceres: readonly string[] = [],
+): Promise<void> {
+  for (const prenom of ordre) {
+    await expect(titre(page)).toHaveText(`Qu’annonce ${prenom}\u00a0?`);
+    const nom = nomDuContrat(contrats.get(prenom) as Contrat);
+    const choix = page.getByTestId('annonce');
+    await expect(choix).toHaveCount(CONTRATS.length);
+    await page.clock.fastForward(UN_INSTANT);
+    await (
+      sinceres.includes(prenom) ? choix.filter({ hasText: nom }) : choix.filter({ hasNotText: nom })
+    )
+      .first()
+      .click();
+  }
+  await expect(titre(page)).toHaveText('Les annonces');
 }
 
 /** Six plis où les contrats de `remplis` sont remplis, et eux seuls. */
@@ -220,6 +242,24 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
   );
   await toucher(page, 'Cacher mon contrat');
   await expect(page.getByTestId('contrat-relu')).toHaveCount(0);
+  await annoncerTous(page, ordre, contrats, [heros]);
+
+  // Une annonce mal notée se corrige.
+  const nomDuHeros = nomDuContrat(contrats.get(heros) as Contrat);
+  const annonceDuHeros = page.getByTestId('annonce-notee').filter({ hasText: heros });
+  for (const juste of [false, true]) {
+    await page.clock.fastForward(UN_INSTANT);
+    await annonceDuHeros.click();
+    await page.clock.fastForward(UN_INSTANT);
+    const choix = page.getByTestId('corriger-annonce');
+    await choix
+      .filter(juste ? { hasText: nomDuHeros } : { hasNotText: nomDuHeros })
+      .first()
+      .click();
+    await (juste
+      ? expect(annonceDuHeros).toContainText(nomDuHeros)
+      : expect(annonceDuHeros).not.toContainText(nomDuHeros));
+  }
   await toucher(page, 'Jouer les plis');
 
   // Une erreur vue tout de suite s'annule ; une autre, vue au compte, se corrige.
@@ -250,7 +290,7 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
     'Le premier à 7 points gagne la partie.',
   );
   await expect(page.getByTestId('points')).toHaveText([
-    new RegExp(`${heros}\\s*4 points`),
+    new RegExp(`${heros}\\s*5 points`),
     new RegExp(`${decouvert}\\s*1 point`),
     new RegExp(`${rate}\\s*0 point`),
   ]);
@@ -261,6 +301,7 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
   const suivant = await ordreDuJeu(page, PRENOMS);
   expect(suivant).toEqual([...ordre.slice(1), ordre[0]]);
   const seconds = await choisirLesContrats(page, suivant);
+  await annoncerTous(page, suivant, seconds);
   await toucher(page, 'Jouer les plis');
   await jouerLesPlis(page, PRENOMS, plisVoulus(PRENOMS, seconds, [heros, decouvert]));
   await toucher(page, 'Le compte est bon');
@@ -274,7 +315,7 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
     `A accusé ${decouvert}\u00a0: ${nomDuContrat(contrats.get(decouvert) as Contrat)}. C’était juste.`,
   );
 
-  await expect(page.getByTestId('points').first()).toContainText('8 points');
+  await expect(page.getByTestId('points').first()).toContainText('9 points');
 
   // La fin survit à un rechargement. Ces points ne sortent pas de la partie : rien au classement, rien à reprendre.
   await page.reload();
@@ -292,10 +333,14 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   test.slow();
   await commencerUnePartie(page);
 
-  /** Aucun contrat à l'écran après le rechargement. */
-  const recharger = async (attendu: string): Promise<void> => {
+  /** Aucun contrat à l'écran après le rechargement, sauf ceux que la table a entendus. */
+  const recharger = async (attendu: string, entendus = 0): Promise<void> => {
     await page.reload();
     await expect(titre(page)).toHaveText(attendu);
+    await expect(page.getByText(/^Annonce\s:|\. Annonce\s:/)).toHaveCount(entendus);
+    if (entendus > 0) {
+      return;
+    }
     const texte = await page.locator('body').innerText();
     for (const contrat of CONTRATS) {
       expect(texte, attendu).not.toContain(nomDuContrat(contrat));
@@ -324,7 +369,13 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
     await toucher(page, 'Garder ce contrat');
   }
 
-  await recharger('Annoncez, ou mentez');
+  // Les annonces déjà notées restent notées.
+  for (const prenom of ordre) {
+    await page.reload();
+    await expect(titre(page)).toHaveText(`Qu’annonce ${prenom}\u00a0?`);
+    await toucher(page, 'Le jumeau');
+  }
+  await recharger('Les annonces', PRENOMS.length);
   await toucher(page, 'Jouer les plis');
   await ramasser(page, 'Bruno');
   await recharger('Pli 2 sur 6');
@@ -334,7 +385,7 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   }
   await recharger('Vérifiez les plis');
   await toucher(page, 'Le compte est bon');
-  await recharger('Qui cache quoi\u00a0?');
+  await recharger('Qui cache quoi\u00a0?', PRENOMS.length);
   await toucher(page, 'Passer aux accusations');
   await toucher(page, 'C’est moi');
   await page.getByTestId('cible').first().click();
@@ -360,6 +411,38 @@ test('un rechargement à chaque étape reprend au même endroit, sans rien rév�
   const devoile = (await titre(page).textContent()) ?? '';
   await page.reload();
   await expect(titre(page)).toHaveText(devoile);
+});
+
+test('une manche enregistrée sans annonces se finit avec l’ancien décompte', async ({ page }) => {
+  test.slow();
+  await commencerUnePartie(page);
+  const ordre = await ordreDuJeu(page, PRENOMS);
+  const contrats = await choisirLesContrats(page, ordre);
+  await annoncerTous(page, ordre, contrats, PRENOMS);
+  await toucher(page, 'Jouer les plis');
+  await page.evaluate(() => {
+    const cle = Object.keys(localStorage).find((nom) => nom.includes('les-filous:session'));
+    if (cle === undefined) {
+      throw new Error('Aucune partie enregistrée');
+    }
+    const session = JSON.parse(localStorage.getItem(cle) ?? '{}') as {
+      manches: Record<string, unknown>[];
+    };
+    delete session.manches[0]['annonces'];
+    localStorage.setItem(cle, JSON.stringify(session));
+  });
+  await page.reload();
+  const [heros, autre] = PRENOMS;
+  await jouerLesPlis(page, PRENOMS, plisVoulus(PRENOMS, contrats, [heros]));
+  await toucher(page, 'Le compte est bon');
+  await accuserTous(page, ordre, contrats, (accusateur) => ({
+    cible: accusateur === autre ? heros : autre,
+    juste: false,
+  }));
+  await lireLesVerdicts(page, ordre, contrats);
+  await expect(page.getByTestId('points').filter({ hasText: heros })).toContainText('3 points');
+  await toucher(page, 'Manche suivante');
+  await expect(titre(page)).toHaveText('Manche 2');
 });
 
 test('une partie enregistrée avec les anciennes règles se ferme sans dégât', async ({ page }) => {
@@ -511,13 +594,24 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
 
       const ordre = await ordreDuJeu(page, PRENOMS_LONGS);
       const contrats = await choisirLesContrats(page, ordre, verifier);
-      await verifier('annonces');
+      await verifier('annonce');
+      // Les six contrats sont à l'écran sans défiler, sauf en grand texte.
+      if (!mode.includes('grand-texte')) {
+        const jumeau = await page.getByTestId('annonce').last().boundingBox();
+        expect((jumeau?.y ?? HAUTEUR) + (jumeau?.height ?? 0)).toBeLessThanOrEqual(HAUTEUR);
+      }
       await toucher(page, 'Relire mon contrat');
       await verifier('fenetre-relecture');
       await page.getByTestId('lecteur').first().click();
       await toucher(page, 'Voir mon contrat');
       await verifier('fenetre-contrat-relu');
       await toucher(page, 'Cacher mon contrat');
+      await annoncerTous(page, ordre, contrats, PRENOMS_LONGS.slice(0, 2));
+      await verifier('annonces');
+      await page.clock.fastForward(UN_INSTANT);
+      await page.getByTestId('annonce-notee').first().click();
+      await verifier('fenetre-corriger-annonce');
+      await toucher(page, 'Fermer');
 
       await toucher(page, 'Jouer les plis');
       await expect(titre(page)).toHaveText('Pli 1 sur 6');

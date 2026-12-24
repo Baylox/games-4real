@@ -5,7 +5,7 @@ import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { CONTRATS } from '../../domaine/contrats';
 import type { Accusation, Contrat } from '../../domaine/types';
 import { ContratComponent } from '../contrat/contrat.component';
-import { contratEnBref, formaterPlis } from '../libelles';
+import { contratEnBref, formaterPlis, libelleAnnonce } from '../libelles';
 import { PassageComponent } from '../passage/passage.component';
 import { SessionFilousStore } from '../session-filous.store';
 import type { Cible, JoueurAffiche } from '../vue-partie';
@@ -41,6 +41,7 @@ export class AccusationComponent {
   });
 
   protected readonly formaterPlis = formaterPlis;
+  protected readonly libelleAnnonce = libelleAnnonce;
   protected readonly formaterPoints = formaterPoints;
   /** Les mêmes pour tous : l'écran ne dit pas lesquels sont remplis. */
   protected readonly contrats = CONTRATS;

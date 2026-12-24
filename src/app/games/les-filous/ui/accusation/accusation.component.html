@@ -8,6 +8,9 @@
 } @else if (cible(); as visee) {
   <header class="ecran__entete">
     <h1 class="accusation__titre">Quel est le contrat de {{ visee.prenom }}&nbsp;?</h1>
+    @if (visee.annonce; as annonce) {
+      <p data-testid="annonce-de-la-cible">{{ libelleAnnonce(annonce) }}</p>
+    }
     <p class="chapeau">Un contrat raté peut aussi se deviner.</p>
   </header>
 
@@ -61,7 +64,12 @@
           <app-carte taille="mini" [teinte]="autre.teinte" />
           <span class="accusation__texte">
             <span class="accusation__prenom">{{ autre.prenom }}</span
-            >&ngsp;<span class="accusation__detail">{{ formaterPlis(autre.plis) }}</span
+            >&ngsp;
+            @if (autre.annonce; as annonce) {
+              <span class="accusation__detail">{{ libelleAnnonce(annonce) }}</span
+              >&ngsp;
+            }
+            <span class="accusation__detail">{{ formaterPlis(autre.plis) }}</span
             >&ngsp;<span class="accusation__detail">{{ formaterPoints(autre.points) }}</span>
           </span>
         </button>

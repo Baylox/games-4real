@@ -1,0 +1,67 @@
+@use '../commun';
+
+:host {
+  gap: var(--espace-4);
+}
+
+.annonces__titre {
+  @include commun.mots-entiers;
+}
+
+.annonces__liste {
+  @include commun.liste-de-cibles;
+
+  gap: var(--espace-3);
+}
+
+.annonces__choix {
+  @include commun.grande-cible;
+}
+
+// Les six contrats d'un coup d'œil, sans défiler : le téléphone est au milieu de la table.
+.annonces__tuiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.annonces__tuile {
+  @include commun.grande-cible;
+  @include commun.mots-entiers;
+
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  height: 100%;
+  padding: var(--espace-3);
+}
+
+.annonces__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.annonces__prenom,
+.annonces__detail {
+  @include commun.mots-entiers;
+
+  display: block;
+}
+
+.annonces__detail {
+  color: var(--texte-doux);
+  font-weight: 500;
+}
+
+.annonces__question {
+  @include commun.mots-entiers;
+
+  margin-bottom: var(--espace-4);
+}
+
+.annonces__relire {
+  align-self: flex-start;
+}

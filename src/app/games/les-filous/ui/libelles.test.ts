@@ -8,13 +8,16 @@ import {
   contratEnBref,
   exempleDeManche,
   formaterPlis,
+  libelleAnnonce,
   libelleBilan,
   libelleVerdict,
   lignesDePoints,
   messageConfiguration,
   messageJoueursManquants,
   nomDuContrat,
+  plisEtAnnonce,
   reglesDuJeu,
+  texteDeLAnnonce,
   texteDuBilan,
   texteDuVerdict,
 } from './libelles';
@@ -80,6 +83,8 @@ describe('les règles affichées', () => {
       'seul en tête',
       'juste après toi',
       'peuvent avoir le même contrat',
+      '2\u00a0points, ou 3 si ton annonce était vraie',
+      'Touchez le contrat que chacun annonce',
       '7 points',
       '10 points',
     ]) {
@@ -123,6 +128,19 @@ describe('les verdicts', () => {
   });
 });
 
+describe('les annonces à l’écran', () => {
+  it('se rappellent en deux mots, seules ou avec les plis', () => {
+    assert.equal(libelleAnnonce('jumeau'), 'Annonce\u00a0: Le jumeau');
+    assert.equal(plisEtAnnonce(2, 'jumeau'), '2 plis. Annonce\u00a0: Le jumeau');
+    assert.equal(plisEtAnnonce(1, null), '1 pli');
+  });
+
+  it('se comparent au contrat dévoilé', () => {
+    assert.equal(texteDeLAnnonce('paire', 'paire'), 'Annonce\u00a0: La paire. C’était vrai.');
+    assert.equal(texteDeLAnnonce('jumeau', 'paire'), 'Annonce\u00a0: Le jumeau. C’était faux.');
+  });
+});
+
 describe('le compte', () => {
   it('s’accorde', () => {
     assert.deepEqual([0, 1, 2].map(formaterPlis), ['0 pli', '1 pli', '2 plis']);
@@ -145,6 +163,9 @@ describe('le compte', () => {
     assert.deepEqual(lignesDePoints('Alice', { contrat: 2, leurre: 1, accusation: 1 }, []), [
       'Alice a réussi son contrat\u00a0: 2\u00a0points.',
       'Alice a trompé la table\u00a0: 1\u00a0point.',
+    ]);
+    assert.deepEqual(lignesDePoints('Chloé', { contrat: 3, leurre: 0, accusation: 0 }, []), [
+      'Chloé a réussi son contrat, et son annonce était vraie\u00a0: 3\u00a0points.',
     ]);
     assert.deepEqual(
       lignesDePoints('David', { contrat: 0, leurre: 0, accusation: 0 }, ['Alice', 'Bruno']),

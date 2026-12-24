@@ -7,13 +7,14 @@ import { revenirEnHautAChaqueEcran } from '../../../../shared/ui/haut-de-page';
 import { teinteDuPrenom, type Teinte } from '../../../../shared/ui/teintes';
 import { PLIS_PAR_MANCHE } from '../../domaine/contrats';
 import { AccusationComponent } from '../accusation/accusation.component';
+import { AnnoncesComponent } from '../annonces/annonces.component';
 import { ChoixContratComponent } from '../choix-contrat/choix-contrat.component';
 import { CompteComponent } from '../compte/compte.component';
 import { cleDeLEcran } from '../ecran';
 import { FenetreComponent } from '../fenetre/fenetre.component';
 import { FinFilousComponent } from '../fin/fin-filous.component';
 import { JoueursFilousComponent } from '../joueurs/joueurs.component';
-import { formaterPlis, libelleBilan, texteDuBilan } from '../libelles';
+import { libelleBilan, plisEtAnnonce, texteDuBilan } from '../libelles';
 import { ListeDesContratsComponent } from '../liste-des-contrats/liste-des-contrats.component';
 import { PlisComponent } from '../plis/plis.component';
 import { RelectureComponent } from '../relecture/relecture.component';
@@ -22,6 +23,7 @@ import { SessionFilousStore } from '../session-filous.store';
 import { SoupconsComponent } from '../soupcons/soupcons.component';
 import {
   vueDeLaPartie,
+  type AvecAnnonce,
   type JoueurAffiche,
   type JoueurAuBilan,
   type JoueurAvecPlis,
@@ -32,6 +34,7 @@ import {
   selector: 'app-partie-filous',
   imports: [
     AccusationComponent,
+    AnnoncesComponent,
     ChoixContratComponent,
     CompteComponent,
     ConfirmationComponent,
@@ -91,8 +94,8 @@ export class PartieFilousComponent {
     );
   }
 
-  protected comptes(joueurs: readonly JoueurAvecPlis[]): string[] {
-    return joueurs.map((joueur) => formaterPlis(joueur.plis));
+  protected plisEtAnnonces(joueurs: readonly (JoueurAvecPlis & AvecAnnonce)[]): string[] {
+    return joueurs.map(({ plis, annonce }) => plisEtAnnonce(plis, annonce));
   }
 
   protected points(joueurs: readonly JoueurAuBilan[]): string[] {

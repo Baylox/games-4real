@@ -12,6 +12,9 @@
 <div class="section revelation__texte">
   <p class="revelation__bref">{{ bref() }}.</p>
   <p class="chapeau">{{ plis() }}</p>
+  @if (annonce(); as dite) {
+    <p class="chapeau" data-testid="annonce-devoilee">{{ dite }}</p>
+  }
 </div>
 
 <div class="revelation__verdict" role="status" [attr.data-verdict]="ligne().verdict">

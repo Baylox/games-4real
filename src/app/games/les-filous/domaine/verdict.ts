@@ -22,16 +22,18 @@ export function verdicts(manche: MancheJouee): Verdict[] {
 /**
  * Ce que la manche rapporte à chacun. Une accusation juste paie même contre un contrat raté, et une
  * fausse paie celui qu'elle vise : un joueur dont le contrat est raté a encore quelque chose à jouer.
+ * Dire vrai paie un point de plus que mentir, sans quoi personne n'a de raison de dire vrai.
  */
 export function gains(manche: MancheJouee): Gain[] {
-  const { contrats, accusations } = manche;
+  const { contrats, annonces, accusations } = manche;
   return verdicts(manche).map((verdict, joueur) => {
     const { cible, contrat } = accusations[joueur];
     const trompe = accusations.some(
       (accusation) => accusation.cible === joueur && accusation.contrat !== contrats[joueur],
     );
+    const reussite = annonces?.[joueur] === contrats[joueur] ? 3 : 2;
     return {
-      contrat: verdict === 'reussi' ? 2 : 0,
+      contrat: verdict === 'reussi' ? reussite : 0,
       leurre: trompe ? 1 : 0,
       accusation: contrats[cible] === contrat ? 1 : 0,
     };

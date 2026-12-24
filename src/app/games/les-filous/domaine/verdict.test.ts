@@ -8,6 +8,7 @@ const MANCHE: MancheJouee = {
   premier: 0,
   contrats: ['paire', 'gourmand', 'discret', 'dernier'],
   plis: [0, 0, 3, 2, 1, 3],
+  annonces: ['jumeau', 'suiveur', 'discret', 'discret'],
   accusations: [
     { cible: 3, contrat: 'dernier' },
     { cible: 0, contrat: 'jumeau' },
@@ -48,10 +49,22 @@ describe('les points d’une manche', () => {
     assert.deepEqual(gains(MANCHE), [
       { contrat: 2, leurre: 1, accusation: 1 },
       { contrat: 0, leurre: 1, accusation: 0 },
-      { contrat: 2, leurre: 0, accusation: 0 },
+      { contrat: 3, leurre: 0, accusation: 0 },
       { contrat: 0, leurre: 0, accusation: 0 },
     ]);
-    assert.deepEqual(points(MANCHE), [4, 1, 2, 0]);
+    assert.deepEqual(points(MANCHE), [4, 1, 3, 0]);
+  });
+
+  it('une annonce vraie ne rapporte rien si le contrat est raté ou deviné', () => {
+    const annonces = MANCHE.contrats;
+    assert.deepEqual(
+      gains({ ...MANCHE, annonces }).map(({ contrat }) => contrat),
+      [3, 0, 3, 0],
+    );
+  });
+
+  it('sans annonces notées, un contrat réussi rapporte 2 points, comme avant', () => {
+    assert.deepEqual(points({ ...MANCHE, annonces: undefined }), [4, 1, 2, 0]);
   });
 
   it('une accusation juste rapporte 1 point, même contre un contrat raté', () => {
@@ -83,7 +96,7 @@ describe('les points d’une manche', () => {
 describe('la fin de la partie', () => {
   it('additionne les points de chacun', () => {
     assert.deepEqual(totaux([], 4), [0, 0, 0, 0]);
-    assert.deepEqual(totaux([MANCHE, MANCHE], 4), [8, 2, 4, 0]);
+    assert.deepEqual(totaux([MANCHE, MANCHE], 4), [8, 2, 6, 0]);
   });
 
   it('s’arrête quand un joueur est seul en tête avec assez de points', () => {

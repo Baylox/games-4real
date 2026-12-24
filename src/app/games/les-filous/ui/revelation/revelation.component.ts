@@ -6,6 +6,7 @@ import {
   libelleVerdict,
   lignesDePoints,
   nomDuContrat,
+  texteDeLAnnonce,
   texteDuVerdict,
 } from '../libelles';
 import { PictogrammeComponent } from '../pictogramme/pictogramme.component';
@@ -34,6 +35,10 @@ export class RevelationFilousComponent {
   protected readonly plis = computed(
     () => `${this.ligne().joueur.prenom} a ramassé ${formaterPlis(this.ligne().plis)}.`,
   );
+  protected readonly annonce = computed(() => {
+    const { annonce, contrat } = this.ligne();
+    return annonce === null ? null : texteDeLAnnonce(annonce, contrat);
+  });
   protected readonly verdict = computed(() => libelleVerdict(this.ligne().verdict));
   protected readonly raison = computed(() =>
     texteDuVerdict(this.ligne().verdict, this.ligne().devins),

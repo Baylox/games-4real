@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32 } from '../domaine/aides-test';
-import { CONTRATS } from '../domaine/contrats';
 import type { Contrat } from '../domaine/types';
 import {
   ACCUSATIONS_RACONTEES,
@@ -10,12 +9,14 @@ import {
   avecLesContrats,
   BRUNO,
   CHLOE,
+  choisirTous,
   DAVID,
   demarrer,
   distribuer,
   jouerLesPlis,
   mancheRacontee,
   partieFinie,
+  sansAnnonces,
 } from '../session/aides-test';
 import {
   accuser,
@@ -25,6 +26,7 @@ import {
   commencerLesPlis,
   confirmerLeCompte,
   devoiler,
+  noterAnnonce,
   noterPli,
   ouvrirLesAccusations,
   suite,
@@ -64,16 +66,80 @@ describe('la vue donnée aux écrans', () => {
     assert.deepEqual(vue.offre, ['gourmand', 'jumeau']);
   });
 
-  it('des annonces au débat, rien ne nomme un contrat', () => {
-    const annonces = distribuer();
-    const plis = noterPli(commencerLesPlis(annonces), ALICE);
-    const compte = jouerLesPlis();
-    for (const session of [annonces, plis, compte, confirmerLeCompte(compte)]) {
-      const texte = JSON.stringify(vueDe(session));
-      for (const contrat of CONTRATS) {
-        assert.ok(!texte.includes(`"${contrat}"`), `${session.etape.phase} : ${contrat}`);
+  it('des annonces au débat, rien ne dépend des vrais contrats', () => {
+    const etapes = (contrats: readonly Contrat[]): SessionFilous[] => {
+      const premiere = choisirTous(avecLesContrats(demarrer(), contrats), contrats);
+      const annonces = distribuer(avecLesContrats(demarrer(), contrats), contrats);
+      const compte = jouerLesPlis(annonces);
+      return [
+        premiere,
+        annonces,
+        noterPli(commencerLesPlis(annonces), ALICE),
+        compte,
+        confirmerLeCompte(compte),
+      ];
+    };
+    assert.deepEqual(
+      etapes(['suiveur', 'dernier', 'jumeau', 'gourmand']).map(vueDe),
+      etapes(['paire', 'gourmand', 'discret', 'dernier']).map(vueDe),
+    );
+  });
+
+  it('aux annonces : à qui le tour, puis ce que chacun a dit', () => {
+    const debut = vueDe(choisirTous(avecLesContrats(demarrer(), undefined, CHLOE)));
+    assert.ok(debut.phase === 'annonces');
+    assert.equal(debut.joueur?.prenom, 'Chloé');
+    assert.equal(debut.premier.prenom, 'Chloé');
+
+    const fin = vueDe(distribuer());
+    assert.ok(fin.phase === 'annonces');
+    assert.equal(fin.joueur, null);
+    assert.deepEqual(
+      fin.annonces.map(({ prenom, annonce }) => [prenom, annonce]),
+      [
+        ['Alice', 'jumeau'],
+        ['Bruno', 'suiveur'],
+        ['Chloé', 'discret'],
+        ['David', 'discret'],
+      ],
+    );
+  });
+
+  it('l’annonce suit chaque joueur du débat à la fin, ou manque sans dégât', () => {
+    const annoncesDe = (session: SessionFilous): unknown => {
+      const vue = vueDe(session);
+      switch (vue.phase) {
+        case 'debat':
+          return vue.joueurs.map(({ annonce }) => annonce);
+        case 'accusation':
+          return vue.cibles.map(({ annonce }) => annonce);
+        case 'soupcons':
+        case 'revelation':
+          return vue.annonce;
+        case 'fin':
+          return vue.manches[0].lignes.map(({ annonce }) => annonce);
+        default:
+          return assert.fail(vue.phase);
       }
-    }
+    };
+    const etapes = [
+      confirmerLeCompte(jouerLesPlis()),
+      accusation,
+      accuserTous(),
+      devoiler(accuserTous()),
+      partieFinie(),
+    ];
+    assert.deepEqual(etapes.map(annoncesDe), [
+      ['jumeau', 'suiveur', 'discret', 'discret'],
+      ['suiveur', 'discret', 'discret'],
+      'discret',
+      'discret',
+      ['jumeau', 'suiveur', 'discret', 'discret'],
+    ]);
+    assert.deepEqual(
+      etapes.map((session) => annoncesDe(sansAnnonces(session))),
+      [[null, null, null, null], [null, null, null], null, null, [null, null, null, null]],
+    );
   });
 
   it('pendant les plis : le numéro du pli, le compte de chacun et le dernier gagnant', () => {
@@ -123,7 +189,7 @@ describe('la vue donnée aux écrans', () => {
     assert.ok(chloe.phase === 'revelation');
     assert.deepEqual(
       [chloe.joueur.prenom, chloe.contrat, chloe.verdict, chloe.devins, chloe.plis, chloe.points],
-      ['Chloé', 'discret', 'reussi', [], 1, 2],
+      ['Chloé', 'discret', 'reussi', [], 1, 3],
     );
     assert.equal(chloe.dernier, false);
 
@@ -170,7 +236,7 @@ describe('la vue donnée aux écrans', () => {
       vue.joueurs.map(({ prenom, points, gagnes }) => [prenom, points, gagnes]),
       [
         ['Alice', 4, 4],
-        ['Chloé', 2, 2],
+        ['Chloé', 3, 3],
         ['Bruno', 1, 1],
         ['David', 0, 0],
       ],
@@ -189,6 +255,7 @@ describe('la vue donnée aux écrans', () => {
       joueur: { id: DAVID, prenom: 'David', teinte: 'or' },
       voisin: 'Alice',
       contrat: 'dernier',
+      annonce: 'discret',
       plis: 2,
       verdict: 'decouvert',
       devins: ['Alice'],
@@ -208,6 +275,8 @@ describe('la clé de l’écran', () => {
       demarrer(),
       choix,
       choisirContrat(choix, 'paire'),
+      choisirTous(),
+      noterAnnonce(choisirTous(), ALICE, 'jumeau'),
       distribuer(),
       plis,
       noterPli(plis, BRUNO),

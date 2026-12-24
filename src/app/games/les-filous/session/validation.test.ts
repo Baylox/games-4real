@@ -4,11 +4,13 @@ import { mulberry32 } from '../domaine/aides-test';
 import {
   accuserTous,
   avecLesContrats,
+  choisirTous,
   demarrer,
   distribuer,
   jouerLesPlis,
   mancheRacontee,
   partieFinie,
+  sansAnnonces,
 } from './aides-test';
 import {
   accuser,
@@ -18,6 +20,7 @@ import {
   confirmerLeCompte,
   devoiler,
   mancheEnCours,
+  noterAnnonce,
   noterPli,
   ouvrirLesAccusations,
   suite,
@@ -36,7 +39,9 @@ const ETAPES: Readonly<Record<string, SessionFilous>> = {
   donne: demarrer(),
   choix,
   'choix du deuxième': choisirContrat(choix, 'paire'),
-  annonces: distribuer(),
+  'première annonce': choisirTous(),
+  'deuxième annonce': noterAnnonce(choisirTous(), 0, 'jumeau'),
+  'annonces notées': distribuer(),
   plis,
   compte: jouerLesPlis(),
   debat,
@@ -60,6 +65,12 @@ describe('la relecture d’une partie enregistrée', () => {
       assert.equal(estSessionFilous(JSON.parse(JSON.stringify(session))), true);
     });
   }
+
+  it('accepte à chaque étape une partie enregistrée avant les annonces notées', () => {
+    for (const [nom, session] of Object.entries(ETAPES)) {
+      assert.equal(estSessionFilous(JSON.parse(JSON.stringify(sansAnnonces(session)))), true, nom);
+    }
+  });
 
   it('refuse ce qui n’est pas une partie', () => {
     for (const valeur of [null, undefined, 3, 'x', [], {}, { ...demarrer(), version: 0 }]) {
@@ -86,6 +97,12 @@ describe('la relecture d’une partie enregistrée', () => {
       avecLaManche(plis, { plis: [0, 0, 0, 0, 0, 0] }),
       avecLaManche(plis, { contrats: ['paire', null, 'discret', 'dernier'] }),
       avecLaManche(plis, { contrats: ['suiveur', 'gourmand', 'discret', 'dernier'] }),
+      avecLaManche(plis, { annonces: ['jumeau', null, 'discret', 'discret'] }),
+      avecLaManche(plis, { annonces: ['jumeau'] }),
+      avecLaManche(plis, { annonces: ['jumeau', 'jumeau', 'jumeau', 'genereux' as Contrat] }),
+      avecLaManche(plis, { annonces: null as unknown as Contrat[] }),
+      avecLaManche(choisirTous(), { annonces: [null, 'jumeau', null, null] }),
+      avecLaManche(choix, { annonces: ['jumeau', null, null, null] }),
       avecLaManche(plis, { offres: [] }),
       avecLaManche(debat, { plis: [0, 1] }),
       avecLaManche(accusation, { accusations: [null, null, null, null] }),

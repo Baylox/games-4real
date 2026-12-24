@@ -24,6 +24,8 @@ export interface Accusation {
 export interface MancheJouee {
   readonly premier: number;
   readonly contrats: readonly Contrat[];
+  /** Le contrat annoncé par chacun à voix haute. Absent d'une manche d'avant les annonces notées. */
+  readonly annonces?: readonly Contrat[];
   /** Le joueur qui a ramassé chaque pli, dans l'ordre. */
   readonly plis: readonly number[];
   readonly accusations: readonly Accusation[];
@@ -33,8 +35,8 @@ export type Verdict = 'reussi' | 'rate' | 'decouvert';
 
 /** Les points d'un joueur à une manche. Ils ne sortent jamais de la partie. */
 export interface Gain {
-  /** Son contrat est rempli, et personne ne l'a deviné. */
-  readonly contrat: 0 | 2;
+  /** Son contrat est rempli, et personne ne l'a deviné : 3 s'il l'avait annoncé, 2 sinon. */
+  readonly contrat: 0 | 2 | 3;
   /** Au moins un joueur l'a accusé à tort. */
   readonly leurre: 0 | 1;
   /** Il a deviné le contrat de celui qu'il accuse. */
