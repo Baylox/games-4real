@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
 import { sansPari } from './paris';
+import { laisserLireLaDeclaration } from './declaration';
 
 /** La famille de l'exemple, et un spectateur. */
 const FAMILLE = ['Bruno', 'Léa', 'Tom'];
@@ -63,6 +64,9 @@ async function lancerLaPartie(page: Page): Promise<void> {
 
 async function toucher(page: Page, libelle: string): Promise<void> {
   await page.getByRole('button', { name: libelle, exact: true }).click();
+  if (libelle === 'Fin de partie') {
+    await laisserLireLaDeclaration(page);
+  }
 }
 
 /** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */

@@ -247,6 +247,22 @@ describe('PartieTaupeComponent', () => {
     expect(montage.racine.textContent).not.toContain('juré');
   });
 
+  it('ignore le second toucher d’un double toucher sur « Fin de partie »', async () => {
+    const montage = await monter(nouvelle());
+    await lireLesRoles(montage);
+    await toucher(montage, 'Commencer');
+    await toucher(montage, 'Fin de partie');
+    await attendre(montage, 200);
+    const bouton = [...montage.racine.querySelectorAll('button')].find(
+      (candidat) => candidat.textContent.replace(/\s+/g, ' ').trim() === 'Bruno et Chloé',
+    )!;
+    bouton.click();
+    await montage.fixture.whenStable();
+    expect(titre(montage)).toBe('Fin de partie');
+    await toucher(montage, 'Bruno et Chloé');
+    expect(titre(montage)).toBe('Léa et Tom passent en jugement');
+  });
+
   it('annule une fin déclarée par erreur, nulle comprise', async () => {
     const montage = await monter(nouvelle());
     await lireLesRoles(montage);

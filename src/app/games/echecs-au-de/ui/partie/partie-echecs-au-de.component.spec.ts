@@ -110,6 +110,16 @@ function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement | undef
   );
 }
 
+/**
+ * Après « Fin de partie », les joueurs prennent le temps de lire l'écran de déclaration : un
+ * toucher plus rapproché serait pris pour un double toucher et ignoré.
+ */
+function laisserLireLaDeclaration(montage: Montage, libelle: string): void {
+  if (libelle === 'Fin de partie') {
+    montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+  }
+}
+
 async function toucher(montage: Montage, libelle: string): Promise<void> {
   const cible = bouton(montage.racine, libelle);
   if (cible === undefined) {
@@ -117,6 +127,7 @@ async function toucher(montage: Montage, libelle: string): Promise<void> {
   }
   cible.click();
   await montage.fixture.whenStable();
+  laisserLireLaDeclaration(montage, libelle);
 }
 
 /**

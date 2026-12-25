@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
 import { clore, parier, sansPari } from './paris';
+import { laisserLireLaDeclaration } from './declaration';
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
@@ -30,6 +31,9 @@ async function inscrireLesJoueurs(page: Page, prenoms: readonly string[]): Promi
 
 async function toucher(page: Page, libelle: string): Promise<void> {
   await page.getByRole('button', { name: libelle, exact: true }).click();
+  if (libelle === 'Fin de partie') {
+    await laisserLireLaDeclaration(page);
+  }
 }
 
 /** « Coup joué », puis l'adversaire prend le téléphone : son lancer n'est plus ignoré. */
