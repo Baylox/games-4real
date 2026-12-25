@@ -8,6 +8,7 @@ import { CHANCE_DE_DEMI_TOUR } from '../domaine/passage';
 import {
   POINTS_DE_LA_DERNIERE_MANCHE_EXPLOSIVE,
   POINTS_PAR_EXPLOSION_EVITEE,
+  pointsDeLaPartie,
 } from '../domaine/points';
 import type { CodeErreur } from '../domaine/types';
 import {
@@ -32,6 +33,7 @@ import {
   messageConfiguration,
   messageJoueursManquants,
   pointsDeLaManche,
+  exempleDePartie,
   reglesDuJeu,
   resumeFamilles,
   sortieDuDepartage,
@@ -62,19 +64,27 @@ describe('les règles de La bombe', () => {
 
   it('n’oublient rien de ce qui change le jeu', () => {
     for (const morceau of [
-      'lit le thème à toute la table',
+      'lit à voix haute le thème',
       'la mèche ne brûle pas encore',
       'Le thème reste affiché',
+      'Celui qui tient le téléphone dit à voix haute un mot qui va avec le thème',
       'touche « Passé ! »',
-      'donne le téléphone à son voisin',
+      'le premier de la liste des joueurs commence',
+      'Tant qu’il ne trouve rien, il garde le téléphone',
+      'Tu ne trouves rien ? Garde le téléphone',
+      'On ne passe jamais son tour',
+      'En cas de doute, il est accepté',
+      'une fois « Passé ! » touché, c’est trop tard pour refuser',
+      'même si tu as encore le téléphone en main',
+      'le donne à son voisin, qui fait pareil',
       'celui qui tient le téléphone perd la manche',
       'Tous les autres marquent 1 point',
       'Le perdant commence la manche suivante',
       'celui qui a le plus de points gagne',
       'Un mot déjà dit dans la manche ne compte pas',
-      'La table juge si un mot convient',
-      'garde le téléphone et trouve un autre mot',
-      'Une excuse pour arriver en retard',
+      'La table juge si un mot va avec le thème',
+      'garde le téléphone et cherche un autre mot',
+      'une excuse pour arriver en retard',
       'tiré au sort dans les familles cochées',
       'ne revient pas tant qu’il en reste d’autres',
       'entre 20 et 60 secondes',
@@ -109,6 +119,24 @@ describe('les règles de La bombe', () => {
   });
 });
 
+describe('la partie en exemple', () => {
+  const { intro, etapes } = exempleDePartie();
+
+  it('se lit facilement', () => {
+    assert.deepEqual(
+      fautesDeLectureFacile({ but: intro, etapes: [], details: [{ titre: '', lignes: etapes }] }),
+      [],
+    );
+  });
+
+  it('compte les points comme le jeu : Chloé, Bruno, puis encore Chloé', () => {
+    const [alice, bruno, chloe] = pointsDeLaPartie(3, [2, 1, 2]);
+    assert.ok(
+      etapes.at(-1)?.startsWith(`Alice a ${alice} points, Bruno ${bruno} et Chloé ${chloe}.`),
+    );
+  });
+});
+
 describe('les nombres des règles, tirés du jeu', () => {
   const texte = textesDesRegles(reglesDuJeu())
     .join('\n')
@@ -135,7 +163,7 @@ describe('les options, sous leur case et à l’écran', () => {
     );
     assert.equal(
       aideDemiTour(),
-      'Une fois sur cinq, «\u00a0Passé\u00a0!\u00a0» inverse le sens du passage.',
+      'Au hasard, une fois sur cinq, «\u00a0Passé\u00a0!\u00a0» inverse le sens du passage.',
     );
     assert.equal(
       annonceDerniereMancheExplosive(),

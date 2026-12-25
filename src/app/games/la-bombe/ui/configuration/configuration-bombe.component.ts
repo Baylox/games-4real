@@ -27,6 +27,7 @@ import {
   libelleMeche,
   messageConfiguration,
   messageJoueursManquants,
+  exempleDePartie,
   reglesDuJeu,
   resumeFamilles,
 } from '../libelles';
@@ -52,6 +53,7 @@ export class ConfigurationBombeComponent {
   private readonly presents = this.joueurs.presents;
 
   protected readonly regles = reglesDuJeu();
+  protected readonly exemple = exempleDePartie();
   protected readonly choixManches = MANCHES_POSSIBLES;
   private readonly reglages = lireReglages(inject(StockageService));
   protected readonly manches = signal<NombreDeManches>(this.reglages.manches);

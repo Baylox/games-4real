@@ -15,8 +15,10 @@
 
 <header class="ecran__entete">
   <h1>La bombe</h1>
-  <p class="chapeau">Trouve un mot sur le thème, et passe vite le téléphone.</p>
-  <app-regles [regles]="regles" />
+  <p class="chapeau">
+    Dis un mot sur le thème et passe vite le téléphone, avant que la bombe explose.
+  </p>
+  <app-regles [regles]="regles" [exemple]="exemple" />
 </header>
 
 @if (!assezDeJoueurs()) {
