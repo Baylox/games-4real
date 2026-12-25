@@ -1,0 +1,229 @@
+// L'échiquier garde ses couleurs dans tous les affichages : chaque pièce s'y détache par sa teinte
+// et par son contour (contrôlé par couleurs.test.ts).
+:host {
+  --case-claire: #efe6d0;
+  --case-foncee: #8a97b3;
+  --piece-claire: #ffffff;
+  --piece-foncee: #14141f;
+  --case-montree: #f5c542;
+
+  display: block;
+}
+
+:host-context([data-contraste='fort']) {
+  --case-claire: #ffffff;
+  --case-foncee: #9aa6bf;
+  --piece-foncee: #000000;
+  --case-montree: #ffd45e;
+}
+
+.demo {
+  padding: 0 var(--espace-2);
+  border-radius: var(--rayon);
+  background: var(--surface-creuse);
+  // Un filet or : la démo se remarque sous les règles.
+  box-shadow: inset 0 0 0 2px var(--action);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-2);
+    min-height: var(--cible-tactile);
+    padding-inline: var(--espace-1);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.demo__signe {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: var(--action);
+}
+
+.demo__plateau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.echiquier {
+  display: block;
+  width: 100%;
+  border-radius: var(--rayon-petit);
+}
+
+.case {
+  fill: var(--case-claire);
+}
+
+.case--foncee {
+  fill: var(--case-foncee);
+}
+
+// Les cases du coup sont pleines et encadrées, celles dont parle la phrase seulement encadrées :
+// le trait se voit sans la couleur.
+.case--montree {
+  fill: var(--case-montree);
+  stroke: var(--piece-foncee);
+  stroke-width: 10;
+}
+
+.case--visee {
+  fill: none;
+  stroke-dasharray: 22 12;
+}
+
+.piece path {
+  // Un peu plus grande que son dessin : la pièce remplit sa case.
+  transform: translate(-6px, -7px) scale(1.12);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.piece--blancs path {
+  fill: var(--piece-claire);
+  stroke: var(--piece-foncee);
+}
+
+.piece--noirs path {
+  fill: var(--piece-foncee);
+  stroke: var(--piece-claire);
+}
+
+.marque {
+  fill: #c8324b;
+  stroke: #ffffff;
+  stroke-width: 5;
+}
+
+.piece--glisse {
+  animation: glisse 500ms ease-in-out;
+}
+
+@keyframes glisse {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece--glisse {
+    animation: none;
+  }
+}
+
+.bande {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-1);
+  font-size: var(--taille-detail);
+}
+
+.bande__camp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1);
+}
+
+.bande__pion {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--texte-doux);
+  border-radius: var(--rayon-pilule);
+  background: var(--piece-claire);
+}
+
+.bande__pion--noirs {
+  background: var(--piece-foncee);
+}
+
+.bande__joueur {
+  padding: 0.1rem var(--espace-1);
+  border-radius: var(--rayon-petit);
+  color: var(--texte-doux);
+  font-weight: 650;
+}
+
+// Le joueur au trait se voit aussi sans la couleur : une flèche précède son prénom.
+.bande__joueur--actif::before {
+  display: inline-block;
+  margin-right: var(--espace-1);
+  border-block: 0.35em solid transparent;
+  border-left: 0.5em solid currentcolor;
+  content: '';
+}
+
+.bande__joueur--actif {
+  background: var(--action);
+  color: var(--texte-sur-action);
+}
+
+.bande__secret {
+  padding: 0 var(--espace-1);
+  border: 1px dashed var(--texte-doux);
+  border-radius: var(--rayon-petit);
+  color: var(--texte);
+}
+
+// Tous les états d'un même bloc, l'un sur l'autre : le plus grand prend la place d'avance.
+.superposes {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+.gabarit {
+  visibility: hidden;
+}
+
+.demo__textes {
+  margin-block: var(--espace-3);
+}
+
+.demo__texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.demo__etape {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+  font-weight: 650;
+  text-align: center;
+}
+
+.demo__telephone {
+  padding: var(--espace-2) var(--espace-3);
+  border-left: 4px solid var(--action);
+  border-radius: var(--rayon-petit);
+  background: var(--surface);
+}
+
+.demo__boutons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espace-3);
+
+  .bouton {
+    padding-inline: var(--espace-2);
+  }
+
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
