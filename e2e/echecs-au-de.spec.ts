@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
-import { parier, sansPari } from './paris';
+import { clore, parier, sansPari } from './paris';
 
 /** Les plus longs prénoms d'une tablée, pour éprouver un téléphone étroit. */
 const PRENOMS_LONGS = ['Marie-Christine', 'Jean-Baptiste', 'Maximilien'];
@@ -199,7 +199,7 @@ for (const affichage of AFFICHAGES) {
 
     // La revanche inverse les couleurs.
     await toucher(page, 'Revanche');
-    await toucher(page, 'Clore les paris et jouer');
+    await clore(page);
     await expect(trait).toHaveText('À Jean-Baptiste de jouer');
     await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
   });

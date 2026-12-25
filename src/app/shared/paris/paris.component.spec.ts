@@ -257,6 +257,44 @@ describe('le pari de la table', () => {
     });
   });
 
+  describe('un double toucher sur « Lancer la partie »', () => {
+    const titre = (racine: HTMLElement) => propre(racine.querySelector('h1')?.textContent);
+
+    it('ne clôt pas les paris avant que quiconque ait parié', async () => {
+      const montage = await monter(TABLE);
+      await ouvrir(montage);
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS - 1);
+      await toucher(montage, 'Clore les paris et jouer', { aussitot: true });
+      expect(montage.racine.querySelector('app-prise-de-paris')).not.toBeNull();
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Tom');
+    });
+
+    it('n’ouvre pas les paris du premier parieur', async () => {
+      const montage = await monter(TABLE);
+      await ouvrir(montage);
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS - 1);
+      await toucher(montage, 'C’est moi', { aussitot: true });
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Tom');
+      expect(montage.racine.querySelector('input[type="radio"]')).toBeNull();
+    });
+
+    it('passé le délai, « C’est moi » ouvre les paris du premier parieur', async () => {
+      const montage = await monter(TABLE);
+      await ouvrir(montage);
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucher(montage, 'C’est moi', { aussitot: true });
+      expect(titre(montage.racine)).toBe('Tom, fais tes paris');
+    });
+
+    it('passé le délai, « Clore les paris et jouer » clôt les paris', async () => {
+      const montage = await monter(TABLE);
+      await ouvrir(montage);
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucher(montage, 'Clore les paris et jouer', { aussitot: true });
+      expect(montage.racine.querySelector('app-prise-de-paris')).toBeNull();
+    });
+  });
+
   it('oublie des paris abîmés, ou ceux d’un autre duel', async () => {
     const montage = await monter(TABLE);
     await ouvrir(montage);
