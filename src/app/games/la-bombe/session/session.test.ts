@@ -25,6 +25,7 @@ import {
 import {
   demiTourAnnonce,
   departageEnCours,
+  enTeteDeLaPartie,
   joueurAVenir,
   joueurEnCours,
   joueursEnLice,
@@ -472,6 +473,19 @@ describe('resultatDeLaManche', () => {
       [manche1, manche2, manche3].map((session) => resultatDeLaManche(session).derniere),
       [false, false, true],
     );
+  });
+
+  it('ne dit pas que c’était la dernière manche tant qu’il en reste une, même avec un seul joueur en tête', () => {
+    // À trois, en trois manches : Alice, puis Bruno. Chloé est seule en tête avant la dernière.
+    const manche1 = exploser(allumer(demarrer({ prenoms: prenoms(3), manches: 3 })));
+    const manche2 = exploser(passer(allumer(suivante(manche1))));
+
+    assert.deepEqual(
+      [manche1, manche2].map((session) => resultatDeLaManche(session).perdant.prenom),
+      ['Alice', 'Bruno'],
+    );
+    assert.deepEqual(enTeteDeLaPartie(manche2), [2]);
+    assert.equal(resultatDeLaManche(manche2).derniere, false);
   });
 
   it('ne dit pas que c’était la dernière manche quand des ex æquo vont se départager', () => {
