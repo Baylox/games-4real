@@ -180,6 +180,34 @@ describe('le pari de la table', () => {
     expect(racine.querySelector('input[type="radio"]')).toBeNull();
   });
 
+  it('décoché avant la partie suivante, efface les paris de la partie laissée en plan', async () => {
+    const montage = await monter(TABLE);
+    await ouvrir(montage);
+    await parier(montage, ['Léa', 'Léa (blancs)', 'Nulle']);
+
+    // On quitte l'écran sans « Quitter » : les paris de Tom restent à reprendre.
+    const ensuite = await monter(TABLE, montage.stockage);
+    expect(ensuite.fixture.componentInstance.jeu.paris.enCours()).toBe(true);
+    ensuite.racine.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await ensuite.fixture.whenStable();
+    await ouvrir(ensuite);
+
+    const paris = ensuite.fixture.componentInstance.jeu.paris;
+    expect(paris.enCours()).toBe(false);
+    expect(paris.table()).toBeNull();
+    expect(ensuite.racine.querySelector('app-prise-de-paris')).toBeNull();
+    expect(propre(ensuite.racine.querySelector('app-bilan-des-paris')?.textContent)).toBe('');
+    const estObjet = (valeur: unknown): valeur is object | 'absent' => typeof valeur === 'object';
+    expect(montage.stockage.lire('essai:paris', 'absent', estObjet)).toBe('absent');
+
+    // Un rechargement, sur le même duel, ne fait pas revenir l'ancien tour de paris.
+    const recharge = await monter(TABLE, montage.stockage);
+    expect(recharge.fixture.componentInstance.jeu.paris.enCours()).toBe(false);
+    expect(recharge.fixture.componentInstance.jeu.paris.table()).toBeNull();
+    expect(recharge.racine.querySelector('app-prise-de-paris')).toBeNull();
+    expect(propre(recharge.racine.querySelector('app-bilan-des-paris')?.textContent)).toBe('');
+  });
+
   it('se clôt sans attendre tout le monde ; sans aucun pari, la fin n’en parle pas', async () => {
     const montage = await monter(TABLE);
     await ouvrir(montage);
