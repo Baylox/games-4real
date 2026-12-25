@@ -763,9 +763,11 @@ describe('PartiePaireComponent', () => {
       await activerAuClavier(montage, 'Commencer');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'Pause');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Reprendre'));
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'Reprendre');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
     });
@@ -815,6 +817,20 @@ describe('PartiePaireComponent', () => {
       await toucherLeBouton(montage, 'Pause');
       expect(boutons(montage.racine, 'J’ai pris…')).toHaveLength(0);
       expect(boutons(montage.racine, 'Reprendre')).toHaveLength(1);
+    });
+
+    it('ignore le second toucher d’un double toucher sur « Pause » : la partie reste en pause', async () => {
+      const montage = await monter(prete(AVEC_PENDULE));
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(3_000);
+      await toucherLeBouton(montage, 'Pause');
+
+      montage.avancerLHorloge(100);
+      await toucherLeBouton(montage, 'Reprendre');
+
+      expect(boutons(montage.racine, 'Reprendre')).toHaveLength(1);
+      await montage.attendre(2_000);
+      expect(texte(montage.racine, 'temps-blancs')).toBe('14:57');
     });
 
     it('garde le choix de la pièce ouvert pendant que le temps s’écoule', async () => {
