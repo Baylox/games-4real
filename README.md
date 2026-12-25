@@ -221,6 +221,9 @@ src/app/
                         jeton MOTS_A_EMPORTER, que L'intrus fournit
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée, règles du jeu (but, étapes, détails repliés)
+                        et « Voir une démo » (demo-echecs/) : un échiquier parcouru pas à pas, nourri par
+                        le `ui/demo.ts` de chaque jeu d'échecs ; un arbitre, dans les tests, vérifie
+                        que chaque coup montré est légal
   shared/paris/         le pari de la table, commun à La pendule d’échecs, Échec et paire et Échecs au
                         dé : règles pures (paris.ts), enregistrement (paris-du-jeu.ts), option, prise
                         des paris et bilan à glisser dans l'écran de fin

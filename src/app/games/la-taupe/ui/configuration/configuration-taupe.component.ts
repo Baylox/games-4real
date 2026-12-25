@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { DemoEchecsComponent } from '../../../../shared/ui/demo-echecs/demo-echecs.component';
 import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { ALEA } from '../../../../core/alea.token';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
@@ -19,6 +20,7 @@ import { ErreurJeu } from '../../domaine/erreurs';
 import { JOUEURS_A_L_ECHIQUIER } from '../../domaine/jugement';
 import type { Configuration, Minutes } from '../../domaine/types';
 import { lireReglages, placerLesPresents } from '../../session/reglages';
+import { demoDuJeu } from '../demo';
 import {
   descriptionSons,
   descriptionVibrations,
@@ -48,7 +50,7 @@ const CAMPS_A_TABLE = [
 
 @Component({
   selector: 'app-configuration-taupe',
-  imports: [RouterLink, ReglesComponent],
+  imports: [DemoEchecsComponent, RouterLink, ReglesComponent],
   templateUrl: './configuration-taupe.component.html',
   styleUrl: './configuration-taupe.component.scss',
   host: { class: 'ecran' },
@@ -64,6 +66,7 @@ export class ConfigurationTaupeComponent {
 
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDePartie();
+  protected readonly demo = demoDuJeu();
   protected readonly camps = CAMPS_A_TABLE;
   protected readonly choixMinutes = MINUTES_POSSIBLES;
 
