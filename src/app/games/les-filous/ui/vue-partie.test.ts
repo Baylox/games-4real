@@ -17,6 +17,7 @@ import {
   mancheRacontee,
   partieFinie,
   sansAnnonces,
+  toutReveler,
 } from '../session/aides-test';
 import {
   accuser,
@@ -41,6 +42,22 @@ const vueDe = (session: SessionFilous) =>
 const cle = (session: SessionFilous): string => cleDeLEcran(vueDe(session));
 const passer = (session: SessionFilous): SessionFilous => verdictSuivant(devoiler(session));
 const accusation = ouvrirLesAccusations(confirmerLeCompte(jouerLesPlis()));
+
+/** La manche racontée, décalée de deux places : Chloé y tient le rôle d'Alice et marque 4 points. */
+function mancheDeChloe(depart: SessionFilous): SessionFilous {
+  const contrats: readonly Contrat[] = ['discret', 'dernier', 'paire', 'gourmand'];
+  const annonces: readonly Contrat[] = ['discret', 'discret', 'jumeau', 'suiveur'];
+  const annoncee = distribuer(avecLesContrats(depart, contrats, CHLOE), contrats, annonces);
+  const plis = [CHLOE, CHLOE, BRUNO, ALICE, DAVID, BRUNO];
+  return toutReveler(
+    accuserTous(jouerLesPlis(annoncee, plis), [
+      { cible: DAVID, contrat: 'suiveur' },
+      { cible: CHLOE, contrat: 'gourmand' },
+      { cible: BRUNO, contrat: 'dernier' },
+      { cible: CHLOE, contrat: 'jumeau' },
+    ]),
+  );
+}
 
 describe('la vue donnée aux écrans', () => {
   it('à la donne : l’ordre du jeu et les couleurs', () => {
@@ -156,6 +173,20 @@ describe('la vue donnée aux écrans', () => {
     );
   });
 
+  it('pendant les plis : le pli précédent est le dernier noté, pas le premier', () => {
+    const deux = [ALICE, DAVID].reduce(noterPli, commencerLesPlis(distribuer()));
+    const trois = noterPli(deux, CHLOE);
+    const precedents = [deux, trois].map((session) => {
+      const vue = vueDe(session);
+      assert.ok(vue.phase === 'plis');
+      return [vue.pli, vue.precedent?.prenom];
+    });
+    assert.deepEqual(precedents, [
+      [3, 'David'],
+      [4, 'Chloé'],
+    ]);
+  });
+
   it('l’écran d’accusation est le même quels que soient les vrais contrats', () => {
     const autres: readonly Contrat[] = ['suiveur', 'dernier', 'jumeau', 'gourmand'];
     const autrement = distribuer(avecLesContrats(demarrer(), autres), autres);
@@ -175,6 +206,21 @@ describe('la vue donnée aux écrans', () => {
         ['Bruno', 1, 'Chloé', 0],
         ['Chloé', 1, 'David', 0],
         ['David', 2, 'Alice', 0],
+      ],
+    );
+  });
+
+  it('à l’accusation de la deuxième manche : le total de chaque cible', () => {
+    const deuxieme = distribuer(avecLesContrats(suite(mancheRacontee(), mulberry32(5))));
+    const vue = vueDe(ouvrirLesAccusations(confirmerLeCompte(jouerLesPlis(deuxieme))));
+    assert.ok(vue.phase === 'accusation');
+    assert.deepEqual([vue.numero, vue.joueur.prenom], [2, 'Alice']);
+    assert.deepEqual(
+      vue.cibles.map(({ prenom, points }) => [prenom, points]),
+      [
+        ['Bruno', 1],
+        ['Chloé', 3],
+        ['David', 1],
       ],
     );
   });
@@ -244,6 +290,13 @@ describe('la vue donnée aux écrans', () => {
     assert.equal(vue.termine, false);
   });
 
+  it('au bilan de la manche qui atteint l’objectif : la partie est terminée', () => {
+    const vue = vueDe(mancheRacontee(suite(mancheRacontee(), mulberry32(5))));
+    assert.ok(vue.phase === 'bilan');
+    assert.deepEqual([vue.numero, vue.joueurs[0].prenom, vue.joueurs[0].points], [2, 'Alice', 8]);
+    assert.equal(vue.termine, true);
+  });
+
   it('raconte toute la partie à la fin', () => {
     const vue = vueDe(partieFinie());
     assert.ok(vue.phase === 'fin');
@@ -263,6 +316,22 @@ describe('la vue donnée aux écrans', () => {
       points: 1,
       accusation: { cible: 'Alice', voisinDeLaCible: 'Bruno', contrat: 'gourmand', juste: false },
     });
+  });
+
+  it('à la fin : le gagnant est celui qui est en tête, pas le premier de la tablée', () => {
+    const alea = mulberry32(5);
+    const vue = vueDe(suite(mancheDeChloe(suite(mancheDeChloe(demarrer()), alea)), alea));
+    assert.ok(vue.phase === 'fin');
+    assert.equal(vue.gagnant.prenom, 'Chloé');
+    assert.deepEqual(
+      vue.joueurs.map(({ prenom, points }) => [prenom, points]),
+      [
+        ['Chloé', 8],
+        ['Alice', 6],
+        ['Bruno', 2],
+        ['David', 2],
+      ],
+    );
   });
 });
 
