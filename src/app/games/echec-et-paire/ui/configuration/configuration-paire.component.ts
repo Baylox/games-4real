@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { OptionParisComponent } from '../../../../shared/paris/option-paris.component';
+import { DemoEchecsComponent } from '../../../../shared/ui/demo-echecs/demo-echecs.component';
 import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { MODES_AFFICHAGE_MOT } from '../../../../core/preferences/affichage-mot';
@@ -18,6 +19,7 @@ import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configurati
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { Ajout, Configuration, Minutes } from '../../domaine/types';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
+import { demoDuJeu } from '../demo';
 import {
   aideModeToucher,
   descriptionSons,
@@ -37,7 +39,7 @@ import { SessionPaireStore } from '../session-paire.store';
 
 @Component({
   selector: 'app-configuration-paire',
-  imports: [RouterLink, OptionParisComponent, ReglesComponent],
+  imports: [DemoEchecsComponent, RouterLink, OptionParisComponent, ReglesComponent],
   templateUrl: './configuration-paire.component.html',
   styleUrl: './configuration-paire.component.scss',
   host: { class: 'ecran' },
@@ -54,6 +56,7 @@ export class ConfigurationPaireComponent {
 
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDePartie();
+  protected readonly demo = demoDuJeu();
   protected readonly choixMinutes = MINUTES_POSSIBLES;
   protected readonly choixAjouts = AJOUTS_POSSIBLES;
   protected readonly choixTemps = [false, true] as const;
