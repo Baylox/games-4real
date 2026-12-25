@@ -33,7 +33,7 @@ describe('les règles de Échecs au dé', () => {
   it('commencent par le but du jeu, en une phrase', () => {
     assert.equal(
       regles.but.replace(/\u00a0/g, ' '),
-      'Prends le roi adverse, avec les pièces que le dé te donne.',
+      'Prends le roi de ton adversaire, en jouant seulement les pièces que le dé te donne.',
     );
   });
 
@@ -51,16 +51,17 @@ describe('les règles de Échecs au dé', () => {
     for (const morceau of [
       'Les blancs commencent',
       '« Lancer le dé »',
-      'une pièce de ce type',
+      'une de tes pièces de ce type',
       '« Coup joué »',
       'ne peut bouger',
       '« Relancer »',
       'ni échec ni mat',
-      'en prenant le roi',
-      'Pion, cavalier, fou, tour, dame ou roi',
+      'Le premier qui prend le roi de l’autre gagne',
+      'pion, cavalier, fou, tour, dame ou roi',
       'une chance sur six',
       'marche habituelle',
-      'ou s’il n’en reste plus',
+      'ou si tu n’en as plus',
+      'Jamais parce que le coup te déplaît',
       'pas encore écartée ce tour-ci',
       'autant de fois qu’il le faut',
       'laisser son roi en prise',
@@ -91,17 +92,17 @@ describe('l’exemple de partie', () => {
   const { intro } = exempleDePartie();
   const etapes = exempleDePartie().etapes.map(propre);
 
-  it('raconte la partie de Léa et Bruno en neuf étapes', () => {
+  it('raconte la partie de Léa et Bruno en huit étapes, comme la démo', () => {
     assert.match(intro, /Léa/);
-    assert.equal(etapes.length, 9);
+    assert.equal(etapes.length, 8);
     assert.match(etapes[0], /Léa a les blancs, Bruno les noirs/);
-    assert.match(etapes[0], /« Cavalier »/);
-    assert.match(etapes[2], /« Relancer »/);
-    assert.match(etapes[2], /« Pion »/);
+    // Les tours ne sont coincées qu'avant le premier coup : un cavalier sorti leur ouvre une case.
+    assert.match(etapes[0], /« Tour ».*coincées/);
+    assert.match(etapes[1], /« Relancer » : « Pion »/);
     assert.doesNotMatch(etapes.join(' '), /Je ne peux pas la jouer|son tour passe/);
-    assert.match(etapes[3], /Personne n’annonce « échec »/);
-    assert.match(etapes[7], /il prend le roi de Léa/);
-    assert.match(etapes[8], /: Bruno gagne\.$/);
+    assert.match(etapes[4], /Personne n’annonce « échec »/);
+    assert.match(etapes[6], /« Dame ».*prend le roi de Léa/);
+    assert.match(etapes[7], /: Bruno gagne\.$/);
   });
 });
 

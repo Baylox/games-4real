@@ -87,17 +87,18 @@ export function reglesDuPari(avecLaFin: boolean): SectionDeRegles {
   return {
     titre: 'Le pari de la table',
     lignes: [
-      'À trois ou plus, ceux qui regardent parient avant le premier coup. Une case, avant la partie, permet de s’en passer.',
-      'Le téléphone passe entre eux, en secret.',
+      'À trois ou plus, ceux qui regardent parient avant le premier coup. Pour jouer sans pari, décochez la case avant la partie.',
+      'Le téléphone passe de l’un à l’autre. Chacun parie en secret, et garde ses paris pour lui jusqu’à la fin.',
       avecLaFin
         ? 'On parie sur trois choses : qui gagne, qui perd sa dame en premier, et comment la partie finit.'
         : 'On parie sur deux choses : qui gagne, et qui perd sa dame en premier.',
       'Pendant la partie, commentez et chambrez. Jamais souffler un coup.',
       'Une dame sacrifiée ou échangée compte. Celle d’un pion promu ne compte pas.',
       'Retenez qui perd sa dame en premier. Le téléphone le demande à la fin, puis dévoile les paris.',
-      'Personne ne sait plus ? Ce pari ne compte pas.',
-      'Nulle : sans vainqueur, le pari sur le vainqueur est raté pour tous.',
-      'Le meilleur flair peut défier le vainqueur à la partie suivante. Il n’y a rien d’autre à gagner.',
+      'Personne ne sait plus ? Ce pari ne compte pour personne.',
+      'Nulle sans vainqueur : le pari sur le vainqueur est raté pour tous. Les autres comptent.',
+      'Le meilleur flair, c’est celui qui a le plus de paris justes. Il peut défier le vainqueur à la partie suivante.',
+      'À égalité, les ex æquo choisissent entre eux qui le défie. Il n’y a rien d’autre à gagner.',
     ],
   };
 }
