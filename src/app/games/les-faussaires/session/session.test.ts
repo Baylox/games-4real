@@ -14,6 +14,7 @@ import {
   jouerLaJournee,
   MAINTENANT,
   passerLaNuit,
+  type SeFier,
   toutLeMondeDesigne,
 } from './aides-test';
 import {
@@ -190,6 +191,16 @@ describe('le vote', () => {
     session = voter(session, 2);
     assert.equal(session.etape.phase === 'vote' && session.etape.joueur, 2);
     assert.deepEqual(session.votes, [2, null, null, null, null, null]);
+  });
+
+  it('ne rend pas le téléphone à un faussaire démasqué à la première place', () => {
+    const alice = 0;
+    const seFier: SeFier = (joueur) => (joueur === 1 ? 2 : 1);
+    const nuit = continuer(jouerLaJournee(demarrer({}, [alice, EMMA]), alice, seFier));
+    assert.deepEqual(nuit.etape, { phase: 'nuit', joueur: 1, temps: 'lecture', vu: false });
+
+    const vote = passerAuVote(passerLaNuit(nuit, seFier));
+    assert.deepEqual(vote.etape, { phase: 'vote', joueur: 1 });
   });
 
   it('demande à la table de départager les ex æquo', () => {
