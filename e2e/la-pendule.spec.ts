@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
-import { parier, sansPari } from './paris';
+import { clore, parier, sansPari } from './paris';
 import { laisserLireLaDeclaration } from './declaration';
 
 /** La famille de l'exemple, et un spectateur. */
@@ -419,7 +419,7 @@ test('le pari de la table à cinq : secrets, repris après un rechargement, dév
   // « Revanche », puis « Rejouer » : on parie de nouveau, ou on clôt les paris.
   await page.getByRole('button', { name: 'Revanche' }).click();
   await expect(titre(page)).toHaveText('Passe le téléphone à Tom');
-  await page.getByRole('button', { name: 'Clore les paris et jouer' }).click();
+  await clore(page);
   await page.getByRole('button', { name: 'Fin de partie' }).click();
   await laisserLireLaDeclaration(page);
   await page.getByRole('button', { name: 'Nulle' }).click();

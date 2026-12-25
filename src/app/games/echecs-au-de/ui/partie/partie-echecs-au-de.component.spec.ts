@@ -539,6 +539,8 @@ describe('PartieEchecsAuDeComponent', () => {
       const montage = await revancheDevantTom();
       const { racine, stockage } = montage;
       expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
+      // Un toucher aussitôt l’écran apparu serait pris pour un double toucher.
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       await toucher(montage, 'C’est moi');
       for (const choix of ['Bruno', 'Léa (noirs)']) {
         await choisir(montage, choix);

@@ -169,10 +169,12 @@ export class PriseDeParisComponent {
   private readonly horloge = inject(HORLOGE);
 
   /**
-   * Heure du dernier « C’est parié ». Le second toucher d'un double toucher tombe sur l'écran
-   * « Passe le téléphone à… » : il ne doit ni ouvrir les paris du suivant, ni clore ceux des autres.
+   * Heure de l'arrivée sur l'écran « Passe le téléphone à… » : à l'ouverture des paris, puis à
+   * chaque « C’est parié ». Le second toucher d'un double toucher (sur « Lancer la partie » ou sur
+   * « C’est parié ») tombe sur cet écran : il ne doit ni ouvrir les paris du suivant, ni clore
+   * ceux des autres.
    */
-  private dernierPari: number | null = null;
+  private arriveeSurLEcran = this.horloge();
 
   protected readonly table = computed(() => this.paris().table());
   private readonly parieur = computed(() => this.paris().parieur());
@@ -219,7 +221,7 @@ export class PriseDeParisComponent {
   protected valider(): void {
     const [vainqueur, dame] = [this.vainqueur(), this.dame()];
     if (vainqueur !== null && dame !== null && this.complet()) {
-      this.dernierPari = this.horloge();
+      this.arriveeSurLEcran = this.horloge();
       this.paris().placer({ vainqueur, dame, fin: this.fin() });
     }
   }
@@ -237,6 +239,6 @@ export class PriseDeParisComponent {
   }
 
   private maladresse(): boolean {
-    return this.dernierPari !== null && toucherTropRapproche(this.dernierPari, this.horloge());
+    return toucherTropRapproche(this.arriveeSurLEcran, this.horloge());
   }
 }
