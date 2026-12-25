@@ -122,6 +122,8 @@ for (const confort of ['habituel', 'grand texte', 'fort contraste'] as const) {
 
     await page.getByRole('button', { name: 'Lancer la partie' }).click();
     await expect(page).toHaveTitle('Partie de L’intrus – La Veillée');
+    // Appuyé dès l'arrivée de l'écran, le bouton du mot ne montrerait rien : double toucher.
+    await page.waitForTimeout(600);
     await page.getByTestId('bouton-mot').hover();
     await page.mouse.down();
     await expect(page.getByTestId('mot')).toHaveText(

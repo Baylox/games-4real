@@ -38,7 +38,12 @@
 </div>
 
 <div class="zone-pouce">
-  <app-appui-mot [mode]="mode()" [(ouverte)]="ouverte" (apparition)="surApparition()" />
+  <app-appui-mot
+    [mode]="mode()"
+    [arriveeEcran]="arriveeEcran()"
+    [(ouverte)]="ouverte"
+    (apparition)="surApparition()"
+  />
   <button type="button" class="bouton bouton--principal" [disabled]="!motVu()" (click)="passer()">
     @if (dernier()) {
       Passer aux indices
