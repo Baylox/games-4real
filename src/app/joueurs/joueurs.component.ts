@@ -191,6 +191,11 @@ export class JoueursComponent {
     }
   }
 
+  /** La liste vient d'être remplacée : une modification ouverte viserait un autre joueur. */
+  protected surReprise(): void {
+    this.enEdition.set(null);
+  }
+
   private apresAffichage(action: () => void): void {
     afterNextRender({ write: action }, { injector: this.injector });
   }
