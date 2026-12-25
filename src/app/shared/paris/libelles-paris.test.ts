@@ -66,6 +66,8 @@ describe('les règles du pari de la table', () => {
         'pion promu ne compte pas',
         'Nulle',
         'peut défier le vainqueur',
+        'le plus de paris justes',
+        'choisissent entre eux',
         'rien d’autre à gagner',
       ]) {
         assert.ok(texte.includes(morceau), morceau);

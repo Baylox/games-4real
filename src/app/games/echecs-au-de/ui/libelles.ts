@@ -50,27 +50,32 @@ const EN_TEXTE = '\uFE0E';
  */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Prends le roi adverse, avec les pièces que le dé te donne.',
+    but: 'Prends le roi de ton adversaire, en jouant seulement les pièces que le dé te donne.',
     etapes: [
-      'Les blancs commencent, sur un vrai échiquier.',
-      'À ton tour, touche « Lancer le dé ». Le téléphone tire une pièce.',
-      'Joue une pièce de ce type, puis touche « Coup joué ».',
-      'Si aucune ne peut bouger, touche « Relancer ».',
-      'Il n’y a ni échec ni mat. On gagne en prenant le roi.',
+      'Posez le téléphone à côté d’un vrai échiquier. Les blancs commencent.',
+      'À ton tour, touche « Lancer le dé ». Le téléphone affiche une pièce : pion, cavalier, fou, tour, dame ou roi.',
+      'Joue une de tes pièces de ce type, celle que tu veux. Touche ensuite « Coup joué » : c’est à l’autre.',
+      'Si aucune pièce de ce type ne peut bouger, touche « Relancer ». Le téléphone en tire une autre.',
+      'Ici, il n’y a ni échec ni mat : personne ne te prévient que ton roi est menacé.',
+      'Le premier qui prend le roi de l’autre gagne. Touchez « Fin de partie », puis le prénom du vainqueur.',
     ],
     details: [
       {
         titre: 'Le dé',
         lignes: [
-          'Pion, cavalier, fou, tour, dame ou roi : une chance sur six pour chacun.',
-          'La pièce garde sa marche habituelle. S’il y en a plusieurs, choisis.',
-          '« Relancer » sert si aucune pièce de ce type ne peut bouger, ou s’il n’en reste plus.',
+          'Au premier lancer, une chance sur six pour chaque pièce.',
+          'Chaque pièce garde sa marche habituelle.',
+          '« Relancer » sert si aucune pièce de ce type ne peut bouger, ou si tu n’en as plus. Jamais parce que le coup te déplaît.',
           'Le dé tire alors une pièce pas encore écartée ce tour-ci. Relance autant de fois qu’il le faut.',
+          'Tu as relancé et aucune de tes pièces, d’aucun type, ne peut bouger ? La partie est nulle.',
         ],
       },
       {
         titre: 'Le roi',
-        lignes: ['On a le droit de laisser son roi en prise.'],
+        lignes: [
+          'On a le droit de laisser son roi en prise, ou de l’y mettre.',
+          'Tu peux prendre le roi seulement avec la pièce que le dé te donne.',
+        ],
       },
       {
         titre: 'Les coups spéciaux',
@@ -97,14 +102,13 @@ export function exempleDePartie(): ExempleDePartie {
   return {
     intro: 'Le téléphone est posé à côté de l’échiquier, entre Léa et Bruno.',
     etapes: [
-      `Léa a les blancs, Bruno les noirs. Léa touche ${cite('Lancer le dé')}${INS}: ${cite('Cavalier')}. Elle sort un cavalier et touche ${cite('Coup joué')}.`,
-      `Bruno lance${INS}: ${cite('Pion')}. Il avance un pion, ${cite('Coup joué')}.`,
-      `Léa lance${INS}: ${cite('Tour')}. Ses tours sont coincées derrière ses pions${INS}: elle touche ${cite('Relancer')}${INS}: ${cite('Pion')}. Elle avance un pion, ${cite('Coup joué')}.`,
-      `Bruno lance${INS}: ${cite('Fou')}. Il sort son fou, qui vise le roi de Léa. Personne n’annonce ${cite('échec')}.`,
-      `Léa lance${INS}: ${cite('Roi')}. Elle écarte son roi de la diagonale.`,
-      `Bruno lance${INS}: ${cite('Dame')}. Il avance sa dame.`,
-      `Léa lance${INS}: ${cite('Pion')}, avance un pion… et laisse son roi à portée de la dame.`,
-      `Bruno lance${INS}: ${cite('Dame')}${INS}: il prend le roi de Léa.`,
+      `Léa a les blancs, Bruno les noirs. Léa touche ${cite('Lancer le dé')}${INS}: ${cite('Tour')}. Ses deux tours sont coincées derrière ses pions.`,
+      `Elle touche ${cite('Relancer')}${INS}: ${cite('Pion')}. Elle avance le pion placé devant son fou, côté roi, puis touche ${cite('Coup joué')}.`,
+      `Bruno lance${INS}: ${cite('Pion')}. Il avance de deux cases le pion de son roi. ${cite('Coup joué')}.`,
+      `Léa lance${INS}: ${cite('Cavalier')}. Elle sort un cavalier.`,
+      `Bruno lance${INS}: ${cite('Dame')}. Sa dame vise le roi de Léa, en diagonale. Personne n’annonce ${cite('échec')}.`,
+      `Léa lance${INS}: ${cite('Cavalier')}. Un pion aurait protégé son roi, mais elle doit jouer un cavalier.`,
+      `Bruno lance${INS}: ${cite('Dame')} encore${INS}! Elle prend le roi de Léa.`,
       `Il touche ${cite('Fin de partie')}, puis ${cite('Bruno')}${INS}: Bruno gagne.`,
     ],
   };
