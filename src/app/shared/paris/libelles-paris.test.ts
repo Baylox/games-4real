@@ -44,6 +44,31 @@ describe('les mots du pari de la table', () => {
   });
 });
 
+describe('les règles du pari de la table, avec l’option « Armageddon »', () => {
+  const NULLE_RATEE = 'Nulle : sans vainqueur, le pari sur le vainqueur est raté pour tous.';
+  const armageddon = reglesDuPari(true, { armageddon: true });
+  const texte = armageddon.lignes.join('\n');
+
+  it('disent qu’une nulle fait gagner les noirs, pour le pari aussi', () => {
+    assert.equal(texte.includes(NULLE_RATEE), false);
+    assert.ok(texte.includes('sauf avec l’option « Armageddon »'));
+    assert.ok(texte.includes('une nulle fait gagner les noirs, pour le pari aussi'));
+  });
+
+  it('se lisent facilement', () => {
+    const regles = ecrireRegles({ but: 'Gagne.', etapes: ['Joue.'], details: [armageddon] });
+    assert.deepEqual(fautesDeLectureFacile(regles), []);
+  });
+
+  it('ne changent rien pour les jeux sans « Armageddon »', () => {
+    for (const avecLaFin of [true, false]) {
+      const lignes = reglesDuPari(avecLaFin).lignes;
+      assert.ok(lignes.includes(NULLE_RATEE));
+      assert.equal(lignes.join('\n').includes('Armageddon'), false);
+    }
+  });
+});
+
 describe('les règles du pari de la table', () => {
   for (const avecLaFin of [true, false]) {
     const section = reglesDuPari(avecLaFin);

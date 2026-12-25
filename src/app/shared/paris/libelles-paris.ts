@@ -82,8 +82,14 @@ export function descriptionOption(): string {
   return 'Ceux qui regardent parient en secret avant le premier coup.';
 }
 
-/** La section des règles, la même pour les trois jeux ; `avecLaFin` : on parie aussi sur la fin. */
-export function reglesDuPari(avecLaFin: boolean): SectionDeRegles {
+/**
+ * La section des règles, la même pour les trois jeux ; `avecLaFin` : on parie aussi sur la fin.
+ * `armageddon` : le jeu propose l'option où une nulle fait gagner les noirs, pour le pari aussi.
+ */
+export function reglesDuPari(
+  avecLaFin: boolean,
+  { armageddon = false }: { readonly armageddon?: boolean } = {},
+): SectionDeRegles {
   return {
     titre: 'Le pari de la table',
     lignes: [
@@ -96,7 +102,12 @@ export function reglesDuPari(avecLaFin: boolean): SectionDeRegles {
       'Une dame sacrifiée ou échangée compte. Celle d’un pion promu ne compte pas.',
       'Retenez qui perd sa dame en premier. Le téléphone le demande à la fin, puis dévoile les paris.',
       'Personne ne sait plus ? Ce pari ne compte pas.',
-      'Nulle : sans vainqueur, le pari sur le vainqueur est raté pour tous.',
+      ...(armageddon
+        ? [
+            'Nulle : le pari sur le vainqueur est raté pour tous, sauf avec l’option « Armageddon ».',
+            'Avec « Armageddon », une nulle fait gagner les noirs, pour le pari aussi.',
+          ]
+        : ['Nulle : sans vainqueur, le pari sur le vainqueur est raté pour tous.']),
       'Le meilleur flair peut défier le vainqueur à la partie suivante. Il n’y a rien d’autre à gagner.',
     ],
   };

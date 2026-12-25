@@ -39,8 +39,18 @@ describe('les règles de La pendule d’échecs', () => {
 
   it('expliquent le pari de la table, dans les détails seulement', () => {
     const section = regles.details.find(({ titre }) => titre === 'Le pari de la table');
-    assert.equal(section?.lignes.length, reglesDuPari(true).lignes.length);
+    assert.equal(section?.lignes.length, reglesDuPari(true, { armageddon: true }).lignes.length);
     assert.equal(texte.includes('comment la partie finit'), true);
+  });
+
+  it('disent qu’avec « Armageddon », la nulle fait gagner les noirs au pari aussi', () => {
+    assert.equal(texte.includes('le pari sur le vainqueur est raté pour tous.'), false);
+    assert.ok(
+      texte.includes(
+        'le pari sur le vainqueur est raté pour tous, sauf avec l’option « Armageddon »',
+      ),
+    );
+    assert.ok(texte.includes('une nulle fait gagner les noirs, pour le pari aussi'));
   });
 
   it('se lisent facilement : peu d’étapes, des phrases courtes', () => {
