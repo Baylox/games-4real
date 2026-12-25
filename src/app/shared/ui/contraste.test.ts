@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { couleursDuBloc, rapportDeContraste } from './contraste';
 
 describe('rapportDeContraste', () => {
@@ -79,20 +80,75 @@ describe('lecture facile', () => {
   });
 });
 
-/** Toutes les feuilles de style du site. */
-const feuillesDeStyle = (): string[] => {
-  const src = new URL('../../../', import.meta.url);
+/**
+ * Ce qui ralentit la lecture dans un fichier : italique, texte tout en capitales,
+ * et, dans un gabarit, les balises `<em>` et `<i>`.
+ */
+function fautesDeTypographie(chemin: string, contenu: string): string[] {
+  const fautes: string[] = [];
+  if (/font-style:\s*italic/.test(contenu)) {
+    fautes.push('italique');
+  }
+  if (/text-transform:\s*uppercase/.test(contenu)) {
+    fautes.push('capitales');
+  }
+  if (chemin.endsWith('.html') && /<(em|i)[\s>]/i.test(contenu)) {
+    fautes.push('<em> ou <i>');
+  }
+  return fautes;
+}
+
+describe('fautesDeTypographie', () => {
+  it('relève l’italique et les capitales dans une feuille de style', () => {
+    assert.deepEqual(fautesDeTypographie('a.scss', '.a { font-style: italic; }'), ['italique']);
+    assert.deepEqual(fautesDeTypographie('a.scss', '.a { text-transform:uppercase; }'), [
+      'capitales',
+    ]);
+    assert.deepEqual(fautesDeTypographie('a.scss', '.a { font-style: normal; }'), []);
+  });
+
+  it('relève l’italique dans les styles intégrés d’un composant', () => {
+    const composant = "@Component({ styles: [':host { font-style: italic; }'] })";
+    assert.deepEqual(fautesDeTypographie('a.component.ts', composant), ['italique']);
+  });
+
+  it('relève les balises <em> et <i> et l’attribut style d’un gabarit', () => {
+    assert.deepEqual(fautesDeTypographie('a.html', '<p>Un <em>mot</em></p>'), ['<em> ou <i>']);
+    assert.deepEqual(fautesDeTypographie('a.html', '<i class="x">mot</i>'), ['<em> ou <i>']);
+    assert.deepEqual(fautesDeTypographie('a.html', '<p style="font-style: italic">mot</p>'), [
+      'italique',
+    ]);
+  });
+
+  it('laisse passer les balises qui commencent par la même lettre', () => {
+    assert.deepEqual(fautesDeTypographie('a.html', '<input /><img alt="" /><embed />'), []);
+  });
+
+  it('ne cherche les balises que dans les gabarits', () => {
+    assert.deepEqual(fautesDeTypographie('a.component.ts', 'const t = "<em>";'), []);
+  });
+});
+
+/** Tous les fichiers du site où l’on peut écrire du style : feuilles, composants, gabarits. */
+const RACINE = fileURLToPath(new URL('../../../../', import.meta.url));
+const fichiersDeStyle = (): string[] => {
+  const src = join(RACINE, 'src');
   return readdirSync(src, { recursive: true, encoding: 'utf8' })
-    .filter((chemin) => chemin.endsWith('.scss'))
-    .map((chemin) => join(src.pathname, chemin));
+    .filter((chemin) => /\.scss$|\.component\.ts$|\.html$/.test(chemin))
+    .map((chemin) => join(src, chemin));
 };
 
 describe('affichage par défaut', () => {
   it('n’emploie ni italique ni texte tout en capitales, plus lents à lire', () => {
-    const fautives = feuillesDeStyle().filter((chemin) =>
-      /font-style:\s*italic|text-transform:\s*uppercase/.test(readFileSync(chemin, 'utf8')),
+    const fichiers = fichiersDeStyle();
+    assert.ok(fichiers.some((chemin) => chemin.endsWith('.component.ts')));
+    assert.ok(fichiers.some((chemin) => chemin.endsWith('.html')));
+    const fautes = fichiers.flatMap((chemin) =>
+      fautesDeTypographie(chemin, readFileSync(chemin, 'utf8')).map(
+        (faute) => `${relative(RACINE, chemin)} : ${faute}`,
+      ),
     );
-    assert.deepEqual(fautives, []);
+    assert.deepEqual(fautes, []);
   });
 });
 
