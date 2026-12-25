@@ -249,6 +249,21 @@ async function attendreUneCarteLisible(page: Page, gage: string): Promise<void> 
   ).toBeLessThanOrEqual(0);
 }
 
+/** Texte aligné à gauche, ni en italique ni en capitales : la règle « Lecture facile ». */
+async function attendreUnTexteSansStyleInterdit(page: Page, testId: string): Promise<void> {
+  const style = await page.getByTestId(testId).evaluate((element) => {
+    const calcule = getComputedStyle(element);
+    return {
+      alignement: calcule.textAlign,
+      italique: calcule.fontStyle,
+      casse: calcule.textTransform,
+    };
+  });
+  expect(style.alignement, `${testId} est centré`).not.toBe('center');
+  expect(style.italique, `${testId} est en italique`).not.toBe('italic');
+  expect(style.casse, `${testId} est en capitales`).not.toBe('uppercase');
+}
+
 for (const [nom, confort] of MODES) {
   test(`à 360 px ${nom}, chaque gage du dernier tient dans sa carte`, async ({ page }) => {
     await ouvrirAccueilApresLaSoiree(page, SOIREE, confort);
@@ -266,6 +281,8 @@ for (const [nom, confort] of MODES) {
       expect(sortis, `« ${gage} » sort deux fois`).not.toContain(gage);
       sortis.push(gage);
       await attendreUneCarteLisible(page, gage);
+      await attendreUnTexteSansStyleInterdit(page, 'titre-gage');
+      await attendreUnTexteSansStyleInterdit(page, 'texte-gage');
       if ((await autreGage.count()) === 0) {
         break;
       }
@@ -275,6 +292,7 @@ for (const [nom, confort] of MODES) {
 
     expect(sortis.length).toBeGreaterThanOrEqual(40);
     await expect(page.getByTestId('gages-epuises')).toBeVisible();
+    await attendreUnTexteSansStyleInterdit(page, 'gages-epuises');
     await attendreAucunDebordement(page);
   });
 }
