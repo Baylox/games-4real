@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { erreurDeCode, mulberry32, pourChaqueGraine, prenoms } from '../domaine/aides-test';
 import { memePaire, sontDuMemeCamp } from '../domaine/tirage';
 import type { Paire } from '../domaine/types';
+import type { SessionNuit } from './types';
 import {
   ALICE,
   ancienne,
@@ -233,6 +234,38 @@ describe('à 7, le répondeur', () => {
       false,
     );
     assert.deepEqual(passerLeRepondeur(session).etape, { phase: 'debat' });
+  });
+
+  /** Après le répondeur, la table désigne un troisième joueur, absent de la paire du répondeur. */
+  function sonnerApresLeRepondeur(): SessionNuit {
+    const session = passerLeRepondeur(passerLaNuit([BRUNO], demarrer(7, [1, 4, 6])));
+    const { repondeur } = session;
+    assert.ok(repondeur !== null);
+    const troisieme = peuventDecrocher(session).find((id) => !repondeur.paire.includes(id));
+    assert.ok(troisieme !== undefined);
+    return faireSonnerChez(session, troisieme);
+  }
+
+  it('sa paire ne s’annonce plus, même par un voleur', () => {
+    const session = tenirLAppel(sonnerApresLeRepondeur());
+    const { repondeur } = session;
+    assert.ok(repondeur !== null);
+    for (const memeCamp of [true, false]) {
+      assert.throws(
+        () => raconter(session, { paire: repondeur.paire, memeCamp }, () => 0.4),
+        erreurDeCode('PAIRE_DEJA_SORTIE'),
+      );
+    }
+  });
+
+  it('un vrai tuyau ne redonne jamais sa paire', () => {
+    const sonnerie = sonnerApresLeRepondeur();
+    const { repondeur } = sonnerie;
+    assert.ok(repondeur !== null);
+    pourChaqueGraine((alea) => {
+      const { appels } = decrocher(sonnerie, alea);
+      assert.equal(memePaire(appels[appels.length - 1].tuyau.paire, repondeur.paire), false);
+    });
   });
 
   it('se tait à 5', () => {
