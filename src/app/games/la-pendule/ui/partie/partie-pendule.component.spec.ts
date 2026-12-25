@@ -18,7 +18,7 @@ import { VibrationService } from '../../../../core/vibration/vibration.service';
 import type { Configuration } from '../../domaine/types';
 import { CLE_SESSION_PENDULE } from '../../session/cles';
 import { lireReglages } from '../../session/reglages';
-import { commencer, demarrerSession } from '../../session/session';
+import { commencer, demarrerSession, toucher } from '../../session/session';
 import type { SessionPendule } from '../../session/types';
 import { estSessionPendule } from '../../session/validation';
 import { SessionPenduleStore } from '../session-pendule.store';
@@ -398,6 +398,28 @@ describe('PartiePenduleComponent', () => {
       });
 
       await recharger(montage.stockage, 'Bruno gagne');
+    });
+
+    it('temps tombé pendant que l’écran était fermé : la victoire compte une fois à la réouverture', async () => {
+      // Sur l'ancienne page, Léa a joué, puis le temps de Bruno (1 minute) a filé écran fermé.
+      const debut = { murale: MURALE - 5 * MINUTE, monotone: 5 };
+      const lancee = commencer(auDebut({ ...EXEMPLE, minutes: [15, 1] }), debut);
+      const brunoAuTrait = toucher(lancee, 0, { murale: debut.murale + 1_000, monotone: 1_005 });
+      expect(brunoAuTrait.etape).toMatchObject({ phase: 'tour', joueur: 1 });
+
+      const montage = await monter(brunoAuTrait);
+
+      expect(texte(montage.racine, 'titre-fin')).toBe('Léa gagne au temps');
+      const classement = TestBed.inject(ScoresService).classement();
+      expect(classement.map(({ prenom, points }) => ({ prenom, points }))).toEqual([
+        { prenom: 'Léa', points: 3 },
+        { prenom: 'Bruno', points: 0 },
+      ]);
+      const historique = montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique);
+      expect(historique).toHaveLength(1);
+      expect(historique[0].jeu).toBe('la-pendule');
+
+      await recharger(montage.stockage, 'Léa gagne au temps');
     });
   });
 
