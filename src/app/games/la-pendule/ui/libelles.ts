@@ -43,18 +43,18 @@ export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
     but: 'Gagne ta partie d’échecs avant que ton temps tombe à zéro.',
     etapes: [
-      'Posez le téléphone à côté d’un vrai échiquier.',
-      'Les blancs commencent. Joue ton coup, puis touche ta moitié de l’écran.',
-      'Ton temps s’arrête. Celui de l’autre part.',
-      'Si ton temps tombe à zéro, tu as perdu.',
-      'Mat ou abandon : touchez « Fin de partie » et désignez le vainqueur.',
+      'Posez le téléphone à côté d’un vrai échiquier, une moitié de l’écran face à chaque joueur.',
+      'Touchez « Commencer ». Les blancs commencent, et leur temps s’écoule.',
+      'Joue ton coup, puis touche ta moitié de l’écran. Ton temps s’arrête, celui de l’autre part.',
+      'Si ton temps tombe à zéro, tu as perdu, même si tu étais en train de gagner.',
+      'Mat ou abandon : touchez « Fin de partie », puis le prénom du vainqueur.',
     ],
     details: [
       {
         titre: 'Les échecs',
         lignes: [
           'On joue avec les vraies règles. Le téléphone ne juge que le temps.',
-          'Nulle : personne ne gagne.',
+          'Nulle : touchez « Fin de partie », puis « Nulle ». Personne ne gagne, sauf avec l’option « Armageddon ».',
         ],
       },
       {
@@ -70,8 +70,9 @@ export function reglesDuJeu(): ReglesDuJeu {
           `Chacun a le sien : ${enumerer(MINUTES_POSSIBLES)} minutes (${MINUTES_PAR_DEFAUT} par défaut).`,
           `Un ajout est possible après chaque coup : ${enumerer(AJOUTS_EN_TOUTES_LETTRES)} secondes (aucun par défaut).`,
           'L’ajout compte quand tu touches ta moitié.',
+          'Tu oublies de toucher ta moitié ? Ton temps continue de s’écouler.',
           'Toucher la moitié de l’autre ne fait rien.',
-          `Sous ${SECONDES_D_ALERTE} secondes, le temps passe en rouge. Le téléphone bipe à chaque seconde.`,
+          `Sous ${SECONDES_D_ALERTE} secondes, le temps passe en rouge. Si les sons sont activés, le téléphone bipe à chaque seconde.`,
         ],
       },
       {

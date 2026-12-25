@@ -54,62 +54,69 @@ function touche(prenom: string): string {
  */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Prends les deux pièces de la paire secrète adverse, ou fais mat.',
+    but: 'Prends les deux pièces de la paire secrète de ton adversaire, ou fais-le mat.',
     etapes: [
-      'Le téléphone donne à chacun une paire secrète : ses tours, ses fous ou ses cavaliers.',
-      'Jouez une vraie partie d’échecs, sur un vrai échiquier. Touche ta moitié de l’écran pour finir ton tour.',
-      'Tu prends une tour, un fou ou un cavalier : déclare-le avec « J’ai pris… » avant de finir ton tour.',
-      'Une pièce de la paire adverse, et le téléphone annonce « Touché : plus qu’une ».',
-      'La deuxième, et tu gagnes : « Échec et paire ». Le mat gagne aussi.',
-      'Une fois par partie, tant que le doute est permis, touche « J’accuse » et nomme la paire adverse. Juste : elle devient fragile, une seule prise suffit. Faux : c’est la tienne qui devient fragile.',
+      'Une paire, ce sont tes deux tours, tes deux fous ou tes deux cavaliers. Le téléphone tire la tienne au sort et te la montre en secret.',
+      'Jouez une vraie partie d’échecs, le téléphone à côté de l’échiquier. Ton coup joué, touche ta moitié de l’écran : c’est à l’autre.',
+      'Tu prends une tour, un fou ou un cavalier ? Avant de toucher ta moitié, touche « J’ai pris… », puis la pièce prise.',
+      'Le téléphone répond « Manqué » si elle n’est pas de la paire adverse. Si elle en est, il répond « Touché : plus qu’une ». Prends la seconde, et tu gagnes.',
+      'Une fois par partie, tant que le doute est permis, tu peux toucher « J’accuse » et nommer la paire adverse.',
+      'Accusation juste : la paire adverse devient fragile, et une seule de ses pièces te suffit. Accusation fausse : c’est ta paire qui devient fragile.',
     ],
     details: [
       {
         titre: 'Les joueurs et le téléphone',
         lignes: [
-          'Deux joueurs présents, l’un avec les blancs, l’autre avec les noirs. Les blancs commencent.',
-          'Le téléphone est posé à côté. Il garde les secrets, compte les prises et tranche les accusations.',
+          'Deux joueurs présents : l’un a les blancs, l’autre les noirs. Les blancs commencent.',
+          'Avant la partie, le téléphone passe de l’un à l’autre, et chacun lit sa paire. Les autres regardent ailleurs.',
+          'Ensuite, posez-le à côté de l’échiquier. Chaque joueur a sa moitié de l’écran face à lui.',
+          'Les règles des échecs ne changent pas. En échec, tu dois sauver ton roi, même si une prise te tente.',
         ],
       },
       {
         titre: 'La paire',
         lignes: [
           'Les deux joueurs peuvent avoir la même.',
-          'Chacun la découvre à son tour, en gardant le doigt sur le bouton.',
-          'Avec le réglage « Toucher pour afficher », un toucher la montre, un autre la cache.',
+          'Pour la lire, garde le doigt sur le bouton. Avec le réglage « Toucher pour afficher », un toucher la montre, un autre la cache.',
+          'Retiens-la : une fois le téléphone passé, elle ne se montre plus.',
+          'Ne la dis pas. Protège parfois d’autres pièces, pour tromper l’autre.',
         ],
       },
       {
         titre: 'Les prises',
         lignes: [
-          'Une prise non déclarée ne compte pas.',
+          'Prendre un pion ou une dame ne se déclare pas.',
+          'Tu as fini ton tour sans déclarer ta prise ? Elle ne compte pas.',
           'Une seule prise déclarée par tour, et deux au plus par type de pièce.',
-          'Au premier « Touché », le téléphone nomme le preneur. La paire devient connue de tous.',
+          'Avant de choisir la pièce, « Annuler » referme le choix. Après, la prise est comptée pour de bon.',
+          'Au premier « Touché », le téléphone nomme le preneur et montre de quelle paire il s’agit. Elle est alors connue de tous.',
           'Un pion qui arrive au bout devient toujours une dame.',
         ],
       },
       {
         titre: 'L’accusation',
         lignes: [
-          'On accuse à son tour.',
-          'Ta paire doit être intacte : ni fragile, ni touchée.',
-          'On n’accuse que tant que le doute est permis. Tu as pris une tour et un fou sans « Touché » ? Sa paire, ce sont forcément les cavaliers. Tu ne peux plus accuser : prends ses deux pièces.',
-          'Une prise ou une accusation par tour, pas les deux. L’autre attend le tour suivant.',
-          'Si tu te trompes, ta paire devient fragile, mais son type reste secret.',
+          'On accuse à son tour, avant ou après avoir joué son coup.',
+          'Le doute est permis tant que tes prises laissent au moins deux types possibles. Après un « Touché », la paire est connue : plus d’accusation.',
+          'Tu as pris une tour et un fou, et deux fois « Manqué » ? Ce sont forcément les cavaliers. Tu ne peux plus accuser : il te faut les deux.',
+          'Pour accuser, ta propre paire doit être intacte : ni touchée, ni fragile. Si l’autre t’en a déjà pris une pièce, c’est trop tard.',
+          'Une prise déclarée ou une accusation par tour, pas les deux. Si tu accuses, tu ne peux plus déclarer de prise ce tour-ci : elle ne comptera pas.',
+          'Si tu te trompes, ta paire devient fragile, mais son type reste secret. Il n’y a pas de seconde accusation.',
         ],
       },
       {
         titre: 'Le temps',
         lignes: [
-          'Avec la pendule, chacun a son temps. S’il tombe à zéro, tu as perdu.',
+          'Avec la pendule, chacun a son temps. Le tien s’écoule quand c’est à toi de jouer. S’il tombe à zéro, tu as perdu.',
           'Sans limite de temps, les temps ne s’affichent pas.',
         ],
       },
       {
         titre: 'La fin',
         lignes: [
-          'Mat, abandon ou nulle : touchez « Fin de partie ».',
-          'Nulle : personne ne gagne.',
+          'La paire est prise : le téléphone arrête la partie et affiche « Échec et paire ».',
+          'Mat ou abandon : touchez « Fin de partie », puis le prénom du vainqueur.',
+          'Nulle : touchez « Fin de partie », puis « Nulle ». Personne ne gagne.',
         ],
       },
       {
@@ -145,7 +152,7 @@ export function exempleDePartie(): ExempleDePartie {
     etapes: [
       'Bruno a les fous comme paire, Léa a les tours. Chacun le voit en secret sur le téléphone.',
       `Au 4ᵉ coup, Léa prend un cavalier et le déclare${INS}: ${cite('Manqué, Léa')}.`,
-      `Au 9ᵉ coup, Bruno garde ses fous collés à son roi. Léa touche ${cite(`J’accuse${INS}: les fous`)}.`,
+      `Il reste un doute${INS}: les tours ou les fous${INS}? Bruno garde ses fous collés à son roi. Au 9ᵉ coup, Léa touche ${cite(`J’accuse${INS}: les fous`)}.`,
       `Le téléphone répond${INS}: ${cite(`Accusation juste${INS}: la paire de Bruno est fragile`)}${INS}: une seule prise suffira.`,
       `Au 12ᵉ coup, Bruno prend une tour à Léa${INS}: ${cite(touche('Bruno'))}.`,
       'Léa cache sa dernière tour derrière ses pions.',

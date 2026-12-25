@@ -45,7 +45,8 @@ describe('les mots du pari de la table', () => {
 });
 
 describe('les règles du pari de la table, avec l’option « Armageddon »', () => {
-  const NULLE_RATEE = 'Nulle : sans vainqueur, le pari sur le vainqueur est raté pour tous.';
+  const NULLE_RATEE =
+    'Nulle sans vainqueur : le pari sur le vainqueur est raté pour tous. Les autres comptent.';
   const armageddon = reglesDuPari(true, { armageddon: true });
   const texte = armageddon.lignes.join('\n');
 
@@ -91,6 +92,8 @@ describe('les règles du pari de la table', () => {
         'pion promu ne compte pas',
         'Nulle',
         'peut défier le vainqueur',
+        'le plus de paris justes',
+        'choisissent entre eux',
         'rien d’autre à gagner',
       ]) {
         assert.ok(texte.includes(morceau), morceau);

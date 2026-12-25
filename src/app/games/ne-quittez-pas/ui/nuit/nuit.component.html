@@ -4,7 +4,7 @@
 </header>
 
 <section class="section nuit__bloc" aria-labelledby="titre-questions">
-  <h2 id="titre-questions">On lui demandait</h2>
+  <h2 id="titre-questions">Le témoin demandait</h2>
   <ul class="nuit__questions">
     @for (question of appel().questions; track question) {
       <li data-testid="question-posee">{{ question }}</li>
@@ -16,7 +16,7 @@
 </section>
 
 <section class="section nuit__bloc" aria-labelledby="titre-vrai">
-  <h2 id="titre-vrai">Le vrai tuyau</h2>
+  <h2 id="titre-vrai">Le vrai indice</h2>
   <app-tuyau data-testid="vrai-tuyau" [tuyau]="appel().tuyau" />
 </section>
 

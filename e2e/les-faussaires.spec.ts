@@ -180,7 +180,7 @@ async function passerLaNuit(
         !faussaire
           ? 'Peut-être faux. Ton choix ne change rien.'
           : dejaTruque === null
-            ? 'Toujours vrai. Ton choix lira du faux.'
+            ? 'Toujours vrai. Choisis qui lira un faux.'
             : `Toujours vrai. ${dejaTruque} lira déjà du faux.`,
       );
       const effet = await lireLaConfirmation(page, async () => {
@@ -265,7 +265,7 @@ async function accuser(
   await toucher(page, 'Passer au vote');
   await expect(titre(page)).toHaveText('Qui est faussaire\u00a0?');
   await expect(page.getByTestId('chapeau-choix')).toHaveText(
-    'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.',
+    'Comptez jusqu’à trois, puis montrez tous un autre joueur du doigt. Touchez le plus montré.',
   );
   await expect(page.getByTestId('aide-choix')).toHaveText(
     /^En cas d’égalité, (\S+) tranche\. Si \1 est à égalité, \S+ tranche\.$/,
@@ -426,7 +426,7 @@ test('à 5, une partie complète : le vote au doigt, sans faire tourner le tél�
   await inscrireLesJoueurs(page, table);
   await ouvrirLesFaussaires(page);
   await page.getByText('Les règles du jeu').click();
-  await expect(page.getByTestId('regle').nth(4)).toContainText('montre un joueur du doigt');
+  await expect(page.getByTestId('regle').nth(4)).toContainText('montre un autre joueur du doigt');
   await expect(page.getByLabel('3 min')).toBeChecked();
   await lancer(page);
 

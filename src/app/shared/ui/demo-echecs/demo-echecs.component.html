@@ -1,0 +1,140 @@
+<details #volet class="demo" data-testid="demo" (toggle)="surBascule($event)">
+  <summary>
+    <svg class="demo__signe" viewBox="0 0 100 100" aria-hidden="true">
+      <path [attr.d]="silhouettes.cavalier" />
+    </svg>
+    Voir une démo
+  </summary>
+  @if (ouverte()) {
+    <div class="demo__plateau">
+      <ng-container *ngTemplateOutlet="bande; context: { $implicit: 'noirs' }" />
+      <svg
+        class="echiquier"
+        viewBox="0 0 800 800"
+        role="img"
+        [attr.aria-label]="description()"
+        [attr.aria-describedby]="idPosition"
+      >
+        @for (carreau of carreaux; track carreau.nom) {
+          <rect
+            class="case"
+            [class.case--foncee]="carreau.foncee"
+            [attr.x]="carreau.x"
+            [attr.y]="carreau.y"
+            width="100"
+            height="100"
+          />
+        }
+        @for (carreau of montrees(); track carreau.nom) {
+          <rect
+            class="case case--montree"
+            [class.case--visee]="carreau.visee"
+            data-testid="case-montree"
+            [attr.x]="carreau.x + 5"
+            [attr.y]="carreau.y + 5"
+            width="90"
+            height="90"
+          />
+        }
+        @for (piece of pieces(); track piece.cle) {
+          <g
+            data-testid="piece"
+            [class]="'piece piece--' + piece.camp"
+            [class.piece--glisse]="piece.glisse"
+            [style.--dx]="piece.dx + 'px'"
+            [style.--dy]="piece.dy + 'px'"
+          >
+            <g [attr.transform]="'translate(' + piece.x + ' ' + piece.y + ')'">
+              <path [attr.d]="silhouettes[piece.type]" />
+              @if (piece.marquee) {
+                <circle class="marque" data-testid="marque" cx="84" cy="16" r="11" />
+              }
+            </g>
+          </g>
+        }
+      </svg>
+      <ng-container *ngTemplateOutlet="bande; context: { $implicit: 'blancs' }" />
+    </div>
+    <p class="visuellement-cache" [id]="idPosition">{{ position() }}</p>
+
+    <p class="demo__etape" data-testid="demo-etape">
+      Étape {{ rang() + 1 }} sur {{ demo().etapes.length }}
+    </p>
+    <div class="demo__boutons">
+      <button
+        type="button"
+        class="bouton bouton--secondaire"
+        data-testid="demo-precedent"
+        [attr.aria-disabled]="rang() === 0"
+        (click)="reculer()"
+      >
+        Précédent
+      </button>
+      <button
+        type="button"
+        class="bouton bouton--principal"
+        data-testid="demo-suivant"
+        (click)="avancer()"
+      >
+        {{ derniere() ? 'Revoir' : 'Suivant' }}
+      </button>
+    </div>
+
+    <!-- Les textes de toutes les étapes se superposent : la place est prise d'avance, et la page
+         ne bouge pas d'une étape à l'autre. Seul le premier se voit et se lit. -->
+    <div class="superposes demo__textes">
+      <div class="demo__texte" aria-live="polite" data-testid="demo-texte">
+        <ng-container *ngTemplateOutlet="recit; context: { $implicit: etape(), reel: true }" />
+      </div>
+      @for (autre of demo().etapes; track $index) {
+        <div class="demo__texte gabarit" aria-hidden="true">
+          <ng-container *ngTemplateOutlet="recit; context: { $implicit: autre, reel: false }" />
+        </div>
+      }
+    </div>
+  }
+</details>
+
+<ng-template #bande let-camp>
+  <div class="superposes">
+    <div class="bande" [attr.data-testid]="'demo-' + camp">
+      <ng-container *ngTemplateOutlet="joueurs; context: { $implicit: etape(), camp }" />
+    </div>
+    @for (autre of demo().etapes; track $index) {
+      <div class="bande gabarit" aria-hidden="true">
+        <ng-container *ngTemplateOutlet="joueurs; context: { $implicit: autre, camp }" />
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #joueurs let-etape let-camp="camp">
+  <p class="bande__camp">
+    <span class="visuellement-cache">{{ camp === 'blancs' ? 'Les blancs' : 'Les noirs' }} : </span>
+    <span
+      class="bande__pion"
+      [class.bande__pion--noirs]="camp === 'noirs'"
+      aria-hidden="true"
+    ></span>
+    @for (prenom of joueursDe(camp); track prenom) {
+      <span class="bande__joueur" [class.bande__joueur--actif]="prenom === etape.joueur"
+        >{{ prenom }}
+        @if (prenom === etape.joueur) {
+          <span class="visuellement-cache">joue</span>
+        }
+      </span>
+    }
+  </p>
+  @if (secretDe(etape, camp); as secret) {
+    <p class="bande__secret">{{ secret }}</p>
+  }
+</ng-template>
+
+<ng-template #recit let-etape let-reel="reel">
+  <p>{{ etape.texte }}</p>
+  @if (etape.telephone) {
+    <p class="demo__telephone" [attr.data-testid]="reel ? 'demo-telephone' : null">
+      {{ etape.telephone }}
+    </p>
+  }
+</ng-template>

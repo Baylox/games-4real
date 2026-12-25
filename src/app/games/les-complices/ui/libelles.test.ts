@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
+import { verdict } from '../domaine/verdict';
 import {
   aideDeLaCarte,
   consigneDuDebat,
@@ -61,13 +62,16 @@ describe('les règles des Complices', () => {
       'ne savent pas qui est l’autre',
       'un seul mot',
       'le droit de mentir',
-      'Après deux mots, discutez.',
+      'Après deux mots chacun, discutez.',
       'Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
-      'Chacun redit ses deux premiers mots, puis ajoute le nouveau',
+      'Chacun redit ses deux premiers mots et ajoute le nouveau',
       'Craquement, souffler, cousin',
       'touche son prénom et celui de l’autre',
-      'plus nombreux que les innocents',
-      'À égalité, les innocents gagnent',
+      'Si plus de complices que d’innocents ont trouvé, les complices gagnent',
+      'même à égalité, les innocents gagnent',
+      'Il faut les deux bons',
+      'Un innocent ne touche jamais son propre prénom',
+      'Tu peux redire le mot d’un autre',
       'aucun point',
     ]) {
       assert.ok(regles.includes(passage), passage);
@@ -75,9 +79,60 @@ describe('les règles des Complices', () => {
   });
 });
 
+describe('pourquoi un innocent ment', () => {
+  it('se dit dès les étapes, avec ce que ça rapporte', () => {
+    const etapes = reglesDuJeu().etapes.join(' ').replaceAll('\u00a0', ' ');
+    assert.ok(etapes.includes('Tu es innocent : mens pour ressembler à un complice'), etapes);
+    assert.ok(etapes.includes('Un complice qui te prend pour l’autre rate son vote'), etapes);
+    const tout = textesDesRegles(reglesDuJeu()).join(' ').replaceAll('\u00a0', ' ');
+    assert.ok(tout.includes('Si aucun complice ne trouve l’autre, les innocents gagnent'), tout);
+  });
+});
+
+describe('la partie en exemple', () => {
+  const etapes = exempleDePartie().etapes.join(' ').replaceAll('\u00a0', ' ');
+  const [alice, bruno, chloe, david, emma] = [0, 1, 2, 3, 4];
+
+  it('suit les vraies règles : les votes racontés donnent bien ce vainqueur', () => {
+    assert.ok(etapes.includes('Emma touche Emma et Bruno'), etapes);
+    assert.ok(etapes.includes('Bruno touche Bruno et Chloé'), etapes);
+    assert.ok(etapes.includes('David touche Bruno et Emma'), etapes);
+    const issue = verdict(
+      [bruno, emma],
+      [
+        [bruno, chloe],
+        [bruno, chloe],
+        [alice, bruno],
+        [bruno, emma],
+        [bruno, emma],
+      ],
+    );
+    assert.deepEqual(issue, { vainqueur: 'innocents', trouveurs: [emma], temoins: [david] });
+    assert.ok(etapes.includes('C’est l’égalité : les innocents gagnent'), etapes);
+  });
+
+  it('montre ce que le mensonge a changé', () => {
+    const sansMensonge = verdict(
+      [bruno, emma],
+      [
+        [bruno, chloe],
+        [bruno, emma],
+        [alice, bruno],
+        [bruno, emma],
+        [bruno, emma],
+      ],
+    );
+    assert.equal(sansMensonge.vainqueur, 'complices');
+    assert.ok(etapes.includes('Deux complices contre un innocent : les complices gagnaient'));
+  });
+});
+
 describe('la première règle', () => {
   it('dit tout de suite ce qui change par rapport à L’intrus', () => {
-    assert.match(reglesDuJeu().but, /Deux complices se cherchent/u);
+    assert.match(
+      reglesDuJeu().but,
+      /Les deux complices doivent se trouver, et les innocents doivent les démasquer ou les tromper/u,
+    );
     assert.match(
       textesDesRegles(reglesDuJeu()).join(' '),
       /Dans L’intrus, la table cherche un seul joueur/u,
