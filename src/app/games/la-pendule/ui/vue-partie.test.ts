@@ -1,5 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import {
+  bilanDesParis,
+  ouvrirLesParis,
+  placerUnPari,
+  repondreSurLaDame,
+} from '../../../shared/paris/paris';
 import type { Teinte } from '../../../shared/ui/teintes';
 import { figer } from '../domaine/aides-test';
 import { apres, auTourDeBruno, commencee, DEBUT, demarrer, MINUTE } from '../session/aides-test';
@@ -97,5 +103,34 @@ describe('vueDeLaPartie', () => {
     assert.ok(vue.phase === 'fin');
     assert.equal(vue.gagnant, null);
     assert.equal(vue.perdant, null);
+  });
+
+  it('avec « Armageddon », la nulle fait gagner Bruno, et le pari sur lui est juste', () => {
+    const vue = vueDeLaPartie(
+      figer(declarerFin(commencee({ armageddon: true }), apres(1_000), { comment: 'nulle' })),
+      DEBUT,
+      teinteDe,
+    );
+    assert.ok(vue.phase === 'fin');
+    assert.equal(vue.gagnant, 'Bruno');
+
+    const ouverts = ouvrirLesParis(
+      ['Léa', 'Bruno', 'Chloé'],
+      ['Léa', 'Bruno'],
+      ['mat', 'temps', 'nulle'],
+    );
+    assert.ok(ouverts !== null);
+    const table = repondreSurLaDame(
+      placerUnPari(ouverts, { vainqueur: 1, dame: 'personne', fin: 'nulle' }),
+      'personne',
+    );
+    const bilan = bilanDesParis(table, vue.gagnant, vue.comment);
+
+    assert.deepEqual(bilan?.parieurs[0]?.verdicts, [
+      { question: 'vainqueur', choix: 'Bruno', verdict: 'juste' },
+      { question: 'dame', choix: 'personne', verdict: 'juste' },
+      { question: 'fin', choix: 'nulle', verdict: 'juste' },
+    ]);
+    assert.deepEqual(bilan?.meilleurs, ['Chloé']);
   });
 });
