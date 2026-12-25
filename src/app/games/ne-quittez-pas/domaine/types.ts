@@ -14,7 +14,7 @@ export interface Tuyau {
   readonly memeCamp: boolean;
 }
 
-export type Camp = 'maison' | 'bande';
+export type Camp = 'honnetes' | 'voleurs';
 
 /** Les personnes accusées par la table ; `egalite` si elle n'a pas su trancher, deux fois. */
 export type Accusation = readonly number[] | 'egalite';

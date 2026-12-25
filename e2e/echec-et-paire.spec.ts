@@ -185,7 +185,7 @@ test('partie gagnée par la paire : secrets à l’appui, prises déclarées, re
   await expect(page.getByTestId('regle').first()).toBeHidden();
   await page.getByText('Les règles du jeu').click();
   await expect(page.getByTestId('regles-but')).toHaveText(
-    'Prends les deux pièces de la paire secrète adverse, ou fais mat.',
+    'Prends les deux pièces de la paire secrète de ton adversaire, ou fais-le mat.',
   );
   await expect(page.getByTestId('exemple')).toContainText(
     'Au 15ᵉ coup, Léa prend un fou : « Échec et paire : Léa gagne ».',

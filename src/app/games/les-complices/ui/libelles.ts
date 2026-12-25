@@ -7,43 +7,61 @@ import { MOTS_AVANT_LA_DISCUSSION } from '../session/session';
 /** Les règles affichées sur l'écran de configuration : une idée par ligne, des phrases courtes. */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Deux complices se cherchent, et les autres se font passer pour eux.',
+    but: 'Les deux complices doivent se trouver, et les innocents doivent les démasquer ou les tromper.',
     etapes: [
-      'Chacun lit en secret son camp et son alibi : le lieu où il a passé la soirée.',
-      'Les deux complices ont le même alibi. Mais ils ne savent pas qui est l’autre.',
-      'Le téléphone demande une chose, comme un bruit. Chacun répond à voix haute, en un seul mot. Tout le monde a le droit de mentir.',
-      'Après deux mots, discutez. Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
-      'Le téléphone demande un dernier mot. Chacun redit ses deux premiers mots, puis ajoute le nouveau. Discutez encore un peu.',
-      'Votez en secret : chacun touche les deux complices. Les complices gagnent s’ils sont plus nombreux que les innocents à les trouver. À égalité, les innocents gagnent.',
+      'Chacun lit sa carte en secret : son camp et son alibi. L’alibi est le lieu où tu as passé la soirée.',
+      'Les deux complices ont le même alibi, mais ils ne savent pas qui est l’autre. Chaque innocent a un alibi différent.',
+      'Le téléphone demande une chose, comme un bruit. Chacun répond à voix haute, en un seul mot qui rappelle son alibi. Tout le monde a le droit de mentir.',
+      'Tu es innocent : mens pour ressembler à un complice. Un complice qui te prend pour l’autre rate son vote. C’est bon pour les innocents.',
+      'Après deux mots chacun, discutez. Le téléphone demande alors une dernière chose. Chacun redit ses deux premiers mots et ajoute le nouveau. Discutez encore un peu.',
+      'Votez en secret : chacun touche les deux complices. Le téléphone compte qui a trouvé les deux. Si plus de complices que d’innocents ont trouvé, les complices gagnent. Sinon, même à égalité, les innocents gagnent.',
     ],
     details: [
       {
         titre: 'Avant de jouer',
         lignes: [
           `Le jeu se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM}. Deux joueurs, tirés en secret, sont complices.`,
-          'Chaque innocent a un alibi différent.',
           'Dans L’intrus, la table cherche un seul joueur. Ici, il y en a deux, et ils se cherchent aussi.',
         ],
       },
       {
-        titre: 'Bien mentir',
+        titre: 'Ta carte',
         lignes: [
-          'Ton mot va avec ton alibi, ou tu mens.',
-          'Un complice reste discret.',
-          'Un innocent peut se faire passer pour un complice. S’il en trompe un, ce complice vote faux.',
+          'Personne ne montre sa carte.',
+          'Une carte oubliée se relit avant le vote : touche « Relire une carte ».',
+        ],
+      },
+      {
+        titre: 'Dire un mot',
+        lignes: [
+          'L’écran nomme la personne qui répond en premier. Ensuite, faites le tour de la table.',
+          'Tout le monde dit un mot. Un petit mot devant est permis, comme dans « un choc ».',
+          'Tu peux redire le mot d’un autre.',
           'Au dernier tour, on redit tout : « Craquement, souffler, cousin. »',
         ],
       },
       {
-        titre: 'Ta carte',
-        lignes: ['Une carte oubliée se relit pendant la discussion.'],
+        titre: 'Discuter',
+        lignes: [
+          'Vous pouvez dire où vous étiez, en vrai ou en faux. Personne n’est obligé de répondre.',
+          'Un complice reste discret : trop clair, il se fait repérer par les innocents.',
+        ],
+      },
+      {
+        titre: 'Pourquoi un innocent ment',
+        lignes: [
+          'C’est permis, jamais obligé. Un innocent peut aussi dire la vérité.',
+          'Un complice trompé touche un mauvais prénom : il ne compte pas parmi ceux qui ont trouvé.',
+          'Si aucun complice ne trouve l’autre, les innocents gagnent, même sans avoir trouvé la paire.',
+        ],
       },
       {
         titre: 'Le vote',
         lignes: [
-          'Un complice touche son prénom et celui de l’autre.',
-          'Le téléphone compte ceux qui ont touché les deux bons prénoms, camp par camp.',
-          'Il n’y a aucun point à compter.',
+          'Chacun touche deux prénoms. Il faut les deux bons : un seul ne compte pas.',
+          'Un complice touche son prénom et celui de l’autre, qu’il a dû deviner.',
+          'Un innocent ne touche jamais son propre prénom : son vote serait forcément faux.',
+          'Il n’y a aucun point à garder pour la partie suivante.',
         ],
       },
     ],
@@ -59,19 +77,20 @@ export interface Exemple {
 export function exempleDePartie(): Exemple {
   const { intro, etapes } = {
     intro:
-      'Alice, Bruno, Chloé, David et Emma jouent. Bruno et Emma étaient tous les deux au casino.',
+      'Alice, Bruno, Chloé, David et Emma jouent. Bruno et Emma sont complices : ils étaient au casino.',
     etapes: [
       'Le téléphone demande un bruit. Alice était au zoo. Elle dit la vérité : « Des cris. »',
-      'Bruno reste discret : « Des voix. » Emma aussi : « Une sonnerie. »',
-      'David était dans un phare : « Le vent. »',
-      'Chloé était au bowling : « Un choc. »',
-      'Le téléphone demande une couleur. Emma dit : « Rouge. » Bruno ose : « Vert. »',
-      'Chloé est innocente, mais elle ment pour attirer Bruno : « Vert aussi. »',
-      'Première discussion. Chloé dit qu’elle était au casino. Emma ne répond pas : elle a le droit.',
+      'Bruno reste discret : « Des voix. » Chloé était au bowling : « Un choc. »',
+      'David était dans un phare : « Le vent. » Emma dit : « Une sonnerie. »',
+      'Le téléphone demande une couleur. Bruno pense au tapis de jeu : « Vert. »',
+      'Chloé est innocente, mais elle ment pour attirer Bruno : « Vert », elle aussi. Emma dit : « Rouge. »',
+      'Première discussion. Chloé tente sa chance : « J’étais au casino. » C’est faux. Emma se tait : elle a le droit.',
       'Le téléphone demande un souvenir à rapporter. Emma redit tout : « Sonnerie, rouge, jeton. »',
-      'Dernière discussion, plus courte. David repense à la sonnerie d’Emma. Puis chacun vote en secret.',
-      'Emma a trouvé Bruno. Mais Bruno a choisi Chloé : son mensonge a marché.',
-      'David a trouvé Bruno et Emma. Un complice, un innocent : c’est l’égalité. Les innocents gagnent.',
+      'Dernière discussion, plus courte. Puis chacun vote en secret.',
+      'Emma touche Emma et Bruno : elle a trouvé. Bruno touche Bruno et Chloé : il s’est fait piéger.',
+      'David touche Bruno et Emma : il a trouvé. Alice et Chloé se sont trompées.',
+      'Un complice et un innocent ont trouvé. C’est l’égalité : les innocents gagnent.',
+      'Sans le mensonge de Chloé, Bruno trouvait Emma. Deux complices contre un innocent : les complices gagnaient.',
     ],
   };
   return { intro: avecInsecables(intro), etapes: etapes.map(avecInsecables) };

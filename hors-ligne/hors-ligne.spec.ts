@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { fichierDeLaPhrase } from '../src/app/core/voix/enregistrements';
+import { reglesDuJeu } from '../src/app/games/les-complices/ui/libelles';
+
 const PRENOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'];
 
 interface ManifesteDuCache {
@@ -163,10 +166,9 @@ test('les règles enregistrées se chargent aussi sans réseau', async ({ page, 
   await context.setOffline(true);
   await page.reload();
 
-  // « Deux complices se cherchent… », la première phrase des Complices.
-  const taille = await page.evaluate(async () => {
-    const reponse = await fetch('voix/c784cfa4-67.mp3');
+  const taille = await page.evaluate(async (fichier) => {
+    const reponse = await fetch(fichier);
     return reponse.ok ? (await reponse.blob()).size : 0;
-  });
+  }, fichierDeLaPhrase(reglesDuJeu().but));
   expect(taille).toBeGreaterThan(5_000);
 });

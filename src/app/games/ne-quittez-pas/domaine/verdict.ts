@@ -19,15 +19,15 @@ export function verdict(
   accuses: Accusation | null,
 ): Verdict {
   if (issueDuCompte(voleurs, appeles).vols === 0) {
-    return { vainqueur: 'maison', raison: 'aucun-vol' };
+    return { vainqueur: 'honnetes', raison: 'aucun-vol' };
   }
   if (accuses === null) {
-    return { vainqueur: 'bande', raison: 'tout-vole' };
+    return { vainqueur: 'voleurs', raison: 'tout-vole' };
   }
   if (accuses === 'egalite') {
-    return { vainqueur: 'bande', raison: 'egalite' };
+    return { vainqueur: 'voleurs', raison: 'egalite' };
   }
   return accuses.every((id) => voleurs.includes(id))
-    ? { vainqueur: 'maison', raison: 'demasques' }
-    : { vainqueur: 'bande', raison: 'innocent-accuse' };
+    ? { vainqueur: 'honnetes', raison: 'demasques' }
+    : { vainqueur: 'voleurs', raison: 'innocent-accuse' };
 }

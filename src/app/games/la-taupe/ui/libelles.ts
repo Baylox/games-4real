@@ -29,52 +29,67 @@ function cite(texte: string): string {
  */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Démasquez la taupe, qui veut faire perdre son propre camp aux échecs.',
+    but: 'La taupe veut faire perdre son propre camp sans être démasquée ; les autres veulent gagner et la démasquer.',
     etapes: [
-      'Quatre joueurs forment deux camps, pour une vraie partie d’échecs.',
-      'Chacun lit son rôle en secret. L’un des quatre est la taupe.',
-      'Dans chaque camp, on joue un coup sur deux. Le téléphone dit à qui.',
-      `Le camp battu passe en jugement. Vous débattez ${MINUTES_DE_DEBAT} minutes.`,
+      'Quatre joueurs forment deux camps, les blancs et les noirs, pour une vraie partie d’échecs.',
+      'Le téléphone passe de l’un à l’autre. Chacun lit son rôle en secret : l’un des quatre est la taupe.',
+      'Les deux partenaires d’un camp jouent un coup sur deux. Le téléphone affiche à qui de jouer. Ton coup joué, touche la moitié de ton camp.',
+      `Le camp battu passe en jugement : l’un des deux a-t-il fait exprès de perdre ? Toute la table débat ${MINUTES_DE_DEBAT} minutes.`,
       'Les vainqueurs et les jurés votent en secret contre l’un des deux battus.',
-      'Si la taupe a plus de voix que son partenaire, elle est démasquée : tous les autres gagnent. Sinon, elle gagne seule.',
+      'Si la taupe a plus de voix que son partenaire, elle est démasquée : tous les autres gagnent. Sinon, elle gagne seule. Mais si son camp a gagné aux échecs, seul son partenaire gagne.',
     ],
     details: [
+      {
+        titre: 'La taupe',
+        lignes: [
+          'La taupe est toujours l’un des quatre joueurs, jamais un juré. Son partenaire ne sait rien.',
+          'Elle joue des coups permis, comme les autres, mais choisit ceux qui font perdre son camp.',
+          'Un sabotage trop visible la trahit. Elle le fait passer pour une étourderie.',
+        ],
+      },
       {
         titre: 'Parler pendant la partie',
         lignes: [
           'On commente les coups déjà joués autant qu’on veut.',
-          'On ne parle jamais des coups à venir.',
+          'On ne parle jamais des coups à venir, même à son partenaire.',
+          'On peut accuser, se défendre et mentir. On ne montre jamais son rôle à l’écran.',
         ],
       },
       {
         titre: 'La pendule',
         lignes: [
-          'Chaque camp a sa pendule. Temps écoulé : partie perdue.',
+          'Chaque camp a son temps, commun aux deux partenaires. Quand il tombe à zéro, le camp a perdu.',
           'On peut abandonner. Les deux partenaires doivent être d’accord.',
+          'Mat ou abandon : touchez « Fin de partie », puis le camp vainqueur.',
         ],
       },
       {
         titre: 'Les jurés',
         lignes: [
-          'À plus de quatre, les autres sont jurés.',
-          `${EN_LETTRES[QUESTIONS_PAR_JURE]} fois par partie, un juré peut arrêter la pendule. Il demande à un joueur de justifier un coup déjà joué.`,
+          'À plus de quatre joueurs, ceux qui ne jouent pas aux échecs sont jurés : ils surveillent la partie, puis votent.',
+          `${EN_LETTRES[QUESTIONS_PAR_JURE]} fois par partie, chaque juré peut arrêter la pendule avec « Un juré interroge ». Il demande à un joueur de justifier un coup déjà joué.`,
         ],
       },
       {
         titre: 'Le jugement',
         lignes: [
-          'Pendant le débat, vous pouvez vous mettre d’accord.',
-          'À égalité de voix, la taupe s’en sort.',
+          'Le camp battu est toujours jugé, même si la taupe est dans l’autre camp. Personne ne le sait encore.',
+          'Les deux battus se défendent, mais ne votent pas.',
+          'Pendant le débat, les votants peuvent se mettre d’accord. « Passer au vote » l’arrête avant la fin.',
+          'À égalité de voix, la taupe s’en sort et gagne seule.',
         ],
       },
       {
         titre: 'Si le camp de la taupe gagne',
-        lignes: ['La taupe a perdu. Seul son partenaire gagne.'],
+        lignes: [
+          'La taupe a raté son sabotage : elle a perdu. Seul son partenaire gagne, sans les adversaires ni les jurés. On vote quand même, mais les voix ne changent rien.',
+        ],
       },
       {
         titre: 'Partie nulle',
         lignes: [
-          'Pat, répétition ou plus assez de pièces : personne ne gagne.',
+          'Pat, répétition ou plus assez de pièces : personne ne gagne, et il n’y a pas de jugement.',
+          'Touchez « Fin de partie », puis « Nulle ».',
           'On ne peut pas convenir d’une nulle.',
         ],
       },
@@ -92,14 +107,14 @@ export function exempleDePartie(): ExempleDePartie {
     etapes: [
       `Le téléphone passe entre les quatre joueurs${INS}: Tom est la taupe, et lui seul le sait.`,
       'Léa ouvre, Bruno répond, puis Tom, puis Chloé.',
-      'Bruno laisse un cavalier en prise. Tom fait semblant de ne pas le voir et avance un pion.',
+      'Plus tard, Bruno laisse un cavalier sans défense. Tom fait semblant de ne pas le voir et avance un pion.',
       `${cite(`Le cavalier était gratuit${INS}!`)}, dit Léa. Le coup est joué${INS}: elle a le droit.`,
-      `Emma arrête la pendule${INS}: ${cite(`Tom, pourquoi ce pion${INS}?`)} Il craignait une fourchette, dit-il.`,
+      `Emma arrête la pendule${INS}: ${cite(`Tom, pourquoi ce pion${INS}?`)} Tom invente une excuse.`,
       'Dix coups plus tard, Léa perd une tour, sans le faire exprès. Chloé fait mat.',
       'Jugement. Léa rappelle le cavalier oublié, Tom rappelle la tour perdue.',
       'Bruno vote contre Tom, Chloé et Emma contre Léa.',
       `La taupe était Tom, avec 1 voix sur 3${INS}: il n’est pas démasqué.`,
-      'Tom gagne seul, et le mat de Chloé ne compte pas. Avec 2 voix contre lui, tous les autres auraient gagné.',
+      'Tom gagne seul, malgré le mat de Chloé. Avec 2 voix contre lui, tous les autres auraient gagné.',
     ],
   };
 }
