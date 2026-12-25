@@ -2,17 +2,21 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
+  untracked,
 } from '@angular/core';
+import { HORLOGE } from '../../../../core/horloge.token';
 import {
   affichageApres,
   DELAI_MASQUAGE_MS,
   type EvenementAffichage,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import type { Piece } from '../../domaine/types';
@@ -33,6 +37,8 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
  * Chacun découvre sa paire : « Passe le téléphone à … », « C’est moi », puis la paire, qui
  * n'existe dans la page que le temps de sa lecture, avec le bouton sous la carte : tant qu'on
  * garde le doigt appuyé, ou entre deux touchers, selon le réglage d'affichage du mot.
+ * « C’est moi » ignore un toucher arrivé trop tôt après l'écran de passage : le second toucher
+ * d'un double toucher sur le bouton d'avant n'ouvre pas la paire du joueur suivant.
  */
 @Component({
   selector: 'app-decouverte-paire',
@@ -52,7 +58,7 @@ const estToucheDAppui = (evenement: KeyboardEvent): boolean =>
         <button
           type="button"
           class="bouton bouton--principal bouton-geant"
-          (click)="cEstMoi.emit()"
+          (click)="prendreEnMain()"
         >
           C’est moi
         </button>
@@ -140,10 +146,23 @@ export class DecouvertePaireComponent {
     return paire === null ? null : texteSecret(paire);
   });
 
+  private readonly horloge = inject(HORLOGE);
+  /** L'instant où l'étape en cours est arrivée à l'écran. */
+  private arriveeDeLEtape = this.horloge();
   private minuterie: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.minuterie));
+    effect(() => {
+      this.etape();
+      this.arriveeDeLEtape = untracked(() => this.horloge());
+    });
+  }
+
+  protected prendreEnMain(): void {
+    if (!toucherTropRapproche(this.arriveeDeLEtape, this.horloge())) {
+      this.cEstMoi.emit();
+    }
   }
 
   protected appliquer(evenement: EvenementAffichage): void {
