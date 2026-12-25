@@ -906,15 +906,73 @@ describe('PartiePaireComponent', () => {
     }
 
     /** La partie est finie ; « Revanche » relance Bruno, blancs, contre Léa, devant Tom. */
-    async function revancheDevantTom(): Promise<Montage> {
+    async function revancheDevantTom(configuration: Configuration = EXEMPLE): Promise<Montage> {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_JOUEURS, TABLE);
-      const montage = await monter(prete(), stockage);
+      const montage = await monter(prete(configuration), stockage);
       await toucherLeBouton(montage, 'Fin de partie');
       await toucherLeBouton(montage, 'Nulle');
       await toucherLeBouton(montage, 'Revanche');
       return montage;
     }
+
+    /** Les fins proposées à « Comment ça finit ? », dans l'ordre de l'écran. */
+    const finsProposees = (racine: HTMLElement): string[] =>
+      Array.from(racine.querySelectorAll('input[name="pari-fin"]')).map((choix) =>
+        propre(choix.closest('label')?.textContent),
+      );
+
+    it('sans pendule, Tom parie sur la paire prise, le mat ou la nulle, pas sur le temps', async () => {
+      const montage = await revancheDevantTom();
+      await prendreLeTelephone(montage);
+
+      expect(titre(montage.racine)).toBe('Tom, fais tes paris');
+      expect(finsProposees(montage.racine)).toEqual(['Paire prise', 'Mat ou abandon', 'Nulle']);
+    });
+
+    it('avec la pendule, Tom peut aussi parier sur une fin au temps', async () => {
+      const montage = await revancheDevantTom(AVEC_PENDULE);
+      await prendreLeTelephone(montage);
+
+      expect(titre(montage.racine)).toBe('Tom, fais tes paris');
+      expect(finsProposees(montage.racine)).toEqual([
+        'Paire prise',
+        'Mat ou abandon',
+        'Au temps',
+        'Nulle',
+      ]);
+    });
+
+    it('une partie finie par la paire prise rend « Juste » au pari « Paire prise »', async () => {
+      const montage = await revancheDevantTom();
+      const { racine } = montage;
+      await prendreLeTelephone(montage);
+      for (const choix of ['Bruno', 'Personne', 'Paire prise']) {
+        await choisir(montage, choix);
+      }
+      await toucherLeBouton(montage, 'C’est parié');
+      for (let joueur = 0; joueur < 2; joueur++) {
+        await prendreLeTelephone(montage);
+        await declencher(montage, element(racine, 'bouton-mot'), 'pointerdown');
+        await declencher(montage, element(racine, 'bouton-mot'), 'pointerup');
+        await toucherLeBouton(montage, 'J’ai vu ma paire');
+      }
+      // La revanche donne les cavaliers à chacun : Bruno, aux blancs, prend ceux de Léa.
+      await toucherLeBouton(montage, 'Commencer');
+      await prendre(montage, 'Cavalier');
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'noirs');
+      await prendre(montage, 'Cavalier');
+      expect(texte(racine, 'titre-fin')).toBe('Échec et paire : Bruno gagne');
+      await toucherLeBouton(montage, 'Personne');
+
+      const [parieur] = Array.from(racine.querySelectorAll('[data-testid="parieur"]'));
+      const verdicts = Array.from(parieur.querySelectorAll('li')).map((pari) =>
+        propre(pari.textContent),
+      );
+      expect(verdicts).toContain('Comment ça finit ? Paire prise. Juste');
+      expect(texte(racine, 'parieur')).toContain('3 paris justes');
+    });
 
     it('un double toucher sur le dernier « C’est parié » laisse le téléphone passer à Bruno', async () => {
       const montage = await revancheDevantTom();
