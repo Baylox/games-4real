@@ -151,7 +151,8 @@ les intitulés et l’ordre des groupes vivent dans `src/app/games/groupes.ts`.
 Sous la tablée, « On joue à quoi ? » propose un seul jeu, et « Un autre » en change. Le tirage
 (`src/app/accueil/choix/choix.ts`) ne regarde que le nombre de joueurs présents et le matériel coché,
 un jeu de cartes ou un échiquier, retenu sur l’appareil. Un duel d’échecs n’est proposé qu’à deux. Le
-dernier jeu joué et les jeux écartés ne reviennent qu’une fois les autres passés.
+dernier jeu joué et les jeux écartés ne reviennent qu’une fois les autres passés ; ensuite, chaque
+jeu repasse à son tour, dans l’ordre où il a été écarté.
 
 ## Prérequis
 

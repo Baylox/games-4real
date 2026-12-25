@@ -51,9 +51,11 @@ export function jeuxPossibles<J extends JeuAProposer>(
 }
 
 /**
- * Tire un jeu parmi ceux qui sont possibles. Le dernier jeu joué et les jeux déjà écartés
- * attendent que tous les autres soient passés ; ensuite, seul celui qu'on vient d'écarter
- * (le dernier de la liste) ne revient pas aussitôt, sauf s'il est le seul.
+ * Tire un jeu parmi ceux qui sont possibles. Au premier tour, le hasard choisit parmi les jeux
+ * pas encore écartés ; le dernier jeu joué attend que tous les autres soient passés. Une fois
+ * le tour fait, revient le jeu écarté depuis le plus longtemps (le premier de la liste) : chaque
+ * jeu repasse une fois avant qu'un autre ne repasse, et celui qu'on vient d'écarter ne revient
+ * pas aussitôt, sauf s'il est le seul.
  */
 export function tirerUnJeu<J extends { readonly id: string }>(
   possibles: readonly J[],
@@ -62,14 +64,16 @@ export function tirerUnJeu<J extends { readonly id: string }>(
   alea: () => number,
 ): J | null {
   const nouveaux = possibles.filter((jeu) => !ecartes.includes(jeu.id));
-  const autres = possibles.filter((jeu) => jeu.id !== ecartes.at(-1));
-  const sansLeDernier = (jeux: readonly J[]): readonly J[] =>
-    jeux.filter((jeu) => jeu.id !== dernierJoue);
-  const choix =
-    [sansLeDernier(nouveaux), nouveaux, sansLeDernier(autres), autres].find(
-      (jeux) => jeux.length > 0,
-    ) ?? possibles;
-  return choix[Math.floor(alea() * choix.length)] ?? null;
+  if (nouveaux.length > 0) {
+    const sansLeDernier = nouveaux.filter((jeu) => jeu.id !== dernierJoue);
+    const choix = sansLeDernier.length > 0 ? sansLeDernier : nouveaux;
+    return choix[Math.floor(alea() * choix.length)] ?? null;
+  }
+  const rang = (jeu: J): number => ecartes.indexOf(jeu.id);
+  return possibles.reduce<J | null>(
+    (plusAncien, jeu) => (plusAncien === null || rang(jeu) < rang(plusAncien) ? jeu : plusAncien),
+    null,
+  );
 }
 
 /** Ce qui empêche de proposer un jeu, en une phrase. */

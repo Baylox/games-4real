@@ -87,10 +87,56 @@ describe('tirage du jeu proposé', () => {
     assert.deepEqual(tirables([A, B, C], 'a', ['b', 'c']), ['a']);
   });
 
-  it('une fois le tour fait, reprend sans répéter le jeu qu’on vient d’écarter', () => {
-    assert.deepEqual(tirables([A, B, C], null, ['a', 'b', 'c']), ['a', 'b']);
-    assert.deepEqual(tirables([A, B, C], 'a', ['b', 'c', 'a']), ['b', 'c']);
+  it('une fois le tour fait, repropose le jeu écarté depuis le plus longtemps', () => {
+    assert.deepEqual(tirables([A, B, C], null, ['a', 'b', 'c']), ['a']);
+    assert.deepEqual(tirables([A, B, C], 'a', ['b', 'c', 'a']), ['b']);
     assert.deepEqual(tirables([A, B], 'a', ['a', 'b']), ['a']);
+  });
+
+  /** Enchaîne les « Un autre » en tenant `ecartes` comme l’écran de choix. */
+  const enchainer = (
+    jeux: readonly { id: string }[],
+    dernier: string | null,
+    touchers: number,
+    alea: () => number,
+  ): string[] => {
+    let ecartes: readonly string[] = [];
+    const proposes: string[] = [];
+    for (let i = 0; i < touchers; i++) {
+      const tire = tirerUnJeu(jeux, dernier, ecartes, alea);
+      assert.ok(tire);
+      proposes.push(tire.id);
+      ecartes = [...ecartes.filter((id) => id !== tire.id), tire.id];
+    }
+    return proposes;
+  };
+
+  it('à chaque tour, propose chaque jeu une fois, dernier jeu joué compris', () => {
+    const D = { id: 'd' };
+    for (const jeux of [
+      [A, B, C],
+      [A, B, C, D],
+    ]) {
+      for (const valeur of [0, 0.5, 0.999]) {
+        const proposes = enchainer(jeux, 'a', jeux.length * 3, () => valeur);
+        for (let tour = 0; tour < 3; tour++) {
+          const ceTour = proposes.slice(tour * jeux.length, (tour + 1) * jeux.length);
+          assert.deepEqual(
+            [...ceTour].sort(),
+            jeux.map((jeu) => jeu.id),
+            `tour ${tour + 1} : ${proposes.join(', ')}`,
+          );
+        }
+        assert.equal(proposes[jeux.length - 1], 'a');
+      }
+    }
+  });
+
+  it('ne repropose jamais aussitôt le jeu qu’on vient d’écarter', () => {
+    const proposes = enchainer([A, B, C], 'a', 12, Math.random);
+    for (let i = 1; i < proposes.length; i++) {
+      assert.notEqual(proposes[i], proposes[i - 1]);
+    }
   });
 
   it('redonne le seul jeu possible, faute d’autre', () => {
