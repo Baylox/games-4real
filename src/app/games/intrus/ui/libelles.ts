@@ -1,4 +1,9 @@
-import { ecrireRegles, type ReglesDuJeu } from '../../../shared/ui/regles/regles';
+import {
+  avecInsecables,
+  ecrireRegles,
+  type ExempleDePartie,
+  type ReglesDuJeu,
+} from '../../../shared/ui/regles/regles';
 import type { ModeAffichageMot } from '../../../core/preferences/affichage-mot';
 import { dePrenom, listerPrenoms } from '../../../shared/ui/format';
 import type { IdContrainte } from '../domaine/contraintes';
@@ -321,9 +326,9 @@ export function descriptionRoleEnOption(
 ): string {
   switch (role) {
     case 'sans-mot':
-      return 'Il n’a pas de mot et doit bluffer. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne aussi. Éliminé, il a un seul essai pour dire le mot des civils\u00a0: s’il le trouve, il gagne seul. Il gagne seul aussi s’il tient jusqu’au bout, une fois tous les intrus éliminés.';
+      return 'Il n’a pas de mot et doit bluffer. Il ne parle jamais en premier. Il joue avec les intrus\u00a0: s’il est encore en jeu quand ils gagnent, il gagne aussi. Éliminé, il a un seul essai pour dire le mot des civils\u00a0: s’il le trouve, il gagne seul. Il gagne seul aussi s’il tient jusqu’au bout, une fois tous les intrus éliminés.';
     case 'dindon':
-      return 'Il a le mot des civils et sait qu’il est le dindon. Il veut se faire éliminer. S’il y arrive, il gagne, quel que soit le camp vainqueur.';
+      return 'Il a le mot des civils et sait qu’il est le dindon. Il veut se faire éliminer. S’il y arrive, il gagne, quel que soit le camp vainqueur. Sinon, il perd, même si les civils gagnent.';
     case 'inseparables':
       return 'Deux civils tirés au sort sont liés. Chacun lit le prénom de l’autre sous son mot. Si l’un est éliminé, l’autre sort avec lui. Ils gagnent avec les civils.';
     case 'enqueteur':
@@ -336,7 +341,7 @@ export function descriptionContrainteDuTour(): string {
 }
 
 export function descriptionIntrusLeSait(): string {
-  return 'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot. Il ne sait pas qui sont les autres. Il bluffe, et écoute les indices pour deviner le mot des civils.';
+  return 'Chaque intrus lit «\u00a0Tu es l’intrus\u00a0» sous son mot. S’il y en a deux, ils ne se connaissent pas. Chacun bluffe, et écoute les indices pour deviner le mot des civils.';
 }
 
 /** Sous le mot de chaque intrus, avec la variante « L'intrus le sait ». */
@@ -541,49 +546,62 @@ export function libelleLancerLeChrono(prenom: string): string {
 /** Les règles de l'écran de configuration. */
 export function reglesDuJeu(): ReglesDuJeu {
   return ecrireRegles({
-    but: 'Démasquez l’intrus : il n’a pas le même mot que vous.',
+    but: 'Les civils ont tous le même mot et cherchent l’intrus, qui en a un autre et veut leur échapper.',
     etapes: [
-      'Chacun lit son mot en secret, puis passe le téléphone.',
-      'Les civils ont tous le même mot. L’intrus en a un proche, et il ne le sait pas.',
-      'Chacun à son tour dit un seul mot qui évoque le sien, sans le trahir.',
-      'Votez pour éliminer un joueur. Son rôle est révélé.',
-      'Un intrus éliminé a une dernière chance : dire le mot des civils à voix haute. S’il le trouve, son camp gagne.',
-      'Les civils gagnent s’ils éliminent tous les intrus. Les intrus gagnent s’il ne reste qu’un joueur avec le mot des civils.',
+      'Passez-vous le téléphone. Chacun lit son mot en secret, et ne le montre à personne.',
+      'Les civils ont tous le même mot, par exemple plage. L’intrus a un mot proche, par exemple piscine. Le téléphone ne dit à personne son camp : l’intrus, c’est peut-être toi.',
+      'Chacun à son tour donne un indice à voix haute : un seul mot qui va avec le sien. Trop précis, il aide l’intrus. Trop vague, il te rend suspect.',
+      'Discutez, puis votez pour éliminer un joueur. Le téléphone révèle son rôle. Si c’était un civil, la partie continue sans lui, avec un nouveau tour d’indices.',
+      'Un intrus éliminé a une dernière chance : deviner le mot des civils et le dire à voix haute. S’il le trouve, son camp gagne.',
+      'Les civils gagnent quand tous les intrus sont éliminés. Les intrus gagnent dès qu’il ne reste qu’un seul civil en jeu.',
     ],
     details: [
       {
-        titre: 'Les camps',
+        titre: 'Civil ou intrus ?',
         lignes: [
-          'Personne ne connaît son camp au départ.',
-          'Avec la variante « L’intrus le sait », l’intrus sait qui il est.',
+          'Pour le savoir, écoute les indices des autres. Ils ne vont pas avec ton mot ? L’intrus, c’est sans doute toi.',
+          'Dans ce cas, devine leur mot, et fais semblant de l’avoir.',
+          'À partir de 6 joueurs, vous pouvez mettre deux intrus. Ils ont le même mot, et ne se connaissent pas.',
+          'Avec la variante « L’intrus le sait », le téléphone prévient l’intrus.',
         ],
       },
       {
-        titre: 'Les indices',
-        lignes: ['Ne dis jamais ton mot, ni un mot de la même famille.'],
+        titre: 'Un bon indice',
+        lignes: [
+          'Le mot des civils est « plage », et celui de l’intrus « piscine ».',
+          'Trop précis : « marée ». L’intrus devine votre mot, et peut faire semblant.',
+          'Trop vague : « agréable ». La table croit que tu n’as pas le bon mot.',
+          'Bien choisi : « serviette ». Il va avec la plage, mais aussi avec la piscine : l’intrus n’apprend rien.',
+          'Ne dis jamais ton mot, ni un mot de la même famille. Pour « plage », « plagiste » est interdit.',
+          'Un indice interdit ? La table le refuse, et tu en donnes un autre.',
+          'Un indice déjà dit par un autre ? Il ne compte pas : trouves-en un nouveau.',
+        ],
       },
       {
         titre: 'Le vote',
         lignes: [
           'On vote à main levée, ou sur le téléphone avec la variante « Vote secret ».',
-          'En cas d’égalité, vous revotez entre les ex æquo.',
+          'Le joueur qui a le plus de voix est éliminé. Il faut éliminer quelqu’un à chaque tour.',
+          'En cas d’égalité, vous revotez entre les ex æquo, jusqu’à ce qu’un seul soit en tête.',
+          'Un joueur éliminé ne donne plus d’indice et ne vote plus. Si c’était un civil, il ne dit pas son mot.',
         ],
       },
       {
         titre: 'La dernière chance',
         lignes: [
-          'L’éliminé a un seul essai.',
-          'Le téléphone montre ensuite le mot des civils, et la table tranche.',
-          'Si la partie peut encore continuer, l’éliminé vérifie le mot seul, en secret.',
+          'L’intrus éliminé dit un seul mot. Il n’a pas de second essai.',
+          'Si la partie finit là de toute façon, le téléphone montre le mot des civils à tous. La table tranche.',
+          'Si la partie peut encore continuer, lui seul regarde ce mot, en secret, et dit s’il l’avait trouvé.',
           regleDuMotJuste(),
         ],
       },
       {
         titre: 'La fin de la partie',
         lignes: [
+          'À 3 joueurs, un seul civil éliminé, et l’intrus gagne. À 5 joueurs avec un intrus, il en faut trois.',
           'Avec un joueur sans mot, les civils doivent l’éliminer aussi.',
-          'Le dindon compte parmi les civils.',
-          'S’il ne reste qu’un joueur avec le mot des civils, et plus aucun intrus, le joueur sans mot gagne seul.',
+          'Le dindon a le mot des civils : pour ce compte, c’est un civil.',
+          'Plus aucun intrus, et un seul joueur avec le mot des civils ? Le joueur sans mot gagne seul.',
         ],
       },
       {
@@ -617,4 +635,23 @@ export function reglesDuJeu(): ReglesDuJeu {
       },
     ],
   });
+}
+
+/** Une partie racontée sous les règles, avec les mots donnés en exemple : les tests la rejouent. */
+export function exempleDePartie(): ExempleDePartie {
+  const etapes = [
+    'Le mot des civils est « plage ». Bruno est l’intrus : il a « piscine », et ne sait pas qu’il est l’intrus.',
+    'Chloé dit « serviette », et David « bronzer ». Bruno ne se doute de rien.',
+    'Alice dit « marée ». C’est trop précis.',
+    'Bruno comprend : pas de marée dans une piscine. L’intrus, c’est lui. Les autres ont sans doute « plage ».',
+    'Il dit « coquillage », pour faire croire qu’il a leur mot. Emma dit « agréable ». C’est trop vague.',
+    'Au vote, Emma a le plus de voix. Elle est éliminée. Le téléphone révèle qu’elle était du côté des civils.',
+    'Il reste quatre joueurs : nouveau tour d’indices, nouveau vote. Cette fois, Bruno est éliminé. C’était l’intrus.',
+    'Il a une dernière chance. Il dit « plage » : c’est le mot des civils. L’intrus gagne.',
+    'S’il s’était trompé, les civils auraient gagné. « Marée » leur a coûté la partie.',
+  ];
+  return {
+    intro: 'Alice, Bruno, Chloé, David et Emma jouent, avec un seul intrus.',
+    etapes: etapes.map(avecInsecables),
+  };
 }

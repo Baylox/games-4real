@@ -43,15 +43,21 @@ describe('les contrats à l’écran', () => {
   });
 
   it('nomment le voisin en secret, et disent « ton voisin » dans la liste de tous', () => {
-    assert.equal(consigneDuContrat('suiveur'), 'Ramasse moins de plis que ton voisin.');
-    assert.equal(consigneDuContrat('suiveur', 'Paul'), 'Ramasse moins de plis que Paul.');
+    assert.equal(
+      consigneDuContrat('suiveur'),
+      'Ramasse moins de plis que ton voisin. À égalité, c’est raté.',
+    );
+    assert.equal(
+      consigneDuContrat('suiveur', 'Paul'),
+      'Ramasse moins de plis que Paul. À égalité, c’est raté.',
+    );
   });
 
   it('se résument en quelques mots pour parler d’un autre', () => {
     const brefs = CONTRATS.map((contrat) => contratEnBref(contrat, 'Paul'));
     assert.deepEqual(brefs, [
       '0 ou 1 pli',
-      '2 plis, pas plus',
+      'Exactement 2 plis',
       'Le plus de plis, même à égalité',
       'Le dernier pli',
       'Moins de plis que Paul',
@@ -62,11 +68,11 @@ describe('les contrats à l’écran', () => {
   it('tranchent les cas mal compris : zéro pli pour le jumeau, l’égalité pour le gourmand', () => {
     assert.equal(
       consigneDuContrat('jumeau'),
-      'Ramasse autant de plis qu’un autre joueur. Zéro pli, ça ne compte pas.',
+      'Ramasse autant de plis qu’un autre joueur. Avec 0 pli, c’est raté.',
     );
     assert.equal(
       consigneDuContrat('gourmand'),
-      'Personne ne doit ramasser plus de plis que toi. À égalité, ça compte.',
+      'Ramasse le plus de plis. À égalité en tête, c’est réussi.',
     );
   });
 
@@ -81,27 +87,46 @@ describe('les règles affichées', () => {
     for (const attendu of [
       'De 3 à 5 joueurs',
       '32 ou de 52 cartes',
-      '6 cartes chacun',
+      '6 cartes à chacun',
+      'Chaque tour s’appelle un pli',
       'contrat secret',
       'à voix haute',
       'pas d’atout',
-      'chacun pose une carte, et la plus forte ramasse tout',
-      'touche son prénom',
+      'Le premier pose une carte, et les autres suivent sa couleur s’ils le peuvent',
+      'La plus forte carte de cette couleur ramasse le pli\u00a0: l’as, puis le roi.',
+      'touche son prénom et commence le pli suivant',
+      'puis valet, dame, roi et as',
+      'l’as de pique. Elle ne peut pas gagner',
+      'Le premier joueur est tiré au sort',
+      'Il reste le même toute la partie',
+      'Après le dernier de la liste, on revient au premier',
+      'Tu ne peux pas t’accuser toi-même',
+      'même si ce contrat est raté',
       'un seul joueur',
       'seul en tête',
-      'juste après toi',
       'peuvent avoir le même contrat',
-      'Contrat rempli\u00a0: 1\u00a0point.',
-      'Si personne ne l’a deviné\u00a0: 1\u00a0point de plus.',
-      'Si ton annonce était vraie\u00a0: 1\u00a0point de plus.',
-      'Accusation juste\u00a0: 1\u00a0point.',
-      'On t’accuse à tort\u00a0: 1\u00a0point.',
-      'Touchez le contrat que chacun annonce',
+      'Contrat rempli\u00a0: 1\u00a0point, et 1 de plus si personne ne l’a deviné.',
+      'Contrat rempli et annonce vraie\u00a0: encore 1\u00a0point.',
+      'Contrat raté\u00a0: aucun de ces points.',
+      'Si c’est juste, l’accusateur marque 1\u00a0point.',
+      'Si c’est faux, l’accusé marque 1\u00a0point.',
       '7 points',
       '10 points',
     ]) {
       assert.ok(regles.includes(attendu), attendu);
     }
+  });
+
+  it('expliquent les six contrats un par un, avec les mots de l’écran', () => {
+    const section = reglesDuJeu().details.find(({ repere }) => repere === 'contrats');
+    assert.deepEqual(
+      section?.lignes.map((ligne) => (typeof ligne === 'string' ? ligne : ligne.nom)),
+      CONTRATS.map(nomDuContrat),
+    );
+    section?.lignes.forEach((ligne, rang) => {
+      const texte = typeof ligne === 'string' ? ligne : ligne.texte;
+      assert.ok(texte.startsWith(consigneDuContrat(CONTRATS[rang])), texte);
+    });
   });
 
   it('tiennent en phrases courtes, comme l’exemple', () => {

@@ -15,7 +15,7 @@ import { consigneDuContrat } from '../libelles';
         </li>
       }
     </ul>
-    <p>Ton voisin, c’est celui qui joue juste après toi.</p>
+    <p>Ton voisin, c’est le joueur juste après toi dans l’ordre affiché.</p>
   `,
   styleUrl: './liste-des-contrats.component.scss',
 })
