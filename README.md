@@ -121,16 +121,17 @@ points ne sortent pas de la partie : rien pour la soirée. Les règles montrent 
 expliquent les six contrats un par un, pour qui n’a jamais joué à un jeu de plis.
 
 Dixième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
-fois, en secret : la maison, ou la bande des voleurs, qui se connaissent (deux voleurs jusqu’à 6 joueurs,
-trois à 7 et 8). Puis le téléphone sonne : trois appels, quatre à 5 joueurs et cinq à 6, où un voleur au
+fois, en secret : honnête, ou voleur ; les voleurs se connaissent (deux voleurs jusqu’à 6 joueurs,
+trois à 7 et 8). Puis le téléphone sonne : c’est un témoin, joué par l’écran, qui sait qui est voleur et
+donne des indices. Trois appels, quatre à 5 joueurs et cinq à 6, où un voleur au
 moins décroche donc toujours. Le sort désigne le premier, et la table choisit les suivants en pointant du
 doigt ; en cas d’égalité, la personne qui vient de raccrocher choisit à voix haute. Avant ce choix, quelqu’un
 qui n’a pas décroché lui pose une question : l’écran en propose qui l’obligent à prendre parti. Celui qui décroche répond à voix haute à des questions que lui seul voit, et lit un
-tuyau toujours vrai sur deux autres personnes : même camp, ou camps opposés. Il raccroche et raconte. La
-maison dit toujours vrai, la bande peut mentir, et un voleur qui décroche vole un tableau. À l’aube, le
+indice toujours vrai sur deux autres personnes : même camp, ou camps opposés. Il raccroche et raconte. Un
+honnête dit toujours vrai, un voleur peut mentir, et un voleur qui décroche vole un tableau. À l’aube, le
 téléphone dit combien de tableaux ont disparu : autant de voleurs à trouver parmi ceux qui ont décroché,
 que l’écran nomme.
-Un seul innocent accusé, et la bande gagne. À 4, un cinquième client dort : il a un camp, mais ne décroche
+Un seul honnête accusé, et les voleurs gagnent. À 4, un cinquième client dort : il a un camp, mais ne décroche
 pas. L’écran de fin rejoue la nuit, questions comprises. Ce jeu ne rapporte aucun point.
 
 Seule la partie compte : l’écran de fin dit qui gagne et ce qui s’est passé, sans classement. Les
@@ -267,7 +268,7 @@ src/app/
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionComplicesStore
     ne-quittez-pas/
-      domaine/          partage selon la tablée, voleurs, tuyaux toujours vrais, verdict : TypeScript pur
+      domaine/          partage selon la tablée, voleurs, indices toujours vrais (`Tuyau` dans le code), verdict : TypeScript pur
       data/             questions de l’informateur, réactions et petits jeux (informateur.json)
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionNuitStore
@@ -353,9 +354,9 @@ La session de Ne quittez pas passe par les états `cartes`, `annonce`, puis `son
 enfin `aube`, `compte`, `accusation`, `accuses`, `nuit` (la nuit rejouée appel par appel) et `fin` ;
 `relecture` rouvre une carte pendant un débat. Les deux camps voient les mêmes écrans d’appel, dans le même
 ordre, sans aucun temps limité. Un appel interrompu (rechargement, page en arrière-plan) revient couvert :
-le tuyau attend « Reprendre l’appel ». Avant de raccrocher, une phrase rappelle à chacun ce qu’il a le
+l’indice attend « Reprendre l’appel ». Avant de raccrocher, une phrase rappelle à chacun ce qu’il a le
 droit de dire (`aideDuRecit`) : celles des deux camps ont la même longueur et la même place, en « Lecture
-facile » aussi, pour ne pas se distinguer de loin. Un tuyau ne reprend jamais une paire déjà racontée, et
+facile » aussi, pour ne pas se distinguer de loin. Un indice ne reprend jamais une paire déjà racontée, et
 personne ne peut la redire : un doublon ne trahit donc personne. Le nombre d’appels d’une partie est celui
 de ses `fiches` : une partie enregistrée à 5 avec trois appels, ou à 6 avec quatre, se termine ainsi. La
 vue (`ui/vue-partie.ts`) ne contient aucun camp avant que la nuit soit rejouée, sauf pour celui qui tient
@@ -665,7 +666,7 @@ reviennent pas tant qu’il en reste assez de nouveaux (`les-complices:deja-vus`
 ## Ajouter ou modifier des questions de Ne quittez pas
 
 Tout est dans `src/app/games/ne-quittez-pas/data/informateur.json`. Les `questions` et les `reactions`
-(posées juste après le tuyau) sont banales pour celui qui répond, et étranges pour la table qui n’entend
+(posées juste après l’indice) sont banales pour celui qui répond, et étranges pour la table qui n’entend
 que ses réponses : « C’est lourd, à votre avis ? ». Huit mots au plus, une réponse libre et courte, rien
 d’intime, et rien qui parle des camps. Les `jeux` (« Parle tout bas. ») sont demandés aux deux camps, sans
 jamais presser personne. Le test `donnees.test.ts` vérifie le fichier. Une question déjà passée sur

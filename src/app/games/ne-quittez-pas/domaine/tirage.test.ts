@@ -76,7 +76,7 @@ describe('le tuyau', () => {
     assert.equal(cites.size, 7);
   });
 
-  it('dit « même camp » pour deux voleurs comme pour deux innocents', () => {
+  it('dit « même camp » pour deux voleurs comme pour deux honnêtes', () => {
     assert.equal(sontDuMemeCamp(VOLEURS, [1, 4]), true);
     assert.equal(sontDuMemeCamp(VOLEURS, [0, 2]), true);
     assert.equal(sontDuMemeCamp(VOLEURS, [0, 1]), false);

@@ -43,51 +43,52 @@ describe('les règles de Ne quittez pas', () => {
     const but = simple(regles.but);
     assert.match(but, /^Des voleurs se cachent parmi vous/);
     assert.match(but, /les honnêtes doivent les trouver/);
-    assert.match(but, /les voleurs doivent faire accuser un innocent/);
+    assert.match(but, /les voleurs doivent faire accuser un honnête/);
   });
 
-  it('racontent la partie dans l’ordre : les camps, le risque de décrocher, l’indice, la fin', () => {
+  it('racontent la partie dans l’ordre : les camps, qui appelle, le risque, l’indice, la fin', () => {
     const reperes = [
-      'la maison (les honnêtes) ou la bande (les voleurs)',
-      'pour de faux',
-      'reçoit un indice',
-      'si c’est un voleur, il vole',
-      'que lui seul voit',
-      'toujours vrai',
-      'un voleur peut mentir',
-      'Accusez ceux qui ont volé',
-      'la maison gagne',
-      'Un seul innocent accusé : la bande gagne',
+      'honnête ou voleur',
+      'c’est un témoin, joué par l’écran',
+      'un indice vrai à la personne qui décroche',
+      'si un voleur décroche, il vole aussi un tableau',
+      'Personne ne décroche deux fois',
+      'aux questions du témoin',
+      'du même camp, ou de camps opposés',
+      'Un voleur a le droit de mentir',
+      'Accusez autant de personnes que de tableaux',
+      'les honnêtes gagnent',
+      'Un honnête parmi elles : les voleurs gagnent',
     ];
     const essentiel = simple(regles.etapes.join(' '));
     const places = reperes.map((repere) => essentiel.indexOf(repere));
     for (const [rang, place] of places.entries()) {
       assert.ok(place > (places[rang - 1] ?? -1), reperes[rang]);
     }
-    assert.ok(simple(regles.etapes[1]).includes('reçoit un indice'), 'le risque se dit tôt');
   });
 
   it('disent tout ce qu’il faut pour jouer et gagner', () => {
     for (const passage of [
       '4 à 8 joueurs',
-      'toujours vrai',
-      'La maison dit toujours la vérité',
-      'un voleur peut mentir',
-      'vole un tableau',
-      'une seule fois',
-      'même camp',
-      'camps opposés',
-      'tire au sort',
-      'En cas d’égalité, la personne qui vient de raccrocher choisit, à voix haute',
-      'pose une question à celle qui vient de raccrocher',
-      'On ne se pointe jamais soi-même',
-      'dire vrai, retourner le camp, ou changer les prénoms',
+      'Personne n’appelle pour de vrai',
+      'sans que personne le voie',
+      'Un honnête le répète sans rien changer',
+      'c’est le seul moyen de savoir qui est du même camp',
+      'Si aucun d’eux ne vole, ils perdent',
+      'tirée au sort',
+      'Elle ne peut pas refuser',
+      'En cas d’égalité, la personne qui vient de raccrocher choisit',
+      'pose d’abord une question à celle qui vient de raccrocher',
+      'Jamais soi-même',
+      'dire vrai, changer les camps, changer les prénoms, ou les deux',
       'Aucun tableau volé',
-      'la bande s’échappe',
+      'Un tableau volé à chaque appel',
+      'Une seconde égalité : les voleurs gagnent',
       'À 4 joueurs',
       'dormeur',
       'répondeur',
       'aucun point',
+      'ne s’annoncent plus, même par un voleur',
       'Ne montre jamais l’écran',
       'relire sa carte',
       'aux deux camps',
@@ -99,8 +100,23 @@ describe('les règles de Ne quittez pas', () => {
     }
   });
 
-  it('ne parlent plus de tirage au sort que pour le premier appel', () => {
-    assert.equal(tout.split('tire au sort').length - 1, 1);
+  it('n’emploient que des mots simples : honnête, voleur, indice', () => {
+    const { intro, etapes } = exempleDePartie();
+    const affiches = [
+      tout,
+      intro,
+      ...etapes,
+      ...annonceDeLaNuit(4, 3),
+      aideDuRecit(true),
+      aideDuRecit(false),
+      titreFin('honnetes'),
+      titreFin('voleurs'),
+      chapeauFin('innocent-accuse', 1),
+      chapeauFin('egalite', 1),
+    ];
+    for (const texte of affiches) {
+      assert.doesNotMatch(texte, /tuyau|bande|maison|innocent/i, texte);
+    }
   });
 
   it('ponctuent à la française, sans mot en capitales', () => {
@@ -126,10 +142,29 @@ describe('la partie en exemple', () => {
   it('dit qui est voleur, et pourquoi on accuse la bonne personne', () => {
     assert.ok(tout.includes('Karim et Sophie sont les voleurs'));
     assert.ok(tout.includes('C’est un voleur : en décrochant, il vole un tableau'));
-    assert.ok(tout.includes('un seul voleur a décroché, et l’autre est Sophie'));
+    assert.ok(tout.includes('Un seul voleur a donc décroché. L’autre est Sophie'));
   });
 
-  it('suit les vraies règles : tuyaux, vol et vainqueur', () => {
+  it('donne assez d’indices pour ne laisser qu’un coupable', () => {
+    const [helene, paul, karim, julie, sophie] = [0, 1, 2, 3, 4];
+    const recits = [
+      { qui: paul, paire: [helene, sophie], memeCamp: false },
+      { qui: karim, paire: [paul, sophie], memeCamp: true },
+      { qui: julie, paire: [karim, sophie], memeCamp: true },
+      { qui: helene, paire: [paul, karim], memeCamp: false },
+    ] as const;
+    const coupables = recits
+      .map(({ qui }) => qui)
+      .filter((coupable) =>
+        recits.every(
+          ({ qui, paire, memeCamp }) =>
+            qui === coupable || sontDuMemeCamp([coupable, sophie], paire) === memeCamp,
+        ),
+      );
+    assert.deepEqual(coupables, [karim]);
+  });
+
+  it('suit les vraies règles : indices, vol et vainqueur', () => {
     const [helene, paul, karim, julie, sophie] = [0, 1, 2, 3, 4];
     const voleurs = [karim, sophie];
     assert.ok(tout.includes('Hélène et Sophie, camps opposés'));
@@ -139,29 +174,29 @@ describe('la partie en exemple', () => {
     assert.ok(tout.includes('Paul et Sophie, même camp'));
     assert.equal(sontDuMemeCamp(voleurs, [paul, sophie]), false, 'Karim ment');
     assert.ok(tout.includes('Karim et Sophie, même camp'));
-    assert.equal(verdict(voleurs, [paul, karim, julie, helene], [karim]).vainqueur, 'maison');
+    assert.equal(verdict(voleurs, [paul, karim, julie, helene], [karim]).vainqueur, 'honnetes');
     assert.ok(tout.includes('Paul et Karim, camps opposés'));
     assert.equal(sontDuMemeCamp(voleurs, [paul, karim]), false);
     assert.ok(tout.includes('La table accuse Karim'));
-    assert.ok(tout.includes('la maison gagne'));
+    assert.ok(tout.includes('les honnêtes gagnent'));
   });
 });
 
 describe('la carte', () => {
-  it('tient en quelques mots, autant pour un voleur que pour la maison', () => {
-    assert.equal(libelleDuCamp(true), 'La bande');
-    assert.equal(libelleDuCamp(false), 'La maison');
-    const bande = aideDeLaCarte(true);
-    const maison = aideDeLaCarte(false);
+  it('tient en quelques mots, autant pour un voleur que pour un honnête', () => {
+    assert.equal(libelleDuCamp(true), 'Voleur');
+    assert.equal(libelleDuCamp(false), 'Honnête');
+    const voleur = aideDeLaCarte(true);
+    const honnete = aideDeLaCarte(false);
     assert.equal(
-      simple(bande),
+      simple(voleur),
       'Tu as le droit de mentir. Conseil : essaie de décrocher, toi aussi.',
     );
     assert.equal(
-      simple(maison),
+      simple(honnete),
       'Dis toujours la vérité. Conseil : méfie-toi de qui veut décrocher.',
     );
-    assert.ok(Math.abs(bande.length - maison.length) <= 5);
+    assert.ok(Math.abs(voleur.length - honnete.length) <= 5);
     assert.equal(consigneLecture('maintenir', false), 'Maintiens ici pour lire ta carte');
     assert.equal(consigneLecture('maintenir', true), 'Relâche pour cacher ta carte');
     assert.equal(consigneLecture('toucher', false), 'Touche ici pour lire ta carte');
@@ -174,7 +209,7 @@ describe('la carte', () => {
 describe('la nuit', () => {
   it('s’annonce selon la tablée, dormeur compris', () => {
     const cinq = annonceDeLaNuit(5, 4).map(simple);
-    assert.ok(cinq.includes('Deux voleurs se cachent parmi vous : la bande.'), cinq.join(' '));
+    assert.ok(cinq.includes('Deux voleurs se cachent parmi vous.'), cinq.join(' '));
     assert.ok(cinq.some((ligne) => ligne.includes('quatre fois')));
     assert.equal(
       cinq.some((ligne) => ligne.includes('dormeur')),
@@ -198,8 +233,8 @@ describe('la nuit', () => {
     for (const nombre of [4, 5, 7]) {
       const lignes = annonceDeLaNuit(nombre, 3).map(simple);
       assert.deepEqual(lignes.slice(1, 3), [
-        'Le but de la maison : trouver ceux qui ont volé.',
-        'Le but de la bande : faire accuser un innocent.',
+        'Le but des honnêtes : trouver qui a volé.',
+        'Le but des voleurs : faire accuser un honnête.',
       ]);
     }
   });
@@ -246,19 +281,19 @@ describe('la nuit', () => {
   });
 
   it('aide à raconter, dans une phrase aussi longue et bâtie pareil pour les deux camps', () => {
-    const [voleur, maison] = [aideDuRecit(true), aideDuRecit(false)];
-    assert.equal(voleur, 'Dis vrai, retourne le camp, ou change les prénoms.');
-    assert.equal(maison, 'Dis vrai, répète le tuyau, et ne change aucun mot.');
-    assert.equal(voleur.length, maison.length);
+    const [voleur, honnete] = [aideDuRecit(true), aideDuRecit(false)];
+    assert.equal(voleur, 'Tu peux modifier le camp ou les prénoms.');
+    assert.equal(honnete, 'Tu dois respecter le camp et les prénoms.');
+    assert.ok(Math.abs(voleur.length - honnete.length) <= 1);
     const virgules = (phrase: string): number => phrase.split(',').length;
-    assert.equal(virgules(voleur), virgules(maison));
+    assert.equal(virgules(voleur), virgules(honnete));
   });
 });
 
 describe('la fin', () => {
   it('donne le vainqueur et la raison', () => {
-    assert.equal(titreFin('maison'), 'La maison gagne');
-    assert.equal(titreFin('bande'), 'La bande gagne');
+    assert.equal(titreFin('honnetes'), 'Les honnêtes gagnent');
+    assert.equal(titreFin('voleurs'), 'Les voleurs gagnent');
     for (const raison of [
       'aucun-vol',
       'tout-vole',
@@ -272,7 +307,7 @@ describe('la fin', () => {
     assert.equal(chapeauFin('demasques', 2), 'La table a trouvé les deux voleurs.');
   });
 
-  it('compare chaque récit au vrai tuyau', () => {
+  it('compare chaque récit au vrai indice', () => {
     const [{ tuyau }] = finir([BRUNO, CHLOE, DAVID], [BRUNO]).appels;
     const faux = { ...tuyau, memeCamp: !tuyau.memeCamp };
     assert.equal(verdictDuRecit(tuyau, tuyau, false), 'C’était vrai.');

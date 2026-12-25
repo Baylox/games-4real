@@ -17,32 +17,32 @@ describe('l’aube', () => {
 });
 
 describe('qui gagne', () => {
-  it('la maison, quand aucun tableau n’a disparu', () => {
+  it('les honnêtes, quand aucun tableau n’a disparu', () => {
     assert.deepEqual(verdict(VOLEURS, [0, 2, 3], null), {
-      vainqueur: 'maison',
+      vainqueur: 'honnetes',
       raison: 'aucun-vol',
     });
   });
 
-  it('la bande, quand elle a tout volé', () => {
+  it('les voleurs, quand ils ont tout volé', () => {
     assert.deepEqual(verdict([1, 4, 5], [5, 1, 4], null), {
-      vainqueur: 'bande',
+      vainqueur: 'voleurs',
       raison: 'tout-vole',
     });
   });
 
-  it('la maison, quand tous les accusés ont volé', () => {
+  it('les honnêtes, quand tous les accusés ont volé', () => {
     assert.deepEqual(verdict(VOLEURS, [0, 1, 2], [1]), {
-      vainqueur: 'maison',
+      vainqueur: 'honnetes',
       raison: 'demasques',
     });
     assert.deepEqual(verdict(VOLEURS, [0, 1, 4], [4, 1]), {
-      vainqueur: 'maison',
+      vainqueur: 'honnetes',
       raison: 'demasques',
     });
   });
 
-  it('la bande, dès qu’un innocent est accusé', () => {
+  it('les voleurs, dès qu’un honnête est accusé', () => {
     for (const [decroche, accuses] of [
       [[0, 1, 2], [2]],
       [
@@ -51,15 +51,15 @@ describe('qui gagne', () => {
       ],
     ] as const) {
       assert.deepEqual(verdict(VOLEURS, decroche, accuses), {
-        vainqueur: 'bande',
+        vainqueur: 'voleurs',
         raison: 'innocent-accuse',
       });
     }
   });
 
-  it('la bande, après deux égalités', () => {
+  it('les voleurs, après deux égalités', () => {
     assert.deepEqual(verdict(VOLEURS, [0, 1, 2], 'egalite'), {
-      vainqueur: 'bande',
+      vainqueur: 'voleurs',
       raison: 'egalite',
     });
   });

@@ -91,7 +91,7 @@
     @case ('repondeur') {
       <header class="ecran__entete">
         <h1>Un message sur le répondeur</h1>
-        <p class="chapeau">Il est pour toute la table. Il est toujours vrai.</p>
+        <p class="chapeau">Le témoin donne un indice à toute la table. Il est vrai.</p>
       </header>
       <app-tuyau data-testid="repondeur" [tuyau]="vue.message" [grand]="true" />
       <div class="zone-pouce">
@@ -258,7 +258,7 @@
       />
       <div class="partie__boutons">
         @if (vue.tour === 2) {
-          <p>Encore une égalité, et la bande s’échappe.</p>
+          <p>Encore une égalité, et les voleurs gagnent.</p>
         }
         <button type="button" class="bouton bouton--discret" (click)="store.egaliteALAccusation()">
           {{ vue.tour === 1 ? 'Il y a égalité' : 'Encore une égalité' }}

@@ -78,7 +78,7 @@ describe('ce que montrent les écrans', () => {
     }
   });
 
-  it('l’appel a les mêmes écrans pour un voleur et pour la maison', () => {
+  it('l’appel a les mêmes écrans pour un voleur et pour un honnête', () => {
     const ecrans = (premier: number): string[][] => {
       const sonnerie = commencerLaNuit(lireLesCartes({ ...demarrer(), premier }));
       let session = decrocher(sonnerie, () => 0.4);
@@ -186,10 +186,10 @@ describe('ce que montrent les écrans', () => {
     assert.equal(aide(ALICE), aideDuRecit(false));
   });
 
-  it('la nuit se rejoue avec les questions, le vrai tuyau, le récit et le vol', () => {
+  it('la nuit se rejoue avec les questions, le vrai indice, le récit et le vol', () => {
     const fin = vue(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
     assert.ok(fin.phase === 'fin');
-    assert.equal(fin.vainqueur, 'maison');
+    assert.equal(fin.vainqueur, 'honnetes');
     assert.deepEqual(
       fin.appels.map(({ joueur, vole }) => [joueur.prenom, vole]),
       [
@@ -208,9 +208,9 @@ describe('ce que montrent les écrans', () => {
     const maison = vue(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
     assert.ok(maison.phase === 'fin');
     assert.deepEqual(prenomsDe(maison.gagnants), ['Alice', 'Chloé', 'David']);
-    const bande = vue(finir([BRUNO, CHLOE, DAVID], [CHLOE]));
-    assert.ok(bande.phase === 'fin');
-    assert.deepEqual(prenomsDe(bande.gagnants), ['Bruno', 'Emma']);
+    const voleurs = vue(finir([BRUNO, CHLOE, DAVID], [CHLOE]));
+    assert.ok(voleurs.phase === 'fin');
+    assert.deepEqual(prenomsDe(voleurs.gagnants), ['Bruno', 'Emma']);
   });
 
   it('chaque étape a sa clé d’écran', () => {
