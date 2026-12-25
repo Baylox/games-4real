@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { JoueursService } from '../../core/joueurs/joueurs.service';
 import type { Reglages } from '../../core/transfert/transfert';
 import { TransfertService } from '../../core/transfert/transfert.service';
@@ -21,6 +21,9 @@ import {
 export class ChangerDeTelephoneComponent {
   private readonly transfert = inject(TransfertService);
   private readonly joueurs = inject(JoueursService);
+
+  /** Émis une fois les réglages repris : la liste des joueurs vient d'être remplacée. */
+  readonly repris = output();
 
   protected readonly messageCopie = signal<string | null>(null);
   /** Le texte à copier à la main, quand le téléphone ne sait pas le faire. */
@@ -86,5 +89,6 @@ export class ChangerDeTelephoneComponent {
     this.saisie.set('');
     this.tentative.set(false);
     this.bilan.set(bilanDeLaReprise(reglages.joueurs.length, fusion));
+    this.repris.emit();
   }
 }

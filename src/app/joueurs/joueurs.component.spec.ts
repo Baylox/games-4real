@@ -387,6 +387,81 @@ describe('JoueursComponent', () => {
       expect(joueursInscrits()).toEqual(['Zoé', 'Maximilien']);
       expect(joueursEnPause()).toEqual(['Maximilien']);
     });
+
+    describe('modification de prénom ouverte pendant la reprise', () => {
+      function boutonNomme(libelle: string): HTMLButtonElement {
+        const trouve = Array.from(racine.querySelectorAll<HTMLButtonElement>('button')).find(
+          (candidat) => (candidat.getAttribute('aria-label') ?? texte(candidat)) === libelle,
+        );
+        if (trouve === undefined) {
+          throw new Error(`Bouton « ${libelle} » introuvable`);
+        }
+        return trouve;
+      }
+
+      async function toucher(libelle: string): Promise<void> {
+        boutonNomme(libelle).click();
+        await fixture.whenStable();
+      }
+
+      async function reprendreEtRemplacer(joueurs: readonly string[]): Promise<void> {
+        const champ = racine.querySelector<HTMLTextAreaElement>('[data-testid="champ-reglages"]');
+        if (!champ) {
+          throw new Error('Volet « Changer de téléphone » introuvable');
+        }
+        champ.value = encoderReglages({
+          joueurs: [...joueurs],
+          enPause: [],
+          motsFamille: [],
+          preferences: {
+            affichageMot: 'maintenir',
+            sons: true,
+            vibrations: true,
+            grandTexte: false,
+            fortContraste: null,
+          },
+        });
+        champ.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+        await toucher('Reprendre ces réglages');
+        await toucher('Remplacer les joueurs');
+      }
+
+      const champsEdition = (): HTMLInputElement[] =>
+        Array.from(
+          racine.querySelectorAll<HTMLInputElement>('input[aria-label^="Nouveau prénom pour"]'),
+        );
+
+      const lignesSansModifier = (): string[] =>
+        joueursInscrits().filter(
+          (prenom) =>
+            ligneDe(prenom).querySelector(`button[aria-label="Modifier ${prenom}"]`) === null,
+        );
+
+      it('referme la modification quand les joueurs repris sont plus nombreux', async () => {
+        await monterAvec(TROIS);
+        await toucher('Modifier Chloé');
+        expect(champsEdition()).toHaveLength(1);
+
+        await reprendreEtRemplacer(['Alice', 'Bruno', 'David', 'Emma']);
+
+        expect(champsEdition()).toEqual([]);
+        expect(joueursInscrits()).toEqual(['Alice', 'Bruno', 'David', 'Emma']);
+        expect(lignesSansModifier()).toEqual([]);
+      });
+
+      it('ne met pas en édition le joueur ajouté après une reprise plus courte', async () => {
+        await monterAvec(TROIS);
+        await toucher('Modifier Chloé');
+
+        await reprendreEtRemplacer(['Alice', 'Bruno']);
+        await saisirPuisAjouter('David');
+
+        expect(champsEdition()).toEqual([]);
+        expect(joueursInscrits()).toEqual(['Alice', 'Bruno', 'David']);
+        expect(lignesSansModifier()).toEqual([]);
+      });
+    });
   });
 
   describe('mise en pause', () => {
