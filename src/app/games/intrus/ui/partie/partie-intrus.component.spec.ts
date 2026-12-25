@@ -275,6 +275,65 @@ describe('PartieIntrusComponent', () => {
 
       expect(racine.querySelector('h1')?.textContent).toContain('Le vote du tour 1');
     });
+
+    describe('« Rejouer » puis le bouton du mot, au même endroit', () => {
+      function partieFinie(): SessionIntrus {
+        const vote = enVote(nouvelleSession());
+        return deviner(
+          continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5)),
+          false,
+          alea(5),
+        );
+      }
+
+      const MOTIF_MOT = motifDeVibration('mot', true);
+
+      it('en mode maintenir, ne montre pas le mot du premier joueur au second toucher', async () => {
+        const montage = await monter(partieFinie(), 'maintenir');
+        const { racine } = montage;
+        await appuyer(montage, 'Rejouer');
+        expect(montage.store.session()?.etape.phase).toBe('distribution');
+
+        const zone = element(racine, 'bouton-mot');
+        await declencher(montage, zone, 'pointerdown');
+
+        expect(racine.querySelector('[data-testid="mot"]')).toBeNull();
+        expect(montage.vibrations).toEqual([]);
+        await declencher(montage, zone, 'pointerup');
+        expect(bouton(racine, 'Joueur suivant').disabled).toBe(true);
+
+        montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+        await declencher(montage, zone, 'pointerdown');
+
+        expect(element(racine, 'mot')).toBeTruthy();
+        expect(montage.vibrations).toEqual([MOTIF_MOT]);
+        await declencher(montage, zone, 'pointerup');
+        expect(bouton(racine, 'Joueur suivant').disabled).toBe(false);
+      });
+
+      it('en mode toucher, ne montre pas le mot du premier joueur au second toucher', async () => {
+        const montage = await monter(partieFinie(), 'toucher');
+        const { racine } = montage;
+        await appuyer(montage, 'Rejouer');
+        expect(montage.store.session()?.etape.phase).toBe('distribution');
+
+        const zone = element(racine, 'bouton-mot');
+        zone.click();
+        await montage.fixture.whenStable();
+
+        expect(racine.querySelector('[data-testid="mot"]')).toBeNull();
+        expect(montage.vibrations).toEqual([]);
+        expect(bouton(racine, 'Joueur suivant').disabled).toBe(true);
+
+        montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+        zone.click();
+        await montage.fixture.whenStable();
+
+        expect(element(racine, 'mot')).toBeTruthy();
+        expect(montage.vibrations).toEqual([MOTIF_MOT]);
+        expect(bouton(racine, 'Joueur suivant').disabled).toBe(false);
+      });
+    });
   });
 
   afterEach(() => {
