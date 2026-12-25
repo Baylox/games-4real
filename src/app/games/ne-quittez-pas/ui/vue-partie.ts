@@ -278,7 +278,7 @@ export function vueDeLaPartie(session: SessionNuit, teinteDe: TeinteDuPrenom): V
         ...issue,
         gagnants: prenoms
           .map((_, id) => id)
-          .filter((id) => voleurs.includes(id) === (issue.vainqueur === 'bande'))
+          .filter((id) => voleurs.includes(id) === (issue.vainqueur === 'voleurs'))
           .map(voir),
         vols,
         voleurs: voleurs.map(voir),

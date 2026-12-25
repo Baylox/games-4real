@@ -203,7 +203,7 @@ describe('PartieFaussairesComponent', () => {
       TestBed.resetTestingModule();
 
       const premier = await monter(chezBruno());
-      expect(await lire(premier)).toContain('Ton choix lira du faux.');
+      expect(await lire(premier)).toContain('Choisis qui lira un faux.');
       TestBed.resetTestingModule();
 
       const passer = (session: SessionFaussaires, choix: number): SessionFaussaires =>
@@ -532,7 +532,7 @@ describe('PartieFaussairesComponent', () => {
 
       expect(titre(racine)).toBe('Qui est faussaire\u00a0?');
       const texte = propre(racine.textContent);
-      expect(texte).toContain('montrez tous un joueur du doigt, sauf Bruno.');
+      expect(texte).toContain('montrez tous un autre joueur du doigt, sauf Bruno.');
       expect(texte).toContain(
         'En cas d’égalité, Chloé tranche. Si Chloé est à égalité, David tranche.',
       );

@@ -175,7 +175,7 @@ describe('PartieNuitComponent', () => {
       const montage = await monter(passerLaCarte(voirLaCarte(demarrer())));
       expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
       expect(await lire(montage)).toEqual([
-        'La bande',
+        'Voleur',
         'Avec Emma',
         'Tu as le droit de mentir. Conseil : essaie de décrocher, toi aussi.',
       ]);
@@ -183,9 +183,9 @@ describe('PartieNuitComponent', () => {
       expect(montage.racine.textContent).not.toContain('Emma');
     });
 
-    it('la maison lit combien de voleurs se cachent, jamais lesquels', async () => {
+    it('un honnête lit combien de voleurs se cachent, jamais lesquels', async () => {
       expect(await lire(await monter(demarrer()))).toEqual([
-        'La maison',
+        'Honnête',
         'Deux voleurs se cachent.',
         'Dis toujours la vérité. Conseil : méfie-toi de qui veut décrocher.',
       ]);
@@ -268,7 +268,7 @@ describe('PartieNuitComponent', () => {
       expect(elements(racine, 'tuyau')).toHaveLength(0);
     });
 
-    it('montre les mêmes écrans à un voleur et à la maison', async () => {
+    it('montre les mêmes écrans à un voleur et à un honnête', async () => {
       const parcourir = async (premier: number): Promise<string[]> => {
         const montage = await monter(enPleinAppel(premier));
         await toucher(montage, bouton(montage.racine, 'Reprendre l’appel'));
@@ -283,7 +283,7 @@ describe('PartieNuitComponent', () => {
           ecran
             .replace(/=Mêmecamp|≠Campsopposés/, '?')
             .replace(
-              /Disvrai,retournelecamp,ouchangelesprénoms\.|Disvrai,répèteletuyau,etnechangeaucunmot\./,
+              /Tupeuxmodifierlecampoulesprénoms\.|Tudoisrespecterlecampetlesprénoms\./,
               'aide',
             ),
         );
@@ -363,7 +363,7 @@ describe('PartieNuitComponent', () => {
     it('laisse relire le tuyau, une fois le téléphone repris en main', async () => {
       const montage = await monter(tenirLAppel(sonnerie()));
       const { racine } = montage;
-      await toucher(montage, bouton(racine, 'Relire mon tuyau'));
+      await toucher(montage, bouton(racine, 'Relire mon indice'));
       expect(elements(racine, 'tuyau')).toHaveLength(0);
       await toucher(montage, bouton(racine, 'Reprendre l’appel'));
       expect(elements(racine, 'tuyau')).toHaveLength(1);
@@ -481,7 +481,7 @@ describe('PartieNuitComponent', () => {
       expect(titre(racine)).toBe('Alice a décroché');
     });
 
-    it('se rejoue sur une égalité, puis la bande s’échappe', async () => {
+    it('se rejoue sur une égalité, puis les voleurs s’échappent', async () => {
       const montage = await monter(passerAuxAccuses(passerALAccusation([BRUNO, CHLOE, DAVID])));
       const { racine } = montage;
       await toucher(montage, bouton(racine, 'Il y a égalité'));
@@ -491,9 +491,9 @@ describe('PartieNuitComponent', () => {
       for (const libelle of [...Array<string>(3).fill('Appel suivant'), 'Qui a gagné ?']) {
         await toucher(montage, bouton(racine, libelle));
       }
-      expect(titre(racine)).toBe('La bande gagne');
+      expect(titre(racine)).toBe('Les voleurs gagnent');
       expect(textes(racine, 'chapeau-fin')).toEqual([
-        'La table n’a pas su choisir. La bande s’est échappée.',
+        'La table n’a pas su choisir. Les voleurs se sont échappés.',
       ]);
       expect(montage.sons).toEqual([sonDuMoment('fin', true)]);
     });
@@ -520,9 +520,9 @@ describe('PartieNuitComponent', () => {
       expect(textes(racine, 'vol')).toEqual(['Un tableau a disparu.']);
     });
 
-    it('donne le vainqueur, la bande et les accusés', async () => {
+    it('donne le vainqueur, les voleurs et les accusés', async () => {
       const { racine, sons } = await monter(finir([BRUNO, CHLOE, DAVID], [BRUNO]));
-      expect(titre(racine)).toBe('La maison gagne');
+      expect(titre(racine)).toBe('Les honnêtes gagnent');
       expect(textes(racine, 'chapeau-fin')).toEqual(['La table a trouvé le voleur.']);
       expect(textes(racine, 'voleur')).toEqual(['Bruno', 'Emma']);
       expect(textes(racine, 'accuse')).toEqual(['Bruno']);
@@ -533,7 +533,7 @@ describe('PartieNuitComponent', () => {
 
     it('ne touche ni au classement ni à l’historique', async () => {
       const montage = await monter(finir([BRUNO, CHLOE, DAVID], [CHLOE]));
-      expect(titre(montage.racine)).toBe('La bande gagne');
+      expect(titre(montage.racine)).toBe('Les voleurs gagnent');
       expect(TestBed.inject(ScoresService).classement()).toEqual([]);
       expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toEqual([]);
     });
