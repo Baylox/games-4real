@@ -41,7 +41,13 @@ describe('une partie d’Échecs au dé', () => {
     const session = auTourDeBruno();
 
     assert.equal(session.tours, 1);
-    assert.deepEqual(session.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
+    assert.deepEqual(session.etape, {
+      phase: 'tour',
+      joueur: 1,
+      piece: null,
+      lanceA: null,
+      coupJoueA: DEBUT + PLUS_TARD,
+    });
   });
 
   it('« Relancer » tire une autre pièce pour le même joueur, sans compter de tour', () => {
@@ -67,7 +73,13 @@ describe('une partie d’Échecs au dé', () => {
     assert.equal((fou.etape as { piece: unknown }).piece, 'fou');
     assert.equal((roi.etape as { piece: unknown }).piece, 'roi');
     assert.equal(session.tours, 1);
-    assert.deepEqual(session.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
+    assert.deepEqual(session.etape, {
+      phase: 'tour',
+      joueur: 1,
+      piece: null,
+      lanceA: null,
+      coupJoueA: DEBUT + 3 * PLUS_TARD,
+    });
   });
 
   it('« Relancer » ne redonne jamais une pièce déjà écartée ce tour-ci, quel que soit le hasard', () => {
@@ -98,7 +110,13 @@ describe('une partie d’Échecs au dé', () => {
     });
     assert.equal((dame.etape as { piece: unknown }).piece, 'dame');
     assert.deepEqual((dame.etape as { ecartees: unknown }).ecartees, ['tour', 'fou']);
-    assert.deepEqual(papi.etape, { phase: 'tour', joueur: 1, piece: null, lanceA: null });
+    assert.deepEqual(papi.etape, {
+      phase: 'tour',
+      joueur: 1,
+      piece: null,
+      lanceA: null,
+      coupJoueA: DEBUT + 3 * PLUS_TARD,
+    });
   });
 
   it('après « Coup joué », l’adversaire peut de nouveau tirer n’importe quelle pièce', () => {
@@ -160,6 +178,26 @@ describe('une partie d’Échecs au dé', () => {
     assert.equal(coupJoue(session, DEBUT + 499), session);
     assert.equal(relancer(session, HASARD.dame, DEBUT + 100), session);
     assert.notEqual(coupJoue(session, DEBUT + 500), session);
+  });
+
+  it('ignore « Lancer le dé » moins d’une demi-seconde après « Coup joué » : le dé de Bruno ne tombe pas tout seul', () => {
+    const papi = coupJoue(cavalierTire(), DEBUT + PLUS_TARD);
+
+    assert.equal(lancerLeDe(papi, HASARD.dame, DEBUT + PLUS_TARD + 100), papi);
+    assert.equal(lancerLeDe(papi, HASARD.dame, DEBUT + PLUS_TARD + 499), papi);
+    assert.deepEqual(lancerLeDe(papi, HASARD.dame, DEBUT + PLUS_TARD + 500).etape, {
+      phase: 'tour',
+      joueur: 1,
+      piece: 'dame',
+      lanceA: DEBUT + PLUS_TARD + 500,
+    });
+  });
+
+  it('ne bloque pas le premier lancer de la partie, ni un lancer si l’horloge a reculé', () => {
+    assert.equal(lancerLeDe(demarrer(), HASARD.roi, DEBUT).etape.phase, 'tour');
+    const papi = coupJoue(cavalierTire(), DEBUT + PLUS_TARD);
+
+    assert.notEqual(lancerLeDe(papi, HASARD.roi, DEBUT), papi);
   });
 
   it('ignore « Coup joué » moins d’une demi-seconde après une relance : la pièce relancée se voit', () => {

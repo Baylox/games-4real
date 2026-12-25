@@ -279,13 +279,16 @@ export class PartieEchecsAuDeComponent {
     inject(DestroyRef).onDestroy(() => this.arreterLeRoulement());
   }
 
-  /** Le bouton touché disparaît : le focus passe à « Coup joué ». */
+  /**
+   * Le bouton touché disparaît : le focus passe à « Coup joué ». Un toucher ignoré (double toucher
+   * sur « Coup joué ») garde l'annonce du trait et le focus.
+   */
   protected lancerLeDe(): void {
-    this.traitPasse.set(false);
     if (this.store.lancerLeDe()) {
+      this.traitPasse.set(false);
       this.faireRoulerLeDe();
+      this.placerLeFocus(() => this.boutonCoupJoue());
     }
-    this.placerLeFocus(() => this.boutonCoupJoue());
   }
 
   /** Le trait passe : le focus revient sur « Lancer le dé », pour l'adversaire. */

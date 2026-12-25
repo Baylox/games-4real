@@ -10,8 +10,8 @@ const LARGEUR = 360;
 const HAUTEUR = 740;
 
 /**
- * « Coup joué » et « Relancer » sont ignorés moins d'une demi-seconde après le lancer : on laisse
- * passer ce délai.
+ * « Coup joué » et « Relancer » sont ignorés moins d'une demi-seconde après le lancer, et
+ * « Lancer le dé » moins d'une demi-seconde après « Coup joué » : on laisse passer ce délai.
  */
 const APRES_LE_LANCER = 600;
 
@@ -32,13 +32,19 @@ async function toucher(page: Page, libelle: string): Promise<void> {
   await page.getByRole('button', { name: libelle, exact: true }).click();
 }
 
+/** « Coup joué », puis l'adversaire prend le téléphone : son lancer n'est plus ignoré. */
+async function jouerLeCoup(page: Page): Promise<void> {
+  await toucher(page, 'Coup joué');
+  await page.waitForTimeout(APRES_LE_LANCER);
+}
+
 /** Le joueur au trait lance le dé, voit la pièce tirée, puis la joue. */
 async function jouerUnTour(page: Page): Promise<void> {
   await toucher(page, 'Lancer le dé');
   await expect(page.getByTestId('nom-piece')).toBeVisible();
   expect(PIECES).toContain((await page.getByTestId('nom-piece').textContent())?.trim());
   await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Coup joué');
+  await jouerLeCoup(page);
 }
 
 /** Un mot ne passe à la ligne qu'à une espace ou après un trait d'union, et reste à l'écran. */
@@ -130,7 +136,7 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
     await verifier(page, 'piece-tiree');
     await page.waitForTimeout(APRES_LE_LANCER);
-    await toucher(page, 'Coup joué');
+    await jouerLeCoup(page);
 
     await expect(trait).toHaveText('À Jean-Baptiste de jouer');
     await expect(page.getByTestId('camp-au-trait')).toHaveText('Noirs');
@@ -148,7 +154,7 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByTestId('tours-joues')).toHaveText('1\u00a0tour joué');
     await verifier(page, 'piece-relancee');
     await page.waitForTimeout(APRES_LE_LANCER);
-    await toucher(page, 'Coup joué');
+    await jouerLeCoup(page);
     await expect(trait).toHaveText('À Marie-Christine de jouer');
     await expect(page.getByTestId('tours-joues')).toHaveText('2\u00a0tours joués');
 
@@ -162,7 +168,7 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
     // L'heure du lancer est gardée aussi : rechargée vite, la page ignore encore un double toucher.
     await page.waitForTimeout(APRES_LE_LANCER);
-    await toucher(page, 'Coup joué');
+    await jouerLeCoup(page);
     await expect(trait).toHaveText('À Jean-Baptiste de jouer');
 
     // Jean-Baptiste prend le roi.
@@ -238,7 +244,7 @@ test('nulle, « Annuler », retour arrière du navigateur et abandon : la partie
 
   // Une nulle d'un commun accord : personne ne marque.
   await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Coup joué');
+  await jouerLeCoup(page);
   await toucher(page, 'Fin de partie');
   await toucher(page, 'Nulle');
   await expect(page.getByTestId('titre-fin')).toHaveText('Nulle');
@@ -306,7 +312,7 @@ test('le dé roule et fait vibrer le téléphone au lancer ; sans animation pour
   await expect(page.getByTestId('piece-tiree')).toBeVisible();
   expect(await vibrations()).toBe(2);
   await page.waitForTimeout(APRES_LE_LANCER);
-  await toucher(page, 'Coup joué');
+  await jouerLeCoup(page);
 
   // Moins d'animations : la pièce s'affiche aussitôt, le téléphone vibre quand même.
   await page.emulateMedia({ reducedMotion: 'reduce' });

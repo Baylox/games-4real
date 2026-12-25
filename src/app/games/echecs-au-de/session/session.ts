@@ -24,7 +24,8 @@ export function demarrerSession(configuration: Configuration): SessionEchecsAuDe
 
 /**
  * « Lancer le dé » : la pièce à jouer est tirée, une fois par tour. Un second lancer pendant le
- * même tour, ou après la fin, est ignoré.
+ * même tour, ou après la fin, est ignoré. Ignoré aussi moins d'une demi-seconde après « Coup joué » :
+ * un double toucher sur « Coup joué » ne lance pas le dé de l'adversaire.
  */
 export function lancerLeDe(
   session: SessionEchecsAuDe,
@@ -32,10 +33,17 @@ export function lancerLeDe(
   maintenant: number,
 ): SessionEchecsAuDe {
   const { etape } = session;
-  if (etape.phase !== 'tour' || etape.piece !== null) {
+  if (
+    etape.phase !== 'tour' ||
+    etape.piece !== null ||
+    (etape.coupJoueA !== undefined && toucherTropRapproche(etape.coupJoueA, maintenant))
+  ) {
     return session;
   }
-  return { ...session, etape: { ...etape, piece: tirerPiece(alea), lanceA: maintenant } };
+  return {
+    ...session,
+    etape: { phase: 'tour', joueur: etape.joueur, piece: tirerPiece(alea), lanceA: maintenant },
+  };
 }
 
 /**
@@ -70,7 +78,13 @@ export function coupJoue(session: SessionEchecsAuDe, maintenant: number): Sessio
   return {
     ...session,
     tours: session.tours + 1,
-    etape: { phase: 'tour', joueur: adversaire(etape.joueur), piece: null, lanceA: null },
+    etape: {
+      phase: 'tour',
+      joueur: adversaire(etape.joueur),
+      piece: null,
+      lanceA: null,
+      coupJoueA: maintenant,
+    },
   };
 }
 

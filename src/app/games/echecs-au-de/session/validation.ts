@@ -25,7 +25,8 @@ export function estSessionEchecsAuDe(valeur: unknown): valeur is SessionEchecsAu
       return (
         estJoueur(etape['joueur']) &&
         estTirage(etape['piece'], etape['lanceA']) &&
-        sontEcartees(etape['ecartees'], etape['piece'])
+        sontEcartees(etape['ecartees'], etape['piece']) &&
+        estHeureDuCoupJoue(etape['coupJoueA'], etape['piece'])
       );
     case 'fin':
       return estIssue(etape['issue']);
@@ -56,6 +57,14 @@ function sontEcartees(ecartees: unknown, piece: unknown): boolean {
     new Set(ecartees).size === ecartees.length &&
     (ecartees.length === 0 || (estPiece(piece) && !ecartees.includes(piece)))
   );
+}
+
+/** Absente, ou une heure gardée seulement tant que le dé n'est pas lancé. */
+function estHeureDuCoupJoue(coupJoueA: unknown, piece: unknown): boolean {
+  if (coupJoueA === undefined) {
+    return true;
+  }
+  return piece === null && typeof coupJoueA === 'number' && Number.isFinite(coupJoueA);
 }
 
 function estIssue(valeur: unknown): boolean {
