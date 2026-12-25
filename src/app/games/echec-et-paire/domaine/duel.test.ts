@@ -152,6 +152,18 @@ describe('les accusations', () => {
     assert.equal(peutAccuser(duel, PAPI), true);
   });
 
+  it('laissent fragile une paire déjà fragile : chacun se trompe une fois, les deux restent fragiles', () => {
+    const leaSeTrompe = figer(accuser(exemple(), LEA, 'cavalier').duel);
+    const { duel, effet } = accuser(leaSeTrompe, PAPI, 'cavalier');
+
+    assert.equal(effet, 'fausse-accusation');
+    assert.deepEqual(duel.fragiles, [true, true]);
+    assert.deepEqual(duel.accusations, [0, 0]);
+    // Bruno n'a toujours besoin que d'une tour, et Léa que d'un fou.
+    assert.equal(prendre(figer(duel), PAPI, 'tour').effet, 'paire-prise');
+    assert.equal(prendre(figer(duel), LEA, 'fou').effet, 'paire-prise');
+  });
+
   it('ne se font plus quand la paire adverse est déjà connue, après « Touché »', () => {
     const touche = figer(prendre(exemple(), LEA, 'fou').duel);
 
