@@ -98,17 +98,21 @@
 <ng-template #bande let-camp>
   <div class="superposes">
     <div class="bande" [attr.data-testid]="'demo-' + camp">
-      <ng-container *ngTemplateOutlet="joueurs; context: { $implicit: etape(), camp }" />
+      <ng-container
+        *ngTemplateOutlet="joueurs; context: { $implicit: etape(), camp, reel: true }"
+      />
     </div>
     @for (autre of demo().etapes; track $index) {
       <div class="bande gabarit" aria-hidden="true">
-        <ng-container *ngTemplateOutlet="joueurs; context: { $implicit: autre, camp }" />
+        <ng-container
+          *ngTemplateOutlet="joueurs; context: { $implicit: autre, camp, reel: false }"
+        />
       </div>
     }
   </div>
 </ng-template>
 
-<ng-template #joueurs let-etape let-camp="camp">
+<ng-template #joueurs let-etape let-camp="camp" let-reel="reel">
   <p class="bande__camp">
     <span class="visuellement-cache">{{ camp === 'blancs' ? 'Les blancs' : 'Les noirs' }} : </span>
     <span
@@ -128,6 +132,29 @@
   @if (secretDe(etape, camp); as secret) {
     <p class="bande__secret">{{ secret }}</p>
   }
+  <!-- Le temps du camp, quand le jeu montre sa pendule. Ce dessin se dit en toutes lettres dans
+       le texte de l'étape : ici, il ne se lit pas une seconde fois. -->
+  @if (tempsDe(etape, camp); as temps) {
+    <p
+      class="bande__temps"
+      [class.bande__temps--en-marche]="temps.enMarche"
+      [class.bande__temps--alerte]="temps.alerte"
+      [attr.data-testid]="reel ? 'demo-temps-' + camp : null"
+      [attr.data-en-marche]="temps.enMarche"
+      [attr.data-alerte]="temps.alerte"
+      aria-hidden="true"
+    >
+      @if (temps.alerte) {
+        <span class="bande__signe">!</span>&ngsp;
+      }
+      <span class="bande__chiffres" [attr.data-testid]="reel ? 'demo-chiffres' : null">{{
+        temps.affichage
+      }}</span>
+      @if (temps.enMarche) {
+        &ngsp;<span class="bande__etat">s’écoule</span>
+      }
+    </p>
+  }
 </ng-template>
 
 <ng-template #recit let-etape let-reel="reel">
@@ -136,5 +163,8 @@
     <p class="demo__telephone" [attr.data-testid]="reel ? 'demo-telephone' : null">
       {{ etape.telephone }}
     </p>
+  }
+  @if (reel && tempsDecrits(); as temps) {
+    <p class="visuellement-cache" data-testid="demo-temps">{{ temps }}</p>
   }
 </ng-template>

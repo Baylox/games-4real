@@ -10,7 +10,9 @@ const DEMOS = [
   },
   { adresse: './#/echecs-au-de', jeu: 'Échecs au dé', etapes: 8, fin: 'Bruno gagne' },
   { adresse: './#/la-taupe', jeu: 'La taupe', etapes: 8, fin: 'La taupe était Tom' },
+  { adresse: './#/la-pendule', jeu: 'La pendule d’échecs', etapes: 8, fin: 'Bruno gagne' },
 ] as const;
+const PENDULE = DEMOS[3];
 
 const LARGEUR = 360;
 const HAUTEUR = 740;
@@ -44,13 +46,13 @@ async function ouvrir(page: Page, { adresse, jeu }: (typeof DEMOS)[number]): Pro
 }
 
 for (const affichage of AFFICHAGES) {
-  test(`les trois démos tiennent à ${LARGEUR} px, d’un bout à l’autre, affichage ${affichage}`, async ({
+  test(`les quatre démos tiennent à ${LARGEUR} px, d’un bout à l’autre, affichage ${affichage}`, async ({
     page,
   }, info) => {
-    // Vingt-six étapes mesurées.
+    // Trente-quatre étapes mesurées.
     test.slow();
     await choisirLAffichage(page, affichage);
-    // Assez de joueurs pour les trois jeux : la barre « Lancer la partie » est là.
+    // Assez de joueurs pour les quatre jeux : la barre « Lancer la partie » est là.
     await page.goto('./#/joueurs');
     for (const prenom of ['Léa', 'Bruno', 'Tom', 'Chloé']) {
       await page.getByLabel('Prénom', { exact: true }).fill(prenom);
@@ -134,3 +136,79 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     expect(animation === 'none').toBe(reducedMotion === 'reduce');
   });
 }
+
+test('la démo de La pendule montre le temps de chacun près de son prénom, celui qui s’écoule et l’alerte', async ({
+  page,
+}) => {
+  const temps = (camp: 'blancs' | 'noirs') => page.getByTestId(`demo-temps-${camp}`);
+  /** L'allure d'un temps : son cadre, son fond et la couleur de ses chiffres. */
+  const allure = (camp: 'blancs' | 'noirs') =>
+    temps(camp).evaluate((cadre) => {
+      const chiffres = cadre.querySelector('[data-testid="demo-chiffres"]')!;
+      return [
+        getComputedStyle(cadre).borderTopColor,
+        getComputedStyle(cadre).backgroundColor,
+        getComputedStyle(chiffres).color,
+      ];
+    });
+  const aller = async (etape: number): Promise<void> => {
+    while (
+      (await page.getByTestId('demo-etape').textContent())?.includes(`Étape ${etape} `) !== true
+    ) {
+      await suivant(page).click();
+    }
+  };
+
+  await ouvrir(page, PENDULE);
+  // Avant « Commencer » : les deux temps de l'exemple des règles, aucun ne s'écoule.
+  await expect(temps('blancs')).toHaveText('15:00');
+  await expect(temps('noirs')).toHaveText('5:00');
+  expect(await allure('blancs')).toEqual(await allure('noirs'));
+  // Chaque temps est sur la ligne de son prénom : les noirs au-dessus de l'échiquier, les blancs dessous.
+  const echiquier = (await page.locator('svg.echiquier').boundingBox())!;
+  for (const [camp, prenom] of [
+    ['noirs', 'Bruno'],
+    ['blancs', 'Léa'],
+  ] as const) {
+    const nom = (await page.getByTestId(`demo-${camp}`).getByText(prenom).boundingBox())!;
+    const cadre = (await temps(camp).boundingBox())!;
+    const milieu = cadre.y + cadre.height / 2;
+    expect(Math.abs(milieu - (nom.y + nom.height / 2)), camp).toBeLessThan(3);
+    expect(cadre.x, camp).toBeGreaterThan(nom.x + nom.width);
+    expect(
+      camp === 'noirs' ? milieu < echiquier.y : milieu > echiquier.y + echiquier.height,
+      camp,
+    ).toBe(true);
+  }
+
+  // « Commencer » : le temps des blancs s'écoule, il est mis en avant et le dit.
+  await aller(2);
+  await expect(temps('blancs')).toHaveText('14:57 s’écoule');
+  await expect(temps('noirs')).toHaveText('5:00');
+  const [cadre, fond] = await allure('blancs');
+  const [cadreArrete, fondArrete, chiffresArretes] = await allure('noirs');
+  expect(cadre).not.toBe(cadreArrete);
+  expect(fond).not.toBe(fondArrete);
+
+  // Léa touche sa moitié : son temps s'arrête, celui de Bruno part.
+  await aller(3);
+  await expect(temps('blancs')).toHaveText('14:48');
+  await expect(temps('noirs')).toHaveText('4:59 s’écoule');
+
+  // Sous 10 secondes : en rouge, avec un signe qui se voit sans la couleur.
+  await aller(6);
+  await expect(temps('noirs')).toHaveText('! 9,0 s’écoule');
+  await expect(temps('noirs').getByText('!', { exact: true })).toBeVisible();
+  const [, , chiffresEnAlerte] = await allure('noirs');
+  expect(chiffresEnAlerte).not.toBe(chiffresArretes);
+  expect(chiffresEnAlerte).not.toBe((await allure('blancs'))[2]);
+  await expect(page.getByTestId('demo-texte')).toContainText('son temps passe en rouge');
+
+  // Le temps tombe à zéro : plus rien ne s'écoule.
+  await aller(7);
+  await expect(temps('noirs')).toHaveText('0,0');
+  await expect(page.getByTestId('demo-telephone')).toContainText('Léa gagne au temps');
+  // À qui ne voit pas l'écran, les temps se disent dans le texte annoncé.
+  await expect(page.getByTestId('demo-temps')).toContainText('Temps des noirs');
+  await expect(page.getByTestId('demo-texte')).toHaveAttribute('aria-live', 'polite');
+});

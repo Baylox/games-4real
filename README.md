@@ -222,8 +222,10 @@ src/app/
   shared/ui/            composants de présentation : carte, modale, classement et son partage,
                         titres de la soirée, tablée, règles du jeu (but, étapes, détails repliés)
                         et « Voir une démo » (demo-echecs/) : un échiquier parcouru pas à pas, nourri par
-                        le `ui/demo.ts` de chaque jeu d'échecs ; un arbitre, dans les tests, vérifie
-                        que chaque coup montré est légal
+                        le `ui/demo.ts` de chacun des quatre jeux d'échecs, La pendule d’échecs
+                        comprise ; un arbitre, dans les tests, vérifie que chaque coup montré est
+                        légal. Une démo peut donner le temps de chaque camp (`temps`) : il s'affiche
+                        près des prénoms, celui qui s'écoule mis en avant, l'alerte doublée d'un signe
   shared/paris/         le pari de la table, commun à La pendule d’échecs, Échec et paire et Échecs au
                         dé : règles pures (paris.ts), enregistrement (paris-du-jeu.ts), option, prise
                         des paris et bilan à glisser dans l'écran de fin
@@ -277,7 +279,8 @@ src/app/
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionPenduleStore ; la pendule à deux moitiés
                         (pendule/), le choix de « Fin de partie » (declaration/) et les bips
-                        (bips.ts) servent aussi à Échec et paire
+                        (bips.ts) servent aussi à Échec et paire ; la démo (demo.ts) rejoue la
+                        vraie session, geste après geste, pour afficher les temps de la pendule
     echec-et-paire/
       domaine/          tirage des paires, prises déclarées, accusations (duel.ts), configuration : TypeScript pur
       session/          déroulé d'une partie (machine à états), avec ou sans la pendule, TypeScript pur
@@ -512,6 +515,11 @@ et sans navigateur :
   un rechargement, et, à 360 × 740 avec de longs prénoms, la pendule qui tient dans l'écran, ses deux
   moitiés grandes et sans recouvrement, celle du haut retournée, chaque écran ouvert en haut sans
   débordement, et le pari de la table à cinq (ses écrans sont mesurés ici et à Échecs au dé).
+  « Voir une démo » (`e2e/demo-echecs.spec.ts`) : les quatre démos d'échecs parcourues d'un bout à
+  l'autre à 360 × 740 dans les cinq affichages (échiquier, boutons et début du texte visibles
+  ensemble, rien sous « Lancer la partie », « Suivant » qui ne bouge pas), le clavier, la pièce qui
+  ne glisse pas avec `prefers-reduced-motion`, et, pour La pendule d’échecs, le temps de chacun
+  près de son prénom, celui qui s'écoule et l'alerte des 10 dernières secondes.
   Pour Échec et paire (`e2e/echec-et-paire.spec.ts`), à 360 × 740 : une partie gagnée par
   la paire (les paires lues à l'appui maintenu, « Manqué », « Touché », la revanche et « Rejouer »), une
   accusation juste puis une fausse, la reprise après un rechargement avec la pendule (temps décompté,

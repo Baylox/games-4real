@@ -156,6 +156,21 @@ describe('ConfigurationPenduleComponent', () => {
         Array.from(exemple.querySelectorAll('li')).map((li) => propre(li.textContent)),
       ).toEqual(attendu.etapes.map(propre));
     });
+
+    it('propose « Voir une démo » juste sous les règles, repliée, même sans assez de joueurs', async () => {
+      for (const prenoms of [FAMILLE, ['Léa']]) {
+        const { racine } = await monter(prenoms);
+        const demo = element<HTMLDetailsElement>(racine, 'demo');
+
+        expect(demo.open).toBe(false);
+        expect(propre(demo.querySelector('summary')?.textContent)).toBe('Voir une démo');
+        expect(
+          element(racine, 'regles').compareDocumentPosition(demo) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        TestBed.resetTestingModule();
+      }
+    });
   });
 
   describe('choix des joueurs et des temps', () => {

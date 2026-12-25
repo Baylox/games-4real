@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { OptionParisComponent } from '../../../../shared/paris/option-paris.component';
+import { DemoEchecsComponent } from '../../../../shared/ui/demo-echecs/demo-echecs.component';
 import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
@@ -18,6 +19,7 @@ import {
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { Ajout, CodeErreur, Configuration, Minutes } from '../../domaine/types';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
+import { demoDuJeu } from '../demo';
 import {
   descriptionArmageddon,
   descriptionSons,
@@ -32,7 +34,7 @@ import { SessionPenduleStore } from '../session-pendule.store';
 
 @Component({
   selector: 'app-configuration-pendule',
-  imports: [RouterLink, OptionParisComponent, ReglesComponent],
+  imports: [RouterLink, DemoEchecsComponent, OptionParisComponent, ReglesComponent],
   templateUrl: './configuration-pendule.component.html',
   styleUrl: './configuration-pendule.component.scss',
   host: { class: 'ecran' },
@@ -49,6 +51,7 @@ export class ConfigurationPenduleComponent {
 
   protected readonly regles = reglesDuJeu();
   protected readonly exemple = exempleDePartie();
+  protected readonly demo = demoDuJeu();
   protected readonly choixMinutes = MINUTES_POSSIBLES;
   protected readonly choixAjouts = AJOUTS_POSSIBLES;
   protected readonly libelleAjout = libelleAjout;

@@ -20,14 +20,46 @@ const DEMO = ecrireDemo({
   ],
 });
 
+const arrete = (affichage: string) => ({ affichage, enMarche: false, alerte: false });
+
+/** Une démo avec une pendule : le temps de chaque camp, à chaque étape. */
+const AVEC_TEMPS = ecrireDemo({
+  camps: { blancs: ['Léa'], noirs: ['Bruno'] },
+  position: POSITION_DE_DEPART,
+  etapes: [
+    {
+      joueur: null,
+      texte: 'Le téléphone est posé.',
+      temps: { blancs: arrete('15:00'), noirs: arrete('5:00') },
+    },
+    {
+      joueur: 'Léa',
+      coup: ['e2', 'e4'],
+      texte: 'Léa joue.',
+      temps: {
+        blancs: { affichage: '14:52', enMarche: true, alerte: false },
+        noirs: arrete('5:00'),
+      },
+    },
+    {
+      joueur: 'Bruno',
+      texte: 'Bruno traîne.',
+      temps: {
+        blancs: arrete('14:50'),
+        noirs: { affichage: '9,0', enMarche: true, alerte: true },
+      },
+    },
+  ],
+});
+
 interface Montage {
   readonly fixture: ComponentFixture<DemoEchecsComponent>;
   readonly racine: HTMLElement;
 }
 
-async function monter(ouvrir = true): Promise<Montage> {
+async function monter(ouvrir = true, demo = DEMO): Promise<Montage> {
   const fixture = TestBed.createComponent(DemoEchecsComponent);
-  fixture.componentRef.setInput('demo', DEMO);
+  fixture.componentRef.setInput('demo', demo);
   await fixture.whenStable();
   const racine = fixture.nativeElement as HTMLElement;
   if (ouvrir) {
@@ -160,5 +192,66 @@ describe('DemoEchecsComponent', () => {
     await toucher(montage, 'demo-suivant');
     await toucher(montage, 'demo-precedent');
     expect(animees()).toBe(0);
+  });
+
+  describe('avec une pendule', () => {
+    const temps = (racine: HTMLElement, camp: 'blancs' | 'noirs'): HTMLElement =>
+      racine.querySelector<HTMLElement>(
+        `[data-testid="demo-${camp}"] [data-testid="demo-temps-${camp}"]`,
+      )!;
+
+    it('ne montre aucun temps quand la démo n’en donne pas', async () => {
+      const montage = await monter();
+      await toucher(montage, 'demo-suivant');
+      expect(montage.racine.querySelector('[data-testid^="demo-temps"]')).toBeNull();
+      expect(texte(montage.racine, 'demo-texte')).toBe('Un pion avance.');
+    });
+
+    it('montre le temps de chaque camp près des prénoms, arrêté avant le départ', async () => {
+      const { racine } = await monter(true, AVEC_TEMPS);
+      expect(texte(racine, 'demo-temps-blancs')).toBe('15:00');
+      expect(texte(racine, 'demo-temps-noirs')).toBe('5:00');
+      for (const camp of ['blancs', 'noirs'] as const) {
+        expect(temps(racine, camp).getAttribute('data-en-marche')).toBe('false');
+        expect(temps(racine, camp).getAttribute('data-alerte')).toBe('false');
+      }
+      expect(texte(racine, 'demo-blancs')).toContain('Léa');
+    });
+
+    it('met en avant le temps qui s’écoule, et le dit d’un mot', async () => {
+      const montage = await monter(true, AVEC_TEMPS);
+      await toucher(montage, 'demo-suivant');
+      expect(texte(montage.racine, 'demo-temps-blancs')).toBe('14:52 s’écoule');
+      expect(temps(montage.racine, 'blancs').getAttribute('data-en-marche')).toBe('true');
+      expect(texte(montage.racine, 'demo-temps-noirs')).toBe('5:00');
+      expect(temps(montage.racine, 'noirs').getAttribute('data-en-marche')).toBe('false');
+    });
+
+    it('double le rouge de l’alerte d’un signe', async () => {
+      const montage = await monter(true, AVEC_TEMPS);
+      await toucher(montage, 'demo-suivant');
+      await toucher(montage, 'demo-suivant');
+      expect(texte(montage.racine, 'demo-temps-noirs')).toBe('! 9,0 s’écoule');
+      expect(temps(montage.racine, 'noirs').getAttribute('data-alerte')).toBe('true');
+      expect(texte(montage.racine, 'demo-temps-blancs')).toBe('14:50');
+      expect(temps(montage.racine, 'blancs').getAttribute('data-alerte')).toBe('false');
+    });
+
+    it('dit les temps en toutes lettres, dans le texte annoncé à chaque étape', async () => {
+      const montage = await monter(true, AVEC_TEMPS);
+      const annonce = (): string => texte(montage.racine, 'demo-texte').replace(/\u00a0/g, ' ');
+      expect(annonce()).toContain('Le téléphone est posé.');
+      expect(annonce()).toContain(
+        'Temps des blancs : 15:00, arrêté. Temps des noirs : 5:00, arrêté.',
+      );
+      await toucher(montage, 'demo-suivant');
+      await toucher(montage, 'demo-suivant');
+      expect(annonce()).toContain('Temps des noirs : 9,0, il s’écoule, en alerte.');
+      // Le dessin des temps ne se lit pas deux fois : leur description suffit.
+      for (const camp of ['blancs', 'noirs'] as const) {
+        expect(temps(montage.racine, camp).getAttribute('aria-hidden')).toBe('true');
+      }
+      expect(montage.racine.querySelectorAll('[data-testid="demo-temps"]')).toHaveLength(1);
+    });
   });
 });

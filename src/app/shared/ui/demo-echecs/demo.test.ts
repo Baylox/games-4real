@@ -2,7 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { destinations, enEchec, estMat, fautesDeLaDemo } from './aides-test';
 import { POSITION_DE_DEPART, deplacer, lirePosition, type Case } from './echiquier';
-import { decrireLeCoup, decrireLaPosition, ecrireDemo, positionsDeLaDemo } from './demo';
+import {
+  decrireLeCoup,
+  decrireLaPosition,
+  decrireLesTemps,
+  ecrireDemo,
+  positionsDeLaDemo,
+} from './demo';
 
 const net = (texte: string): string => texte.replace(/\u00a0/g, ' ');
 
@@ -100,6 +106,60 @@ describe('une démo', () => {
     assert.equal(
       net(decrireLaPosition(lirePosition('r3k3/8/8/8/8/8/4P3/Q3K3'))),
       'Blancs : roi e1, dame a1, pion e2. Noirs : roi e8, tour a8.',
+    );
+  });
+});
+
+describe('les temps d’une démo', () => {
+  const arrete = (affichage: string) => ({ affichage, enMarche: false, alerte: false });
+  const AVEC_TEMPS = ecrireDemo({
+    ...DEMO,
+    etapes: [
+      { joueur: null, texte: 'Prêts ?', temps: { blancs: arrete('15:00'), noirs: arrete('5:00') } },
+      {
+        joueur: 'Léa',
+        texte: 'Le temps de Léa part.',
+        temps: {
+          blancs: { affichage: '14:52', enMarche: true, alerte: false },
+          noirs: arrete('5:00'),
+        },
+      },
+      {
+        joueur: 'Bruno',
+        texte: 'Bruno traîne.',
+        temps: {
+          blancs: arrete('14:50'),
+          noirs: { affichage: '9,0', enMarche: true, alerte: true },
+        },
+      },
+    ],
+  });
+
+  it('restent tels que la démo les donne', () => {
+    assert.deepEqual(AVEC_TEMPS.etapes[1].temps?.blancs, {
+      affichage: '14:52',
+      enMarche: true,
+      alerte: false,
+    });
+  });
+
+  it('se disent en toutes lettres : lequel s’écoule, lequel est en alerte', () => {
+    const dits = AVEC_TEMPS.etapes.map((etape) => decrireLesTemps(etape));
+    assert.deepEqual(
+      dits.map((dit) => net(dit ?? '')),
+      [
+        'Temps des blancs : 15:00, arrêté. Temps des noirs : 5:00, arrêté.',
+        'Temps des blancs : 14:52, il s’écoule. Temps des noirs : 5:00, arrêté.',
+        'Temps des blancs : 14:50, arrêté. Temps des noirs : 9,0, il s’écoule, en alerte.',
+      ],
+    );
+    assert.match(dits[0]!, /blancs\u00a0: /);
+  });
+
+  it('ne se disent pas quand la démo n’en montre pas', () => {
+    assert.deepEqual(
+      DEMO.etapes.map((etape) => decrireLesTemps(etape)),
+      [null, null, null, null],
     );
   });
 });

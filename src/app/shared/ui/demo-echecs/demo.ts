@@ -8,6 +8,16 @@ import {
   type TypeDePiece,
 } from './echiquier';
 
+/** Le temps d'un camp, quand le téléphone sert de pendule. */
+export interface TempsDeDemo {
+  /** Tel que la pendule l'affiche : « 14:52 », « 9,0 ». */
+  readonly affichage: string;
+  /** Ce temps s'écoule : il est mis en avant, et le dit. */
+  readonly enMarche: boolean;
+  /** Presque écoulé : en rouge sur la pendule, avec un signe ici. */
+  readonly alerte: boolean;
+}
+
 /** Une étape de la démo : au plus un coup, une phrase, et ce que fait le téléphone. */
 export interface EtapeDeDemo {
   /** Qui agit ; `null` quand personne ne joue. */
@@ -19,6 +29,8 @@ export interface EtapeDeDemo {
   readonly telephone?: string;
   /** Ce que seul le lecteur de la démo voit, à côté de chaque camp. */
   readonly secrets?: Readonly<Partial<Record<CampAuxEchecs, string>>>;
+  /** Le temps de chaque camp, affiché près des prénoms : pour un jeu qui montre sa pendule. */
+  readonly temps?: Readonly<Record<CampAuxEchecs, TempsDeDemo>>;
 }
 
 export interface DemoEchecs {
@@ -93,6 +105,22 @@ export function decrireLeCoup(demo: DemoEchecs, rang: number): string {
   const sujet = nommer(piece.type, piece.camp);
   const suite = prise === undefined ? '' : ` et prend ${nommer(prise.type, prise.camp)}`;
   return `Échiquier. ${sujet[0].toUpperCase()}${sujet.slice(1)} va de ${depart} à ${arrivee}${suite}.`;
+}
+
+/**
+ * Les temps de l'étape, pour qui ne les voit pas : lequel s'écoule, lequel est en alerte. `null`
+ * quand la démo ne montre pas de pendule.
+ */
+export function decrireLesTemps({ temps }: EtapeDeDemo): string | null {
+  if (temps === undefined) {
+    return null;
+  }
+  const dire = (camp: CampAuxEchecs): string => {
+    const { affichage, enMarche, alerte } = temps[camp];
+    const etat = `${enMarche ? 'il s’écoule' : 'arrêté'}${alerte ? ', en alerte' : ''}`;
+    return `Temps des ${camp} : ${affichage}, ${etat}.`;
+  };
+  return avecInsecables(`${dire('blancs')} ${dire('noirs')}`);
 }
 
 const ORDRE: readonly TypeDePiece[] = ['roi', 'dame', 'tour', 'fou', 'cavalier', 'pion'];

@@ -13,9 +13,11 @@ import {
 import {
   decrireLaPosition,
   decrireLeCoup,
+  decrireLesTemps,
   positionsDeLaDemo,
   type DemoEchecs,
   type EtapeDeDemo,
+  type TempsDeDemo,
 } from './demo';
 import { COLONNES, RANGEES, type CampAuxEchecs, type Case } from './echiquier';
 import { SILHOUETTES } from './pieces';
@@ -71,6 +73,8 @@ export class DemoEchecsComponent {
   private readonly positions = computed(() => positionsDeLaDemo(this.demo()));
   protected readonly description = computed(() => decrireLeCoup(this.demo(), this.rang()));
   protected readonly position = computed(() => decrireLaPosition(this.positions()[this.rang()]));
+  /** Les temps de l'étape en toutes lettres, si la démo montre une pendule. */
+  protected readonly tempsDecrits = computed(() => decrireLesTemps(this.etape()));
 
   /** Les cases du coup, puis celles dont parle l'étape. */
   protected readonly montrees = computed(() => {
@@ -114,6 +118,10 @@ export class DemoEchecsComponent {
 
   protected secretDe({ secrets }: EtapeDeDemo, camp: CampAuxEchecs): string | null {
     return secrets?.[camp] ?? null;
+  }
+
+  protected tempsDe({ temps }: EtapeDeDemo, camp: CampAuxEchecs): TempsDeDemo | null {
+    return temps?.[camp] ?? null;
   }
 
   /** À l'ouverture, la démo vient en haut de l'écran : l'échiquier et les boutons se voient ensemble. */

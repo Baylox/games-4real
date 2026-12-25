@@ -175,6 +175,45 @@
   color: var(--texte);
 }
 
+// Le temps d'un camp, quand le jeu montre sa pendule. Celui qui s'écoule est encadré d'or sur un
+// fond plus clair, comme la moitié active de la pendule, et le dit d'un mot. Sous le seuil
+// d'alerte, les chiffres passent en rouge, précédés d'un signe qui se voit sans la couleur.
+.bande__temps {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+  padding: 0 var(--espace-2);
+  border: 2px solid transparent;
+  border-radius: var(--rayon-petit);
+  color: var(--texte-doux);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.bande__temps--en-marche {
+  border-color: var(--action);
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.bande__temps--alerte .bande__chiffres {
+  color: var(--texte-erreur);
+}
+
+.bande__signe {
+  flex: none;
+  width: 1.25em;
+  border-radius: var(--rayon-pilule);
+  background: var(--texte-erreur);
+  color: var(--surface-creuse);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.bande__etat {
+  font-weight: 400;
+}
+
 // Tous les états d'un même bloc, l'un sur l'autre : le plus grand prend la place d'avance.
 .superposes {
   display: grid;
