@@ -1,7 +1,9 @@
 <header class="ecran__entete">
   <h1>Les indices du tour {{ tour() }}</h1>
   @if (parole() === null) {
-    <p class="chapeau">Chacun à son tour dit un seul mot qui évoque le sien, sans le trahir.</p>
+    <p class="chapeau">
+      Chacun à son tour donne un indice à voix haute&nbsp;: un seul mot qui va avec le sien.
+    </p>
   }
 </header>
 
@@ -69,7 +71,7 @@
 
 @if (parole() === null) {
   <p class="etat-vide" data-testid="consigne-indices">
-    Pas le mot lui-même, ni un mot de la même famille.
+    Ne dis jamais ton mot, ni un mot de la même famille.
   </p>
 }
 

@@ -52,6 +52,58 @@ describe('registre des jeux', () => {
     }
   });
 
+  it('dit en une ou deux phrases courtes ce qu’on fait et ce qu’on cherche', () => {
+    assert.deepEqual(
+      JEUX.map(({ id, accroche }) => [id, accroche]),
+      [
+        [
+          'intrus',
+          'Tout le monde a le même mot, sauf l’intrus. Donnez un indice chacun, puis votez pour le démasquer.',
+        ],
+        [
+          'la-bombe',
+          'Dis un mot sur le thème et passe vite le téléphone, avant que la bombe explose.',
+        ],
+        [
+          'les-faussaires',
+          'Des télégrammes disent qui est honnête, mais certains sont faux. Trouvez les faussaires qui les truquent.',
+        ],
+        [
+          'les-complices',
+          'Deux complices ont le même alibi et cherchent à se reconnaître. Les autres mentent pour les tromper.',
+        ],
+        [
+          'les-filous',
+          'Un jeu de cartes où chacun a un contrat secret. Remplis le tien sans que les autres le devinent.',
+        ],
+        [
+          'ne-quittez-pas',
+          'Des voleurs se cachent parmi vous. Décrochez pour obtenir des indices, et trouvez qui vole.',
+        ],
+        [
+          'la-taupe',
+          'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp\u00a0: trouvez la taupe.',
+        ],
+        [
+          'echec-et-paire',
+          'Une partie d’échecs où chacun a une paire de pièces secrète. Prends celle de l’autre, ou fais mat.',
+        ],
+        [
+          'echecs-au-de',
+          'Aux échecs, le dé choisit quelle sorte de pièce tu joues. Prends le roi adverse pour gagner.',
+        ],
+        [
+          'la-pendule',
+          'Une partie d’échecs, avec le téléphone pour pendule. Gagne avant que ton temps tombe à zéro.',
+        ],
+      ],
+    );
+    for (const { accroche } of JEUX) {
+      assert.ok(accroche.split(/(?<=[.?!])\s+/).length <= 2, accroche);
+      assert.ok(accroche.length <= 105, accroche);
+    }
+  });
+
   it('propose L’intrus, La bombe, Les faussaires, Les complices, Les filous, Ne quittez pas, puis les quatre jeux d’échecs, dans cet ordre', () => {
     assert.deepEqual(
       JEUX_DISPONIBLES.map((jeu) => jeu.titre),
@@ -201,7 +253,7 @@ describe('registre des jeux', () => {
       assert.deepEqual([filous?.joueursMin, filous?.joueursMax], [3, 5]);
       assert.equal(
         filous?.accroche,
-        'Un vrai jeu de cartes, et un contrat secret. Remplis-le sans que personne le devine.',
+        'Un jeu de cartes où chacun a un contrat secret. Remplis le tien sans que les autres le devinent.',
       );
     });
 
@@ -227,7 +279,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof faussaires.routes, 'function');
       assert.equal(
         faussaires.accroche,
-        'Chaque nuit, un télégramme te livre un camp. Mais certains sont truqués.',
+        'Des télégrammes disent qui est honnête, mais certains sont faux. Trouvez les faussaires qui les truquent.',
       );
     });
 
@@ -266,7 +318,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof complices.routes, 'function');
       assert.equal(
         complices.accroche,
-        'Deux complices ont le même alibi et se cherchent. Les autres mentent pour les piéger.',
+        'Deux complices ont le même alibi et cherchent à se reconnaître. Les autres mentent pour les tromper.',
       );
     });
 
@@ -291,7 +343,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof nuit.routes, 'function');
       assert.equal(
         nuit.accroche,
-        'Des voleurs se cachent parmi vous. Décrochez, écoutez, démasquez-les.',
+        'Des voleurs se cachent parmi vous. Décrochez pour obtenir des indices, et trouvez qui vole.',
       );
     });
 
@@ -316,7 +368,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof pendule.routes, 'function');
       assert.equal(
         pendule.accroche,
-        'Le téléphone sert de pendule pour une vraie partie d’échecs.',
+        'Une partie d’échecs, avec le téléphone pour pendule. Gagne avant que ton temps tombe à zéro.',
       );
     });
 
@@ -366,7 +418,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof paire.routes, 'function');
       assert.equal(
         paire.accroche,
-        'Une vraie partie d’échecs, et une paire secrète à prendre à l’autre.',
+        'Une partie d’échecs où chacun a une paire de pièces secrète. Prends celle de l’autre, ou fais mat.',
       );
     });
 
@@ -413,7 +465,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof de.routes, 'function');
       assert.equal(
         de.accroche,
-        'Le téléphone tire la pièce que tu dois jouer. On gagne en prenant le roi.',
+        'Aux échecs, le dé choisit quelle sorte de pièce tu joues. Prends le roi adverse pour gagner.',
       );
     });
 
@@ -453,7 +505,7 @@ describe('registre des jeux', () => {
       assert.equal(typeof taupe.routes, 'function');
       assert.equal(
         taupe.accroche,
-        'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.',
+        'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp : trouvez la taupe.',
       );
     });
 

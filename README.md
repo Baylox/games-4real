@@ -7,6 +7,9 @@ gardés dans le `localStorage` du téléphone.
 
 Premier jeu : **L'intrus**. Tout le monde reçoit le même mot, sauf l'intrus qui en reçoit un proche.
 À chaque tour, chacun donne un indice d'un seul mot, puis la table vote pour éliminer un suspect.
+Un intrus éliminé a une dernière chance : s'il dit le mot des civils, son camp gagne. Les civils gagnent
+quand tous les intrus sont éliminés, les intrus dès qu'il ne reste qu'un seul civil. Les règles montrent
+un bon indice, un trop précis et un trop vague, puis racontent une partie.
 D'ordinaire, l'intrus ne sait pas qu'il l'est ; avec l'option « L’intrus le sait », il lit « Tu es
 l’intrus » sous son mot et doit bluffer pour ne pas se faire repérer. Avec l'option « Vote secret »,
 la table ne vote plus à main levée : chacun vote à son tour sur le téléphone qu'on se passe, jamais
@@ -20,18 +23,19 @@ lit « Tu es l’enquêteur » sous son mot ; une seule fois dans la partie, dev
 demande au téléphone si un joueur a le mot des civils, et lui seul voit la réponse : oui pour le
 dindon, non pour le joueur sans mot et les intrus. Il gagne avec les civils.
 Avec le rôle du dindon, un joueur reçoit le mot des civils et cherche à se faire éliminer : s'il y
-arrive, il gagne, quel que soit le camp vainqueur.
+arrive, il gagne, quel que soit le camp vainqueur ; sinon, il perd.
 
-Deuxième jeu : **La bombe**. Celui qui commence lit le thème à toute la table, sans se presser, puis
+Deuxième jeu : **La bombe**. Celui qui commence lit le thème à voix haute, sans se presser, puis
 allume la mèche ; le thème reste affiché. Celui qui tient le téléphone dit un mot qui
-convient, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
+va avec le thème, touche « Passé ! » et le donne à son voisin. La mèche brûle un temps secret, de 20 à
 60 secondes, ou de 10 à 30 secondes avec la mèche courte, à choisir dans la configuration pour un
 rythme plus nerveux ou quand on est peu nombreux : celui qui tient le téléphone quand la bombe explose perd la
 manche, tous les autres marquent 1 point, ou 2 à la dernière manche avec l’option « Dernière
 manche explosive ». Avec l’option « Demi-tour », chaque « Passé ! » peut, une fois sur cinq,
 inverser le sens du passage : l’écran l’annonce et dit à qui rendre le téléphone, et chaque manche
-repart dans le sens de la tablée. Si la table refuse un mot, celui qui tient le téléphone le garde
-et en trouve un autre. Quitter l’écran (téléphone verrouillé, appel, retour arrière) met la mèche
+repart dans le sens de la tablée. La table juge les mots ; en cas de doute, un mot est accepté. Si
+elle le refuse, celui qui tient le téléphone le garde et en cherche un autre. Une fois « Passé ! »
+touché, c’est trop tard. Quitter l’écran (téléphone verrouillé, appel, retour arrière) met la mèche
 en pause. En cas d’égalité en tête entre une partie des joueurs, des manches de départage en mort subite
 désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se départage pas. Les thèmes sont rangés en familles à cocher (À la maison,
 Nature et animaux, À table, Fêtes et Noël, Loisirs et culture, Voyages, Souvenirs, Travail et
@@ -113,7 +117,8 @@ téléphone. À la fin, chacun accuse en secret un seul joueur d’un contrat, r
 rempli rapporte 1 point, même deviné ; 1 de plus si personne ne l’a deviné, et 1 de plus si l’annonce
 était vraie. Une accusation juste rapporte 1 point, et être accusé à tort 1 point, une seule fois par
 manche. Le premier à 7 points, seul en tête, gagne (10 pour une partie longue). Ces
-points ne sortent pas de la partie : rien pour la soirée.
+points ne sortent pas de la partie : rien pour la soirée. Les règles montrent un pli carte par carte et
+expliquent les six contrats un par un, pour qui n’a jamais joué à un jeu de plis.
 
 Dixième jeu : **Ne quittez pas**, de 4 à 8 joueurs, réglé d’abord pour 5. Chacun lit son camp une seule
 fois, en secret : honnête, ou voleur ; les voleurs se connaissent (deux voleurs jusqu’à 6 joueurs,

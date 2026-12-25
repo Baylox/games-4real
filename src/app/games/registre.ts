@@ -98,7 +98,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'intrus',
     titre: 'L’intrus',
-    accroche: 'Tout le monde a le même mot, sauf l’intrus. À vous de le démasquer.',
+    accroche:
+      'Tout le monde a le même mot, sauf l’intrus. Donnez un indice chacun, puis votez pour le démasquer.',
     joueursMin: 3,
     joueursMax: 12,
     famille: 'menteurs',
@@ -112,7 +113,7 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'la-bombe',
     titre: 'La bombe',
-    accroche: 'Trouve un mot sur le thème, et passe vite le téléphone.',
+    accroche: 'Dis un mot sur le thème et passe vite le téléphone, avant que la bombe explose.',
     joueursMin: 3,
     joueursMax: 12,
     famille: 'vite',
@@ -126,7 +127,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'les-faussaires',
     titre: 'Les faussaires',
-    accroche: 'Chaque nuit, un télégramme te livre un camp. Mais certains sont truqués.',
+    accroche:
+      'Des télégrammes disent qui est honnête, mais certains sont faux. Trouvez les faussaires qui les truquent.',
     joueursMin: MINIMUM_FAUSSAIRES,
     joueursMax: MAXIMUM_FAUSSAIRES,
     famille: 'menteurs',
@@ -142,7 +144,7 @@ export const JEUX: readonly Jeu[] = [
     id: 'les-complices',
     titre: 'Les complices',
     accroche:
-      'Deux complices ont le même alibi et se cherchent. Les autres mentent pour les piéger.',
+      'Deux complices ont le même alibi et cherchent à se reconnaître. Les autres mentent pour les tromper.',
     joueursMin: MINIMUM_COMPLICES,
     joueursMax: MAXIMUM_COMPLICES,
     famille: 'menteurs',
@@ -160,7 +162,7 @@ export const JEUX: readonly Jeu[] = [
     id: 'les-filous',
     titre: 'Les filous',
     accroche:
-      'Un vrai jeu de cartes, et un contrat secret. Remplis-le sans que personne le devine.',
+      'Un jeu de cartes où chacun a un contrat secret. Remplis le tien sans que les autres le devinent.',
     joueursMin: MINIMUM_FILOUS,
     joueursMax: MAXIMUM_FILOUS,
     famille: 'cartes',
@@ -174,7 +176,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'ne-quittez-pas',
     titre: 'Ne quittez pas',
-    accroche: 'Des voleurs se cachent parmi vous. Décrochez, écoutez, démasquez-les.',
+    accroche:
+      'Des voleurs se cachent parmi vous. Décrochez pour obtenir des indices, et trouvez qui vole.',
     joueursMin: MINIMUM_NUIT,
     joueursMax: MAXIMUM_NUIT,
     famille: 'menteurs',
@@ -191,7 +194,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'la-taupe',
     titre: 'La taupe',
-    accroche: 'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp.',
+    accroche:
+      'Des échecs à deux contre deux. L’un des quatre veut faire perdre son camp\u00a0: trouvez la taupe.',
     joueursMin: MINIMUM_TAUPE,
     joueursMax: MAXIMUM_TAUPE,
     famille: 'echiquier',
@@ -205,7 +209,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'echec-et-paire',
     titre: 'Échec et paire',
-    accroche: 'Une vraie partie d’échecs, et une paire secrète à prendre à l’autre.',
+    accroche:
+      'Une partie d’échecs où chacun a une paire de pièces secrète. Prends celle de l’autre, ou fais mat.',
     joueursMin: MINIMUM_PAIRE,
     joueursMax: MAXIMUM_PAIRE,
     enDuel: true,
@@ -221,7 +226,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'echecs-au-de',
     titre: 'Échecs au dé',
-    accroche: 'Le téléphone tire la pièce que tu dois jouer. On gagne en prenant le roi.',
+    accroche:
+      'Aux échecs, le dé choisit quelle sorte de pièce tu joues. Prends le roi adverse pour gagner.',
     joueursMin: MINIMUM_ECHECS_AU_DE,
     joueursMax: MAXIMUM_ECHECS_AU_DE,
     enDuel: true,
@@ -237,7 +243,8 @@ export const JEUX: readonly Jeu[] = [
   {
     id: 'la-pendule',
     titre: 'La pendule d’échecs',
-    accroche: 'Le téléphone sert de pendule pour une vraie partie d’échecs.',
+    accroche:
+      'Une partie d’échecs, avec le téléphone pour pendule. Gagne avant que ton temps tombe à zéro.',
     joueursMin: MINIMUM_PENDULE,
     joueursMax: MAXIMUM_PENDULE,
     enDuel: true,

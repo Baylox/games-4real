@@ -35,6 +35,7 @@ import {
   resumeModeAffichage,
   resumeRoles,
   resumeVariantes,
+  exempleDePartie,
   reglesDuJeu,
 } from '../libelles';
 import { MotsFamilleService } from '../mots-famille.service';
@@ -230,6 +231,7 @@ export class ConfigurationComponent {
   protected readonly explicationIndisponible = explicationIndisponible;
   protected readonly descriptionRoleEnOption = descriptionRoleEnOption;
   protected readonly regles = reglesDuJeu();
+  protected readonly exemple = exempleDePartie();
   protected readonly delaiMasquage = DELAI_MASQUAGE_MS / 1000;
   protected readonly descriptionContrainteDuTour = descriptionContrainteDuTour;
   protected readonly descriptionIntrusLeSait = descriptionIntrusLeSait;
