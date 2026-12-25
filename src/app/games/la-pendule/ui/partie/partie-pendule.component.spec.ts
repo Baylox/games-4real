@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
 import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
@@ -292,6 +293,7 @@ describe('PartiePenduleComponent', () => {
       expect(annonceAuTrait(montage, 'blancs')).toBeNull();
       expect(annonceAuTrait(montage, 'noirs')).toBe(', à toi de jouer');
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await toucherLeBouton(montage, 'Pause');
       expect(annonceAuTrait(montage, 'blancs')).toBeNull();
       expect(annonceAuTrait(montage, 'noirs')).toBeNull();
@@ -323,6 +325,7 @@ describe('PartiePenduleComponent', () => {
       expect(montage.sons).toHaveLength(1);
 
       await toucherLeBouton(montage, 'Pause');
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await toucherLeBouton(montage, 'Reprendre');
       await montage.attendre(200);
       expect(montage.sons).toHaveLength(1);
@@ -417,6 +420,47 @@ describe('PartiePenduleComponent', () => {
       expect(aUnBouton(montage.racine, 'Pause')).toBe(true);
     });
 
+    it('ignore le second toucher d’un double toucher sur « Pause » : la partie reste en pause', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(2_000);
+      await toucherLeBouton(montage, 'Pause');
+
+      montage.avancerLHorloge(100);
+      await toucherLeBouton(montage, 'Reprendre');
+
+      expect(aUnBouton(montage.racine, 'Reprendre')).toBe(true);
+      expect(texte(montage.racine, 'consigne-pendule')).toBe(
+        'Pause : les deux temps sont arrêtés.',
+      );
+      await montage.attendre(5_000);
+      expect(temps(montage, 'blancs')).toBe('14:58');
+    });
+
+    it('ignore le second toucher d’un double toucher sur « Commencer » : la partie est en cours', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+
+      montage.avancerLHorloge(100);
+      await toucherLeBouton(montage, 'Pause');
+
+      expect(aUnBouton(montage.racine, 'Pause')).toBe(true);
+      await montage.attendre(1_000);
+      expect(temps(montage, 'blancs')).toBe('14:59');
+    });
+
+    it('accepte « Reprendre » touché une demi-seconde après « Pause »', async () => {
+      const montage = await monter(auDebut());
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucherLeBouton(montage, 'Pause');
+
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucherLeBouton(montage, 'Reprendre');
+
+      expect(aUnBouton(montage.racine, 'Pause')).toBe(true);
+    });
+
     it('après un rechargement : décompte le temps écoulé, met la partie en pause et le dit', async () => {
       // Le tour de Léa a commencé 30 secondes avant le rechargement, sur l'ancienne page.
       const montage = await monter(commencer(auDebut(), { murale: MURALE - 30_000, monotone: 5 }));
@@ -446,9 +490,11 @@ describe('PartiePenduleComponent', () => {
       await activerAuClavier(montage, 'Commencer');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'Pause');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Reprendre'));
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'Reprendre');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
     });
