@@ -14,6 +14,7 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_ECHECS_AU_DE } from '../../session/cles';
+import { configurationRetenue, lireReglages } from '../../session/reglages';
 import { demarrerSession } from '../../session/session';
 import type { SessionEchecsAuDe } from '../../session/types';
 import { estSessionEchecsAuDe } from '../../session/validation';
@@ -466,6 +467,19 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
       expect(texte(montage.racine, 'camp-au-trait')).toBe('Blancs');
       expect(sessionEnregistree(montage.stockage)?.configuration.prenoms).toEqual(['Bruno', 'Léa']);
+    });
+
+    it('« Revanche » est retenue pour « Rejouer », couleurs inversées', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+      await toucher(montage, 'Nulle');
+      await toucher(montage, 'Revanche');
+
+      expect(lireReglages(montage.stockage).prenoms).toEqual(['Bruno', 'Léa']);
+      expect(configurationRetenue(montage.stockage, ['Léa', 'Bruno'])?.prenoms).toEqual([
+        'Bruno',
+        'Léa',
+      ]);
     });
 
     it('« Retour à l’accueil » efface la partie', async () => {
