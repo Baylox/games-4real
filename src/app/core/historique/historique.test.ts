@@ -129,6 +129,38 @@ describe('historique', () => {
       );
     });
 
+    it('corrige la casse d’un prénom sans perdre aucune de ses lignes', () => {
+      const partie = (role: string, tourElimination: number | null): PartieJouee => ({
+        jeu: 'intrus',
+        vainqueur: 'civils',
+        joueurs: [
+          { prenom: 'Alice', role: 'civil', tourElimination: null },
+          { prenom: 'bruno', role, tourElimination },
+        ],
+      });
+      const resultat = renommerDansHistorique(
+        [partie('intrus', 1), partie('civil', null)],
+        'bruno',
+        'Bruno',
+      );
+      assert.deepEqual(resultat, [
+        {
+          ...partie('intrus', 1),
+          joueurs: [
+            { prenom: 'Alice', role: 'civil', tourElimination: null },
+            { prenom: 'Bruno', role: 'intrus', tourElimination: 1 },
+          ],
+        },
+        {
+          ...partie('civil', null),
+          joueurs: [
+            { prenom: 'Alice', role: 'civil', tourElimination: null },
+            { prenom: 'Bruno', role: 'civil', tourElimination: null },
+          ],
+        },
+      ]);
+    });
+
     it('ne garde qu’une ligne si les deux prénoms figuraient dans la même partie', () => {
       const resultat = renommerDansHistorique([PARTIE], 'Bruno', 'Alice');
       assert.deepEqual(resultat[0].joueurs, [
