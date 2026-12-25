@@ -5,7 +5,7 @@ import { PrenomComponent } from '../prenom/prenom.component';
 import { TuyauComponent } from '../tuyau/tuyau.component';
 import type { FinAffichee } from '../vue-partie';
 
-/** Qui gagne, qui était de la bande, qui a été accusé, et toute la nuit sous un volet. */
+/** Qui gagne, qui était voleur, qui a été accusé, et toute la nuit sous un volet. */
 @Component({
   selector: 'app-fin-nuit',
   imports: [PrenomComponent, SacreComponent, TuyauComponent],

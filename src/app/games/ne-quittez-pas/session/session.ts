@@ -238,7 +238,7 @@ export function accuser(session: SessionNuit, accuses: readonly number[]): Sessi
   );
 }
 
-/** Première égalité : on débat encore. Seconde : la bande s'échappe. */
+/** Première égalité : on débat encore. Seconde : les voleurs gagnent. */
 export function egaliteALAccusation(session: SessionNuit): SessionNuit {
   const { tour } = exigerPhase(session, 'accuses');
   return tour === 1

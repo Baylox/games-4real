@@ -340,7 +340,7 @@ describe('l’accusation', () => {
     }
   });
 
-  it('se rejoue une fois en cas d’égalité, puis la bande s’échappe', () => {
+  it('se rejoue une fois en cas d’égalité, puis les voleurs s’échappent', () => {
     const second = egaliteALAccusation(choix);
     assert.deepEqual(second.etape, { phase: 'accusation', tour: 2 });
     const fini = egaliteALAccusation(passerAuxAccuses(second));

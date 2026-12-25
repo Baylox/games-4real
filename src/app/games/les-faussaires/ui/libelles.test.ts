@@ -56,9 +56,9 @@ const texteDesRegles = (nombre: number): string =>
 const COMMUN = [
   'le téléphone fait le tour',
   'lit en secret son camp : honnête ou faussaire',
-  'un télégramme sur un autre joueur',
+  'un message court sur un autre joueur',
   'lit un télégramme faux, sans le savoir',
-  'Honnête, ton choix ne change rien',
+  'Tu es honnête : ton choix ne change rien',
   'en vrai ou en mentant',
   'Un seul téléphone suffit : pas de cartes, pas de matériel.',
   'Personne n’est éliminé',
@@ -69,6 +69,11 @@ const COMMUN = [
   'Tout se dit, rien ne se montre',
   'Ni papier, ni crayon',
   'raconte à la fin qui a truqué quoi',
+  'touche en secret le prénom d’un autre joueur',
+  'À qui fais-tu le plus confiance ?',
+  'La dernière nuit, personne ne touche de prénom',
+  'Tout le monde a le droit de mentir, même un honnête',
+  'dit le contraire de la vérité',
   'Et toi, tu as lu quoi ?',
   'parle chaque nuit d’une autre personne, tant que c’est possible',
   'Après ton choix, le téléphone te dit en secret ce qu’il change.',
@@ -79,9 +84,18 @@ const TOUTES_LES_TABLES = [4, 5, 6, 7, 8, 9, 10];
 describe('les règles de Les faussaires', () => {
   it('commencent par le but du jeu, en une phrase', () => {
     const but = (nombre: number) => reglesDuJeu(nombre).but.replace(/\u00a0/g, ' ');
-    assert.equal(but(4), 'Démasquez le faussaire : vous n’avez qu’une accusation.');
-    assert.equal(but(5), 'Démasquez les deux faussaires avant la seconde erreur.');
-    assert.equal(but(6), 'Démasquez les deux faussaires avant la seconde erreur.');
+    assert.equal(
+      but(4),
+      'Les honnêtes doivent démasquer le seul faussaire, et lui doit faire accuser un honnête à sa place.',
+    );
+    assert.equal(
+      but(5),
+      'Les honnêtes doivent démasquer les deux faussaires, et les faussaires doivent faire accuser deux honnêtes.',
+    );
+    assert.equal(
+      but(6),
+      'Les honnêtes doivent démasquer les deux faussaires, et les faussaires doivent faire accuser deux honnêtes.',
+    );
   });
 
   for (const nombre of TOUTES_LES_TABLES) {
@@ -108,8 +122,8 @@ describe('les règles de Les faussaires', () => {
   it('à 6 et plus, disent le vote secret et les deux faussaires', () => {
     for (const morceau of [
       'vote en secret',
-      'Le camp du joueur désigné est révélé',
-      'trois nuits et trois votes au plus',
+      'révèle le camp de la personne qui a le plus de voix',
+      'trois nuits et trois votes au plus. Le troisième vote désigne toujours un vainqueur.',
       'se connaissent',
       'un ou deux télégrammes sont faux d’avance',
       'S’il peut y en avoir deux, il dit « un ou deux ».',
@@ -118,10 +132,12 @@ describe('les règles de Les faussaires', () => {
       'Les faussaires, eux, lisent toujours la vérité',
       'En cas d’égalité, la table tranche à main levée, sans les faussaires démasqués.',
       'c’est une erreur',
-      'Il reste en jeu',
+      'reste en jeu',
+      'l’écran nomme la personne qui tranche',
+      'Si les deux faussaires touchent le même honnête, un seul télégramme est faux.',
       'Il ne vote plus et ne truque plus rien',
       'Un faussaire démasqué parle toujours',
-      'Les télégrammes suivants ne parlent plus',
+      'On ne l’accuse plus, et plus aucun télégramme ne parle de lui.',
     ]) {
       assert.ok(texteDesRegles(6).includes(morceau), morceau);
     }
@@ -130,7 +146,7 @@ describe('les règles de Les faussaires', () => {
   });
 
   it('disent que le second faussaire sait qui est déjà truqué, sauf à 4', () => {
-    const regle = 'Le second faussaire lit sur sa carte qui son complice a déjà truqué.';
+    const regle = 'Le second faussaire lit sous son télégramme qui son complice a déjà truqué.';
     assert.ok(texteDesRegles(5).includes(regle));
     assert.ok(texteDesRegles(6).includes(regle));
     assert.ok(!texteDesRegles(4).includes('complice'));
@@ -138,38 +154,41 @@ describe('les règles de Les faussaires', () => {
 
   it('à 5, disent le vote au doigt et le seul faux de la première nuit', () => {
     for (const morceau of [
-      'chacun montre un joueur du doigt',
-      'Le camp du plus montré est révélé',
-      'trois nuits et trois votes au plus',
+      'chacun montre un autre joueur du doigt',
+      'révèle le camp de la personne la plus montrée',
+      'trois nuits et trois votes au plus. Le troisième vote désigne toujours un vainqueur.',
       'se connaissent',
       'un seul télégramme est faux d’avance',
       'S’il touche l’autre faussaire, le téléphone truque un honnête au hasard.',
       'Chaque matin, le téléphone annonce combien d’honnêtes ont lu un faux.',
       'S’il peut y en avoir deux, il dit « un ou deux ».',
       'Son dernier truquage est annulé',
-      'celui qui a parlé en premier tranche',
-      'S’il est lui-même à égalité, le suivant qui ne l’est pas tranche.',
+      'la personne qui a parlé en premier choisit entre les plus montrés',
+      'Si elle est elle-même à égalité, l’écran nomme une autre personne.',
       'c’est une erreur',
       'Il ne vote plus et ne truque plus rien',
     ]) {
       assert.ok(texteDesRegles(5).includes(morceau), morceau);
     }
-    assert.doesNotMatch(texteDesRegles(5), /en secret\. Le camp|main levée|un ou deux télégrammes/);
+    assert.doesNotMatch(texteDesRegles(5), /vote en secret|main levée|un ou deux télégrammes/);
   });
 
   it('à 4, disent le seul faussaire, les deux nuits et l’unique accusation', () => {
     for (const morceau of [
       'Un seul faussaire se cache',
+      'Vous n’accusez qu’une seule fois',
       'deux nuits et deux débats',
-      'Après le second débat',
-      'chacun montre un joueur du doigt',
-      'celui qui a parlé en premier tranche',
-      'S’il est lui-même à égalité, le suivant qui ne l’est pas tranche.',
+      'puis un second débat',
+      'chacun montre un autre joueur du doigt',
+      'la personne qui a parlé en premier choisit entre les plus montrés',
+      'Si elle est elle-même à égalité, l’écran nomme une autre personne.',
       'Chaque nuit, un seul télégramme est faux',
       'Le faussaire, lui, lit toujours la vérité',
     ]) {
       assert.ok(texteDesRegles(4).includes(morceau), morceau);
     }
+    assert.doesNotMatch(texteDesRegles(4), /un honnête au moins/);
+    assert.ok(texteDesRegles(5).includes('un honnête au moins lit un télégramme faux'));
     assert.doesNotMatch(texteDesRegles(4), /deux faussaires|les faussaires|seconde erreur/i);
   });
 });
@@ -185,9 +204,15 @@ describe('l’exemple de partie', () => {
   it('montre deux faussaires qui se répartissent les victimes, sauf à 4', () => {
     const texte = (nombre: number) => exempleDePartie(nombre).etapes.join(' ');
     for (const nombre of [5, 6]) {
-      assert.match(texte(nombre), /par sa carte, touche le prénom de David/);
+      assert.match(texte(nombre), /par l’écran, touche le prénom de David/);
     }
-    assert.doesNotMatch(texte(4), /par sa carte/);
+    assert.doesNotMatch(texte(4), /par l’écran/);
+  });
+
+  it('à 4, montre comment une contradiction trahit le faussaire', () => {
+    const texte = exempleDePartie(4).etapes.join(' ').replaceAll('\u00a0', ' ');
+    assert.ok(texte.includes('un seul télégramme était faux'), texte);
+    assert.ok(texte.includes('Si Alice est honnête, l’un des deux a menti'), texte);
   });
 
   it('cite l’annonce du matin telle que le téléphone la dit', () => {
@@ -265,7 +290,7 @@ describe('la carte lue la nuit', () => {
     const honnete = aideDuChoix('honnete', false);
     const faussaire = aideDuChoix('faussaire', false);
     assert.equal(honnete, 'Peut-être faux. Ton choix ne change rien.');
-    assert.equal(faussaire, 'Toujours vrai. Ton choix lira du faux.');
+    assert.equal(faussaire, 'Toujours vrai. Choisis qui lira un faux.');
     assert.ok(Math.abs(honnete.length - faussaire.length) <= 5);
     assert.equal(aideDuChoix('honnete', true), 'Peut-être faux. Dernière nuit.');
     assert.equal(aideDuChoix('faussaire', true, 'Lucie'), 'Toujours vrai. Dernière nuit.');
@@ -390,7 +415,7 @@ describe('le jour', () => {
     assert.equal(titreDesignation(), 'Qui est faussaire\u00a0?');
     assert.equal(
       chapeauDesignation([]),
-      'Comptez jusqu’à trois, puis montrez tous un joueur du doigt. Touchez le plus montré.',
+      'Comptez jusqu’à trois, puis montrez tous un autre joueur du doigt. Touchez le plus montré.',
     );
     assert.equal(
       aideDesignation('Luc', 'Paul'),
@@ -401,7 +426,7 @@ describe('le jour', () => {
   it('au vote au doigt, écarte de la désignation le faussaire démasqué', () => {
     assert.equal(
       chapeauDesignation(['Emma']),
-      'Comptez jusqu’à trois, puis montrez tous un joueur du doigt, sauf Emma. Touchez le plus montré.',
+      'Comptez jusqu’à trois, puis montrez tous un autre joueur du doigt, sauf Emma. Touchez le plus montré.',
     );
   });
 
