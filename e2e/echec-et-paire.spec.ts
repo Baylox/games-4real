@@ -65,6 +65,21 @@ async function toucher(page: Page, libelle: string): Promise<void> {
   await page.getByRole('button', { name: libelle, exact: true }).click();
 }
 
+/** Plus que le délai anti double toucher : le toucher suivant est pris en compte. */
+const UN_INSTANT = 600;
+
+/** « C’est moi », touché le temps de prendre le téléphone : un toucher trop tôt est ignoré. */
+async function prendreLeTelephone(page: Page): Promise<void> {
+  const bouton = page.getByRole('button', { name: 'C’est moi', exact: true });
+  await expect(bouton).toBeVisible();
+  if (await page.evaluate(() => '__pwClock' in globalThis)) {
+    await page.clock.runFor(UN_INSTANT);
+  } else {
+    await page.waitForTimeout(UN_INSTANT);
+  }
+  await bouton.click();
+}
+
 /**
  * Le joueur qui tient le téléphone garde le doigt sur le bouton sous la carte : sa paire
  * n'est dans la page que pendant l'appui.
@@ -99,7 +114,7 @@ async function decouvrirLesPaires(
   for (const prenom of [blancs, noirs]) {
     await expect(titre(page)).toHaveText(`Passe le téléphone à ${prenom}`);
     await verifier(`passage-${paires.length}`);
-    await toucher(page, 'C’est moi');
+    await prendreLeTelephone(page);
     await expect(titre(page)).toHaveText(`${prenom}, ta paire secrète`);
     await expect(page.getByRole('button', { name: 'J’ai vu ma paire' })).toBeDisabled();
     await verifier(`lecture-${paires.length}`);
@@ -492,14 +507,14 @@ test('rechargement pendant la découverte, retour arrière, « Annuler », puis 
   await lancerLaPartie(page);
 
   // Léa voit sa paire ; recharger la page ne la change pas, et ne montre pas celle de Bruno.
-  await toucher(page, 'C’est moi');
+  await prendreLeTelephone(page);
   const paireDeLea = await lireSaPaire(page);
   await page.reload();
   await expect(titre(page)).toHaveText('Léa, ta paire secrète');
   expect(await lireSaPaire(page)).toBe(paireDeLea);
   await toucher(page, 'J’ai vu ma paire');
   await expect(titre(page)).toHaveText('Passe le téléphone à Bruno');
-  await toucher(page, 'C’est moi');
+  await prendreLeTelephone(page);
   const paireDeBruno = await lireSaPaire(page);
   await toucher(page, 'J’ai vu ma paire');
   await toucher(page, 'Commencer');
