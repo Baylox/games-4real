@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
+import { CLE_JOUEURS } from '../../../../core/joueurs/joueurs';
 import { HORLOGE } from '../../../../core/horloge.token';
 import {
   CLE_MODE_AFFICHAGE_MOT,
@@ -12,6 +13,7 @@ import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS, motifDeVibration } from '../../../../core/preferences/vibrations';
 import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type Son } from '../../../../core/son/sons';
+import { ScoresService } from '../../../../core/scores/scores.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
@@ -2104,6 +2106,130 @@ describe('PartieIntrusComponent', () => {
       montage.store.rejouer();
 
       expect(partiesEnregistrees(montage.stockage)).toHaveLength(1);
+    });
+  });
+
+  describe('classement de la soirée', () => {
+    const classement = () => TestBed.inject(ScoresService).scores();
+
+    /** Les prénoms de la partie sont inscrits : le classement ignore les autres. */
+    function stockageAvecInscrits(session: SessionIntrus): Stockage {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(
+        CLE_JOUEURS,
+        session.partie.joueurs.map((joueur) => joueur.prenom),
+      );
+      return stockage;
+    }
+
+    function pointsAttendus(
+      session: SessionIntrus,
+      pointsDuRole: Partial<Record<Role, number>>,
+    ): { prenom: string; points: number }[] {
+      return session.partie.joueurs.map((joueur) => ({
+        prenom: joueur.prenom,
+        points: pointsDuRole[joueur.role] ?? 0,
+      }));
+    }
+
+    /** Le seul intrus sort au premier vote : la partie se joue sur sa devinette. */
+    async function devinetteDeLIntrus(): Promise<{ montage: Montage; session: SessionIntrus }> {
+      const vote = enVote(nouvelleSession());
+      const session = continuerApresRevelation(eliminer(vote, idDeRole(vote, 'intrus')), alea(5));
+      return {
+        montage: await monter(
+          session,
+          'maintenir',
+          horlogeFigee(),
+          undefined,
+          stockageAvecInscrits(session),
+        ),
+        session,
+      };
+    }
+
+    function rateLaDevinette(montage: Montage): void {
+      montage.store.direLaReponse();
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+      montage.store.trancherDevinette(false);
+    }
+
+    it('ne verse aucun point tant que l’intrus n’a pas tenté sa devinette', async () => {
+      const { montage } = await devinetteDeLIntrus();
+
+      montage.store.direLaReponse();
+
+      expect(montage.store.session()?.etape.phase).not.toBe('fin');
+      expect(classement()).toEqual([]);
+    });
+
+    it('verse 2 points à chaque civil et aucun à l’intrus après « Ce n’est pas ça »', async () => {
+      const { montage, session } = await devinetteDeLIntrus();
+
+      rateLaDevinette(montage);
+
+      expect(montage.store.session()?.etape.phase).toBe('fin');
+      expect(classement()).toEqual(pointsAttendus(session, { civil: 2 }));
+    });
+
+    it('ne recompte pas les points après plusieurs rechargements sur l’écran de fin', async () => {
+      const { montage, session } = await devinetteDeLIntrus();
+      rateLaDevinette(montage);
+      const fin = montage.store.session();
+      if (fin === null) {
+        throw new Error('Session introuvable');
+      }
+
+      for (let rechargement = 0; rechargement < 2; rechargement += 1) {
+        TestBed.resetTestingModule();
+        const recharge = await monter(
+          fin,
+          'maintenir',
+          horlogeFigee(),
+          undefined,
+          montage.stockage,
+        );
+        expect(element(recharge.racine, 'titre-fin').textContent?.trim()).toBe(
+          'Les civils gagnent',
+        );
+        expect(classement()).toEqual(pointsAttendus(session, { civil: 2 }));
+      }
+    });
+
+    it('ne recompte pas les points de la partie finie quand on rejoue', async () => {
+      const { montage, session } = await devinetteDeLIntrus();
+      rateLaDevinette(montage);
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+
+      montage.store.rejouer();
+
+      expect(montage.store.session()?.etape.phase).not.toBe('fin');
+      expect(classement()).toEqual(pointsAttendus(session, { civil: 2 }));
+    });
+
+    it('verse 6 points au dindon éliminé, sans les 2 points des civils', async () => {
+      const premierVote = enVote(nouvelleSession(1, AVEC_DINDON));
+      const tourSuivant = continuerApresRevelation(
+        eliminer(premierVote, idDeRole(premierVote, 'dindon')),
+        alea(5),
+      );
+      const secondVote = passerAuVote(tourSuivant, horlogeFigee());
+      const session = continuerApresRevelation(
+        eliminer(secondVote, idDeRole(secondVote, 'intrus')),
+        alea(5),
+      );
+      const montage = await monter(
+        session,
+        'maintenir',
+        horlogeFigee(),
+        undefined,
+        stockageAvecInscrits(session),
+      );
+
+      rateLaDevinette(montage);
+
+      expect(montage.store.session()?.partie.vainqueur).toBe('civils');
+      expect(classement()).toEqual(pointsAttendus(session, { civil: 2, dindon: 6 }));
     });
   });
 });
