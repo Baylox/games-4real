@@ -22,6 +22,13 @@ export type Etape =
        * enregistrées avant cette liste : aucune pièce écartée.
        */
       readonly ecartees?: readonly Piece[];
+      /**
+       * L'heure, en millisecondes, du « Coup joué » qui a donné le trait, gardée jusqu'au lancer :
+       * « Lancer le dé » est ignoré pendant une demi-seconde, pour qu'un double toucher sur
+       * « Coup joué » ne lance pas le dé de l'adversaire. Absente au premier tour, et dans les
+       * parties enregistrées avant ce délai : le lancer est libre.
+       */
+      readonly coupJoueA?: number;
     }
   | { readonly phase: 'fin'; readonly issue: Issue };
 

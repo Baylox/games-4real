@@ -117,12 +117,16 @@ async function toucher(montage: Montage, libelle: string): Promise<void> {
   await montage.fixture.whenStable();
 }
 
-/** Le joueur au trait lance le dé (`valeur` du hasard), puis joue la pièce une seconde après. */
+/**
+ * Le joueur au trait lance le dé (`valeur` du hasard), puis joue la pièce une seconde après ;
+ * l'adversaire prend le téléphone une seconde plus tard.
+ */
 async function jouerUnTour(montage: Montage, valeur: number): Promise<void> {
   montage.tirer(valeur);
   await toucher(montage, 'Lancer le dé');
   montage.avancer(1_000);
   await toucher(montage, 'Coup joué');
+  montage.avancer(1_000);
 }
 
 function sessionEnregistree(stockage: Stockage): SessionEchecsAuDe | null {
@@ -246,6 +250,28 @@ describe('PartieEchecsAuDeComponent', () => {
 
       expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
       expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+    });
+
+    it('un double toucher sur « Coup joué » ne lance pas le dé de Bruno', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Lancer le dé');
+      montage.avancer(1_000);
+      await toucher(montage, 'Coup joué');
+      montage.avancer(200);
+      await toucher(montage, 'Lancer le dé');
+
+      expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+      expect(bouton(montage.racine, 'Lancer le dé')).toBeDefined();
+      expect(bouton(montage.racine, 'Coup joué')).toBeUndefined();
+      expect(sessionEnregistree(montage.stockage)?.etape).toMatchObject({ piece: null });
+      expect(montage.sons).toHaveLength(1);
+      expect(montage.vibrations).toHaveLength(1);
+      expect(texte(montage.racine, 'annonce-piece')).toBe('À Bruno de jouer, les noirs.');
+
+      montage.avancer(1_000);
+      montage.tirer(HASARD.dame);
+      await toucher(montage, 'Lancer le dé');
+      expect(texte(montage.racine, 'nom-piece')).toBe('Dame');
     });
 
     it('garde la pièce tirée après un rechargement : elle ne se retire pas', async () => {
