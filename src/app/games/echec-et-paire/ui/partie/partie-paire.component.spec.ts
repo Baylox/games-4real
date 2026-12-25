@@ -5,6 +5,7 @@ import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import {
   CLE_MODE_AFFICHAGE_MOT,
   DELAI_MASQUAGE_MS,
@@ -189,6 +190,12 @@ async function toucherLeBouton(montage: Montage, libelle: string): Promise<void>
   await montage.fixture.whenStable();
 }
 
+/** « C’est moi », touché le temps de prendre le téléphone, après le délai anti double toucher. */
+async function prendreLeTelephone(montage: Montage): Promise<void> {
+  await montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+  await toucherLeBouton(montage, 'C’est moi');
+}
+
 async function toucherLaMoitie(montage: Montage, camp: 'blancs' | 'noirs'): Promise<void> {
   element(montage.racine, `moitie-${camp}`).click();
   await montage.fixture.whenStable();
@@ -248,7 +255,7 @@ describe('PartiePaireComponent', () => {
       expect(titre(montage.racine)).toBe('Passe le téléphone à Léa');
       expect(propre(montage.racine.textContent)).not.toMatch(PAIRES);
 
-      await toucherLeBouton(montage, 'C’est moi');
+      await prendreLeTelephone(montage);
       expect(titre(montage.racine)).toBe('Léa, ta paire secrète');
       expect(absent(montage.racine, 'paire-secrete')).toBe(true);
       expect(bouton(montage.racine, 'J’ai vu ma paire').disabled).toBe(true);
@@ -273,7 +280,7 @@ describe('PartiePaireComponent', () => {
 
     it('cache la paire quand la page passe en arrière-plan, le doigt encore posé', async () => {
       const montage = await monter(auDebut());
-      await toucherLeBouton(montage, 'C’est moi');
+      await prendreLeTelephone(montage);
       const appui = element(montage.racine, 'bouton-mot');
       await declencher(montage, appui, 'pointerdown');
       expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
@@ -286,7 +293,7 @@ describe('PartiePaireComponent', () => {
     for (const geste of ['pointercancel', 'pointerleave']) {
       it(`cache la paire quand le doigt glisse ou que le geste est annulé (${geste})`, async () => {
         const montage = await monter(auDebut());
-        await toucherLeBouton(montage, 'C’est moi');
+        await prendreLeTelephone(montage);
         const appui = element(montage.racine, 'bouton-mot');
         await declencher(montage, appui, 'pointerdown');
         expect(texte(montage.racine, 'paire-secrete')).toBe('Les tours');
@@ -298,7 +305,7 @@ describe('PartiePaireComponent', () => {
 
     it('au clavier, montre la paire tant qu’Espace est enfoncé', async () => {
       const montage = await monter(auDebut());
-      await toucherLeBouton(montage, 'C’est moi');
+      await prendreLeTelephone(montage);
       const appui = element(montage.racine, 'bouton-mot');
 
       appui.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
@@ -315,7 +322,7 @@ describe('PartiePaireComponent', () => {
         const stockage = creerStockageEnMemoire();
         stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
         const montage = await monter(auDebut(), stockage);
-        await toucherLeBouton(montage, 'C’est moi');
+        await prendreLeTelephone(montage);
         return montage;
       }
 
@@ -386,7 +393,7 @@ describe('PartiePaireComponent', () => {
         await montage.fixture.whenStable();
 
         await toucherLeBouton(montage, 'J’ai vu ma paire');
-        await toucherLeBouton(montage, 'C’est moi');
+        await prendreLeTelephone(montage);
         expect(titre(montage.racine)).toBe('Bruno, ta paire secrète');
         expect(absent(montage.racine, 'paire-secrete')).toBe(true);
         expect(propre(element(montage.racine, 'bouton-mot').textContent)).toBe(
@@ -395,9 +402,35 @@ describe('PartiePaireComponent', () => {
       });
     });
 
+    describe('le double toucher', () => {
+      it('un double toucher sur « J’ai vu ma paire » laisse le téléphone passer à Bruno', async () => {
+        const montage = await monter(auDebut());
+        await prendreLeTelephone(montage);
+        const appui = element(montage.racine, 'bouton-mot');
+        await declencher(montage, appui, 'pointerdown');
+        await declencher(montage, appui, 'pointerup');
+
+        await toucherLeBouton(montage, 'J’ai vu ma paire');
+        await toucherLeBouton(montage, 'C’est moi');
+        expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+        expect(absent(montage.racine, 'bouton-mot')).toBe(true);
+      });
+
+      it('ignore « C’est moi » jusqu’au bout du délai, puis ouvre la lecture', async () => {
+        const montage = await monter(paireVue(prendreEnMain(auDebut())));
+        await montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS - 50);
+        await toucherLeBouton(montage, 'C’est moi');
+        expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+
+        await montage.attendre(50);
+        await toucherLeBouton(montage, 'C’est moi');
+        expect(titre(montage.racine)).toBe('Bruno, ta paire secrète');
+      });
+    });
+
     it('après Bruno, la pendule attend « Commencer », sans rien dire des paires', async () => {
       const montage = await monter(paireVue(prendreEnMain(auDebut())));
-      await toucherLeBouton(montage, 'C’est moi');
+      await prendreLeTelephone(montage);
       const appui = element(montage.racine, 'bouton-mot');
       await declencher(montage, appui, 'pointerdown');
       expect(texte(montage.racine, 'paire-secrete')).toBe('Les fous');
@@ -730,9 +763,11 @@ describe('PartiePaireComponent', () => {
       await activerAuClavier(montage, 'Commencer');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'Pause');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Reprendre'));
 
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'Reprendre');
       expect(document.activeElement).toBe(bouton(montage.racine, 'Pause'));
     });
@@ -749,6 +784,7 @@ describe('PartiePaireComponent', () => {
 
     it('« J’ai vu ma paire » du 2ᵉ joueur passe le focus à « Commencer »', async () => {
       const montage = await monter(paireVue(prendreEnMain(auDebut())));
+      await montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
       await activerAuClavier(montage, 'C’est moi');
       const appui = element(montage.racine, 'bouton-mot');
       await declencher(montage, appui, 'pointerdown');
@@ -781,6 +817,20 @@ describe('PartiePaireComponent', () => {
       await toucherLeBouton(montage, 'Pause');
       expect(boutons(montage.racine, 'J’ai pris…')).toHaveLength(0);
       expect(boutons(montage.racine, 'Reprendre')).toHaveLength(1);
+    });
+
+    it('ignore le second toucher d’un double toucher sur « Pause » : la partie reste en pause', async () => {
+      const montage = await monter(prete(AVEC_PENDULE));
+      await toucherLeBouton(montage, 'Commencer');
+      await montage.attendre(3_000);
+      await toucherLeBouton(montage, 'Pause');
+
+      montage.avancerLHorloge(100);
+      await toucherLeBouton(montage, 'Reprendre');
+
+      expect(boutons(montage.racine, 'Reprendre')).toHaveLength(1);
+      await montage.attendre(2_000);
+      expect(texte(montage.racine, 'temps-blancs')).toBe('14:57');
     });
 
     it('garde le choix de la pièce ouvert pendant que le temps s’écoule', async () => {
@@ -856,15 +906,85 @@ describe('PartiePaireComponent', () => {
     }
 
     /** La partie est finie ; « Revanche » relance Bruno, blancs, contre Léa, devant Tom. */
-    async function revancheDevantTom(): Promise<Montage> {
+    async function revancheDevantTom(configuration: Configuration = EXEMPLE): Promise<Montage> {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_JOUEURS, TABLE);
-      const montage = await monter(prete(), stockage);
+      const montage = await monter(prete(configuration), stockage);
       await toucherLeBouton(montage, 'Fin de partie');
       await toucherLeBouton(montage, 'Nulle');
       await toucherLeBouton(montage, 'Revanche');
       return montage;
     }
+
+    /** Les fins proposées à « Comment ça finit ? », dans l'ordre de l'écran. */
+    const finsProposees = (racine: HTMLElement): string[] =>
+      Array.from(racine.querySelectorAll('input[name="pari-fin"]')).map((choix) =>
+        propre(choix.closest('label')?.textContent),
+      );
+
+    it('sans pendule, Tom parie sur la paire prise, le mat ou la nulle, pas sur le temps', async () => {
+      const montage = await revancheDevantTom();
+      await prendreLeTelephone(montage);
+
+      expect(titre(montage.racine)).toBe('Tom, fais tes paris');
+      expect(finsProposees(montage.racine)).toEqual(['Paire prise', 'Mat ou abandon', 'Nulle']);
+    });
+
+    it('avec la pendule, Tom peut aussi parier sur une fin au temps', async () => {
+      const montage = await revancheDevantTom(AVEC_PENDULE);
+      await prendreLeTelephone(montage);
+
+      expect(titre(montage.racine)).toBe('Tom, fais tes paris');
+      expect(finsProposees(montage.racine)).toEqual([
+        'Paire prise',
+        'Mat ou abandon',
+        'Au temps',
+        'Nulle',
+      ]);
+    });
+
+    it('une partie finie par la paire prise rend « Juste » au pari « Paire prise »', async () => {
+      const montage = await revancheDevantTom();
+      const { racine } = montage;
+      await prendreLeTelephone(montage);
+      for (const choix of ['Bruno', 'Personne', 'Paire prise']) {
+        await choisir(montage, choix);
+      }
+      await toucherLeBouton(montage, 'C’est parié');
+      for (let joueur = 0; joueur < 2; joueur++) {
+        await prendreLeTelephone(montage);
+        await declencher(montage, element(racine, 'bouton-mot'), 'pointerdown');
+        await declencher(montage, element(racine, 'bouton-mot'), 'pointerup');
+        await toucherLeBouton(montage, 'J’ai vu ma paire');
+      }
+      // La revanche donne les cavaliers à chacun : Bruno, aux blancs, prend ceux de Léa.
+      await toucherLeBouton(montage, 'Commencer');
+      await prendre(montage, 'Cavalier');
+      await toucherLaMoitie(montage, 'blancs');
+      await toucherLaMoitie(montage, 'noirs');
+      await prendre(montage, 'Cavalier');
+      expect(texte(racine, 'titre-fin')).toBe('Échec et paire : Bruno gagne');
+      await toucherLeBouton(montage, 'Personne');
+
+      const [parieur] = Array.from(racine.querySelectorAll('[data-testid="parieur"]'));
+      const verdicts = Array.from(parieur.querySelectorAll('li')).map((pari) =>
+        propre(pari.textContent),
+      );
+      expect(verdicts).toContain('Comment ça finit ? Paire prise. Juste');
+      expect(texte(racine, 'parieur')).toContain('3 paris justes');
+    });
+
+    it('un double toucher sur le dernier « C’est parié » laisse le téléphone passer à Bruno', async () => {
+      const montage = await revancheDevantTom();
+      await prendreLeTelephone(montage);
+      for (const choix of ['Bruno', 'Léa (noirs)', 'Mat ou abandon']) {
+        await choisir(montage, choix);
+      }
+      await toucherLeBouton(montage, 'C’est parié');
+      await toucherLeBouton(montage, 'C’est moi');
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      expect(absent(montage.racine, 'bouton-mot')).toBe(true);
+    });
 
     it('une partie enregistrée sans paris se joue et finit sans eux', async () => {
       const stockage = creerStockageEnMemoire();
@@ -877,7 +997,7 @@ describe('PartiePaireComponent', () => {
       const montage = await revancheDevantTom();
       const { racine, stockage } = montage;
       expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
-      await toucherLeBouton(montage, 'C’est moi');
+      await prendreLeTelephone(montage);
       for (const choix of ['Bruno', 'Léa (noirs)', 'Mat ou abandon']) {
         await choisir(montage, choix);
       }
@@ -885,7 +1005,7 @@ describe('PartiePaireComponent', () => {
       // Les paires secrètes se découvrent après les paris.
       expect(titre(racine)).toBe('Passe le téléphone à Bruno');
       for (let joueur = 0; joueur < 2; joueur++) {
-        await toucherLeBouton(montage, 'C’est moi');
+        await prendreLeTelephone(montage);
         await declencher(montage, element(racine, 'bouton-mot'), 'pointerdown');
         await declencher(montage, element(racine, 'bouton-mot'), 'pointerup');
         await toucherLeBouton(montage, 'J’ai vu ma paire');

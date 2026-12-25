@@ -90,7 +90,7 @@ export function reglesDuJeu(): ReglesDuJeu {
           'On peut inverser les couleurs avant la partie, ou à la « Revanche ». Les temps ne bougent pas : les blancs gardent le temps le plus long.',
         ],
       },
-      reglesDuPari(true),
+      reglesDuPari(true, { armageddon: true }),
     ],
   });
 }

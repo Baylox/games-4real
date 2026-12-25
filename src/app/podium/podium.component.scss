@@ -142,7 +142,6 @@
   border-radius: var(--rayon-grand);
   background: var(--couleur-papier);
   color: var(--couleur-encre);
-  text-align: center;
 }
 
 .gage__titre {
@@ -162,7 +161,6 @@
 .gage__fin {
   color: var(--texte-doux);
   font-size: var(--taille-detail);
-  text-align: center;
 }
 
 // En grand texte, trois colonnes seraient trop étroites pour un prénom : les marches

@@ -3,14 +3,18 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   type ElementRef,
   inject,
   Injector,
   input,
   output,
   type TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Joueur } from '../../domaine/types';
 import { annonceAuTrait, consignePret, libelleCamp, messagePause } from '../libelles';
@@ -25,6 +29,8 @@ export interface ContexteMoitie {
  * La pendule : deux grandes moitiés tactiles, les noirs en haut, tournés vers le joueur d'en face,
  * les blancs en bas. Au centre, « Commencer », puis « Pause » ou « Reprendre », et « Fin de partie ».
  * Chaque moitié se touche à tout moment : la session ignore celle dont ce n'est pas le tour.
+ * Le bouton d'action ignore un toucher arrivé trop tôt après un changement d'état : le second
+ * toucher d'un double toucher sur « Pause » ne tombe pas sur « Reprendre », qui le remplace.
  *
  * Partagée par les jeux d'échecs : un jeu peut cacher les temps (partie sans limite de temps), ne
  * pas proposer la pause, et ajouter sous chaque moitié son propre contenu (`complement`), tourné
@@ -176,6 +182,12 @@ export class PenduleComponent {
   protected readonly annonceAuTrait = annonceAuTrait;
 
   private readonly injector = inject(Injector);
+  private readonly horloge = inject(HORLOGE);
+  /**
+   * L'instant du dernier changement d'état sur la pendule affichée. L'état d'arrivée ne compte
+   * pas : l'écran d'avant filtre déjà son propre double toucher.
+   */
+  private changementDEtat = Number.NEGATIVE_INFINITY;
   /** « Commencer », « Pause » ou « Reprendre », selon l'état : un seul à la fois, ou aucun. */
   private readonly boutonAction = viewChild<ElementRef<HTMLButtonElement>>('action');
   private readonly boutonFinDePartie =
@@ -189,6 +201,15 @@ export class PenduleComponent {
    */
   constructor() {
     afterNextRender({ write: () => this.rattraperLeFocus() });
+    let premier = true;
+    effect(() => {
+      this.etat();
+      if (premier) {
+        premier = false;
+        return;
+      }
+      this.changementDEtat = untracked(() => this.horloge());
+    });
   }
 
   /** Rend le focus à « Fin de partie », par exemple au retour de l'écran de déclaration. */
@@ -198,9 +219,13 @@ export class PenduleComponent {
 
   /**
    * Le bouton touché disparaît, remplacé par celui du nouvel état : le focus passe à ce dernier,
-   * ou à « Fin de partie » s'il n'y en a pas, au lieu de retomber sur la page.
+   * ou à « Fin de partie » s'il n'y en a pas, au lieu de retomber sur la page. Un toucher arrivé
+   * trop tôt après le changement d'état précédent est une maladresse : il ne fait rien.
    */
   protected agir(action: { emit(): void }): void {
+    if (toucherTropRapproche(this.changementDEtat, this.horloge())) {
+      return;
+    }
     action.emit();
     afterNextRender(
       {

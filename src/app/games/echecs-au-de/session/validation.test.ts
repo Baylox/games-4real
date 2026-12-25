@@ -29,6 +29,13 @@ describe('la session relue du stockage', () => {
     assert.equal(estSessionEchecsAuDe(ancienne), true);
   });
 
+  it('reprend une partie enregistrée avant l’heure de « Coup joué » : le lancer est libre', () => {
+    const ancienne = copie(auTourDeBruno());
+    delete (ancienne['etape'] as Record<string, unknown>)['coupJoueA'];
+
+    assert.equal(estSessionEchecsAuDe(ancienne), true);
+  });
+
   it('accepte une liste de pièces écartées valable', () => {
     const tiree = copie(cavalierTire());
     const etape = tiree['etape'] as Record<string, unknown>;
@@ -65,6 +72,9 @@ describe('la session relue du stockage', () => {
       { ...tiree, etape: { ...etape, ecartees: ['tour', 'tour'] } },
       { ...tiree, etape: { ...etape, ecartees: ['cavalier'] } },
       { ...tiree, etape: { ...etape, piece: null, lanceA: null, ecartees: ['tour'] } },
+      { ...tiree, etape: { ...etape, piece: null, lanceA: null, coupJoueA: 'tout à l’heure' } },
+      { ...tiree, etape: { ...etape, piece: null, lanceA: null, coupJoueA: null } },
+      { ...tiree, etape: { ...etape, coupJoueA: DEBUT } },
       { ...tiree, etape: { phase: 'fin', issue: { comment: 'victoire', gagnant: 3 } } },
       { ...tiree, etape: { phase: 'fin', issue: { comment: 'mat', gagnant: 0 } } },
       { ...tiree, etape: { phase: 'pause' } },

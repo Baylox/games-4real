@@ -140,6 +140,31 @@ describe('ce que voit celui qui tient le téléphone, la nuit', () => {
     assert.equal(nuitEnCours(auJoueur(demarrer(), 5)).dernier, true);
     assert.equal(nuitEnCours(jouer([0, BRUNO])).derniereNuit, true);
   });
+
+  it('le dernier au téléphone est l’avant-dernière place quand la dernière est démasquée', () => {
+    // Fanny, à la dernière place, est démasquée le premier jour : Emma tient le téléphone en dernier.
+    const fanny = 5;
+    const lendemain = continuer(jouerLaJournee(demarrer({}, [BRUNO, fanny]), fanny));
+    const derniers = new Map<number, boolean>();
+    let courante = lendemain;
+    while (courante.etape.phase === 'nuit') {
+      derniers.set(courante.etape.joueur, nuitEnCours(courante).dernier);
+      courante =
+        courante.etape.temps === 'confiance'
+          ? confier(courante, courante.etape.joueur === 0 ? 2 : 0)
+          : poserLaCarte(voirTelegramme(courante), horloge);
+    }
+    assert.deepEqual(
+      [...derniers],
+      [
+        [0, false],
+        [1, false],
+        [2, false],
+        [3, false],
+        [EMMA, true],
+      ],
+    );
+  });
 });
 
 describe('le jour', () => {
@@ -182,6 +207,26 @@ describe('le jour', () => {
     assert.equal(vote.votant.prenom, 'Alice');
     assert.deepEqual(noms(vote.suspects), ['Bruno', 'David', 'Emma', 'Fanny']);
     assert.deepEqual(Object.keys(vote).sort(), ['dernier', 'numero', 'suspects', 'votant']);
+  });
+
+  it('le dernier votant est l’avant-dernière place quand la dernière est démasquée', () => {
+    // Fanny, à la dernière place, est démasquée le premier jour : Emma vote en dernier.
+    const fanny = 5;
+    const lendemain = continuer(jouerLaJournee(demarrer({}, [BRUNO, fanny]), fanny));
+    let courante = passerAuVote(passerLaNuit(lendemain));
+    const derniers: [string, boolean][] = [];
+    while (courante.etape.phase === 'vote') {
+      const vue = voteEnCours(courante);
+      derniers.push([vue.votant.prenom, vue.dernier]);
+      courante = voter(courante, vue.suspects[0].id);
+    }
+    assert.deepEqual(derniers, [
+      ['Alice', false],
+      ['Bruno', false],
+      ['Chloé', false],
+      ['David', false],
+      ['Emma', true],
+    ]);
   });
 
   it('à égalité, nomme les ex æquo, leurs voix et celui qui tranche', () => {
@@ -357,6 +402,22 @@ describe('le récit de la partie', () => {
     );
     assert.deepEqual(noms(recit.lesPlusCrus), ['Emma']);
     assert.equal(recit.fois, 8);
+  });
+
+  it('ne compte pas les choix des faussaires, même quand ils changeraient le nom en tête', () => {
+    // Chez les honnêtes, David mène ; si les faussaires comptaient, Alice passerait devant.
+    const seFier = (joueur: number) => [3, 0, 3, 2, 0, 0][joueur];
+    const recit = recitDeLaPartie(jouer([0, 2], seFier));
+    assert.deepEqual(noms(recit.lesPlusCrus), ['David']);
+    assert.equal(recit.fois, 4);
+  });
+
+  it('nomme tous les ex æquo, dans l’ordre de la tablée', () => {
+    // Chloé et Alice se fient à David, David et Fanny à Alice : deux fois deux par nuit.
+    const seFier = (joueur: number) => [3, 2, 3, 0, 2, 0][joueur];
+    const recit = recitDeLaPartie(jouer([0, 2], seFier));
+    assert.deepEqual(noms(recit.lesPlusCrus), ['Alice', 'David']);
+    assert.equal(recit.fois, 4);
   });
 });
 

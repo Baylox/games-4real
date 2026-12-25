@@ -192,6 +192,35 @@ describe('la fin de la partie d’échecs', () => {
     assert.throws(() => reprendreLaPartie(apresVotes(enJugement(), [0, 0])), PHASE_INCORRECTE);
   });
 
+  it('déclarée en cours de partie, garde le coup et le joueur au trait', () => {
+    // Trois coups de 10 secondes : c'est au quatrième joueur, qui réfléchit 15 secondes.
+    const enCours = apresCoups(3);
+    const mat = declarerFin(enCours, apres(45_000), { comment: 'mat', gagnant: 0 });
+    assert.deepEqual(mat.etape, {
+      phase: 'jugement',
+      issue: { comment: 'mat', battu: 1 },
+      coup: 3,
+      debut: DEBUT.murale + 45_000,
+    });
+    const nulle = declarerFin(enCours, apres(45_000), { comment: 'nulle' });
+    assert.deepEqual(nulle.etape, {
+      phase: 'depouillement',
+      issue: { comment: 'nulle' },
+      coup: 3,
+      votes: [],
+      arrivee: DEBUT.murale + 45_000,
+    });
+    for (const fin of [mat, nulle]) {
+      assert.deepEqual(fin.tempsPris, [10_000, 10_000, 10_000, 15_000]);
+      assert.deepEqual(fin.restants, [10 * MINUTE - 20_000, 10 * MINUTE - 25_000]);
+      assert.deepEqual(reprendreLaPartie(fin).etape, {
+        phase: 'pause',
+        coup: 3,
+        apresRechargement: false,
+      });
+    }
+  });
+
   it('ne vote pas sur une nulle : il ne reste qu’à révéler', () => {
     const nulle = declarerFin(commencee(), apres(9_000), { comment: 'nulle' });
     assert.deepEqual(nulle.etape, {
