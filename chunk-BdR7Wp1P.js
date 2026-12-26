@@ -1,0 +1,1 @@
+import{n as Ee,p as ge,r as G}from"./chunk-CLOVV3Tm.js";export{ge as configurationRetenue};

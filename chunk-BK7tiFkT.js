@@ -1,1 +1,0 @@
-import{n as E,r as M,t as D}from"./chunk-CSMGCn7X.js";export{D as configurationRetenue};
