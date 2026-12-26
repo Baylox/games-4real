@@ -101,6 +101,8 @@ describe('le bilan des paris', () => {
     const bilan = bilanDesParis(repondreSurLaDame(faits(), 'inconnue'), 'Bruno', 'temps');
     assert.ok(bilan?.parieurs.every(({ verdicts }) => verdicts[1].verdict === 'annule'));
     assert.deepEqual(bilan?.meilleurs, ['Tom', 'Emma']);
+    const justes = Object.fromEntries(bilan?.parieurs.map((p) => [p.prenom, p.justes]) ?? []);
+    assert.deepEqual(justes, { Tom: 1, Emma: 1, Paul: 0 });
   });
 
   it('« Personne » se parie et se vérifie comme le reste', () => {
