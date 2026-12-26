@@ -452,6 +452,9 @@ describe('PartieFilousComponent', () => {
       tuile.click();
       await montage.fixture.whenStable();
     };
+    // Le titre est prêt à recevoir le focus dès l’affichage, sans le prendre au premier joueur.
+    expect(racine.querySelector('h1')?.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).not.toBe(racine.querySelector('h1'));
     await toucherAvecFocus('Le jumeau');
     expect(titre(racine)).toBe('Qu’annonce Bruno ?');
     expect(document.activeElement).toBe(racine.querySelector('h1'));

@@ -8,6 +8,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
@@ -53,7 +54,7 @@ export class AnnoncesComponent {
   protected readonly nomDuContrat = nomDuContrat;
   protected readonly libelleAnnonce = libelleAnnonce;
 
-  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly titre = viewChild<ElementRef<HTMLElement>>('titre');
   private readonly injector = inject(Injector);
 
   constructor() {
@@ -65,12 +66,7 @@ export class AnnoncesComponent {
       if (precedent !== null && id !== null && id !== precedent) {
         afterNextRender(
           {
-            read: () => {
-              const titre = this.hote.nativeElement.querySelector<HTMLElement>('h1');
-              if (!titre) return;
-              if (!titre.hasAttribute('tabindex')) titre.setAttribute('tabindex', '-1');
-              titre.focus();
-            },
+            read: () => this.titre()?.nativeElement.focus(),
           },
           { injector: this.injector },
         );
