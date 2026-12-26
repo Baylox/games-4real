@@ -150,8 +150,8 @@ describe('ThemesFamilleComponent', () => {
 
       await ajouter('  Une manie   de tonton Gérard ');
 
-      expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${TONTON} » ajouté.`);
-      expect(parTestId('annonce-retrait')?.getAttribute('role')).toBe('status');
+      expect(texte(parTestId('annonce'))).toBe(`Thème « ${TONTON} » ajouté.`);
+      expect(parTestId('annonce')?.getAttribute('role')).toBe('status');
     });
 
     it('ne dit rien quand l’ajout est refusé', async () => {
@@ -159,7 +159,7 @@ describe('ThemesFamilleComponent', () => {
 
       await ajouter('');
 
-      expect(texte(parTestId('annonce-retrait'))).toBe('');
+      expect(texte(parTestId('annonce'))).toBe('');
     });
 
     it('met le focus sur le message « complet » quand l’ajout remplit la liste', async () => {
@@ -172,7 +172,7 @@ describe('ThemesFamilleComponent', () => {
       expect(complet).not.toBeNull();
       expect(complet?.getAttribute('tabindex')).toBe('-1');
       expect(document.activeElement).toBe(complet);
-      expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${TONTON} » ajouté.`);
+      expect(texte(parTestId('annonce'))).toBe(`Thème « ${TONTON} » ajouté.`);
       racine.remove();
     });
 
@@ -297,12 +297,12 @@ describe('ThemesFamilleComponent', () => {
 
       it('annonce le retrait dans une région de statut', async () => {
         await monterDansLaPage([NOEL, VACANCES]);
-        expect(texte(parTestId('annonce-retrait'))).toBe('');
+        expect(texte(parTestId('annonce'))).toBe('');
 
         await retirer(0);
 
-        expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${NOEL} » retiré.`);
-        expect(parTestId('annonce-retrait')?.getAttribute('role')).toBe('status');
+        expect(texte(parTestId('annonce'))).toBe(`Thème « ${NOEL} » retiré.`);
+        expect(parTestId('annonce')?.getAttribute('role')).toBe('status');
       });
 
       it('remplace l’annonce du retrait par celle de l’ajout', async () => {
@@ -311,7 +311,7 @@ describe('ThemesFamilleComponent', () => {
 
         await ajouter(TONTON);
 
-        expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${TONTON} » ajouté.`);
+        expect(texte(parTestId('annonce'))).toBe(`Thème « ${TONTON} » ajouté.`);
       });
     });
 
