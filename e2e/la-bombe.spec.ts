@@ -664,6 +664,101 @@ test.describe('sur un téléphone de 360 px, avec de longs prénoms et les plus 
       await verifierLEcran(page, info, `${mode}-5-fin`);
     });
   }
+
+  /** Presque la longueur maximale d'un thème de la famille, avec un long prénom composé. */
+  const THEME_DE_LA_FAMILLE = 'Une excuse de tante Marie-Christine pour arriver en retard';
+
+  for (const mode of AFFICHAGES) {
+    test(`affichage ${mode} : un thème de la famille s’écrit, se coche seul et sort à la partie`, async ({
+      page,
+    }, info) => {
+      await page.clock.install();
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await choisirLAffichage(page, mode);
+      await page.goto('./#/la-bombe');
+      const volet = page.getByTestId('volet-themes');
+      const famille = volet.getByRole('checkbox', { name: 'Thèmes de la famille' });
+      await volet.locator('summary').click();
+      await expect(famille).toHaveCount(0);
+
+      await volet.getByRole('link', { name: 'Thèmes de la famille', exact: true }).click();
+      await expect(page).toHaveTitle('Thèmes de la famille – La Veillée');
+      await verifierLEcran(page, info, `${mode}-themes-famille-vide`);
+      const champ = page.getByLabel('Nouveau thème');
+      await champ.fill(THEME_DE_LA_FAMILLE);
+      await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+      await expect(page.getByTestId('theme-famille')).toHaveText([
+        new RegExp(`^${THEME_DE_LA_FAMILLE}`),
+      ]);
+      // Le même thème, sans majuscule ni accent : refusé, en clair, sous le champ.
+      await champ.fill(THEME_DE_LA_FAMILLE.toLowerCase());
+      await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+      await expect(page.getByTestId('erreur-theme')).toContainText('est déjà dans ta liste');
+      await expect(page.getByTestId('theme-famille')).toHaveCount(1);
+      await verifierLEcran(page, info, `${mode}-themes-famille-refus`);
+
+      await page.getByRole('link', { name: 'Revenir à La bombe' }).click();
+      await expect(page.getByRole('heading', { name: 'La bombe', level: 1 })).toBeVisible();
+      await volet.locator('summary').click();
+      await expect(famille).not.toBeChecked();
+      await volet.getByRole('button', { name: 'Tout cocher' }).click();
+      await volet.getByRole('button', { name: 'Tout décocher' }).click();
+      // Sans cette attente, la case peut être encore cochée à l'écran et `check()` ne fait rien.
+      await expect(page.getByTestId('resume-themes')).toHaveText('Aucune famille');
+      await famille.check();
+      await expect(page.getByTestId('resume-themes')).toHaveText('Thèmes de la famille');
+      await verifierLEcran(page, info, `${mode}-themes-famille-configuration`);
+
+      await lancerUnePartie(page, 3);
+      await toucher(page, 'Voir le thème');
+      await expect(page.getByTestId('theme')).toHaveText(THEME_DE_LA_FAMILLE);
+      await verifierLEcran(page, info, `${mode}-themes-famille-theme`);
+    });
+  }
+
+  test('affichage grand-texte : un mot trop long d’un thème de la famille se coupe au lieu de déborder', async ({
+    page,
+  }) => {
+    const themeAuLongMot = 'Une panne chez Anticonstitutionnellement';
+    /** Rien ne dépasse du téléphone : ni la page, ni le thème sur sa carte. */
+    const verifierQueRienNeDeborde = async (): Promise<void> => {
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          ),
+        )
+        .toBeLessThanOrEqual(0);
+      const cadre = await page.getByTestId('theme').boundingBox();
+      expect(cadre?.x).toBeGreaterThanOrEqual(0);
+      expect((cadre?.x ?? 0) + (cadre?.width ?? LARGEUR + 1)).toBeLessThanOrEqual(LARGEUR);
+    };
+
+    await page.clock.install();
+    await inscrireLesJoueurs(page, PRENOMS_LONGS);
+    await choisirLAffichage(page, 'grand-texte');
+    await page.goto('./#/la-bombe/themes-de-la-famille');
+    await page.getByLabel('Nouveau thème').fill(themeAuLongMot);
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await expect(page.getByTestId('theme-famille')).toHaveCount(1);
+    await page.getByRole('link', { name: 'Revenir à La bombe' }).click();
+    const volet = page.getByTestId('volet-themes');
+    await volet.locator('summary').click();
+    await volet.getByRole('button', { name: 'Tout cocher' }).click();
+    await volet.getByRole('button', { name: 'Tout décocher' }).click();
+    await expect(page.getByTestId('resume-themes')).toHaveText('Aucune famille');
+    await volet.getByRole('checkbox', { name: 'Thèmes de la famille' }).check();
+    await expect(page.getByTestId('resume-themes')).toHaveText('Thèmes de la famille');
+
+    await lancerUnePartie(page, 3);
+    await toucher(page, 'Voir le thème');
+    await expect(page.getByTestId('theme')).toHaveText(themeAuLongMot);
+    await verifierQueRienNeDeborde();
+    await toucher(page, 'Allumer la mèche');
+    await expect(page.getByTestId('bouton-passe')).toBeVisible();
+    await expect(page.getByTestId('theme')).toHaveText(themeAuLongMot);
+    await verifierQueRienNeDeborde();
+  });
 });
 
 test('égalité parfaite : pas de départage, tout le monde gagne et marque autant', async ({
