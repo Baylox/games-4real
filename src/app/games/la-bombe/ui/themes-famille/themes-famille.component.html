@@ -1,0 +1,88 @@
+<a class="retour" routerLink="/la-bombe">
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+  La bombe
+</a>
+
+<header class="ecran__entete">
+  <h1>Thèmes de la famille</h1>
+  <p class="chapeau">
+    Prénoms, souvenirs, blagues maison&nbsp;: écris un thème qui se lit d’un coup, comme «&nbsp;Une
+    manie de tonton Gérard&nbsp;».
+  </p>
+</header>
+
+@if (complet()) {
+  <p class="etat-vide" data-testid="complet">{{ messageComplet }}</p>
+} @else {
+  <form class="themes-famille__formulaire" novalidate (submit)="ajouter($event)">
+    <div class="champ">
+      <label class="champ__libelle" for="theme-famille">Nouveau thème</label>
+      <input
+        #champ
+        id="theme-famille"
+        class="saisie"
+        type="text"
+        autocomplete="off"
+        autocapitalize="sentences"
+        enterkeyhint="done"
+        spellcheck="false"
+        aria-describedby="erreur-theme"
+        [attr.aria-invalid]="erreur() !== null"
+        [value]="saisie()"
+        (input)="surSaisie($event)"
+      />
+      <p id="erreur-theme" class="message-erreur" data-testid="erreur-theme" aria-live="polite">
+        {{ erreur() }}
+      </p>
+    </div>
+    <button type="submit" class="bouton bouton--principal">Ajouter</button>
+  </form>
+}
+
+@if (themes().length === 0) {
+  <p class="etat-vide" data-testid="aucun-theme">
+    Aucun thème pour l’instant. Dès le premier, la famille «&nbsp;Thèmes de la famille&nbsp;»
+    apparaît dans les thèmes de La bombe&nbsp;: il te reste à la cocher.
+  </p>
+} @else {
+  <section class="section" aria-labelledby="titre-themes">
+    <div class="themes-famille__entete-liste">
+      <h2 id="titre-themes">Tes thèmes</h2>
+      <span class="rangee__detail" data-testid="compte-themes">{{ compte() }}</span>
+    </div>
+    <p class="chapeau">
+      Coche «&nbsp;Thèmes de la famille&nbsp;» dans les thèmes de La bombe pour les jouer.
+    </p>
+    <ul class="liste" role="list" aria-labelledby="titre-themes">
+      @for (theme of themes(); track theme; let index = $index) {
+        <li class="rangee themes-famille__theme" data-testid="theme-famille">
+          <span class="themes-famille__texte" data-testid="texte-theme">{{ theme }}</span>
+          <button
+            #boutonRetrait
+            type="button"
+            class="bouton bouton--discret themes-famille__retirer"
+            (click)="retirer(index)"
+          >
+            Retirer<span class="visuellement-cache"> le thème {{ theme }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<p class="visuellement-cache" role="status" data-testid="annonce-retrait">{{ annonce() }}</p>
+
+<div class="zone-pouce">
+  <a class="bouton bouton--secondaire" routerLink="/la-bombe">Revenir à La bombe</a>
+</div>

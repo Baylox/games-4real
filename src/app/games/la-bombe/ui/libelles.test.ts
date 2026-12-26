@@ -86,6 +86,7 @@ describe('les règles de La bombe', () => {
       'garde le téléphone et cherche un autre mot',
       'une excuse pour arriver en retard',
       'tiré au sort dans les familles cochées',
+      'Tu peux écrire tes propres thèmes avant la partie : touche « Thèmes de la famille »',
       'ne revient pas tant qu’il en reste d’autres',
       'entre 20 et 60 secondes',
       'La mèche courte brûle entre 10 et 30 secondes',

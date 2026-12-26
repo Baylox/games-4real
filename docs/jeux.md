@@ -120,7 +120,9 @@ désignent le gagnant, sans rapporter de points ; une égalité parfaite ne se d
 
 Les thèmes sont rangés en familles à cocher (À la maison, Nature et animaux, À table, Fêtes et Noël,
 Loisirs et culture, Voyages, Souvenirs, Travail et quotidien, Jeux de lettres), pensés pour des
-adultes.
+adultes. Un écran à part, « Thèmes de la famille » (lien dans le volet « Les thèmes »), permet
+d’écrire ses propres thèmes, par exemple « Une manie de tonton Gérard » : ils forment une famille de
+plus, décochée par défaut, qui se coche comme les autres.
 
 ## La taupe
 

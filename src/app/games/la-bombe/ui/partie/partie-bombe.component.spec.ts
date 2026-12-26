@@ -16,8 +16,13 @@ import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../domaine/passage';
 import type { Alea, Configuration, Horloge } from '../../domaine/types';
-import { CLE_SESSION_BOMBE, CLE_THEMES_JOUES_BOMBE } from '../../session/cles';
+import {
+  CLE_SESSION_BOMBE,
+  CLE_THEMES_FAMILLE_BOMBE,
+  CLE_THEMES_JOUES_BOMBE,
+} from '../../session/cles';
 import { FAMILLES_BOMBE, THEMES_BOMBE } from '../../session/donnees';
+import { ID_FAMILLE_THEMES } from '../../session/themes-famille';
 import {
   actualiser,
   allumerLaMeche,
@@ -1240,6 +1245,7 @@ describe('PartieBombeComponent', () => {
   });
 
   describe('familles de thèmes', () => {
+    const GERARD = 'Une manie de tonton Gérard';
     const SOUVENIRS = FAMILLES_BOMBE.find((famille) => famille.id === 'souvenirs')?.themes ?? [];
 
     it('ne tire la manche suivante que dans les familles cochées de la partie', async () => {
@@ -1260,6 +1266,33 @@ describe('PartieBombeComponent', () => {
       const explosion = explosee(mecheAllumee(30_000, { ...debut, theme: 'Un jouet' }));
       const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
 
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(THEMES_BOMBE).toContain(sessionEnregistree(montage.stockage).theme);
+    });
+
+    it('tire la manche suivante parmi les thèmes de la famille enregistrés, si elle est cochée', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, [GERARD]);
+      const explosion = explosee(
+        mecheAllumee(30_000, auPassage({ ...CONFIGURATION, familles: [ID_FAMILLE_THEMES] })),
+      );
+      const montage = await monter(explosion, {
+        horloge: a(explosion.dernierGeste + PLUS_TARD),
+        stockage,
+      });
+
+      await toucher(montage, bouton(montage.racine, 'Manche suivante'));
+
+      expect(sessionEnregistree(montage.stockage).theme).toBe(GERARD);
+    });
+
+    it('reprend une partie dont le thème de la famille a été retiré, et tire ensuite dans les familles du jeu', async () => {
+      const debut = auPassage({ ...CONFIGURATION, familles: [ID_FAMILLE_THEMES] });
+      const explosion = explosee(mecheAllumee(30_000, { ...debut, theme: GERARD }));
+      const montage = await monter(explosion, { horloge: a(explosion.dernierGeste + PLUS_TARD) });
+
+      expect(montage.store.session()?.theme).toBe(GERARD);
       await toucher(montage, bouton(montage.racine, 'Manche suivante'));
 
       expect(THEMES_BOMBE).toContain(sessionEnregistree(montage.stockage).theme);

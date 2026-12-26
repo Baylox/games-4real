@@ -118,6 +118,16 @@ familles cochées sont tirés, et un thème n'est pas rejoué tant qu'il en rest
 sélection : les thèmes déjà joués sont gardés sur l'appareil. Une partie enregistrée avant les
 familles se reprend avec tous les thèmes.
 
+Dans le volet « Les thèmes », le lien « Thèmes de la famille » ouvre l'écran (`#/la-bombe/themes-de-la-famille`)
+où la famille écrit ses propres thèmes. Un thème est nettoyé (espaces en trop retirés), non vide, de
+60 caractères au plus, sans doublon (sans tenir compte de la casse, des accents ni de l'apostrophe),
+et la liste compte 50 thèmes au plus. Les thèmes sont gardés sur l'appareil (clé
+`la-bombe:themes-famille`) ; ils forment la famille « Thèmes de la famille », qui n'apparaît dans le
+volet qu'à partir d'un thème et qui est décochée par défaut (son état coché est gardé sous la clé
+`la-bombe:themes-famille-coches`). Si on la vide, elle disparaît du choix et ne compte plus. Ces
+thèmes ne voyagent pas encore avec « Changer de téléphone ». Sur la carte du thème, un mot plus large
+que l'écran se coupe plutôt que de déborder.
+
 La famille « Pour les petits » a été retirée. Une partie enregistrée qui ne gardait qu'elle se
 termine en tirant dans tous les thèmes ; si elle gardait d'autres familles, seules celles-ci
 comptent. Un appareil qui ne gardait qu'elle revient aux familles par défaut, toutes cochées. Pour

@@ -1,0 +1,36 @@
+.themes-famille__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.themes-famille__entete-liste {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-3);
+}
+
+// Le bouton reste à droite du thème tant qu'il tient en entier, et passe dessous sinon.
+.themes-famille__theme {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--espace-3);
+  padding-right: var(--espace-2);
+}
+
+// Un thème passe à la ligne à ses espaces et à ses traits d'union, sans césure au milieu d'un mot.
+// Seul un mot plus large que l'écran se coupe, plutôt que de déborder.
+.themes-famille__texte {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: var(--espace-1);
+  overflow-wrap: break-word;
+  hyphens: manual;
+  font-weight: 600;
+}
+
+.themes-famille__retirer {
+  flex: none;
+  font-size: var(--taille-detail);
+}

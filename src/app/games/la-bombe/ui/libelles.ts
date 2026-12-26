@@ -66,6 +66,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         lignes: [
           'Il est tiré au sort dans les familles cochées avant la partie : À table, Voyages…',
           'Il ne revient pas tant qu’il en reste d’autres.',
+          'Tu peux écrire tes propres thèmes avant la partie : touche « Thèmes de la famille ».',
         ],
       },
       {

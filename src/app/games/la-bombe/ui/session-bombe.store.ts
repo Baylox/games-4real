@@ -26,6 +26,7 @@ import {
 import type { SessionBombe } from '../session/types';
 import { estSessionBombe } from '../session/validation';
 import { partiePourHistorique } from './historique-partie';
+import { ThemesFamilleService } from './themes-famille.service';
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionBombe | null =>
   valeur === null || estSessionBombe(valeur);
@@ -41,6 +42,8 @@ export class SessionBombeStore {
   private readonly historique = inject(HistoriqueService);
   private readonly alea = inject(ALEA);
   private readonly horloge = inject(HORLOGE);
+  /** Relus à chaque tirage : un thème retiré entre deux manches ne sort plus. */
+  private readonly themesFamille = inject(ThemesFamilleService).themes;
   private readonly etat = signal<SessionBombe | null>(
     this.stockage.lire<SessionBombe | null>(CLE_SESSION_BOMBE, null, estSessionOuRien),
   );
@@ -74,7 +77,7 @@ export class SessionBombeStore {
     this.enregistrer(
       demarrerSession(
         configuration,
-        themesAJouer(configuration),
+        themesAJouer(configuration, this.themesFamille()),
         themesJoues,
         this.alea,
         this.horloge,
@@ -111,13 +114,23 @@ export class SessionBombeStore {
 
   mancheSuivante(): void {
     this.appliquer((session) =>
-      mancheSuivante(session, themesAJouer(session.configuration), this.alea, this.horloge),
+      mancheSuivante(
+        session,
+        themesAJouer(session.configuration, this.themesFamille()),
+        this.alea,
+        this.horloge,
+      ),
     );
   }
 
   rejouer(): void {
     this.appliquer((session) =>
-      rejouer(session, themesAJouer(session.configuration), this.alea, this.horloge),
+      rejouer(
+        session,
+        themesAJouer(session.configuration, this.themesFamille()),
+        this.alea,
+        this.horloge,
+      ),
     );
   }
 

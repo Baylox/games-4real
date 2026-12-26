@@ -1,7 +1,13 @@
 import type { Stockage } from '../../../core/stockage/stockage';
 import { famillesCochees, famillesEcartees } from '../domaine/familles';
-import { CLE_FAMILLES_ECARTEES_BOMBE, CLE_REGLAGES_BOMBE, CLE_THEMES_JOUES_BOMBE } from './cles';
+import {
+  CLE_FAMILLES_ECARTEES_BOMBE,
+  CLE_REGLAGES_BOMBE,
+  CLE_THEMES_FAMILLE_COCHES_BOMBE,
+  CLE_THEMES_JOUES_BOMBE,
+} from './cles';
 import { FAMILLES_BOMBE } from './donnees';
+import { ID_FAMILLE_THEMES, themesFamilleEnregistres } from './themes-famille';
 
 /** La famille « Pour les petits », retirée : le jeu s'adresse à des adultes. */
 const FAMILLE_RETIREE = 'pour-les-petits';
@@ -46,11 +52,25 @@ function neGardaitQueLaFamilleRetiree(ecartees: readonly string[]): boolean {
   );
 }
 
+const estVrai = (valeur: unknown): valeur is true => valeur === true;
+
 /**
- * Les familles cochées sur l'appareil, dans l'ordre des familles. Sur un appareil neuf, toutes sauf
- * « Jeux de lettres » ; sur un appareil qui a déjà joué sans y toucher, toutes, comme avant.
+ * « Thèmes de la famille » ne compte que cochée exprès et tant qu'elle a un thème : vidée, elle
+ * disparaît de la configuration et ne peut pas laisser lancer une partie sans thème.
  */
-export function lireFamillesCochees(stockage: Stockage): string[] {
+function themesFamilleCoches(stockage: Stockage): boolean {
+  return (
+    stockage.lire<boolean>(CLE_THEMES_FAMILLE_COCHES_BOMBE, false, estVrai) &&
+    themesFamilleEnregistres(stockage).length > 0
+  );
+}
+
+/**
+ * Les familles du jeu cochées sur l'appareil, dans l'ordre des familles. Sur un appareil neuf,
+ * toutes sauf « Jeux de lettres » ; sur un appareil qui a déjà joué sans y toucher, toutes, comme
+ * avant.
+ */
+function famillesDuJeuCochees(stockage: Stockage): string[] {
   const ecartees = stockage.lire<string[]>(
     CLE_FAMILLES_ECARTEES_BOMBE,
     aDejaJoue(stockage) ? [] : [...FAMILLES_DECOCHEES_PAR_DEFAUT],
@@ -62,11 +82,25 @@ export function lireFamillesCochees(stockage: Stockage): string[] {
   return famillesCochees(toutes(), ecartees);
 }
 
+/**
+ * Les familles cochées sur l'appareil, dans l'ordre où elles s'affichent : « Thèmes de la
+ * famille » en tête si elle est cochée, puis celles du jeu.
+ */
+export function lireFamillesCochees(stockage: Stockage): string[] {
+  const duJeu = famillesDuJeuCochees(stockage);
+  return themesFamilleCoches(stockage) ? [ID_FAMILLE_THEMES, ...duJeu] : duJeu;
+}
+
+/**
+ * Les familles du jeu se retiennent par celles qu'on décoche : une famille ajoutée au jeu plus tard
+ * arrive cochée. « Thèmes de la famille », elle, se retient cochée : elle ne l'est pas d'emblée.
+ */
 export function enregistrerFamillesCochees(stockage: Stockage, cochees: readonly string[]): void {
   stockage.ecrire(CLE_FAMILLES_ECARTEES_BOMBE, [
     ...famillesEcartees(toutes(), cochees),
     FAMILLE_RETIREE,
   ]);
+  stockage.ecrire(CLE_THEMES_FAMILLE_COCHES_BOMBE, cochees.includes(ID_FAMILLE_THEMES));
 }
 
 /**

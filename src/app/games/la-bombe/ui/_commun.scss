@@ -72,6 +72,10 @@
 @mixin theme {
   @include mots-entiers;
 
+  // Un thème écrit par la famille peut porter un mot plus large que la carte : ce mot-là se coupe,
+  // plutôt que de déborder. Les thèmes du jeu n'en ont pas (voir `themes.test.ts`).
+  overflow-wrap: anywhere;
+
   font-family: var(--police-titre);
   font-size: calc(1.667rem * var(--echelle-titre));
   line-height: 1.15;
