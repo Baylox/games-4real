@@ -1,0 +1,1 @@
+import{n as l}from"./chunk-OKyBWBR5.js";export{l as configurationRetenue};

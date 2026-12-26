@@ -1,0 +1,17 @@
+{
+  "name": "La Veillée",
+  "short_name": "La Veillée",
+  "description": "Des jeux de veillée pour une tablée d’adultes, sur un seul téléphone qu’on se passe.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16233f",
+  "theme_color": "#16233f",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,1 @@
+function s(n){let t=n.split(/\s+|(?<=-)/);return Math.max(1,...t.map(e=>e.length))}export{s as t};

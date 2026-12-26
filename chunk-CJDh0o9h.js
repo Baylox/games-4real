@@ -1,0 +1,1 @@
+import{n as l}from"./chunk-JzhTyp-h.js";export{l as configurationRetenue};

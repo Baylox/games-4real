@@ -1,0 +1,1 @@
+function e(r,E){let o=E-r;return o>=0&&o<500}export{e as t};

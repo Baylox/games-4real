@@ -1,0 +1,1 @@
+function l(r,n){return Math.floor(n()*r)}function a(r,n){let e=[...r];for(let t=e.length-1;t>0;t--){let o=l(t+1,n);[e[t],e[o]]=[e[o],e[t]]}return e}export{l as n,a as t};
