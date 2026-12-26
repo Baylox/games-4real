@@ -241,6 +241,36 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'tours-joues')).toBe('1 tour joué');
     });
 
+    it('cinq pièces écartées : plus de « Relancer », la consigne dit que la partie est nulle', async () => {
+      const montage = await monter();
+      montage.tirer(HASARD.pion);
+      await toucher(montage, 'Lancer le dé');
+      for (let relance = 1; relance <= 4; relance += 1) {
+        montage.avancer(1_000);
+        montage.tirer(0);
+        await toucher(montage, 'Relancer');
+        expect(absent(montage.racine, 'consigne-sans-relance')).toBe(true);
+      }
+      expect(texte(montage.racine, 'nom-piece')).toBe('Dame');
+      expect(bouton(montage.racine, 'Relancer')).toBeDefined();
+
+      montage.avancer(1_000);
+      await toucher(montage, 'Relancer');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
+      expect(bouton(montage.racine, 'Relancer')).toBeUndefined();
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Coup joué'));
+      expect(bouton(montage.racine, 'Fin de partie')).toBeDefined();
+      expect(texte(montage.racine, 'consigne-sans-relance')).toBe(
+        'Plus de relance. Si elle ne bouge pas non plus, la partie est nulle : touche « Fin de partie ».',
+      );
+
+      montage.avancer(1_000);
+      await toucher(montage, 'Coup joué');
+      expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+      expect(absent(montage.racine, 'consigne-sans-relance')).toBe(true);
+    });
+
     it('un double toucher sur « Relancer » ne relance pas deux fois', async () => {
       const montage = await monter();
       montage.tirer(HASARD.tour);

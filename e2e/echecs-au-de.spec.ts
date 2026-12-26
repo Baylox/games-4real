@@ -172,6 +172,7 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
     // L'heure du lancer est gardée aussi : rechargée vite, la page ignore encore un double toucher.
     await page.waitForTimeout(APRES_LE_LANCER);
+
     await jouerLeCoup(page);
     await expect(trait).toHaveText('À Jean-Baptiste de jouer');
 
@@ -206,6 +207,28 @@ for (const affichage of AFFICHAGES) {
     await clore(page);
     await expect(trait).toHaveText('À Jean-Baptiste de jouer');
     await expect(page.getByTestId('camp-au-trait')).toHaveText('Blancs');
+  });
+}
+
+for (const affichage of AFFICHAGES) {
+  test(`cinq pièces écartées : la sixième est imposée, « Relancer » laisse place à la consigne de nulle, affichage ${affichage}`, async ({
+    page,
+  }) => {
+    await choisirLAffichage(page, affichage);
+    await inscrireLesJoueurs(page, ['Léa', 'Bruno']);
+    await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+    await page.getByRole('link', { name: /^Échecs au dé/ }).click();
+    await toucher(page, 'Commencer');
+
+    await toucher(page, 'Lancer le dé');
+    for (let relance = 0; relance < PIECES.length - 1; relance += 1) {
+      await page.waitForTimeout(APRES_LE_LANCER);
+      await toucher(page, 'Relancer');
+    }
+    await expect(page.getByRole('button', { name: 'Relancer' })).toHaveCount(0);
+    await expect(page.getByTestId('consigne-sans-relance')).toContainText('la partie est nulle');
+    await expect(page.getByRole('button', { name: 'Coup joué' })).toBeFocused();
+    await verifier(page, 'sixieme-piece');
   });
 }
 
