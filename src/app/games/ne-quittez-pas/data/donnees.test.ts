@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { JEUX_DE_SCENE, QUESTIONS, REACTIONS } from '../session/donnees';
+import { JEUX_DE_SCENE, LISTES, QUESTIONS, REACTIONS } from '../session/donnees';
+import informateur from './informateur.json';
 
 const toutes = [...QUESTIONS, ...REACTIONS];
 
@@ -42,5 +43,13 @@ describe('les petits jeux demandés', () => {
       assert.ok(jeu.split(/\s/).length <= 8, jeu);
       assert.doesNotMatch(jeu, /vite|dépêche/i, jeu);
     }
+  });
+});
+
+describe('les listes données à la session', () => {
+  it('prennent chacune leur liste du fichier de l’informateur', () => {
+    assert.deepEqual(LISTES.questions, informateur.questions);
+    assert.deepEqual(LISTES.reactions, informateur.reactions);
+    assert.deepEqual(LISTES.jeux, informateur.jeux);
   });
 });
