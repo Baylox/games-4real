@@ -9,6 +9,7 @@ src/app/
     joueurs/            liste des prénoms, joueurs en pause, qui commence : règles pures + JoueursService
     scores/             cumul et classement : règles pures + ScoresService
     historique/         parties terminées et titres de la soirée : règles pures + HistoriqueService
+    dernier-jeu/        le dernier jeu lancé, pour « Rejouer » et « Reprendre la partie » : pur
     palmares/           soirées archivées (au plus 30, relues soirée par soirée) et tableau des
                         victoires : règles pures + PalmaresService, qui date l'archive avec HORLOGE
     preferences/        réglages mémorisés (affichage du mot, sons, vibrations, confort de lecture) : règles pures + services
@@ -17,6 +18,7 @@ src/app/
     veille/             l'écran reste allumé sur toute route `/<jeu>/partie` : règle pure, branchée une
                         seule fois dans AppComponent (Screen Wake Lock, sans effet s'il manque)
     vibration/          fait vibrer le téléphone, sans effet s'il ne sait pas vibrer
+    navigation/         après un changement d'écran, rend le focus perdu au titre du nouvel écran
     son/                sons décrits note par note (pur) et joués par Web Audio, sans fichier audio
     installation/       faut-il proposer d'installer l'appli, et comment : règle pure + InstallationService,
                         branché dans AppComponent, qui écoute `beforeinstallprompt` et `appinstalled`
