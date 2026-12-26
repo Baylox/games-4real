@@ -441,6 +441,29 @@ describe('PartieFilousComponent', () => {
     expect(titre(racine)).toBe('Pli 1 sur 6');
   });
 
+  it('aux annonces, le focus passe au titre à chaque nouveau joueur, puis à la liste', async () => {
+    const montage = await monter(choisirTous());
+    const { racine } = montage;
+    /** Un vrai toucher pose le focus sur la tuile avant le clic. */
+    const toucherAvecFocus = async (libelle: string): Promise<void> => {
+      montage.attendre();
+      const tuile = bouton(racine, libelle);
+      tuile.focus();
+      tuile.click();
+      await montage.fixture.whenStable();
+    };
+    await toucherAvecFocus('Le jumeau');
+    expect(titre(racine)).toBe('Qu’annonce Bruno ?');
+    expect(document.activeElement).toBe(racine.querySelector('h1'));
+    await toucherAvecFocus('Le suiveur');
+    expect(titre(racine)).toBe('Qu’annonce Chloé ?');
+    expect(document.activeElement).toBe(racine.querySelector('h1'));
+    await toucherAvecFocus('Le discret');
+    await toucherAvecFocus('Le discret');
+    expect(titre(racine)).toBe('Les annonces');
+    expect(document.activeElement).toBe(racine.querySelector('h1'));
+  });
+
   it('un double toucher ne note pas l’annonce du suivant, et ne corrige rien', async () => {
     const montage = await monter(choisirTous());
     const { fixture, racine } = montage;
