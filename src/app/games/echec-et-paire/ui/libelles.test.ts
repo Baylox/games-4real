@@ -251,7 +251,7 @@ describe('libellés d’Échec et paire', () => {
 
   it('rappelle au joueur au trait qu’il déclare avant de finir son tour', () => {
     assert.equal(consigneDuTour(false), 'Une prise ou une accusation, pas les deux.');
-    assert.equal(consigneDuTour(true), 'Paire devinée\u00a0: prends les deux pièces.');
+    assert.equal(consigneDuTour(true), 'Paire adverse trouvée\u00a0: prends ses deux pièces.');
   });
 
   it('compte les accusations restantes sur « J’accuse »', () => {

@@ -48,7 +48,9 @@ export function reglesDuJeu(): ReglesDuJeu {
         lignes: [
           'Sans appel, pas d’indice : c’est le seul moyen de savoir qui est du même camp.',
           'Les honnêtes veulent faire décrocher un honnête : il répétera son indice sans mentir.',
-          'Les voleurs veulent décrocher aussi. Si aucun d’eux ne vole, ils perdent.',
+          'Les voleurs veulent décrocher aussi. Celui qui décroche peut mentir sur son indice.',
+          'Deux voleurs qui décrochent sont plus durs à trouver qu’un seul.',
+          'À 4, 7 ou 8 joueurs : si aucun voleur ne décroche, les voleurs perdent.',
         ],
       },
       {
@@ -93,6 +95,7 @@ export function reglesDuJeu(): ReglesDuJeu {
           'On accuse seulement ceux qui ont décroché. Tout le monde vote, jamais contre soi.',
           'Un voleur qui n’a pas décroché n’a rien volé. Personne ne l’accuse, mais il gagne ou perd avec les voleurs.',
           'Aucun tableau volé : les honnêtes gagnent. Un tableau volé à chaque appel : les voleurs gagnent. Personne n’accuse.',
+          'À 5 ou 6 joueurs, cela n’arrive jamais : il y a toujours quelqu’un à accuser.',
           'Égalité, et vous ne savez pas qui accuser : discutez encore, puis pointez de nouveau. Une seconde égalité : les voleurs gagnent.',
         ],
       },
@@ -276,10 +279,13 @@ export function chapeauFin(raison: Raison, vols: number): string {
   }
 }
 
-/** Le récit face au vrai indice. Un honnête n'a pas le droit de mentir : il s'est trompé. */
+/**
+ * Le récit face au vrai indice : un récit changé peut tomber juste par hasard, on ne dit donc pas
+ * qu'il est faux. Un honnête n'a pas le droit de mentir : il s'est trompé.
+ */
 export function verdictDuRecit(tuyau: Tuyau, recit: Tuyau, voleur: boolean): string {
   if (memePaire(tuyau.paire, recit.paire) && tuyau.memeCamp === recit.memeCamp) {
-    return 'C’était vrai.';
+    return 'C’était bien son indice.';
   }
-  return voleur ? 'C’était faux.' : 'C’était une erreur.';
+  return voleur ? 'Ce n’était pas son indice.' : 'Ce n’était pas son indice\u00a0: une erreur.';
 }

@@ -52,6 +52,7 @@ describe('les règles de La taupe', () => {
       'jamais',
       'des coups à venir',
       'Quand il tombe à zéro, le camp a perdu',
+      'Le téléphone retient le temps pris par chaque joueur',
       'Les deux partenaires doivent être d’accord',
       'ceux qui ne jouent pas aux échecs sont jurés',
       'Deux fois par partie, chaque juré peut arrêter la pendule',

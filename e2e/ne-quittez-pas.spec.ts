@@ -296,7 +296,7 @@ test('les honnêtes gagnent : un voleur décroche, la table l’accuse', async (
   }
   await toucher(page, 'Accuser');
   await expect(page.getByTestId('question-posee')).toHaveCount(3);
-  await expect(page.getByTestId('jugement')).toHaveText('C’était vrai.');
+  await expect(page.getByTestId('jugement')).toHaveText('C’était bien son indice.');
   await rejouerLaNuit(page);
   await expect(titre(page)).toHaveText('Les honnêtes gagnent');
   await expect(page.getByTestId('voleur')).toHaveText(
@@ -390,7 +390,7 @@ test('les voleurs gagnent : une égalité, un voleur ment, et la table accuse un
   await toucher(page, 'Accuser');
   for (const [rang, prenom] of appeles.entries()) {
     if (tousLesVoleurs.includes(prenom)) {
-      await expect(page.getByTestId('jugement')).toHaveText('C’était faux.');
+      await expect(page.getByTestId('jugement')).toHaveText('Ce n’était pas son indice.');
       await expect(page.getByTestId('vol')).toHaveText('Un tableau a disparu.');
     }
     await toucher(page, rang === APPELS_A_CINQ - 1 ? 'Qui a gagné\u00a0?' : 'Appel suivant');

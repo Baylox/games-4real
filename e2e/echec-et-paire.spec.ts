@@ -312,7 +312,9 @@ test('par élimination, la paire ne fait plus de doute : on ne peut plus l’acc
   await moitie(page, 'noirs').click();
 
   await expect(jAccuse).toBeDisabled();
-  await expect(cote(page, 'blancs')).toContainText('Paire devinée\u00a0: prends les deux pièces.');
+  await expect(cote(page, 'blancs')).toContainText(
+    'Paire adverse trouvée\u00a0: prends ses deux pièces.',
+  );
   await prendre(page, 'blancs', PIECE[paireDeBruno]);
   await annonce(page, 'Touché, Léa : plus qu’une');
 });
