@@ -28,14 +28,23 @@ Dossier `e2e/`, avec Playwright (`npm run e2e`), sur un téléphone simulé.
 - **L'intrus** (`e2e/intrus.spec.ts`) : une partie complète à 5 joueurs dans un téléphone simulé, en
   lisant les mots affichés pour savoir qui est l'intrus, une partie où le dindon se fait éliminer,
   une partie où les inséparables sortent ensemble, puis la reprise d'une partie après rechargement.
-- **Confort et podium**, à 360 px de large : les prénoms, le confort de lecture et les mots de la
-  famille (écrire une paire, la cocher, la jouer), et le podium, où chaque gage du dernier doit
-  tenir dans sa carte, en gros et bien contrasté.
+- **Les joueurs** (`e2e/joueurs.spec.ts`) : aucun prénom coupé en plein mot à 360 px, le tirage au
+  sort de qui commence sans casser l'ordre de la tablée, et la couleur de chacun, la même partout.
+- **Les mots de la famille** (`e2e/mots-famille.spec.ts`), à 360 px : écrire une paire, la cocher, la
+  jouer.
+- **Le podium** (`e2e/podium.spec.ts`), à 360 px : les marches et les ex æquo sans prénom coupé, chaque
+  gage du dernier dans sa carte, la page du classement, « Nouvelle soirée » et la remise à zéro.
+- **« Rejouer »** (`e2e/rejouer.spec.ts`) : les réglages retenus relancent une partie, et le bouton
+  s'efface quand les joueurs présents ne permettent plus le jeu.
 - **Le palmarès** (`e2e/palmares.spec.ts`) : deux soirées terminées jusqu'à « Nouvelle soirée », à
   des dates fixées par `page.clock`, puis lues au palmarès avec de longs prénoms, en affichage
   habituel, grand texte et fort contraste.
-- **Lecture facile** : les écrans des jeux, les joueurs et l'installation se vérifient aussi en
-  lecture facile, seule et avec le grand texte (`AFFICHAGES`, `e2e/confort.ts`).
+- **Les cinq affichages** (`AFFICHAGES`, `e2e/confort.ts`) : habituel, grand texte, fort contraste,
+  lecture facile, et lecture facile avec grand texte. Les écrans des jeux, les joueurs,
+  l'installation et « Rejouer » y passent tous.
+- **Le confort de lecture** (`e2e/confort-lecture.spec.ts`) : les réglages gardés après un
+  rechargement et jusque dans les jeux, le fort contraste qui suit le système tant que le joueur n'a
+  rien choisi, la police et l'espacement de la lecture facile.
 - **La bombe** (`e2e/la-bombe.spec.ts`) : l'horloge de la page est pilotée par `page.clock` : une
   partie complète de 3 manches à 3 joueurs jusqu'au gagnant, des manches jouées avec la seule
   famille « Souvenirs » (choix gardé après rechargement, lancement bloqué sans famille), la reprise
@@ -52,14 +61,14 @@ Dossier `e2e/`, avec Playwright (`npm run e2e`), sur un téléphone simulé.
   de sable, et un ancien texte de « Changer de téléphone » se reprend.
 - **La carte d'installation** (`e2e/installation.spec.ts`) : `beforeinstallprompt` simulé,
   « Installer » qui ouvre l'invite, « Plus tard » tenu 30 jours (`page.clock`), Safari d'iPhone et
-  ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les trois affichages.
+  ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les cinq affichages.
 - **« Changer de téléphone »** (`e2e/changer-de-telephone.spec.ts`) : les réglages copiés,
   l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; un texte
-  abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les trois affichages.
+  abîmé ne change rien ; le volet et sa confirmation tiennent à 360 px dans les cinq affichages.
 - **Les complices** (`e2e/les-complices.spec.ts`) : une victoire de chaque camp, des complices qui
   se trompent de partenaire, une carte relue, un rechargement à chaque étape sans rien révéler, une
   partie commencée avec les anciennes questions ou dans l’ancien ordre, un téléphone qui a joué à
-  l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
+  l’ancien quiz, et chaque écran à 360 × 740 avec de longs prénoms dans les cinq affichages.
 - **Ne quittez pas** (`e2e/ne-quittez-pas.spec.ts`) : la partie en exemple et le rappel des deux
   buts, une victoire de chaque camp à 5, un mensonge, une égalité tranchée par celui qui vient de
   raccrocher, deux égalités à l’aube, un rechargement en plein appel, une partie enregistrée avec
@@ -83,19 +92,27 @@ Dossier `e2e/`, avec Playwright (`npm run e2e`), sur un téléphone simulé.
   chaque écran sans débordement.
 - **La taupe** (`e2e/la-taupe.spec.ts`), à 360 × 740 : la taupe qui s'échappe, démasquée avec des
   jurés qui interrogent, ou dont le camp gagne, une nulle, un rechargement à chaque étape sans rien
-  révéler, et chaque écran avec de longs prénoms dans les trois affichages.
+  révéler, et chaque écran avec de longs prénoms dans les cinq affichages.
+- **La démo d'échecs** (`e2e/demo-echecs.spec.ts`) : chaque démo parcourue d'un bout à l'autre à
+  360 px, au clavier aussi, et la pièce qui ne glisse pas si le téléphone demande moins d'animations.
+- **« Écouter »** (`e2e/ecouter-les-regles.spec.ts`) : les règles enregistrées se lisent même sans
+  voix sur le téléphone, puis s'arrêtent.
+- **Le clavier** (`e2e/focus-visible.spec.ts`) : l'élément qui a le focus reste au-dessus de la barre
+  du bas.
+- **Les menus déroulants** (`e2e/menus-deroulants.spec.ts`) : ils gardent la police et la taille du
+  site.
 - **Position à l'ouverture** : dans L'intrus et La bombe, en grand texte à 360 × 740, chaque écran
   de la partie s'ouvre en haut de page, même quitté tout en bas, et ne bouge pas pendant qu'on y
   agit.
 - **Les faussaires** (`e2e/les-faussaires.spec.ts`) : une partie gagnée par chaque camp, une partie
   complète à 5 et deux à 4, les faux retrouvés en comparant les télégrammes lus aux camps et aux
   confirmations, une égalité tranchée par la table, la reprise en pleine nuit sans rien révéler, le
-  minuteur du débat, et chaque écran à 360 × 740 avec de longs prénoms dans les trois affichages.
+  minuteur du débat, et chaque écran à 360 × 740 avec de longs prénoms dans les cinq affichages.
 - **Les filous** (`e2e/les-filous.spec.ts`) : une partie complète avec un contrat réussi, un
   découvert et un raté, les points de chacun, une annonce et des plis corrigés, une manche
   enregistrée sans annonces, la relecture d’un contrat, un rechargement à chaque étape sans rien
   révéler, une partie d’avant les points laissée de côté, et chaque écran à 360 × 740 avec cinq
-  longs prénoms dans les trois affichages.
+  longs prénoms dans les cinq affichages.
 - **Les points** : les scénarios les lisent avec `lignesDuClassement` (`e2e/classement.ts`), qui
   ouvre la page du classement puis revient : ils prouvent ainsi que recharger ou rouvrir un écran de
   fin ne les compte pas deux fois.

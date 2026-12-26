@@ -23,13 +23,14 @@ dans les téléphones.
 Après une première visite avec du réseau, le site se recharge et se joue entièrement sans réseau.
 
 - **Comment** : le build de production embarque le service worker d'Angular
-  (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, quelques secondes
-  après l'affichage de l'application, il télécharge tout le site (page, scripts, styles, polices,
-  icônes, manifeste, moins de 1 Mo) et le garde dans le cache du navigateur. Ensuite il répond
-  lui-même, avec ou sans réseau. Les polices `.woff`, repli que `@fontsource` place derrière le
-  `.woff2`, restent dans le build mais ne sont pas mises en cache : un navigateur qui fait tourner
-  un service worker lit toujours le `.woff2` (`src/ngsw-config.test.ts`). Avant de partir sans
-  réseau, laisser donc le site ouvert une dizaine de secondes.
+  (`@angular/service-worker`, réglé par `ngsw-config.json`). À la première visite, au plus 30
+  secondes après l'affichage de l'application, il télécharge tout le site (page, scripts, styles,
+  polices, icônes, manifeste, voix des règles : environ 5 Mo, dont 3,7 de voix) et le garde dans le
+  cache du navigateur. Ensuite il répond lui-même, avec ou sans réseau. Les polices `.woff`, repli
+  que `@fontsource` place derrière le `.woff2`, restent dans le build mais ne sont pas mises en
+  cache : un navigateur qui fait tourner un service worker lit toujours le `.woff2`
+  (`src/ngsw-config.test.ts`). Avant de partir sans réseau, laisser donc le site ouvert une minute,
+  plus longtemps si le réseau est lent.
 - **Où** : il est enregistré dans `src/app/app.config.ts` par un chemin relatif (`ngsw-worker.js`),
   résolu depuis `<base href>` : en ligne, sa portée est `/games-4real/`, comme le `start_url` et le
   `scope` du manifeste. Le site reste installable sur l'écran d'accueil.
@@ -69,7 +70,7 @@ nouvelle version est servie à l'ouverture suivante.
 
 Pour forcer la mise à jour sur un téléphone :
 
-1. ouvrir le site avec du réseau et attendre une dizaine de secondes ;
+1. ouvrir le site avec du réseau et attendre une minute ;
 2. fermer l'onglet (ou l'application installée sur l'écran d'accueil), puis le rouvrir.
 
 Ne pas « effacer les données du site » pour cela : les joueurs, les scores et la partie en cours
