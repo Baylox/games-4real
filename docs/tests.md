@@ -11,6 +11,8 @@ historique des paires, sérialisation), stockage tolérant, joueurs, scores, lib
 toujours injecté (`alea`) : les tests rejouent des centaines de graines. L'heure l'est aussi
 (`horloge`), pour le minuteur de discussion. Ils couvrent aussi `scripts/e2e-cibles.ts`, qui choisit
 les scénarios e2e d'une pull request.
+`src/app/cles-stockees.test.ts` fige le nom exact de chaque clé `CLE_…` enregistrée : en
+renommer une est un choix explicite, avec migration, pas un accident.
 
 ## Composants
 

@@ -5,7 +5,10 @@ import { fautesDeLectureFacile } from '../ui/regles/aides-test';
 import {
   annonceDuFlair,
   defiDuFlair,
+  libelleChoix,
   libelleDame,
+  libelleFin,
+  libelleQuestion,
   libelleJustes,
   libelleVerdict,
   reglesDuPari,
@@ -47,7 +50,36 @@ describe('les mots du pari de la table', () => {
 
   it('accorde le nombre de paris justes', () => {
     assert.equal(net(libelleJustes(0)), '0 pari juste');
+    assert.equal(net(libelleJustes(1)), '1 pari juste');
     assert.equal(net(libelleJustes(2)), '2 paris justes');
+    assert.equal(net(libelleJustes(3)), '3 paris justes');
+  });
+
+  it('nomme chaque fin pariable', () => {
+    assert.equal(libelleFin('paire'), 'Paire prise');
+    assert.equal(libelleFin('mat'), 'Mat ou abandon');
+    assert.equal(libelleFin('temps'), 'Au temps');
+    assert.equal(libelleFin('nulle'), 'Nulle');
+  });
+
+  it('pose chaque question du pari', () => {
+    assert.equal(libelleQuestion('vainqueur'), 'Qui gagne\u00a0?');
+    assert.equal(libelleQuestion('dame'), 'Qui perd sa dame en premier\u00a0?');
+    assert.equal(libelleQuestion('fin'), 'Comment ça finit\u00a0?');
+  });
+
+  it('écrit le choix de chaque pari comme on le dit à voix haute', () => {
+    assert.equal(
+      libelleChoix({ question: 'dame', choix: 'personne', verdict: 'juste' }),
+      'Personne',
+    );
+    assert.equal(libelleChoix({ question: 'dame', choix: 'Bruno', verdict: 'rate' }), 'Bruno');
+    assert.equal(
+      libelleChoix({ question: 'fin', choix: 'mat', verdict: 'juste' }),
+      'Mat ou abandon',
+    );
+    assert.equal(libelleChoix({ question: 'fin', choix: 'paire', verdict: 'rate' }), 'Paire prise');
+    assert.equal(libelleChoix({ question: 'vainqueur', choix: 'Léa', verdict: 'juste' }), 'Léa');
   });
 });
 
