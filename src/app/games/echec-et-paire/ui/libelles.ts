@@ -277,7 +277,7 @@ export function etatDeLaPaire(etat: {
 /** Sous la moitié du joueur au trait, au-dessus de « J’ai pris… » et « J’accuse ». */
 export function consigneDuTour(paireDeduite: boolean): string {
   return paireDeduite
-    ? `Paire devinée${INS}: prends les deux pièces.`
+    ? `Paire adverse trouvée${INS}: prends ses deux pièces.`
     : 'Une prise ou une accusation, pas les deux.';
 }
 

@@ -74,7 +74,9 @@ describe('les règles de Ne quittez pas', () => {
       'sans que personne le voie',
       'Un honnête le répète sans rien changer',
       'c’est le seul moyen de savoir qui est du même camp',
-      'Si aucun d’eux ne vole, ils perdent',
+      'Deux voleurs qui décrochent sont plus durs à trouver qu’un seul',
+      'À 4, 7 ou 8 joueurs : si aucun voleur ne décroche, les voleurs perdent',
+      'À 5 ou 6 joueurs, cela n’arrive jamais',
       'tirée au sort',
       'Elle ne peut pas refuser',
       'En cas d’égalité, la personne qui vient de raccrocher choisit',
@@ -310,9 +312,12 @@ describe('la fin', () => {
   it('compare chaque récit au vrai indice', () => {
     const [{ tuyau }] = finir([BRUNO, CHLOE, DAVID], [BRUNO]).appels;
     const faux = { ...tuyau, memeCamp: !tuyau.memeCamp };
-    assert.equal(verdictDuRecit(tuyau, tuyau, false), 'C’était vrai.');
-    assert.equal(verdictDuRecit(tuyau, faux, true), 'C’était faux.');
-    assert.equal(verdictDuRecit(tuyau, faux, false), 'C’était une erreur.');
+    assert.equal(verdictDuRecit(tuyau, tuyau, false), 'C’était bien son indice.');
+    assert.equal(verdictDuRecit(tuyau, faux, true), 'Ce n’était pas son indice.');
+    assert.equal(
+      verdictDuRecit(tuyau, faux, false),
+      'Ce n’était pas son indice\u00a0: une erreur.',
+    );
   });
 });
 

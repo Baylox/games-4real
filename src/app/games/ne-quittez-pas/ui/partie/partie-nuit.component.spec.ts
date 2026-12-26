@@ -519,7 +519,7 @@ describe('PartieNuitComponent', () => {
       await toucher(montage, choix(racine, 'Bruno'));
       await toucher(montage, bouton(racine, 'Accuser'));
       expect(elements(racine, 'question-posee')).toHaveLength(3);
-      expect(textes(racine, 'jugement')).toEqual(['C’était vrai.']);
+      expect(textes(racine, 'jugement')).toEqual(['C’était bien son indice.']);
       expect(textes(racine, 'vol')).toEqual(['Rien n’a disparu.']);
       await toucher(montage, bouton(racine, 'Appel suivant'));
       expect(titre(racine)).toBe('Bruno a décroché');

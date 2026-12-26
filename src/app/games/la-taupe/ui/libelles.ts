@@ -59,6 +59,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         titre: 'La pendule',
         lignes: [
           'Chaque camp a son temps, commun aux deux partenaires. Quand il tombe à zéro, le camp a perdu.',
+          'Le téléphone retient le temps pris par chaque joueur. Au jugement, il affiche celui des deux battus.',
           'On peut abandonner. Les deux partenaires doivent être d’accord.',
           'Mat ou abandon : touchez « Fin de partie », puis le camp vainqueur.',
         ],
