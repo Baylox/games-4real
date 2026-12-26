@@ -17,6 +17,7 @@
         [vu]="vue.vu"
         [libelleSuite]="libelles.libelleApresLecture(vue.dernier)"
         [mode]="modeLecture()"
+        [arriveeEcran]="store.arriveeEcran()"
         (lu)="store.voirLaCarte()"
         (apparition)="vibrer('mot')"
         (suivant)="store.passerLaCarte()"
@@ -177,6 +178,7 @@
         [vu]="true"
         libelleSuite="Reprendre la partie"
         [mode]="modeLecture()"
+        [arriveeEcran]="store.arriveeEcran()"
         (apparition)="vibrer('mot')"
         (suivant)="store.reprendre()"
       />

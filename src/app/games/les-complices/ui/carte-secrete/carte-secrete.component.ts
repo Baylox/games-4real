@@ -1,9 +1,11 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import {
   affichageApres,
   type EvenementAffichage,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { aideDeLaCarte, consigneLecture, introDeLAlibi, texteDuCamp } from '../libelles';
 import { PrenomComponent } from '../prenom/prenom.component';
@@ -35,6 +37,12 @@ export class CarteSecreteComponent {
   readonly vu = input.required<boolean>();
   readonly libelleSuite = input.required<string>();
   readonly mode = input.required<ModeAffichageMot>();
+  /**
+   * L'instant où l'écran est arrivé, `undefined` s'il est inconnu. Un appui qui suit cet instant
+   * de trop près est le second toucher d'un double toucher sur le bouton de l'écran précédent :
+   * il n'ouvre pas la carte.
+   */
+  readonly arriveeEcran = input<number | undefined>(undefined);
 
   readonly lu = output<void>();
   /**
@@ -44,6 +52,7 @@ export class CarteSecreteComponent {
   readonly apparition = output<void>();
   readonly suivant = output<void>();
 
+  private readonly horloge = inject(HORLOGE);
   private readonly idDuJoueur = computed(() => this.joueur().id);
   /** Se referme d'office quand le téléphone passe au joueur suivant. */
   protected readonly ouverte = linkedSignal({
@@ -58,7 +67,7 @@ export class CarteSecreteComponent {
 
   protected appliquer(evenement: EvenementAffichage): void {
     const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
-    if (ouverte === this.ouverte()) {
+    if (ouverte === this.ouverte() || (ouverte && this.appuiTropTot())) {
       return;
     }
     this.ouverte.set(ouverte);
@@ -69,6 +78,11 @@ export class CarteSecreteComponent {
       this.apparition.emit();
       this.lu.emit();
     }
+  }
+
+  private appuiTropTot(): boolean {
+    const arrivee = this.arriveeEcran();
+    return arrivee !== undefined && toucherTropRapproche(arrivee, this.horloge());
   }
 
   protected passer(): void {

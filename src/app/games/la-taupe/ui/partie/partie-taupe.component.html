@@ -8,6 +8,7 @@
         [vu]="vue.joueur.vu"
         [dernier]="vue.joueur.dernier"
         [mode]="modeLecture()"
+        [arriveeEcran]="arriveeDuRole()"
         (lu)="store.voirRole()"
         (apparition)="vibrer('mot')"
         (suivant)="store.joueurSuivant()"

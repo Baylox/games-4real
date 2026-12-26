@@ -74,6 +74,8 @@ async function lireLesRoles(
     const bouton = page.getByTestId('bouton-mot');
     await expect(role).toHaveCount(0);
     await verifier(`role-ferme-${place}`);
+    // Appuyé dès l'arrivée de l'écran, le bouton ne montrerait rien : double toucher.
+    await page.clock.runFor(LE_TEMPS_DE_LIRE);
     await bouton.hover();
     const avant = await bouton.boundingBox();
     await page.mouse.down();

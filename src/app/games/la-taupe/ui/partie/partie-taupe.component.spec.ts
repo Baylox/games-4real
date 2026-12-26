@@ -8,6 +8,7 @@ import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_TAUPE } from '../../session/cles';
 import { demarrerSession } from '../../session/session';
@@ -85,7 +86,9 @@ async function toucherLaMoitie(montage: Montage, camp: 'blancs' | 'noirs'): Prom
   await montage.fixture.whenStable();
 }
 
+/** Le joueur maintient le bouton sous la carte, un peu après l'arrivée de l'écran. */
 async function lireLeRole(montage: Montage): Promise<string> {
+  ecoule += 1_000;
   const bouton = parId(montage, 'bouton-mot')!;
   bouton.dispatchEvent(new Event('pointerdown'));
   await montage.fixture.whenStable();
@@ -144,6 +147,7 @@ describe('PartieTaupeComponent', () => {
   it('montre le même écran à la taupe et aux autres, carte fermée comme ouverte, aux mots près', async () => {
     const montage = await monter(nouvelle());
     const empreinte = async (): Promise<string> => {
+      ecoule += 1_000;
       const bouton = parId(montage, 'bouton-mot')!;
       bouton.dispatchEvent(new Event('pointerdown'));
       await montage.fixture.whenStable();
@@ -214,6 +218,44 @@ describe('PartieTaupeComponent', () => {
     expect(TestBed.inject(HistoriqueService).parties()).toEqual([]);
     await toucher(montage, 'Rejouer');
     expect(titre(montage)).toBe('Passe le téléphone à Léa');
+  });
+
+  it('un double toucher sur « Rejouer » n’ouvre pas le rôle du premier joueur', async () => {
+    const montage = await monter(nouvelle());
+    await lireLesRoles(montage);
+    await toucher(montage, 'Commencer');
+    await matDesNoirs(montage);
+    await toucher(montage, 'Passer au vote');
+    await voterContre(montage, 'Léa');
+    await voterContre(montage, 'Tom');
+    await toucher(montage, 'Révéler la taupe');
+    const vibrer = vi.spyOn(TestBed.inject(VibrationService), 'vibrer');
+    await toucher(montage, 'Rejouer');
+    expect(titre(montage)).toBe('Passe le téléphone à Léa');
+
+    const appui = parId(montage, 'bouton-mot')!;
+    const suivant = (): HTMLButtonElement =>
+      [...montage.racine.querySelectorAll('button')].find((bouton) =>
+        bouton.textContent.includes('Joueur suivant'),
+      )!;
+    appui.dispatchEvent(new Event('pointerdown'));
+    await montage.fixture.whenStable();
+
+    expect(parId(montage, 'role')).toBeNull();
+    expect(vibrer).not.toHaveBeenCalled();
+    appui.dispatchEvent(new Event('pointerup'));
+    await montage.fixture.whenStable();
+    expect(suivant().disabled).toBe(true);
+
+    ecoule += DELAI_ENTRE_DEUX_TOUCHERS;
+    appui.dispatchEvent(new Event('pointerdown'));
+    await montage.fixture.whenStable();
+
+    expect(parId(montage, 'role')).not.toBeNull();
+    expect(vibrer).toHaveBeenCalledTimes(1);
+    appui.dispatchEvent(new Event('pointerup'));
+    await montage.fixture.whenStable();
+    expect(suivant().disabled).toBe(false);
   });
 
   it('juge un camp à court de temps', async () => {
