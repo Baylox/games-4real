@@ -167,4 +167,55 @@ describe('estSessionPaire', () => {
       );
     }
   });
+
+  it('reprend une partie enregistrée juste après une fausse accusation', () => {
+    const session = figer(accuser(commencee(), LEA, 'cavalier', apres(1_000)));
+
+    assert.deepEqual(session.annonce, { effet: 'fausse-accusation', joueur: LEA });
+    assert.equal(estSessionPaire(copie(session)), true);
+  });
+
+  it('refuse une étape valide dont un seul champ est abîmé', () => {
+    const decouverte = figer(prendreEnMain(demarrer()));
+    const pause = figer(mettreEnPause(auTourDeBruno(AVEC_PENDULE), apres(30_000)));
+    const cas: [string, SessionPaire, string, unknown][] = [
+      ['decouverte', decouverte, 'joueur', 2],
+      ['decouverte', decouverte, 'joueur', null],
+      ['decouverte', decouverte, 'enMain', 'oui'],
+      ['tour', commencee(), 'joueur', 2],
+      ['tour', commencee(), 'joueur', null],
+      ['tour', commencee(), 'debut', undefined],
+      ['tour', commencee(), 'debut', {}],
+      ['tour', commencee(), 'debut', { murale: DEBUT.murale, monotone: 'x' }],
+      ['tour', commencee(), 'debut', { murale: 'hier', monotone: DEBUT.monotone }],
+      ['pause', pause, 'joueur', 2],
+      ['pause', pause, 'joueur', null],
+      ['pause', pause, 'apresRechargement', undefined],
+    ];
+    for (const [phase, session, champ, valeur] of cas) {
+      const relue = copie(session);
+      const etape = relue['etape'] as Record<string, unknown>;
+      assert.equal(etape['phase'], phase);
+      assert.equal(estSessionPaire(relue), true, `${phase} valide`);
+      etape[champ] = valeur;
+      assert.equal(estSessionPaire(relue), false, `${phase}.${champ} = ${String(valeur)}`);
+    }
+  });
+
+  it('refuse des prises ou des accusations non entières ou négatives, accepte le maximum', () => {
+    const avec = (duel: Record<string, unknown>) => {
+      const session = copie(commencee());
+      session['duel'] = { ...(session['duel'] as object), ...duel };
+      return estSessionPaire(session);
+    };
+    const prises = (fou: number) => [
+      { tour: 0, fou, cavalier: 0 },
+      { tour: 0, fou: 0, cavalier: 0 },
+    ];
+    assert.equal(avec({ accusations: [0.5, 1] }), false);
+    assert.equal(avec({ prises: prises(0.5) }), false);
+    assert.equal(avec({ prises: prises(-1) }), false);
+    assert.equal(avec({ prises: prises(2) }), true);
+    assert.equal(avec({ prises: prises(3) }), false);
+  });
 });
