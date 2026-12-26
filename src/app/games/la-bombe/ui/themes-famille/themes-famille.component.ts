@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { themeEnDouble, verifierThemeFamille } from '../../session/themes-famille';
 import { ThemesFamilleService } from '../themes-famille.service';
 import {
+  annonceAjout,
   annonceRetrait,
   compteDeThemes,
   libelleRetrait,
@@ -33,6 +34,7 @@ export class ThemesFamilleComponent {
   private readonly themesFamille = inject(ThemesFamilleService);
   private readonly injecteur = inject(Injector);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
+  private readonly elementComplet = viewChild<ElementRef<HTMLElement>>('blocComplet');
   private readonly boutonsRetrait = viewChildren<ElementRef<HTMLButtonElement>>('boutonRetrait');
 
   protected readonly themes = this.themesFamille.themes;
@@ -40,7 +42,7 @@ export class ThemesFamilleComponent {
   protected readonly messageComplet = messageErreurThemeFamille('TROP_DE_THEMES', null);
   protected readonly compte = computed(() => compteDeThemes(this.themes().length));
 
-  /** Lue par la région de statut après un retrait. */
+  /** Lue par la région de statut après un ajout ou un retrait. */
   protected readonly annonce = signal('');
 
   protected readonly saisie = signal('');
@@ -63,10 +65,22 @@ export class ThemesFamilleComponent {
   protected ajouter(evenement: Event): void {
     evenement.preventDefault();
     if (this.themesFamille.ajouter(this.saisie()) === null) {
+      const theme = this.themes().at(-1);
       this.saisie.set('');
       this.ajoutTente.set(false);
-      this.annonce.set('');
-      this.champ()?.nativeElement.focus();
+      if (theme !== undefined) {
+        this.annonce.set(annonceAjout(theme));
+      }
+      if (this.complet()) {
+        // La liste est pleine : le formulaire disparaît avec son champ. Le focus va au
+        // message qui le remplace, pour qu'il soit lu au lieu de retomber sur la page.
+        afterNextRender(
+          { write: () => this.elementComplet()?.nativeElement.focus() },
+          { injector: this.injecteur },
+        );
+      } else {
+        this.champ()?.nativeElement.focus();
+      }
     } else {
       this.ajoutTente.set(true);
     }

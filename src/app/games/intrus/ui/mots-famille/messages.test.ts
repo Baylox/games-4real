@@ -4,6 +4,7 @@ import type { CodeErreurMotsFamille } from '../../session/mots-famille';
 import {
   AVERTISSEMENT_MOTS_FAMILLE,
   compteDePaires,
+  annonceAjout,
   annonceRetrait,
   libelleRetrait,
   messageErreurMotsFamille,
@@ -58,6 +59,10 @@ describe('textes de l’écran « Mots de la famille »', () => {
 
   it('nomme la paire dans le libellé du bouton qui la retire', () => {
     assert.equal(libelleRetrait(PAIRE), 'Retirer la paire Mamie Jeanne / Tata Odile');
+  });
+
+  it('annonce l’ajout d’une paire en la nommant', () => {
+    assert.equal(annonceAjout(PAIRE), 'Paire Mamie Jeanne / Tata Odile ajoutée.');
   });
 
   it('annonce le retrait d’une paire en la nommant', () => {

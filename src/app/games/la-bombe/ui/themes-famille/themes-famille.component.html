@@ -22,7 +22,7 @@
 </header>
 
 @if (complet()) {
-  <p class="etat-vide" data-testid="complet">{{ messageComplet }}</p>
+  <p class="etat-vide" data-testid="complet" tabindex="-1" #blocComplet>{{ messageComplet }}</p>
 } @else {
   <form class="themes-famille__formulaire" novalidate (submit)="ajouter($event)">
     <div class="champ">
