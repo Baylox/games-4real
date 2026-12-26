@@ -59,7 +59,14 @@ describe('estSessionPendule', () => {
   });
 
   it('refuse des temps restants illisibles', () => {
-    for (const restants of [[1_000], [1_000, -1], [1_000, 'beaucoup'], [1_000, null], 'tout']) {
+    for (const restants of [
+      [1_000],
+      [1_000, 1_000, 1_000],
+      [1_000, -1],
+      [1_000, 'beaucoup'],
+      [1_000, null],
+      'tout',
+    ]) {
       const session = copie(commencee());
       session['restants'] = restants;
       assert.equal(estSessionPendule(session), false, JSON.stringify(restants));
@@ -72,7 +79,10 @@ describe('estSessionPendule', () => {
       { phase: 'tour', joueur: 0, debut: { murale: 'hier', monotone: 1 } },
       { phase: 'tour', joueur: 0 },
       { phase: 'pause', joueur: 1 },
+      { phase: 'pause', joueur: 2, apresRechargement: false },
+      { phase: 'tour', joueur: 0, debut: { murale: 1, monotone: 'x' } },
       { phase: 'fin', issue: { comment: 'mat' } },
+      { phase: 'fin', issue: { comment: 'temps' } },
       { phase: 'fin', issue: { comment: 'pat', gagnant: 0 } },
       { phase: 'fin' },
       { phase: 'revanche' },
