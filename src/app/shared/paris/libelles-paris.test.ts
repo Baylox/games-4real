@@ -7,6 +7,7 @@ import {
   defiDuFlair,
   libelleDame,
   libelleJustes,
+  libelleVerdict,
   reglesDuPari,
 } from './libelles-paris';
 
@@ -36,6 +37,12 @@ describe('les mots du pari de la table', () => {
     assert.equal(net(libelleDame(1, duel)), 'Bruno (noirs)');
     assert.equal(libelleDame('personne', duel), 'Personne');
     assert.equal(libelleDame('inconnue', duel), 'On ne sait plus');
+  });
+
+  it('dit le verdict de chaque pari, « Ne compte pas » quand la table ne sait plus', () => {
+    assert.equal(libelleVerdict('juste'), 'Juste');
+    assert.equal(libelleVerdict('rate'), 'Raté');
+    assert.equal(libelleVerdict('annule'), 'Ne compte pas');
   });
 
   it('accorde le nombre de paris justes', () => {
