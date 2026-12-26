@@ -13,6 +13,12 @@ Dix jeux de bluff, de cartes et d'échecs, à jouer entre adultes autour de la t
 entièrement statique : ni serveur, ni compte, ni publicité. Les joueurs, les scores et la partie en
 cours restent dans le téléphone, et tout marche sans réseau après une première visite.
 
+<p align="center">
+  <img src="docs/captures/accueil.png" alt="L'accueil : les cinq joueurs, puis la liste des jeux" width="240">
+  <img src="docs/captures/les-faussaires.png" alt="Les faussaires : passer le téléphone et lire son télégramme en secret" width="240">
+  <img src="docs/captures/la-bombe.png" alt="La bombe : le thème, la mèche allumée et le bouton « Passé ! »" width="240">
+</p>
+
 ## Les jeux
 
 | Jeu                 | Joueurs | Matériel      | En une phrase                                                                |
