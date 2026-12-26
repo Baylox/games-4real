@@ -1,1 +1,0 @@
-import{g as de,o as Je,y as je}from"./chunk-C3NZVcZ0.js";export{Je as configurationRetenue};
