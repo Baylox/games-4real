@@ -8,6 +8,7 @@ import {
   annonceDeLaPiece,
   annonceDuTrait,
   bilanFin,
+  consigneSansRelance,
   descriptionSons,
   descriptionVibrations,
   exempleDePartie,
@@ -160,6 +161,13 @@ describe('les autres libellés', () => {
     assert.equal(titreFin(null), 'Nulle');
     assert.equal(bilanFin('victoire'), 'Roi pris ou abandon, sur l’échiquier.');
     assert.equal(bilanFin('nulle'), 'Personne ne gagne.');
+  });
+
+  it('disent quoi faire quand la sixième pièce est imposée : la nulle, avec « Fin de partie »', () => {
+    assert.equal(
+      consigneSansRelance(),
+      `Plus de relance. Si elle ne bouge pas non plus, la partie est nulle${INS}: touche «${INS}Fin de partie${INS}».`,
+    );
   });
 
   it('expliquent une configuration impossible', () => {

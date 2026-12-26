@@ -114,6 +114,14 @@ export function exempleDePartie(): ExempleDePartie {
   };
 }
 
+/**
+ * À la place de « Relancer », une fois les cinq autres pièces écartées : la sixième est imposée,
+ * et les règles disent que la partie est nulle si elle ne peut pas bouger non plus.
+ */
+export function consigneSansRelance(): string {
+  return `Plus de relance. Si elle ne bouge pas non plus, la partie est nulle${INS}: touche ${cite('Fin de partie')}.`;
+}
+
 /** Sous le réglage « Sons », sur l'écran de configuration. */
 export function descriptionSons(): string {
   return 'Le bruit du dé qui roule, à chaque lancer et à chaque relance.';
