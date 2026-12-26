@@ -169,6 +169,15 @@ describe('encoderReglages et decoderReglages', () => {
     });
   });
 
+  it('accepte un texte collé avec un message après le code', () => {
+    const texte = encoderReglages(REGLAGES);
+    const attendu = decoderReglages(texte);
+
+    assert.ok(attendu.ok);
+    assert.deepEqual(decoderReglages(`${texte} Merci !`), attendu);
+    assert.deepEqual(decoderReglages(`${texte}\nBisous`), attendu);
+  });
+
   it('remet en forme les prénoms et les mots avec des espaces en trop', () => {
     const resultat = decoderReglages(
       texteAutour({
@@ -225,6 +234,30 @@ describe('refus d’un texte', () => {
     assert.equal(refuse(texteAutour(CONTENU_VALIDE, 2)), 'VERSION_INCONNUE');
     assert.equal(refuse(texteAutour(CONTENU_VALIDE, 0)), 'VERSION_INCONNUE');
     assert.equal(refuse('PAPILLOTES:7:abc'), 'VERSION_INCONNUE');
+  });
+
+  it('refuse une version illisible sans lever d’exception', () => {
+    const valide = texteAutour(CONTENU_VALIDE);
+    const avecPrefixe = `${PREFIXE_TRANSFERT}:${VERSION_TRANSFERT}:`;
+    assert.ok(valide.startsWith(avecPrefixe));
+    const code = valide.slice(avecPrefixe.length);
+
+    for (const debut of ['abc:', '', 'x1:']) {
+      assert.equal(refuse(`${PREFIXE_TRANSFERT}:${debut}${code}`), 'TEXTE_ABIME', debut);
+    }
+    assert.equal(refuse(`${PREFIXE_TRANSFERT}:abc`), 'TEXTE_ABIME');
+  });
+
+  it('refuse une version précédée de caractères en trop, même si un chiffre suit plus loin', () => {
+    // Des données qui finissent par un chiffre autre que 1 : « 5: » ressemble à une version.
+    let code = '';
+    for (let i = 0; i < 100 && !/[02-9]$/.test(code.split(':')[0] ?? ''); i++) {
+      code = texteAutour({ ...CONTENU_VALIDE, z: i }).slice(`${PREFIXE_TRANSFERT}:1:`.length);
+    }
+    assert.match(code.split(':')[0] ?? '', /[02-9]$/);
+
+    assert.equal(refuse(`${PREFIXE_TRANSFERT}:xx${code}`), 'TEXTE_ABIME');
+    assert.equal(refuse(`${PREFIXE_TRANSFERT}:`), 'TEXTE_ABIME');
   });
 
   it('refuse un texte tronqué, quelle que soit la coupure', () => {

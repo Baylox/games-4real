@@ -125,6 +125,11 @@ describe('la famille « Thèmes de la famille »', () => {
     });
     assert.equal(NOM_FAMILLE_THEMES, 'Thèmes de la famille');
   });
+
+  it('garde l’ordre des thèmes', () => {
+    assert.deepEqual(familleDeLaFamille([GERARD, JULIE])?.themes, [GERARD, JULIE]);
+    assert.deepEqual(familleDeLaFamille([JULIE, GERARD])?.themes, [JULIE, GERARD]);
+  });
 });
 
 describe('reprendre une partie après un changement des thèmes de la famille', () => {
