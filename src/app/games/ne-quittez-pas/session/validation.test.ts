@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { prenoms } from '../domaine/aides-test';
 import {
+  ALICE,
   ancienne,
   BRUNO,
   CHLOE,
@@ -55,6 +56,7 @@ const finies = [
   finir([BRUNO, CHLOE, DAVID], [BRUNO]),
   finir([BRUNO, EMMA, CHLOE], 'egalite'),
   finir([CHLOE, DAVID], null, demarrerSansVol()),
+  finir([BRUNO, EMMA, CHLOE], [BRUNO, EMMA]),
 ];
 
 describe('une partie enregistrée', () => {
@@ -95,6 +97,9 @@ describe('une partie enregistrée', () => {
     const debut = demarrer();
     const aube = passerLaNuit([BRUNO, CHLOE, DAVID]);
     const fin = finies[0];
+    const nuit = passerLaNuit([]);
+    const deuxVols = finies[3];
+    const sansVol = passerAuCompte([CHLOE, DAVID], demarrerSansVol());
     for (const abimee of [
       null,
       'nuit',
@@ -126,6 +131,16 @@ describe('une partie enregistrée', () => {
       { ...fin, accuses: null },
       { ...fin, accuses: [EMMA] },
       { ...fin, etape: { phase: 'nuit', appel: 4 } },
+      { ...deuxVols, accuses: [BRUNO] },
+      { ...deuxVols, etape: { phase: 'nuit', appel: 0 }, accuses: [EMMA] },
+      { ...sansVol, etape: { phase: 'accusation', tour: 1 } },
+      {
+        ...sansVol,
+        etape: { phase: 'relecture', retour: { phase: 'accusation', tour: 1 }, joueur: null },
+      },
+      { ...sansVol, etape: { phase: 'accuses', tour: 1 } },
+      { ...nuit, etape: { phase: 'sonnerie', joueur: ALICE, tirage: false } },
+      { ...nuit, repondeur: null, etape: { phase: 'repondeur' } },
     ]) {
       assert.equal(estSessionNuit(relire(abimee)), false, JSON.stringify(abimee));
     }
