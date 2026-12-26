@@ -92,3 +92,8 @@ n'importent pas Angular : ils se testent sans navigateur.
 | [Mise en ligne](docs/mise-en-ligne.md)                   | Déploiement, mode hors ligne, installation, mises à jour        |
 
 Tout changement commence par ses tests, et passe par une branche et une pull request.
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Les voix enregistrées viennent de
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (licence OpenRAIL-M).

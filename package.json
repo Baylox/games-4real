@@ -2,6 +2,7 @@
   "name": "games-4real",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Mini-jeux de Noël à jouer en famille sur un seul téléphone.",
   "engines": {
     "node": ">=22.12"
