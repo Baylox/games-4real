@@ -292,6 +292,7 @@ describe('la validation d’une session relue', () => {
     pret: rolesLus(),
     tour: apresCoups(3),
     pause: mettreEnPause(commencee(), DEBUT),
+    interrogation: interroger(commencee({ prenoms: AVEC_EMMA }), DEBUT),
     question: parole,
     jugement: enJugement(),
     vote: passerAuVote(enJugement(), DEBUT.murale + 200_000),
@@ -327,6 +328,12 @@ describe('la validation d’une session relue', () => {
       { ...etapes.vote, etape: { ...etapes.vote.etape, votes: [1] } },
       { ...etapes.vote, etape: { ...etapes.vote.etape, votes: [0, 0] } },
       { ...etapes.fin, etape: { ...etapes.fin.etape, votes: [0] } },
+      { ...etapes.roles, etape: { ...etapes.roles.etape, vu: 'oui' } },
+      { ...etapes.roles, etape: { ...etapes.roles.etape, arrivee: null } },
+      { ...etapes.pause, etape: { ...etapes.pause.etape, apresRechargement: 'non' } },
+      { ...etapes.jugement, etape: { ...etapes.jugement.etape, debut: null } },
+      { ...etapes.depouillement, etape: { ...etapes.depouillement.etape, coup: -1 } },
+      { ...etapes.nulle, etape: { ...etapes.nulle.etape, votes: [0] } },
     ];
     for (const [rang, abimee] of abimees.entries()) {
       assert.equal(estSessionTaupe(abimee), false, `cas ${rang}`);
