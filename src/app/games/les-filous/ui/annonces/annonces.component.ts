@@ -1,4 +1,14 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { HORLOGE } from '../../../../core/horloge.token';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import { CONTRATS } from '../../domaine/contrats';
@@ -42,6 +52,32 @@ export class AnnoncesComponent {
   protected readonly contrats = CONTRATS;
   protected readonly nomDuContrat = nomDuContrat;
   protected readonly libelleAnnonce = libelleAnnonce;
+
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    // Le titre change, mais la tuile touchée reste là et garde le focus : à chaque nouveau joueur,
+    // le focus va au titre, que le lecteur d'écran annonce et d'où la tabulation repart.
+    let precedent: number | null = null;
+    effect(() => {
+      const id = this.joueur()?.id ?? null;
+      if (precedent !== null && id !== null && id !== precedent) {
+        afterNextRender(
+          {
+            read: () => {
+              const titre = this.hote.nativeElement.querySelector<HTMLElement>('h1');
+              if (!titre) return;
+              if (!titre.hasAttribute('tabindex')) titre.setAttribute('tabindex', '-1');
+              titre.focus();
+            },
+          },
+          { injector: this.injector },
+        );
+      }
+      precedent = id;
+    });
+  }
 
   protected ouvrirLaCorrection(joueur: JoueurQuiAnnonce): void {
     if (this.store.toucherAccepte()) {
