@@ -20,6 +20,7 @@ import {
   interroger,
   passerAuVote,
   reveler,
+  toucher,
   voter,
 } from '../session/session';
 import type { Instant, SessionTaupe } from '../session/types';
@@ -114,6 +115,33 @@ describe('vue de La taupe', () => {
     });
     const parole = vue(donnerLaParole(attente, 4));
     assert.equal(parole.phase === 'question' && parole.orateur, 'Emma');
+  });
+
+  it('donne à chaque battu son propre temps, blancs comme noirs', () => {
+    // Léa 5 s, Bruno 25 s, Tom 12 s, Chloé 40 s : chaque place a un temps différent.
+    // La fin est déclarée à l’instant du dernier coup : Léa, au trait, n’a rien repris.
+    let session = commencee();
+    let ecoule = 0;
+    for (const [coup, duree] of [5_000, 25_000, 12_000, 40_000].entries()) {
+      ecoule += duree;
+      session = toucher(session, coup % 2 === 0 ? 0 : 1, apres(ecoule));
+    }
+    const tempsDesBattus = (gagnant: 0 | 1): string[][] => {
+      const affichee = vue(
+        declarerFin(session, apres(ecoule), { comment: 'mat', gagnant }),
+        apres(ecoule + 1_000),
+      );
+      assert.ok(affichee.phase === 'jugement');
+      return affichee.battus.map(({ prenom, temps }) => [prenom, temps]);
+    };
+    assert.deepEqual(tempsDesBattus(1), [
+      ['Léa', '0:05'],
+      ['Tom', '0:12'],
+    ]);
+    assert.deepEqual(tempsDesBattus(0), [
+      ['Bruno', '0:25'],
+      ['Chloé', '0:40'],
+    ]);
   });
 
   it('présente les battus, leur temps, les votants et le temps du débat', () => {
