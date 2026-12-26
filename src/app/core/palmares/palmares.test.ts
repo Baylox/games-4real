@@ -156,6 +156,38 @@ describe('tableauDesVictoires', () => {
     ]);
   });
 
+  it('saute les rangs après des ex æquo, comme au classement de la soirée', () => {
+    const palmares = [
+      soiree(3, [
+        ['Chloé', 8, 1],
+        ['Alice', 8, 1],
+      ]),
+      soiree(2, [
+        ['Bruno', 5, 1],
+        ['Chloé', 5, 1],
+      ]),
+      soiree(1, [
+        ['Bruno', 4, 1],
+        ['Chloé', 1, 2],
+      ]),
+    ];
+
+    assert.deepEqual(tableauDesVictoires(palmares), [
+      { rang: 1, prenom: 'Bruno', victoires: 2 },
+      { rang: 1, prenom: 'Chloé', victoires: 2 },
+      { rang: 3, prenom: 'Alice', victoires: 1 },
+    ]);
+  });
+
+  it('range les ex æquo dans l’ordre alphabétique français, accents compris', () => {
+    const palmares = [soiree(2, [['Zoé', 6, 1]]), soiree(1, [['Émile', 3, 1]])];
+
+    assert.deepEqual(tableauDesVictoires(palmares), [
+      { rang: 1, prenom: 'Émile', victoires: 1 },
+      { rang: 1, prenom: 'Zoé', victoires: 1 },
+    ]);
+  });
+
   it('reconnaît un prénom écrit autrement et garde son écriture la plus récente', () => {
     const palmares = [soiree(2, [['Chloé', 6, 1]]), soiree(1, [['chloé ', 3, 1]])];
 
