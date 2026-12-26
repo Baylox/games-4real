@@ -57,7 +57,7 @@ describe('stockage', () => {
     const zone = zoneEspionne();
     creerStockage(zone).ecrire('joueurs', ['Alice']);
     assert.deepEqual([...zone.contenu.keys()], [cleStockee('joueurs')]);
-    assert.match(cleStockee('joueurs'), /^games-4real:v\d+:joueurs$/);
+    assert.equal(cleStockee('joueurs'), 'games-4real:v1:joueurs');
   });
 
   it('renvoie la valeur par défaut si le JSON stocké est corrompu', () => {
@@ -106,5 +106,21 @@ describe('stockage', () => {
         assert.equal(stockage.lire('compteur', 0, estNombre), 5);
       }
     });
+  });
+
+  it('utilise le localStorage global par défaut', () => {
+    const zone = zoneEspionne();
+    const descripteur = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { value: zone, configurable: true });
+    try {
+      creerStockageNavigateur().ecrire('joueurs', ['Alice']);
+    } finally {
+      if (descripteur === undefined) {
+        Reflect.deleteProperty(globalThis, 'localStorage');
+      } else {
+        Object.defineProperty(globalThis, 'localStorage', descripteur);
+      }
+    }
+    assert.equal(zone.contenu.get('games-4real:v1:joueurs'), '["Alice"]');
   });
 });
