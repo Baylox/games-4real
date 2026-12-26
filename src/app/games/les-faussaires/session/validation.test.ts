@@ -159,6 +159,8 @@ describe('estSessionFaussaires', () => {
       { ...vote, etape: { phase: 'egalite', exAequo: [2] } },
       { ...vote, etape: { phase: 'egalite', exAequo: [2, 9] } },
       { ...jouer([0, 2]), jours: [{ votes: [1, 0, 1, 1, 1, 1], designe: 1 }] },
+      { ...jouerLaJournee(demarrer(), 0), etape: { phase: 'fin' } },
+      { ...continuer(jouerLaJournee(demarrer(), 0)), etape: { phase: 'revelation' } },
     ];
     for (const abimee of abimees) {
       assert.equal(estSessionFaussaires(relire(abimee)), false, JSON.stringify(abimee));
