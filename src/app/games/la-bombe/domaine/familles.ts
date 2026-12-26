@@ -6,14 +6,16 @@ export interface FamilleDeThemes {
 
 /**
  * Les thèmes à tirer : ceux des familles cochées, dans l'ordre des familles. Sans familles dans la
- * configuration (session enregistrée avant leur arrivée), toutes comptent. Si aucune des familles
- * retenues n'existe plus, tous les thèmes reviennent plutôt qu'une partie bloquée.
+ * configuration (session enregistrée avant leur arrivée), ceux de `parDefaut` comptent. Si aucune
+ * des familles retenues n'a plus de thème, ceux de `parDefaut` reviennent aussi, plutôt qu'une
+ * partie bloquée. `parDefaut` vaut toutes les familles reçues, sauf mention contraire.
  */
 export function themesDesFamilles(
   familles: readonly FamilleDeThemes[],
   cochees: readonly string[] | undefined,
+  parDefaut: readonly FamilleDeThemes[] = familles,
 ): string[] {
-  const tous = familles.flatMap((famille) => famille.themes);
+  const tous = parDefaut.flatMap((famille) => famille.themes);
   if (cochees === undefined) {
     return tous;
   }

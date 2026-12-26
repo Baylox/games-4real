@@ -1,13 +1,19 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { CLE_FAMILLES_ECARTEES_BOMBE, CLE_REGLAGES_BOMBE, CLE_THEMES_JOUES_BOMBE } from './cles';
+import {
+  CLE_FAMILLES_ECARTEES_BOMBE,
+  CLE_REGLAGES_BOMBE,
+  CLE_THEMES_FAMILLE_BOMBE,
+  CLE_THEMES_JOUES_BOMBE,
+} from './cles';
 import { FAMILLES_BOMBE } from './donnees';
 import {
   enregistrerFamillesCochees,
   fixerLesFamilles,
   lireFamillesCochees,
 } from './familles-choisies';
+import { ID_FAMILLE_THEMES } from './themes-famille';
 
 const TOUTES = FAMILLES_BOMBE.map((famille) => famille.id);
 
@@ -119,5 +125,48 @@ describe('familles de thèmes mémorisées sur l’appareil', () => {
 
       assert.deepEqual(lireFamillesCochees(stockage), PAR_DEFAUT, JSON.stringify(valeur));
     }
+  });
+});
+
+describe('« Thèmes de la famille » parmi les familles cochées', () => {
+  const avecThemes = (themes: unknown = ['Une manie de tonton Gérard']) => {
+    const stockage = creerStockageEnMemoire();
+    stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, themes);
+    return stockage;
+  };
+
+  it('est décochée par défaut, même avec des thèmes', () => {
+    assert.deepEqual(lireFamillesCochees(avecThemes()), PAR_DEFAUT);
+  });
+
+  it('se coche, en tête des familles, et le reste', () => {
+    const stockage = avecThemes();
+    enregistrerFamillesCochees(stockage, [ID_FAMILLE_THEMES, 'voyages']);
+
+    assert.deepEqual(lireFamillesCochees(stockage), [ID_FAMILLE_THEMES, 'voyages']);
+  });
+
+  it('se décoche sans toucher aux autres familles', () => {
+    const stockage = avecThemes();
+    enregistrerFamillesCochees(stockage, [ID_FAMILLE_THEMES, 'voyages']);
+    enregistrerFamillesCochees(stockage, ['voyages']);
+
+    assert.deepEqual(lireFamillesCochees(stockage), ['voyages']);
+  });
+
+  it('ne compte pas tant qu’elle est vide, même cochée : rien ne se lance sans thème', () => {
+    for (const themes of [[], 'cassé']) {
+      const stockage = avecThemes(themes);
+      enregistrerFamillesCochees(stockage, [ID_FAMILLE_THEMES]);
+
+      assert.deepEqual(lireFamillesCochees(stockage), [], JSON.stringify(themes));
+    }
+  });
+
+  it('n’arrive pas cochée sur un appareil qui a déjà joué', () => {
+    const stockage = avecThemes();
+    stockage.ecrire(CLE_REGLAGES_BOMBE, { manches: 3 });
+
+    assert.deepEqual(lireFamillesCochees(stockage), TOUTES);
   });
 });

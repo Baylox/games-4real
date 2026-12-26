@@ -50,6 +50,13 @@ describe('thèmes des familles cochées', () => {
   it('ne rend rien quand aucune famille n’est cochée', () => {
     assert.deepEqual(themesDesFamilles(FAMILLES, []), []);
   });
+
+  it('se replie sur les familles par défaut reçues, sans celles qui se cochent exprès', () => {
+    const [aTable, ...autres] = FAMILLES;
+    assert.deepEqual(themesDesFamilles(FAMILLES, ['retiree'], [aTable]), aTable.themes);
+    assert.deepEqual(themesDesFamilles(FAMILLES, undefined, [aTable]), aTable.themes);
+    assert.deepEqual(themesDesFamilles(FAMILLES, ['voyages'], autres.slice(1)), ['Une capitale']);
+  });
 });
 
 describe('familles cochées mémorisées', () => {

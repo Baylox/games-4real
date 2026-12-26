@@ -1,10 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { CLE_REGLAGES_BOMBE } from './cles';
+import { CLE_REGLAGES_BOMBE, CLE_THEMES_FAMILLE_BOMBE } from './cles';
 import { FAMILLES_BOMBE } from './donnees';
 import { enregistrerFamillesCochees } from './familles-choisies';
 import { configurationRetenue, enregistrerReglages, lireReglages } from './reglages';
+import { ID_FAMILLE_THEMES } from './themes-famille';
 
 const TROIS = ['Alice', 'Bruno', 'Chloé'];
 const TOUTES = FAMILLES_BOMBE.map((famille) => famille.id);
@@ -197,6 +198,26 @@ describe('réglages de La bombe retenus sur l’appareil', () => {
     it('reprend toutes les familles quand aucune n’est plus cochée', () => {
       const stockage = creerStockageEnMemoire();
       enregistrerFamillesCochees(stockage, []);
+
+      assert.deepEqual(configurationRetenue(stockage, TROIS)?.familles, TOUTES);
+    });
+
+    it('reprend « Thèmes de la famille » cochée tant qu’elle a des thèmes', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, ['Une manie de tonton Gérard']);
+      enregistrerFamillesCochees(stockage, [ID_FAMILLE_THEMES, 'souvenirs']);
+
+      assert.deepEqual(configurationRetenue(stockage, TROIS)?.familles, [
+        ID_FAMILLE_THEMES,
+        'souvenirs',
+      ]);
+    });
+
+    it('reprend toutes les familles du jeu quand seule « Thèmes de la famille », vidée, était cochée', () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, ['Une manie de tonton Gérard']);
+      enregistrerFamillesCochees(stockage, [ID_FAMILLE_THEMES]);
+      stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, []);
 
       assert.deepEqual(configurationRetenue(stockage, TROIS)?.familles, TOUTES);
     });
