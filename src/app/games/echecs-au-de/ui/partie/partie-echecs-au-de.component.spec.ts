@@ -254,6 +254,8 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'nom-piece')).toBe('Dame');
       expect(bouton(montage.racine, 'Relancer')).toBeDefined();
 
+      // Un clic ne déplace pas le focus dans jsdom : on le pose à la main sur « Relancer ».
+      bouton(montage.racine, 'Relancer')?.focus();
       montage.avancer(1_000);
       await toucher(montage, 'Relancer');
 
@@ -269,6 +271,31 @@ describe('PartieEchecsAuDeComponent', () => {
       await toucher(montage, 'Coup joué');
       expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
       expect(absent(montage.racine, 'consigne-sans-relance')).toBe(true);
+    });
+
+    it('« Lancer le dé » disparaît : le focus passe à « Coup joué »', async () => {
+      const montage = await monter();
+      bouton(montage.racine, 'Lancer le dé')?.focus();
+
+      await toucher(montage, 'Lancer le dé');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Coup joué'));
+    });
+
+    it('une relance qui laisse « Relancer » à l’écran lui garde le focus', async () => {
+      const montage = await monter();
+      montage.tirer(HASARD.tour);
+      await toucher(montage, 'Lancer le dé');
+      // Un clic ne déplace pas le focus dans jsdom : on le pose à la main sur « Relancer ».
+      bouton(montage.racine, 'Relancer')?.focus();
+      montage.avancer(1_000);
+      montage.tirer(HASARD.roi);
+
+      await toucher(montage, 'Relancer');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
+      expect(bouton(montage.racine, 'Relancer')).toBeDefined();
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Relancer'));
     });
 
     it('un double toucher sur « Relancer » ne relance pas deux fois', async () => {
@@ -445,6 +472,16 @@ describe('PartieEchecsAuDeComponent', () => {
 
       await toucher(montage, 'Annuler');
       expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
+    });
+
+    it('« Annuler » ramène le focus sur « Fin de partie »', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+      bouton(montage.racine, 'Annuler')?.focus();
+
+      await toucher(montage, 'Annuler');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Fin de partie'));
     });
 
     it('victoire : le vainqueur, les tours joués, et 3 points gardés pour la soirée sans être affichés', async () => {
