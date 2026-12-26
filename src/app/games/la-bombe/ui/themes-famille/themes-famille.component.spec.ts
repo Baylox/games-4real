@@ -3,7 +3,10 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { TransfertService } from '../../../../core/transfert/transfert.service';
+import { fournirMotsFamilleAuTransfert } from '../../../intrus/ui/mots-famille.service';
 import { CLE_THEMES_FAMILLE_BOMBE } from '../../session/cles';
+import { fournirThemesFamilleAuTransfert } from '../themes-famille.service';
 import { ThemesFamilleComponent } from './themes-famille.component';
 
 const TONTON = 'Une manie de tonton Gérard';
@@ -27,7 +30,12 @@ describe('ThemesFamilleComponent', () => {
       stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, enregistre);
     }
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+      providers: [
+        provideRouter([]),
+        { provide: StockageService, useValue: stockage },
+        fournirMotsFamilleAuTransfert(),
+        fournirThemesFamilleAuTransfert(),
+      ],
     });
     fixture = TestBed.createComponent(ThemesFamilleComponent);
     fixture.autoDetectChanges();
@@ -119,6 +127,30 @@ describe('ThemesFamilleComponent', () => {
       await monter({ themes: 'cassé' });
 
       expect(lignes()).toEqual([]);
+    });
+  });
+
+  describe('thèmes repris d’un autre téléphone', () => {
+    it('les montre sans que l’écran soit recréé', async () => {
+      await monter([TONTON]);
+
+      TestBed.inject(TransfertService).reprendre({
+        joueurs: [],
+        enPause: [],
+        motsFamille: [],
+        themesFamille: [VACANCES, NOEL],
+        preferences: {
+          affichageMot: 'maintenir',
+          sons: true,
+          vibrations: true,
+          grandTexte: false,
+          fortContraste: null,
+        },
+      });
+      await fixture.whenStable();
+
+      expect(themesAffiches()).toEqual([TONTON, VACANCES, NOEL]);
+      expect(texte(parTestId('compte-themes'))).toBe('3 thèmes');
     });
   });
 

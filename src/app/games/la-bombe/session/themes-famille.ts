@@ -1,4 +1,5 @@
 import type { Stockage } from '../../../core/stockage/stockage';
+import type { FusionDesThemes } from '../../../core/transfert/transfert';
 import { memeMot, nettoyerMot } from '../../intrus/session/mots-famille';
 import type { FamilleDeThemes } from '../domaine/familles';
 import { CLE_THEMES_FAMILLE_BOMBE } from './cles';
@@ -58,6 +59,35 @@ export function ajouterThemeFamille(themes: readonly string[], candidat: string)
     throw new ErreurThemesFamille(code);
   }
   return [...themes, nettoyerMot(candidat)];
+}
+
+/**
+ * Ajoute des thèmes venus d'un autre téléphone, déjà relus par `lireThemesFamille`, à ceux de
+ * celui-ci : sans doublon (`themeEnDouble`) et dans la limite permise.
+ */
+export function fusionnerThemesFamille(
+  existants: readonly string[],
+  apportes: readonly string[],
+): FusionDesThemes {
+  const themes = [...existants];
+  let deja = 0;
+  let enTrop = 0;
+  for (const theme of apportes) {
+    if (themeEnDouble(themes, theme) !== null) {
+      deja++;
+    } else if (themes.length >= MAXIMUM_THEMES_FAMILLE) {
+      enTrop++;
+    } else {
+      themes.push(theme);
+    }
+  }
+  return {
+    themes,
+    ajoutes: themes.length - existants.length,
+    deja,
+    enTrop,
+    maximum: MAXIMUM_THEMES_FAMILLE,
+  };
 }
 
 export function retirerThemeFamille(themes: readonly string[], position: number): string[] {

@@ -4,6 +4,7 @@ import {
   ajouterThemeFamille,
   ErreurThemesFamille,
   familleDeLaFamille,
+  fusionnerThemesFamille,
   ID_FAMILLE_THEMES,
   lireThemesFamille,
   LONGUEUR_MAXIMALE_THEME_FAMILLE,
@@ -13,6 +14,7 @@ import {
   themeEnDouble,
   verifierThemeFamille,
 } from './themes-famille';
+import { decoderReglages, encoderReglages, type Reglages } from '../../../core/transfert/transfert';
 import { configuration, figer, horlogeFigee, mulberry32 } from '../domaine/aides-test';
 import type { Configuration } from '../domaine/types';
 import { allumer, DEBUT, exploser, jouerJusquALaFin, PLUS_TARD, suivante } from './aides-test';
@@ -178,5 +180,116 @@ describe('reprendre une partie après un changement des thèmes de la famille', 
     );
 
     assert.ok(THEMES_BOMBE.includes(nouvelle.theme), nouvelle.theme);
+  });
+});
+
+describe('fusionner des thèmes venus d’un autre téléphone', () => {
+  const REVEILLON = 'Un plat de réveillon raté';
+
+  it('ajoute les thèmes apportés après ceux du téléphone', () => {
+    assert.deepEqual(fusionnerThemesFamille([GERARD], [JULIE, REVEILLON]), {
+      themes: [GERARD, JULIE, REVEILLON],
+      ajoutes: 2,
+      deja: 0,
+      enTrop: 0,
+      maximum: MAXIMUM_THEMES_FAMILLE,
+    });
+  });
+
+  it('ne crée aucun doublon, même écrit avec une autre casse, d’autres accents ou apostrophes', () => {
+    const resultat = fusionnerThemesFamille(
+      [GERARD, 'Le jeu de l’oie'],
+      ['UNE MANIE DE TONTON GERARD', "Le jeu de l'oie", REVEILLON],
+    );
+
+    assert.deepEqual(resultat.themes, [GERARD, 'Le jeu de l’oie', REVEILLON]);
+    assert.equal(resultat.ajoutes, 1);
+    assert.equal(resultat.deja, 2);
+    assert.equal(resultat.enTrop, 0);
+  });
+
+  it('compte comme déjà là un thème apporté deux fois', () => {
+    const resultat = fusionnerThemesFamille([], [JULIE, JULIE.toLowerCase()]);
+
+    assert.deepEqual(resultat.themes, [JULIE]);
+    assert.equal(resultat.ajoutes, 1);
+    assert.equal(resultat.deja, 1);
+  });
+
+  it(`s’arrête à ${MAXIMUM_THEMES_FAMILLE} thèmes et compte ceux qui n’ont pas trouvé de place`, () => {
+    const presents = themesNumerotes(MAXIMUM_THEMES_FAMILLE - 1);
+
+    const resultat = fusionnerThemesFamille(presents, [GERARD, presents[0], JULIE, REVEILLON]);
+
+    assert.equal(resultat.themes.length, MAXIMUM_THEMES_FAMILLE);
+    assert.equal(resultat.themes.at(-1), GERARD);
+    assert.equal(resultat.ajoutes, 1);
+    assert.equal(resultat.deja, 1);
+    assert.equal(resultat.enTrop, 2);
+  });
+
+  it('ne change pas la liste du téléphone', () => {
+    const presents = [GERARD];
+
+    fusionnerThemesFamille(presents, [JULIE]);
+
+    assert.deepEqual(presents, [GERARD]);
+  });
+
+  it('ne change rien quand rien n’est apporté', () => {
+    assert.deepEqual(fusionnerThemesFamille([GERARD], []), {
+      themes: [GERARD],
+      ajoutes: 0,
+      deja: 0,
+      enTrop: 0,
+      maximum: MAXIMUM_THEMES_FAMILLE,
+    });
+  });
+});
+
+describe('thèmes de la famille emportés sur un autre téléphone', () => {
+  const REGLAGES: Reglages = {
+    joueurs: ['Alice', 'Bruno'],
+    enPause: [],
+    motsFamille: [],
+    preferences: {
+      affichageMot: 'maintenir',
+      sons: true,
+      vibrations: false,
+      grandTexte: false,
+      fortContraste: null,
+    },
+  };
+
+  /** Ces textes n'emportent aucun mot : seuls les thèmes passent par les règles de La bombe. */
+  const lecteurs = { mots: (): [string, string][] => [], themes: lireThemesFamille };
+
+  /** Un texte bien formé, avec des thèmes que le téléphone d'origine n'aurait pas dû laisser passer. */
+  function texteAvecThemes(t: unknown): string {
+    return encoderReglages({ ...REGLAGES, themesFamille: t as string[] });
+  }
+
+  it('retrouve les thèmes apportés, remis en forme', () => {
+    const resultat = decoderReglages(
+      texteAvecThemes(['  Une manie de   tonton Gérard ', JULIE]),
+      lecteurs,
+    );
+
+    assert.ok(resultat.ok);
+    assert.deepEqual(resultat.reglages.themesFamille, [GERARD, JULIE]);
+  });
+
+  it('refuse le texte entier pour un seul thème qui ne respecte pas les règles', () => {
+    for (const t of [
+      [GERARD, GERARD.toUpperCase()],
+      [GERARD, '  '],
+      ['x'.repeat(LONGUEUR_MAXIMALE_THEME_FAMILLE + 1)],
+      themesNumerotes(MAXIMUM_THEMES_FAMILLE + 1),
+      [GERARD, 42],
+      GERARD,
+    ]) {
+      const resultat = decoderReglages(texteAvecThemes(t), lecteurs);
+      assert.deepEqual(resultat, { ok: false, erreur: 'TEXTE_ABIME' }, JSON.stringify(t));
+    }
   });
 });

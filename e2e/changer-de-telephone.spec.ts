@@ -64,6 +64,21 @@ async function ecrireLesPaires(page: Page): Promise<void> {
   await expect(page.getByTestId('paire')).toHaveCount(PAIRES.length);
 }
 
+const THEMES = ['Un tube des années 80', 'Une dispute de Noël'];
+
+async function ecrireLesThemes(page: Page, themes: readonly string[]): Promise<void> {
+  await page.goto('./#/la-bombe/themes-de-la-famille');
+  for (const theme of themes) {
+    await page.getByLabel('Nouveau thème').fill(theme);
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  }
+  await expect(page.getByTestId('theme-famille')).toHaveCount(themes.length);
+}
+
+/** Copié d'une version d'avant les thèmes de la famille : le texte n'en dit rien. */
+const TEXTE_ANCIEN =
+  'PAPILLOTES:1:eyJqIjpbIkNobG_DqSIsIkplYW4tQmFwdGlzdGUiLCJCcnVubyJdLCJwIjpbIkJydW5vIl0sIm0iOltbIk1hbWllIEplYW5uZSIsIlRhdGEgT2RpbGUiXV0sInIiOnsiYSI6InRvdWNoZXIiLCJzIjpmYWxzZSwidiI6dHJ1ZSwiZyI6dHJ1ZSwiYyI6bnVsbH19:034a81cb';
+
 async function ouvrirLeVolet(page: Page): Promise<void> {
   await page.getByRole('heading', { name: 'Changer de téléphone' }).click();
   await expect(page.getByRole('button', { name: 'Copier mes réglages' })).toBeVisible();
@@ -106,7 +121,7 @@ test('les réglages copiés, l’appareil vidé puis les réglages recollés : j
   await ouvrirLeVolet(page);
   await page.getByLabel('Colle ici le texte copié').fill(texte ?? '');
   await expect(page.getByTestId('apercu-reprise')).toHaveText(
-    'À reprendre : 4 joueurs, 2 paires de mots.',
+    'À reprendre : 4 joueurs, 2 paires de mots, aucun thème.',
   );
   await page.getByRole('button', { name: 'Reprendre ces réglages' }).click();
   await expect(page.getByTestId('message-reprise')).toContainText('C’est repris');
@@ -122,6 +137,54 @@ test('les réglages copiés, l’appareil vidé puis les réglages recollés : j
       page.getByRole('button', { name: `Retirer la paire ${premier} / ${second}` }),
     ).toBeVisible();
   }
+});
+
+test('les thèmes de la famille de La bombe voyagent avec les réglages et s’ajoutent sans doublon', async ({
+  page,
+}) => {
+  await simulerLePressePapiers(page);
+  await inscrire(page, ['Alice', 'Bruno']);
+  await ecrireLesThemes(page, THEMES);
+
+  await page.goto('./#/joueurs');
+  await ouvrirLeVolet(page);
+  await page.getByRole('button', { name: 'Copier mes réglages' }).click();
+  const texte = (await pressePapiers(page)) ?? '';
+
+  // Un autre téléphone, qui a déjà un thème en commun et un autre à lui.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await ecrireLesThemes(page, [THEMES[0], 'Un plat raté']);
+
+  await page.goto('./#/joueurs');
+  await ouvrirLeVolet(page);
+  await page.getByLabel('Colle ici le texte copié').fill(texte);
+  await expect(page.getByTestId('apercu-reprise')).toContainText('2 thèmes');
+  await page.getByRole('button', { name: 'Reprendre ces réglages' }).click();
+  await expect(page.getByTestId('message-reprise')).toContainText('C’est repris');
+  await expect(page.getByTestId('message-reprise')).toContainText('1 nouveau thème');
+
+  await page.goto('./#/la-bombe/themes-de-la-famille');
+  await expect(page.getByTestId('texte-theme')).toHaveText([THEMES[0], 'Un plat raté', THEMES[1]]);
+});
+
+test('un ancien texte, sans thèmes, se reprend sans toucher aux thèmes du téléphone', async ({
+  page,
+}) => {
+  await ecrireLesThemes(page, THEMES);
+
+  await page.goto('./#/joueurs');
+  await ouvrirLeVolet(page);
+  await page.getByLabel('Colle ici le texte copié').fill(TEXTE_ANCIEN);
+  await expect(page.getByTestId('apercu-reprise')).toHaveText(
+    'À reprendre : 3 joueurs, 1 paire de mots.',
+  );
+  await page.getByRole('button', { name: 'Reprendre ces réglages' }).click();
+  await expect(page.getByTestId('message-reprise')).toContainText('C’est repris');
+  await expect(page.getByTestId('prenom')).toHaveText(['Chloé', 'Jean-Baptiste', 'Bruno']);
+
+  await page.goto('./#/la-bombe/themes-de-la-famille');
+  await expect(page.getByTestId('texte-theme')).toHaveText(THEMES);
 });
 
 test('un texte abîmé est refusé sans rien changer', async ({ page }) => {

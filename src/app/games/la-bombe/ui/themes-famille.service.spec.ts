@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { StockageService } from '../../../core/stockage/stockage.service';
+import { THEMES_A_EMPORTER } from '../../../core/transfert/themes-a-emporter.token';
 import { CLE_THEMES_FAMILLE_BOMBE } from '../session/cles';
 import { MAXIMUM_THEMES_FAMILLE } from '../session/themes-famille';
-import { ThemesFamilleService } from './themes-famille.service';
+import { fournirThemesFamilleAuTransfert, ThemesFamilleService } from './themes-famille.service';
 
 const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
@@ -22,7 +23,10 @@ describe('ThemesFamilleService', () => {
       stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, enregistres);
     }
     TestBed.configureTestingModule({
-      providers: [{ provide: StockageService, useValue: stockage }],
+      providers: [
+        { provide: StockageService, useValue: stockage },
+        fournirThemesFamilleAuTransfert(),
+      ],
     });
     return { stockage, service: TestBed.inject(ThemesFamilleService) };
   }
@@ -70,5 +74,38 @@ describe('ThemesFamilleService', () => {
     service.ajouter(themes[0]);
 
     expect(service.complet()).toBe(true);
+  });
+
+  it('confie ses thèmes au transfert, par le jeton du cœur de l’application', () => {
+    const { service } = monter([GERARD]);
+    const aEmporter = TestBed.inject(THEMES_A_EMPORTER);
+
+    expect(aEmporter).toBe(service);
+    expect(aEmporter.themes()).toEqual([GERARD]);
+  });
+
+  it('relit des thèmes venus d’ailleurs selon ses règles', () => {
+    const { service } = monter();
+
+    expect(service.lire(['  Une manie   de tonton Gérard ', '', 42, GERARD.toUpperCase()])).toEqual(
+      [GERARD],
+    );
+    expect(service.lire('cassé')).toEqual([]);
+  });
+
+  it('ajoute les thèmes apportés, les enregistre et rend son bilan', () => {
+    const { stockage, service } = monter([GERARD]);
+
+    const fusion = service.fusionner([GERARD.toLowerCase(), JULIE]);
+
+    expect(fusion).toEqual({
+      themes: [GERARD, JULIE],
+      ajoutes: 1,
+      deja: 1,
+      enTrop: 0,
+      maximum: MAXIMUM_THEMES_FAMILLE,
+    });
+    expect(service.themes()).toEqual([GERARD, JULIE]);
+    expect(stockage.lire(CLE_THEMES_FAMILLE_BOMBE, null, quelconque)).toEqual([GERARD, JULIE]);
   });
 });

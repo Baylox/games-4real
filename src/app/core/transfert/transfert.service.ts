@@ -7,11 +7,12 @@ import { lireChoixFortContraste } from '../preferences/confort-lecture';
 import { PreferencesService } from '../preferences/preferences.service';
 import { StockageService } from '../stockage/stockage.service';
 import { MOTS_A_EMPORTER } from './mots-a-emporter.token';
+import { THEMES_A_EMPORTER } from './themes-a-emporter.token';
 import {
   decoderReglages,
   encoderReglages,
+  type BilanDeReprise,
   type Decodage,
-  type FusionDesMots,
   type Reglages,
 } from './transfert';
 
@@ -21,7 +22,7 @@ export interface Envoi {
 }
 
 /**
- * Emporte joueurs, mots de la famille et préférences d'un téléphone à l'autre, par un texte
+ * Emporte joueurs, mots et thèmes de la famille et préférences d'un téléphone à l'autre, par un texte
  * partagé ou copié : rien ne passe par un serveur. Les scores et les parties restent sur place.
  */
 @Injectable({ providedIn: 'root' })
@@ -29,6 +30,7 @@ export class TransfertService {
   private readonly stockage = inject(StockageService);
   private readonly joueurs = inject(JoueursService);
   private readonly motsFamille = inject(MOTS_A_EMPORTER);
+  private readonly themesFamille = inject(THEMES_A_EMPORTER);
   private readonly preferences = inject(PreferencesService);
   private readonly confort = inject(ConfortLectureService);
   private readonly partage = inject(PartageService);
@@ -38,6 +40,7 @@ export class TransfertService {
       joueurs: this.joueurs.prenoms(),
       enPause: this.joueurs.enPause(),
       motsFamille: this.motsFamille.paires(),
+      themesFamille: this.themesFamille.themes(),
       preferences: {
         affichageMot: this.preferences.modeAffichageMot(),
         sons: this.preferences.sons(),
@@ -56,15 +59,25 @@ export class TransfertService {
     return { texte, issue: await this.partage.partager(texte) };
   }
 
-  /** Lit un texte collé ; les mots de la famille sont relus par le jeu qui les gère. */
+  /** Lit un texte collé ; les mots et les thèmes de la famille sont relus par le jeu qui les gère. */
   decoder(texte: string): Decodage {
-    return decoderReglages(texte, (valeur) => this.motsFamille.lire(valeur));
+    return decoderReglages(texte, {
+      mots: (valeur) => this.motsFamille.lire(valeur),
+      themes: (valeur) => this.themesFamille.lire(valeur),
+    });
   }
 
-  /** Applique des réglages déjà validés en entier par `decoder`. */
-  reprendre(reglages: Reglages): FusionDesMots {
+  /**
+   * Applique des réglages déjà validés en entier par `decoder`. Un texte d'avant les thèmes laisse
+   * ceux du téléphone tels quels.
+   */
+  reprendre(reglages: Reglages): BilanDeReprise {
     this.joueurs.remplacer(reglages.joueurs, reglages.enPause);
-    const fusion = this.motsFamille.fusionner(reglages.motsFamille);
+    const mots = this.motsFamille.fusionner(reglages.motsFamille);
+    const themes =
+      reglages.themesFamille === undefined
+        ? null
+        : this.themesFamille.fusionner(reglages.themesFamille);
     const { affichageMot, sons, vibrations, grandTexte, fortContraste, lectureFacile } =
       reglages.preferences;
     this.preferences.choisirModeAffichageMot(affichageMot);
@@ -77,6 +90,6 @@ export class TransfertService {
     if (lectureFacile !== undefined) {
       this.confort.reglerLectureFacile(lectureFacile);
     }
-    return fusion;
+    return { mots, themes };
   }
 }

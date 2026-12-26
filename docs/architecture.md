@@ -115,8 +115,10 @@ ESLint le refuse (`no-restricted-imports`). Dans `core`, seuls les fichiers `*.s
 l'abstraction (une interface et son jeton) et le jeu la fournit dans `app.config.ts`. Ainsi, le
 volet « Changer de téléphone » emporte les mots de la famille par l'interface `MotsAEmporter` et le
 jeton `MOTS_A_EMPORTER` (`core/transfert/`), fournis par le `MotsFamilleService` de L'intrus
-(`fournirMotsFamilleAuTransfert()`). Ce service ne tire pas les mots du jeu : seule la route de
-L'intrus les charge.
+(`fournirMotsFamilleAuTransfert()`), et les thèmes de la famille par `ThemesAEmporter` et
+`THEMES_A_EMPORTER`, fournis par le `ThemesFamilleService` de La bombe
+(`fournirThemesFamilleAuTransfert()`). Ces services ne tirent pas les données du jeu : seules les
+routes des jeux les chargent.
 
 ## Déroulé des parties
 
@@ -362,12 +364,13 @@ du jeu.
 Tout reste sur l'appareil, mais on peut emporter ses réglages sur un autre téléphone sans serveur.
 Sur l'écran des joueurs, le volet « Changer de téléphone » propose « Copier mes réglages » (feuille
 de partage du téléphone s'il en a une, presse-papiers sinon, texte à copier à la main en dernier
-recours) et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 paires de mots ») avant
-« Reprendre ces réglages ».
+recours) et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 paires de mots, 8 thèmes »)
+avant « Reprendre ces réglages ».
 
-- **Ce qui voyage** : les joueurs, les joueurs en pause, les mots de la famille et les préférences
-  (affichage du mot, sons, vibrations, grand texte, lecture facile, fort contraste s'il a été
-  choisi). Jamais les scores, l'historique ni une partie en cours.
+- **Ce qui voyage** : les joueurs, les joueurs en pause, les mots de la famille de L'intrus, les
+  thèmes de la famille de La bombe et les préférences (affichage du mot, sons, vibrations, grand
+  texte, lecture facile, fort contraste s'il a été choisi). Jamais les scores, l'historique ni une
+  partie en cours.
 - **Le texte** : `PAPILLOTES:<version>:<données>:<contrôle>` (le préfixe garde l'ancien nom du site,
   pour rester lisible par les téléphones pas encore à jour), les données étant le JSON des réglages
   en base64url et le contrôle une somme FNV-1a de 32 bits qui repère un texte abîmé ou tronqué. Les
@@ -375,11 +378,19 @@ recours) et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 pair
 - **La validation** (`core/transfert/transfert.ts`) se fait en entier avant tout changement, avec
   les règles de chaque donnée (`estListeDePrenoms`, `lirePauses`, gardes des préférences, et pour
   les mots de la famille les règles de L'intrus, `lirePairesFamille`, reçues par
-  `MOTS_A_EMPORTER`) : un texte vide, étranger, d'une autre version ou abîmé est refusé avec un
-  message clair et rien n'est modifié.
+  `MOTS_A_EMPORTER`, et pour les thèmes celles de La bombe, reçues par `THEMES_A_EMPORTER`) : un
+  texte vide, étranger, d'une autre version ou abîmé est refusé avec un message clair et rien n'est
+  modifié.
 - **La reprise** remplace les joueurs (avec confirmation s'il y en a déjà ; ceux qui ne sont plus
   dans la liste quittent le classement, comme un joueur retiré) et ajoute les mots de la famille
-  sans doublon, dans la limite de 100 paires (`fusionnerMotsFamille`, côté L'intrus).
+  sans doublon, dans la limite de 100 paires (`fusionnerMotsFamille`, côté L'intrus), puis les
+  thèmes de la famille sans doublon, dans la limite de 50 (`fusionnerThemesFamille`, côté La bombe).
+  Le bilan (`BilanDeReprise`) dit ce qui est nouveau, ce qui était déjà là et ce qui n'a pas trouvé
+  de place.
+- **La compatibilité** : les thèmes sont dans une clé facultative `t` du JSON, sans changer
+  `VERSION_TRANSFERT`. Un ancien texte, sans `t`, se reprend et ne touche pas aux thèmes du
+  téléphone ; un texte récent reste lisible par une ancienne version, qui ignore `t`. Une liste `t`
+  abîmée (pas une liste, ou un thème refusé par les règles du jeu) fait refuser tout le texte.
 
 Une évolution du format passe par un nouveau numéro de `VERSION_TRANSFERT` : un texte d'une autre
 version est refusé plutôt que mal lu.

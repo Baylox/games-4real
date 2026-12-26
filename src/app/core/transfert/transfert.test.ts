@@ -31,8 +31,28 @@ function lireMots(valeur: unknown): PaireDeMots[] {
     .map(([premier, second]): PaireDeMots => [nettoyer(premier), nettoyer(second)]);
 }
 
+/**
+ * Le jeu qui gère les thèmes de la famille, simulé lui aussi : il remet les espaces en ordre et
+ * écarte ce qui n'est pas un texte, ou un texte vide.
+ */
+const themesLus: unknown[] = [];
+function lireThemes(valeur: unknown): string[] {
+  themesLus.push(valeur);
+  if (!Array.isArray(valeur)) {
+    return [];
+  }
+  return valeur
+    .filter((theme): theme is string => typeof theme === 'string' && theme.trim() !== '')
+    .map((theme) => theme.trim().replace(/\s+/g, ' '));
+}
+
 function decoderReglages(texte: string): ReturnType<typeof decoderReglagesAvec> {
-  return decoderReglagesAvec(texte, lireMots);
+  return decoderReglagesAvec(texte, { mots: lireMots, themes: lireThemes });
+}
+
+/** Des réglages comme ceux d'une version d'avant les thèmes de la famille. */
+function sansLesThemes({ joueurs, enPause, motsFamille, preferences }: Reglages): Reglages {
+  return { joueurs, enPause, motsFamille, preferences };
 }
 
 const REGLAGES: Reglages = {
@@ -42,6 +62,7 @@ const REGLAGES: Reglages = {
     ['Mamie Jeanne', 'Tata Odile'],
     ['La Baule', 'Arcachon'],
   ],
+  themesFamille: ['Une manie de tonton Gérard', 'Un plat de réveillon raté'],
   preferences: {
     affichageMot: 'toucher',
     sons: false,
@@ -96,15 +117,17 @@ describe('encoderReglages et decoderReglages', () => {
 
   it('relit un texte copié sur la toute première version, du 16 décembre 2026', () => {
     // « Lecture facile » n'existait pas : le texte n'en dit rien.
+    // Les thèmes de la famille non plus : le texte n'en dit rien.
     const { affichageMot, sons, vibrations, grandTexte, fortContraste } = REGLAGES.preferences;
     const preferencesDeLEpoque = { affichageMot, sons, vibrations, grandTexte, fortContraste };
+    const sansThemes = sansLesThemes(REGLAGES);
     const ancien =
       'PAPILLOTES:1:eyJqIjpbIkNobG_DqSIsIkplYW4tQmFwdGlzdGUiLCJCcnVubyJdLCJwIjpbIkJydW5vIl0sIm0iOltbIk1hbWllIEplYW5uZSIsIlRhdGEgT2RpbGUiXV0sInIiOnsiYSI6InRvdWNoZXIiLCJzIjpmYWxzZSwidiI6dHJ1ZSwiZyI6dHJ1ZSwiYyI6bnVsbH19:034a81cb';
 
     assert.deepEqual(decoderReglages(ancien), {
       ok: true,
       reglages: {
-        ...REGLAGES,
+        ...sansThemes,
         joueurs: ['Chloé', 'Jean-Baptiste', 'Bruno'],
         motsFamille: [['Mamie Jeanne', 'Tata Odile']],
         preferences: preferencesDeLEpoque,
@@ -307,5 +330,64 @@ describe('mots de la famille confiés au jeu qui les gère', () => {
 
     assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, m: 'Sapin' })), 'TEXTE_ABIME');
     assert.deepEqual(motsLus, []);
+  });
+});
+
+describe('thèmes de la famille confiés au jeu qui les gère', () => {
+  it('emporte les thèmes sous une clé courte et facultative', () => {
+    const texte = encoderReglages(REGLAGES);
+    const donnees = texte.split(':')[2];
+    const contenu = JSON.parse(Buffer.from(donnees, 'base64url').toString('utf8')) as object;
+
+    assert.deepEqual(Object.keys(contenu), ['j', 'p', 'm', 't', 'r']);
+  });
+
+  it('n’écrit aucune clé de thèmes quand les réglages n’en disent rien', () => {
+    const sansThemes = sansLesThemes(REGLAGES);
+    const resultat = decoderReglages(encoderReglages(sansThemes));
+
+    assert.deepEqual(resultat, { ok: true, reglages: sansThemes });
+  });
+
+  it('retrouve une liste de thèmes vide, distincte d’une liste absente', () => {
+    const vides: Reglages = { ...REGLAGES, themesFamille: [] };
+
+    assert.deepEqual(decoderReglages(encoderReglages(vides)), { ok: true, reglages: vides });
+  });
+
+  it('fait relire au jeu les thèmes apportés, tels qu’ils sont arrivés', () => {
+    themesLus.length = 0;
+    const t = ['  Une manie de   tonton Gérard '];
+
+    const resultat = decoderReglages(texteAutour({ ...CONTENU_VALIDE, t }));
+
+    assert.deepEqual(themesLus, [t]);
+    assert.ok(resultat.ok);
+    assert.deepEqual(resultat.reglages.themesFamille, ['Une manie de tonton Gérard']);
+  });
+
+  it('accepte un texte d’avant les thèmes, sans les montrer au jeu', () => {
+    themesLus.length = 0;
+
+    const resultat = decoderReglages(texteAutour(CONTENU_VALIDE));
+
+    assert.ok(resultat.ok);
+    assert.equal('themesFamille' in resultat.reglages, false);
+    assert.deepEqual(themesLus, []);
+  });
+
+  it('refuse le texte entier dès que le jeu écarte un seul thème', () => {
+    for (const t of [[''], ['Un thème', 3], ['Un thème', null]]) {
+      assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, t })), 'TEXTE_ABIME', JSON.stringify(t));
+    }
+  });
+
+  it('refuse des thèmes qui ne forment pas une liste, sans même les montrer au jeu', () => {
+    themesLus.length = 0;
+
+    for (const t of ['Un thème', null, 3, { 0: 'Un thème' }]) {
+      assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, t })), 'TEXTE_ABIME', JSON.stringify(t));
+    }
+    assert.deepEqual(themesLus, []);
   });
 });
