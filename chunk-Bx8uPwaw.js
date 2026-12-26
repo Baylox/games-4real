@@ -1,1 +1,0 @@
-import{n as O,o as w,t as C}from"./chunk-Ch32SCEF.js";export{C as configurationRetenue};
