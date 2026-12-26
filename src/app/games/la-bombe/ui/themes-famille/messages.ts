@@ -35,6 +35,10 @@ export function libelleRetrait(theme: string): string {
   return `Retirer le thème ${theme}`;
 }
 
+export function annonceAjout(theme: string): string {
+  return `Thème \u00ab\u00a0${theme}\u00a0\u00bb ajouté.`;
+}
+
 export function annonceRetrait(theme: string): string {
   return `Thème \u00ab\u00a0${theme}\u00a0\u00bb retiré.`;
 }

@@ -156,6 +156,37 @@ describe('MotsFamilleComponent', () => {
       racine.remove();
     });
 
+    it('annonce l’ajout dans la région de statut', async () => {
+      await monter();
+
+      await ajouter('Mamie Jeanne', 'Tata Odile');
+
+      expect(texte(parTestId('annonce-retrait'))).toBe('Paire Mamie Jeanne / Tata Odile ajoutée.');
+      expect(parTestId('annonce-retrait')?.getAttribute('role')).toBe('status');
+    });
+
+    it('ne dit rien quand l’ajout est refusé', async () => {
+      await monter();
+
+      await ajouter('', '');
+
+      expect(texte(parTestId('annonce-retrait'))).toBe('');
+    });
+
+    it('met le focus sur le message « complet » quand l’ajout remplit la liste', async () => {
+      await monter(Array.from({ length: 99 }, (_, i) => [`Mot ${i}`, `Autre ${i}`]));
+      document.body.appendChild(racine);
+
+      await ajouter('Mamie Jeanne', 'Tata Odile');
+
+      const complet = parTestId('complet');
+      expect(complet).not.toBeNull();
+      expect(complet?.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(complet);
+      expect(texte(parTestId('annonce-retrait'))).toBe('Paire Mamie Jeanne / Tata Odile ajoutée.');
+      racine.remove();
+    });
+
     it('ne reproche pas un champ vide avant qu’on ait tenté d’ajouter', async () => {
       await monter();
 
@@ -324,13 +355,15 @@ describe('MotsFamilleComponent', () => {
         );
       });
 
-      it('efface l’annonce dès qu’une paire est ajoutée', async () => {
+      it('remplace l’annonce du retrait par celle de l’ajout', async () => {
         await monterDansLaPage([NOEL]);
         await retirer(0);
 
         await ajouter('Mamie Jeanne', 'Tata Odile');
 
-        expect(texte(racine.querySelector('[role="status"]'))).toBe('');
+        expect(texte(racine.querySelector('[role="status"]'))).toBe(
+          'Paire Mamie Jeanne / Tata Odile ajoutée.',
+        );
       });
     });
 

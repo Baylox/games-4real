@@ -145,6 +145,37 @@ describe('ThemesFamilleComponent', () => {
       racine.remove();
     });
 
+    it('annonce l’ajout dans la région de statut', async () => {
+      await monter();
+
+      await ajouter('  Une manie   de tonton Gérard ');
+
+      expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${TONTON} » ajouté.`);
+      expect(parTestId('annonce-retrait')?.getAttribute('role')).toBe('status');
+    });
+
+    it('ne dit rien quand l’ajout est refusé', async () => {
+      await monter();
+
+      await ajouter('');
+
+      expect(texte(parTestId('annonce-retrait'))).toBe('');
+    });
+
+    it('met le focus sur le message « complet » quand l’ajout remplit la liste', async () => {
+      await monter(Array.from({ length: 49 }, (_, i) => `Thème numéro ${i}`));
+      document.body.appendChild(racine);
+
+      await ajouter(TONTON);
+
+      const complet = parTestId('complet');
+      expect(complet).not.toBeNull();
+      expect(complet?.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(complet);
+      expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${TONTON} » ajouté.`);
+      racine.remove();
+    });
+
     it('ne reproche pas un champ vide avant qu’on ait tenté d’ajouter', async () => {
       await monter();
 
@@ -274,13 +305,13 @@ describe('ThemesFamilleComponent', () => {
         expect(parTestId('annonce-retrait')?.getAttribute('role')).toBe('status');
       });
 
-      it('efface l’annonce dès qu’un thème est ajouté', async () => {
+      it('remplace l’annonce du retrait par celle de l’ajout', async () => {
         await monterDansLaPage([NOEL]);
         await retirer(0);
 
         await ajouter(TONTON);
 
-        expect(texte(parTestId('annonce-retrait'))).toBe('');
+        expect(texte(parTestId('annonce-retrait'))).toBe(`Thème « ${TONTON} » ajouté.`);
       });
     });
 

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CodeErreurThemeFamille } from '../../session/themes-famille';
 import {
+  annonceAjout,
   annonceRetrait,
   compteDeThemes,
   libelleRetrait,
@@ -50,6 +51,13 @@ describe('refusVisible', () => {
 describe('textes de l’écran « Thèmes de la famille »', () => {
   it('nomme le thème dans le libellé du bouton qui le retire', () => {
     assert.equal(libelleRetrait('Tonton Gérard'), 'Retirer le thème Tonton Gérard');
+  });
+
+  it('annonce l’ajout d’un thème en le nommant', () => {
+    assert.equal(
+      annonceAjout('Tonton Gérard'),
+      'Thème \u00ab\u00a0Tonton Gérard\u00a0\u00bb ajouté.',
+    );
   });
 
   it('annonce le retrait d’un thème en le nommant', () => {

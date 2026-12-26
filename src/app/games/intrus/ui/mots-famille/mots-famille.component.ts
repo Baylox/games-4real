@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { paireEnDouble, verifierPaireFamille } from '../../session/mots-famille';
 import { MotsFamilleService } from '../mots-famille.service';
 import {
+  annonceAjout,
   annonceRetrait,
   AVERTISSEMENT_MOTS_FAMILLE,
   compteDePaires,
@@ -34,6 +35,7 @@ export class MotsFamilleComponent {
   private readonly motsFamille = inject(MotsFamilleService);
   private readonly injecteur = inject(Injector);
   private readonly champPremier = viewChild<ElementRef<HTMLInputElement>>('champPremier');
+  private readonly elementComplet = viewChild<ElementRef<HTMLElement>>('blocComplet');
   private readonly boutonsRetrait = viewChildren<ElementRef<HTMLButtonElement>>('boutonRetrait');
 
   protected readonly paires = this.motsFamille.paires;
@@ -42,7 +44,7 @@ export class MotsFamilleComponent {
   protected readonly messageComplet = messageErreurMotsFamille('TROP_DE_PAIRES', null);
   protected readonly compte = computed(() => compteDePaires(this.paires().length));
 
-  /** Lue par la région de statut après un retrait. */
+  /** Lue par la région de statut après un ajout ou un retrait. */
   protected readonly annonce = signal('');
 
   protected readonly premier = signal('');
@@ -76,12 +78,25 @@ export class MotsFamilleComponent {
 
   protected ajouter(evenement: Event): void {
     evenement.preventDefault();
-    if (this.motsFamille.ajouter(this.premier(), this.second()) === null) {
+    const ajoutee = this.motsFamille.ajouter(this.premier(), this.second());
+    if (ajoutee === null) {
+      const paire = this.paires().at(-1);
       this.premier.set('');
       this.second.set('');
       this.ajoutTente.set(false);
-      this.annonce.set('');
-      this.champPremier()?.nativeElement.focus();
+      if (paire !== undefined) {
+        this.annonce.set(annonceAjout(paire));
+      }
+      if (this.complet()) {
+        // La liste est pleine : le formulaire disparaît avec ses champs. Le focus va au
+        // message qui le remplace, pour qu'il soit lu au lieu de retomber sur la page.
+        afterNextRender(
+          { write: () => this.elementComplet()?.nativeElement.focus() },
+          { injector: this.injecteur },
+        );
+      } else {
+        this.champPremier()?.nativeElement.focus();
+      }
     } else {
       this.ajoutTente.set(true);
     }
