@@ -63,10 +63,14 @@ export class SessionNuitStore {
    */
   private readonly couverture = signal(this.etat()?.etape.phase === 'appel');
 
-  /** Heure d'arrivée de l'écran en cours : un geste du pouce trop rapproché est ignoré. */
-  private arriveeDeLEcran = this.horloge();
+  /**
+   * Heure d'arrivée de l'écran en cours : un geste du pouce trop rapproché est ignoré, y compris
+   * l'ouverture d'une carte, qui n'en change pas.
+   */
+  private readonly arrivee = signal(this.horloge());
 
   readonly session = this.etat.asReadonly();
+  readonly arriveeEcran = this.arrivee.asReadonly();
   readonly enCours = computed(() => this.etat() !== null);
   /** Vrai pour une partie arrêtée en chemin : une partie finie ne se reprend pas. */
   readonly aReprendre = computed(() => partieAReprendre(this.etat()));
@@ -113,7 +117,7 @@ export class SessionNuitStore {
 
   reprendreLAppel(): void {
     if (!this.tropRapproche()) {
-      this.arriveeDeLEcran = this.horloge();
+      this.arrivee.set(this.horloge());
       this.couverture.set(false);
     }
   }
@@ -206,7 +210,7 @@ export class SessionNuitStore {
   }
 
   private tropRapproche(): boolean {
-    return toucherTropRapproche(this.arriveeDeLEcran, this.horloge());
+    return toucherTropRapproche(this.arrivee(), this.horloge());
   }
 
   /**
@@ -233,7 +237,7 @@ export class SessionNuitStore {
   private enregistrer(session: SessionNuit): void {
     const precedente = this.etat();
     if (precedente === null || ecranDe(precedente) !== ecranDe(session)) {
-      this.arriveeDeLEcran = this.horloge();
+      this.arrivee.set(this.horloge());
     }
     this.etat.set(session);
     this.stockage.ecrire(CLE_SESSION_NUIT, session);

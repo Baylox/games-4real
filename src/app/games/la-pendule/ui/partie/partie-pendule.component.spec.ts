@@ -163,9 +163,20 @@ const aUnBouton = (racine: HTMLElement, libelle: string): boolean =>
 
 const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
 
+/**
+ * Après « Fin de partie », les joueurs prennent le temps de lire l'écran de déclaration : un
+ * toucher plus rapproché serait pris pour un double toucher et ignoré.
+ */
+function laisserLireLaDeclaration(montage: Montage, libelle: string): void {
+  if (libelle === 'Fin de partie') {
+    montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
+  }
+}
+
 async function toucherLeBouton(montage: Montage, libelle: string): Promise<void> {
   bouton(montage.racine, libelle).click();
   await montage.fixture.whenStable();
+  laisserLireLaDeclaration(montage, libelle);
 }
 
 async function toucherLaMoitie(montage: Montage, camp: 'blancs' | 'noirs'): Promise<void> {
@@ -504,6 +515,7 @@ describe('PartiePenduleComponent', () => {
       cible.focus();
       cible.click();
       await montage.fixture.whenStable();
+      laisserLireLaDeclaration(montage, libelle);
     }
 
     it('« Commencer », « Pause » puis « Reprendre » passent le focus au bouton qui les remplace', async () => {
@@ -720,6 +732,8 @@ describe('PartiePenduleComponent', () => {
       const montage = await revancheDevantTom();
       const { racine, stockage } = montage;
       expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
+      // Un toucher aussitôt l’écran apparu serait pris pour un double toucher.
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
       await toucherLeBouton(montage, 'C’est moi');
       for (const choix of ['Bruno', 'Léa (noirs)', 'Mat ou abandon']) {
         await choisir(montage, choix);

@@ -79,6 +79,7 @@ describe('estSessionComplices', () => {
   it('refuse une partie abîmée', () => {
     const debut = demarrer();
     const vote = passerAuVote();
+    const unVote = [JUSTE, null, null, null, null];
     const abimees: unknown[] = [
       { ...debut, version: 99 },
       { ...debut, configuration: { prenoms: ['Alice'] } },
@@ -87,6 +88,7 @@ describe('estSessionComplices', () => {
       { ...debut, complices: [1, 9] },
       { ...debut, alibis: ['au zoo'] },
       { ...debut, alibis: [1, 2, 3, 4, 5] },
+      { ...debut, alibis: ['au zoo', 'au casino', 'au bowling', 'dans un phare', 'à la gare'] },
       { ...debut, questions: ['une seule'] },
       { ...debut, questions: ['a', 'b', 'c', 'd'], premiers: [0, 1, 2, 3] },
       { ...debut, premiers: [0, 1] },
@@ -103,6 +105,10 @@ describe('estSessionComplices', () => {
       { ...vote, votes: [[1, 1], null, null, null, null], etape: { phase: 'vote', joueur: 1 } },
       { ...vote, etape: { phase: 'vote', joueur: 2 } },
       { ...vote, etape: { phase: 'depouillement' } },
+      { ...voirLaCarte(debut), votes: unVote },
+      { ...lireLesCartes(), votes: unVote },
+      { ...passerAuDebat(), votes: unVote },
+      { ...relireUneCarte(passerAuDebat()), votes: unVote },
     ];
     for (const abimee of abimees) {
       assert.equal(estSessionComplices(relire(abimee)), false, JSON.stringify(abimee));

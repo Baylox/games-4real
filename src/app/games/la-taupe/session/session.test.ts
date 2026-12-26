@@ -124,6 +124,22 @@ describe('la pendule des camps', () => {
     const pret = rolesLus();
     assert.equal(interrompre(pret, DEBUT.murale + 30_000), pret);
   });
+
+  it('après un rechargement, compte le temps écoulé au joueur au trait, pas au premier blanc', () => {
+    // Un coup de 10 secondes : c'est au deuxième joueur, qui réfléchit 25 secondes.
+    const session = interrompre(apresCoups(1), DEBUT.murale + 35_000);
+    assert.deepEqual(session.etape, { phase: 'pause', coup: 1, apresRechargement: true });
+    assert.deepEqual(session.restants, [10 * MINUTE - 10_000, 10 * MINUTE - 25_000]);
+    assert.deepEqual(session.tempsPris, [10_000, 25_000, 0, 0]);
+  });
+
+  it('après un rechargement, ne compte que le temps qui restait si la pendule est tombée', () => {
+    // Trois coups de 10 secondes : c'est au quatrième joueur, et la page reste fermée 20 minutes.
+    const session = interrompre(apresCoups(3), DEBUT.murale + 30_000 + 20 * MINUTE);
+    assert.equal(session.etape.phase, 'jugement');
+    assert.deepEqual(session.restants, [10 * MINUTE - 20_000, 0]);
+    assert.deepEqual(session.tempsPris, [10_000, 10_000, 10_000, 10 * MINUTE - 10_000]);
+  });
 });
 
 describe('les questions des jurés', () => {
@@ -292,6 +308,7 @@ describe('la validation d’une session relue', () => {
     pret: rolesLus(),
     tour: apresCoups(3),
     pause: mettreEnPause(commencee(), DEBUT),
+    interrogation: interroger(commencee({ prenoms: AVEC_EMMA }), DEBUT),
     question: parole,
     jugement: enJugement(),
     vote: passerAuVote(enJugement(), DEBUT.murale + 200_000),
@@ -327,6 +344,12 @@ describe('la validation d’une session relue', () => {
       { ...etapes.vote, etape: { ...etapes.vote.etape, votes: [1] } },
       { ...etapes.vote, etape: { ...etapes.vote.etape, votes: [0, 0] } },
       { ...etapes.fin, etape: { ...etapes.fin.etape, votes: [0] } },
+      { ...etapes.roles, etape: { ...etapes.roles.etape, vu: 'oui' } },
+      { ...etapes.roles, etape: { ...etapes.roles.etape, arrivee: null } },
+      { ...etapes.pause, etape: { ...etapes.pause.etape, apresRechargement: 'non' } },
+      { ...etapes.jugement, etape: { ...etapes.jugement.etape, debut: null } },
+      { ...etapes.depouillement, etape: { ...etapes.depouillement.etape, coup: -1 } },
+      { ...etapes.nulle, etape: { ...etapes.nulle.etape, votes: [0] } },
     ];
     for (const [rang, abimee] of abimees.entries()) {
       assert.equal(estSessionTaupe(abimee), false, `cas ${rang}`);

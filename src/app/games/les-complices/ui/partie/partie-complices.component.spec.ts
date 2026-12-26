@@ -10,6 +10,7 @@ import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type Son } from '../../../../core/son/sons';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
@@ -122,8 +123,26 @@ async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
   await montage.fixture.whenStable();
 }
 
-/** Le joueur maintient le bouton sous la carte, puis le relâche : chaque ligne de la carte. */
+/**
+ * Un double toucher : un bouton touché un peu après l'arrivée de l'écran, puis, sans laisser passer
+ * de temps, ce qui se trouve au même endroit sur l'écran suivant.
+ */
+async function toucherDeuxFois(
+  montage: Montage,
+  premier: HTMLElement,
+  second: () => HTMLElement,
+): Promise<void> {
+  await toucher(montage, premier);
+  second().click();
+  await montage.fixture.whenStable();
+}
+
+/**
+ * Le joueur maintient le bouton sous la carte, un peu après l'arrivée de l'écran, puis le relâche :
+ * chaque ligne de la carte.
+ */
 async function lire(montage: Montage): Promise<string[]> {
+  montage.attendre();
   const appui = element(montage.racine, 'bouton-mot');
   await declencher(montage, appui, 'pointerdown');
   const lignes = Array.from(element(montage.racine, 'carte').children).map((ligne) =>
@@ -205,6 +224,7 @@ describe('PartieComplicesComponent', () => {
       stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
       const montage = await monter(demarrer(), stockage);
       const appui = element(montage.racine, 'bouton-mot');
+      montage.attendre();
       vi.useFakeTimers();
       try {
         appui.click();
@@ -297,6 +317,25 @@ describe('PartieComplicesComponent', () => {
       expect(await lire(montage)).toContain('au casino');
       await toucher(montage, bouton(racine, 'Reprendre la discussion'));
       expect(titre(racine)).toBe('Qui sont les deux complices ?');
+    });
+
+    it('un double toucher sur « Mot suivant » ne saute pas la deuxième question', async () => {
+      const montage = await monter(lireLesCartes());
+      const { racine } = montage;
+      await toucherDeuxFois(montage, bouton(racine, 'Mot suivant'), () =>
+        bouton(racine, 'Ouvrir la discussion'),
+      );
+      expect(titre(racine)).toBe('Une couleur');
+      expect(textes(racine, 'moment')).toEqual(['Mot 2 sur 3']);
+    });
+
+    it('un double toucher sur « Relire une carte » ne choisit personne', async () => {
+      const montage = await monter(passerAuDebat());
+      const { racine } = montage;
+      await toucherDeuxFois(montage, bouton(racine, 'Relire une carte'), () =>
+        choix(racine, 'Alice'),
+      );
+      expect(titre(racine)).toBe('Qui veut relire sa carte ?');
     });
 
     it('laisse renoncer à relire', async () => {
@@ -454,6 +493,53 @@ describe('PartieComplicesComponent', () => {
       expect(lireDejaVus(montage.stockage).alibis).toHaveLength(4);
       expect(lireDejaVus(montage.stockage).questions).toHaveLength(2);
       expect(lireDejaVus(montage.stockage).relances).toHaveLength(1);
+    });
+
+    it('un double toucher sur « Rejouer » n’ouvre pas la carte du premier joueur', async () => {
+      const montage = await monter(jouer([JUSTE, JUSTE, JUSTE, JUSTE, JUSTE]));
+      const vibrer = vi.spyOn(TestBed.inject(VibrationService), 'vibrer');
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+
+      const appui = element(montage.racine, 'bouton-mot');
+      await declencher(montage, appui, 'pointerdown');
+
+      expect(elements(montage.racine, 'carte')).toHaveLength(0);
+      expect(vibrer).not.toHaveBeenCalled();
+      await declencher(montage, appui, 'pointerup');
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await declencher(montage, appui, 'pointerdown');
+
+      expect(elements(montage.racine, 'carte')).toHaveLength(1);
+      expect(vibrer).toHaveBeenCalledTimes(1);
+      await declencher(montage, appui, 'pointerup');
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(false);
+    });
+
+    it('un double toucher sur « Finir le vote » ne dévoile pas la vérité', async () => {
+      const montage = await monter(toutLeMondeVote([JUSTE, JUSTE, JUSTE, JUSTE]));
+      const { racine } = montage;
+      montage.attendre();
+      choix(racine, 'Bruno').click();
+      choix(racine, 'Emma').click();
+      await montage.fixture.whenStable();
+      await toucherDeuxFois(montage, bouton(racine, 'Finir le vote'), () =>
+        bouton(racine, 'Voir la vérité'),
+      );
+      expect(titre(racine)).toBe('Tout le monde a voté');
+    });
+
+    it('un double toucher sur « Voir la vérité » ne quitte pas l’écran de fin', async () => {
+      const montage = await monter(toutLeMondeVote([JUSTE, JUSTE, JUSTE, JUSTE, JUSTE]));
+      const naviguer = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await toucherDeuxFois(montage, bouton(montage.racine, 'Voir la vérité'), () =>
+        bouton(montage.racine, 'Retour à l’accueil'),
+      );
+      expect(titre(montage.racine)).toBe('Bruno et Emma étaient complices');
+      expect(naviguer).not.toHaveBeenCalled();
+      expect(TestBed.inject(SessionComplicesStore).enCours()).toBe(true);
     });
 
     it('« Retour à l’accueil » quitte la partie', async () => {

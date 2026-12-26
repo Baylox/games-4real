@@ -13,6 +13,7 @@ import {
   jouerA4,
   jouerLaJournee,
   jusquAuSecondDebatA4,
+  MAINTENANT,
   passerLaNuit,
   toutLeMondeDesigne,
   toutLeMondeVote,
@@ -133,6 +134,8 @@ describe('estSessionFaussaires', () => {
   it('refuse une partie abîmée', () => {
     const debut = demarrer();
     const vote = passerAuVote(passerLaNuit());
+    const enPleinVote = voter(vote, 3);
+    const egalite = [1, 0, 1, 1, 0, 0].reduce((session, suspect) => voter(session, suspect), vote);
     const faite = faireConfiance(poserLaCarte(voirTelegramme(debut), horloge), 2, () => 0);
     const confirmation = { phase: 'nuit', joueur: 0, temps: 'confirmation', vu: false };
     const abimees: unknown[] = [
@@ -154,14 +157,57 @@ describe('estSessionFaussaires', () => {
       { ...debut, etape: { phase: 'autre' } },
       { ...debut, configuration: { ...debut.configuration, discussion: 60 } },
       { ...vote, votes: [0, 1] },
-      { ...vote, votes: [0, null, null, null, null, null] },
+      { ...enPleinVote, votes: [0, null, null, null, null, null] },
       { ...vote, etape: { phase: 'depouillement', designe: 2 } },
-      { ...vote, etape: { phase: 'egalite', exAequo: [2] } },
+      { ...egalite, etape: { phase: 'egalite', exAequo: [2] } },
       { ...vote, etape: { phase: 'egalite', exAequo: [2, 9] } },
       { ...jouer([0, 2]), jours: [{ votes: [1, 0, 1, 1, 1, 1], designe: 1 }] },
+      { ...jouerLaJournee(demarrer(), 0), etape: { phase: 'fin' } },
+      { ...continuer(jouerLaJournee(demarrer(), 0)), etape: { phase: 'revelation' } },
     ];
     for (const abimee of abimees) {
       assert.equal(estSessionFaussaires(relire(abimee)), false, JSON.stringify(abimee));
+    }
+  });
+
+  it('refuse chaque défaut seul, à partir d’une étape valide', () => {
+    const enPleinVote = voter(passerAuVote(passerLaNuit()), 3);
+    const debut = demarrer();
+    const [premier, second, ...autres] = debut.nuits[0].telegrammes;
+    const apresBruno = toutLeMondeVote(passerLaNuit(jouer([BRUNO])), 0);
+    const perdue = jouer([0, 2]);
+    for (const valide of [enPleinVote, debut, apresBruno, perdue]) {
+      assert.equal(estSessionFaussaires(relire(valide)), true, JSON.stringify(valide.etape));
+    }
+    const abimees: [string, unknown][] = [
+      ['voix d’un votant suivant', { ...enPleinVote, votes: [3, null, 0, null, null, null] }],
+      [
+        'voix d’un faussaire démasqué',
+        { ...apresBruno, votes: apresBruno.votes.map((choix, id) => (id === BRUNO ? 0 : choix)) },
+      ],
+      [
+        'télégrammes intervertis',
+        { ...debut, nuits: [{ ...debut.nuits[0], telegrammes: [second, premier, ...autres] }] },
+      ],
+      [
+        'télégramme manquant',
+        {
+          ...debut,
+          nuits: [{ ...debut.nuits[0], telegrammes: debut.nuits[0].telegrammes.slice(0, -1) }],
+        },
+      ],
+      [
+        'partie gagnée remise en débat',
+        {
+          ...perdue,
+          nuits: [...perdue.nuits, perdue.nuits[1]],
+          votes: perdue.votes.map(() => null),
+          etape: { phase: 'debat', fin: MAINTENANT },
+        },
+      ],
+    ];
+    for (const [defaut, abimee] of abimees) {
+      assert.equal(estSessionFaussaires(relire(abimee)), false, defaut);
     }
   });
 });

@@ -540,3 +540,83 @@ describe('persistance de l’arrivée sur l’écran', () => {
     }
   });
 });
+
+describe('gardes de la reprise de partie', () => {
+  const autreQue = (session: SessionIntrus, id: number): number =>
+    session.partie.joueurs.findIndex((joueur) => joueur.id !== id);
+
+  it('refuse la révélation d’un autre joueur que le dernier éliminé', () => {
+    const revelation = eliminerRole(enVote({}, mulberry32(29)), 'civil');
+    const elimine = revelation.partie.eliminations[0].joueur;
+    assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(revelation))), true);
+
+    assert.equal(
+      estSessionIntrus(alterer(revelation, ['etape', 'joueur'], autreQue(revelation, elimine))),
+      false,
+    );
+  });
+
+  describe('devinette', () => {
+    const devinette = (): SessionIntrus => {
+      const alea = mulberry32(30);
+      return continuerApresRevelation(eliminerRole(enVote({}, alea), 'intrus'), alea);
+    };
+
+    it('refuse la dernière chance après l’élimination d’un civil', () => {
+      const session = devinette();
+      assert.equal(session.etape.phase, 'devinette');
+      assert.equal(session.partie.statut, 'attente-devinette');
+
+      assert.equal(
+        estSessionIntrus(alterer(session, ['partie', 'eliminations', 0, 'role'], 'civil')),
+        false,
+      );
+    });
+
+    it('refuse la dernière chance à un autre joueur que le dernier éliminé', () => {
+      const session = devinette();
+      const elimine = session.partie.eliminations[0].joueur;
+
+      assert.equal(
+        estSessionIntrus(alterer(session, ['etape', 'joueur'], autreQue(session, elimine))),
+        false,
+      );
+    });
+  });
+
+  describe('ordre du tour', () => {
+    const indices = (): SessionIntrus => distribuerTout(demarrer({}, mulberry32(31)));
+    const ordre = (session: SessionIntrus): number[] =>
+      session.etape.phase === 'indices' ? [...session.etape.ordre] : [];
+
+    it('refuse un ordre qui saute un joueur en jeu', () => {
+      const session = indices();
+      assert.equal(estSessionIntrus(JSON.parse(JSON.stringify(session))), true);
+
+      assert.equal(
+        estSessionIntrus(alterer(session, ['etape', 'ordre'], ordre(session).slice(0, -1))),
+        false,
+      );
+    });
+
+    it('refuse un ordre où un joueur parle deux fois', () => {
+      const session = indices();
+      const [premier, ...suite] = ordre(session);
+      const avecDoublon = [premier, ...suite.slice(0, -1), premier];
+      assert.equal(avecDoublon.length, ordre(session).length);
+
+      assert.equal(estSessionIntrus(alterer(session, ['etape', 'ordre'], avecDoublon)), false);
+    });
+  });
+
+  it('refuse, sans planter, une élimination hors des places', () => {
+    const revelation = eliminerRole(enVote({}, mulberry32(32)), 'civil');
+    const nombreJoueurs = revelation.partie.joueurs.length;
+
+    for (const joueur of [nombreJoueurs, -1, 1.5, '0']) {
+      const abimee = alterer(revelation, ['partie', 'eliminations', 0, 'joueur'], joueur);
+      assert.doesNotThrow(() => estSessionIntrus(abimee), String(joueur));
+      assert.equal(estSessionIntrus(abimee), false, String(joueur));
+    }
+  });
+});

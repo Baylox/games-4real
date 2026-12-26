@@ -151,11 +151,13 @@ test('la démo de La pendule montre le temps de chacun près de son prénom, cel
         getComputedStyle(chiffres).color,
       ];
     });
+  /** Une étape à la fois : on attend chacune, pour ne jamais toucher « Suivant » deux fois. */
+  let ici = 1;
   const aller = async (etape: number): Promise<void> => {
-    while (
-      (await page.getByTestId('demo-etape').textContent())?.includes(`Étape ${etape} `) !== true
-    ) {
+    while (ici < etape) {
       await suivant(page).click();
+      ici += 1;
+      await expect(page.getByTestId('demo-etape')).toContainText(`Étape ${ici} sur`);
     }
   };
 

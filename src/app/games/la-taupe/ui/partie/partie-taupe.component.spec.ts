@@ -8,6 +8,8 @@ import { ScoresService } from '../../../../core/scores/scores.service';
 import { SonService } from '../../../../core/son/son.service';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
+import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_TAUPE } from '../../session/cles';
 import { demarrerSession } from '../../session/session';
@@ -20,6 +22,8 @@ const MURALE = 1_700_000_000_000;
 const QUATRE = ['Léa', 'Bruno', 'Tom', 'Chloé'];
 
 let ecoule = 0;
+/** Les appels au service qui garde l'écran allumé, dans l'ordre. */
+let veille: string[] = [];
 
 /** Tom est la taupe, en troisième place. */
 const nouvelle = (prenoms: readonly string[] = QUATRE): SessionTaupe =>
@@ -43,6 +47,13 @@ async function monter(session: SessionTaupe): Promise<Montage> {
       { provide: HORLOGE_MONOTONE, useValue: () => 1_000 + ecoule },
       { provide: SonService, useValue: { disponible: true, jouer: () => undefined } },
       { provide: VibrationService, useValue: { disponible: true, vibrer: () => undefined } },
+      {
+        provide: VeilleService,
+        useValue: {
+          activer: () => void veille.push('activer'),
+          desactiver: () => void veille.push('desactiver'),
+        },
+      },
       SessionTaupeStore,
     ],
   });
@@ -61,6 +72,9 @@ async function attendre({ fixture }: Montage, millisecondes: number): Promise<vo
 async function recharger({ stockage }: Montage): Promise<Montage> {
   return monter(stockage.lire(CLE_SESSION_TAUPE, nouvelle(), estSessionTaupe));
 }
+
+const sessionEnregistree = ({ stockage }: Montage): SessionTaupe =>
+  stockage.lire(CLE_SESSION_TAUPE, nouvelle(), estSessionTaupe);
 
 const parId = ({ racine }: Montage, id: string): HTMLElement | null =>
   racine.querySelector(`[data-testid="${id}"]`);
@@ -85,7 +99,9 @@ async function toucherLaMoitie(montage: Montage, camp: 'blancs' | 'noirs'): Prom
   await montage.fixture.whenStable();
 }
 
+/** Le joueur maintient le bouton sous la carte, un peu après l'arrivée de l'écran. */
 async function lireLeRole(montage: Montage): Promise<string> {
+  ecoule += 1_000;
   const bouton = parId(montage, 'bouton-mot')!;
   bouton.dispatchEvent(new Event('pointerdown'));
   await montage.fixture.whenStable();
@@ -124,6 +140,7 @@ describe('PartieTaupeComponent', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     ecoule = 0;
+    veille = [];
   });
   afterEach(() => vi.useRealTimers());
 
@@ -144,6 +161,7 @@ describe('PartieTaupeComponent', () => {
   it('montre le même écran à la taupe et aux autres, carte fermée comme ouverte, aux mots près', async () => {
     const montage = await monter(nouvelle());
     const empreinte = async (): Promise<string> => {
+      ecoule += 1_000;
       const bouton = parId(montage, 'bouton-mot')!;
       bouton.dispatchEvent(new Event('pointerdown'));
       await montage.fixture.whenStable();
@@ -216,6 +234,44 @@ describe('PartieTaupeComponent', () => {
     expect(titre(montage)).toBe('Passe le téléphone à Léa');
   });
 
+  it('un double toucher sur « Rejouer » n’ouvre pas le rôle du premier joueur', async () => {
+    const montage = await monter(nouvelle());
+    await lireLesRoles(montage);
+    await toucher(montage, 'Commencer');
+    await matDesNoirs(montage);
+    await toucher(montage, 'Passer au vote');
+    await voterContre(montage, 'Léa');
+    await voterContre(montage, 'Tom');
+    await toucher(montage, 'Révéler la taupe');
+    const vibrer = vi.spyOn(TestBed.inject(VibrationService), 'vibrer');
+    await toucher(montage, 'Rejouer');
+    expect(titre(montage)).toBe('Passe le téléphone à Léa');
+
+    const appui = parId(montage, 'bouton-mot')!;
+    const suivant = (): HTMLButtonElement =>
+      [...montage.racine.querySelectorAll('button')].find((bouton) =>
+        bouton.textContent.includes('Joueur suivant'),
+      )!;
+    appui.dispatchEvent(new Event('pointerdown'));
+    await montage.fixture.whenStable();
+
+    expect(parId(montage, 'role')).toBeNull();
+    expect(vibrer).not.toHaveBeenCalled();
+    appui.dispatchEvent(new Event('pointerup'));
+    await montage.fixture.whenStable();
+    expect(suivant().disabled).toBe(true);
+
+    ecoule += DELAI_ENTRE_DEUX_TOUCHERS;
+    appui.dispatchEvent(new Event('pointerdown'));
+    await montage.fixture.whenStable();
+
+    expect(parId(montage, 'role')).not.toBeNull();
+    expect(vibrer).toHaveBeenCalledTimes(1);
+    appui.dispatchEvent(new Event('pointerup'));
+    await montage.fixture.whenStable();
+    expect(suivant().disabled).toBe(false);
+  });
+
   it('juge un camp à court de temps', async () => {
     const montage = await monter(nouvelle());
     await lireLesRoles(montage);
@@ -247,6 +303,22 @@ describe('PartieTaupeComponent', () => {
     expect(montage.racine.textContent).not.toContain('juré');
   });
 
+  it('ignore le second toucher d’un double toucher sur « Fin de partie »', async () => {
+    const montage = await monter(nouvelle());
+    await lireLesRoles(montage);
+    await toucher(montage, 'Commencer');
+    await toucher(montage, 'Fin de partie');
+    await attendre(montage, 200);
+    const bouton = [...montage.racine.querySelectorAll('button')].find(
+      (candidat) => candidat.textContent.replace(/\s+/g, ' ').trim() === 'Bruno et Chloé',
+    )!;
+    bouton.click();
+    await montage.fixture.whenStable();
+    expect(titre(montage)).toBe('Fin de partie');
+    await toucher(montage, 'Bruno et Chloé');
+    expect(titre(montage)).toBe('Léa et Tom passent en jugement');
+  });
+
   it('annule une fin déclarée par erreur, nulle comprise', async () => {
     const montage = await monter(nouvelle());
     await lireLesRoles(montage);
@@ -274,5 +346,41 @@ describe('PartieTaupeComponent', () => {
     const vote = await recharger(pendule);
     expect(titre(vote)).toBe('Passe le téléphone à Chloé');
     expect(vote.racine.textContent).not.toMatch(/voix|taupe était/);
+  });
+
+  it('met la partie en pause quand on quitte l’écran en plein tour', async () => {
+    const montage = await monter(nouvelle());
+    await lireLesRoles(montage);
+    await toucher(montage, 'Commencer');
+    await attendre(montage, 3_000);
+
+    montage.fixture.destroy();
+
+    const session = sessionEnregistree(montage);
+    expect(session.etape).toEqual({ phase: 'pause', coup: 0, apresRechargement: false });
+    expect(session.restants).toEqual([5 * 60_000 - 3_000, 5 * 60_000]);
+    expect(session.tempsPris).toEqual([3_000, 0, 0, 0]);
+  });
+
+  it('constate la chute en quittant l’écran si le temps est tombé', async () => {
+    const montage = await monter(nouvelle());
+    await lireLesRoles(montage);
+    await toucher(montage, 'Commencer');
+    ecoule += 5 * 60_000;
+
+    montage.fixture.destroy();
+
+    const { etape } = sessionEnregistree(montage);
+    expect(etape.phase).toBe('jugement');
+    expect(etape.phase === 'jugement' && etape.issue).toEqual({ comment: 'temps', battu: 0 });
+  });
+
+  it('garde l’écran allumé pendant la partie, et le rend en partant', async () => {
+    const montage = await monter(nouvelle());
+    expect(veille).toEqual(['activer']);
+
+    montage.fixture.destroy();
+
+    expect(veille).toEqual(['activer', 'desactiver']);
   });
 });

@@ -82,7 +82,11 @@ async function lireSonPapier(page: Page): Promise<Papier> {
   await expect(dindon).toHaveCount(0);
   await expect(mention).toHaveCount(0);
   await expect(enqueteur).toHaveCount(0);
-  await page.getByTestId('bouton-mot').hover();
+  const bouton = page.getByTestId('bouton-mot');
+  // Appuyé dès l'arrivée de l'écran, le bouton du mot ne montrerait rien : double toucher.
+  await expect(bouton).toBeVisible();
+  await page.clock.fastForward(UN_INSTANT);
+  await bouton.hover();
   await page.mouse.down();
   const texte = (await mot.textContent())?.trim() ?? '';
   const estDindon = (await dindon.count()) > 0;
@@ -702,6 +706,7 @@ test('en mode toucher, un toucher montre le mot et le suivant le cache', async (
   const zone = page.getByTestId('bouton-mot');
   await expect(zone).toContainText('Touche ici pour lire ton mot');
   await expect(mot).toHaveCount(0);
+  await page.clock.fastForward(UN_INSTANT);
   await zone.click();
   await expect(mot).toHaveCount(1);
   await zone.click();

@@ -1,4 +1,6 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Joueur } from '../../domaine/types';
 import type { MoitieAffichee } from '../vue-partie';
@@ -29,7 +31,7 @@ import type { MoitieAffichee } from '../vue-partie';
         <button
           type="button"
           class="bouton bouton--secondaire declaration__joueur"
-          (click)="gagnant.emit(joueur.id)"
+          (click)="siPasTropTot(() => gagnant.emit(joueur.id))"
         >
           <app-carte taille="mini" [teinte]="joueur.teinte" />
           <span class="declaration__prenom">{{ joueur.prenom }}</span>
@@ -39,14 +41,26 @@ import type { MoitieAffichee } from '../vue-partie';
 
     <section class="section" aria-labelledby="titre-nulle">
       <h2 id="titre-nulle">Ou bien</h2>
-      <button type="button" class="bouton bouton--secondaire" (click)="nulle.emit()">Nulle</button>
+      <button
+        type="button"
+        class="bouton bouton--secondaire"
+        (click)="siPasTropTot(() => nulle.emit())"
+      >
+        Nulle
+      </button>
       @if (precisionNulle(); as precision) {
         <p class="chapeau">{{ precision }}</p>
       }
     </section>
 
     <div class="zone-pouce">
-      <button type="button" class="bouton bouton--discret" (click)="annuler.emit()">Annuler</button>
+      <button
+        type="button"
+        class="bouton bouton--discret"
+        (click)="siPasTropTot(() => annuler.emit())"
+      >
+        Annuler
+      </button>
     </div>
   `,
   styles: `
@@ -76,4 +90,17 @@ export class DeclarationComponent {
   readonly gagnant = output<Joueur>();
   readonly nulle = output<void>();
   readonly annuler = output<void>();
+
+  private readonly horloge = inject(HORLOGE);
+  private readonly arriveeDeLEcran = this.horloge();
+
+  /**
+   * Un double toucher sur « Fin de partie » ne doit pas déclarer un résultat à la place des
+   * joueurs : un toucher arrivé trop tôt après l'apparition de l'écran ne fait rien.
+   */
+  protected siPasTropTot(geste: () => void): void {
+    if (!toucherTropRapproche(this.arriveeDeLEcran, this.horloge())) {
+      geste();
+    }
+  }
 }

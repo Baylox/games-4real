@@ -2,7 +2,7 @@
 
 Mini-jeux de Noël à jouer en famille, entre adultes (le plus jeune a la trentaine), sur un seul téléphone qu'on se passe. Application Angular statique, sans serveur ni compte : tout reste dans le `localStorage` de l'appareil. Publiée sur https://baylox.github.io/games-4real/.
 
-Le [README](README.md) décrit l'architecture, les scripts, l'ajout d'un jeu ou de mots, et le déploiement. Ce fichier ne garde que les règles de travail.
+Le [README](README.md) présente le projet et les commandes. Le détail est dans `docs/`, à tenir à jour dans le même changement : [les jeux](docs/jeux.md), [l'architecture](docs/architecture.md), [les tests](docs/tests.md), [l'ajout d'un jeu ou de mots](docs/contenu.md) et [la mise en ligne](docs/mise-en-ligne.md). Ce fichier ne garde que les règles de travail.
 
 ## Langue
 

@@ -25,7 +25,7 @@ import type { Joueur } from '../../domaine/types';
 import { cleDeLEcran } from '../ecran';
 import { FinEchecsAuDeComponent } from '../fin/fin-echecs-au-de.component';
 import { dureeDuRoulement, motifDuLancer, mouvementReduit, sonDuLancer } from '../lancer-du-de';
-import { annonceDuTrait, libelleCamp, libelleTours } from '../libelles';
+import { annonceDuTrait, consigneSansRelance, libelleCamp, libelleTours } from '../libelles';
 import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { vueDeLaPartie } from '../vue-partie';
 
@@ -116,9 +116,15 @@ import { vueDeLaPartie } from '../vue-partie';
             >
               Coup joué
             </button>
-            <button type="button" class="bouton bouton--secondaire" (click)="relancer()">
-              Relancer
-            </button>
+            @if (vue.relancePossible) {
+              <button type="button" class="bouton bouton--secondaire" (click)="relancer()">
+                Relancer
+              </button>
+            } @else {
+              <p class="consigne-sans-relance" data-testid="consigne-sans-relance">
+                {{ consigneSansRelance }}
+              </p>
+            }
           }
           <button
             #boutonFin
@@ -205,6 +211,12 @@ import { vueDeLaPartie } from '../vue-partie';
       }
     }
 
+    .consigne-sans-relance {
+      margin: 0;
+      max-width: 60ch;
+      line-height: 1.5;
+    }
+
     .de__consigne {
       margin: 0;
       color: var(--texte-doux);
@@ -273,6 +285,7 @@ export class PartieEchecsAuDeComponent {
 
   protected readonly libelleCamp = libelleCamp;
   protected readonly libelleTours = libelleTours;
+  protected readonly consigneSansRelance = consigneSansRelance();
 
   constructor() {
     revenirEnHautAChaqueEcran(this.ecran);
@@ -299,10 +312,17 @@ export class PartieEchecsAuDeComponent {
     }
   }
 
-  /** Une autre pièce est tirée ; « Relancer » garde le focus, si elle non plus ne bouge pas. */
+  /**
+   * Une autre pièce est tirée ; « Relancer » garde le focus, si elle non plus ne bouge pas. Pour la
+   * sixième pièce, « Relancer » disparaît : le focus passe à « Coup joué ».
+   */
   protected relancer(): void {
     if (this.store.relancer()) {
       this.faireRoulerLeDe();
+      const vue = this.vue();
+      if (vue?.phase === 'tour' && !vue.relancePossible) {
+        this.placerLeFocus(() => this.boutonCoupJoue());
+      }
     }
   }
 

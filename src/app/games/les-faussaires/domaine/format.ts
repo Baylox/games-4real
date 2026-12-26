@@ -30,7 +30,7 @@ const A_SIX_ET_PLUS: Format = {
 
 const A_CINQ: Format = { ...A_SIX_ET_PLUS, vote: 'doigt' };
 
-/** Réglés par simulation, comme les faux de la première nuit : voir le README. */
+/** Réglés par simulation, comme les faux de la première nuit : voir docs/architecture.md. */
 export function formatDe(nombreJoueurs: number): Format {
   if (nombreJoueurs <= 4) {
     return A_QUATRE;

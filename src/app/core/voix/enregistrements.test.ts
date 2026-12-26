@@ -43,7 +43,7 @@ describe('règles enregistrées', () => {
     assert.deepEqual(
       [...attendus].filter(([fichier]) => !presents.has(fichier)).map(([, phrase]) => phrase),
       [],
-      'phrases à enregistrer (voir README, « La voix des règles »)',
+      'phrases à enregistrer (voir docs/contenu.md, « La voix des règles »)',
     );
     assert.deepEqual(
       [...presents].filter((fichier) => !attendus.has(fichier)),

@@ -13,6 +13,8 @@ import {
   type EvenementAffichage,
   type ModeAffichageMot,
 } from '../../../../core/preferences/affichage-mot';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Teinte } from '../../../../shared/ui/teintes';
 import {
@@ -49,6 +51,12 @@ export class RoleTaupeComponent {
   readonly vu = input.required<boolean>();
   readonly dernier = input.required<boolean>();
   readonly mode = input.required<ModeAffichageMot>();
+  /**
+   * L'instant où l'écran est arrivé, `undefined` s'il est inconnu. Un appui qui suit cet instant
+   * de trop près est le second toucher d'un double toucher sur le bouton de l'écran précédent :
+   * il n'ouvre pas la carte.
+   */
+  readonly arriveeEcran = input<number | undefined>(undefined);
 
   readonly lu = output<void>();
   /** Émis la première fois que le rôle apparaît : le téléphone vibre, mais pas quand on relit. */
@@ -67,6 +75,7 @@ export class RoleTaupeComponent {
   /** Tout le rôle sur une ligne si possible : la taille se calcule sur sa longueur entière. */
   protected readonly lettres = computed(() => this.role().length);
 
+  private readonly horloge = inject(HORLOGE);
   private minuterie: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -75,7 +84,7 @@ export class RoleTaupeComponent {
 
   protected appliquer(evenement: EvenementAffichage): void {
     const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);
-    if (ouverte === this.ouverte()) {
+    if (ouverte === this.ouverte() || (ouverte && this.appuiTropTot())) {
       return;
     }
     clearTimeout(this.minuterie);
@@ -90,6 +99,11 @@ export class RoleTaupeComponent {
     if (this.mode() === 'toucher') {
       this.minuterie = setTimeout(() => this.appliquer('delai'), DELAI_MASQUAGE_MS);
     }
+  }
+
+  private appuiTropTot(): boolean {
+    const arrivee = this.arriveeEcran();
+    return arrivee !== undefined && toucherTropRapproche(arrivee, this.horloge());
   }
 
   protected passer(): void {

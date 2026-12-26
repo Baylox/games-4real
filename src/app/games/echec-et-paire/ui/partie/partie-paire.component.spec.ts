@@ -185,9 +185,20 @@ function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement {
 
 const titre = (racine: HTMLElement): string => propre(racine.querySelector('h1')?.textContent);
 
+/**
+ * Après « Fin de partie », les joueurs prennent le temps de lire l'écran de déclaration : un
+ * toucher plus rapproché serait pris pour un double toucher et ignoré.
+ */
+function laisserLireLaDeclaration(montage: Montage, libelle: string): void {
+  if (libelle === 'Fin de partie') {
+    montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
+  }
+}
+
 async function toucherLeBouton(montage: Montage, libelle: string): Promise<void> {
   bouton(montage.racine, libelle).click();
   await montage.fixture.whenStable();
+  laisserLireLaDeclaration(montage, libelle);
 }
 
 /** « C’est moi », touché le temps de prendre le téléphone, après le délai anti double toucher. */
@@ -746,6 +757,7 @@ describe('PartiePaireComponent', () => {
       cible.focus();
       cible.click();
       await montage.fixture.whenStable();
+      laisserLireLaDeclaration(montage, libelle);
     }
 
     it('sans limite de temps, « Commencer » passe le focus à « Fin de partie », faute de « Pause »', async () => {

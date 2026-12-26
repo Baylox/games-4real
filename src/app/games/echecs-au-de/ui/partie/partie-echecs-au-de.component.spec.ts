@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS } from '../../../../core/preferences/vibrations';
 import { SonService } from '../../../../core/son/son.service';
@@ -109,6 +110,16 @@ function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement | undef
   );
 }
 
+/**
+ * Après « Fin de partie », les joueurs prennent le temps de lire l'écran de déclaration : un
+ * toucher plus rapproché serait pris pour un double toucher et ignoré.
+ */
+function laisserLireLaDeclaration(montage: Montage, libelle: string): void {
+  if (libelle === 'Fin de partie') {
+    montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
+  }
+}
+
 async function toucher(montage: Montage, libelle: string): Promise<void> {
   const cible = bouton(montage.racine, libelle);
   if (cible === undefined) {
@@ -116,6 +127,7 @@ async function toucher(montage: Montage, libelle: string): Promise<void> {
   }
   cible.click();
   await montage.fixture.whenStable();
+  laisserLireLaDeclaration(montage, libelle);
 }
 
 /**
@@ -227,6 +239,63 @@ describe('PartieEchecsAuDeComponent', () => {
       await toucher(montage, 'Coup joué');
       expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
       expect(texte(montage.racine, 'tours-joues')).toBe('1 tour joué');
+    });
+
+    it('cinq pièces écartées : plus de « Relancer », la consigne dit que la partie est nulle', async () => {
+      const montage = await monter();
+      montage.tirer(HASARD.pion);
+      await toucher(montage, 'Lancer le dé');
+      for (let relance = 1; relance <= 4; relance += 1) {
+        montage.avancer(1_000);
+        montage.tirer(0);
+        await toucher(montage, 'Relancer');
+        expect(absent(montage.racine, 'consigne-sans-relance')).toBe(true);
+      }
+      expect(texte(montage.racine, 'nom-piece')).toBe('Dame');
+      expect(bouton(montage.racine, 'Relancer')).toBeDefined();
+
+      // Un clic ne déplace pas le focus dans jsdom : on le pose à la main sur « Relancer ».
+      bouton(montage.racine, 'Relancer')?.focus();
+      montage.avancer(1_000);
+      await toucher(montage, 'Relancer');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
+      expect(bouton(montage.racine, 'Relancer')).toBeUndefined();
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Coup joué'));
+      expect(bouton(montage.racine, 'Fin de partie')).toBeDefined();
+      expect(texte(montage.racine, 'consigne-sans-relance')).toBe(
+        'Plus de relance. Si elle ne bouge pas non plus, la partie est nulle : touche « Fin de partie ».',
+      );
+
+      montage.avancer(1_000);
+      await toucher(montage, 'Coup joué');
+      expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+      expect(absent(montage.racine, 'consigne-sans-relance')).toBe(true);
+    });
+
+    it('« Lancer le dé » disparaît : le focus passe à « Coup joué »', async () => {
+      const montage = await monter();
+      bouton(montage.racine, 'Lancer le dé')?.focus();
+
+      await toucher(montage, 'Lancer le dé');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Coup joué'));
+    });
+
+    it('une relance qui laisse « Relancer » à l’écran lui garde le focus', async () => {
+      const montage = await monter();
+      montage.tirer(HASARD.tour);
+      await toucher(montage, 'Lancer le dé');
+      // Un clic ne déplace pas le focus dans jsdom : on le pose à la main sur « Relancer ».
+      bouton(montage.racine, 'Relancer')?.focus();
+      montage.avancer(1_000);
+      montage.tirer(HASARD.roi);
+
+      await toucher(montage, 'Relancer');
+
+      expect(texte(montage.racine, 'nom-piece')).toBe('Roi');
+      expect(bouton(montage.racine, 'Relancer')).toBeDefined();
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Relancer'));
     });
 
     it('un double toucher sur « Relancer » ne relance pas deux fois', async () => {
@@ -405,6 +474,16 @@ describe('PartieEchecsAuDeComponent', () => {
       expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
     });
 
+    it('« Annuler » ramène le focus sur « Fin de partie »', async () => {
+      const montage = await monter();
+      await toucher(montage, 'Fin de partie');
+      bouton(montage.racine, 'Annuler')?.focus();
+
+      await toucher(montage, 'Annuler');
+
+      expect(document.activeElement).toBe(bouton(montage.racine, 'Fin de partie'));
+    });
+
     it('victoire : le vainqueur, les tours joués, et 3 points gardés pour la soirée sans être affichés', async () => {
       const montage = await monter();
       await jouerUnTour(montage, HASARD.cavalier);
@@ -527,6 +606,8 @@ describe('PartieEchecsAuDeComponent', () => {
       const montage = await revancheDevantTom();
       const { racine, stockage } = montage;
       expect(propre(racine.querySelector('h1')?.textContent)).toBe('Passe le téléphone à Tom');
+      // Un toucher aussitôt l’écran apparu serait pris pour un double toucher.
+      montage.avancer(DELAI_ENTRE_DEUX_TOUCHERS);
       await toucher(montage, 'C’est moi');
       for (const choix of ['Bruno', 'Léa (noirs)']) {
         await choisir(montage, choix);

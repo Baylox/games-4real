@@ -19,6 +19,7 @@
       [motVu]="vue.joueur.motVu"
       [dernier]="vue.joueur.dernier"
       [mode]="modeAffichageMot()"
+      [arriveeEcran]="store.session()?.arriveeEcran"
       (vu)="store.voirMot()"
       (apparition)="vibrer('mot')"
       (suivant)="store.joueurSuivant()"

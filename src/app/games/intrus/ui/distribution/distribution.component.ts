@@ -27,6 +27,8 @@ export class DistributionComponent {
   readonly motVu = input.required<boolean>();
   readonly dernier = input.required<boolean>();
   readonly mode = input.required<ModeAffichageMot>();
+  /** L'instant où l'écran est arrivé : un appui sur le mot trop tôt après est ignoré. */
+  readonly arriveeEcran = input<number | undefined>(undefined);
 
   readonly vu = output<void>();
   /** Émis la première fois que le mot apparaît : le téléphone vibre, mais pas quand on relit. */
