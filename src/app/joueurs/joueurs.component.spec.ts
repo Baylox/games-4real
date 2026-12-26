@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ALEA } from '../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../core/historique/historique';
+import { HORLOGE } from '../core/horloge.token';
 import { CLE_COULEURS_DES_JOUEURS } from '../core/joueurs/couleurs';
 import { CLE_JOUEURS, CLE_JOUEURS_EN_PAUSE } from '../core/joueurs/joueurs';
 import { JoueursService } from '../core/joueurs/joueurs.service';
@@ -14,6 +15,7 @@ import {
   type Stockage,
 } from '../core/stockage/stockage';
 import { StockageService } from '../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../core/toucher/toucher';
 import { encoderReglages } from '../core/transfert/transfert';
 import { fournirMotsFamilleAuTransfert } from '../games/intrus/ui/mots-famille.service';
 import { fournirThemesFamilleAuTransfert } from '../games/la-bombe/ui/themes-famille.service';
@@ -26,6 +28,7 @@ const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefin
 describe('JoueursComponent', () => {
   let fixture: ComponentFixture<JoueursComponent>;
   let racine: HTMLElement;
+  let maintenant = 0;
 
   afterEach(() => {
     TestBed.resetTestingModule();
@@ -36,9 +39,11 @@ describe('JoueursComponent', () => {
     alea: () => number = () => 0,
   ): Promise<Stockage> {
     TestBed.resetTestingModule();
+    maintenant = 1_000_000;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: HORLOGE, useValue: () => maintenant },
         { provide: StockageService, useValue: stockage },
         { provide: ALEA, useValue: alea },
         // Le volet « Changer de téléphone » emporte les mots de la famille, fournis par L'intrus.
@@ -152,6 +157,52 @@ describe('JoueursComponent', () => {
       await fixture.whenStable();
       expect(erreur()).toBe('');
     }
+  });
+
+  describe('double toucher sur « Ajouter »', () => {
+    const erreur = (): string =>
+      racine.querySelector('[data-testid="erreur-ajout"]')?.textContent?.trim() ?? '';
+
+    it('ignore le champ vide soumis aussitôt après un ajout : ni erreur, ni doublon', async () => {
+      await monter();
+      await saisirPuisAjouter('Emma');
+
+      await saisirPuisAjouter('');
+
+      expect(erreur()).toBe('');
+      expect(joueursInscrits()).toEqual(['Emma']);
+      expect(document.activeElement).toBe(racine.querySelector('#nouveau-prenom'));
+    });
+
+    it('demande toujours un prénom quand le champ vide est soumis plus tard', async () => {
+      await monter();
+      await saisirPuisAjouter('Emma');
+      maintenant += DELAI_ENTRE_DEUX_TOUCHERS;
+
+      await saisirPuisAjouter('');
+
+      expect(erreur()).toBe('Écris un prénom.');
+    });
+
+    it('refuse toujours un doublon, même juste après un ajout', async () => {
+      await monter();
+      await saisirPuisAjouter('Emma');
+
+      await saisirPuisAjouter('emma');
+
+      expect(erreur()).toContain('Emma joue déjà');
+      expect(joueursInscrits()).toEqual(['Emma']);
+    });
+
+    it('inscrit un second prénom tapé et ajouté aussitôt', async () => {
+      await monter();
+      await saisirPuisAjouter('Emma');
+
+      await saisirPuisAjouter('Bruno');
+
+      expect(joueursInscrits()).toEqual(['Emma', 'Bruno']);
+      expect(erreur()).toBe('');
+    });
   });
 
   describe('focus pendant l’édition d’un prénom', () => {

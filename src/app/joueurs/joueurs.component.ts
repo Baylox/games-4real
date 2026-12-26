@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ALEA } from '../core/alea.token';
+import { HORLOGE } from '../core/horloge.token';
 import {
   estEnPause,
   memePrenom,
@@ -19,6 +20,7 @@ import {
   type CodeErreurJoueurs,
 } from '../core/joueurs/joueurs';
 import { JoueursService } from '../core/joueurs/joueurs.service';
+import { toucherTropRapproche } from '../core/toucher/toucher';
 import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.component';
 import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
@@ -37,6 +39,7 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 export class JoueursComponent {
   private readonly joueurs = inject(JoueursService);
   private readonly alea = inject(ALEA);
+  private readonly horloge = inject(HORLOGE);
   private readonly injector = inject(Injector);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
   private readonly messageMaximum = viewChild<ElementRef<HTMLElement>>('maximum');
@@ -65,6 +68,8 @@ export class JoueursComponent {
 
   protected readonly saisie = signal('');
   private readonly ajoutTente = signal(false);
+  /** Heure du dernier ajout réussi : un champ vide soumis juste après est un double toucher. */
+  private dernierAjout: number | null = null;
   protected readonly erreurAjout = computed(() => {
     const code = erreurVisible(verifierPrenom(this.prenoms(), this.saisie()), this.ajoutTente());
     return code === null ? null : this.message(code, this.saisie());
@@ -124,9 +129,15 @@ export class JoueursComponent {
 
   protected ajouter(evenement: Event): void {
     evenement.preventDefault();
+    const maintenant = this.horloge();
+    if (this.doubleToucherApresAjout(maintenant)) {
+      this.champ()?.nativeElement.focus();
+      return;
+    }
     if (this.joueurs.ajouter(this.saisie()) === null) {
       this.saisie.set('');
       this.ajoutTente.set(false);
+      this.dernierAjout = maintenant;
     } else {
       this.ajoutTente.set(true);
     }
@@ -137,6 +148,15 @@ export class JoueursComponent {
     } else {
       this.champ()?.nativeElement.focus();
     }
+  }
+
+  /** Le second toucher d'un double toucher sur « Ajouter » arrive sur le champ que l'ajout a vidé. */
+  private doubleToucherApresAjout(maintenant: number): boolean {
+    return (
+      this.dernierAjout !== null &&
+      nettoyerPrenom(this.saisie()) === '' &&
+      toucherTropRapproche(this.dernierAjout, maintenant)
+    );
   }
 
   protected editer(index: number): void {
