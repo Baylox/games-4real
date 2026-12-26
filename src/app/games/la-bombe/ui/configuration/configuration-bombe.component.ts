@@ -15,7 +15,7 @@ import {
 import { ErreurJeu } from '../../domaine/erreurs';
 import { MECHES_POSSIBLES } from '../../domaine/meche';
 import type { CodeErreur, Configuration, Meche, NombreDeManches } from '../../domaine/types';
-import { FAMILLES_BOMBE } from '../../session/donnees';
+import { famillesProposees } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
 import { lireReglages } from '../../session/reglages';
 import {
@@ -32,6 +32,7 @@ import {
   resumeFamilles,
 } from '../libelles';
 import { SessionBombeStore } from '../session-bombe.store';
+import { ThemesFamilleService } from '../themes-famille.service';
 
 @Component({
   selector: 'app-configuration-bombe',
@@ -77,20 +78,24 @@ export class ConfigurationBombeComponent {
   protected readonly assezDeJoueurs = computed(() => this.presents().length >= JOUEURS_MINIMUM);
 
   private readonly stockage = inject(StockageService);
-  protected readonly familles = FAMILLES_BOMBE;
+  private readonly themesFamille = inject(ThemesFamilleService).themes;
+  /** « Thèmes de la famille » n'est proposée que si la famille a écrit au moins un thème. */
+  protected readonly familles = computed(() => famillesProposees(this.themesFamille()));
   /** Cochées dans l'ordre des familles, et mémorisées sur l'appareil à chaque changement. */
   protected readonly famillesCochees = signal<readonly string[]>(
     lireFamillesCochees(this.stockage),
   );
   protected readonly toutesCochees = computed(
-    () => this.famillesCochees().length === FAMILLES_BOMBE.length,
+    () => this.famillesCochees().length === this.familles().length,
   );
   protected readonly aucuneFamille = computed(() => this.famillesCochees().length === 0);
   protected readonly resumeFamilles = computed(() => {
     const cochees = this.famillesCochees();
     return resumeFamilles(
-      FAMILLES_BOMBE.filter((famille) => cochees.includes(famille.id)).map((f) => f.nom),
-      FAMILLES_BOMBE.length,
+      this.familles()
+        .filter((famille) => cochees.includes(famille.id))
+        .map((f) => f.nom),
+      this.familles().length,
     );
   });
 
@@ -129,14 +134,14 @@ export class ConfigurationBombeComponent {
   protected basculerFamille(idFamille: string): void {
     const cochees = this.famillesCochees();
     this.choisirFamilles(
-      FAMILLES_BOMBE.map((famille) => famille.id).filter((id) =>
-        id === idFamille ? !cochees.includes(id) : cochees.includes(id),
-      ),
+      this.familles()
+        .map((famille) => famille.id)
+        .filter((id) => (id === idFamille ? !cochees.includes(id) : cochees.includes(id))),
     );
   }
 
   protected basculerToutes(): void {
-    this.choisirFamilles(this.toutesCochees() ? [] : FAMILLES_BOMBE.map((famille) => famille.id));
+    this.choisirFamilles(this.toutesCochees() ? [] : this.familles().map((famille) => famille.id));
   }
 
   private choisirFamilles(cochees: readonly string[]): void {

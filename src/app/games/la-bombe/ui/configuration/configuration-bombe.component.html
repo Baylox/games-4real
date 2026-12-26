@@ -149,7 +149,7 @@
       <legend class="visuellement-cache">Les familles de thèmes</legend>
       <p class="option__aide">Le thème de chaque manche est tiré dans les familles cochées.</p>
       <div class="pastilles">
-        @for (famille of familles; track famille.id) {
+        @for (famille of familles(); track famille.id) {
           <label class="pastille">
             <input
               type="checkbox"
@@ -180,6 +180,16 @@
       >
         {{ toutesCochees() ? 'Tout décocher' : 'Tout cocher' }}
       </button>
+      <p class="option__aide">
+        Prénoms, souvenirs, blagues maison&nbsp;: écris tes propres thèmes.
+      </p>
+      <a
+        class="bouton bouton--secondaire configuration__lien"
+        routerLink="/la-bombe/themes-de-la-famille"
+        data-testid="lien-themes-famille"
+      >
+        Thèmes de la famille
+      </a>
     </fieldset>
   </details>
 

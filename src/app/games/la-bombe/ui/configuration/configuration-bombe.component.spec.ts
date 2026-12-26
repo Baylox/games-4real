@@ -14,6 +14,7 @@ import {
   CLE_FAMILLES_ECARTEES_BOMBE,
   CLE_REGLAGES_BOMBE,
   CLE_SESSION_BOMBE,
+  CLE_THEMES_FAMILLE_BOMBE,
 } from '../../session/cles';
 import { FAMILLES_BOMBE, THEMES_BOMBE } from '../../session/donnees';
 import { enregistrerFamillesCochees, lireFamillesCochees } from '../../session/familles-choisies';
@@ -28,6 +29,7 @@ import {
   reglesDuJeu,
 } from '../libelles';
 import { SessionBombeStore } from '../session-bombe.store';
+import { ThemesFamilleService } from '../themes-famille.service';
 import { ConfigurationBombeComponent } from './configuration-bombe.component';
 
 const QUATRE_JOUEURS = ['Alice', 'Bruno', 'Chloé', 'David'];
@@ -57,6 +59,8 @@ interface Appareil {
   readonly famillesEcarteesBrutes?: readonly string[];
   /** Réglages retenus de la partie précédente ; rien d'enregistré si absent. */
   readonly reglages?: unknown;
+  /** Thèmes de la famille déjà écrits, tels qu'enregistrés ; rien d'enregistré si absent. */
+  readonly themesFamille?: unknown;
 }
 
 async function monter(
@@ -71,6 +75,7 @@ async function monter(
     familles,
     famillesEcarteesBrutes,
     reglages,
+    themesFamille,
   }: Appareil = {},
 ): Promise<Montage> {
   const stockage = creerStockageEnMemoire();
@@ -82,6 +87,9 @@ async function monter(
   }
   if (reglages !== undefined) {
     stockage.ecrire(CLE_REGLAGES_BOMBE, reglages);
+  }
+  if (themesFamille !== undefined) {
+    stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, themesFamille);
   }
   stockage.ecrire(CLE_JOUEURS, prenoms);
   stockage.ecrire(CLE_JOUEURS_EN_PAUSE, enPause);
@@ -687,6 +695,122 @@ describe('ConfigurationBombeComponent', () => {
         'Toutes les familles',
       );
       expect(boutonLancer(montage.racine)?.disabled).toBe(false);
+    });
+  });
+
+  describe('thèmes de la famille', () => {
+    const NOM = 'Thèmes de la famille';
+    const MANIE = 'Une manie de tonton Gérard';
+    const TOUTES = FAMILLES_BOMBE.map((famille) => famille.id);
+
+    async function ouvrirLeVolet(montage: Montage): Promise<void> {
+      element<HTMLDetailsElement>(montage.racine, 'volet-themes').open = true;
+      await montage.fixture.whenStable();
+    }
+
+    const resume = (montage: Montage): string =>
+      propre(element(montage.racine, 'resume-themes').textContent);
+
+    const familleAffichee = (montage: Montage): boolean =>
+      Array.from(montage.racine.querySelectorAll('label')).some(
+        (etiquette) => propre(etiquette.textContent) === NOM,
+      );
+
+    it('propose le lien vers l’écran qui gère les thèmes, même sans thème écrit', async () => {
+      const montage = await monter();
+      await ouvrirLeVolet(montage);
+
+      const lienThemes = element<HTMLAnchorElement>(montage.racine, 'lien-themes-famille');
+      expect(propre(lienThemes.textContent)).toBe(NOM);
+      expect(lienThemes.getAttribute('href')).toBe('/la-bombe/themes-de-la-famille');
+      expect(lien(montage.racine, NOM)).toBe(lienThemes);
+    });
+
+    it('ne propose pas la famille tant qu’aucun thème n’est écrit', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { themesFamille: [] });
+      await ouvrirLeVolet(montage);
+
+      expect(familleAffichee(montage)).toBe(false);
+      expect(resume(montage)).toBe(`${TOUTES.length - 1} familles`);
+    });
+
+    it('ignore des thèmes enregistrés abîmés', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { themesFamille: 'pas une liste' });
+      await ouvrirLeVolet(montage);
+
+      expect(familleAffichee(montage)).toBe(false);
+    });
+
+    it('propose la famille décochée dès qu’elle a un thème', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { themesFamille: [MANIE] });
+      await ouvrirLeVolet(montage);
+
+      expect(champ(montage.racine, NOM).checked).toBe(false);
+      // « Jeux de lettres » reste décochée par défaut, la famille aussi.
+      expect(resume(montage)).toBe(`${TOUTES.length - 1} familles`);
+      expect(propre(element(montage.racine, 'tout-cocher').textContent)).toBe('Tout cocher');
+    });
+
+    it('la fait apparaître, décochée, quand un thème s’ajoute pendant que l’écran est monté', async () => {
+      const montage = await monter();
+      await ouvrirLeVolet(montage);
+      expect(familleAffichee(montage)).toBe(false);
+
+      expect(TestBed.inject(ThemesFamilleService).ajouter(MANIE)).toBeNull();
+      await montage.fixture.whenStable();
+
+      expect(champ(montage.racine, NOM).checked).toBe(false);
+    });
+
+    it('se coche, s’enregistre et compte dans le résumé', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { themesFamille: [MANIE], familles: [] });
+      await ouvrirLeVolet(montage);
+
+      champ(montage.racine, NOM).click();
+      await montage.fixture.whenStable();
+
+      expect(resume(montage)).toBe(NOM);
+      expect(lireFamillesCochees(montage.stockage)).toEqual(['themes-de-la-famille']);
+    });
+
+    it('la coche aussi avec « Tout cocher » : toutes les familles', async () => {
+      const montage = await monter(QUATRE_JOUEURS, { themesFamille: [MANIE] });
+      await ouvrirLeVolet(montage);
+
+      element<HTMLButtonElement>(montage.racine, 'tout-cocher').click();
+      await montage.fixture.whenStable();
+
+      expect(champ(montage.racine, NOM).checked).toBe(true);
+      expect(resume(montage)).toBe('Toutes les familles');
+      expect(lireFamillesCochees(montage.stockage)).toEqual(['themes-de-la-famille', ...TOUTES]);
+    });
+
+    it('lance une partie dont le thème est un thème de la famille quand elle est seule cochée', async () => {
+      const montage = await monter(QUATRE_JOUEURS, {
+        themesFamille: [MANIE, 'Les cadeaux ratés'],
+        familles: ['themes-de-la-famille'],
+      });
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session?.configuration.familles).toEqual(['themes-de-la-famille']);
+      expect([MANIE, 'Les cadeaux ratés']).toContain(session?.theme);
+    });
+
+    it('refuse de lancer quand seule cette famille était cochée puis vidée', async () => {
+      const montage = await monter(QUATRE_JOUEURS, {
+        themesFamille: [],
+        familles: ['themes-de-la-famille'],
+      });
+
+      expect(resume(montage)).toBe('Aucune famille');
+      expect(boutonLancer(montage.racine)?.disabled).toBe(true);
+      boutonLancer(montage.racine)?.click();
+      await montage.fixture.whenStable();
+      expect(sessionEnregistree(montage.stockage)).toBeNull();
     });
   });
 

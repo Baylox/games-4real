@@ -5,6 +5,7 @@ import { ConfigurationBombeComponent } from './ui/configuration/configuration-bo
 import { PartieBombeComponent } from './ui/partie/partie-bombe.component';
 import { partieEnCoursGuard } from './ui/partie-en-cours.guard';
 import { SessionBombeStore } from './ui/session-bombe.store';
+import { ThemesFamilleComponent } from './ui/themes-famille/themes-famille.component';
 
 export const ROUTES_BOMBE: Routes = [
   {
@@ -12,6 +13,11 @@ export const ROUTES_BOMBE: Routes = [
     providers: [SessionBombeStore],
     children: [
       { path: '', title: 'La bombe – La Veillée', component: ConfigurationBombeComponent },
+      {
+        path: 'themes-de-la-famille',
+        title: 'Thèmes de la famille – La Veillée',
+        component: ThemesFamilleComponent,
+      },
       {
         path: 'rejouer',
         canActivate: [rejouerGuard('la-bombe', SessionBombeStore, configurationRetenue)],
