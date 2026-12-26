@@ -52,16 +52,33 @@ describe('couleursDuBloc', () => {
   });
 });
 
+/** Variables du thème par défaut, telles que déclarées dans les jetons. */
+const JETONS = readFileSync(new URL('../../../styles/_jetons.scss', import.meta.url), 'utf8');
+const PALETTE = couleursDuBloc(JETONS, ':root');
+
+// Couleur d'une variable du thème, en suivant les alias « var(--…) » jusqu'à la palette.
+function couleur(variable: string): string {
+  if (PALETTE[variable] !== undefined) {
+    return PALETTE[variable];
+  }
+  const alias = new RegExp(`${variable}\\s*:\\s*var\\((--[\\w-]+)\\)\\s*;`).exec(JETONS)?.[1];
+  assert.ok(alias, `Variable « ${variable} » introuvable dans les jetons`);
+  return couleur(alias);
+}
+
 describe('lecture facile', () => {
   const feuille = readFileSync(new URL('../../../styles/_confort.scss', import.meta.url), 'utf8');
   const SELECTEUR = ":root[data-lecture-facile]:not([data-contraste='fort'])";
   const couleurs = couleursDuBloc(feuille, SELECTEUR);
-  const FOND = '#16233f';
-  const FOND_CREUX = '#0f1a30';
-  const SURFACE = '#1d2d4f';
+  // Lecture facile ne change que les textes : les fonds restent ceux du thème par défaut.
+  const FOND = couleur('--fond');
+  const FOND_CREUX = couleur('--surface-creuse');
+  const SURFACE = couleur('--surface');
 
   it('adoucit le contraste habituel sans descendre sous 7:1 pour le texte, 4,5:1 pour le texte doux', () => {
-    assert.ok(rapportDeContraste(couleurs['--texte'], FOND) < rapportDeContraste('#fbf6ea', FOND));
+    assert.ok(
+      rapportDeContraste(couleurs['--texte'], FOND) < rapportDeContraste(couleur('--texte'), FOND),
+    );
     for (const fond of [FOND, FOND_CREUX, SURFACE]) {
       assert.ok(rapportDeContraste(couleurs['--texte'], fond) >= 7, `texte sur ${fond}`);
       assert.ok(rapportDeContraste(couleurs['--texte-doux'], fond) >= 4.5, `doux sur ${fond}`);
@@ -190,24 +207,64 @@ describe('thème à fort contraste', () => {
   }
 });
 
+describe('thème par défaut', () => {
+  const SEUIL = 4.5;
+
+  // Les mêmes couples que le thème à fort contraste, sauf l'encre douce, vérifiée à part.
+  const COUPLES: readonly (readonly [texte: string, fond: string])[] = [
+    ['--texte', '--fond'],
+    ['--texte', '--surface'],
+    ['--texte', '--surface-creuse'],
+    ['--texte-doux', '--fond'],
+    ['--texte-doux', '--surface'],
+    ['--texte-doux', '--surface-creuse'],
+    ['--texte-erreur', '--fond'],
+    ['--texte-erreur', '--surface'],
+    ['--texte-erreur', '--surface-creuse'],
+    ['--action', '--fond'],
+    ['--action', '--surface'],
+    ['--action', '--surface-creuse'],
+    ['--texte-sur-action', '--action'],
+    ['--texte-sur-danger', '--danger'],
+    ['--couleur-encre', '--couleur-papier'],
+  ];
+
+  for (const [texte, fond] of COUPLES) {
+    it(`${texte} sur ${fond} atteint ${SEUIL}:1`, () => {
+      const rapport = rapportDeContraste(couleur(texte), couleur(fond));
+      assert.ok(
+        rapport >= SEUIL,
+        `${couleur(texte)} sur ${couleur(fond)} : ${rapport.toFixed(2)}:1`,
+      );
+    });
+  }
+
+  // L'encre douce est une couleur transparente : le rapport ne se calcule qu'une fois
+  // mêlée au papier sur lequel elle se pose, comme le fait le navigateur.
+  it(`--encre-douce sur --couleur-papier atteint ${SEUIL}:1 une fois mêlée au papier`, () => {
+    const declaration = /--encre-douce\s*:\s*([^;]+);/.exec(JETONS)?.[1] ?? '';
+    const valeurs = /^rgb\((\d+)\s+(\d+)\s+(\d+)\s*\/\s*(\d+)%\)$/.exec(declaration.trim());
+    assert.ok(valeurs, `--encre-douce attendue en rgb(r v b / a%) : « ${declaration} »`);
+    const opacite = Number(valeurs[4]) / 100;
+    const papier = couleur('--couleur-papier');
+    const melange = [1, 2, 3]
+      .map((i) => {
+        const fond = Number.parseInt(papier.slice(2 * i - 1, 2 * i + 1), 16);
+        const part = Math.round(Number(valeurs[i]) * opacite + fond * (1 - opacite));
+        return part.toString(16).padStart(2, '0');
+      })
+      .join('');
+    const rapport = rapportDeContraste(`#${melange}`, papier);
+    assert.ok(rapport >= SEUIL, `#${melange} sur ${papier} : ${rapport.toFixed(2)}:1`);
+  });
+});
+
 describe('champ texte au repos, thème par défaut', () => {
   const SEUIL = 3;
-  const jetons = readFileSync(new URL('../../../styles/_jetons.scss', import.meta.url), 'utf8');
   const formulaires = readFileSync(
     new URL('../../../styles/_formulaires.scss', import.meta.url),
     'utf8',
   );
-  const palette = couleursDuBloc(jetons, ':root');
-
-  // Couleur d'une variable du thème, en suivant les alias « var(--…) » jusqu'à la palette.
-  function couleur(variable: string): string {
-    if (palette[variable] !== undefined) {
-      return palette[variable];
-    }
-    const alias = new RegExp(`${variable}\\s*:\\s*var\\((--[\\w-]+)\\)\\s*;`).exec(jetons)?.[1];
-    assert.ok(alias, `Variable « ${variable} » introuvable dans les jetons`);
-    return couleur(alias);
-  }
 
   // Déclarations propres à .saisie, avant ses blocs imbriqués (:focus-visible, erreur…).
   const debut = formulaires.indexOf('.saisie {');
