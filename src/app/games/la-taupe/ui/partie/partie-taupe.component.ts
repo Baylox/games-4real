@@ -91,6 +91,12 @@ export class PartieTaupeComponent {
         );
   });
 
+  /** L'instant où le rôle à lire est arrivé : un appui sur la carte trop tôt après est ignoré. */
+  protected readonly arriveeDuRole = computed(() => {
+    const etape = this.store.session()?.etape;
+    return etape?.phase === 'roles' ? etape.arrivee : undefined;
+  });
+
   protected readonly modeLecture = this.preferences.modeAffichageMot;
   /** « Fin de partie » : on dit comment elle s'est finie. */
   protected readonly declaration = signal(false);

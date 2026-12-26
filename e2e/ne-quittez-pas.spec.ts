@@ -88,6 +88,8 @@ async function lireSaCarte(
 ): Promise<string> {
   const bouton = page.getByTestId('bouton-mot');
   await expect(page.getByTestId('carte')).toHaveCount(0);
+  // Appuyé dès l'arrivée de l'écran, le bouton ne montrerait rien : double toucher.
+  await page.clock.fastForward(UN_INSTANT);
   await bouton.hover();
   const avant = await bouton.boundingBox();
   await page.mouse.down();

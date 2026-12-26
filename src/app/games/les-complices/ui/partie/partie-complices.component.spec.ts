@@ -10,6 +10,7 @@ import { SonService } from '../../../../core/son/son.service';
 import { sonDuMoment, type Son } from '../../../../core/son/sons';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { VeilleService } from '../../../../core/veille/veille.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import {
@@ -122,8 +123,12 @@ async function toucher(montage: Montage, cible: HTMLElement): Promise<void> {
   await montage.fixture.whenStable();
 }
 
-/** Le joueur maintient le bouton sous la carte, puis le relâche : chaque ligne de la carte. */
+/**
+ * Le joueur maintient le bouton sous la carte, un peu après l'arrivée de l'écran, puis le relâche :
+ * chaque ligne de la carte.
+ */
 async function lire(montage: Montage): Promise<string[]> {
+  montage.attendre();
   const appui = element(montage.racine, 'bouton-mot');
   await declencher(montage, appui, 'pointerdown');
   const lignes = Array.from(element(montage.racine, 'carte').children).map((ligne) =>
@@ -205,6 +210,7 @@ describe('PartieComplicesComponent', () => {
       stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
       const montage = await monter(demarrer(), stockage);
       const appui = element(montage.racine, 'bouton-mot');
+      montage.attendre();
       vi.useFakeTimers();
       try {
         appui.click();
@@ -454,6 +460,29 @@ describe('PartieComplicesComponent', () => {
       expect(lireDejaVus(montage.stockage).alibis).toHaveLength(4);
       expect(lireDejaVus(montage.stockage).questions).toHaveLength(2);
       expect(lireDejaVus(montage.stockage).relances).toHaveLength(1);
+    });
+
+    it('un double toucher sur « Rejouer » n’ouvre pas la carte du premier joueur', async () => {
+      const montage = await monter(jouer([JUSTE, JUSTE, JUSTE, JUSTE, JUSTE]));
+      const vibrer = vi.spyOn(TestBed.inject(VibrationService), 'vibrer');
+      await toucher(montage, bouton(montage.racine, 'Rejouer'));
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Alice');
+
+      const appui = element(montage.racine, 'bouton-mot');
+      await declencher(montage, appui, 'pointerdown');
+
+      expect(elements(montage.racine, 'carte')).toHaveLength(0);
+      expect(vibrer).not.toHaveBeenCalled();
+      await declencher(montage, appui, 'pointerup');
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(true);
+
+      montage.attendre(DELAI_ENTRE_DEUX_TOUCHERS);
+      await declencher(montage, appui, 'pointerdown');
+
+      expect(elements(montage.racine, 'carte')).toHaveLength(1);
+      expect(vibrer).toHaveBeenCalledTimes(1);
+      await declencher(montage, appui, 'pointerup');
+      expect(bouton(montage.racine, 'Joueur suivant').disabled).toBe(false);
     });
 
     it('« Retour à l’accueil » quitte la partie', async () => {
