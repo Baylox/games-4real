@@ -248,6 +248,35 @@ describe('PartieFilousComponent', () => {
     expect(elements(racine, 'contrat-relu')).toHaveLength(0);
   });
 
+  it('rouvre « Relire mon contrat » sur les prénoms, sans aucun contrat, après chaque fermeture', async () => {
+    const montage = await monter(distribuer());
+    const { fixture, racine } = montage;
+    // Chaque fenêtre a son « Fermer » : seul celui de la relecture compte ici.
+    const fermerLaRelecture = async (): Promise<void> => {
+      montage.attendre();
+      bouton(racine.querySelector<HTMLElement>('app-relecture')!, 'Fermer').click();
+      await fixture.whenStable();
+    };
+    for (const fermerLeContrat of [
+      () => toucher(montage, 'Cacher mon contrat'),
+      fermerLaRelecture,
+    ]) {
+      await toucher(montage, 'Relire mon contrat');
+      await choisirLeLecteur(montage, 3);
+      await toucher(montage, 'Voir mon contrat');
+      expect(elements(racine, 'contrat-relu')).toHaveLength(1);
+      await fermerLeContrat();
+
+      await toucher(montage, 'Relire mon contrat');
+      expect(elements(racine, 'lecteur')).toHaveLength(4);
+      expect(elements(racine, 'contrat-relu')).toHaveLength(0);
+      await choisirLeLecteur(montage, 1);
+      expect(elements(racine, 'contrat-relu')).toHaveLength(0);
+      expect(bouton(racine, 'Voir mon contrat')).toBeDefined();
+      await fermerLaRelecture();
+    }
+  });
+
   it('ne dévoile pas le contrat sur un double toucher du prénom', async () => {
     const montage = await monter(distribuer());
     const { fixture, racine, attendre } = montage;
@@ -308,6 +337,25 @@ describe('PartieFilousComponent', () => {
       cible: 3,
       contrat: 'dernier',
     });
+  });
+
+  it('oublie le contrat déjà touché quand on change de joueur', async () => {
+    const montage = await monter(aLAccusation());
+    const { racine } = montage;
+    await toucher(montage, 'C’est moi');
+    await toucher(montage, 'Chloé');
+    await toucher(montage, 'Le discret');
+    expect(bouton(racine, 'Accuser').disabled).toBe(false);
+
+    await toucher(montage, 'Changer de joueur');
+    await toucher(montage, 'David');
+    expect(titre(racine)).toBe('Quel est le contrat de David ?');
+    expect(bouton(racine, 'Accuser').disabled).toBe(true);
+    expect(
+      elements(racine, 'accusation').filter(
+        (choix) => choix.getAttribute('aria-pressed') === 'true',
+      ),
+    ).toHaveLength(0);
   });
 
   it('dévoile un joueur à la fois, le plus accusé en dernier, puis le bilan', async () => {
