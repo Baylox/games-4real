@@ -57,6 +57,29 @@ describe('estSessionBombe', () => {
     }
   });
 
+  it('refuse une manche au-delà de la partie, même avec une explosion par manche finie', () => {
+    // Témoins : la même forme à la dernière manche est acceptée.
+    assert.equal(estSessionBombe({ ...copie(PASSAGE), manche: 3, explosions: [0, 1] }), true);
+    assert.equal(
+      estSessionBombe({ ...copie(EXPLOSION), manche: 3, explosions: [1, 2, EXPLOSION.joueur] }),
+      true,
+    );
+    assert.equal(
+      estSessionBombe({ ...copie(PASSAGE), manche: 4, explosions: [0, 1, 2] }),
+      false,
+      'passage',
+    );
+    assert.equal(
+      estSessionBombe({
+        ...copie(EXPLOSION),
+        manche: 4,
+        explosions: [1, 2, 3, EXPLOSION.joueur],
+      }),
+      false,
+      'explosion',
+    );
+  });
+
   it('refuse un joueur en cours qui n’est pas à la table', () => {
     for (const joueur of [-1, 4, 0.5, '0', null]) {
       assert.equal(estSessionBombe({ ...copie(PASSAGE), joueur }), false, String(joueur));
