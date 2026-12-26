@@ -49,6 +49,45 @@ export interface MotsAEmporter {
 
 export type LireMots = MotsAEmporter['lire'];
 
+export interface FusionDesThemes {
+  readonly themes: string[];
+  /** Les thèmes apportés qui ont trouvé leur place. */
+  readonly ajoutes: number;
+  /** Les thèmes apportés que le téléphone avait déjà, même écrits autrement. */
+  readonly deja: number;
+  /** Les thèmes apportés qui dépassent le maximum permis. */
+  readonly enTrop: number;
+  /** Le nombre de thèmes que le jeu garde au plus. */
+  readonly maximum: number;
+}
+
+/**
+ * Les thèmes écrits par la famille, vus du transfert. Comme pour les mots, leurs règles
+ * appartiennent au jeu qui les gère, qui fournit cette abstraction.
+ */
+export interface ThemesAEmporter {
+  /** Les thèmes de ce téléphone. */
+  themes(): readonly string[];
+  /** Relit des thèmes venus d'ailleurs : ceux qui ne respectent pas les règles sont écartés. */
+  lire(valeur: unknown): readonly string[];
+  /** Ajoute les thèmes apportés à ceux du téléphone, sans doublon, et les enregistre. */
+  fusionner(apportes: readonly string[]): FusionDesThemes;
+}
+
+export type LireThemes = ThemesAEmporter['lire'];
+
+/** Ce qui relit, selon les règles de chaque jeu, les contenus de la famille d'un texte collé. */
+export interface LecteursDeContenus {
+  readonly mots: LireMots;
+  readonly themes: LireThemes;
+}
+
+/** Le bilan d'une reprise ; `themes` est `null` quand le texte collé n'en disait rien. */
+export interface BilanDeReprise {
+  readonly mots: FusionDesMots;
+  readonly themes: FusionDesThemes | null;
+}
+
 export interface PreferencesTransferees {
   readonly affichageMot: ModeAffichageMot;
   readonly sons: boolean;
@@ -64,6 +103,8 @@ export interface Reglages {
   readonly joueurs: readonly string[];
   readonly enPause: readonly string[];
   readonly motsFamille: readonly PaireDeMots[];
+  /** Absent d'un texte copié avant les thèmes : le téléphone garde alors les siens tels quels. */
+  readonly themesFamille?: readonly string[];
   readonly preferences: PreferencesTransferees;
 }
 
@@ -82,6 +123,8 @@ interface ContenuTransfere {
   readonly j: readonly string[];
   readonly p: readonly string[];
   readonly m: readonly PaireDeMots[];
+  /** Facultatif : une version qui ignore les thèmes ne lit pas cette clé. */
+  readonly t?: readonly string[];
   readonly r: {
     readonly a: ModeAffichageMot;
     readonly s: boolean;
@@ -99,6 +142,7 @@ export function encoderReglages(reglages: Reglages): string {
     j: reglages.joueurs,
     p: reglages.enPause,
     m: reglages.motsFamille,
+    t: reglages.themesFamille,
     r: {
       a: affichageMot,
       s: sons,
@@ -114,10 +158,10 @@ export function encoderReglages(reglages: Reglages): string {
 
 /**
  * Lit un texte collé et vérifie tout avant de rendre quoi que ce soit : un texte refusé ne
- * donne aucun réglage, rien ne peut donc être modifié à moitié. Les mots de la famille sont
- * relus par `lireMots`, selon les règles du jeu qui les gère.
+ * donne aucun réglage, rien ne peut donc être modifié à moitié. Les mots et les thèmes de la
+ * famille sont relus par `lecteurs`, selon les règles du jeu qui les gère.
  */
-export function decoderReglages(texte: string, lireMots: LireMots): Decodage {
+export function decoderReglages(texte: string, lecteurs: LecteursDeContenus): Decodage {
   // Une messagerie peut couper le texte en plusieurs lignes ou l'entourer d'un message.
   const compact = texte.replace(/\s+/g, '');
   if (compact === '') {
@@ -139,7 +183,7 @@ export function decoderReglages(texte: string, lireMots: LireMots): Decodage {
   if (morceaux === null || sommeDeControle(morceaux[1]) !== morceaux[2]) {
     return refus('TEXTE_ABIME');
   }
-  const reglages = valider(lireJson(depuisBase64Url(morceaux[1])), lireMots);
+  const reglages = valider(lireJson(depuisBase64Url(morceaux[1])), lecteurs);
   return reglages === null ? refus('TEXTE_ABIME') : { ok: true, reglages };
 }
 
@@ -148,22 +192,38 @@ function refus(erreur: CodeErreurTransfert): Decodage {
 }
 
 /** Chaque donnée passe par la validation de l'écran qui la gère d'habitude. */
-function valider(valeur: unknown, lireMots: LireMots): Reglages | null {
+function valider(valeur: unknown, lecteurs: LecteursDeContenus): Reglages | null {
   if (!estObjet(valeur) || !estObjet(valeur['r'])) {
     return null;
   }
-  const { j, p, m, r } = valeur;
+  const { j, p, m, t, r } = valeur;
   if (!estListeDePrenoms(j) || !estListeDePauses(p) || !Array.isArray(m)) {
     return null;
   }
   const joueurs = j.map(nettoyerPrenom);
   const enPause = lirePauses(joueurs, p);
-  const motsFamille = lireMots(m);
+  const motsFamille = lecteurs.mots(m);
   if (enPause.length !== p.length || motsFamille.length !== m.length) {
     return null;
   }
+  const themes = validerThemes(t, lecteurs.themes);
   const preferences = validerPreferences(r);
-  return preferences === null ? null : { joueurs, enPause, motsFamille, preferences };
+  if (themes === null || preferences === null) {
+    return null;
+  }
+  return { joueurs, enPause, motsFamille, ...themes, preferences };
+}
+
+/** Pas de clé `t` : un texte d'avant les thèmes, qui n'en apporte aucun ni n'en retire. */
+function validerThemes(t: unknown, lireThemes: LireThemes): Pick<Reglages, 'themesFamille'> | null {
+  if (t === undefined) {
+    return {};
+  }
+  if (!Array.isArray(t)) {
+    return null;
+  }
+  const themesFamille = lireThemes(t);
+  return themesFamille.length === t.length ? { themesFamille } : null;
 }
 
 function validerPreferences(r: Record<string, unknown>): PreferencesTransferees | null {

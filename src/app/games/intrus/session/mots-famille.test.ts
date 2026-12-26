@@ -436,8 +436,11 @@ describe('mots de la famille emportés sur un autre téléphone', () => {
     return encoderReglages({ ...REGLAGES, motsFamille: m as Reglages['motsFamille'] });
   }
 
+  /** Ces textes n'emportent aucun thème : seuls les mots passent par les règles de L'intrus. */
+  const lecteurs = { mots: lirePairesFamille, themes: (): string[] => [] };
+
   function refuse(texte: string): string {
-    const resultat = decoderReglages(texte, lirePairesFamille);
+    const resultat = decoderReglages(texte, lecteurs);
     assert.equal(resultat.ok, false, 'le texte aurait dû être refusé');
     return resultat.ok ? '' : resultat.erreur;
   }
@@ -448,7 +451,7 @@ describe('mots de la famille emportés sur un autre téléphone', () => {
         ['  Mamie   Jeanne', 'Tata Odile '],
         ['Bûche de Noël', 'Pain d’épices'],
       ]),
-      lirePairesFamille,
+      lecteurs,
     );
 
     assert.ok(resultat.ok);

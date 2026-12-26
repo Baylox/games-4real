@@ -125,8 +125,10 @@ et la liste compte 50 thèmes au plus. Les thèmes sont gardés sur l'appareil (
 `la-bombe:themes-famille`) ; ils forment la famille « Thèmes de la famille », qui n'apparaît dans le
 volet qu'à partir d'un thème et qui est décochée par défaut (son état coché est gardé sous la clé
 `la-bombe:themes-famille-coches`). Si on la vide, elle disparaît du choix et ne compte plus. Ces
-thèmes ne voyagent pas encore avec « Changer de téléphone ». Sur la carte du thème, un mot plus large
-que l'écran se coupe plutôt que de déborder.
+thèmes voyagent avec « Changer de téléphone », comme les mots de L'intrus : au collage, ils
+s'ajoutent à ceux du téléphone sans doublon, dans la limite de 50, et le bilan dit combien n'ont pas
+trouvé de place. Sur la carte du thème, un mot plus large que l'écran se coupe plutôt que de
+déborder.
 
 La famille « Pour les petits » a été retirée. Une partie enregistrée qui ne gardait qu'elle se
 termine en tirant dans tous les thèmes ; si elle gardait d'autres familles, seules celles-ci

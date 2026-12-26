@@ -46,7 +46,7 @@ export class ChangerDeTelephoneComponent {
   protected readonly aConfirmer = signal<Reglages | null>(null);
   protected readonly texteConfirmation = computed(() => {
     const reglages = this.aConfirmer();
-    return reglages === null ? '' : texteDeConfirmation(this.joueurs.prenoms(), reglages.joueurs);
+    return reglages === null ? '' : texteDeConfirmation(this.joueurs.prenoms(), reglages);
   });
 
   protected async copier(): Promise<void> {
@@ -85,10 +85,10 @@ export class ChangerDeTelephoneComponent {
   }
 
   private reprendre(reglages: Reglages): void {
-    const fusion = this.transfert.reprendre(reglages);
+    const bilan = this.transfert.reprendre(reglages);
     this.saisie.set('');
     this.tentative.set(false);
-    this.bilan.set(bilanDeLaReprise(reglages.joueurs.length, fusion));
+    this.bilan.set(bilanDeLaReprise(reglages.joueurs.length, bilan));
     this.repris.emit();
   }
 }

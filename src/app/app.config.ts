@@ -7,6 +7,7 @@ import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { fournirMotsFamilleAuTransfert } from './games/intrus/ui/mots-famille.service';
+import { fournirThemesFamilleAuTransfert } from './games/la-bombe/ui/themes-famille.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,8 +27,9 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    // « Changer de téléphone » emporte les mots de la famille de L'intrus, sans que le cœur de
-    // l'application connaisse ce jeu.
+    // « Changer de téléphone » emporte les mots de la famille de L'intrus et les thèmes de la
+    // famille de La bombe, sans que le cœur de l'application connaisse ces jeux.
     fournirMotsFamilleAuTransfert(),
+    fournirThemesFamilleAuTransfert(),
   ],
 };

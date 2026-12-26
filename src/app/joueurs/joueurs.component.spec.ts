@@ -16,6 +16,7 @@ import {
 import { StockageService } from '../core/stockage/stockage.service';
 import { encoderReglages } from '../core/transfert/transfert';
 import { fournirMotsFamilleAuTransfert } from '../games/intrus/ui/mots-famille.service';
+import { fournirThemesFamilleAuTransfert } from '../games/la-bombe/ui/themes-famille.service';
 import { JoueursComponent } from './joueurs.component';
 
 const TROIS = ['Alice', 'Bruno', 'Chloé'];
@@ -42,6 +43,7 @@ describe('JoueursComponent', () => {
         { provide: ALEA, useValue: alea },
         // Le volet « Changer de téléphone » emporte les mots de la famille, fournis par L'intrus.
         fournirMotsFamilleAuTransfert(),
+        fournirThemesFamilleAuTransfert(),
       ],
     });
     fixture = TestBed.createComponent(JoueursComponent);
