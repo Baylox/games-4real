@@ -152,6 +152,44 @@ describe('Safari d’iPhone ou d’iPad', () => {
     assert.equal(estSafariDIPhoneOuDIPad(IPHONE_FIREFOX, 5), false);
   });
 
+  it('écarte Edge, Opera, l’appli Google et Yandex sur iPhone', () => {
+    const base =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+    const navigateurs = {
+      Edge: `${base} Version/18.0 EdgiOS/131.2903.52 Mobile/15E148 Safari/605.1.15`,
+      'Opera (OPiOS)': `${base} Version/18.0 OPiOS/16.0.15.124050 Mobile/15E148 Safari/9537.53`,
+      'Opera (OPT/)': `${base} Version/18.0 Mobile/15E148 Safari/604.1 OPT/5.4.0`,
+      'appli Google': `${base} Version/18.0 Mobile/15E148 Safari/604.1 GSA/340.0.687500000`,
+      Yandex: `${base} Version/18.0 YaBrowser/24.10.5.620.10 Mobile/15E148 Safari/605.1.15`,
+    };
+    for (const [nom, userAgent] of Object.entries(navigateurs)) {
+      assert.equal(estSafariDIPhoneOuDIPad(userAgent, 5), false, nom);
+    }
+  });
+
+  it('écarte un navigateur intégré à une appli, sans jeton Safari/', () => {
+    const integre =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+    assert.equal(estSafariDIPhoneOuDIPad(integre, 5), false);
+  });
+
+  it('écarte un user-agent Apple sans jeton AppleWebKit/', () => {
+    const sansWebKit =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Mobile/15E148 Safari/604.1';
+    assert.equal(estSafariDIPhoneOuDIPad(sansWebKit, 5), false);
+  });
+
+  it('reconnaît Safari sur un iPod, même sans le mot iPhone dans son user-agent', () => {
+    const ipod =
+      'Mozilla/5.0 (iPod touch; CPU OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1';
+    assert.equal(estSafariDIPhoneOuDIPad(ipod, 5), true);
+  });
+
+  it('prend un Mac pour un iPad dès 2 points de contact, pas avant', () => {
+    assert.equal(estSafariDIPhoneOuDIPad(IPAD_EN_MAC, 1), false);
+    assert.equal(estSafariDIPhoneOuDIPad(IPAD_EN_MAC, 2), true);
+  });
+
   it('écarte Android et les ordinateurs', () => {
     assert.equal(estSafariDIPhoneOuDIPad(ANDROID_CHROME, 5), false);
     assert.equal(estSafariDIPhoneOuDIPad(WINDOWS_CHROME, 0), false);
