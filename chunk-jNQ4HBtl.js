@@ -1,1 +1,0 @@
-import{n as O,o as w,t as C}from"./chunk-BJAMGv3Z.js";export{C as configurationRetenue};
