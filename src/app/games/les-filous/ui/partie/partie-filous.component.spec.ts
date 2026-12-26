@@ -213,10 +213,24 @@ describe('PartieFilousComponent', () => {
     expect(propre(elements(racine, 'question-correction')[0].textContent)).toBe(
       'Qui a ramassé le pli 3 ?',
     );
+    montage.attendre();
     elements(racine, 'corriger')[1].click();
     await montage.fixture.whenStable();
     expect(mancheEnCours(enregistree(montage)).plis).toEqual([0, 0, 1, 2, 1, 3]);
     expect(propre(elements(racine, 'compte')[1].textContent)).toBe('Bruno 2 plis');
+  });
+
+  it('un double toucher sur un pli ne le donne à personne', async () => {
+    const montage = await monter(jouerLesPlis());
+    const { fixture, racine } = montage;
+    const avant = mancheEnCours(enregistree(montage)).plis;
+    await toucher(montage, 'Pli 3');
+    elements(racine, 'corriger')[1].click();
+    await fixture.whenStable();
+    expect(mancheEnCours(enregistree(montage)).plis).toEqual(avant);
+    expect(propre(elements(racine, 'question-correction')[0]?.textContent)).toBe(
+      'Qui a ramassé le pli 3 ?',
+    );
   });
 
   it('laisse relire son contrat, et le referme', async () => {

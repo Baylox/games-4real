@@ -16,7 +16,12 @@
   <ol class="compte__plis" role="list">
     @for (gagnant of plis(); track $index; let index = $index) {
       <li>
-        <button type="button" class="compte__pli" data-testid="pli-note" (click)="rang.set(index)">
+        <button
+          type="button"
+          class="compte__pli"
+          data-testid="pli-note"
+          (click)="ouvrirLaCorrection(index)"
+        >
           <app-carte taille="mini" [teinte]="gagnant.teinte" />
           <span class="compte__texte">Pli {{ index + 1 }}&nbsp;: {{ gagnant.prenom }}</span>
         </button>
