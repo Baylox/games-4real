@@ -78,8 +78,8 @@ export class MotsFamilleComponent {
 
   protected ajouter(evenement: Event): void {
     evenement.preventDefault();
-    const ajoutee = this.motsFamille.ajouter(this.premier(), this.second());
-    if (ajoutee === null) {
+    const erreur = this.motsFamille.ajouter(this.premier(), this.second());
+    if (erreur === null) {
       const paire = this.paires().at(-1);
       this.premier.set('');
       this.second.set('');

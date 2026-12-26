@@ -161,8 +161,8 @@ describe('MotsFamilleComponent', () => {
 
       await ajouter('Mamie Jeanne', 'Tata Odile');
 
-      expect(texte(parTestId('annonce-retrait'))).toBe('Paire Mamie Jeanne / Tata Odile ajoutée.');
-      expect(parTestId('annonce-retrait')?.getAttribute('role')).toBe('status');
+      expect(texte(parTestId('annonce'))).toBe('Paire Mamie Jeanne / Tata Odile ajoutée.');
+      expect(parTestId('annonce')?.getAttribute('role')).toBe('status');
     });
 
     it('ne dit rien quand l’ajout est refusé', async () => {
@@ -170,7 +170,7 @@ describe('MotsFamilleComponent', () => {
 
       await ajouter('', '');
 
-      expect(texte(parTestId('annonce-retrait'))).toBe('');
+      expect(texte(parTestId('annonce'))).toBe('');
     });
 
     it('met le focus sur le message « complet » quand l’ajout remplit la liste', async () => {
@@ -183,7 +183,7 @@ describe('MotsFamilleComponent', () => {
       expect(complet).not.toBeNull();
       expect(complet?.getAttribute('tabindex')).toBe('-1');
       expect(document.activeElement).toBe(complet);
-      expect(texte(parTestId('annonce-retrait'))).toBe('Paire Mamie Jeanne / Tata Odile ajoutée.');
+      expect(texte(parTestId('annonce'))).toBe('Paire Mamie Jeanne / Tata Odile ajoutée.');
       racine.remove();
     });
 
