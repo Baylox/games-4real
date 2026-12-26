@@ -270,8 +270,11 @@ test('une partie complète : un contrat réussi, un découvert, un raté, et des
   const avecUneErreur = [...plis];
   avecUneErreur[3] = (plis[3] + 1) % 3;
   await jouerLesPlis(page, PRENOMS, avecUneErreur);
+  await expect(page.getByTestId('pli-note').nth(3)).toBeVisible();
+  await page.clock.fastForward(UN_INSTANT);
   await page.getByTestId('pli-note').nth(3).click();
   await expect(page.getByTestId('question-correction')).toHaveText('Qui a ramassé le pli 4\u00a0?');
+  await page.clock.fastForward(UN_INSTANT);
   await page.getByTestId('corriger').filter({ hasText: PRENOMS[plis[3]] }).click();
   await expect(page.getByTestId('pli-note').nth(3)).toHaveText(`Pli 4\u00a0: ${PRENOMS[plis[3]]}`);
   await toucher(page, 'Le compte est bon');
@@ -619,6 +622,7 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
       expect((dernier?.y ?? HAUTEUR) + (dernier?.height ?? 0)).toBeLessThanOrEqual(HAUTEUR);
       await jouerLesPlis(page, PRENOMS_LONGS, [0, 1, 1, 2, 3, 0]);
       await verifier('compte');
+      await page.clock.fastForward(UN_INSTANT);
       await page.getByTestId('pli-note').first().click();
       await verifier('fenetre-correction');
       await toucher(page, 'Fermer');
