@@ -153,6 +153,23 @@ async function choisir(montage: Montage, prenom: string, libelle: string): Promi
   await toucher(montage, bouton(montage.racine, libelle));
 }
 
+/** Un vrai toucher : le focus se pose sur le bouton avant le clic. */
+async function toucherAuFocus(montage: Montage, cible: HTMLElement): Promise<void> {
+  montage.attendre();
+  cible.focus();
+  cible.click();
+  await montage.fixture.whenStable();
+}
+
+async function choisirAuFocus(montage: Montage, prenom: string, libelle: string): Promise<void> {
+  const choix = elements(montage.racine, 'choix').find((c) => propre(c.textContent) === prenom);
+  if (choix === undefined) {
+    throw new Error(`Prénom ${prenom} introuvable`);
+  }
+  await toucherAuFocus(montage, choix);
+  await toucherAuFocus(montage, bouton(montage.racine, libelle));
+}
+
 /** L'écran tel qu'on le voit par-dessus l'épaule, prénoms mis à part. */
 const squelette = (racine: HTMLElement): string =>
   propre(racine.textContent).replace(/Alice|Bruno|Chloé|David|Emma|Fanny/g, '…');
@@ -363,6 +380,53 @@ describe('PartieFaussairesComponent', () => {
 
       expect(titre(racine)).toBe('Passe le téléphone à Bruno');
       expect(racine.textContent).not.toContain('faussaire');
+    });
+  });
+
+  describe('le focus', () => {
+    const surLeTitre = (racine: HTMLElement): void => {
+      expect(racine.querySelector('h1')).not.toBeNull();
+      expect(document.activeElement).toBe(racine.querySelector('h1'));
+    };
+
+    it('la nuit, suit le joueur suivant après « Joueur suivant »', async () => {
+      const montage = await monter(demarrer());
+      document.body.append(montage.racine);
+      await lire(montage);
+      await toucher(montage, bouton(montage.racine, 'C’est lu'));
+      await choisir(montage, 'David', 'Valider');
+      montage.attendre();
+      const appui = element(montage.racine, 'bouton-mot');
+      await declencher(montage, appui, 'pointerdown');
+      await declencher(montage, appui, 'pointerup');
+      await toucherAuFocus(montage, bouton(montage.racine, 'Joueur suivant'));
+
+      expect(titre(montage.racine)).toBe('Passe le téléphone à Bruno');
+      surLeTitre(montage.racine);
+    });
+
+    it('au vote, suit le votant suivant après la validation', async () => {
+      const montage = await monter(passerAuVote(passerLaNuit()));
+      document.body.append(montage.racine);
+      const premier = titre(montage.racine);
+      await choisirAuFocus(montage, 'Bruno', 'Joueur suivant');
+
+      expect(titre(montage.racine)).not.toBe(premier);
+      expect(titre(montage.racine)).toMatch(/^Passe le téléphone à /);
+      surLeTitre(montage.racine);
+    });
+
+    it('au dernier vote, arrive sur le titre du dépouillement', async () => {
+      let session = passerAuVote(passerLaNuit());
+      for (const suspect of [1, 0, 1, 1, 1]) {
+        session = voter(session, suspect);
+      }
+      const montage = await monter(session);
+      document.body.append(montage.racine);
+      await choisirAuFocus(montage, 'Bruno', 'Compter les voix');
+
+      expect(titre(montage.racine)).toBe('La table désigne Bruno');
+      surLeTitre(montage.racine);
     });
   });
 
