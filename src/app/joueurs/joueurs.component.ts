@@ -25,7 +25,14 @@ import { ConfirmationComponent } from '../shared/ui/confirmation/confirmation.co
 import { CarteComponent } from '../shared/ui/carte/carte.component';
 import { teinteDuPrenom } from '../shared/ui/teintes';
 import { ChangerDeTelephoneComponent } from './changer-de-telephone/changer-de-telephone.component';
-import { erreurVisible, messageErreurJoueurs, messageQuiCommence } from './messages';
+import {
+  annonceAjoutJoueur,
+  annoncePlaceJoueur,
+  annonceRetraitJoueur,
+  erreurVisible,
+  messageErreurJoueurs,
+  messageQuiCommence,
+} from './messages';
 
 const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInputElement).value;
 
@@ -65,6 +72,9 @@ export class JoueursComponent {
       ? messageQuiCommence(premier, tire.fois)
       : '';
   });
+
+  /** Lu par les lecteurs d'écran : ajout, retrait ou déplacement d'un joueur. */
+  protected readonly annonce = signal('');
 
   protected readonly saisie = signal('');
   private readonly ajoutTente = signal(false);
@@ -134,7 +144,9 @@ export class JoueursComponent {
       this.champ()?.nativeElement.focus();
       return;
     }
+    const prenom = nettoyerPrenom(this.saisie());
     if (this.joueurs.ajouter(this.saisie()) === null) {
+      this.annonce.set(annonceAjoutJoueur(prenom));
       this.saisie.set('');
       this.ajoutTente.set(false);
       this.dernierAjout = maintenant;
@@ -187,7 +199,11 @@ export class JoueursComponent {
   }
 
   protected deplacer(index: number, decalage: number): void {
+    const prenom = this.prenoms()[index];
     this.joueurs.deplacer(index, index + decalage);
+    if (prenom !== undefined && this.prenoms()[index + decalage] === prenom) {
+      this.annonce.set(annoncePlaceJoueur(prenom, index + decalage + 1, this.prenoms().length));
+    }
     this.enEdition.set(index + decalage);
     // La ligne bouge dans le DOM et le bouton peut devenir inactif en tête ou en queue : on rend
     // le focus au même bouton, ou à l’autre s’il ne peut plus servir.
@@ -203,8 +219,12 @@ export class JoueursComponent {
     const index = this.retraitDemande();
     this.retraitDemande.set(null);
     this.enEdition.set(null);
+    const prenom = index === null ? undefined : this.prenoms()[index];
     if (index !== null) {
       this.joueurs.retirer(index);
+      if (prenom !== undefined && !this.prenoms().includes(prenom)) {
+        this.annonce.set(annonceRetraitJoueur(prenom));
+      }
       // La ligne en édition, et son bouton « Retirer », disparaissent : le focus va au champ
       // d'ajout, toujours affiché puisque la liste n'est plus pleine.
       this.apresFermetureDeLaModale(() => this.champ()?.nativeElement.focus());
