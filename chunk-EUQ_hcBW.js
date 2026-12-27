@@ -1,0 +1,1 @@
+import{n as T,r as k,t as S}from"./chunk-BP8NTJ63.js";export{T as configurationRetenue};
