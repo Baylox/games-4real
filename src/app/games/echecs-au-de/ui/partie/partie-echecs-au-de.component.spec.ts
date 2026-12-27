@@ -782,6 +782,35 @@ describe('PartieEchecsAuDeComponent avec la pendule', () => {
     expect(montage.sons.filter((son) => son === bip).length).toBe(3);
   });
 
+  it('l’alerte s’annonce à nouveau à chaque tour de Léa, une seule fois par tour', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    await montage.attendre(5 * MINUTE - 1_000 - 8_500);
+    expect(texte(montage.racine, 'annonce-pendule')).toBe('Léa, moins de 10 secondes.');
+
+    montage.tirer(HASARD.cavalier);
+    await puis(montage, 'Lancer le dé');
+    await puis(montage, 'Coup joué');
+    expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+    expect(texte(montage.racine, 'annonce-pendule')).toBe('');
+
+    await puis(montage, 'Lancer le dé');
+    await puis(montage, 'Coup joué');
+    expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
+    expect(element(montage.racine, 'pendule-blancs').dataset['alerte']).toBe('true');
+    expect(texte(montage.racine, 'annonce-pendule')).toBe('Léa, moins de 10 secondes.');
+
+    const annonce = element(montage.racine, 'annonce-pendule');
+    const changements: string[] = [];
+    const observateur = new MutationObserver(() => changements.push(propre(annonce.textContent)));
+    observateur.observe(annonce, { childList: true, characterData: true, subtree: true });
+    await puis(montage, 'Lancer le dé');
+    await puis(montage, 'Pause');
+    await puis(montage, 'Reprendre');
+    observateur.disconnect();
+    expect(changements).toEqual([]);
+  });
+
   it('le temps tombé : Bruno gagne au temps, sans rien déclarer, et marque une seule fois', async () => {
     const montage = await monter(demarrerSession(AVEC_PENDULE));
     await puis(montage, 'Commencer');
