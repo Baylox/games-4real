@@ -115,6 +115,17 @@ describe('titresDeLaSoiree', () => {
     assert.deepEqual(titre(titres, 'demasque-le-plus-vite')?.laureats, ['Bruno', 'Chloé']);
   });
 
+  it('trie les ex æquo selon l’alphabet français, pas selon le point de code', () => {
+    // Zoé arrive avant Élodie dans la partie : ni l’ordre d’arrivée ni `.sort()` ne conviennent.
+    const toutLeMondeRestes = partie('civils', [
+      ['Zoé', 'civil'],
+      ['Élodie', 'civil'],
+      ['Alice', 'civil'],
+    ]);
+    const titres = titresDeLaSoiree([toutLeMondeRestes, toutLeMondeRestes, toutLeMondeRestes]);
+    assert.deepEqual(titre(titres, 'increvable')?.laureats, ['Alice', 'Élodie', 'Zoé']);
+  });
+
   it('n’affiche pas un titre sans lauréat', () => {
     const toutLeMondeSort = partie('civils', [
       ['Alice', 'intrus', 2],
