@@ -184,6 +184,31 @@ describe('une partie d’Échecs au dé avec la pendule', () => {
     assert.equal(interrompre(finie, DEBUT + 7 * MINUTE), finie);
   });
 
+  it('après un rechargement pile à la fin du temps, la partie est perdue au temps, une seule fois', () => {
+    const finie = interrompre(penduleLancee(), DEBUT + 5 * MINUTE);
+
+    assert.deepEqual(finie.etape, { phase: 'fin', issue: { comment: 'temps', gagnant: 1 } });
+    assert.deepEqual(finie.restants, [0, 5 * MINUTE]);
+    assert.equal(interrompre(finie, DEBUT + 6 * MINUTE), finie);
+  });
+
+  it('après un rechargement, la pause garde les pièces déjà écartées du tour', () => {
+    const relance = relancer(
+      lancerLeDe(penduleLancee(), HASARD.tour, a(1_000)),
+      HASARD.fou,
+      a(1_000 + PLUS_TARD),
+    );
+    const ecartees = relance.etape.phase === 'tour' ? relance.etape.ecartees : undefined;
+    const session = interrompre(relance, DEBUT + 60_000);
+
+    assert.deepEqual(ecartees, ['tour']);
+    assert.equal(session.etape.phase, 'pause');
+    assert.deepEqual(
+      session.etape.phase === 'pause' ? session.etape.ecartees : undefined,
+      ecartees,
+    );
+  });
+
   it('« Fin de partie » arrête les temps : pendant un tour, à l’heure du geste ; en pause, tels quels', () => {
     const pendantLeTour = declarerFin(penduleLancee(), { comment: 'nulle' }, a(20_000));
     const enPause = declarerFin(mettreEnPause(penduleLancee(), a(10_000)), {

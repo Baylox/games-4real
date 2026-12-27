@@ -157,6 +157,72 @@ describe('la session relue du stockage', () => {
       }
     });
 
+    it('écarte des temps restants qui ne sont pas deux durées finies', () => {
+      const tiree = tireeAvecPendule();
+
+      for (const restants of [
+        [5 * MINUTE, 5 * MINUTE, 5 * MINUTE],
+        [5 * MINUTE, null],
+        [null, 5 * MINUTE],
+        ['5', 5 * MINUTE],
+        [5 * MINUTE, Number.POSITIVE_INFINITY],
+        [Number.NEGATIVE_INFINITY, 5 * MINUTE],
+        [],
+      ]) {
+        assert.equal(estSessionEchecsAuDe({ ...tiree, restants }), false, String(restants));
+      }
+    });
+
+    it('écarte un début de tour sans heure murale valable, celle du décompte après un rechargement', () => {
+      const tiree = tireeAvecPendule();
+      const etape = tiree['etape'] as Record<string, unknown>;
+      const monotone = 3_000;
+
+      for (const murale of [undefined, null, '1700000000000', Number.POSITIVE_INFINITY]) {
+        assert.equal(
+          estSessionEchecsAuDe({ ...tiree, etape: { ...etape, debut: { murale, monotone } } }),
+          false,
+          String(murale),
+        );
+      }
+    });
+
+    it('écarte une pause qui garde l’heure de « Coup joué » : elle ne vaut que sans dé lancé', () => {
+      const tiree = tireeAvecPendule();
+      const etape = tiree['etape'] as Record<string, unknown>;
+      const enPause = { ...etape, phase: 'pause', debut: undefined, apresRechargement: true };
+
+      assert.equal(estSessionEchecsAuDe({ ...tiree, etape: enPause }), true);
+      assert.equal(
+        estSessionEchecsAuDe({ ...tiree, etape: { ...enPause, coupJoueA: DEBUT } }),
+        false,
+      );
+    });
+
+    it('écarte une fin au temps sans gagnant valable', () => {
+      const tiree = tireeAvecPendule();
+
+      assert.equal(
+        estSessionEchecsAuDe({
+          ...tiree,
+          etape: { phase: 'fin', issue: { comment: 'temps', gagnant: 1 } },
+        }),
+        true,
+      );
+      for (const issue of [
+        { comment: 'temps' },
+        { comment: 'temps', gagnant: 3 },
+        { comment: 'temps', gagnant: null },
+        { comment: 'temps', gagnant: '1' },
+      ]) {
+        assert.equal(
+          estSessionEchecsAuDe({ ...tiree, etape: { phase: 'fin', issue } }),
+          false,
+          JSON.stringify(issue),
+        );
+      }
+    });
+
     it('écarte une pendule dans une partie sans la pendule', () => {
       const sans = copie(cavalierTire());
       const etape = sans['etape'] as Record<string, unknown>;
