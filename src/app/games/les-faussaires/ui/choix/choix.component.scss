@@ -1,4 +1,5 @@
 @use '../commun';
+@use '../../../../shared/ui/ecrans-de-jeu';
 
 .moment {
   @include commun.etiquette;
@@ -27,4 +28,8 @@
 
   flex: 1;
   min-width: 0;
+}
+
+.choix__coche {
+  @include ecrans-de-jeu.coche;
 }
