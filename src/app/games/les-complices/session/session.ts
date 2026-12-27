@@ -25,7 +25,7 @@ export function demarrerSession(
   const premier = Math.floor(alea() * nombre);
   return {
     version: VERSION_SESSION,
-    configuration: { prenoms: [...configuration.prenoms] },
+    configuration: { ...configuration, prenoms: [...configuration.prenoms] },
     complices,
     alibis: distribuerAlibis(listes.alibis, dejaVus.alibis, complices, nombre, alea),
     questions,

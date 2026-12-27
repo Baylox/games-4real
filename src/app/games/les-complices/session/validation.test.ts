@@ -46,6 +46,8 @@ describe('estSessionComplices', () => {
       voter(passerAuVote(), JUSTE),
       toutLeMondeVote(VOTES),
       jouer(VOTES),
+      { ...demarrer(), configuration: { ...demarrer().configuration, avecAlibisFamille: true } },
+      { ...jouer(VOTES), configuration: { ...demarrer().configuration, avecAlibisFamille: false } },
     ]) {
       assert.equal(estSessionComplices(relire(session)), true, JSON.stringify(session.etape));
     }
@@ -83,6 +85,8 @@ describe('estSessionComplices', () => {
     const abimees: unknown[] = [
       { ...debut, version: 99 },
       { ...debut, configuration: { prenoms: ['Alice'] } },
+      { ...debut, configuration: { ...debut.configuration, avecAlibisFamille: 'oui' } },
+      { ...debut, configuration: { ...debut.configuration, avecAlibisFamille: null } },
       { ...debut, complices: [1] },
       { ...debut, complices: [1, 1] },
       { ...debut, complices: [1, 9] },

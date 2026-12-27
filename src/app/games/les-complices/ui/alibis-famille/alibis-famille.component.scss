@@ -1,0 +1,42 @@
+.alibis-famille__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.alibis-famille__entete-liste {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-3);
+}
+
+// Le bouton reste à droite de l'alibi tant qu'il tient en entier, et passe dessous sinon.
+.alibis-famille__alibi {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--espace-3);
+  padding-right: var(--espace-2);
+}
+
+// Un alibi passe à la ligne à ses espaces et à ses traits d'union, sans césure au milieu d'un mot.
+// Seul un mot plus large que l'écran se coupe, plutôt que de déborder.
+.alibis-famille__texte {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: var(--espace-1);
+  overflow-wrap: break-word;
+  hyphens: manual;
+  font-weight: 600;
+}
+
+.alibis-famille__retirer {
+  flex: none;
+  font-size: var(--taille-detail);
+}
+
+// L'aide reste sous le champ, au-dessus du message d'erreur qui la complète.
+.alibis-famille__aide {
+  color: var(--texte-doux);
+  font-size: var(--taille-detail);
+}

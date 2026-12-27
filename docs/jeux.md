@@ -65,6 +65,15 @@ Les complices gagnent s’ils sont plus nombreux que les innocents à avoir trou
 même à égalité, les innocents gagnent. Ce jeu ne rapporte aucun point : l’écran de fin nomme les
 complices, puis le plus beau piège, puis ceux qui ont trouvé. Il remplace Le complice, un quiz.
 
+Un écran à part, « Alibis de la famille » (lien dans le volet « Les alibis »), permet d’écrire ses
+propres lieux, comme on les dirait après « Tu étais » : « chez mamie Jeanne ». Dès le premier, la
+case « Avec les alibis de la famille » apparaît dans ce volet, décochée par défaut ; le choix est
+retenu pour la partie suivante et pour « Rejouer ». Cochée, elle mêle ces alibis à ceux du jeu, et
+chaque joueur, complice ou innocent, est tiré dans la même liste : un innocent qui entendrait un
+lieu de la famille saurait sinon qu’il tient les complices. Un alibi déjà vu attend son tour comme
+les autres, et la règle du jeu ne change pas. Une partie enregistrée se reprend même si un alibi a
+été retiré depuis ; une liste vidée laisse les seuls alibis du jeu.
+
 ## Ne quittez pas
 
 **4 à 8 joueurs.** Réglé d’abord pour 5. Chacun lit son camp une seule fois, en secret : honnête, ou

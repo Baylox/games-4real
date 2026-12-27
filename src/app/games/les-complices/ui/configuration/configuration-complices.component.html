@@ -52,6 +52,53 @@
     </a>
   </section>
 
+  <details class="volet" data-testid="volet-alibis">
+    <summary class="volet__entete">
+      <span class="volet__textes">
+        <h2 class="volet__titre">Les alibis</h2>
+        <span class="volet__resume" data-testid="resume-alibis">{{ resumeAlibis() }}</span>
+      </span>
+      <svg
+        class="volet__chevron"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </summary>
+    <div class="volet__contenu">
+      @if (alibisFamille().length > 0) {
+        <label class="option" data-testid="option-alibis-famille">
+          <input
+            type="checkbox"
+            aria-describedby="aide-alibis-famille"
+            [checked]="avecAlibisFamille()"
+            (change)="alibisFamilleCoches.set(estCochee($event))"
+          />
+          <span class="option__texte">
+            <span>Avec les alibis de la famille</span>
+            <span class="option__aide" id="aide-alibis-famille">{{
+              descriptionAlibisFamille
+            }}</span>
+          </span>
+        </label>
+      }
+      <p class="option__aide">{{ aideAlibisFamille }}</p>
+      <a
+        class="bouton bouton--secondaire configuration__lien"
+        routerLink="/les-complices/alibis-de-la-famille"
+        data-testid="lien-alibis-famille"
+      >
+        Alibis de la famille
+      </a>
+    </div>
+  </details>
+
   @if (sonsProposes || vibrationsProposees) {
     <section class="section configuration__section" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages">Le téléphone</h2>

@@ -7,7 +7,13 @@ import {
 import { HORLOGE } from '../../../../core/horloge.token';
 import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
-import { aideDeLaCarte, consigneLecture, introDeLAlibi, texteDuCamp } from '../libelles';
+import {
+  aideDeLaCarte,
+  consigneLecture,
+  estUnLieuLong,
+  introDeLAlibi,
+  texteDuCamp,
+} from '../libelles';
 import { PrenomComponent } from '../prenom/prenom.component';
 import type { JoueurAffiche } from '../vue-partie';
 
@@ -64,6 +70,7 @@ export class CarteSecreteComponent {
   protected readonly camp = computed(() => texteDuCamp(this.complice()));
   protected readonly intro = computed(() => introDeLAlibi(this.complice()));
   protected readonly aide = computed(() => aideDeLaCarte(this.complice()));
+  protected readonly lieuLong = computed(() => estUnLieuLong(this.alibi()));
 
   protected appliquer(evenement: EvenementAffichage): void {
     const ouverte = affichageApres(this.mode(), this.ouverte(), evenement);

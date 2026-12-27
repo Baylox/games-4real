@@ -151,6 +151,16 @@ termine avec elles. Le test `donnees.test.ts` vérifie les deux fichiers. Un ali
 déjà passés sur l’appareil ne reviennent pas tant qu’il en reste assez de nouveaux
 (`les-complices:deja-vus`).
 
+Dans le volet « Les alibis », le lien « Alibis de la famille » ouvre l’écran
+(`#/les-complices/alibis-de-la-famille`) où la famille écrit ses propres lieux, à lire après « Tu
+étais » : « chez mamie Jeanne ». Un alibi est nettoyé (`nettoyerMot` : espaces en trop retirés),
+non vide, de 40 caractères au plus, et ne double ni un autre alibi de la famille ni un alibi du jeu
+(`memeMot` : sans tenir compte de la casse, des accents, des espaces en trop ni de l’apostrophe) ;
+la liste compte 50 alibis au plus (`session/alibis-famille.ts`). Les alibis sont gardés sur
+l’appareil seulement (clé `les-complices:alibis-famille`) : « Changer de téléphone » ne les emporte
+pas. L’option « Avec les alibis de la famille », décochée par défaut, les mêle à ceux du jeu au
+moment du tirage (`alibisAJouer`), et la règle des alibis déjà vus vaut pour eux aussi.
+
 ## Les questions de Ne quittez pas
 
 Tout est dans `src/app/games/ne-quittez-pas/data/informateur.json`. Les `questions` et les
