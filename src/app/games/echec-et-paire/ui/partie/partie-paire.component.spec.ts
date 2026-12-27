@@ -153,6 +153,9 @@ const absent = (racine: HTMLElement, testId: string): boolean =>
 const propre = (texte: string | null | undefined): string =>
   texte?.replace(/[ \t\r\n\u00a0]+/g, ' ').trim() ?? '';
 
+/** La zone des prises et des accusations, lue par les lecteurs d'écran (pas celle de la pendule). */
+const ZONE_DES_PRISES = '[role="status"]:not([data-testid="annonce-pendule"])';
+
 const texte = (racine: HTMLElement, testId: string): string =>
   propre(element(racine, testId).textContent);
 
@@ -518,28 +521,46 @@ describe('PartiePaireComponent', () => {
       expect(montage.sons).toEqual([]);
     });
 
-    it('une seule zone d’annonces pour les lecteurs d’écran, là et vide avant toute annonce', async () => {
+    it('une seule zone d’annonces pour les prises, une pour la pendule, là et vides avant toute annonce', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
 
-      const zones = montage.racine.querySelectorAll('[role="status"]');
-      expect(zones).toHaveLength(1);
-      expect(propre(zones[0].textContent)).toBe('');
+      const zones = Array.from(montage.racine.querySelectorAll('[role="status"]'));
+      expect(zones.map((zone) => zone.getAttribute('data-testid'))).toEqual([
+        'annonce-blancs',
+        'annonce-pendule',
+      ]);
+      expect(zones.map((zone) => propre(zone.textContent))).toEqual(['', '']);
+    });
+
+    it('la pendule annonce le trait, la zone des prises les prises : jamais le même texte', async () => {
+      const montage = await monter(prete());
+      await toucherLeBouton(montage, 'Commencer');
+      const prises = element(montage.racine, 'annonce-blancs');
+      const pendule = element(montage.racine, 'annonce-pendule');
+
+      await prendre(montage, 'Cavalier');
+      expect(propre(prises.textContent)).toBe('Manqué, Léa');
+      expect(propre(pendule.textContent)).toBe('');
+
+      await toucherLaMoitie(montage, 'blancs');
+      expect(propre(prises.textContent)).toBe('Manqué, Léa');
+      expect(propre(pendule.textContent)).toBe('À Bruno de jouer.');
     });
 
     it('la zone d’annonces reste la même et change de texte à chaque prise ratée', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
-      const zone = montage.racine.querySelector('[role="status"]');
+      const zone = montage.racine.querySelector(ZONE_DES_PRISES);
 
       await prendre(montage, 'Cavalier');
-      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(montage.racine.querySelector(ZONE_DES_PRISES)).toBe(zone);
       const premiere = propre(zone?.textContent);
       expect(premiere).toBe('Manqué, Léa');
 
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Cavalier');
-      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(montage.racine.querySelector(ZONE_DES_PRISES)).toBe(zone);
       expect(propre(zone?.textContent)).toBe('Manqué, Bruno');
       expect(propre(zone?.textContent)).not.toBe(premiere);
 
@@ -548,7 +569,7 @@ describe('PartiePaireComponent', () => {
       await toucherLaMoitie(montage, 'noirs');
       expect(propre(zone?.textContent)).toBe('Manqué, Bruno');
       await toucherLaMoitie(montage, 'blancs');
-      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(montage.racine.querySelector(ZONE_DES_PRISES)).toBe(zone);
       expect(propre(zone?.textContent)).toBe('');
     });
 
@@ -640,7 +661,7 @@ describe('PartiePaireComponent', () => {
     it('la zone d’annonces change de texte quand Léa touche à son tour, l’annonce de Bruno encore là', async () => {
       const montage = await monter(prete());
       await toucherLeBouton(montage, 'Commencer');
-      const zone = montage.racine.querySelector('[role="status"]');
+      const zone = montage.racine.querySelector(ZONE_DES_PRISES);
 
       await toucherLaMoitie(montage, 'blancs');
       await prendre(montage, 'Tour');
@@ -651,7 +672,7 @@ describe('PartiePaireComponent', () => {
       await toucherLaMoitie(montage, 'noirs');
       expect(propre(zone?.textContent)).toBe(premiere);
       await prendre(montage, 'Fou');
-      expect(montage.racine.querySelector('[role="status"]')).toBe(zone);
+      expect(montage.racine.querySelector(ZONE_DES_PRISES)).toBe(zone);
       expect(propre(zone?.textContent)).toBe('Touché, Léa : plus qu’une');
       expect(propre(zone?.textContent)).not.toBe(premiere);
     });

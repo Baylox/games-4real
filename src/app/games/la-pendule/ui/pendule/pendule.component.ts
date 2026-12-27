@@ -9,6 +9,7 @@ import {
   Injector,
   input,
   output,
+  signal,
   type TemplateRef,
   untracked,
   viewChild,
@@ -17,7 +18,14 @@ import { HORLOGE } from '../../../../core/horloge.token';
 import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Joueur } from '../../domaine/types';
-import { annonceAuTrait, consignePret, libelleCamp, messagePause } from '../libelles';
+import {
+  annonceAlerte,
+  annonceAuTrait,
+  annonceTraitPasse,
+  consignePret,
+  libelleCamp,
+  messagePause,
+} from '../libelles';
 import type { MoitieAffichee } from '../vue-partie';
 
 /** Ce qu'un jeu ajoute à la moitié d'un joueur, sous sa pendule : le joueur dont c'est la moitié. */
@@ -139,6 +147,11 @@ export interface ContexteMoitie {
         }
       </div>
     }
+    <!--
+      Lue par les lecteurs d'écran : à qui passe le trait, et le temps qui passe en alerte. Toujours
+      dans la page, vide au départ, pour que chaque nouveau texte y soit lu.
+    -->
+    <p class="visuellement-cache" role="status" data-testid="annonce-pendule">{{ annonce() }}</p>
   `,
   styleUrl: './pendule.component.scss',
   host: { '[class.pendule--compacte]': 'complement() !== null' },
@@ -178,8 +191,18 @@ export class PenduleComponent {
     }
   });
 
+  /** Le dernier message pour les lecteurs d'écran ; vide avant « Commencer » et en pause. */
+  protected readonly annonce = signal('');
+
   protected readonly libelleCamp = libelleCamp;
   protected readonly annonceAuTrait = annonceAuTrait;
+
+  /** L'état, le joueur au trait et son alerte, à la dernière mise à jour des annonces. */
+  private precedent: {
+    etat: 'pret' | 'tour' | 'pause';
+    trait: Joueur | null;
+    alerte: boolean;
+  } | null = null;
 
   private readonly injector = inject(Injector);
   private readonly horloge = inject(HORLOGE);
@@ -210,6 +233,11 @@ export class PenduleComponent {
       }
       this.changementDEtat = untracked(() => this.horloge());
     });
+    effect(() => {
+      const etat = this.etat();
+      const trait = this.moities().find((moitie) => moitie.auTrait) ?? null;
+      untracked(() => this.mettreAJourLAnnonce(etat, trait));
+    });
   }
 
   /** Rend le focus à « Fin de partie », par exemple au retour de l'écran de déclaration. */
@@ -233,6 +261,28 @@ export class PenduleComponent {
       },
       { injector: this.injector },
     );
+  }
+
+  /**
+   * Annonce le trait qui passe pendant un tour, puis, une seule fois, le temps du joueur au trait
+   * qui passe en alerte. Rien avant « Commencer », en pause, ni à la reprise : le trait n'a pas
+   * changé.
+   */
+  private mettreAJourLAnnonce(etat: 'pret' | 'tour' | 'pause', trait: MoitieAffichee | null): void {
+    const precedent = this.precedent;
+    this.precedent = { etat, trait: trait?.id ?? null, alerte: trait?.alerte ?? false };
+    if (etat !== 'tour') {
+      this.annonce.set('');
+      return;
+    }
+    if (precedent?.etat !== 'tour' || trait === null) {
+      return;
+    }
+    if (trait.id !== precedent.trait) {
+      this.annonce.set(annonceTraitPasse(trait.prenom));
+    } else if (trait.alerte && !precedent.alerte) {
+      this.annonce.set(annonceAlerte(trait.prenom));
+    }
   }
 
   private rattraperLeFocus(): void {

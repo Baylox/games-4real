@@ -198,6 +198,16 @@ function annonceAuTrait(montage: Montage, camp: 'blancs' | 'noirs'): string | nu
   return annonce === null ? null : (annonce.textContent ?? '').replace(/\u00a0/g, ' ');
 }
 
+/** La zone lue par les lecteurs d'écran quand le trait passe ou qu'un temps passe en alerte. */
+function zoneDAnnonces(montage: Montage): HTMLElement {
+  const zones = montage.racine.querySelectorAll<HTMLElement>('[role="status"]');
+  expect(zones).toHaveLength(1);
+  return zones[0];
+}
+
+const annonce = (zone: HTMLElement): string =>
+  (zone.textContent ?? '').replace(/\u00a0/g, ' ').trim();
+
 function sessionEnregistree(stockage: Stockage): SessionPendule {
   const session = stockage.lire<SessionPendule | null>(
     CLE_SESSION_PENDULE,
@@ -308,6 +318,68 @@ describe('PartiePenduleComponent', () => {
       await toucherLeBouton(montage, 'Pause');
       expect(annonceAuTrait(montage, 'blancs')).toBeNull();
       expect(annonceAuTrait(montage, 'noirs')).toBeNull();
+    });
+  });
+
+  describe('les annonces aux lecteurs d’écran', () => {
+    it('une zone cachée, là et vide avant « Commencer », qui reste la même ensuite', async () => {
+      const montage = await monter(auDebut());
+      const zone = zoneDAnnonces(montage);
+      expect(zone.classList.contains('visuellement-cache')).toBe(true);
+      expect(annonce(zone)).toBe('');
+
+      await toucherLeBouton(montage, 'Commencer');
+      expect(zoneDAnnonces(montage)).toBe(zone);
+      expect(annonce(zone)).toBe('');
+    });
+
+    it('disent à qui passe le trait, à chaque moitié touchée', async () => {
+      const montage = await monter(auDebut());
+      const zone = zoneDAnnonces(montage);
+      await toucherLeBouton(montage, 'Commencer');
+
+      await toucherLaMoitie(montage, 'blancs');
+      expect(zoneDAnnonces(montage)).toBe(zone);
+      expect(annonce(zone)).toBe('À Bruno de jouer.');
+
+      await toucherLaMoitie(montage, 'noirs');
+      expect(zoneDAnnonces(montage)).toBe(zone);
+      expect(annonce(zone)).toBe('À Léa de jouer.');
+    });
+
+    it('se taisent en pause, et n’annoncent rien de nouveau à la reprise', async () => {
+      const montage = await monter(auDebut());
+      const zone = zoneDAnnonces(montage);
+      await toucherLeBouton(montage, 'Commencer');
+      await toucherLaMoitie(montage, 'blancs');
+
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucherLeBouton(montage, 'Pause');
+      expect(zoneDAnnonces(montage)).toBe(zone);
+      expect(annonce(zone)).toBe('');
+
+      montage.avancerLHorloge(DELAI_ENTRE_DEUX_TOUCHERS);
+      await toucherLeBouton(montage, 'Reprendre');
+      expect(zoneDAnnonces(montage)).toBe(zone);
+      expect(annonce(zone)).toBe('');
+    });
+
+    it('annoncent une seule fois le passage sous 10 secondes', async () => {
+      const montage = await papiAUneMinute();
+      const zone = zoneDAnnonces(montage);
+      expect(annonce(zone)).toBe('À Bruno de jouer.');
+
+      await montage.attendre(50_000);
+      expect(annonce(zone)).toBe('À Bruno de jouer.');
+
+      await montage.attendre(500);
+      expect(annonce(zone)).toBe('Bruno, moins de 10 secondes.');
+      const noeud = zone.firstChild;
+
+      await montage.attendre(2_000);
+      expect(zoneDAnnonces(montage)).toBe(zone);
+      expect(annonce(zone)).toBe('Bruno, moins de 10 secondes.');
+      expect(zone.firstChild).toBe(noeud);
     });
   });
 
