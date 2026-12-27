@@ -164,6 +164,16 @@ autant de fois qu’il le faut.
 Il n’y a ni échec ni mat : on gagne en prenant le roi adverse, déclaré avec « Fin de partie », comme
 l’abandon et la nulle. La revanche inverse les couleurs.
 
+Par défaut, la partie se joue sans limite de temps. Avec l’option « Avec la pendule », chacun a son
+temps (1, 3, 5, 10, 15 ou 30 minutes) et un ajout après chaque coup (aucun, 2 ou 5 secondes), comme
+à La pendule d’échecs. Le téléphone reste à l’endroit, à côté de l’échiquier, et montre les deux
+temps sous le dé. « Commencer » lance le temps des blancs ; le temps du joueur au trait compte
+pendant tout son tour, relances comprises, et « Coup joué » l’arrête, y ajoute l’ajout et lance
+celui de l’adversaire. « Pause » arrête les deux temps ; une page rechargée décompte le temps écoulé
+et reprend en pause. Si un temps tombe à zéro, l’adversaire gagne au temps (3 points, comme toute
+victoire). À la revanche, chacun garde son temps. Le choix du temps, les temps et l’ajout sont
+retenus pour la partie suivante.
+
 ## La pendule d’échecs
 
 **2 joueurs, plus ceux qui regardent.** Le téléphone sert de pendule pour une vraie partie d’échecs,
@@ -182,8 +192,8 @@ Dans les trois jeux d’échecs à deux (La pendule d’échecs, Échec et paire
 la table fait jouer ceux qui regardent. À trois présents ou plus, une option cochée par défaut leur
 passe le téléphone avant le premier coup : en secret, chacun parie sur le vainqueur, sur celui qui
 perd sa dame en premier (ou personne) et sur la façon dont la partie finit (pas de pari sur la fin à
-Échecs au dé, qui ne connaît que la victoire et la nulle). Une dame sacrifiée ou échangée compte,
-celle d’un pion promu non.
+Échecs au dé, même avec la pendule, où le temps peut aussi tomber). Une dame sacrifiée ou échangée
+compte, celle d’un pion promu non.
 
 On commente et on chambre, sans jamais souffler un coup. À la fin, la table dit qui a perdu sa dame
 en premier, le téléphone dévoile les paris et nomme le meilleur flair, qui peut défier le vainqueur.

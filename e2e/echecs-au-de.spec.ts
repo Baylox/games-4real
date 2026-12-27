@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
 import { clore, parier, sansPari } from './paris';
@@ -229,6 +229,116 @@ for (const affichage of AFFICHAGES) {
     await expect(page.getByTestId('consigne-sans-relance')).toContainText('la partie est nulle');
     await expect(page.getByRole('button', { name: 'Coup joué' })).toBeFocused();
     await verifier(page, 'sixieme-piece');
+  });
+}
+
+/** Plus que le délai anti double toucher, sur l'horloge arrêtée de la page. */
+const UN_INSTANT = 600;
+
+/** Avec l'horloge de la page arrêtée : le temps ne passe que lorsqu'on le fait avancer. */
+async function arreterLHorloge(page: Page): Promise<void> {
+  const maintenant = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(maintenant + 1_000);
+}
+
+async function avancerJusquA(page: Page, element: Locator): Promise<void> {
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(100);
+      return element.count();
+    })
+    .toBeGreaterThan(0);
+}
+
+/** Touche un bouton, puis laisse passer le délai anti double toucher. */
+async function puis(page: Page, libelle: string): Promise<void> {
+  await toucher(page, libelle);
+  await page.clock.runFor(UN_INSTANT);
+}
+
+for (const affichage of AFFICHAGES) {
+  test(`avec la pendule à 360 × 740 : le temps coule pendant le lancer et la relance, ajout, rechargement en pause, fin au temps, affichage ${affichage}`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await choisirLAffichage(page, affichage);
+    await inscrireLesJoueurs(page, PRENOMS_LONGS);
+    await page.getByRole('link', { name: 'Choisir un jeu' }).click();
+    await page.getByRole('link', { name: /^Échecs au dé/ }).click();
+    await sansPari(page);
+    await page.getByLabel('Joueur avec les blancs').selectOption('Marie-Christine');
+    await page.getByLabel('Joueur avec les noirs').selectOption('Jean-Baptiste');
+    await page.getByRole('radio', { name: 'Avec la pendule' }).check();
+    await page.getByLabel('1 minute pour les blancs', { exact: true }).check();
+    await page.getByLabel('3 minutes pour les noirs', { exact: true }).check();
+    await page.getByRole('radio', { name: /^2\ss$/ }).check();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await verifier(page, 'configuration-pendule');
+    await toucher(page, 'Commencer');
+    await expect(page).toHaveTitle('Partie d’Échecs au dé – La Veillée');
+
+    // La pendule attend « Commencer » : aucun temps ne coule, pas encore de dé.
+    await arreterLHorloge(page);
+    await expect(page.getByTestId('temps-blancs')).toHaveText('1:00');
+    await expect(page.getByTestId('temps-noirs')).toHaveText('3:00');
+    await expect(page.getByRole('button', { name: 'Lancer le dé' })).toHaveCount(0);
+    await verifier(page, 'pendule-prete');
+    await page.clock.runFor(5_000);
+    await expect(page.getByTestId('temps-blancs')).toHaveText('1:00');
+
+    // Le temps de Marie-Christine coule pendant le lancer et la relance.
+    await puis(page, 'Commencer');
+    await puis(page, 'Lancer le dé');
+    const premiere = (await page.getByTestId('nom-piece').textContent())?.trim() ?? '';
+    await puis(page, 'Relancer');
+    await expect(page.getByTestId('nom-piece')).not.toHaveText(premiere);
+    await expect(page.getByTestId('temps-blancs')).toHaveText('0:59');
+    await verifier(page, 'pendule-tour');
+
+    // « Coup joué » : 1,8 seconde jouée, 2 secondes ajoutées ; le temps de Jean-Baptiste coule.
+    await puis(page, 'Coup joué');
+    await expect(page.getByTestId('trait')).toHaveText('À Jean-Baptiste de jouer');
+    await expect(page.getByTestId('temps-blancs')).toHaveText('1:01');
+    await puis(page, 'Lancer le dé');
+    await expect(page.getByTestId('temps-noirs')).toHaveText('2:59');
+
+    // La page est rechargée 20 secondes plus tard à l'heure de l'appareil : décompte, puis pause.
+    const piece = (await page.getByTestId('nom-piece').textContent())?.trim() ?? '';
+    const maintenant = await page.evaluate(() => Date.now());
+    await page.clock.setSystemTime(maintenant + 20_000);
+    await page.reload();
+    await avancerJusquA(page, page.getByTestId('consigne-pendule'));
+    await expect(page.getByTestId('consigne-pendule')).toHaveText(
+      'La page a été rechargée : le temps écoulé a été décompté et la partie s’est mise en pause.',
+    );
+    await expect(page.getByTestId('temps-noirs')).toHaveText('2:39');
+    await expect(page.getByTestId('nom-piece')).toHaveText(piece);
+    await verifier(page, 'pendule-pause');
+
+    await puis(page, 'Reprendre');
+    await puis(page, 'Coup joué');
+    await expect(page.getByTestId('trait')).toHaveText('À Marie-Christine de jouer');
+
+    // Marie-Christine laisse tomber son temps : Jean-Baptiste gagne, sans rien à déclarer.
+    await page.clock.runFor(62_000);
+    await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne au temps');
+    await expect(page.getByTestId('bilan-fin')).toHaveText(
+      'Le temps de Marie-Christine est tombé à zéro.',
+    );
+    await verifier(page, 'fin-au-temps');
+    expect(await lignesDuClassement(page)).toEqual([
+      '1Jean-Baptiste3points',
+      '2Marie-Christine0point',
+    ]);
+
+    // Recharger l'écran de fin ne redonne pas les points.
+    await page.reload();
+    await avancerJusquA(page, page.getByTestId('titre-fin'));
+    await expect(page.getByTestId('titre-fin')).toHaveText('Jean-Baptiste gagne au temps');
+    expect(await lignesDuClassement(page)).toEqual([
+      '1Jean-Baptiste3points',
+      '2Marie-Christine0point',
+    ]);
   });
 }
 

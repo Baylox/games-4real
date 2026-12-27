@@ -14,6 +14,8 @@ export interface JoueurVisible {
 
 export interface ResultatJoueur extends JoueurVisible {
   readonly camp: Camp;
+  /** Le temps qui lui restait à la fin, en millisecondes ; `null` sans la pendule. */
+  readonly restant: number | null;
   readonly points: number;
 }
 
@@ -36,7 +38,7 @@ export function resultatDeLaPartie(session: SessionEchecsAuDe): ResultatPartie {
   if (etape.phase !== 'fin') {
     throw new ErreurSession('PHASE_INCORRECTE', `fin attendue, ${etape.phase} en cours`);
   }
-  const gagnant = etape.issue.comment === 'victoire' ? etape.issue.gagnant : null;
+  const gagnant = etape.issue.comment === 'nulle' ? null : etape.issue.gagnant;
   const points = pointsDeLaPartie(gagnant);
   return {
     comment: etape.issue.comment,
@@ -44,6 +46,7 @@ export function resultatDeLaPartie(session: SessionEchecsAuDe): ResultatPartie {
     joueurs: ([0, 1] as const).map((id) => ({
       ...joueurVisible(session, id),
       camp: CAMPS[id],
+      restant: session.restants?.[id] ?? null,
       points: points[id],
     })),
     tours: session.tours,

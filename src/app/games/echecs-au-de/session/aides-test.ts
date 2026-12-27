@@ -1,7 +1,7 @@
-import { configuration, figer, toujours } from '../domaine/aides-test';
+import { avecPendule, configuration, figer, toujours } from '../domaine/aides-test';
 import type { Configuration } from '../domaine/types';
-import { coupJoue, demarrerSession, lancerLeDe } from './session';
-import type { SessionEchecsAuDe } from './types';
+import { commencer, coupJoue, demarrerSession, lancerLeDe } from './session';
+import type { Instant, SessionEchecsAuDe } from './types';
 
 /** L'heure du premier lancer dans les tests, en millisecondes. */
 export const DEBUT = 1_700_000_000_000;
@@ -32,4 +32,25 @@ export function cavalierTire(): SessionEchecsAuDe {
 /** Léa a joué son cavalier : Bruno a le trait, un tour est joué. */
 export function auTourDeBruno(): SessionEchecsAuDe {
   return figer(coupJoue(cavalierTire(), DEBUT + PLUS_TARD));
+}
+
+/** Une minute de pendule, en millisecondes. */
+export const MINUTE = 60_000;
+
+/**
+ * L'instant `ecoule` millisecondes après « Commencer », lu sur les deux horloges : l'heure murale
+ * part de `DEBUT`, l'horloge monotone de la page d'une valeur quelconque.
+ */
+export function a(ecoule: number): Instant {
+  return { murale: DEBUT + ecoule, monotone: 3_000 + ecoule };
+}
+
+/** Léa et Bruno avec la pendule, 5 minutes chacun : elle attend « Commencer ». */
+export function demarrerAvecPendule(surcharge: Partial<Configuration> = {}): SessionEchecsAuDe {
+  return figer(demarrerSession(avecPendule(surcharge)));
+}
+
+/** « Commencer » à `a(0)` : le temps de Léa coule. */
+export function penduleLancee(surcharge: Partial<Configuration> = {}): SessionEchecsAuDe {
+  return figer(commencer(demarrerAvecPendule(surcharge), a(0)));
 }

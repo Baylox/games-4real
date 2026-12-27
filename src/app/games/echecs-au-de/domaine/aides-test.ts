@@ -19,6 +19,11 @@ export function configuration(surcharge: Partial<Configuration> = {}): Configura
   return { prenoms: ['Léa', 'Bruno'], ...surcharge };
 }
 
+/** La même partie avec la pendule : 5 minutes chacun, sans ajout. */
+export function avecPendule(surcharge: Partial<Configuration> = {}): Configuration {
+  return configuration({ avecPendule: true, minutes: [5, 5], ajout: 0, ...surcharge });
+}
+
 /** Un hasard qui rend toujours `valeur`, entre 0 (inclus) et 1 (exclu). */
 export const toujours =
   (valeur: number): (() => number) =>

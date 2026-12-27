@@ -480,14 +480,31 @@ describe('registre des jeux', () => {
       assert.equal(de?.cleSession, CLE_SESSION_ECHECS_AU_DE);
     });
 
-    it('relance une partie avec les joueurs retenus, à leurs couleurs', async () => {
+    it('relance une partie avec les joueurs retenus, à leurs couleurs, sans pendule s’ils datent d’avant l’option', async () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, { prenoms: ['Léa', 'Bruno'] });
 
       assert.deepEqual(
         (await de?.chargerConfigurationRetenue())?.(stockage, ['Tom', 'Bruno', 'Léa']),
-        { prenoms: ['Léa', 'Bruno'] },
+        { prenoms: ['Léa', 'Bruno'], avecPendule: false, minutes: [5, 5], ajout: 0 },
       );
+    });
+
+    it('relance une partie avec la pendule et ses temps retenus', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, {
+        prenoms: ['Léa', 'Bruno'],
+        avecPendule: true,
+        minutes: [10, 3],
+        ajout: 5,
+      });
+
+      assert.deepEqual((await de?.chargerConfigurationRetenue())?.(stockage, ['Bruno', 'Léa']), {
+        prenoms: ['Léa', 'Bruno'],
+        avecPendule: true,
+        minutes: [10, 3],
+        ajout: 5,
+      });
     });
 
     it('propose de reprendre une partie arrêtée en chemin, pas une partie finie', () => {

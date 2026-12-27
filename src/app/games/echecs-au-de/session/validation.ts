@@ -10,7 +10,7 @@ export function estSessionEchecsAuDe(valeur: unknown): valeur is SessionEchecsAu
   if (!estObjet(valeur)) {
     return false;
   }
-  const { version, configuration, tours, etape } = valeur;
+  const { version, configuration, tours, restants, etape } = valeur;
   if (
     version !== VERSION_SESSION ||
     !estConfiguration(configuration) ||
@@ -20,19 +20,42 @@ export function estSessionEchecsAuDe(valeur: unknown): valeur is SessionEchecsAu
   ) {
     return false;
   }
+  // Avec la pendule, deux temps restants, jamais négatifs ; sans elle (et dans les parties
+  // enregistrées avant l'option), aucun temps, ni attente de « Commencer », ni pause.
+  const avecPendule = configuration.avecPendule === true;
+  if (avecPendule ? !estDuoDeDurees(restants) : restants !== undefined) {
+    return false;
+  }
   switch (etape['phase']) {
+    case 'pret':
+      return avecPendule;
     case 'tour':
       return (
-        estJoueur(etape['joueur']) &&
-        estTirage(etape['piece'], etape['lanceA']) &&
-        sontEcartees(etape['ecartees'], etape['piece']) &&
-        estHeureDuCoupJoue(etape['coupJoueA'], etape['piece'])
+        estDuTour(etape) &&
+        estHeureDuCoupJoue(etape['coupJoueA'], etape['piece']) &&
+        (avecPendule ? estInstant(etape['debut']) : etape['debut'] === undefined)
+      );
+    case 'pause':
+      return (
+        avecPendule &&
+        estDuTour(etape) &&
+        etape['coupJoueA'] === undefined &&
+        typeof etape['apresRechargement'] === 'boolean'
       );
     case 'fin':
-      return estIssue(etape['issue']);
+      return estIssue(etape['issue'], avecPendule);
     default:
       return false;
   }
+}
+
+/** Le joueur au trait et le dé de son tour. */
+function estDuTour(etape: Objet): boolean {
+  return (
+    estJoueur(etape['joueur']) &&
+    estTirage(etape['piece'], etape['lanceA']) &&
+    sontEcartees(etape['ecartees'], etape['piece'])
+  );
 }
 
 /** Pas encore lancé (les deux `null`), ou une pièce tirée à une heure donnée. */
@@ -67,7 +90,8 @@ function estHeureDuCoupJoue(coupJoueA: unknown, piece: unknown): boolean {
   return piece === null && typeof coupJoueA === 'number' && Number.isFinite(coupJoueA);
 }
 
-function estIssue(valeur: unknown): boolean {
+/** Le temps ne tombe qu'avec la pendule. */
+function estIssue(valeur: unknown, avecPendule: boolean): boolean {
   if (!estObjet(valeur)) {
     return false;
   }
@@ -76,6 +100,8 @@ function estIssue(valeur: unknown): boolean {
       return true;
     case 'victoire':
       return estJoueur(valeur['gagnant']);
+    case 'temps':
+      return avecPendule && estJoueur(valeur['gagnant']);
     default:
       return false;
   }
@@ -95,6 +121,20 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   } catch {
     return false;
   }
+}
+
+function estDuoDeDurees(valeur: unknown): boolean {
+  return (
+    Array.isArray(valeur) &&
+    valeur.length === 2 &&
+    valeur.every((duree) => typeof duree === 'number' && Number.isFinite(duree) && duree >= 0)
+  );
+}
+
+function estInstant(valeur: unknown): boolean {
+  return (
+    estObjet(valeur) && Number.isFinite(valeur['murale']) && Number.isFinite(valeur['monotone'])
+  );
 }
 
 function estObjet(valeur: unknown): valeur is Objet {

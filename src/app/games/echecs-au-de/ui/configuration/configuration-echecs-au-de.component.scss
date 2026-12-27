@@ -4,6 +4,10 @@
 
 .configuration__section {
   gap: var(--espace-3);
+
+  legend {
+    margin-bottom: var(--espace-3);
+  }
 }
 
 .configuration__lien {
@@ -15,9 +19,31 @@
   align-self: center;
 }
 
-// Un camp : le joueur qui a cette couleur, dans un cadre.
+// Un camp : son joueur et son temps, dans un cadre.
 .camp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
   padding: var(--espace-4);
   border-radius: var(--rayon);
   background: var(--surface);
+}
+
+.camp__temps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--espace-2);
+    padding: 0;
+  }
+}
+
+// Six temps côte à côte : ils doivent tenir sur un téléphone de 360 px.
+.segments--serres .segment {
+  padding-inline: var(--espace-1);
 }

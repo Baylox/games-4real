@@ -82,6 +82,7 @@ src/app/
     la-pendule/
       domaine/          temps proposés, affichage de la pendule, 10 dernières secondes, points, et
                         l'horloge à deux temps (horloge.ts) : TypeScript pur, partagé avec Échec et paire
+                        et Échecs au dé
       session/          déroulé d'une partie (machine à états), TypeScript pur
       ui/               écrans Angular et SessionPenduleStore ; la pendule à deux moitiés
                         (pendule/), le choix de « Fin de partie » (declaration/) et les bips
@@ -92,9 +93,11 @@ src/app/
       ui/               écrans Angular et SessionPaireStore
     echecs-au-de/
       domaine/          le dé des pièces (hasard injecté), anti double toucher, points, configuration : TypeScript pur
-      session/          déroulé d'une partie (machine à états) : trait, pièce tirée, tours joués, TypeScript pur
+      session/          déroulé d'une partie (machine à états) : trait, pièce tirée, tours joués, et
+                        les temps avec la pendule, TypeScript pur
       ui/               écrans Angular et SessionEchecsAuDeStore ; reprend le choix de « Fin de
-                        partie » de La pendule d'échecs (la-pendule/ui/declaration/), sans copie
+                        partie » (la-pendule/ui/declaration/) et les bips de La pendule d'échecs,
+                        sans copie
     la-taupe/
       domaine/          camps, tirage de la taupe et des places, votants, verdict, configuration : TypeScript pur
       session/          déroulé d'une partie (machine à états) : rôles, pendule des camps, questions
@@ -246,17 +249,38 @@ ne déclare jamais rien.
 
 ### Échecs au dé
 
-La session d’Échecs au dé n'a que deux états : `tour` (le joueur au trait, la pièce tirée avec
-`ALEA` et l'heure du lancer, ou rien avant « Lancer le dé ») et `fin` (vainqueur ou nulle). Elle
-compte les tours joués. Un second lancer dans le même tour est ignoré, comme « Coup joué » et
-« Relancer » sans lancer, ou moins d'une demi-seconde après lui : un double toucher ne fait pas
-sauter un tour.
+La session d’Échecs au dé passe par les états `pret` (avant « Commencer », avec la pendule
+seulement), `tour` (le joueur au trait, la pièce tirée avec `ALEA` et l'heure du lancer, ou rien
+avant « Lancer le dé »), `pause` (avec la pendule seulement, le dé du tour gardé tel quel) et `fin`
+(vainqueur, temps tombé ou nulle). Elle compte les tours joués. Un second lancer dans le même tour
+est ignoré, comme « Coup joué » et « Relancer » sans lancer, ou moins d'une demi-seconde après
+lui : un double toucher ne fait pas sauter un tour.
 
 La pièce tirée est enregistrée aussitôt, relance comprise : recharger la page ne la retire pas.
 « Relancer » tire une autre pièce que celles déclarées bloquées pendant ce tour, sans passer le
 trait : l'étape garde la liste des pièces écartées (`ecartees`), vidée à « Coup joué ». Cinq pièces
 écartées donnent d'office la sixième. Une partie enregistrée sans cette liste se reprend sans pièce
 écartée.
+
+Avec la pendule, la session garde les temps restants (`restants`) et, pendant un tour, l'instant où
+le temps du joueur au trait s'est mis à couler (`debut`), lu sur les deux horloges comme à La pendule
+d’échecs. Le calcul vient de `la-pendule/domaine/horloge.ts`, sans copie : le temps compte du début
+du tour à « Coup joué », lancer et relances compris, et « Coup joué » y ajoute l'ajout. Un lancer,
+une relance, « Coup joué » ou « Pause » après la chute du temps constatent la défaite au temps. Un
+tour trouvé en cours à la création du store est décompté à l'heure murale (`interrompre`), et la
+partie revient en pause, ou est perdue au temps. Sans la pendule, aucun temps ne compte et un
+rechargement ne change rien.
+
+L'écran de partie reste celui du dé, lu à l'endroit à côté de l'échiquier : la pendule face à face
+(`la-pendule/ui/pendule/`) n'est pas reprise, puisque c'est « Coup joué », et non le toucher d'une
+moitié, qui passe le trait. Le jeu en reprend les temps proposés, l'affichage des temps
+(`MoitieAffichee`), les bips des 10 dernières secondes (`SuiviDesBips`), les mots de la pause et de
+l'alerte, et `VeilleService`, qui garde l'écran allumé avec la pendule. « Fin de partie » met
+d'abord la pendule en pause.
+
+Une session enregistrée avant l'option n'a ni `avecPendule`, ni `restants`, ni `pret`, ni `pause` :
+elle se reprend sans limite de temps. La validation refuse des temps restants dans une partie sans
+la pendule, et un temps tombé sans elle.
 
 ### La taupe
 
@@ -362,8 +386,10 @@ Le téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec e
 qui retiennent les deux joueurs à leurs couleurs (La taupe retient ses quatre places) : s'ils sont
 tous deux présents, la partie suivante les reprend, sinon elle prend les deux premiers présents. La
 pendule d’échecs retient aussi l’option « Armageddon » ; une session ou des réglages enregistrés
-avant l’option se relisent sans elle. L’option « Le pari de la table » est commune aux trois
-(`paris-de-la-table`), cochée sur un appareil neuf.
+avant l’option se relisent sans elle. Échecs au dé retient aussi le choix du temps, le temps de
+chacun et l’ajout, même sans la pendule ; des réglages enregistrés avant l’option se relisent sans
+limite de temps, à 5 minutes chacun et sans ajout. L’option « Le pari de la table » est commune aux
+trois (`paris-de-la-table`), cochée sur un appareil neuf.
 
 L'écran de configuration reprend ces réglages la fois suivante. La lecture est validée champ par
 champ : une valeur illisible, ou devenue impossible avec les joueurs présents (deux intrus à cinq,

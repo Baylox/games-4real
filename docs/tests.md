@@ -94,7 +94,10 @@ Dossier `e2e/`, avec Playwright (`npm run e2e`), sur un téléphone simulé.
 - **Échecs au dé** (`e2e/echecs-au-de.spec.ts`), à 360 × 740 avec de longs prénoms : la
   configuration et ses règles, quelques tours dont un « Relancer », la pièce tirée gardée après un
   rechargement, la victoire et ses points au classement, comptés une seule fois, puis la revanche,
-  chaque écran sans débordement.
+  chaque écran sans débordement. Avec la pendule, dans les cinq affichages et l'horloge de la page
+  pilotée (`page.clock`) : le temps qui attend « Commencer », coule pendant le lancer et la
+  relance, l'ajout à « Coup joué », la page rechargée qui décompte le temps et reprend en pause,
+  puis la fin au temps et ses points, comptés une seule fois.
 - **La taupe** (`e2e/la-taupe.spec.ts`), à 360 × 740 : la taupe qui s'échappe, démasquée avec des
   jurés qui interrogent, ou dont le camp gagne, une nulle, un rechargement à chaque étape sans rien
   révéler, et chaque écran avec de longs prénoms dans les cinq affichages.
