@@ -1,0 +1,1 @@
+import{n as T,r as k,t as S}from"./chunk-DolguQ7z.js";export{T as configurationRetenue};
