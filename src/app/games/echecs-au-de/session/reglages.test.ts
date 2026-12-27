@@ -20,6 +20,15 @@ describe('les réglages retenus d’Échecs au dé', () => {
     assert.deepEqual(lireReglages(stockage), PAR_DEFAUT);
   });
 
+  it('reviennent aux temps par défaut si les temps enregistrés ne sont pas au nombre de deux', () => {
+    for (const minutes of [[], [15], [15, 5, 3]]) {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, { prenoms: ['Bruno', 'Léa'], minutes });
+
+      assert.deepEqual(lireReglages(stockage).minutes, [5, 5], JSON.stringify(minutes));
+    }
+  });
+
   it('relisent sans la pendule des réglages enregistrés avant l’option', () => {
     const stockage = creerStockageEnMemoire();
     stockage.ecrire(CLE_REGLAGES_ECHECS_AU_DE, { prenoms: ['Bruno', 'Léa'] });
