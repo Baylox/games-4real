@@ -1,1 +1,0 @@
-import{d as X,f as h,i as I,r as G}from"./chunk-BXn4nB-0.js";export{X as configurationRetenue};

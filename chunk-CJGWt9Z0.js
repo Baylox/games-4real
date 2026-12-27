@@ -1,0 +1,1 @@
+import{n as O,o as w,t as C}from"./chunk-DpipfChM.js";export{C as configurationRetenue};
