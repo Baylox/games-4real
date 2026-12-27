@@ -154,6 +154,9 @@ describe('ChangerDeTelephoneComponent', () => {
 
   const dialogue = (): HTMLDialogElement | null => racine.querySelector('dialog');
 
+  const champReglages = (): HTMLTextAreaElement | null =>
+    racine.querySelector<HTMLTextAreaElement>('textarea[data-testid="champ-reglages"]');
+
   const contenu = (stockage: Stockage, cle: string): unknown =>
     stockage.lire<unknown>(cle, null, estQuelconque);
 
@@ -568,6 +571,55 @@ describe('ChangerDeTelephoneComponent', () => {
 
       await coller(encoderReglages(APPORTES));
       expect(texte(parTestId('erreur-reprise'))).toBe('');
+    });
+
+    it('demande de coller d’abord quand le champ est vide, sans reprise juste avant', async () => {
+      await monter();
+
+      await toucher('Reprendre ces réglages');
+
+      expect(texte(parTestId('erreur-reprise'))).toBe(
+        'Colle d’abord le texte copié sur l’autre téléphone.',
+      );
+      expect(champReglages()?.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('laisse le bilan seul quand on touche une seconde fois « Reprendre ces réglages »', async () => {
+      await monter();
+      await coller(encoderReglages(APPORTES));
+      await toucher('Reprendre ces réglages');
+
+      await toucher('Reprendre ces réglages');
+
+      expect(texte(parTestId('message-reprise'))).toContain('C’est repris');
+      expect(texte(parTestId('erreur-reprise'))).toBe('');
+      expect(champReglages()?.getAttribute('aria-invalid')).not.toBe('true');
+    });
+
+    it('laisse le bilan seul au second toucher après « Remplacer les joueurs »', async () => {
+      await monter(telephoneGarni());
+      await coller(encoderReglages(APPORTES));
+      await toucher('Reprendre ces réglages');
+      await toucher('Remplacer les joueurs');
+
+      await toucher('Reprendre ces réglages');
+
+      expect(dialogue()?.open ?? false).toBe(false);
+      expect(texte(parTestId('message-reprise'))).toContain('C’est repris');
+      expect(texte(parTestId('erreur-reprise'))).toBe('');
+      expect(champReglages()?.getAttribute('aria-invalid')).not.toBe('true');
+    });
+
+    it('retrouve l’erreur dès qu’on colle un texte invalide après une reprise', async () => {
+      await monter();
+      await coller(encoderReglages(APPORTES));
+      await toucher('Reprendre ces réglages');
+
+      await coller('Bonjour mamie');
+      await toucher('Reprendre ces réglages');
+
+      expect(texte(parTestId('message-reprise'))).toBe('');
+      expect(texte(parTestId('erreur-reprise'))).toContain('ne vient pas de La Veillée');
     });
   });
 });

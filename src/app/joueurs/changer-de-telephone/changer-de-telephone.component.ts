@@ -64,6 +64,10 @@ export class ChangerDeTelephoneComponent {
   }
 
   protected demanderReprise(): void {
+    // Second toucher juste après une reprise : le champ vidé n'est pas une erreur, le bilan reste.
+    if (this.bilan() !== null && this.saisie() === '') {
+      return;
+    }
     this.tentative.set(true);
     const decodage = this.decodage();
     if (!decodage.ok) {
