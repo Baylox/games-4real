@@ -94,10 +94,17 @@ export class TempsEchecsAuDeComponent {
     });
   }
 
-  /** Annonce, une seule fois par tour, le temps du joueur au trait qui passe en alerte. */
+  /**
+   * Annonce, une seule fois par tour, le temps du joueur au trait qui passe en alerte. Le trait qui
+   * passe vide la région : au tour suivant du même joueur, le même texte change à nouveau le DOM et
+   * le lecteur d'écran le relit.
+   */
   private mettreAJourLAnnonce(etat: 'pret' | 'tour' | 'pause', trait: MoitieAffichee | null): void {
     const precedent = this.precedent;
     this.precedent = trait === null ? null : { id: trait.id, alerte: trait.alerte };
+    if (precedent !== null && precedent.id !== trait?.id) {
+      this.annonce.set('');
+    }
     if (etat !== 'tour' || trait === null) {
       return;
     }
