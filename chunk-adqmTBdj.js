@@ -1,1 +1,0 @@
-import{n as T,r as k,t as S}from"./chunk-dw2pRsyN.js";export{T as configurationRetenue};
