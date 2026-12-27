@@ -1,1 +1,0 @@
-import{n as O,o as w,t as C}from"./chunk-3arx_YaX.js";export{C as configurationRetenue};
