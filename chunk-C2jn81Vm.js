@@ -1,0 +1,1 @@
+import{a as k,r as _,t as F}from"./chunk-C_T_pUAO.js";export{k as configurationRetenue};

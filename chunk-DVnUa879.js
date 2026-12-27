@@ -1,0 +1,1 @@
+import{a as y,i as u,t as M}from"./chunk-CCyJ2yg3.js";import"./main-HMKF4QY3.js";export{y as configurationRetenue};
