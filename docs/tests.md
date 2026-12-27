@@ -67,8 +67,10 @@ Dossier `e2e/`, avec Playwright (`npm run e2e`), sur un téléphone simulé.
   ses deux étapes, rien en affichage autonome, et la carte à 360 × 740 dans les cinq affichages.
 - **« Changer de téléphone »** (`e2e/changer-de-telephone.spec.ts`) : les réglages copiés,
   l'appareil vidé, les réglages recollés redonnent joueurs, pauses et mots de la famille ; les
-  thèmes de la famille de La bombe s'ajoutent sans doublon à ceux de l'autre téléphone ; un ancien
-  texte, sans thèmes, se reprend sans toucher à ceux du téléphone ; un texte abîmé ne change rien ;
+  thèmes de la famille de La bombe et les alibis de la famille des Complices s'ajoutent sans doublon
+  à ceux de l'autre téléphone ; un alibi écrit sur un téléphone arrive sur un téléphone vierge et
+  l'option des Complices le propose aussitôt ; un ancien texte, sans thèmes ni alibis, se reprend
+  sans toucher à ceux du téléphone ; un texte abîmé ne change rien ;
   le volet et sa confirmation tiennent à 360 px dans les cinq affichages.
 - **Les complices** (`e2e/les-complices.spec.ts`) : une victoire de chaque camp, des complices qui
   se trompent de partenaire, une carte relue, un rechargement à chaque étape sans rien révéler, une

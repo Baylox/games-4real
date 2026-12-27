@@ -5,6 +5,7 @@ import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { TransfertService } from '../../../../core/transfert/transfert.service';
 import { fournirMotsFamilleAuTransfert } from '../../../intrus/ui/mots-famille.service';
+import { fournirAlibisFamilleAuTransfert } from '../../../les-complices/ui/alibis-famille.service';
 import { CLE_THEMES_FAMILLE_BOMBE } from '../../session/cles';
 import { fournirThemesFamilleAuTransfert } from '../themes-famille.service';
 import { ThemesFamilleComponent } from './themes-famille.component';
@@ -35,6 +36,7 @@ describe('ThemesFamilleComponent', () => {
         { provide: StockageService, useValue: stockage },
         fournirMotsFamilleAuTransfert(),
         fournirThemesFamilleAuTransfert(),
+        fournirAlibisFamilleAuTransfert(),
       ],
     });
     fixture = TestBed.createComponent(ThemesFamilleComponent);

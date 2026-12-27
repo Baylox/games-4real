@@ -3,6 +3,10 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { TransfertService } from '../../../../core/transfert/transfert.service';
+import { fournirMotsFamilleAuTransfert } from '../../../intrus/ui/mots-famille.service';
+import { fournirThemesFamilleAuTransfert } from '../../../la-bombe/ui/themes-famille.service';
+import { fournirAlibisFamilleAuTransfert } from '../alibis-famille.service';
 import { CLE_ALIBIS_FAMILLE_COMPLICES } from '../../session/cles';
 import { AlibisFamilleComponent } from './alibis-famille.component';
 
@@ -27,7 +31,13 @@ describe('AlibisFamilleComponent', () => {
       stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, enregistre);
     }
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+      providers: [
+        provideRouter([]),
+        { provide: StockageService, useValue: stockage },
+        fournirMotsFamilleAuTransfert(),
+        fournirThemesFamilleAuTransfert(),
+        fournirAlibisFamilleAuTransfert(),
+      ],
     });
     fixture = TestBed.createComponent(AlibisFamilleComponent);
     fixture.autoDetectChanges();
@@ -145,6 +155,30 @@ describe('AlibisFamilleComponent', () => {
       await monter({ alibis: 'cassé' });
 
       expect(lignes()).toEqual([]);
+    });
+  });
+
+  describe('alibis repris d’un autre téléphone', () => {
+    it('les montre sans que l’écran soit recréé', async () => {
+      await monter([MAMIE]);
+
+      TestBed.inject(TransfertService).reprendre({
+        joueurs: [],
+        enPause: [],
+        motsFamille: [],
+        alibisFamille: [CHALET, CAVE],
+        preferences: {
+          affichageMot: 'maintenir',
+          sons: true,
+          vibrations: true,
+          grandTexte: false,
+          fortContraste: null,
+        },
+      });
+      await fixture.whenStable();
+
+      expect(alibisAffiches()).toEqual([MAMIE, CHALET, CAVE]);
+      expect(texte(parTestId('compte-alibis'))).toBe('3 alibis');
     });
   });
 

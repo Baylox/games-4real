@@ -19,6 +19,7 @@ import { DELAI_ENTRE_DEUX_TOUCHERS } from '../core/toucher/toucher';
 import { encoderReglages } from '../core/transfert/transfert';
 import { fournirMotsFamilleAuTransfert } from '../games/intrus/ui/mots-famille.service';
 import { fournirThemesFamilleAuTransfert } from '../games/la-bombe/ui/themes-famille.service';
+import { fournirAlibisFamilleAuTransfert } from '../games/les-complices/ui/alibis-famille.service';
 import { JoueursComponent } from './joueurs.component';
 
 const TROIS = ['Alice', 'Bruno', 'Chloé'];
@@ -46,9 +47,11 @@ describe('JoueursComponent', () => {
         { provide: HORLOGE, useValue: () => maintenant },
         { provide: StockageService, useValue: stockage },
         { provide: ALEA, useValue: alea },
-        // Le volet « Changer de téléphone » emporte les mots de la famille, fournis par L'intrus.
+        // Le volet « Changer de téléphone » emporte les contenus de la famille, fournis par
+        // L'intrus, La bombe et Les complices.
         fournirMotsFamilleAuTransfert(),
         fournirThemesFamilleAuTransfert(),
+        fournirAlibisFamilleAuTransfert(),
       ],
     });
     fixture = TestBed.createComponent(JoueursComponent);

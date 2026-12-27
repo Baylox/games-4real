@@ -76,16 +76,48 @@ export interface ThemesAEmporter {
 
 export type LireThemes = ThemesAEmporter['lire'];
 
+export interface FusionDesAlibis {
+  readonly alibis: string[];
+  /** Les alibis apportés qui ont trouvé leur place. */
+  readonly ajoutes: number;
+  /** Les alibis apportés que le téléphone avait déjà, même écrits autrement. */
+  readonly deja: number;
+  /** Les alibis apportés qui dépassent le maximum permis. */
+  readonly enTrop: number;
+  /** Le nombre d'alibis que le jeu garde au plus. */
+  readonly maximum: number;
+}
+
+/**
+ * Les alibis écrits par la famille, vus du transfert. Comme pour les mots et les thèmes, leurs
+ * règles appartiennent au jeu qui les gère, qui fournit cette abstraction.
+ */
+export interface AlibisAEmporter {
+  /** Les alibis de ce téléphone. */
+  alibis(): readonly string[];
+  /** Relit des alibis venus d'ailleurs : ceux qui ne respectent pas les règles sont écartés. */
+  lire(valeur: unknown): readonly string[];
+  /** Ajoute les alibis apportés à ceux du téléphone, sans doublon, et les enregistre. */
+  fusionner(apportes: readonly string[]): FusionDesAlibis;
+}
+
+export type LireAlibis = AlibisAEmporter['lire'];
+
 /** Ce qui relit, selon les règles de chaque jeu, les contenus de la famille d'un texte collé. */
 export interface LecteursDeContenus {
   readonly mots: LireMots;
   readonly themes: LireThemes;
+  readonly alibis: LireAlibis;
 }
 
-/** Le bilan d'une reprise ; `themes` est `null` quand le texte collé n'en disait rien. */
+/**
+ * Le bilan d'une reprise ; `themes` ou `alibis` est `null` quand le texte collé n'en disait
+ * rien.
+ */
 export interface BilanDeReprise {
   readonly mots: FusionDesMots;
   readonly themes: FusionDesThemes | null;
+  readonly alibis: FusionDesAlibis | null;
 }
 
 export interface PreferencesTransferees {
@@ -105,6 +137,8 @@ export interface Reglages {
   readonly motsFamille: readonly PaireDeMots[];
   /** Absent d'un texte copié avant les thèmes : le téléphone garde alors les siens tels quels. */
   readonly themesFamille?: readonly string[];
+  /** Absent d'un texte copié avant les alibis : le téléphone garde alors les siens tels quels. */
+  readonly alibisFamille?: readonly string[];
   readonly preferences: PreferencesTransferees;
 }
 
@@ -125,6 +159,8 @@ interface ContenuTransfere {
   readonly m: readonly PaireDeMots[];
   /** Facultatif : une version qui ignore les thèmes ne lit pas cette clé. */
   readonly t?: readonly string[];
+  /** Facultatif de même : les alibis de la famille des Complices. */
+  readonly a?: readonly string[];
   readonly r: {
     readonly a: ModeAffichageMot;
     readonly s: boolean;
@@ -143,6 +179,7 @@ export function encoderReglages(reglages: Reglages): string {
     p: reglages.enPause,
     m: reglages.motsFamille,
     t: reglages.themesFamille,
+    a: reglages.alibisFamille,
     r: {
       a: affichageMot,
       s: sons,
@@ -158,8 +195,8 @@ export function encoderReglages(reglages: Reglages): string {
 
 /**
  * Lit un texte collé et vérifie tout avant de rendre quoi que ce soit : un texte refusé ne
- * donne aucun réglage, rien ne peut donc être modifié à moitié. Les mots et les thèmes de la
- * famille sont relus par `lecteurs`, selon les règles du jeu qui les gère.
+ * donne aucun réglage, rien ne peut donc être modifié à moitié. Les mots, les thèmes et les
+ * alibis de la famille sont relus par `lecteurs`, selon les règles du jeu qui les gère.
  */
 export function decoderReglages(texte: string, lecteurs: LecteursDeContenus): Decodage {
   // Une messagerie peut couper le texte en plusieurs lignes ou l'entourer d'un message.
@@ -196,7 +233,7 @@ function valider(valeur: unknown, lecteurs: LecteursDeContenus): Reglages | null
   if (!estObjet(valeur) || !estObjet(valeur['r'])) {
     return null;
   }
-  const { j, p, m, t, r } = valeur;
+  const { j, p, m, t, a, r } = valeur;
   if (!estListeDePrenoms(j) || !estListeDePauses(p) || !Array.isArray(m)) {
     return null;
   }
@@ -206,24 +243,39 @@ function valider(valeur: unknown, lecteurs: LecteursDeContenus): Reglages | null
   if (enPause.length !== p.length || motsFamille.length !== m.length) {
     return null;
   }
-  const themes = validerThemes(t, lecteurs.themes);
+  const themesFamille = validerListeFacultative(t, lecteurs.themes);
+  const alibisFamille = validerListeFacultative(a, lecteurs.alibis);
   const preferences = validerPreferences(r);
-  if (themes === null || preferences === null) {
+  if (themesFamille === null || alibisFamille === null || preferences === null) {
     return null;
   }
-  return { joueurs, enPause, motsFamille, ...themes, preferences };
+  return {
+    joueurs,
+    enPause,
+    motsFamille,
+    ...(themesFamille === undefined ? {} : { themesFamille }),
+    ...(alibisFamille === undefined ? {} : { alibisFamille }),
+    preferences,
+  };
 }
 
-/** Pas de clé `t` : un texte d'avant les thèmes, qui n'en apporte aucun ni n'en retire. */
-function validerThemes(t: unknown, lireThemes: LireThemes): Pick<Reglages, 'themesFamille'> | null {
-  if (t === undefined) {
-    return {};
+/**
+ * Une liste facultative du texte, thèmes (`t`) ou alibis (`a`), relue par le jeu qui la gère.
+ * Clé absente (`undefined`) : un texte d'avant cette liste, qui n'apporte rien ni ne retire rien.
+ * Une liste abîmée, ou dont le jeu écarte une seule entrée, fait refuser le texte (`null`).
+ */
+function validerListeFacultative(
+  valeur: unknown,
+  lire: (valeur: unknown) => readonly string[],
+): readonly string[] | undefined | null {
+  if (valeur === undefined) {
+    return undefined;
   }
-  if (!Array.isArray(t)) {
+  if (!Array.isArray(valeur)) {
     return null;
   }
-  const themesFamille = lireThemes(t);
-  return themesFamille.length === t.length ? { themesFamille } : null;
+  const lues = lire(valeur);
+  return lues.length === valeur.length ? lues : null;
 }
 
 function validerPreferences(r: Record<string, unknown>): PreferencesTransferees | null {

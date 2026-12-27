@@ -122,8 +122,12 @@ volet « Changer de téléphone » emporte les mots de la famille par l'interfac
 jeton `MOTS_A_EMPORTER` (`core/transfert/`), fournis par le `MotsFamilleService` de L'intrus
 (`fournirMotsFamilleAuTransfert()`), et les thèmes de la famille par `ThemesAEmporter` et
 `THEMES_A_EMPORTER`, fournis par le `ThemesFamilleService` de La bombe
-(`fournirThemesFamilleAuTransfert()`). Ces services ne tirent pas les données du jeu : seules les
-routes des jeux les chargent.
+(`fournirThemesFamilleAuTransfert()`), et les alibis de la famille par `AlibisAEmporter` et
+`ALIBIS_A_EMPORTER`, fournis par l'`AlibisFamilleService` des Complices
+(`fournirAlibisFamilleAuTransfert()`). Ces services ne tirent pas les données du jeu, que seules
+les routes des jeux chargent, à une exception près : celui des Complices tire la courte liste des
+alibis du jeu (`alibis.json`, quelques kilo-octets, sans les questions), qui sert à écarter un alibi apporté que le jeu
+a déjà.
 
 ## Déroulé des parties
 
@@ -425,11 +429,11 @@ du jeu.
 Tout reste sur l'appareil, mais on peut emporter ses réglages sur un autre téléphone sans serveur.
 Sur l'écran des joueurs, le volet « Changer de téléphone » propose « Copier mes réglages » (feuille
 de partage du téléphone s'il en a une, presse-papiers sinon, texte à copier à la main en dernier
-recours) et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 paires de mots, 8 thèmes »)
+recours) et une zone où coller ce texte, avec un aperçu (« 6 joueurs, 12 paires de mots, 8 thèmes, 3 alibis »)
 avant « Reprendre ces réglages ».
 
 - **Ce qui voyage** : les joueurs, les joueurs en pause, les mots de la famille de L'intrus, les
-  thèmes de la famille de La bombe et les préférences (affichage du mot, sons, vibrations, grand
+  thèmes de la famille de La bombe, les alibis de la famille des Complices et les préférences (affichage du mot, sons, vibrations, grand
   texte, lecture facile, fort contraste s'il a été choisi). Jamais les scores, l'historique ni une
   partie en cours.
 - **Le texte** : `PAPILLOTES:<version>:<données>:<contrôle>` (le préfixe garde l'ancien nom du site,
@@ -439,19 +443,23 @@ avant « Reprendre ces réglages ».
 - **La validation** (`core/transfert/transfert.ts`) se fait en entier avant tout changement, avec
   les règles de chaque donnée (`estListeDePrenoms`, `lirePauses`, gardes des préférences, et pour
   les mots de la famille les règles de L'intrus, `lirePairesFamille`, reçues par
-  `MOTS_A_EMPORTER`, et pour les thèmes celles de La bombe, reçues par `THEMES_A_EMPORTER`) : un
+  `MOTS_A_EMPORTER`, pour les thèmes celles de La bombe, reçues par `THEMES_A_EMPORTER`, et pour
+  les alibis celles des Complices, `lireAlibisFamille`, reçues par `ALIBIS_A_EMPORTER`) : un
   texte vide, étranger, d'une autre version ou abîmé est refusé avec un message clair et rien n'est
   modifié.
 - **La reprise** remplace les joueurs (avec confirmation s'il y en a déjà ; ceux qui ne sont plus
   dans la liste quittent le classement, comme un joueur retiré) et ajoute les mots de la famille
   sans doublon, dans la limite de 100 paires (`fusionnerMotsFamille`, côté L'intrus), puis les
-  thèmes de la famille sans doublon, dans la limite de 50 (`fusionnerThemesFamille`, côté La bombe).
-  Le bilan (`BilanDeReprise`) dit ce qui est nouveau, ce qui était déjà là et ce qui n'a pas trouvé
+  thèmes de la famille sans doublon, dans la limite de 50 (`fusionnerThemesFamille`, côté La bombe),
+  et les alibis de la famille sans doublon, dans la limite de 50 (`fusionnerAlibisFamille`, côté
+  Les complices). Le bilan (`BilanDeReprise`) dit ce qui est nouveau, ce qui était déjà là et ce qui n'a pas trouvé
   de place.
-- **La compatibilité** : les thèmes sont dans une clé facultative `t` du JSON, sans changer
-  `VERSION_TRANSFERT`. Un ancien texte, sans `t`, se reprend et ne touche pas aux thèmes du
-  téléphone ; un texte récent reste lisible par une ancienne version, qui ignore `t`. Une liste `t`
-  abîmée (pas une liste, ou un thème refusé par les règles du jeu) fait refuser tout le texte.
+- **La compatibilité** : les thèmes sont dans une clé facultative `t` du JSON, et les alibis dans
+  une clé facultative `a`, sans changer `VERSION_TRANSFERT`. Un ancien texte, sans `t` ou sans `a`,
+  se reprend et ne touche pas aux thèmes ou aux alibis du téléphone ; un texte récent reste lisible
+  par une ancienne version, qui ignore ces clés. Une liste `t` ou `a` abîmée (pas une liste, ou une
+  entrée refusée par les règles du jeu, comme un alibi que le jeu a déjà) fait refuser tout le
+  texte.
 
 Une évolution du format passe par un nouveau numéro de `VERSION_TRANSFERT` : un texte d'une autre
 version est refusé plutôt que mal lu.

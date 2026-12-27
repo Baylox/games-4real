@@ -436,8 +436,12 @@ describe('mots de la famille emportés sur un autre téléphone', () => {
     return encoderReglages({ ...REGLAGES, motsFamille: m as Reglages['motsFamille'] });
   }
 
-  /** Ces textes n'emportent aucun thème : seuls les mots passent par les règles de L'intrus. */
-  const lecteurs = { mots: lirePairesFamille, themes: (): string[] => [] };
+  /** Ces textes n'emportent ni thème ni alibi : seuls les mots passent par les règles de L'intrus. */
+  const lecteurs = {
+    mots: lirePairesFamille,
+    themes: (): string[] => [],
+    alibis: (): string[] => [],
+  };
 
   function refuse(texte: string): string {
     const resultat = decoderReglages(texte, lecteurs);

@@ -75,6 +75,17 @@ async function ecrireLesThemes(page: Page, themes: readonly string[]): Promise<v
   await expect(page.getByTestId('theme-famille')).toHaveCount(themes.length);
 }
 
+const ALIBIS = ['chez mamie Jeanne', 'au mariage de Kevin'];
+
+async function ecrireLesAlibis(page: Page, alibis: readonly string[]): Promise<void> {
+  await page.goto('./#/les-complices/alibis-de-la-famille');
+  for (const alibi of alibis) {
+    await page.getByLabel('Nouvel alibi').fill(alibi);
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  }
+  await expect(page.getByTestId('alibi-famille')).toHaveCount(alibis.length);
+}
+
 /** Copié d'une version d'avant les thèmes de la famille : le texte n'en dit rien. */
 const TEXTE_ANCIEN =
   'PAPILLOTES:1:eyJqIjpbIkNobG_DqSIsIkplYW4tQmFwdGlzdGUiLCJCcnVubyJdLCJwIjpbIkJydW5vIl0sIm0iOltbIk1hbWllIEplYW5uZSIsIlRhdGEgT2RpbGUiXV0sInIiOnsiYSI6InRvdWNoZXIiLCJzIjpmYWxzZSwidiI6dHJ1ZSwiZyI6dHJ1ZSwiYyI6bnVsbH19:034a81cb';
@@ -121,7 +132,7 @@ test('les réglages copiés, l’appareil vidé puis les réglages recollés : j
   await ouvrirLeVolet(page);
   await page.getByLabel('Colle ici le texte copié').fill(texte ?? '');
   await expect(page.getByTestId('apercu-reprise')).toHaveText(
-    'À reprendre : 4 joueurs, 2 paires de mots, aucun thème.',
+    'À reprendre : 4 joueurs, 2 paires de mots, aucun thème, aucun alibi.',
   );
   await page.getByRole('button', { name: 'Reprendre ces réglages' }).click();
   await expect(page.getByTestId('message-reprise')).toContainText('C’est repris');
@@ -168,10 +179,79 @@ test('les thèmes de la famille de La bombe voyagent avec les réglages et s’a
   await expect(page.getByTestId('texte-theme')).toHaveText([THEMES[0], 'Un plat raté', THEMES[1]]);
 });
 
-test('un ancien texte, sans thèmes, se reprend sans toucher aux thèmes du téléphone', async ({
+test('les alibis de la famille des Complices voyagent avec les réglages et s’ajoutent sans doublon', async ({
+  page,
+}) => {
+  await simulerLePressePapiers(page);
+  await inscrire(page, ['Alice', 'Bruno']);
+  await ecrireLesAlibis(page, ALIBIS);
+
+  await page.goto('./#/joueurs');
+  await ouvrirLeVolet(page);
+  await page.getByRole('button', { name: 'Copier mes réglages' }).click();
+  const texte = (await pressePapiers(page)) ?? '';
+
+  // Un autre téléphone, qui a déjà un alibi en commun, écrit autrement, et un autre à lui.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await ecrireLesAlibis(page, ['CHEZ MAMIE JEANNE', 'au bowling de Saint-Malo']);
+
+  await page.goto('./#/joueurs');
+  await ouvrirLeVolet(page);
+  await page.getByLabel('Colle ici le texte copié').fill(texte);
+  await expect(page.getByTestId('apercu-reprise')).toContainText('2 alibis');
+  await page.getByRole('button', { name: 'Reprendre ces réglages' }).click();
+  await expect(page.getByTestId('message-reprise')).toContainText(
+    'Alibis de la famille : 1 nouveau (1 déjà là).',
+  );
+
+  await page.goto('./#/les-complices/alibis-de-la-famille');
+  await expect(page.getByTestId('texte-alibi')).toHaveText([
+    'CHEZ MAMIE JEANNE',
+    'au bowling de Saint-Malo',
+    ALIBIS[1],
+  ]);
+});
+
+test('un alibi écrit sur un téléphone arrive sur un téléphone vierge', async ({ page }) => {
+  await simulerLePressePapiers(page);
+  await inscrire(page, PRENOMS);
+  await ecrireLesAlibis(page, [ALIBIS[1]]);
+
+  await page.goto('./#/joueurs');
+  await ouvrirLeVolet(page);
+  await page.getByRole('button', { name: 'Copier mes réglages' }).click();
+  const texte = (await pressePapiers(page)) ?? '';
+
+  // Un téléphone vierge.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await ouvrirLeVolet(page);
+  await page.getByLabel('Colle ici le texte copié').fill(texte);
+  await expect(page.getByTestId('apercu-reprise')).toHaveText(
+    'À reprendre : 4 joueurs, aucune paire de mots, aucun thème, 1 alibi.',
+  );
+  await page.getByRole('button', { name: 'Reprendre ces réglages' }).click();
+  await expect(page.getByTestId('message-reprise')).toContainText(
+    'Alibis de la famille : 1 nouveau.',
+  );
+
+  await page.goto('./#/les-complices/alibis-de-la-famille');
+  await expect(page.getByTestId('texte-alibi')).toHaveText([ALIBIS[1]]);
+  // La configuration des Complices propose aussitôt l'option.
+  await page.goto('./#/les-complices');
+  const volet = page.getByTestId('volet-alibis');
+  await volet.locator('summary').click();
+  await expect(
+    volet.getByRole('checkbox', { name: /^Avec les alibis de la famille/ }),
+  ).toBeVisible();
+});
+
+test('un ancien texte, sans thèmes ni alibis, se reprend sans toucher à ceux du téléphone', async ({
   page,
 }) => {
   await ecrireLesThemes(page, THEMES);
+  await ecrireLesAlibis(page, ALIBIS);
 
   await page.goto('./#/joueurs');
   await ouvrirLeVolet(page);
@@ -185,6 +265,8 @@ test('un ancien texte, sans thèmes, se reprend sans toucher aux thèmes du tél
 
   await page.goto('./#/la-bombe/themes-de-la-famille');
   await expect(page.getByTestId('texte-theme')).toHaveText(THEMES);
+  await page.goto('./#/les-complices/alibis-de-la-famille');
+  await expect(page.getByTestId('texte-alibi')).toHaveText(ALIBIS);
 });
 
 test('un texte abîmé est refusé sans rien changer', async ({ page }) => {

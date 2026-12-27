@@ -1,8 +1,13 @@
 import type { Stockage } from '../../../core/stockage/stockage';
+import type { FusionDesAlibis } from '../../../core/transfert/transfert';
 import { memeMot, nettoyerMot } from '../../intrus/session/mots-famille';
 import type { Configuration } from '../domaine/types';
+// Directement la liste, sans `donnees.ts` : ce module est chargé dès le démarrage pour
+// « Changer de téléphone », et les questions du jeu restent dans le morceau de sa route.
+import lieux from '../data/alibis.json';
 import { CLE_ALIBIS_FAMILLE_COMPLICES } from './cles';
-import { ALIBIS } from './donnees';
+
+const ALIBIS: readonly string[] = lieux.alibis;
 
 export const MAXIMUM_ALIBIS_FAMILLE = 50;
 /** Un alibi se lit d'un coup d'œil sur la carte secrète. */
@@ -69,6 +74,35 @@ export function ajouterAlibiFamille(
     throw new ErreurAlibisFamille(code);
   }
   return [...alibis, nettoyerMot(candidat)];
+}
+
+/**
+ * Ajoute des alibis venus d'un autre téléphone, déjà relus par `lireAlibisFamille`, à la suite de
+ * ceux du téléphone, sans doublon et sans dépasser le maximum : rien n'est remplacé.
+ */
+export function fusionnerAlibisFamille(
+  existants: readonly string[],
+  apportes: readonly string[],
+): FusionDesAlibis {
+  const alibis = [...existants];
+  let deja = 0;
+  let enTrop = 0;
+  for (const alibi of apportes) {
+    if (alibiEnDouble(alibis, alibi) !== null) {
+      deja++;
+    } else if (alibis.length >= MAXIMUM_ALIBIS_FAMILLE) {
+      enTrop++;
+    } else {
+      alibis.push(alibi);
+    }
+  }
+  return {
+    alibis,
+    ajoutes: alibis.length - existants.length,
+    deja,
+    enTrop,
+    maximum: MAXIMUM_ALIBIS_FAMILLE,
+  };
 }
 
 export function retirerAlibiFamille(alibis: readonly string[], position: number): string[] {
