@@ -10,6 +10,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { paireEnDouble, verifierPaireFamille } from '../../session/mots-famille';
 import { MotsFamilleService } from '../mots-famille.service';
 import {
@@ -34,6 +36,7 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 export class MotsFamilleComponent {
   private readonly motsFamille = inject(MotsFamilleService);
   private readonly injecteur = inject(Injector);
+  private readonly horloge = inject(HORLOGE);
   private readonly champPremier = viewChild<ElementRef<HTMLInputElement>>('champPremier');
   private readonly elementComplet = viewChild<ElementRef<HTMLElement>>('blocComplet');
   private readonly boutonsRetrait = viewChildren<ElementRef<HTMLButtonElement>>('boutonRetrait');
@@ -102,11 +105,21 @@ export class MotsFamilleComponent {
     }
   }
 
+  /** Heure du dernier retrait, pour ignorer le second toucher d’un double toucher. */
+  private dernierRetrait: number | null = null;
+
   /**
    * Le bouton cliqué disparaît avec sa ligne : le focus passe au bouton de la
    * paire suivante, sinon de la précédente, sinon au champ « Premier mot ».
    */
   protected retirer(position: number): void {
+    // Après un retrait, la ligne suivante remonte et son bouton arrive sous le doigt : un double
+    // toucher retirerait aussi la paire suivante, écrite à la main et impossible à récupérer.
+    const maintenant = this.horloge();
+    if (this.dernierRetrait !== null && toucherTropRapproche(this.dernierRetrait, maintenant)) {
+      return;
+    }
+    this.dernierRetrait = maintenant;
     const paire = this.paires()[position];
     this.motsFamille.retirer(position);
     if (paire !== undefined) {

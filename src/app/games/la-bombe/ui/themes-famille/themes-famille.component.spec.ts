@@ -2,7 +2,9 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { HORLOGE } from '../../../../core/horloge.token';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { TransfertService } from '../../../../core/transfert/transfert.service';
 import { fournirMotsFamilleAuTransfert } from '../../../intrus/ui/mots-famille.service';
 import { fournirAlibisFamilleAuTransfert } from '../../../les-complices/ui/alibis-famille.service';
@@ -20,6 +22,7 @@ describe('ThemesFamilleComponent', () => {
   let fixture: ComponentFixture<ThemesFamilleComponent>;
   let racine: HTMLElement;
   let stockage: Stockage;
+  let maintenant = 0;
 
   afterEach(() => {
     TestBed.resetTestingModule();
@@ -27,6 +30,7 @@ describe('ThemesFamilleComponent', () => {
 
   async function monter(enregistre?: unknown): Promise<void> {
     stockage = creerStockageEnMemoire();
+    maintenant = 1_000_000;
     if (enregistre !== undefined) {
       stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, enregistre);
     }
@@ -34,6 +38,7 @@ describe('ThemesFamilleComponent', () => {
       providers: [
         provideRouter([]),
         { provide: StockageService, useValue: stockage },
+        { provide: HORLOGE, useValue: () => maintenant },
         fournirMotsFamilleAuTransfert(),
         fournirThemesFamilleAuTransfert(),
         fournirAlibisFamilleAuTransfert(),
@@ -284,6 +289,35 @@ describe('ThemesFamilleComponent', () => {
 
       expect(themesAffiches()).toEqual([VACANCES]);
       expect(themesEnregistres()).toEqual([VACANCES]);
+    });
+
+    describe('double toucher sur « Retirer »', () => {
+      async function toucherRetirerDuPremier(): Promise<void> {
+        boutonRetirer(lignes()[0]).click();
+        await fixture.whenStable();
+      }
+
+      it('ignore le second toucher qui tombe aussitôt sur le bouton suivant', async () => {
+        await monter([TONTON, NOEL, VACANCES]);
+
+        await toucherRetirerDuPremier();
+        maintenant += DELAI_ENTRE_DEUX_TOUCHERS - 1;
+        await toucherRetirerDuPremier();
+
+        expect(themesAffiches()).toEqual([NOEL, VACANCES]);
+        expect(themesEnregistres()).toEqual([NOEL, VACANCES]);
+      });
+
+      it('retire le thème suivant quand le second toucher vient après le délai', async () => {
+        await monter([TONTON, NOEL, VACANCES]);
+
+        await toucherRetirerDuPremier();
+        maintenant += DELAI_ENTRE_DEUX_TOUCHERS;
+        await toucherRetirerDuPremier();
+
+        expect(themesAffiches()).toEqual([VACANCES]);
+        expect(themesEnregistres()).toEqual([VACANCES]);
+      });
     });
 
     describe('focus et annonce', () => {

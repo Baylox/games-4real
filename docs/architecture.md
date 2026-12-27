@@ -129,6 +129,10 @@ les routes des jeux chargent, à une exception près : celui des Complices tire 
 alibis du jeu (`alibis.json`, quelques kilo-octets, sans les questions), qui sert à écarter un alibi apporté que le jeu
 a déjà.
 
+Sur les trois écrans où la famille écrit son contenu (mots, thèmes, alibis), un « Retirer » touché
+moins d'une demi-seconde après le retrait précédent est ignoré (`toucherTropRapproche`,
+`core/toucher/`) : la ligne suivante remonte sous le doigt, et un double toucher l'effacerait aussi.
+
 ## Déroulé des parties
 
 Chaque jeu est une machine à états pure et sérialisable : une partie reprend après un rechargement.
