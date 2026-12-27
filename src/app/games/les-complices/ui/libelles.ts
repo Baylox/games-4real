@@ -151,6 +151,26 @@ export const libelleApresLecture = (dernier: boolean): string =>
 export const libelleApresVote = (dernier: boolean): string =>
   dernier ? 'Finir le vote' : 'Joueur suivant';
 
+/**
+ * Ce qu'un lecteur d'écran dit après chaque toucher du vote : le prénom enlevé, le prénom
+ * choisi, puis le décompte. Tutoiement, pour éviter tout accord de genre sur le prénom.
+ */
+export function annonceDuVote({
+  choisi,
+  retire,
+  nombre,
+}: {
+  readonly choisi?: string;
+  readonly retire?: string;
+  readonly nombre: number;
+}): string {
+  const gestes = [
+    ...(retire === undefined ? [] : [`tu enlèves ${retire}`]),
+    ...(choisi === undefined ? [] : [`tu choisis ${choisi}`]),
+  ].join(' et ');
+  return `${gestes.charAt(0).toUpperCase()}${gestes.slice(1)}. ${nombre} choix sur 2.`;
+}
+
 export const libelleQuestion = (numero: number, nombre: number): string =>
   `Mot ${numero} sur ${nombre}`;
 

@@ -5,6 +5,7 @@ import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import { verdict } from '../domaine/verdict';
 import {
   aideDeLaCarte,
+  annonceDuVote,
   consigneDuDebat,
   consigneDuMot,
   consigneLecture,
@@ -190,6 +191,16 @@ describe('les boutons', () => {
     assert.equal(libelleApresDebat(false), 'Passer au vote');
     assert.equal(libelleApresVote(false), 'Joueur suivant');
     assert.equal(libelleApresVote(true), 'Finir le vote');
+  });
+
+  it('annonce chaque toucher du vote aux lecteurs d’écran, sans accord de genre', () => {
+    assert.equal(annonceDuVote({ choisi: 'Léa', nombre: 1 }), 'Tu choisis Léa. 1 choix sur 2.');
+    assert.equal(
+      annonceDuVote({ choisi: 'Marc', retire: 'Paul', nombre: 2 }),
+      'Tu enlèves Paul et tu choisis Marc. 2 choix sur 2.',
+    );
+    assert.equal(annonceDuVote({ retire: 'Léa', nombre: 1 }), 'Tu enlèves Léa. 1 choix sur 2.');
+    assert.equal(annonceDuVote({ retire: 'Léa', nombre: 0 }), 'Tu enlèves Léa. 0 choix sur 2.');
   });
 });
 
