@@ -10,7 +10,8 @@ session (transitions autorisées et interdites, mot visible seulement par son pr
 historique des paires, sérialisation), stockage tolérant, joueurs, scores, libellés. Le hasard est
 toujours injecté (`alea`) : les tests rejouent des centaines de graines. L'heure l'est aussi
 (`horloge`), pour le minuteur de discussion. Ils couvrent aussi `scripts/e2e-cibles.ts`, qui choisit
-les scénarios e2e d'une pull request.
+les scénarios e2e d'une pull request, et `scripts/csp.ts`, qui contrôle la politique de sécurité
+du contenu de `src/index.html` (`scripts/csp.test.ts`).
 `src/app/cles-stockees.test.ts` fige le nom exact de chaque clé `CLE_…` enregistrée : en
 renommer une est un choix explicite, avec migration, pas un accident.
 
@@ -135,6 +136,13 @@ Les scénarios de bout en bout acceptent deux variables d'environnement :
 Dossier `hors-ligne/`, avec Playwright (`npm run hors-ligne`) : le build de production, servi en
 statique sous `/games-4real/` comme sur GitHub Pages, est visité une fois, puis rechargé réseau
 coupé : joueurs, accueil, polices, lancement et reprise d'une partie, manifeste et icônes.
+
+`hors-ligne/securite-du-contenu.spec.ts` vérifie sur ce même build la politique de sécurité du
+contenu : la page servie la porte sans faute (`fautesDeLaPolitique`), et le parcours accueil,
+installation, joueurs, règles écoutées, menu déroulant et écran de partie ne déclenche aucun
+événement `securitypolicyviolation` ni erreur console de CSP. `npm run verifier` contrôle aussi le
+`index.html` produit par le build (`scripts/verifier-csp.ts`) : un nouveau script en ligne ajouté
+par Angular, sans son empreinte dans `script-src`, le fait échouer.
 
 ## Configuration TypeScript
 

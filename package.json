@@ -22,7 +22,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.domaine.json && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json",
-    "verifier": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
+    "verifier": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && tsx scripts/verifier-csp.ts"
   },
   "dependencies": {
     "@angular/common": "^22.0.0",
