@@ -149,10 +149,10 @@ describe('texteDeConfirmation', () => {
 
   it('annonce le remplacement des joueurs et l’ajout des mots', () => {
     const texte = texteDeConfirmation(['Alice', 'Bruno'], sans('Alice', 'Bruno'));
-    assert.match(texte, /remplacent/);
-    assert.match(texte, /mots de la famille s’ajoutent/);
-    assert.doesNotMatch(texte, /thèmes/);
-    assert.doesNotMatch(texte, /classement/);
+    assert.equal(
+      texte,
+      'Les joueurs collés remplacent ceux de ce téléphone. Les mots de la famille s’ajoutent à ceux déjà là.',
+    );
   });
 
   it('annonce aussi l’ajout des thèmes quand le texte en apporte', () => {
@@ -313,6 +313,27 @@ describe('bilanDeLaReprise', () => {
       bilan({ ...AUCUN_EN_TROP, deja: 4 }).endsWith(
         'Alibis de la famille : aucun nouveau (4 déjà là).',
       ),
+    );
+  });
+
+  it('accorde « nouveaux » dès deux alibis repris', () => {
+    assert.ok(
+      bilanDeLaReprise(1, {
+        mots: MOTS,
+        themes: SANS_THEMES,
+        alibis: { ...AUCUN_EN_TROP, ajoutes: 2 },
+      }).endsWith('Alibis de la famille : 2 nouveaux.'),
+    );
+  });
+
+  it('dit « aucun nouveau » quand tous les alibis sont refusés faute de place', () => {
+    assert.equal(
+      bilanDeLaReprise(1, {
+        mots: MOTS,
+        themes: SANS_THEMES,
+        alibis: { ...AUCUN_EN_TROP, enTrop: 3 },
+      }),
+      'C’est repris : 1 joueur, 2 nouvelles paires de mots. Alibis de la famille : aucun nouveau. 3 alibis n’ont pas trouvé de place : 50 alibis au plus.',
     );
   });
 

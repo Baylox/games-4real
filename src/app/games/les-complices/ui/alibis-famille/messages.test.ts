@@ -82,6 +82,7 @@ describe('textes de l’écran « Alibis de la famille »', () => {
 
   it('compte les alibis, au singulier comme au pluriel', () => {
     assert.equal(compteDAlibis(1), '1 alibi');
+    assert.equal(compteDAlibis(2), '2 alibis');
     assert.equal(compteDAlibis(3), '3 alibis');
   });
 });

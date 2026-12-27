@@ -70,6 +70,18 @@ describe('configurationRetenue', () => {
     });
   });
 
+  it('garde l’option décochée quand la famille a des alibis mais que « sans » est retenu', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: prenoms(5), avecAlibisFamille: true });
+    enregistrerReglages(stockage, { prenoms: prenoms(5) });
+    stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, ['chez mamie Jeanne', 'au marché']);
+
+    assert.deepEqual(configurationRetenue(stockage, prenoms(5)), {
+      prenoms: prenoms(5),
+      avecAlibisFamille: false,
+    });
+  });
+
   it('ne lance rien quand les joueurs présents ne permettent pas le jeu', () => {
     assert.equal(configurationRetenue(creerStockageEnMemoire(), prenoms(3)), null);
     assert.equal(configurationRetenue(creerStockageEnMemoire(), prenoms(11)), null);
