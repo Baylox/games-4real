@@ -415,6 +415,32 @@ describe('PartieComplicesComponent', () => {
       expect(choisis(racine)).toEqual(['Bruno', 'Chloé']);
     });
 
+    it('annonce aux lecteurs d’écran chaque choix, chaque retrait et le décompte', async () => {
+      const montage = await monter(passerAuVote());
+      const { racine } = montage;
+      const annonce = (): string => propre(element(racine, 'annonce-vote').textContent);
+      expect(element(racine, 'annonce-vote').getAttribute('role')).toBe('status');
+      expect(annonce()).toBe('');
+      await toucher(montage, choix(racine, 'Emma'));
+      expect(annonce()).toBe('Tu choisis Emma. 1 choix sur 2.');
+      await toucher(montage, choix(racine, 'Bruno'));
+      await toucher(montage, choix(racine, 'Chloé'));
+      expect(annonce()).toBe('Tu enlèves Emma et tu choisis Chloé. 2 choix sur 2.');
+      expect(racine.querySelectorAll('[data-testid="choix"][aria-pressed="true"]')).toHaveLength(2);
+      await toucher(montage, choix(racine, 'Bruno'));
+      expect(annonce()).toBe('Tu enlèves Bruno. 1 choix sur 2.');
+    });
+
+    it('vide l’annonce quand le téléphone passe au votant suivant', async () => {
+      const montage = await monter(passerAuVote());
+      const { racine } = montage;
+      await toucher(montage, choix(racine, 'Chloé'));
+      await toucher(montage, choix(racine, 'David'));
+      await toucher(montage, bouton(racine, 'Joueur suivant'));
+      expect(titre(racine)).toBe('Passe le téléphone à Bruno');
+      expect(propre(element(racine, 'annonce-vote').textContent)).toBe('');
+    });
+
     it('passe au suivant sans garder trace du vote, sur le même écran pour tous', async () => {
       const montage = await monter(passerAuVote());
       const { racine } = montage;
