@@ -338,6 +338,45 @@ describe('PartieComplicesComponent', () => {
       expect(titre(racine)).toBe('Qui veut relire sa carte ?');
     });
 
+    describe('au clavier', () => {
+      /** Un vrai toucher pose le focus sur le bouton avant le clic. */
+      async function toucherAvecFocus(montage: Montage, libelle: string): Promise<void> {
+        montage.attendre();
+        const cible = bouton(montage.racine, libelle);
+        cible.focus();
+        cible.click();
+        await montage.fixture.whenStable();
+      }
+
+      const h1 = (racine: HTMLElement): HTMLElement | null => racine.querySelector('h1');
+
+      it('après « Mot suivant », le focus passe au titre du nouveau mot', async () => {
+        const montage = await monter(lireLesCartes());
+        const { racine } = montage;
+        await toucherAvecFocus(montage, 'Mot suivant');
+        expect(titre(racine)).toBe('Une couleur');
+        expect(document.activeElement).toBe(h1(racine));
+      });
+
+      it('au passage du dernier mot au débat, le focus est aussi sur le titre', async () => {
+        const montage = await monter(lireLesCartes());
+        const { racine } = montage;
+        await toucherAvecFocus(montage, 'Mot suivant');
+        await toucherAvecFocus(montage, 'Ouvrir la discussion');
+        expect(titre(racine)).toBe('Qui sont les deux complices ?');
+        expect(document.activeElement).toBe(h1(racine));
+      });
+
+      it('le focus ne bouge pas tant que personne ne touche rien', async () => {
+        const montage = await monter(lireLesCartes());
+        const { racine } = montage;
+        bouton(racine, 'Relire une carte').focus();
+        montage.attendre();
+        await montage.fixture.whenStable();
+        expect(document.activeElement).toBe(bouton(racine, 'Relire une carte'));
+      });
+    });
+
     it('laisse renoncer à relire', async () => {
       const montage = await monter(lireLesCartes());
       await toucher(montage, bouton(montage.racine, 'Relire une carte'));
