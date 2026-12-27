@@ -125,6 +125,44 @@ describe('JoueursComponent', () => {
     expect(racine.textContent).toContain('Personne pour l’instant');
   });
 
+  const annonce = (): HTMLElement | null =>
+    racine.querySelector<HTMLElement>('[data-testid="annonce-joueurs"]');
+
+  describe('annonces aux lecteurs d’écran', () => {
+    it('prépare une région de statut, vide à l’ouverture de l’écran', async () => {
+      await monterAvec(TROIS);
+
+      expect(annonce()).not.toBeNull();
+      expect(annonce()?.getAttribute('role')).toBe('status');
+      expect(texte(annonce())).toBe('');
+    });
+
+    it('annonce le joueur ajouté, sous son prénom nettoyé', async () => {
+      await monter();
+
+      await saisirPuisAjouter('  Léa  ');
+
+      expect(texte(annonce())).toBe('Léa rejoint la partie.');
+    });
+
+    it('n’annonce rien de plus qu’une erreur quand l’ajout est refusé', async () => {
+      await monter();
+
+      await saisirPuisAjouter('');
+
+      expect(texte(annonce())).toBe('');
+    });
+
+    it('garde la dernière annonce quand un ajout suivant est refusé', async () => {
+      await monter();
+      await saisirPuisAjouter('Léa');
+
+      await saisirPuisAjouter('léa');
+
+      expect(texte(annonce())).toBe('Léa rejoint la partie.');
+    });
+  });
+
   it('ajoute un joueur puis refuse un doublon écrit avec une autre casse, avec un message précis', async () => {
     await monter();
     await saisirPuisAjouter('Alice');
@@ -343,6 +381,24 @@ describe('JoueursComponent', () => {
       expect(document.activeElement).toBe(message);
     });
 
+    it('annonce le joueur retiré après la confirmation', async () => {
+      await monterAvec(TROIS);
+      await demanderRetrait('Bruno');
+
+      await appuyer(boutonDeConfirmation('Retirer Bruno'));
+
+      expect(texte(annonce())).toBe('Bruno ne joue plus.');
+    });
+
+    it('n’annonce aucun retrait quand on annule', async () => {
+      await monterAvec(TROIS);
+      await demanderRetrait('Bruno');
+
+      await appuyer(boutonDeConfirmation('Annuler'));
+
+      expect(texte(annonce())).toBe('');
+    });
+
     it('rend le focus à « Retirer » quand on annule le retrait', async () => {
       await monterAvec(TROIS);
       const retirer = await demanderRetrait('Bruno');
@@ -386,6 +442,20 @@ describe('JoueursComponent', () => {
         expect(TestBed.inject(JoueursService).prenoms()).toEqual(['Bruno', 'Alice', 'Chloé']);
         expect(document.activeElement).toBe(bouton('Descendre'));
         expect(champEdition('Alice')).toBeTruthy();
+      });
+
+      it('annonce la nouvelle place après « Monter », puis après « Descendre »', async () => {
+        await monterAvec(TROIS);
+        await ouvrirEdition('Chloé');
+
+        await appuyer(bouton('Monter'));
+        expect(texte(annonce())).toBe('Chloé est maintenant à la place 2 sur 3.');
+
+        await appuyer(bouton('Monter'));
+        expect(texte(annonce())).toBe('Chloé est maintenant à la place 1 sur 3.');
+
+        await appuyer(bouton('Descendre'));
+        expect(texte(annonce())).toBe('Chloé est maintenant à la place 2 sur 3.');
       });
 
       it('passe le focus sur « Monter » quand le joueur arrive en queue', async () => {

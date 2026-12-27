@@ -36,3 +36,18 @@ export function erreurVisible(
 ): CodeErreurJoueurs | null {
   return code === 'PRENOM_VIDE' && !tentative ? null : code;
 }
+
+/** Annoncé aux lecteurs d'écran après un ajout réussi. Formule neutre : on ignore le genre. */
+export function annonceAjoutJoueur(prenom: string): string {
+  return `${prenom} rejoint la partie.`;
+}
+
+/** Annoncé aux lecteurs d'écran après un retrait confirmé. */
+export function annonceRetraitJoueur(prenom: string): string {
+  return `${prenom} ne joue plus.`;
+}
+
+/** Annoncé aux lecteurs d'écran après « Monter » ou « Descendre » : la place change à chaque fois. */
+export function annoncePlaceJoueur(prenom: string, place: number, total: number): string {
+  return `${prenom} est maintenant à la place ${place}\u00a0sur\u00a0${total}.`;
+}

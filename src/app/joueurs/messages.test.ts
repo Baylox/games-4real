@@ -1,7 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CodeErreurJoueurs } from '../core/joueurs/joueurs';
-import { erreurVisible, messageErreurJoueurs, messageQuiCommence } from './messages';
+import {
+  annonceAjoutJoueur,
+  annoncePlaceJoueur,
+  annonceRetraitJoueur,
+  erreurVisible,
+  messageErreurJoueurs,
+  messageQuiCommence,
+} from './messages';
 
 const CODES: readonly CodeErreurJoueurs[] = [
   'PRENOM_VIDE',
@@ -53,5 +60,26 @@ describe('messageQuiCommence', () => {
       messageQuiCommence('Chloé', 3),
       'Encore Chloé, 3\u00a0fois de suite. C’est toujours Chloé qui commence.',
     );
+  });
+});
+
+describe('annonces aux lecteurs d’écran', () => {
+  it('nomme le joueur ajouté, sans accord qu’on ne peut pas connaître', () => {
+    assert.equal(annonceAjoutJoueur('Léa'), 'Léa rejoint la partie.');
+  });
+
+  it('nomme le joueur retiré', () => {
+    assert.equal(annonceRetraitJoueur('Bruno'), 'Bruno ne joue plus.');
+  });
+
+  it('donne la nouvelle place du joueur déplacé et le nombre de joueurs', () => {
+    assert.equal(
+      annoncePlaceJoueur('Léa', 2, 5),
+      'Léa est maintenant à la place 2\u00a0sur\u00a05.',
+    );
+  });
+
+  it('change d’annonce à chaque déplacement du même joueur', () => {
+    assert.notEqual(annoncePlaceJoueur('Léa', 1, 3), annoncePlaceJoueur('Léa', 2, 3));
   });
 });
