@@ -1,9 +1,13 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALEA } from '../../../../core/alea.token';
 import { CLE_HISTORIQUE, estHistorique } from '../../../../core/historique/historique';
 import { HORLOGE } from '../../../../core/horloge.token';
+import { HORLOGE_MONOTONE } from '../../../../core/horloge-monotone.token';
+import { motifDeVibration } from '../../../../core/preferences/vibrations';
+import { sonDuMoment } from '../../../../core/son/sons';
+import { VeilleService } from '../../../../core/veille/veille.service';
 import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { CLE_SONS } from '../../../../core/preferences/sons';
 import { CLE_VIBRATIONS } from '../../../../core/preferences/vibrations';
@@ -16,7 +20,7 @@ import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { CLE_SESSION_ECHECS_AU_DE } from '../../session/cles';
 import { configurationRetenue, lireReglages } from '../../session/reglages';
-import { demarrerSession } from '../../session/session';
+import { commencer, coupJoue, demarrerSession, lancerLeDe } from '../../session/session';
 import type { SessionEchecsAuDe } from '../../session/types';
 import { estSessionEchecsAuDe } from '../../session/validation';
 import { DUREE_DU_ROULEMENT_EN_MS, motifDuLancer, sonDuLancer } from '../lancer-du-de';
@@ -24,6 +28,16 @@ import { SessionEchecsAuDeStore } from '../session-echecs-au-de.store';
 import { PartieEchecsAuDeComponent } from './partie-echecs-au-de.component';
 
 const MURALE = 1_700_000_000_000;
+const MONOTONE = 1_000_000;
+const MINUTE = 60_000;
+
+/** Léa et Bruno avec la pendule : 5 minutes chacun, 2 secondes d'ajout. */
+const AVEC_PENDULE = {
+  prenoms: ['Léa', 'Bruno'],
+  avecPendule: true,
+  minutes: [5, 5],
+  ajout: 2,
+} as const;
 
 /** Les hasards qui font tirer chaque pièce. */
 const HASARD = { pion: 0, cavalier: 0.2, fou: 0.4, tour: 0.5, dame: 0.7, roi: 0.9 } as const;
@@ -35,9 +49,13 @@ interface Montage {
   /** Fixe la prochaine valeur du hasard. */
   readonly tirer: (valeur: number) => void;
   readonly avancer: (millisecondes: number) => void;
+  /** Laisse passer le temps, minuteries comprises : la pendule se redessine. */
+  readonly attendre: (millisecondes: number) => Promise<void>;
   /** Les sons joués et les vibrations, dans l'ordre. */
   readonly sons: readonly Son[];
   readonly vibrations: readonly (readonly number[])[];
+  /** Les appels au maintien de l'écran allumé. */
+  readonly veille: readonly string[];
 }
 
 /** Sans session (`null`), l'écran reprend celle déjà enregistrée dans le stockage. */
@@ -52,6 +70,7 @@ async function monter(
   let hasard: number = HASARD.cavalier;
   const sons: Son[] = [];
   const vibrations: (readonly number[])[] = [];
+  const veille: string[] = [];
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -65,6 +84,14 @@ async function monter(
         },
       },
       { provide: HORLOGE, useValue: () => MURALE + ecoule },
+      { provide: HORLOGE_MONOTONE, useValue: () => MONOTONE + ecoule },
+      {
+        provide: VeilleService,
+        useValue: {
+          activer: () => veille.push('activer'),
+          desactiver: () => veille.push('desactiver'),
+        },
+      },
       { provide: ALEA, useValue: () => hasard },
       SessionEchecsAuDeStore,
     ],
@@ -82,8 +109,17 @@ async function monter(
     avancer: (millisecondes) => {
       ecoule += millisecondes;
     },
+    attendre: async (millisecondes) => {
+      for (let reste = millisecondes; reste > 0; reste -= 50) {
+        const pas = Math.min(50, reste);
+        ecoule += pas;
+        vi.advanceTimersByTime(pas);
+      }
+      await fixture.whenStable();
+    },
     sons,
     vibrations,
+    veille,
   };
 }
 
@@ -624,5 +660,216 @@ describe('PartieEchecsAuDeComponent', () => {
       await toucher(montage, 'Retour à l’accueil');
       expect(stockage.lire('echecs-au-de:paris', null, (v): v is null => v !== null)).toBeNull();
     });
+  });
+});
+
+describe('PartieEchecsAuDeComponent avec la pendule', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  /** Touche un bouton, puis laisse passer une seconde avant le geste suivant. */
+  async function puis(montage: Montage, libelle: string): Promise<void> {
+    await toucher(montage, libelle);
+    await montage.attendre(1_000);
+  }
+
+  const temps = (montage: Montage): string[] => [
+    texte(montage.racine, 'temps-blancs'),
+    texte(montage.racine, 'temps-noirs'),
+  ];
+
+  it('sans la pendule, ni temps, ni « Commencer », ni « Pause », ni écran gardé allumé', async () => {
+    const montage = await monter();
+
+    expect(absent(montage.racine, 'pendule-blancs')).toBe(true);
+    expect(bouton(montage.racine, 'Commencer')).toBeUndefined();
+    expect(bouton(montage.racine, 'Lancer le dé')).toBeDefined();
+    await jouerUnTour(montage, HASARD.cavalier);
+    expect(bouton(montage.racine, 'Pause')).toBeUndefined();
+    expect(montage.veille).not.toContain('activer');
+  });
+
+  it('attend « Commencer » : le temps de chacun, les blancs au trait, pas encore de dé', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+
+    expect(temps(montage)).toEqual(['5:00', '5:00']);
+    expect(texte(montage.racine, 'trait')).toBe('À Léa de jouer');
+    expect(texte(montage.racine, 'consigne-pendule')).toBe(
+      'Léa a les blancs. Touche « Commencer » pour lancer son temps.',
+    );
+    expect(bouton(montage.racine, 'Commencer')).toBeDefined();
+    expect(bouton(montage.racine, 'Lancer le dé')).toBeUndefined();
+    expect(bouton(montage.racine, 'Fin de partie')).toBeDefined();
+    expect(montage.veille).toContain('activer');
+
+    await montage.attendre(5_000);
+    expect(temps(montage)).toEqual(['5:00', '5:00']);
+  });
+
+  it('le temps des blancs coule dès « Commencer », pendant le lancer et les relances ; « Coup joué » le passe à Bruno avec l’ajout', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    expect(element(montage.racine, 'pendule-blancs').dataset['auTrait']).toBe('true');
+    expect(temps(montage)).toEqual(['4:59', '5:00']);
+
+    montage.tirer(HASARD.tour);
+    await puis(montage, 'Lancer le dé');
+    await puis(montage, 'Relancer');
+    expect(texte(montage.racine, 'nom-piece')).not.toBe('Tour');
+    expect(temps(montage)).toEqual(['4:57', '5:00']);
+
+    await puis(montage, 'Coup joué');
+    expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+    expect(element(montage.racine, 'pendule-noirs').dataset['auTrait']).toBe('true');
+    // 3 secondes jouées, 2 secondes d'ajout ; Bruno a déjà une seconde de moins.
+    expect(temps(montage)).toEqual(['4:59', '4:59']);
+    await montage.attendre(10_000);
+    expect(temps(montage)).toEqual(['4:59', '4:49']);
+  });
+
+  it('« Pause » gèle les deux temps et garde la pièce tirée ; « Reprendre » relance le même tour', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    montage.tirer(HASARD.cavalier);
+    await puis(montage, 'Lancer le dé');
+    await puis(montage, 'Pause');
+
+    expect(texte(montage.racine, 'consigne-pendule')).toBe('Pause : les deux temps sont arrêtés.');
+    expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+    expect(bouton(montage.racine, 'Coup joué')).toBeUndefined();
+    expect(bouton(montage.racine, 'Relancer')).toBeUndefined();
+    const gele = temps(montage);
+    await montage.attendre(30_000);
+    expect(temps(montage)).toEqual(gele);
+    expect(gele).toEqual(['4:58', '5:00']);
+
+    await puis(montage, 'Reprendre');
+    expect(absent(montage.racine, 'consigne-pendule')).toBe(true);
+    expect(texte(montage.racine, 'nom-piece')).toBe('Cavalier');
+    expect(temps(montage)).toEqual(['4:57', '5:00']);
+    await puis(montage, 'Coup joué');
+    expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+  });
+
+  it('un double toucher sur « Commencer » ne lance pas le dé', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await toucher(montage, 'Commencer');
+    montage.avancer(100);
+    await toucher(montage, 'Lancer le dé');
+
+    expect(absent(montage.racine, 'piece-tiree')).toBe(true);
+    expect(bouton(montage.racine, 'Lancer le dé')).toBeDefined();
+  });
+
+  it('les dix dernières secondes : le temps passe en alerte, s’annonce, et bipe chaque seconde', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    await montage.attendre(5 * MINUTE - 1_000 - 10_500);
+    expect(element(montage.racine, 'pendule-blancs').dataset['alerte']).toBe('false');
+    expect(montage.sons).toEqual([]);
+
+    await montage.attendre(1_000);
+    expect(element(montage.racine, 'pendule-blancs').dataset['alerte']).toBe('true');
+    expect(texte(montage.racine, 'annonce-pendule')).toBe('Léa, moins de 10 secondes.');
+    await montage.attendre(2_000);
+    const bip = sonDuMoment('bip', true);
+    expect(montage.sons.filter((son) => son === bip).length).toBe(3);
+  });
+
+  it('le temps tombé : Bruno gagne au temps, sans rien déclarer, et marque une seule fois', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    await montage.attendre(5 * MINUTE);
+
+    expect(texte(montage.racine, 'titre-fin')).toBe('Bruno gagne au temps');
+    expect(texte(montage.racine, 'bilan-fin')).toBe('Le temps de Léa est tombé à zéro.');
+    expect(
+      Array.from(montage.racine.querySelectorAll('[data-testid="temps-fin"]')).map((noeud) =>
+        propre(noeud.textContent),
+      ),
+    ).toEqual(['Temps restant : 0,0', 'Temps restant : 5:00']);
+    expect(montage.vibrations).toEqual([motifDeVibration('chute', true)]);
+    const scores = TestBed.inject(ScoresService)
+      .classement()
+      .map(({ prenom, points }) => ({ prenom, points }));
+    expect(scores).toEqual([
+      { prenom: 'Bruno', points: 3 },
+      { prenom: 'Léa', points: 0 },
+    ]);
+
+    TestBed.resetTestingModule();
+    const relue = await monter(null, montage.stockage);
+    expect(texte(relue.racine, 'titre-fin')).toBe('Bruno gagne au temps');
+    expect(montage.stockage.lire(CLE_HISTORIQUE, [], estHistorique)).toHaveLength(1);
+  });
+
+  it('« Fin de partie » arrête d’abord les temps ; « Annuler » revient en pause', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    await toucher(montage, 'Fin de partie');
+
+    expect(sessionEnregistree(montage.stockage)?.etape.phase).toBe('pause');
+    expect(propre(montage.racine.textContent)).toContain('Les deux temps sont arrêtés.');
+    await puis(montage, 'Annuler');
+    expect(bouton(montage.racine, 'Reprendre')).toBeDefined();
+  });
+
+  it('se met en pause quand on quitte l’écran en plein tour', async () => {
+    const montage = await monter(demarrerSession(AVEC_PENDULE));
+    await puis(montage, 'Commencer');
+    await montage.attendre(3_000);
+
+    montage.fixture.destroy();
+
+    const session = sessionEnregistree(montage.stockage);
+    expect(session?.etape.phase).toBe('pause');
+    expect(session?.restants?.[0]).toBe(5 * MINUTE - 4_000);
+    expect(montage.veille.at(-1)).toBe('desactiver');
+  });
+
+  it('après un rechargement, décompte le temps écoulé et reprend en pause, avec la pièce tirée', async () => {
+    const depart = commencer(demarrerSession(AVEC_PENDULE), {
+      murale: MURALE - 70_000,
+      monotone: 0,
+    });
+    const tiree = lancerLeDe(depart, () => HASARD.dame, {
+      murale: MURALE - 60_000,
+      monotone: 10_000,
+    });
+    const montage = await monter(tiree);
+
+    expect(texte(montage.racine, 'consigne-pendule')).toMatch(/La page a été rechargée/);
+    expect(texte(montage.racine, 'nom-piece')).toBe('Dame');
+    expect(temps(montage)).toEqual(['3:50', '5:00']);
+    expect(bouton(montage.racine, 'Reprendre')).toBeDefined();
+  });
+
+  it('« Revanche » : couleurs inversées, chacun garde son temps, la pendule attend « Commencer »', async () => {
+    const auTourDeBruno = coupJoue(
+      lancerLeDe(
+        commencer(demarrerSession({ ...AVEC_PENDULE, minutes: [10, 3] }), {
+          murale: MURALE,
+          monotone: MONOTONE,
+        }),
+        () => HASARD.pion,
+        { murale: MURALE, monotone: MONOTONE },
+      ),
+      { murale: MURALE + 1_000, monotone: MONOTONE + 1_000 },
+    );
+    const montage = await monter(auTourDeBruno);
+    await puis(montage, 'Reprendre');
+    await toucher(montage, 'Fin de partie');
+    await toucher(montage, 'Nulle');
+    await puis(montage, 'Revanche');
+
+    expect(texte(montage.racine, 'trait')).toBe('À Bruno de jouer');
+    expect(temps(montage)).toEqual(['3:00', '10:00']);
+    expect(bouton(montage.racine, 'Commencer')).toBeDefined();
   });
 });

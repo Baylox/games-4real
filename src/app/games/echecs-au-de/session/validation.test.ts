@@ -1,8 +1,24 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { auTourDeBruno, cavalierTire, demarrer } from './aides-test';
+import {
+  a,
+  auTourDeBruno,
+  cavalierTire,
+  demarrer,
+  demarrerAvecPendule,
+  MINUTE,
+  penduleLancee,
+} from './aides-test';
 import { HASARD, PLUS_TARD, DEBUT } from './aides-test';
-import { declarerFin, lancerLeDe, relancer } from './session';
+import {
+  constaterChute,
+  coupJoue,
+  declarerFin,
+  interrompre,
+  lancerLeDe,
+  mettreEnPause,
+  relancer,
+} from './session';
 import { estSessionEchecsAuDe } from './validation';
 
 const copie = (valeur: unknown): Record<string, unknown> =>
@@ -82,5 +98,78 @@ describe('la session relue du stockage', () => {
     for (const valeur of abimees) {
       assert.equal(estSessionEchecsAuDe(valeur), false, JSON.stringify(valeur));
     }
+  });
+
+  describe('avec la pendule', () => {
+    const tireeAvecPendule = (): Record<string, unknown> =>
+      copie(relancer(lancerLeDe(penduleLancee(), HASARD.tour, a(1_000)), HASARD.tour, a(5_000)));
+
+    it('reconnaît une partie avec la pendule à chaque étape, après un passage en JSON', () => {
+      const tiree = lancerLeDe(penduleLancee(), HASARD.cavalier, a(1_000));
+      for (const session of [
+        demarrerAvecPendule(),
+        penduleLancee(),
+        tiree,
+        coupJoue(tiree, a(10_000)),
+        mettreEnPause(tiree, a(10_000)),
+        interrompre(tiree, DEBUT + MINUTE),
+        constaterChute(penduleLancee(), a(5 * MINUTE)),
+        declarerFin(penduleLancee(), { comment: 'nulle' }, a(1_000)),
+        demarrer({ avecPendule: false, minutes: [15, 5], ajout: 2 }),
+      ]) {
+        assert.equal(estSessionEchecsAuDe(copie(session)), true, JSON.stringify(session));
+      }
+    });
+
+    it('écarte des temps incohérents', () => {
+      const tiree = tireeAvecPendule();
+      const configuration = tiree['configuration'] as Record<string, unknown>;
+      const etape = tiree['etape'] as Record<string, unknown>;
+      const sansRestants = Object.fromEntries(
+        Object.entries(tiree).filter(([cle]) => cle !== 'restants'),
+      );
+      const abimees: unknown[] = [
+        { ...tiree, restants: [-1, 5 * MINUTE] },
+        { ...tiree, restants: [5 * MINUTE] },
+        { ...tiree, restants: [5 * MINUTE, '5'] },
+        { ...tiree, restants: [5 * MINUTE, Number.NaN] },
+        sansRestants,
+        { ...tiree, configuration: { ...configuration, minutes: [4, 5] } },
+        { ...tiree, configuration: { ...configuration, minutes: [5] } },
+        { ...tiree, configuration: { ...configuration, ajout: 3 } },
+        { ...tiree, configuration: { ...configuration, ajout: undefined } },
+        { ...tiree, configuration: { ...configuration, avecPendule: 'oui' } },
+        { ...tiree, etape: { ...etape, debut: undefined } },
+        { ...tiree, etape: { ...etape, debut: { murale: DEBUT } } },
+        { ...tiree, etape: { ...etape, debut: DEBUT } },
+        { ...tiree, etape: { ...etape, phase: 'pause', debut: undefined } },
+        {
+          ...tiree,
+          etape: { ...etape, phase: 'pause', debut: undefined, apresRechargement: 'oui' },
+        },
+        {
+          ...tiree,
+          etape: { ...etape, phase: 'pause', debut: undefined, apresRechargement: true, joueur: 2 },
+        },
+      ];
+      for (const valeur of abimees) {
+        assert.equal(estSessionEchecsAuDe(valeur), false, JSON.stringify(valeur));
+      }
+    });
+
+    it('écarte une pendule dans une partie sans la pendule', () => {
+      const sans = copie(cavalierTire());
+      const etape = sans['etape'] as Record<string, unknown>;
+      const abimees: unknown[] = [
+        { ...sans, restants: [5 * MINUTE, 5 * MINUTE] },
+        { ...sans, etape: { phase: 'pret' } },
+        { ...sans, etape: { ...etape, debut: a(0) } },
+        { ...sans, etape: { ...etape, phase: 'pause', apresRechargement: false } },
+        { ...sans, etape: { phase: 'fin', issue: { comment: 'temps', gagnant: 1 } } },
+      ];
+      for (const valeur of abimees) {
+        assert.equal(estSessionEchecsAuDe(valeur), false, JSON.stringify(valeur));
+      }
+    });
   });
 });

@@ -8,15 +8,26 @@ import { PreferencesService } from '../../../../core/preferences/preferences.ser
 import { SonService } from '../../../../core/son/son.service';
 import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
+import {
+  AJOUTS_POSSIBLES,
+  MINUTES_PAR_DEFAUT,
+  MINUTES_POSSIBLES,
+} from '../../../la-pendule/domaine/configuration';
 import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
-import type { CodeErreur, Configuration } from '../../domaine/types';
-import { configurationRetenue } from '../../session/reglages';
+import type { Ajout, CodeErreur, Configuration, Minutes } from '../../domaine/types';
+import {
+  configurationRetenue,
+  lireReglages,
+  type ReglagesEchecsAuDe,
+} from '../../session/reglages';
 import { demoDuJeu } from '../demo';
 import {
   descriptionSons,
   descriptionVibrations,
   exempleDePartie,
+  libelleAjout,
+  libelleTemps,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
@@ -44,6 +55,11 @@ export class ConfigurationEchecsAuDeComponent {
   protected readonly exemple = exempleDePartie();
   protected readonly demo = demoDuJeu();
   protected readonly messageJoueursManquants = messageJoueursManquants();
+  protected readonly choixMinutes = MINUTES_POSSIBLES;
+  protected readonly choixAjouts = AJOUTS_POSSIBLES;
+  protected readonly choixTemps = [false, true] as const;
+  protected readonly libelleAjout = libelleAjout;
+  protected readonly libelleTemps = libelleTemps;
 
   protected readonly sonsProposes = inject(SonService).disponible;
   protected readonly sons = this.preferences.sons;
@@ -55,11 +71,18 @@ export class ConfigurationEchecsAuDeComponent {
   private readonly retenue = this.configurationDeDepart();
   protected readonly blancs = signal<string>(this.retenue.prenoms[0] ?? '');
   protected readonly noirs = signal<string>(this.retenue.prenoms[1] ?? '');
+  protected readonly avecPendule = signal<boolean>(this.retenue.avecPendule);
+  protected readonly minutesBlancs = signal<Minutes>(this.retenue.minutes[0] ?? MINUTES_PAR_DEFAUT);
+  protected readonly minutesNoirs = signal<Minutes>(this.retenue.minutes[1] ?? MINUTES_PAR_DEFAUT);
+  protected readonly ajout = signal<Ajout>(this.retenue.ajout);
 
   protected readonly assezDeJoueurs = computed(() => this.presents().length >= JOUEURS_MINIMUM);
 
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: [this.blancs(), this.noirs()],
+    avecPendule: this.avecPendule(),
+    minutes: [this.minutesBlancs(), this.minutesNoirs()],
+    ajout: this.ajout(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {
@@ -85,10 +108,14 @@ export class ConfigurationEchecsAuDeComponent {
     return (evenement.target as HTMLSelectElement).value;
   }
 
+  /** Les couleurs changent de main : chacun garde son temps. */
   protected inverserLesCouleurs(): void {
     const [blancs, noirs] = [this.blancs(), this.noirs()];
+    const [minutesBlancs, minutesNoirs] = [this.minutesBlancs(), this.minutesNoirs()];
     this.blancs.set(noirs);
     this.noirs.set(blancs);
+    this.minutesBlancs.set(minutesNoirs);
+    this.minutesNoirs.set(minutesBlancs);
   }
 
   protected lancer(): void {
@@ -99,11 +126,15 @@ export class ConfigurationEchecsAuDeComponent {
     void this.router.navigate(['/echecs-au-de/partie']);
   }
 
-  /** Les joueurs retenus, ou à défaut les deux premiers présents. */
-  private configurationDeDepart(): Configuration {
+  /** Les réglages retenus, ou à défaut ceux d'un appareil neuf, avec les joueurs présents. */
+  private configurationDeDepart(): ReglagesEchecsAuDe {
+    const stockage = inject(StockageService);
     const presents = this.joueurs.presents();
     return (
-      configurationRetenue(inject(StockageService), presents) ?? { prenoms: presents.slice(0, 2) }
+      configurationRetenue(stockage, presents) ?? {
+        ...lireReglages(stockage),
+        prenoms: presents.slice(0, 2),
+      }
     );
   }
 }

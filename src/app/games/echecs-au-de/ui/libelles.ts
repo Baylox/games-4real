@@ -1,13 +1,18 @@
 import { reglesDuPari } from '../../../shared/paris/libelles-paris';
+import { dePrenom } from '../../../shared/ui/format';
 import {
   ecrireRegles,
   type ExempleDePartie,
   type ReglesDuJeu,
 } from '../../../shared/ui/regles/regles';
+import { messageConfiguration as messageDeLaPendule } from '../../la-pendule/ui/libelles';
 import { JOUEURS_MINIMUM } from '../domaine/configuration';
 import type { CodeErreur, Piece } from '../domaine/types';
 import type { Camp } from '../session/lecture';
 import type { Issue } from '../session/types';
+
+/** Les mêmes mots qu'à La pendule d’échecs : la pendule est la même. */
+export { annonceAlerte, libelleAjout, messagePause } from '../../la-pendule/ui/libelles';
 
 /** Espace insécable, avant « : », « ; », « ! », « ? » et à l'intérieur des guillemets. */
 const INS = '\u00a0';
@@ -86,6 +91,16 @@ export function reglesDuJeu(): ReglesDuJeu {
         ],
       },
       {
+        titre: 'Avec la pendule',
+        lignes: [
+          'Chacun a son temps. Le tien compte pendant tout ton tour, relances comprises.',
+          'Touchez « Commencer » pour lancer le temps des blancs. « Pause » arrête les deux temps.',
+          '« Coup joué » arrête ton temps, y ajoute l’ajout choisi et lance celui de l’autre.',
+          'Si ton temps tombe à zéro, tu as perdu.',
+          'Si la page est rechargée, le temps écoulé est décompté et la partie reprend en pause.',
+        ],
+      },
+      {
         titre: 'Finir autrement',
         lignes: [
           'On peut abandonner, ou se mettre d’accord sur une nulle, avec « Fin de partie ».',
@@ -124,12 +139,22 @@ export function consigneSansRelance(): string {
 
 /** Sous le réglage « Sons », sur l'écran de configuration. */
 export function descriptionSons(): string {
-  return 'Le bruit du dé qui roule, à chaque lancer et à chaque relance.';
+  return `Le bruit du dé qui roule, à chaque lancer et à chaque relance${INS}; avec la pendule, un bip à chaque seconde, sous les 10 dernières.`;
 }
 
 /** Sous le réglage « Vibrations », sur l'écran de configuration. */
 export function descriptionVibrations(): string {
-  return 'Le téléphone vibre à chaque lancer et à chaque relance du dé.';
+  return 'Le téléphone vibre à chaque lancer et à chaque relance du dé, et quand un temps tombe à zéro.';
+}
+
+/** Le choix du temps, sur l'écran de configuration, comme à Échec et paire. */
+export function libelleTemps(avecPendule: boolean): string {
+  return avecPendule ? 'Avec la pendule' : 'Sans limite de temps';
+}
+
+/** Avec la pendule, avant « Commencer ». `blancs` : le prénom de celui qui a les blancs. */
+export function consignePret(blancs: string): string {
+  return `${blancs} a les blancs. Touche ${cite('Commencer')} pour lancer son temps.`;
 }
 
 export function nomDePiece(piece: Piece): string {
@@ -161,12 +186,23 @@ export function libelleTours(tours: number): string {
 }
 
 /** `gagnant` : `null` pour une nulle. */
-export function titreFin(gagnant: string | null): string {
-  return gagnant === null ? 'Nulle' : `${gagnant} gagne`;
+export function titreFin(comment: Issue['comment'], gagnant: string | null): string {
+  if (gagnant === null) {
+    return 'Nulle';
+  }
+  return comment === 'temps' ? `${gagnant} gagne au temps` : `${gagnant} gagne`;
 }
 
-export function bilanFin(comment: Issue['comment']): string {
-  return comment === 'victoire' ? 'Roi pris ou abandon, sur l’échiquier.' : 'Personne ne gagne.';
+/** `perdant` : `null` pour une nulle. */
+export function bilanFin(comment: Issue['comment'], perdant: string | null): string {
+  switch (comment) {
+    case 'victoire':
+      return 'Roi pris ou abandon, sur l’échiquier.';
+    case 'temps':
+      return `Le temps ${dePrenom(perdant ?? '')} est tombé à zéro.`;
+    case 'nulle':
+      return 'Personne ne gagne.';
+  }
 }
 
 export function messageJoueursManquants(): string {
@@ -183,5 +219,8 @@ export function messageConfiguration(code: CodeErreur): string {
       return 'Un joueur n’a pas de prénom.';
     case 'MEME_JOUEUR':
       return 'Choisis deux joueurs différents.';
+    case 'TEMPS_INVALIDE':
+    case 'AJOUT_INVALIDE':
+      return messageDeLaPendule(code);
   }
 }

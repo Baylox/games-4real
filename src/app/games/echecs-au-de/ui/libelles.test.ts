@@ -7,15 +7,20 @@ import { PIECES } from '../domaine/de';
 import {
   annonceDeLaPiece,
   annonceDuTrait,
+  annonceAlerte,
   bilanFin,
+  consignePret,
   consigneSansRelance,
   descriptionSons,
   descriptionVibrations,
   exempleDePartie,
+  libelleAjout,
   libelleCamp,
+  libelleTemps,
   libelleTours,
   messageConfiguration,
   messageJoueursManquants,
+  messagePause,
   nomDePiece,
   reglesDuJeu,
   symboleDePiece,
@@ -75,6 +80,22 @@ describe('les règles de Échecs au dé', () => {
     ]) {
       assert.ok(texte.includes(morceau), morceau);
     }
+  });
+
+  it('expliquent la pendule dans un détail, sans toucher aux six étapes', () => {
+    const section = regles.details.find(({ titre }) => titre === 'Avec la pendule');
+    const lignes = (section?.lignes ?? []).join(' ').replace(/\u00a0/g, ' ');
+
+    assert.equal(regles.etapes.length, 6);
+    assert.match(lignes, /pendant tout ton tour, relances comprises/);
+    assert.match(lignes, /« Commencer »/);
+    assert.match(lignes, /« Pause »/);
+    assert.match(lignes, /« Coup joué » arrête ton temps, y ajoute l’ajout choisi/);
+    assert.match(lignes, /tombe à zéro, tu as perdu/);
+    assert.equal(
+      regles.etapes.some((etape) => /pendule|temps/i.test(etape)),
+      false,
+    );
   });
 
   it('ne parlent ni de points ni de classement', () => {
@@ -142,6 +163,36 @@ describe('les réglages du téléphone', () => {
     assert.match(descriptionVibrations(), /lancer/);
     assert.match(descriptionVibrations(), /relance/);
   });
+
+  it('disent aussi ce que fait la pendule : les bips des 10 dernières secondes, la vibration au temps tombé', () => {
+    assert.match(
+      descriptionSons(),
+      /avec la pendule, un bip à chaque seconde, sous les 10 dernières/,
+    );
+    assert.match(descriptionVibrations(), /quand un temps tombe à zéro/);
+  });
+});
+
+describe('la pendule', () => {
+  it('se choisit en configuration, comme à Échec et paire', () => {
+    assert.equal(libelleTemps(false), 'Sans limite de temps');
+    assert.equal(libelleTemps(true), 'Avec la pendule');
+    assert.equal(libelleAjout(0), 'Aucun');
+    assert.equal(libelleAjout(2), `2${INS}s`);
+  });
+
+  it('attend « Commencer » : les blancs lancent leur temps', () => {
+    assert.equal(
+      consignePret('Léa'),
+      `Léa a les blancs. Touche «${INS}Commencer${INS}» pour lancer son temps.`,
+    );
+  });
+
+  it('dit pourquoi elle est en pause, et annonce les dix dernières secondes', () => {
+    assert.equal(messagePause(false), `Pause${INS}: les deux temps sont arrêtés.`);
+    assert.match(messagePause(true), /La page a été rechargée/);
+    assert.equal(annonceAlerte('Léa'), 'Léa, moins de 10 secondes.');
+  });
 });
 
 describe('les autres libellés', () => {
@@ -157,10 +208,16 @@ describe('les autres libellés', () => {
   });
 
   it('annoncent la fin : le vainqueur, ou la nulle', () => {
-    assert.equal(titreFin('Bruno'), 'Bruno gagne');
-    assert.equal(titreFin(null), 'Nulle');
-    assert.equal(bilanFin('victoire'), 'Roi pris ou abandon, sur l’échiquier.');
-    assert.equal(bilanFin('nulle'), 'Personne ne gagne.');
+    assert.equal(titreFin('victoire', 'Bruno'), 'Bruno gagne');
+    assert.equal(titreFin('nulle', null), 'Nulle');
+    assert.equal(bilanFin('victoire', 'Léa'), 'Roi pris ou abandon, sur l’échiquier.');
+    assert.equal(bilanFin('nulle', null), 'Personne ne gagne.');
+  });
+
+  it('disent que la partie s’est finie au temps', () => {
+    assert.equal(titreFin('temps', 'Bruno'), 'Bruno gagne au temps');
+    assert.equal(bilanFin('temps', 'Léa'), 'Le temps de Léa est tombé à zéro.');
+    assert.equal(bilanFin('temps', 'Ève'), 'Le temps d’Ève est tombé à zéro.');
   });
 
   it('disent quoi faire quand la sixième pièce est imposée : la nulle, avec « Fin de partie »', () => {
@@ -178,5 +235,7 @@ describe('les autres libellés', () => {
       'Choisis un joueur pour les blancs et un pour les noirs.',
     );
     assert.equal(messageConfiguration('PRENOM_VIDE'), 'Un joueur n’a pas de prénom.');
+    assert.match(messageConfiguration('TEMPS_INVALIDE'), /minutes/);
+    assert.match(messageConfiguration('AJOUT_INVALIDE'), /secondes/);
   });
 });

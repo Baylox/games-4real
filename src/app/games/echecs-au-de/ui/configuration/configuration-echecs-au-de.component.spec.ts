@@ -85,6 +85,27 @@ function bouton(racine: HTMLElement, libelle: string): HTMLButtonElement | undef
   );
 }
 
+function champ(racine: HTMLElement, libelle: string): HTMLInputElement | undefined {
+  const etiquette = Array.from(racine.querySelectorAll('label')).find(
+    (candidat) => propre(candidat.textContent) === libelle,
+  );
+  return etiquette?.querySelector('input') ?? undefined;
+}
+
+async function cocher(montage: Montage, libelle: string): Promise<void> {
+  const trouve = champ(montage.racine, libelle);
+  if (trouve === undefined) {
+    throw new Error(`Champ « ${libelle} » introuvable`);
+  }
+  trouve.click();
+  await montage.fixture.whenStable();
+}
+
+async function commencer(montage: Montage): Promise<void> {
+  bouton(montage.racine, 'Commencer')?.click();
+  await montage.fixture.whenStable();
+}
+
 const choix = (racine: HTMLElement, camp: 'blancs' | 'noirs'): HTMLSelectElement =>
   element<HTMLSelectElement>(racine, `choix-${camp}`);
 
@@ -183,6 +204,92 @@ describe('ConfigurationEchecsAuDeComponent', () => {
     });
   });
 
+  describe('le temps', () => {
+    it('propose de jouer sans limite de temps, sans minutes ni ajout à régler', async () => {
+      const { racine } = await monter();
+
+      expect(champ(racine, 'Sans limite de temps')?.checked).toBe(true);
+      expect(champ(racine, 'Avec la pendule')?.checked).toBe(false);
+      expect(champ(racine, '5 minutes pour les blancs')).toBeUndefined();
+      expect(champ(racine, '5 minutes pour les noirs')).toBeUndefined();
+      expect(champ(racine, 'Aucun')).toBeUndefined();
+    });
+
+    it('« Avec la pendule » : le temps de chaque camp et l’ajout apparaissent', async () => {
+      const montage = await monter();
+      await cocher(montage, 'Avec la pendule');
+
+      expect(champ(montage.racine, '5 minutes pour les blancs')?.checked).toBe(true);
+      expect(champ(montage.racine, '5 minutes pour les noirs')?.checked).toBe(true);
+      expect(champ(montage.racine, '1 minute pour les blancs')).toBeDefined();
+      expect(champ(montage.racine, '30 minutes pour les noirs')).toBeDefined();
+      expect(champ(montage.racine, 'Aucun')?.checked).toBe(true);
+      expect(champ(montage.racine, '2 s')).toBeDefined();
+      expect(champ(montage.racine, '5 s')).toBeDefined();
+    });
+
+    it('lance la partie avec la pendule et les temps choisis, prête à commencer', async () => {
+      const montage = await monter();
+      await cocher(montage, 'Avec la pendule');
+      await cocher(montage, '15 minutes pour les blancs');
+      await cocher(montage, '3 minutes pour les noirs');
+      await cocher(montage, '2 s');
+      await commencer(montage);
+
+      const session = sessionEnregistree(montage.stockage);
+      expect(session?.configuration).toEqual({
+        prenoms: ['Bruno', 'Léa'],
+        avecPendule: true,
+        minutes: [15, 3],
+        ajout: 2,
+      });
+      expect(session?.etape.phase).toBe('pret');
+    });
+
+    it('retient le temps choisi et le réaffiche à la partie suivante', async () => {
+      const montage = await monter();
+      await cocher(montage, 'Avec la pendule');
+      await cocher(montage, '10 minutes pour les noirs');
+      await cocher(montage, '5 s');
+      await commencer(montage);
+      const reglages = lireReglages(montage.stockage);
+
+      expect(reglages).toEqual({
+        prenoms: ['Bruno', 'Léa'],
+        avecPendule: true,
+        minutes: [5, 10],
+        ajout: 5,
+      });
+
+      TestBed.resetTestingModule();
+      const { racine } = await monter(FAMILLE, { reglages });
+
+      expect(champ(racine, 'Avec la pendule')?.checked).toBe(true);
+      expect(champ(racine, '5 minutes pour les blancs')?.checked).toBe(true);
+      expect(champ(racine, '10 minutes pour les noirs')?.checked).toBe(true);
+      expect(champ(racine, '5 s')?.checked).toBe(true);
+    });
+
+    it('relit sans la pendule les réglages d’avant l’option', async () => {
+      const { racine } = await monter(FAMILLE, { reglages: { prenoms: ['Tom', 'Bruno'] } });
+
+      expect(champ(racine, 'Sans limite de temps')?.checked).toBe(true);
+      expect(champ(racine, '5 minutes pour les blancs')).toBeUndefined();
+    });
+
+    it('inverser les couleurs échange aussi les temps : chacun garde le sien', async () => {
+      const montage = await monter();
+      await cocher(montage, 'Avec la pendule');
+      await cocher(montage, '15 minutes pour les blancs');
+      bouton(montage.racine, 'Inverser les couleurs')?.click();
+      await montage.fixture.whenStable();
+
+      expect(choix(montage.racine, 'blancs').value).toBe('Léa');
+      expect(champ(montage.racine, '5 minutes pour les blancs')?.checked).toBe(true);
+      expect(champ(montage.racine, '15 minutes pour les noirs')?.checked).toBe(true);
+    });
+  });
+
   describe('« Commencer »', () => {
     it('lance la partie, retient les joueurs et le jeu, puis ouvre l’écran de partie', async () => {
       const montage = await monter();
@@ -194,8 +301,16 @@ describe('ConfigurationEchecsAuDeComponent', () => {
 
       expect(sessionEnregistree(montage.stockage)?.configuration).toEqual({
         prenoms: ['Bruno', 'Tom'],
+        avecPendule: false,
+        minutes: [5, 5],
+        ajout: 0,
       });
-      expect(lireReglages(montage.stockage)).toEqual({ prenoms: ['Bruno', 'Tom'] });
+      expect(lireReglages(montage.stockage)).toEqual({
+        prenoms: ['Bruno', 'Tom'],
+        avecPendule: false,
+        minutes: [5, 5],
+        ajout: 0,
+      });
       expect(lireDernierJeu(montage.stockage)).toBe('echecs-au-de');
       expect(naviguer).toHaveBeenCalledWith(['/echecs-au-de/partie']);
     });

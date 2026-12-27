@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { CarteComponent } from '../../../../shared/ui/carte/carte.component';
 import type { Issue } from '../../session/types';
 import { bilanFin, libelleCamp, libelleTours, titreFin } from '../libelles';
-import type { JoueurAffiche } from '../vue-partie';
+import type { ResultatJoueurAffiche } from '../vue-partie';
 
 @Component({
   selector: 'app-fin-echecs-au-de',
@@ -24,6 +24,9 @@ import type { JoueurAffiche } from '../vue-partie';
               <span class="fin__prenom">{{ joueur.prenom }}</span>
               <span class="fin__details">
                 <span>{{ libelleCamp(joueur.camp) }}</span>
+                @if (avecPendule()) {
+                  <span data-testid="temps-fin">Temps restant&nbsp;: {{ joueur.affichage }}</span>
+                }
               </span>
             </span>
           </li>
@@ -78,14 +81,17 @@ import type { JoueurAffiche } from '../vue-partie';
 export class FinEchecsAuDeComponent {
   readonly comment = input.required<Issue['comment']>();
   readonly gagnant = input.required<string | null>();
+  /** `null` pour une nulle. */
+  readonly perdant = input<string | null>(null);
+  readonly avecPendule = input(false);
   readonly nombreDeTours = input.required<number>();
-  readonly joueurs = input.required<readonly JoueurAffiche[]>();
+  readonly joueurs = input.required<readonly ResultatJoueurAffiche[]>();
 
   readonly revanche = output<void>();
   readonly accueil = output<void>();
 
-  protected readonly titre = computed(() => titreFin(this.gagnant()));
-  protected readonly bilan = computed(() => bilanFin(this.comment()));
+  protected readonly titre = computed(() => titreFin(this.comment(), this.gagnant()));
+  protected readonly bilan = computed(() => bilanFin(this.comment(), this.perdant()));
   protected readonly tours = computed(() => libelleTours(this.nombreDeTours()));
 
   protected readonly libelleCamp = libelleCamp;
