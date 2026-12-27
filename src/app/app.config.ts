@@ -8,6 +8,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { fournirMotsFamilleAuTransfert } from './games/intrus/ui/mots-famille.service';
 import { fournirThemesFamilleAuTransfert } from './games/la-bombe/ui/themes-famille.service';
+import { fournirAlibisFamilleAuTransfert } from './games/les-complices/ui/alibis-famille.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,9 +28,11 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    // « Changer de téléphone » emporte les mots de la famille de L'intrus et les thèmes de la
-    // famille de La bombe, sans que le cœur de l'application connaisse ces jeux.
+    // « Changer de téléphone » emporte les mots de la famille de L'intrus, les thèmes de la
+    // famille de La bombe et les alibis de la famille des Complices, sans que le cœur de
+    // l'application connaisse ces jeux.
     fournirMotsFamilleAuTransfert(),
     fournirThemesFamilleAuTransfert(),
+    fournirAlibisFamilleAuTransfert(),
   ],
 };

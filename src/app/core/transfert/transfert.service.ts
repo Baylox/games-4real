@@ -6,6 +6,7 @@ import { ConfortLectureService } from '../preferences/confort-lecture.service';
 import { lireChoixFortContraste } from '../preferences/confort-lecture';
 import { PreferencesService } from '../preferences/preferences.service';
 import { StockageService } from '../stockage/stockage.service';
+import { ALIBIS_A_EMPORTER } from './alibis-a-emporter.token';
 import { MOTS_A_EMPORTER } from './mots-a-emporter.token';
 import { THEMES_A_EMPORTER } from './themes-a-emporter.token';
 import {
@@ -22,8 +23,8 @@ export interface Envoi {
 }
 
 /**
- * Emporte joueurs, mots et thèmes de la famille et préférences d'un téléphone à l'autre, par un texte
- * partagé ou copié : rien ne passe par un serveur. Les scores et les parties restent sur place.
+ * Emporte joueurs, mots, thèmes et alibis de la famille et préférences d'un téléphone à l'autre,
+ * par un texte partagé ou copié : rien ne passe par un serveur. Les scores et les parties restent sur place.
  */
 @Injectable({ providedIn: 'root' })
 export class TransfertService {
@@ -31,6 +32,7 @@ export class TransfertService {
   private readonly joueurs = inject(JoueursService);
   private readonly motsFamille = inject(MOTS_A_EMPORTER);
   private readonly themesFamille = inject(THEMES_A_EMPORTER);
+  private readonly alibisFamille = inject(ALIBIS_A_EMPORTER);
   private readonly preferences = inject(PreferencesService);
   private readonly confort = inject(ConfortLectureService);
   private readonly partage = inject(PartageService);
@@ -41,6 +43,7 @@ export class TransfertService {
       enPause: this.joueurs.enPause(),
       motsFamille: this.motsFamille.paires(),
       themesFamille: this.themesFamille.themes(),
+      alibisFamille: this.alibisFamille.alibis(),
       preferences: {
         affichageMot: this.preferences.modeAffichageMot(),
         sons: this.preferences.sons(),
@@ -59,17 +62,18 @@ export class TransfertService {
     return { texte, issue: await this.partage.partager(texte) };
   }
 
-  /** Lit un texte collé ; les mots et les thèmes de la famille sont relus par le jeu qui les gère. */
+  /** Lit un texte collé ; les contenus de la famille sont relus par le jeu qui les gère. */
   decoder(texte: string): Decodage {
     return decoderReglages(texte, {
       mots: (valeur) => this.motsFamille.lire(valeur),
       themes: (valeur) => this.themesFamille.lire(valeur),
+      alibis: (valeur) => this.alibisFamille.lire(valeur),
     });
   }
 
   /**
-   * Applique des réglages déjà validés en entier par `decoder`. Un texte d'avant les thèmes laisse
-   * ceux du téléphone tels quels.
+   * Applique des réglages déjà validés en entier par `decoder`. Un texte d'avant les thèmes ou les
+   * alibis laisse ceux du téléphone tels quels.
    */
   reprendre(reglages: Reglages): BilanDeReprise {
     this.joueurs.remplacer(reglages.joueurs, reglages.enPause);
@@ -78,6 +82,10 @@ export class TransfertService {
       reglages.themesFamille === undefined
         ? null
         : this.themesFamille.fusionner(reglages.themesFamille);
+    const alibis =
+      reglages.alibisFamille === undefined
+        ? null
+        : this.alibisFamille.fusionner(reglages.alibisFamille);
     const { affichageMot, sons, vibrations, grandTexte, fortContraste, lectureFacile } =
       reglages.preferences;
     this.preferences.choisirModeAffichageMot(affichageMot);
@@ -90,6 +98,6 @@ export class TransfertService {
     if (lectureFacile !== undefined) {
       this.confort.reglerLectureFacile(lectureFacile);
     }
-    return { mots, themes };
+    return { mots, themes, alibis };
   }
 }

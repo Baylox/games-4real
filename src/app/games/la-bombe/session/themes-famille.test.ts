@@ -266,8 +266,12 @@ describe('thèmes de la famille emportés sur un autre téléphone', () => {
     },
   };
 
-  /** Ces textes n'emportent aucun mot : seuls les thèmes passent par les règles de La bombe. */
-  const lecteurs = { mots: (): [string, string][] => [], themes: lireThemesFamille };
+  /** Ces textes n'emportent ni mot ni alibi : seuls les thèmes passent par les règles de La bombe. */
+  const lecteurs = {
+    mots: (): [string, string][] => [],
+    themes: lireThemesFamille,
+    alibis: (): string[] => [],
+  };
 
   /** Un texte bien formé, avec des thèmes que le téléphone d'origine n'aurait pas dû laisser passer. */
   function texteAvecThemes(t: unknown): string {

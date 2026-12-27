@@ -46,13 +46,34 @@ function lireThemes(valeur: unknown): string[] {
     .map((theme) => theme.trim().replace(/\s+/g, ' '));
 }
 
-function decoderReglages(texte: string): ReturnType<typeof decoderReglagesAvec> {
-  return decoderReglagesAvec(texte, { mots: lireMots, themes: lireThemes });
+/**
+ * Le jeu qui gère les alibis de la famille, simulé de même : il remet les espaces en ordre et
+ * écarte ce qui n'est pas un texte, ou un texte vide.
+ */
+const alibisLus: unknown[] = [];
+function lireAlibis(valeur: unknown): string[] {
+  alibisLus.push(valeur);
+  if (!Array.isArray(valeur)) {
+    return [];
+  }
+  return valeur
+    .filter((alibi): alibi is string => typeof alibi === 'string' && alibi.trim() !== '')
+    .map((alibi) => alibi.trim().replace(/\s+/g, ' '));
 }
 
-/** Des réglages comme ceux d'une version d'avant les thèmes de la famille. */
+function decoderReglages(texte: string): ReturnType<typeof decoderReglagesAvec> {
+  return decoderReglagesAvec(texte, { mots: lireMots, themes: lireThemes, alibis: lireAlibis });
+}
+
+/** Des réglages comme ceux d'une version d'avant les thèmes (et donc les alibis) de la famille. */
 function sansLesThemes({ joueurs, enPause, motsFamille, preferences }: Reglages): Reglages {
   return { joueurs, enPause, motsFamille, preferences };
+}
+
+/** Des réglages comme ceux d'une version qui emportait les thèmes, pas encore les alibis. */
+function sansLesAlibis(reglages: Reglages): Reglages {
+  const { joueurs, enPause, motsFamille, themesFamille, preferences } = reglages;
+  return { joueurs, enPause, motsFamille, ...(themesFamille && { themesFamille }), preferences };
 }
 
 const REGLAGES: Reglages = {
@@ -63,6 +84,7 @@ const REGLAGES: Reglages = {
     ['La Baule', 'Arcachon'],
   ],
   themesFamille: ['Une manie de tonton Gérard', 'Un plat de réveillon raté'],
+  alibisFamille: ['Chez mamie Jeanne', 'Au karaoké de la Baule'],
   preferences: {
     affichageMot: 'toucher',
     sons: false,
@@ -372,7 +394,7 @@ describe('thèmes de la famille confiés au jeu qui les gère', () => {
     const donnees = texte.split(':')[2];
     const contenu = JSON.parse(Buffer.from(donnees, 'base64url').toString('utf8')) as object;
 
-    assert.deepEqual(Object.keys(contenu), ['j', 'p', 'm', 't', 'r']);
+    assert.deepEqual(Object.keys(contenu), ['j', 'p', 'm', 't', 'a', 'r']);
   });
 
   it('n’écrit aucune clé de thèmes quand les réglages n’en disent rien', () => {
@@ -422,5 +444,72 @@ describe('thèmes de la famille confiés au jeu qui les gère', () => {
       assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, t })), 'TEXTE_ABIME', JSON.stringify(t));
     }
     assert.deepEqual(themesLus, []);
+  });
+});
+
+describe('alibis de la famille confiés au jeu qui les gère', () => {
+  it('retrouve exactement les alibis encodés, sous une clé courte', () => {
+    const texte = encoderReglages(REGLAGES);
+    const donnees = texte.split(':')[2];
+    const contenu = JSON.parse(Buffer.from(donnees, 'base64url').toString('utf8')) as {
+      a?: unknown;
+    };
+
+    assert.deepEqual(contenu.a, REGLAGES.alibisFamille);
+    assert.deepEqual(decoderReglages(texte), { ok: true, reglages: REGLAGES });
+  });
+
+  it('n’écrit aucune clé d’alibis quand les réglages n’en disent rien', () => {
+    const sansAlibis = sansLesAlibis(REGLAGES);
+    const texte = encoderReglages(sansAlibis);
+    const donnees = texte.split(':')[2];
+    const contenu = JSON.parse(Buffer.from(donnees, 'base64url').toString('utf8')) as object;
+
+    assert.deepEqual(Object.keys(contenu), ['j', 'p', 'm', 't', 'r']);
+    assert.deepEqual(decoderReglages(texte), { ok: true, reglages: sansAlibis });
+  });
+
+  it('retrouve une liste d’alibis vide, distincte d’une liste absente', () => {
+    const vides: Reglages = { ...REGLAGES, alibisFamille: [] };
+
+    assert.deepEqual(decoderReglages(encoderReglages(vides)), { ok: true, reglages: vides });
+  });
+
+  it('fait relire au jeu les alibis apportés, tels qu’ils sont arrivés', () => {
+    alibisLus.length = 0;
+    const a = ['  Chez   mamie Jeanne '];
+
+    const resultat = decoderReglages(texteAutour({ ...CONTENU_VALIDE, a }));
+
+    assert.deepEqual(alibisLus, [a]);
+    assert.ok(resultat.ok);
+    assert.deepEqual(resultat.reglages.alibisFamille, ['Chez mamie Jeanne']);
+  });
+
+  it('accepte un texte d’avant les alibis, sans les montrer au jeu', () => {
+    alibisLus.length = 0;
+    const t = ['Une manie de tonton Gérard'];
+
+    const resultat = decoderReglages(texteAutour({ ...CONTENU_VALIDE, t }));
+
+    assert.ok(resultat.ok);
+    assert.equal('alibisFamille' in resultat.reglages, false);
+    assert.deepEqual(resultat.reglages.themesFamille, t);
+    assert.deepEqual(alibisLus, []);
+  });
+
+  it('refuse le texte entier dès que le jeu écarte un seul alibi', () => {
+    for (const a of [[''], ['Chez mamie', 3], ['Chez mamie', null]]) {
+      assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, a })), 'TEXTE_ABIME', JSON.stringify(a));
+    }
+  });
+
+  it('refuse des alibis qui ne forment pas une liste, sans même les montrer au jeu', () => {
+    alibisLus.length = 0;
+
+    for (const a of ['Chez mamie', null, 3, { 0: 'Chez mamie' }]) {
+      assert.equal(refuse(texteAutour({ ...CONTENU_VALIDE, a })), 'TEXTE_ABIME', JSON.stringify(a));
+    }
+    assert.deepEqual(alibisLus, []);
   });
 });

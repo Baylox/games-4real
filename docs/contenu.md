@@ -157,9 +157,11 @@ Dans le volet « Les alibis », le lien « Alibis de la famille » ouvre l’éc
 non vide, de 40 caractères au plus, et ne double ni un autre alibi de la famille ni un alibi du jeu
 (`memeMot` : sans tenir compte de la casse, des accents, des espaces en trop ni de l’apostrophe) ;
 la liste compte 50 alibis au plus (`session/alibis-famille.ts`). Les alibis sont gardés sur
-l’appareil seulement (clé `les-complices:alibis-famille`) : « Changer de téléphone » ne les emporte
-pas. L’option « Avec les alibis de la famille », décochée par défaut, les mêle à ceux du jeu au
-moment du tirage (`alibisAJouer`), et la règle des alibis déjà vus vaut pour eux aussi.
+l’appareil (clé `les-complices:alibis-famille`) et voyagent avec « Changer de téléphone », comme
+les thèmes de La bombe : au collage, ils s’ajoutent à ceux du téléphone sans doublon, dans la
+limite de 50, et le bilan dit combien n’ont pas trouvé de place. L’option « Avec les alibis de la
+famille », décochée par défaut, les mêle à ceux du jeu au moment du tirage (`alibisAJouer`), et la
+règle des alibis déjà vus vaut pour eux aussi.
 
 ## Les questions de Ne quittez pas
 

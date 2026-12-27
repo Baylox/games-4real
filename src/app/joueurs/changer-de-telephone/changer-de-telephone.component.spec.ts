@@ -18,6 +18,12 @@ import {
   fournirThemesFamilleAuTransfert,
   ThemesFamilleService,
 } from '../../games/la-bombe/ui/themes-famille.service';
+import { lireAlibisFamille } from '../../games/les-complices/session/alibis-famille';
+import { CLE_ALIBIS_FAMILLE_COMPLICES } from '../../games/les-complices/session/cles';
+import {
+  AlibisFamilleService,
+  fournirAlibisFamilleAuTransfert,
+} from '../../games/les-complices/ui/alibis-famille.service';
 import { CLE_MOTS_FAMILLE_INTRUS } from '../../games/intrus/session/cles';
 import { lirePairesFamille } from '../../games/intrus/session/mots-famille';
 import {
@@ -28,6 +34,25 @@ import { ChangerDeTelephoneComponent } from './changer-de-telephone.component';
 
 const estQuelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
 
+/** Les règles de chaque jeu, pour relire un texte copié comme le fait le téléphone. */
+const LECTEURS = {
+  mots: lirePairesFamille,
+  themes: lireThemesFamille,
+  alibis: (valeur: unknown) => lireAlibisFamille(valeur),
+};
+
+/** Un texte d'une version d'avant les alibis de la famille. */
+function avantLesAlibis(reglages: Reglages): Reglages {
+  const { joueurs, enPause, motsFamille, themesFamille, preferences } = reglages;
+  return { joueurs, enPause, motsFamille, themesFamille, preferences };
+}
+
+/** Un texte d'une version d'avant les thèmes, et donc d'avant les alibis. */
+function avantLesThemes(reglages: Reglages): Reglages {
+  const { joueurs, enPause, motsFamille, preferences } = reglages;
+  return { joueurs, enPause, motsFamille, preferences };
+}
+
 const APPORTES: Reglages = {
   joueurs: ['Marie-Christine', 'Maximilien', 'Zoé'],
   enPause: ['Zoé'],
@@ -36,6 +61,7 @@ const APPORTES: Reglages = {
     ['La Baule', 'Arcachon'],
   ],
   themesFamille: ['Le Noël du sapin penché', 'Nos vacances à La Baule'],
+  alibisFamille: ['au mariage de Kevin', 'chez mamie Jeanne'],
   preferences: {
     affichageMot: 'toucher',
     sons: false,
@@ -68,6 +94,7 @@ describe('ChangerDeTelephoneComponent', () => {
         { provide: StockageService, useValue: stockage },
         fournirMotsFamilleAuTransfert(),
         fournirThemesFamilleAuTransfert(),
+        fournirAlibisFamilleAuTransfert(),
       ],
     });
     fixture = TestBed.createComponent(ChangerDeTelephoneComponent);
@@ -83,6 +110,7 @@ describe('ChangerDeTelephoneComponent', () => {
     stockage.ecrire(CLE_JOUEURS_EN_PAUSE, ['Bruno']);
     stockage.ecrire(CLE_MOTS_FAMILLE_INTRUS, [['Sapin', 'Guirlande']]);
     stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, ['Une manie de tonton Gérard']);
+    stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, ['au bowling de Saint-Malo']);
     stockage.ecrire(CLE_MODE_AFFICHAGE_MOT, 'toucher');
     stockage.ecrire(CLE_SONS, false);
     stockage.ecrire(CLE_GRAND_TEXTE, true);
@@ -136,12 +164,13 @@ describe('ChangerDeTelephoneComponent', () => {
     expect(volet?.tagName).toBe('DETAILS');
     expect(volet?.open).toBe(false);
     expect(texte(volet?.querySelector('summary'))).toContain('Changer de téléphone');
+    expect(texte(volet?.querySelector('summary'))).toContain('tes alibis de la famille');
     expect(bouton('Copier mes réglages')).toBeTruthy();
     expect(bouton('Reprendre ces réglages')).toBeTruthy();
   });
 
   describe('copier mes réglages', () => {
-    it('copie un texte qui contient joueurs, pauses, mots et thèmes de la famille et préférences', async () => {
+    it('copie un texte qui contient joueurs, pauses, mots, thèmes et alibis de la famille et préférences', async () => {
       const writeText = vi.fn().mockResolvedValue(undefined);
       equiperLeNavigateur('clipboard', { writeText });
       await monter(telephoneGarni());
@@ -151,15 +180,14 @@ describe('ChangerDeTelephoneComponent', () => {
       expect(writeText).toHaveBeenCalledOnce();
       const copie = String(writeText.mock.calls[0][0]);
       expect(copie).toMatch(/^PAPILLOTES:1:/);
-      expect(
-        decoderReglages(copie, { mots: lirePairesFamille, themes: lireThemesFamille }),
-      ).toEqual({
+      expect(decoderReglages(copie, LECTEURS)).toEqual({
         ok: true,
         reglages: {
           joueurs: ['Alice', 'Bruno', 'Chloé'],
           enPause: ['Bruno'],
           motsFamille: [['Sapin', 'Guirlande']],
           themesFamille: ['Une manie de tonton Gérard'],
+          alibisFamille: ['au bowling de Saint-Malo'],
           preferences: {
             affichageMot: 'toucher',
             sons: false,
@@ -180,13 +208,21 @@ describe('ChangerDeTelephoneComponent', () => {
 
       await toucher('Copier mes réglages');
 
-      const resultat = decoderReglages(String(writeText.mock.calls[0][0]), {
-        mots: lirePairesFamille,
-        themes: lireThemesFamille,
-      });
+      const resultat = decoderReglages(String(writeText.mock.calls[0][0]), LECTEURS);
       expect(resultat.ok && resultat.reglages.themesFamille).toEqual([
         'Une manie de tonton Gérard',
       ]);
+    });
+
+    it('emporte les alibis de la famille enregistrés pour Les complices', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      equiperLeNavigateur('clipboard', { writeText });
+      await monter(telephoneGarni());
+
+      await toucher('Copier mes réglages');
+
+      const resultat = decoderReglages(String(writeText.mock.calls[0][0]), LECTEURS);
+      expect(resultat.ok && resultat.reglages.alibisFamille).toEqual(['au bowling de Saint-Malo']);
     });
 
     it('n’emporte ni les scores ni la partie en cours', async () => {
@@ -200,15 +236,13 @@ describe('ChangerDeTelephoneComponent', () => {
       await toucher('Copier mes réglages');
 
       const copie = String(writeText.mock.calls[0][0]);
-      const resultat = decoderReglages(copie, {
-        mots: lirePairesFamille,
-        themes: lireThemesFamille,
-      });
+      const resultat = decoderReglages(copie, LECTEURS);
       expect(resultat.ok && Object.keys(resultat.reglages)).toEqual([
         'joueurs',
         'enPause',
         'motsFamille',
         'themesFamille',
+        'alibisFamille',
         'preferences',
       ]);
       const contenuBrut = atob(copie.split(':')[2].replace(/-/g, '+').replace(/_/g, '/'));
@@ -251,17 +285,30 @@ describe('ChangerDeTelephoneComponent', () => {
 
       await coller(encoderReglages(APPORTES));
 
-      expect(texte(parTestId('apercu-reprise'))).toContain('3 joueurs, 2 paires de mots, 2 thèmes');
+      expect(texte(parTestId('apercu-reprise'))).toContain(
+        '3 joueurs, 2 paires de mots, 2 thèmes, 2 alibis',
+      );
     });
 
     it('ne parle pas des thèmes pour un texte copié avant leur arrivée', async () => {
       await monter();
-      const ancien = { ...APPORTES, themesFamille: undefined };
 
-      await coller(encoderReglages(ancien));
+      await coller(encoderReglages(avantLesThemes(APPORTES)));
 
       expect(texte(parTestId('apercu-reprise'))).toContain('3 joueurs, 2 paires de mots.');
       expect(texte(parTestId('apercu-reprise'))).not.toContain('thème');
+      expect(texte(parTestId('apercu-reprise'))).not.toContain('alibi');
+    });
+
+    it('ne parle pas des alibis pour un texte copié avant leur arrivée', async () => {
+      await monter();
+
+      await coller(encoderReglages(avantLesAlibis(APPORTES)));
+
+      expect(texte(parTestId('apercu-reprise'))).toContain(
+        '3 joueurs, 2 paires de mots, 2 thèmes.',
+      );
+      expect(texte(parTestId('apercu-reprise'))).not.toContain('alibi');
     });
 
     it('reprend tout d’un coup sur un téléphone sans joueur, sans rien demander', async () => {
@@ -283,10 +330,12 @@ describe('ChangerDeTelephoneComponent', () => {
       expect(contenu(stockage, CLE_GRAND_TEXTE)).toBe(true);
       expect(contenu(stockage, CLE_FORT_CONTRASTE)).toBe(true);
       expect(parTestId('message-reprise')?.textContent?.trim()).toBe(
-        'C’est repris : 3 joueurs, 2 nouvelles paires de mots, 2 nouveaux thèmes.',
+        'C’est repris : 3 joueurs, 2 nouvelles paires de mots, 2 nouveaux thèmes. Alibis de la famille : 2 nouveaux.',
       );
       expect(TestBed.inject(ThemesFamilleService).themes()).toEqual(APPORTES.themesFamille);
       expect(contenu(stockage, CLE_THEMES_FAMILLE_BOMBE)).toEqual(APPORTES.themesFamille);
+      expect(TestBed.inject(AlibisFamilleService).alibis()).toEqual(APPORTES.alibisFamille);
+      expect(contenu(stockage, CLE_ALIBIS_FAMILLE_COMPLICES)).toEqual(APPORTES.alibisFamille);
       expect(racine.querySelector('textarea')?.value).toBe('');
     });
 
@@ -344,12 +393,46 @@ describe('ChangerDeTelephoneComponent', () => {
       expect(texte(parTestId('message-reprise'))).toContain('1 nouveau thème (1 déjà là)');
     });
 
+    it('ajoute les alibis sans doublon et sans effacer ceux du téléphone, et le bilan les cite', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, [
+        'au bowling de Saint-Malo',
+        'CHEZ MAMIE JEANNE',
+      ]);
+      await monter(stockage);
+      await coller(encoderReglages(APPORTES));
+
+      await toucher('Reprendre ces réglages');
+
+      expect(contenu(stockage, CLE_ALIBIS_FAMILLE_COMPLICES)).toEqual([
+        'au bowling de Saint-Malo',
+        'CHEZ MAMIE JEANNE',
+        'au mariage de Kevin',
+      ]);
+      expect(TestBed.inject(AlibisFamilleService).alibis()).toHaveLength(3);
+      expect(texte(parTestId('message-reprise'))).toContain(
+        'Alibis de la famille : 1 nouveau (1 déjà là).',
+      );
+    });
+
+    it('laisse les alibis du téléphone intacts avec un texte copié avant leur arrivée', async () => {
+      const stockage = creerStockageEnMemoire();
+      stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, ['au bowling de Saint-Malo']);
+      await monter(stockage);
+      await coller(encoderReglages(avantLesAlibis(APPORTES)));
+
+      await toucher('Reprendre ces réglages');
+
+      expect(contenu(stockage, CLE_ALIBIS_FAMILLE_COMPLICES)).toEqual(['au bowling de Saint-Malo']);
+      expect(contenu(stockage, CLE_THEMES_FAMILLE_BOMBE)).toEqual(APPORTES.themesFamille);
+      expect(texte(parTestId('message-reprise'))).not.toContain('Alibis');
+    });
+
     it('laisse les thèmes du téléphone intacts avec un texte copié avant leur arrivée', async () => {
       const stockage = creerStockageEnMemoire();
       stockage.ecrire(CLE_THEMES_FAMILLE_BOMBE, ['Une manie de tonton Gérard']);
       await monter(stockage);
-      const ancien = { ...APPORTES, themesFamille: undefined };
-      await coller(encoderReglages(ancien));
+      await coller(encoderReglages(avantLesThemes(APPORTES)));
 
       await toucher('Reprendre ces réglages');
 
@@ -368,7 +451,9 @@ describe('ChangerDeTelephoneComponent', () => {
       expect(dialogue()?.open).toBe(true);
       expect(texte(dialogue())).toContain('Remplacer les joueurs');
       expect(texte(dialogue())).toContain('Alice, Bruno et Chloé quittent aussi le classement.');
-      expect(texte(dialogue())).toContain('Les mots et les thèmes de la famille s’ajoutent');
+      expect(texte(dialogue())).toContain(
+        'Les mots, les thèmes et les alibis de la famille s’ajoutent',
+      );
 
       await toucher('Annuler');
 

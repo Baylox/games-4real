@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
+import { decoderReglages, encoderReglages, type Reglages } from '../../../core/transfert/transfert';
 import { configuration, GRAINES, pourChaqueGraine } from '../domaine/aides-test';
 import {
   ajouterAlibiFamille,
@@ -8,6 +9,7 @@ import {
   alibisAJouer,
   alibisFamilleEnregistres,
   ErreurAlibisFamille,
+  fusionnerAlibisFamille,
   lireAlibisFamille,
   LONGUEUR_MAXIMALE_ALIBI_FAMILLE,
   MAXIMUM_ALIBIS_FAMILLE,
@@ -261,5 +263,125 @@ describe('reprendre une partie après un changement des alibis de la famille', (
       assert.ok(nouvelle.alibis.every((alibi) => LISTES.alibis.includes(alibi)));
       assert.equal(nouvelle.configuration.avecAlibisFamille, true);
     });
+  });
+});
+
+describe('fusionner des alibis venus d’un autre téléphone', () => {
+  const KARAOKE = 'au karaoké de la Baule';
+
+  it('ajoute les alibis apportés après ceux du téléphone', () => {
+    assert.deepEqual(fusionnerAlibisFamille([MAMIE], [KEVIN, KARAOKE]), {
+      alibis: [MAMIE, KEVIN, KARAOKE],
+      ajoutes: 2,
+      deja: 0,
+      enTrop: 0,
+      maximum: MAXIMUM_ALIBIS_FAMILLE,
+    });
+  });
+
+  it('ne crée aucun doublon, même écrit avec une autre casse, d’autres accents ou apostrophes', () => {
+    const resultat = fusionnerAlibisFamille(
+      [MAMIE, 'à l’hôtel de l’Écluse'],
+      ['CHEZ MAMIE JEANNE', "a l'hotel de l'ecluse", KARAOKE],
+    );
+
+    assert.deepEqual(resultat.alibis, [MAMIE, 'à l’hôtel de l’Écluse', KARAOKE]);
+    assert.equal(resultat.ajoutes, 1);
+    assert.equal(resultat.deja, 2);
+    assert.equal(resultat.enTrop, 0);
+  });
+
+  it('compte comme déjà là un alibi apporté deux fois', () => {
+    const resultat = fusionnerAlibisFamille([], [KEVIN, KEVIN.toUpperCase()]);
+
+    assert.deepEqual(resultat.alibis, [KEVIN]);
+    assert.equal(resultat.ajoutes, 1);
+    assert.equal(resultat.deja, 1);
+  });
+
+  it(`s’arrête à ${MAXIMUM_ALIBIS_FAMILLE} alibis et compte ceux qui n’ont pas trouvé de place`, () => {
+    const presents = alibisNumerotes(MAXIMUM_ALIBIS_FAMILLE - 1);
+
+    const resultat = fusionnerAlibisFamille(presents, [MAMIE, presents[0], KEVIN, KARAOKE]);
+
+    assert.equal(resultat.alibis.length, MAXIMUM_ALIBIS_FAMILLE);
+    assert.equal(resultat.alibis.at(-1), MAMIE);
+    assert.equal(resultat.ajoutes, 1);
+    assert.equal(resultat.deja, 1);
+    assert.equal(resultat.enTrop, 2);
+  });
+
+  it('ne change pas la liste du téléphone', () => {
+    const presents = [MAMIE];
+
+    fusionnerAlibisFamille(presents, [KEVIN]);
+
+    assert.deepEqual(presents, [MAMIE]);
+  });
+
+  it('ne change rien quand rien n’est apporté', () => {
+    assert.deepEqual(fusionnerAlibisFamille([MAMIE], []), {
+      alibis: [MAMIE],
+      ajoutes: 0,
+      deja: 0,
+      enTrop: 0,
+      maximum: MAXIMUM_ALIBIS_FAMILLE,
+    });
+  });
+});
+
+describe('alibis de la famille emportés sur un autre téléphone', () => {
+  const REGLAGES: Reglages = {
+    joueurs: ['Alice', 'Bruno'],
+    enPause: [],
+    motsFamille: [],
+    preferences: {
+      affichageMot: 'maintenir',
+      sons: true,
+      vibrations: false,
+      grandTexte: false,
+      fortContraste: null,
+    },
+  };
+
+  /** Ces textes n'emportent ni mot ni thème : seuls les alibis passent par les règles du jeu. */
+  const lecteurs = {
+    mots: (): [string, string][] => [],
+    themes: (): string[] => [],
+    alibis: (valeur: unknown) => lireAlibisFamille(valeur),
+  };
+
+  /** Un texte bien formé, avec des alibis que le téléphone d'origine n'aurait pas dû laisser passer. */
+  function texteAvecAlibis(a: unknown): string {
+    return encoderReglages({ ...REGLAGES, alibisFamille: a as string[] });
+  }
+
+  it('retrouve les alibis apportés, remis en forme', () => {
+    const resultat = decoderReglages(texteAvecAlibis(['  chez   mamie Jeanne ', KEVIN]), lecteurs);
+
+    assert.ok(resultat.ok);
+    assert.deepEqual(resultat.reglages.alibisFamille, [MAMIE, KEVIN]);
+  });
+
+  it('se reprend sans alibis avec un texte copié avant eux', () => {
+    const resultat = decoderReglages(encoderReglages(REGLAGES), lecteurs);
+
+    assert.ok(resultat.ok);
+    assert.equal('alibisFamille' in resultat.reglages, false);
+  });
+
+  it('refuse le texte entier pour un seul alibi qui ne respecte pas les règles', () => {
+    for (const a of [
+      [MAMIE, MAMIE.toUpperCase()],
+      [MAMIE, '  '],
+      ['x'.repeat(LONGUEUR_MAXIMALE_ALIBI_FAMILLE + 1)],
+      [MAMIE, ALIBIS[0]],
+      alibisNumerotes(MAXIMUM_ALIBIS_FAMILLE + 1),
+      [MAMIE, 42],
+      MAMIE,
+    ]) {
+      const resultat = decoderReglages(texteAvecAlibis(a), lecteurs);
+      assert.deepEqual(resultat, { ok: false, erreur: 'TEXTE_ABIME' }, JSON.stringify(a));
+    }
   });
 });
