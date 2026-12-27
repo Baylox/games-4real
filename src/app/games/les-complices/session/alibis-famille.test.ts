@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { configuration, pourChaqueGraine } from '../domaine/aides-test';
+import { configuration, GRAINES, pourChaqueGraine } from '../domaine/aides-test';
 import {
   ajouterAlibiFamille,
   alibiEnDouble,
@@ -192,25 +192,25 @@ describe('une partie avec les alibis de la famille', () => {
     });
   });
 
-  it('tire les alibis de la famille comme les autres, pour les complices comme pour les innocents', () => {
+  it('tire les alibis de la famille comme les autres, sans les réserver aux complices', () => {
     const cinq = configuration({ avecAlibisFamille: true });
     const listes = { ...LISTES, alibis: alibisAJouer(cinq, FAMILLE, LISTES.alibis) };
+    // Trois alibis de la famille sur neuf : l'alibi des complices en est un une fois sur trois.
+    const attendu = FAMILLE.length / listes.alibis.length;
     let pourLesComplices = 0;
     let pourLesInnocents = 0;
     pourChaqueGraine((alea) => {
       const { complices, alibis } = demarrerSession(cinq, listes, NEUF, alea);
-      alibis.forEach((alibi, joueur) => {
-        if (FAMILLE.includes(alibi)) {
-          if (complices.includes(joueur)) {
-            pourLesComplices++;
-          } else {
-            pourLesInnocents++;
-          }
-        }
-      });
+      if (FAMILLE.includes(alibis[complices[0]])) {
+        pourLesComplices++;
+      }
+      pourLesInnocents += alibis.filter(
+        (alibi, joueur) => !complices.includes(joueur) && FAMILLE.includes(alibi),
+      ).length;
     });
-    assert.ok(pourLesComplices > 0);
-    assert.ok(pourLesInnocents > 0);
+    const parties = GRAINES.length;
+    assert.ok(Math.abs(pourLesComplices / parties - attendu) < 0.1, String(pourLesComplices));
+    assert.ok(Math.abs(pourLesInnocents / (3 * parties) - attendu) < 0.1, String(pourLesInnocents));
   });
 
   it('ne tire aucun alibi de la famille sans l’option', () => {

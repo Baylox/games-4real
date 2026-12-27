@@ -396,7 +396,8 @@ avec `object-src 'none'`, `base-uri 'self'` et `form-action 'none'`. Les seules 
 ainsi que le dernier jeu lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la
 mèche (`normale` ou `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la
 mèche normale. Les complices ne retiennent que l’option « Avec les alibis de la famille »
-(`{ avecAlibisFamille }`) : une valeur abîmée ou absente la laisse décochée. Ne quittez pas n’a pas
+(`{ avecAlibisFamille }`) : une valeur abîmée ou absente la laisse décochée, et le choix ne compte
+pas tant que la famille n’a écrit aucun alibi. Ne quittez pas n’a pas
 de réglage.
 
 Le téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
 import { prenoms } from '../domaine/aides-test';
-import { CLE_REGLAGES_COMPLICES } from './cles';
+import { CLE_ALIBIS_FAMILLE_COMPLICES, CLE_REGLAGES_COMPLICES } from './cles';
 import { configurationRetenue, enregistrerReglages, lireReglages } from './configuration-retenue';
 
 const quelconque = (valeur: unknown): valeur is unknown => valeur !== undefined;
@@ -53,9 +53,20 @@ describe('configurationRetenue', () => {
     });
 
     enregistrerReglages(stockage, { prenoms: prenoms(5), avecAlibisFamille: true });
+    stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, ['chez mamie Jeanne']);
     assert.deepEqual(configurationRetenue(stockage, prenoms(6)), {
       prenoms: prenoms(6),
       avecAlibisFamille: true,
+    });
+  });
+
+  it('laisse l’option de côté tant que la famille n’a aucun alibi, comme la configuration', () => {
+    const stockage = creerStockageEnMemoire();
+    enregistrerReglages(stockage, { prenoms: prenoms(5), avecAlibisFamille: true });
+
+    assert.deepEqual(configurationRetenue(stockage, prenoms(5)), {
+      prenoms: prenoms(5),
+      avecAlibisFamille: false,
     });
   });
 

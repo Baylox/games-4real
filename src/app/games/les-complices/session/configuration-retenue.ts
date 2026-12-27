@@ -2,6 +2,7 @@ import type { Stockage } from '../../../core/stockage/stockage';
 import { validerConfiguration } from '../domaine/configuration';
 import { ErreurJeu } from '../domaine/erreurs';
 import type { Configuration } from '../domaine/types';
+import { alibisFamilleEnregistres } from './alibis-famille';
 import { CLE_REGLAGES_COMPLICES } from './cles';
 
 /** Ce que l'appareil retient d'une partie lancée, sans les joueurs. */
@@ -37,13 +38,19 @@ export function enregistrerReglages(stockage: Stockage, configuration: Configura
 
 /**
  * La configuration d'une nouvelle partie : les joueurs présents, avec le choix retenu pour les
- * alibis de la famille. `null` quand ces joueurs ne permettent pas le jeu.
+ * alibis de la famille. Comme à l'écran de configuration, ce choix ne compte pas tant que la
+ * famille n'a écrit aucun alibi : son premier alibi trouvera l'option décochée.
+ * `null` quand ces joueurs ne permettent pas le jeu.
  */
 export function configurationRetenue(
   stockage: Stockage,
   prenoms: readonly string[],
 ): Configuration | null {
-  const configuration: Configuration = { prenoms, ...lireReglages(stockage) };
+  const configuration: Configuration = {
+    prenoms,
+    avecAlibisFamille:
+      lireReglages(stockage).avecAlibisFamille && alibisFamilleEnregistres(stockage).length > 0,
+  };
   try {
     validerConfiguration(configuration);
     return configuration;
