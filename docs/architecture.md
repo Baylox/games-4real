@@ -332,6 +332,23 @@ n'est téléchargé, le mode hors ligne n'est donc pas concerné. Le contexte au
 premier geste du joueur, et sans Web Audio la partie se joue en silence. Le tic-tac de La bombe bat
 à période fixe (`PERIODE_DU_TIC_TAC_EN_MS`), sans rien connaître de l'heure de l'explosion.
 
+## Politique de sécurité du contenu
+
+GitHub Pages n'envoie pas d'en-tête CSP : la politique est une balise meta de `src/index.html`,
+placée avant tout script et toute feuille de style. Tout vient du site (`default-src 'self'`),
+avec `object-src 'none'`, `base-uri 'self'` et `form-action 'none'`. Les seules exceptions :
+
+- `script-src` ajoute l'empreinte SHA-256 du seul script en ligne du build, celui qui bascule les
+  styles critiques de `media="print"` à `all`. Jamais `'unsafe-inline'` ni `'unsafe-eval'`.
+  `security.autoCsp` d'Angular n'est pas utilisé : il ajoute `'unsafe-inline'` et `https:` pour
+  les anciens navigateurs, et ne pose pas `default-src`. Si une mise à jour d'Angular change ce
+  script, `npm run verifier` et le contrôle hors ligne échouent en donnant la nouvelle empreinte.
+- `style-src 'unsafe-inline'` : Angular injecte les styles des composants dans des `<style>`.
+- `img-src data:` : la flèche des menus déroulants (`styles/_formulaires.scss`).
+- `media-src blob:` : les règles enregistrées sont lues par une URL `blob:` (`core/voix/`).
+
+`frame-ancestors` est sans effet dans une balise meta : la politique ne protège pas d'un cadre.
+
 ## Réglages retenus et « Rejouer »
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu

@@ -2,6 +2,14 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
+    <!--
+      Politique de sécurité du contenu : tout vient du site. L'empreinte autorise le seul script
+      en ligne du build (bascule des styles critiques) ; voir docs/architecture.md.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <title>La Veillée</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
