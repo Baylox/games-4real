@@ -2,7 +2,9 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { HORLOGE } from '../../../../core/horloge.token';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { TransfertService } from '../../../../core/transfert/transfert.service';
 import { fournirMotsFamilleAuTransfert } from '../../../intrus/ui/mots-famille.service';
 import { fournirThemesFamilleAuTransfert } from '../../../la-bombe/ui/themes-famille.service';
@@ -20,6 +22,7 @@ describe('AlibisFamilleComponent', () => {
   let fixture: ComponentFixture<AlibisFamilleComponent>;
   let racine: HTMLElement;
   let stockage: Stockage;
+  let maintenant = 0;
 
   afterEach(() => {
     TestBed.resetTestingModule();
@@ -27,6 +30,7 @@ describe('AlibisFamilleComponent', () => {
 
   async function monter(enregistre?: unknown): Promise<void> {
     stockage = creerStockageEnMemoire();
+    maintenant = 1_000_000;
     if (enregistre !== undefined) {
       stockage.ecrire(CLE_ALIBIS_FAMILLE_COMPLICES, enregistre);
     }
@@ -34,6 +38,7 @@ describe('AlibisFamilleComponent', () => {
       providers: [
         provideRouter([]),
         { provide: StockageService, useValue: stockage },
+        { provide: HORLOGE, useValue: () => maintenant },
         fournirMotsFamilleAuTransfert(),
         fournirThemesFamilleAuTransfert(),
         fournirAlibisFamilleAuTransfert(),
@@ -330,6 +335,35 @@ describe('AlibisFamilleComponent', () => {
 
       expect(alibisAffiches()).toEqual([CHALET]);
       expect(alibisEnregistres()).toEqual([CHALET]);
+    });
+
+    describe('double toucher sur « Retirer »', () => {
+      async function toucherRetirerDuPremier(): Promise<void> {
+        boutonRetirer(lignes()[0]).click();
+        await fixture.whenStable();
+      }
+
+      it('ignore le second toucher qui tombe aussitôt sur le bouton suivant', async () => {
+        await monter([MAMIE, CHALET, CAVE]);
+
+        await toucherRetirerDuPremier();
+        maintenant += DELAI_ENTRE_DEUX_TOUCHERS - 1;
+        await toucherRetirerDuPremier();
+
+        expect(alibisAffiches()).toEqual([CHALET, CAVE]);
+        expect(alibisEnregistres()).toEqual([CHALET, CAVE]);
+      });
+
+      it('retire l’alibi suivant quand le second toucher vient après le délai', async () => {
+        await monter([MAMIE, CHALET, CAVE]);
+
+        await toucherRetirerDuPremier();
+        maintenant += DELAI_ENTRE_DEUX_TOUCHERS;
+        await toucherRetirerDuPremier();
+
+        expect(alibisAffiches()).toEqual([CAVE]);
+        expect(alibisEnregistres()).toEqual([CAVE]);
+      });
     });
 
     describe('focus et annonce', () => {

@@ -2,7 +2,9 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerStockageEnMemoire, type Stockage } from '../../../../core/stockage/stockage';
+import { HORLOGE } from '../../../../core/horloge.token';
 import { StockageService } from '../../../../core/stockage/stockage.service';
+import { DELAI_ENTRE_DEUX_TOUCHERS } from '../../../../core/toucher/toucher';
 import { CLE_MOTS_FAMILLE_INTRUS } from '../../session/cles';
 import { lirePairesFamille } from '../../session/mots-famille';
 import { MotsFamilleComponent } from './mots-famille.component';
@@ -16,6 +18,7 @@ describe('MotsFamilleComponent', () => {
   let fixture: ComponentFixture<MotsFamilleComponent>;
   let racine: HTMLElement;
   let stockage: Stockage;
+  let maintenant = 0;
 
   afterEach(() => {
     TestBed.resetTestingModule();
@@ -23,11 +26,16 @@ describe('MotsFamilleComponent', () => {
 
   async function monter(enregistre?: unknown): Promise<void> {
     stockage = creerStockageEnMemoire();
+    maintenant = 1_000_000;
     if (enregistre !== undefined) {
       stockage.ecrire(CLE_MOTS_FAMILLE_INTRUS, enregistre);
     }
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StockageService, useValue: stockage }],
+      providers: [
+        provideRouter([]),
+        { provide: StockageService, useValue: stockage },
+        { provide: HORLOGE, useValue: () => maintenant },
+      ],
     });
     fixture = TestBed.createComponent(MotsFamilleComponent);
     fixture.autoDetectChanges();
@@ -287,6 +295,37 @@ describe('MotsFamilleComponent', () => {
       expect(pairesAffichees()).toEqual([VACANCES]);
       expect(lirePairesFamille(pairesEnregistrees())).toEqual([VACANCES]);
       expect(racine.querySelector('dialog[open]')).toBeNull();
+    });
+
+    describe('double toucher sur « Retirer »', () => {
+      const NOEL = ['Sapin', 'Épicéa'];
+
+      async function toucherRetirerDuPremier(): Promise<void> {
+        boutonRetirer(lignes()[0]).click();
+        await fixture.whenStable();
+      }
+
+      it('ignore le second toucher qui tombe aussitôt sur le bouton suivant', async () => {
+        await monter([MAMIE, NOEL, VACANCES]);
+
+        await toucherRetirerDuPremier();
+        maintenant += DELAI_ENTRE_DEUX_TOUCHERS - 1;
+        await toucherRetirerDuPremier();
+
+        expect(pairesAffichees()).toEqual([NOEL, VACANCES]);
+        expect(lirePairesFamille(pairesEnregistrees())).toEqual([NOEL, VACANCES]);
+      });
+
+      it('retire la paire suivante quand le second toucher vient après le délai', async () => {
+        await monter([MAMIE, NOEL, VACANCES]);
+
+        await toucherRetirerDuPremier();
+        maintenant += DELAI_ENTRE_DEUX_TOUCHERS;
+        await toucherRetirerDuPremier();
+
+        expect(pairesAffichees()).toEqual([VACANCES]);
+        expect(lirePairesFamille(pairesEnregistrees())).toEqual([VACANCES]);
+      });
     });
 
     describe('focus et annonce', () => {

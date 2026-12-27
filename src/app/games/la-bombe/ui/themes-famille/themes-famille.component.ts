@@ -10,6 +10,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HORLOGE } from '../../../../core/horloge.token';
+import { toucherTropRapproche } from '../../../../core/toucher/toucher';
 import { themeEnDouble, verifierThemeFamille } from '../../session/themes-famille';
 import { ThemesFamilleService } from '../themes-famille.service';
 import {
@@ -33,6 +35,7 @@ const valeurSaisie = (evenement: Event): string => (evenement.target as HTMLInpu
 export class ThemesFamilleComponent {
   private readonly themesFamille = inject(ThemesFamilleService);
   private readonly injecteur = inject(Injector);
+  private readonly horloge = inject(HORLOGE);
   private readonly champ = viewChild<ElementRef<HTMLInputElement>>('champ');
   private readonly elementComplet = viewChild<ElementRef<HTMLElement>>('blocComplet');
   private readonly boutonsRetrait = viewChildren<ElementRef<HTMLButtonElement>>('boutonRetrait');
@@ -86,11 +89,21 @@ export class ThemesFamilleComponent {
     }
   }
 
+  /** Heure du dernier retrait, pour ignorer le second toucher d’un double toucher. */
+  private dernierRetrait: number | null = null;
+
   /**
    * Le bouton cliqué disparaît avec sa ligne : le focus passe au bouton du
    * thème suivant, sinon du précédent, sinon au champ « Nouveau thème ».
    */
   protected retirer(position: number): void {
+    // Après un retrait, la ligne suivante remonte et son bouton arrive sous le doigt : un double
+    // toucher retirerait aussi le thème suivant, écrit à la main et impossible à récupérer.
+    const maintenant = this.horloge();
+    if (this.dernierRetrait !== null && toucherTropRapproche(this.dernierRetrait, maintenant)) {
+      return;
+    }
+    this.dernierRetrait = maintenant;
     const theme = this.themes()[position];
     this.themesFamille.retirer(position);
     if (theme !== undefined) {
