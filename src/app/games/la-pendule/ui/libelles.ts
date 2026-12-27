@@ -163,6 +163,16 @@ export function annonceAuTrait(): string {
   return ', à toi de jouer';
 }
 
+/** Lu par les lecteurs d'écran quand un joueur touche sa moitié : le trait passe à l'autre. */
+export function annonceTraitPasse(prenom: string): string {
+  return `À ${prenom} de jouer.`;
+}
+
+/** Lu par les lecteurs d'écran, une fois, quand le temps du joueur au trait passe en alerte. */
+export function annonceAlerte(prenom: string): string {
+  return `${prenom}, moins de ${SECONDES_D_ALERTE} secondes.`;
+}
+
 /** `blancs` : le prénom de celui qui a les blancs. */
 export function consignePret(blancs: string): string {
   return `Pose le téléphone à côté de l’échiquier, chaque moitié face à son joueur. ${blancs} a les blancs et commence.`;

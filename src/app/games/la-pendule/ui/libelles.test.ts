@@ -5,7 +5,9 @@ import { reglesDuPari } from '../../../shared/paris/libelles-paris';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import type { CodeErreur } from '../domaine/types';
 import {
+  annonceAlerte,
   annonceAuTrait,
+  annonceTraitPasse,
   bilanFin,
   descriptionArmageddon,
   consignePret,
@@ -199,5 +201,15 @@ describe('libellés de La pendule d’échecs', () => {
 describe('le joueur au trait, pour les lecteurs d’écran', () => {
   it('dit « à toi de jouer », à la suite du prénom et du camp', () => {
     assert.equal(annonceAuTrait(), ', à toi de jouer');
+  });
+});
+
+describe('les annonces de la pendule, pour les lecteurs d’écran', () => {
+  it('disent à qui passe le trait', () => {
+    assert.equal(annonceTraitPasse('Papi'), 'À Papi de jouer.');
+  });
+
+  it('disent qui passe sous le seuil d’alerte, d’après ce seuil', () => {
+    assert.equal(annonceAlerte('Papi'), 'Papi, moins de 10 secondes.');
   });
 });
