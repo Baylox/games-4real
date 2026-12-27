@@ -1,0 +1,1 @@
+import{c as ee,n as Ae,o as Se}from"./chunk-CtJI4_Ib.js";export{Se as configurationRetenue};

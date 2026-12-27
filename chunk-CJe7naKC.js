@@ -1,1 +1,0 @@
-import{a as k,r as _,t as F}from"./chunk-Dzt6gNTG.js";export{k as configurationRetenue};

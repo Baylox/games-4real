@@ -1,0 +1,1 @@
+import{a as y,i as u,t as M}from"./chunk-DMkvFrxL.js";import"./main-ERNKBEPW.js";export{y as configurationRetenue};

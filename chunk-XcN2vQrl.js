@@ -1,1 +1,0 @@
-import{c as Y,m as v,t as $}from"./chunk-B23sMLiR.js";export{$ as configurationRetenue};
