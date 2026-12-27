@@ -24,7 +24,12 @@
           [attr.aria-pressed]="contrat() === possible"
           (click)="contrat.set(possible)"
         >
-          <app-contrat [contrat]="possible" [texte]="contratEnBref(possible, visee.voisin)" />
+          <app-contrat
+            class="accusation__contrat"
+            [contrat]="possible"
+            [texte]="contratEnBref(possible, visee.voisin)"
+          />
+          <span class="accusation__coche" data-testid="coche" aria-hidden="true"></span>
         </button>
       </li>
     }

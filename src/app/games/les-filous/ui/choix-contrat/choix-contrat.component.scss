@@ -1,4 +1,5 @@
 @use '../commun';
+@use '../../../../shared/ui/ecrans-de-jeu';
 
 .choix__titre {
   @include commun.mots-entiers;
@@ -16,4 +17,13 @@
   &[aria-pressed='true'] {
     border-color: var(--action);
   }
+}
+
+.choix__contrat {
+  flex: 1;
+  min-width: 0;
+}
+
+.choix__coche {
+  @include ecrans-de-jeu.coche;
 }

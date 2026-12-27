@@ -21,7 +21,8 @@
           [attr.aria-pressed]="selection() === contrat"
           (click)="selection.set(contrat)"
         >
-          <app-contrat [contrat]="contrat" [texte]="consigne(contrat)" />
+          <app-contrat class="choix__contrat" [contrat]="contrat" [texte]="consigne(contrat)" />
+          <span class="choix__coche" data-testid="coche" aria-hidden="true"></span>
         </button>
       </li>
     }

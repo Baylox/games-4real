@@ -1,4 +1,5 @@
 @use '../commun';
+@use '../../../../shared/ui/ecrans-de-jeu';
 
 :host {
   gap: var(--espace-5);
@@ -41,4 +42,13 @@
 
 .accusation__retour {
   align-self: flex-start;
+}
+
+.accusation__contrat {
+  flex: 1;
+  min-width: 0;
+}
+
+.accusation__coche {
+  @include ecrans-de-jeu.coche;
 }
