@@ -1,21 +1,27 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JoueursService } from '../../../../core/joueurs/joueurs.service';
 import { PreferencesService } from '../../../../core/preferences/preferences.service';
 import { SonService } from '../../../../core/son/son.service';
+import { StockageService } from '../../../../core/stockage/stockage.service';
 import { VibrationService } from '../../../../core/vibration/vibration.service';
 import { ReglesComponent } from '../../../../shared/ui/regles/regles.component';
 import { TableeComponent } from '../../../../shared/ui/tablee/tablee.component';
 import { JOUEURS_MINIMUM, validerConfiguration } from '../../domaine/configuration';
 import { ErreurJeu } from '../../domaine/erreurs';
 import type { CodeErreur, Configuration } from '../../domaine/types';
+import { lireReglages } from '../../session/configuration-retenue';
+import { AlibisFamilleService } from '../alibis-famille.service';
 import {
+  aideAlibisFamille,
+  descriptionAlibisFamille,
   descriptionSons,
   descriptionVibrations,
   exempleDePartie,
   messageConfiguration,
   messageJoueursManquants,
   reglesDuJeu,
+  resumeAlibis,
 } from '../libelles';
 import { SessionComplicesStore } from '../session-complices.store';
 
@@ -48,10 +54,25 @@ export class ConfigurationComplicesComponent {
   protected readonly descriptionVibrations = descriptionVibrations();
   protected readonly messageJoueursManquants = messageJoueursManquants();
 
+  /** Les alibis écrits par la famille : l'option n'apparaît qu'à partir du premier. */
+  protected readonly alibisFamille = inject(AlibisFamilleService).alibis;
+  /** Le choix retenu à la partie précédente, décoché sur un appareil neuf. */
+  protected readonly alibisFamilleCoches = signal(
+    lireReglages(inject(StockageService)).avecAlibisFamille,
+  );
+  /** Sans alibi de la famille, l'option cachée ne compte pas. */
+  protected readonly avecAlibisFamille = computed(
+    () => this.alibisFamilleCoches() && this.alibisFamille().length > 0,
+  );
+  protected readonly resumeAlibis = computed(() => resumeAlibis(this.avecAlibisFamille()));
+  protected readonly descriptionAlibisFamille = descriptionAlibisFamille();
+  protected readonly aideAlibisFamille = aideAlibisFamille();
+
   protected readonly assezDeJoueurs = computed(() => this.presents().length >= JOUEURS_MINIMUM);
 
   private readonly configuration = computed<Configuration>(() => ({
     prenoms: this.presents(),
+    avecAlibisFamille: this.avecAlibisFamille(),
   }));
   private readonly erreur = computed<CodeErreur | null>(() => {
     try {

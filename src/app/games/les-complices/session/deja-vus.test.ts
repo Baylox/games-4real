@@ -1,8 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockageEnMemoire } from '../../../core/stockage/stockage';
-import { prenoms } from '../domaine/aides-test';
-import { configurationRetenue } from './configuration-retenue';
 import { CLE_DEJA_VUS_COMPLICES } from './cles';
 import { lireDejaVus, retenir } from './deja-vus';
 
@@ -55,14 +53,5 @@ describe('ce que l’appareil a déjà montré', () => {
       questions: ['q', 'r', 's', 't'],
       relances: ['y'],
     });
-  });
-});
-
-describe('la configuration d’une nouvelle partie', () => {
-  it('ne tient qu’aux joueurs présents', () => {
-    const stockage = creerStockageEnMemoire();
-    assert.deepEqual(configurationRetenue(stockage, prenoms(4)), { prenoms: prenoms(4) });
-    assert.equal(configurationRetenue(stockage, prenoms(3)), null);
-    assert.equal(configurationRetenue(stockage, prenoms(11)), null);
   });
 });

@@ -89,7 +89,8 @@ function estConfiguration(valeur: unknown): valeur is Configuration {
   if (
     !estObjet(valeur) ||
     !Array.isArray(valeur['prenoms']) ||
-    !valeur['prenoms'].every((prenom) => typeof prenom === 'string')
+    !valeur['prenoms'].every((prenom) => typeof prenom === 'string') ||
+    !['boolean', 'undefined'].includes(typeof valeur['avecAlibisFamille'])
   ) {
     return false;
   }

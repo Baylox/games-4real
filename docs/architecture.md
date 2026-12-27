@@ -72,8 +72,10 @@ src/app/
     les-complices/
       domaine/          tirage des complices et des alibis, verdict, meilleurs bluffs : TypeScript pur
       data/             alibis (alibis.json) et questions posées à la table (questions.json)
-      session/          déroulé d'une partie (machine à états), TypeScript pur
-      ui/               écrans Angular et SessionComplicesStore
+      session/          déroulé d'une partie (machine à états), réglage retenu et alibis de la
+                        famille (alibis-famille.ts) : TypeScript pur
+      ui/               écrans Angular, SessionComplicesStore et AlibisFamilleService ; l'écran
+                        des alibis de la famille (alibis-famille/)
     ne-quittez-pas/
       domaine/          partage selon la tablée, voleurs, indices toujours vrais (`Tuyau` dans le code), verdict : TypeScript pur
       data/             questions de l’informateur, réactions et petits jeux (informateur.json)
@@ -183,6 +185,18 @@ Au vote, complices et innocents ont le même écran, la même consigne et la mê
 compris ; le téléphone ne refuse aucun choix, car un refus trahirait un camp. Le prénom d’un joueur
 passe toujours par `app-prenom`, qui l’accompagne de sa couleur, et une carte ouverte ne se referme
 pas toute seule. Rien ne va au classement ni à l’historique.
+
+La route `#/les-complices/alibis-de-la-famille` (`AlibisFamilleComponent`, `ui/alibis-famille/`)
+écrit les alibis de la famille par l’`AlibisFamilleService` (`ui/alibis-famille.service.ts`), que
+la configuration lit aussi pour n’afficher l’option qu’à partir du premier. Les règles d’un alibi
+et la relecture tolérante sont dans `session/alibis-famille.ts` : la clé
+`les-complices:alibis-famille` est relue avec une garde, une valeur abîmée donne une liste vide et
+une entrée refusée par les règles est oubliée. Le store relit cette liste à chaque nouvelle partie
+et la passe à `alibisAJouer`, qui la mêle aux alibis du jeu quand `avecAlibisFamille` est coché :
+complices et innocents tirent dans la même liste. La session garde ses alibis tirés, si bien
+qu’une partie enregistrée se reprend même si un alibi a été retiré depuis. Sur la carte secrète,
+un lieu plus long que ceux du jeu (plus de 30 caractères, `estUnLieuLong`) s’écrit plus petit : il
+tient sans que la carte, de hauteur fixe, grandisse.
 
 ### Ne quittez pas
 
@@ -377,10 +391,13 @@ avec `object-src 'none'`, `base-uri 'self'` et `form-action 'none'`. Les seules 
 
 À chaque lancement de partie, le téléphone retient la configuration choisie sous une clé par jeu
 (`intrus:reglages`, `la-bombe:reglages`, `la-pendule:reglages`, `echec-et-paire:reglages`,
-`echecs-au-de:reglages`, `la-taupe:reglages`, `les-faussaires:reglages`, `les-filous:reglages`),
+`echecs-au-de:reglages`, `la-taupe:reglages`, `les-faussaires:reglages`, `les-filous:reglages`,
+`les-complices:reglages`),
 ainsi que le dernier jeu lancé (`dernier-jeu`). Pour La bombe, ce sont le nombre de manches et la
 mèche (`normale` ou `courte`) ; une session enregistrée avant le choix de la mèche se joue avec la
-mèche normale. Les complices et Ne quittez pas n’ont pas de réglage.
+mèche normale. Les complices ne retiennent que l’option « Avec les alibis de la famille »
+(`{ avecAlibisFamille }`) : une valeur abîmée ou absente la laisse décochée. Ne quittez pas n’a pas
+de réglage.
 
 Le téléphone ne retient pas les joueurs, sauf La pendule d’échecs, Échec et paire et Échecs au dé,
 qui retiennent les deux joueurs à leurs couleurs (La taupe retient ses quatre places) : s'ils sont

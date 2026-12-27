@@ -5,9 +5,11 @@ import { HORLOGE } from '../../../core/horloge.token';
 import { StockageService } from '../../../core/stockage/stockage.service';
 import { toucherTropRapproche } from '../../../core/toucher/toucher';
 import type { Configuration, Paire } from '../domaine/types';
+import { alibisAJouer, alibisFamilleEnregistres } from '../session/alibis-famille';
 import { CLE_SESSION_COMPLICES } from '../session/cles';
+import { enregistrerReglages } from '../session/configuration-retenue';
 import { lireDejaVus, retenir } from '../session/deja-vus';
-import { ALIBIS, QUESTIONS, RELANCES } from '../session/donnees';
+import { QUESTIONS, RELANCES } from '../session/donnees';
 import { partieAReprendre } from '../session/reprise';
 import {
   choisirLaCarteARelire,
@@ -21,12 +23,10 @@ import {
   voirLaCarte,
   voter,
 } from '../session/session';
-import type { SessionComplices } from '../session/types';
+import type { Listes, SessionComplices } from '../session/types';
 import { estSessionComplices } from '../session/validation';
 import { cleDeLEcran } from './ecran';
 import { vueDeLaPartie } from './vue-partie';
-
-const LISTES = { alibis: ALIBIS, questions: QUESTIONS, relances: RELANCES };
 
 const estSessionOuRien = (valeur: unknown): valeur is SessionComplices | null =>
   valeur === null || estSessionComplices(valeur);
@@ -63,7 +63,12 @@ export class SessionComplicesStore {
 
   demarrer(configuration: Configuration): void {
     enregistrerDernierJeu(this.stockage, 'les-complices');
-    this.commencer(demarrerSession(configuration, LISTES, lireDejaVus(this.stockage), this.alea));
+    enregistrerReglages(this.stockage, configuration);
+    const listes = this.listes(configuration);
+    this.commencer(
+      demarrerSession(configuration, listes, lireDejaVus(this.stockage), this.alea),
+      listes,
+    );
   }
 
   voirLaCarte(): void {
@@ -101,7 +106,8 @@ export class SessionComplicesStore {
   rejouer(): void {
     const session = this.etat();
     if (session !== null && !this.tropRapproche()) {
-      this.commencer(rejouer(session, LISTES, lireDejaVus(this.stockage), this.alea));
+      const listes = this.listes(session.configuration);
+      this.commencer(rejouer(session, listes, lireDejaVus(this.stockage), this.alea), listes);
     }
   }
 
@@ -122,9 +128,21 @@ export class SessionComplicesStore {
     return true;
   }
 
+  /**
+   * Les alibis et les consignes où tirer. Les alibis de la famille sont relus à chaque partie : un
+   * alibi retiré entre-temps ne sort plus, et une liste vidée laisse les seuls alibis du jeu.
+   */
+  private listes(configuration: Configuration): Listes {
+    return {
+      alibis: alibisAJouer(configuration, alibisFamilleEnregistres(this.stockage)),
+      questions: QUESTIONS,
+      relances: RELANCES,
+    };
+  }
+
   /** Une partie neuve : ses alibis et ses questions ne reviendront pas de sitôt. */
-  private commencer(session: SessionComplices): void {
-    retenir(this.stockage, LISTES, session);
+  private commencer(session: SessionComplices, listes: Listes): void {
+    retenir(this.stockage, listes, session);
     this.enregistrer(session);
   }
 

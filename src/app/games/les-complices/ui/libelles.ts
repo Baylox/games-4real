@@ -22,6 +22,7 @@ export function reglesDuJeu(): ReglesDuJeu {
         lignes: [
           `Le jeu se joue de ${JOUEURS_MINIMUM} à ${JOUEURS_MAXIMUM}. Deux joueurs, tirés en secret, sont complices.`,
           'Dans L’intrus, la table cherche un seul joueur. Ici, il y en a deux, et ils se cherchent aussi.',
+          'Tu peux ajouter tes propres alibis dans le volet « Les alibis ». Ils sont tirés comme ceux du jeu.',
         ],
       },
       {
@@ -115,6 +116,32 @@ export function messageConfiguration(code: CodeErreur): string {
     case 'CHOIX_INVALIDE':
       return 'Touche deux prénoms différents.';
   }
+}
+
+/** Les alibis du jeu en ont 30 au plus ; la carte est taillée pour eux. */
+const LONGUEUR_D_UN_LIEU_COURT = 30;
+
+/**
+ * Un alibi de la famille peut être plus long que ceux du jeu : la carte l'écrit alors plus petit,
+ * pour qu'il tienne sans qu'elle grandisse.
+ */
+export function estUnLieuLong(alibi: string): boolean {
+  return alibi.length > LONGUEUR_D_UN_LIEU_COURT;
+}
+
+/** Le résumé du volet « Les alibis », lisible volet replié. */
+export function resumeAlibis(avecAlibisFamille: boolean): string {
+  return avecAlibisFamille ? 'Avec les alibis de la famille' : 'Les alibis du jeu';
+}
+
+/** Sous la case « Avec les alibis de la famille ». */
+export function descriptionAlibisFamille(): string {
+  return 'Tes alibis rejoignent ceux du jeu. Chaque carte est tirée dans cette liste.';
+}
+
+/** Au-dessus du lien vers l'écran « Alibis de la famille ». */
+export function aideAlibisFamille(): string {
+  return 'Une maison, une fête, une voiture de la famille\u00a0: écris tes propres alibis.';
 }
 
 export function descriptionSons(): string {

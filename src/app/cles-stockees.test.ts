@@ -36,7 +36,12 @@ import {
 } from './games/la-bombe/session/cles';
 import { CLE_SESSION_PENDULE, CLE_REGLAGES_PENDULE } from './games/la-pendule/session/cles';
 import { CLE_SESSION_TAUPE, CLE_REGLAGES_TAUPE } from './games/la-taupe/session/cles';
-import { CLE_SESSION_COMPLICES, CLE_DEJA_VUS_COMPLICES } from './games/les-complices/session/cles';
+import {
+  CLE_SESSION_COMPLICES,
+  CLE_DEJA_VUS_COMPLICES,
+  CLE_ALIBIS_FAMILLE_COMPLICES,
+  CLE_REGLAGES_COMPLICES,
+} from './games/les-complices/session/cles';
 import {
   CLE_SESSION_FAUSSAIRES,
   CLE_REGLAGES_FAUSSAIRES,
@@ -83,6 +88,8 @@ const CLES_ATTENDUES: readonly (readonly [string, string])[] = [
   [CLE_REGLAGES_TAUPE, 'la-taupe:reglages'],
   [CLE_SESSION_COMPLICES, 'les-complices:session'],
   [CLE_DEJA_VUS_COMPLICES, 'les-complices:deja-vus'],
+  [CLE_ALIBIS_FAMILLE_COMPLICES, 'les-complices:alibis-famille'],
+  [CLE_REGLAGES_COMPLICES, 'les-complices:reglages'],
   [CLE_SESSION_FAUSSAIRES, 'les-faussaires:session'],
   [CLE_REGLAGES_FAUSSAIRES, 'les-faussaires:reglages'],
   [CLE_SESSION_FILOUS, 'les-filous:session'],

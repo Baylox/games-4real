@@ -96,3 +96,10 @@ export function toutLeMondeVote(votes: readonly Paire[]): SessionComplices {
 export function jouer(votes: readonly Paire[]): SessionComplices {
   return figer(reveler(toutLeMondeVote(votes)));
 }
+
+/** Une partie quelconque menée jusqu'à l'écran de fin, chacun votant pour la bonne paire. */
+export function jouerJusquALaFin(session: SessionComplices): SessionComplices {
+  const vote = passerALaSuite(passerAuDebat(session));
+  const complices = session.complices;
+  return figer(reveler(session.configuration.prenoms.reduce((s) => voter(s, complices), vote)));
+}

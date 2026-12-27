@@ -55,6 +55,19 @@ async function maintenirPuisLacher(montage: Montage): Promise<void> {
 describe('CarteSecreteComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 
+  it('écrit plus petit un lieu plus long que ceux du jeu, comme un long alibi de la famille', async () => {
+    const lieu = async (): Promise<HTMLElement | null> =>
+      (montage.fixture.nativeElement as HTMLElement).querySelector('[data-testid="lieu"]');
+    const montage = await monter('toucher', false);
+    await toucher(montage);
+    expect((await lieu())?.getAttribute('data-taille')).toBeNull();
+
+    montage.fixture.componentRef.setInput('alibi', 'dans la vieille 4L de tonton Jean-Pierre');
+    await montage.fixture.whenStable();
+
+    expect((await lieu())?.getAttribute('data-taille')).toBe('long');
+  });
+
   it('à la première ouverture d’une carte non vue, émet l’apparition et la lecture', async () => {
     const montage = await monter('toucher', false);
 

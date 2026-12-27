@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { rejouerGuard } from '../rejouer.guard';
 import { configurationRetenue } from './session/configuration-retenue';
+import { AlibisFamilleComponent } from './ui/alibis-famille/alibis-famille.component';
 import { ConfigurationComplicesComponent } from './ui/configuration/configuration-complices.component';
 import { PartieComplicesComponent } from './ui/partie/partie-complices.component';
 import { partieEnCoursGuard } from './ui/partie-en-cours.guard';
@@ -15,6 +16,11 @@ export const ROUTES_COMPLICES: Routes = [
         path: '',
         title: 'Les complices – La Veillée',
         component: ConfigurationComplicesComponent,
+      },
+      {
+        path: 'alibis-de-la-famille',
+        title: 'Alibis de la famille – La Veillée',
+        component: AlibisFamilleComponent,
       },
       {
         path: 'rejouer',

@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import { fautesDeLectureFacile } from '../../../shared/ui/regles/aides-test';
 import { textesDesRegles } from '../../../shared/ui/regles/regles';
 import { verdict } from '../domaine/verdict';
+import { ALIBIS } from '../session/donnees';
 import {
+  aideAlibisFamille,
   aideDeLaCarte,
+  descriptionAlibisFamille,
+  estUnLieuLong,
   annonceDuVote,
   consigneDuDebat,
   consigneDuMot,
@@ -20,6 +24,7 @@ import {
   libelleQuestion,
   messageConfiguration,
   reglesDuJeu,
+  resumeAlibis,
   texteDuCamp,
   verdictEnChiffres,
 } from './libelles';
@@ -76,6 +81,35 @@ describe('les règles des Complices', () => {
       'aucun point',
     ]) {
       assert.ok(regles.includes(passage), passage);
+    }
+  });
+
+  it('disent où ajouter ses propres alibis, sans changer la règle', () => {
+    assert.ok(regles.includes('Tu peux ajouter tes propres alibis'), regles);
+    assert.ok(regles.includes('dans le volet « Les alibis »'), regles);
+  });
+});
+
+describe('le volet « Les alibis »', () => {
+  it('résume le choix fait', () => {
+    assert.equal(resumeAlibis(false), 'Les alibis du jeu');
+    assert.equal(resumeAlibis(true), 'Avec les alibis de la famille');
+  });
+
+  it('explique l’option et le lien en phrases courtes, à la française', () => {
+    assert.equal(
+      descriptionAlibisFamille(),
+      'Tes alibis rejoignent ceux du jeu. Chaque carte est tirée dans cette liste.',
+    );
+    assert.equal(
+      aideAlibisFamille(),
+      'Une maison, une fête, une voiture de la famille\u00a0: écris tes propres alibis.',
+    );
+    for (const texte of [descriptionAlibisFamille(), aideAlibisFamille()]) {
+      assert.doesNotMatch(texte, /'| [:;?!»]|« /, texte);
+      for (const phrase of phrases(texte)) {
+        assert.ok(phrase.split(/\s+/).length <= 18, phrase);
+      }
     }
   });
 });
@@ -257,5 +291,14 @@ describe('les vibrations', () => {
       descriptionVibrations(),
       'Le téléphone vibre la première fois qu’une carte s’ouvre, jamais quand on la relit.',
     );
+  });
+});
+
+describe('un lieu long sur la carte', () => {
+  it('ne concerne aucun alibi du jeu, seulement un long alibi de la famille', () => {
+    assert.ok(ALIBIS.every((alibi) => !estUnLieuLong(alibi)));
+    assert.equal(estUnLieuLong('a'.repeat(30)), false);
+    assert.equal(estUnLieuLong('a'.repeat(31)), true);
+    assert.equal(estUnLieuLong('dans la vieille 4L de tonton Jean-Pierre'), true);
   });
 });

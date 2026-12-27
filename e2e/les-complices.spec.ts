@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import lieux from '../src/app/games/les-complices/data/alibis.json' with { type: 'json' };
 import { lignesDuClassement } from './classement';
 import { AFFICHAGES, choisirLAffichage } from './confort';
 
@@ -586,6 +587,106 @@ test.describe('sur un téléphone de 360 × 740, avec de longs prénoms', () => 
         }
       }
       expect.soft(missions.size, 'missions de même hauteur').toBe(1);
+    });
+  }
+
+  /** De longs alibis de la famille, jusqu'à la longueur maximale, autour de longs prénoms. */
+  const ALIBIS_DE_LA_FAMILLE = [
+    'dans la vieille 4L de tonton Jean-Pierre',
+    'au repas de famille de tante Bernadette',
+    'sur le canapé-lit de tonton Maximilien',
+    'dans la caravane de Marie-Christine',
+  ];
+
+  for (const mode of AFFICHAGES) {
+    test(`affichage ${mode} : les alibis de la famille s’écrivent, se cochent et sortent sur les cartes`, async ({
+      page,
+    }, info) => {
+      test.slow();
+      await page.clock.install();
+      await inscrireLesJoueurs(page, PRENOMS_LONGS);
+      await choisirLAffichage(page, mode);
+      // Aléa maîtrisé : l'appareil a déjà montré tous les alibis du jeu, ceux de la famille sortent
+      // donc en premier. Cinq joueurs, quatre alibis : chaque carte en porte un.
+      await page.evaluate((alibis) => {
+        localStorage.setItem(
+          'games-4real:v1:les-complices:deja-vus',
+          JSON.stringify({ alibis, questions: [], relances: [] }),
+        );
+      }, lieux.alibis);
+
+      const verifier = async (nom: string): Promise<void> => {
+        await page.evaluate(() =>
+          Promise.all(
+            document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+          ),
+        );
+        expect(await defautsDeLecture(page), nom).toEqual([]);
+        expect
+          .soft(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            ),
+            `largeur : ${nom}`,
+          )
+          .toBeLessThanOrEqual(0);
+        if (nom.startsWith('carte-')) {
+          const depassement = await page
+            .getByTestId('carte')
+            .evaluate(
+              (contenu) => contenu.scrollHeight - (contenu.parentElement?.clientHeight ?? 0),
+            );
+          expect(depassement, nom).toBeLessThanOrEqual(0);
+        }
+        if (nom.startsWith('lecture-')) {
+          const bouton = await page.getByTestId('bouton-mot').boundingBox();
+          expect((bouton?.y ?? 0) + (bouton?.height ?? HAUTEUR), nom).toBeLessThanOrEqual(HAUTEUR);
+        }
+        await page.screenshot({ path: info.outputPath(`${mode}-alibis-famille-${nom}.png`) });
+      };
+
+      await page.goto('./#/les-complices');
+      const volet = page.getByTestId('volet-alibis');
+      const option = volet.getByRole('checkbox', { name: /^Avec les alibis de la famille/ });
+      await volet.locator('summary').click();
+      await expect(page.getByTestId('resume-alibis')).toHaveText('Les alibis du jeu');
+      await expect(option).toHaveCount(0);
+
+      await volet.getByRole('link', { name: 'Alibis de la famille', exact: true }).click();
+      await expect(page).toHaveTitle('Alibis de la famille – La Veillée');
+      await verifier('ecran-vide');
+      const champ = page.getByLabel('Nouvel alibi');
+      for (const alibi of ALIBIS_DE_LA_FAMILLE) {
+        await champ.fill(alibi);
+        await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+      }
+      await expect(page.getByTestId('texte-alibi')).toHaveText(ALIBIS_DE_LA_FAMILLE);
+      // Un alibi du jeu, écrit autrement : refusé, en clair, sous le champ.
+      await champ.fill('AU CASINO');
+      await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+      await expect(page.getByTestId('erreur-alibi')).toHaveText(
+        '\u00ab\u00a0au casino\u00a0\u00bb est déjà un alibi du jeu.',
+      );
+      await expect(page.getByTestId('alibi-famille')).toHaveCount(ALIBIS_DE_LA_FAMILLE.length);
+      await verifier('ecran-refus');
+
+      await page.getByRole('link', { name: 'Revenir aux Complices' }).click();
+      await expect(titre(page)).toHaveText('Les complices');
+      await volet.locator('summary').click();
+      await expect(option).not.toBeChecked();
+      await option.check();
+      await expect(page.getByTestId('resume-alibis')).toHaveText('Avec les alibis de la famille');
+      await verifier('configuration');
+
+      await lancer(page);
+      const cartes = await lireToutesLesCartes(page, PRENOMS_LONGS, verifier);
+      camps(cartes);
+      const lus = [...cartes.values()].map((carte) => carte.lieu);
+      expect(
+        lus.every((lieu) => ALIBIS_DE_LA_FAMILLE.includes(lieu)),
+        lus.join(' | '),
+      ).toBe(true);
+      expect(new Set(lus).size).toBe(ALIBIS_DE_LA_FAMILLE.length);
     });
   }
 });
